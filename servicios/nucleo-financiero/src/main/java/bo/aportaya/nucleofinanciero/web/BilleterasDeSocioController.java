@@ -51,18 +51,21 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private final ObjectProvider<CU149CuentaDelNegocioDeSocio> cuentaDelNegocio;
     private final ObjectProvider<CU149RetirarSaldoDelSocio> retiros;
     private final ObjectProvider<BanderaDeRetirosDeSocio> bandera;
+    private final ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU148ConsultarBilleteraDeSocio> billetera,
             ObjectProvider<CU149CuentaDelNegocioDeSocio> cuentaDelNegocio,
             ObjectProvider<CU149RetirarSaldoDelSocio> retiros,
-            ObjectProvider<BanderaDeRetirosDeSocio> bandera) {
+            ObjectProvider<BanderaDeRetirosDeSocio> bandera,
+            ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr) {
         this.sesion = sesion;
         this.billetera = billetera;
         this.cuentaDelNegocio = cuentaDelNegocio;
         this.retiros = retiros;
         this.bandera = bandera;
+        this.qr = qr;
     }
 
     /** El lado del pedido por el permiso que la guardia ya valido: el operador y el servicio no pasan por publicidad. */
@@ -84,6 +87,20 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
                 .getRequest()
                 .getHeader(org.springframework.http.HttpHeaders.AUTHORIZATION);
         return cabecera != null && cabecera.regionMatches(true, 0, "Bearer ", 0, 7) ? cabecera.substring(7) : "";
+    }
+
+    /** 2.2.0 · el QR para cobrar en el local, a nombre del negocio. */
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaQrEmitido> emitirQrDeSocio(
+            UUID socioId, bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaQrDeSocio cuerpo) {
+        return QrDeLaBilletera.emitido(qr.getObject()
+                .emitir(
+                        socioId,
+                        cuerpo.getModalidad().getValue(),
+                        MapeoDeBilletera.dineroOpcional(cuerpo.getMonto()),
+                        Optional.ofNullable(cuerpo.getConcepto()),
+                        sesion.actual()));
     }
 
     @Override

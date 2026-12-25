@@ -1,0 +1,5 @@
+Antes de corregir (4a6b2d7f), por HTTP y con el rol svc_nucleo_financiero: dos personas invierten 1000 cada una.
+$ integrationTest --tests '*CU12RescateDeOtro*' → pruebas 2 fallos 2
+  acreditar 1005,63 a la primera: el libro responde sin error (esperado AP-CU12-21). Los 5,63 salen del capital de la segunda.
+  acreditar sin decir de qué inversión sale: también sin error.
+Nota: ese código pasó a ser AP-CU12-18 (y AP-CU12-17 sin orden): el 20 ya lo usa grupos para un alias repetido.

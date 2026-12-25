@@ -22,7 +22,8 @@ import org.springframework.stereotype.Component;
 public class CotizacionRepositorio {
 
     /** La cotizacion de un reintento, si ya existe. */
-    public Optional<Cotizacion> porClave(DSLContext dsl, UUID referenciaId, String clave) {
+    /** La que ESA cuenta pidio con esa clave: la de otra no existe para quien pregunta (R-TAR-23). */
+    public Optional<Cotizacion> porClave(DSLContext dsl, UUID cotizadaPor, UUID referenciaId, String clave) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("concepto_tarifa_id", UUID.class),
@@ -32,10 +33,13 @@ public class CotizacionRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("valida_hasta", OffsetDateTime.class),
-                        DSL.field("tarifario_id", UUID.class))
+                        DSL.field("tarifario_id", UUID.class),
+                        DSL.field("huella_pedido", String.class),
+                        DSL.field("cotizada_por", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
-                .where(DSL.field("referencia_id", UUID.class)
-                        .eq(referenciaId)
+                .where(DSL.field("cotizada_por", UUID.class)
+                        .eq(cotizadaPor)
+                        .and(DSL.field("referencia_id", UUID.class).eq(referenciaId))
                         .and(DSL.field("clave_idempotencia", String.class).eq(clave)))
                 .fetchOptional(this::aCotizacion);
     }
@@ -50,7 +54,9 @@ public class CotizacionRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("valida_hasta", OffsetDateTime.class),
-                        DSL.field("tarifario_id", UUID.class))
+                        DSL.field("tarifario_id", UUID.class),
+                        DSL.field("huella_pedido", String.class),
+                        DSL.field("cotizada_por", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(this::aCotizacion);
@@ -66,7 +72,9 @@ public class CotizacionRepositorio {
             String desglose,
             OffsetDateTime validaHasta,
             OffsetDateTime mostradaEn,
-            String clave) {
+            String clave,
+            UUID cotizadaPor,
+            String huellaPedido) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
@@ -94,6 +102,8 @@ public class CotizacionRepositorio {
                 .set(DSL.field("valida_hasta", OffsetDateTime.class), validaHasta)
                 .set(DSL.field("mostrada_al_usuario_en", OffsetDateTime.class), mostradaEn)
                 .set(DSL.field("clave_idempotencia", String.class), clave)
+                .set(DSL.field("cotizada_por", UUID.class), cotizadaPor)
+                .set(DSL.field("huella_pedido", String.class), huellaPedido)
                 .execute();
         return id;
     }
@@ -120,7 +130,9 @@ public class CotizacionRepositorio {
                 Dinero.de(f.get("monto_impuesto", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
                 f.get("valida_hasta", OffsetDateTime.class),
-                f.get("tarifario_id", UUID.class));
+                f.get("tarifario_id", UUID.class),
+                f.get("huella_pedido", String.class),
+                f.get("cotizada_por", UUID.class));
     }
 
     public record Cotizacion(
@@ -131,5 +143,7 @@ public class CotizacionRepositorio {
             Dinero montoImpuesto,
             Dinero montoTotal,
             OffsetDateTime validaHasta,
-            UUID tarifarioId) {}
+            UUID tarifarioId,
+            String huellaPedido,
+            UUID cotizadaPor) {}
 }

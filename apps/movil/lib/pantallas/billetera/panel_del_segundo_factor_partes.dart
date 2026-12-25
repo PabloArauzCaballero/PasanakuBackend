@@ -1,17 +1,22 @@
 part of 'panel_del_segundo_factor.dart';
 
 /// De dónde sale el código, según el factor que dijo el servidor.
-String explicacionDelSegundoFactor(EstadoDelSegundoFactor e) {
+String explicacionDelSegundoFactor(
+  EstadoDelSegundoFactor e,
+  TextosDeLoQueSeConfirma textos,
+) {
   if (e.esTotp) return TextosSegundoFactorDeRetiro.explicacionCodigoApp;
   if (e.sePuedeReenviar) {
-    return TextosSegundoFactorDeRetiro.explicacionCodigoMensaje;
+    return textos.explicacionMensaje;
   }
-  return TextosSegundoFactorDeRetiro.explicacionCodigoGenerica;
+  return textos.explicacionGenerica;
 }
 
 /// El título y el detalle de cada rechazo: siempre con una salida.
 ({String titulo, String detalle}) avisoDelSegundoFactor(
   FallaDelSegundoFactor f,
+  TextosDeLoQueSeConfirma textos,
+  DateTime? habilitadoDesde,
 ) => switch (f) {
   FallaDelSegundoFactor.codigoIncorrecto => (
     titulo: TextosSegundoFactorDeRetiro.tituloCodigoIncorrecto,
@@ -19,11 +24,11 @@ String explicacionDelSegundoFactor(EstadoDelSegundoFactor e) {
   ),
   FallaDelSegundoFactor.vencido => (
     titulo: TextosSegundoFactorDeRetiro.tituloCodigoAgotado,
-    detalle: TextosSegundoFactorDeRetiro.codigoVencido,
+    detalle: textos.codigoVencido,
   ),
   FallaDelSegundoFactor.agotado => (
     titulo: TextosSegundoFactorDeRetiro.tituloCodigoAgotado,
-    detalle: TextosSegundoFactorDeRetiro.detalleCodigoAgotado,
+    detalle: textos.codigoAgotado,
   ),
   FallaDelSegundoFactor.demasiadosIntentos => (
     titulo: TextosSegundoFactorDeRetiro.tituloDemasiadosIntentos,
@@ -35,11 +40,13 @@ String explicacionDelSegundoFactor(EstadoDelSegundoFactor e) {
   ),
   FallaDelSegundoFactor.sinFactorInscripto => (
     titulo: TextosSegundoFactorDeRetiro.tituloSinFactor,
-    detalle: TextosSegundoFactorDeRetiro.detalleSinFactor,
+    detalle: textos.sinFactor,
   ),
   FallaDelSegundoFactor.enEnfriamiento => (
     titulo: TextosSegundoFactorDeRetiro.tituloFactorEnEspera,
-    detalle: TextosSegundoFactorDeRetiro.detalleFactorEnEspera,
+    detalle: habilitadoDesde == null
+        ? textos.factorEnEspera
+        : TextosSegundoFactorDeRetiro.habilitadoDesde(habilitadoDesde),
   ),
   FallaDelSegundoFactor.otra => (
     titulo: TextosSegundoFactorDeRetiro.tituloNoSePudoConfirmar,
@@ -90,16 +97,17 @@ class _Reenviar extends StatelessWidget {
 
 /// Cuánto falta para que venza, también para lectores de pantalla; `null` si ya venció.
 class _Vencimiento extends StatelessWidget {
-  const _Vencimiento({required this.segundos});
+  const _Vencimiento({required this.segundos, required this.vencido});
 
   final int? segundos;
+  final String vencido;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     child: Text(
       segundos == null
-          ? TextosSegundoFactorDeRetiro.codigoVencido
+          ? vencido
           : TextosSegundoFactorDeRetiro.venceEn(segundos!),
       style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
     ),

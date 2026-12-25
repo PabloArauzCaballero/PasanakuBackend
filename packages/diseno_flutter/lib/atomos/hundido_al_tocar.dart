@@ -47,7 +47,8 @@ class _HundidoAlTocarState extends State<HundidoAlTocar>
   }
 
   void _soltar() {
-    if (!widget.activo) return;
+    // El botón pudo desmontarse con el dedo apoyado (se desplazó la lista).
+    if (!mounted || !widget.activo) return;
     _control.animateWith(
       SpringSimulation(Movimiento.resorte, _control.value, 0, -3),
     );

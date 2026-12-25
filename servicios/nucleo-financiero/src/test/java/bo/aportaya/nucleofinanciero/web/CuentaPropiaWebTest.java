@@ -185,4 +185,50 @@ class CuentaPropiaWebTest {
         mvc.perform(post(ruta, retencion).header("Idempotency-Key", clave)).andExpect(status().isUnauthorized());
         verifyNoInteractions(liberacionDelMercado);
     }
+
+    @Test
+    @DisplayName(
+            "CU-134 · una cuenta suspendida (sesion restringida) puede saber cual es su billetera, para pagar lo que debe")
+    void sesionRestringida() throws Exception {
+        when(cuentaPropia.deLaSesion(any(), any())).thenReturn(CUENTA);
+        mvc.perform(get("/billetera/cuentas/propia")
+                        .param("moneda", "BOB")
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("pacto con aportes · el controlador real responde los ejemplos de su-billetera y su-saldo")
+    void pactoConAportes() throws Exception {
+        String archivo = "contratos/pactos/aportes-nucleo-financiero-saldo-de-quien-paga.json";
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (var i : json.readTree(java.nio.file.Files.readString(raiz.resolve(archivo)))
+                .path("interacciones")) {
+            var ejemplo = i.at("/respuesta/ejemplo");
+            if (ejemplo.isMissingNode()) {
+                continue;
+            }
+            UUID cuenta = UUID.fromString(ejemplo.path("cuentaId").asText());
+            when(cuentaPropia.deLaSesion(any(), any())).thenReturn(cuenta);
+            when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                    .thenReturn(new ConsultarSaldo.Salida(
+                            cuenta,
+                            bo.aportaya.plataforma.dominio.Dinero.de("99.99", Moneda.BOB),
+                            bo.aportaya.plataforma.dominio.Dinero.cero(Moneda.BOB),
+                            java.time.OffsetDateTime.parse("2026-12-25T12:00:00Z")));
+            var pedido = get(i.at("/peticion/ruta").asText()).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"));
+            i.at("/peticion/consulta")
+                    .properties()
+                    .forEach(q -> pedido.param(q.getKey(), q.getValue().asText()));
+
+            mvc.perform(pedido)
+                    .andExpect(status().is(i.at("/respuesta/estado").asInt()))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                            .json(ejemplo.toString()));
+        }
+    }
 }

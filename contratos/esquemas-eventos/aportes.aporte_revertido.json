@@ -19,7 +19,9 @@
     },
     "transaccionOriginalId": {
       "type": "string"
-    }
+    },
+    "usuarioId": {},
+    "canal": {}
   },
   "required": [
     "estadoDeLaObligacion",
@@ -27,7 +29,9 @@
     "monto",
     "obligacionId",
     "pagoId",
-    "transaccionOriginalId"
+    "transaccionOriginalId",
+    "usuarioId",
+    "canal"
   ],
   "additionalProperties": false
 }

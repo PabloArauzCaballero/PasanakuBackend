@@ -30,6 +30,7 @@ final class ResolucionDeRetiro {
     private final Reloj reloj;
     private final UUID cuentaPuenteDeCustodia;
     private final Counter retirosRechazados;
+    private final AsientoEspejoDeSalida asientos;
     private final bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio sistema =
             new bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio();
 
@@ -43,7 +44,8 @@ final class ResolucionDeRetiro {
             Outbox outbox,
             Reloj reloj,
             UUID cuentaPuenteDeCustodia,
-            Counter retirosRechazados) {
+            Counter retirosRechazados,
+            AsientoEspejoDeSalida asientos) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.ordenes = ordenes;
@@ -53,6 +55,7 @@ final class ResolucionDeRetiro {
         this.reloj = reloj;
         this.cuentaPuenteDeCustodia = cuentaPuenteDeCustodia;
         this.retirosRechazados = retirosRechazados;
+        this.asientos = asientos;
     }
 
     /**
@@ -85,8 +88,19 @@ final class ResolucionDeRetiro {
             // iniciada_por (FK a identidad.usuario) violaria la restriccion. Mismo
             // patron que CU24RegistrarAsiento.iniciadaPor: sistema -> sin autor humano,
             // no un autor inventado. El canal tambien lo delata: BATCH, no API.
-            UUID transaccionId = libro.registrar(
+            var patas = patasDelPago(dsl, orden);
+            // El asiento PRIMERO: el movimiento es append-only y nace enlazado a el. Solo el retiro de una PERSONA; el
+            // del
+            // socio lo asienta su propio consumidor (AsentarEnElMayorLoDelSocio) y aca saldria dos veces.
+            UUID transaccionId = UUID.randomUUID();
+            boolean dePersona = cuentas.ver(dsl, orden.cuentaId()).orElseThrow().usuarioId() != null;
+            Optional<UUID> asiento = dePersona
+                    ? Optional.of(asientos.asentar(
+                            dsl, transaccionId, orden.cuentaId(), patas, "Retiro de saldo, orden " + orden.id(), ctx))
+                    : Optional.empty();
+            libro.registrarVinculada(
                     dsl,
+                    transaccionId,
                     "RETIRO",
                     "ORDEN_RETIRO",
                     orden.id(),
@@ -94,10 +108,12 @@ final class ResolucionDeRetiro {
                     orden.solicitado(),
                     "retiro:" + orden.id(),
                     ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
-                    patasDelPago(dsl, orden),
+                    patas,
+                    new LibroDeBilletera.Vinculos(Optional.empty(), asiento),
                     ahora);
             // orden_retiro.transaccion_id dice que asiento pago la orden: repetir el despacho devuelve ese id.
             ordenes.vincularTransaccion(dsl, orden.id(), transaccionId);
+            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -109,10 +125,15 @@ final class ResolucionDeRetiro {
                                     transaccionId.toString(),
                                     "cuentaBilleteraId",
                                     orden.cuentaId().toString(),
+                                    "usuarioId",
+                                    orden.solicitadaPor().toString(),
+                                    "titularTipo",
+                                    despues.titularTipo(),
                                     "monto",
-                                    orden.solicitado().toString()),
+                                    orden.solicitado().toString(),
+                                    "moneda",
+                                    orden.solicitado().moneda().name()),
                             UUID.fromString(ctx.traza().id())));
-            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
         });
     }
@@ -128,14 +149,25 @@ final class ResolucionDeRetiro {
         patas.add(Pata.debito(orden.cuentaId(), orden.solicitado(), "Retiro pagado"));
         patas.add(Pata.credito(cuentaPuenteDeCustodia, orden.neto(), "Salida hacia custodia"));
         if (!orden.costo().esCero()) {
-            UUID ingresos = sistema.ingresosDePlataforma(dsl, orden.costo().moneda())
-                    .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(13, 7),
-                            "No hay la cuenta de ingresos activa en "
-                                    + orden.costo().moneda() + ": el retiro no se puede asentar."));
-            patas.add(Pata.credito(ingresos, orden.costo(), "Costo del retiro"));
+            patas.add(Pata.credito(ingresos(dsl, orden.costo()), orden.costo(), "Costo del retiro"));
         }
         return patas;
+    }
+
+    private UUID ingresos(org.jooq.DSLContext dsl, bo.aportaya.plataforma.dominio.Dinero costo) {
+        return sistema.ingresosDePlataforma(dsl, costo.moneda())
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(13, 7),
+                        "No hay la cuenta de ingresos activa en " + costo.moneda()
+                                + ": el retiro no se puede asentar."));
+    }
+
+    /** Antes de retener: que el pago de este retiro se vaya a poder asentar cuando el proveedor lo confirme. */
+    void exigirAsentable(org.jooq.DSLContext dsl, UUID cuentaId, bo.aportaya.plataforma.dominio.Dinero costo) {
+        var otras = costo.esCero()
+                ? List.of(cuentaPuenteDeCustodia)
+                : List.of(cuentaPuenteDeCustodia, ingresos(dsl, costo));
+        asientos.exigirMapeo(dsl, cuentaId, costo.moneda(), otras);
     }
 
     /**
@@ -163,18 +195,24 @@ final class ResolucionDeRetiro {
             }
             orden.retencionId().ifPresent(id -> retenciones.liberarDentroDe(dsl, id, ctx));
 
+            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
                             "nucleo_financiero.retiro_rechazado",
                             "orden_retiro",
                             orden.id(),
-                            Map.of("cuentaBilleteraId", orden.cuentaId().toString(), "motivo", motivo),
+                            Map.of(
+                                    "cuentaBilleteraId", orden.cuentaId().toString(),
+                                    "usuarioId", orden.solicitadaPor().toString(),
+                                    "titularTipo", despues.titularTipo(),
+                                    "monto", orden.solicitado().toString(),
+                                    "moneda", orden.solicitado().moneda().name(),
+                                    "motivo", motivo),
                             UUID.fromString(ctx.traza().id())));
 
             retirosRechazados.increment();
 
-            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaRechazo(orden.id(), motivo, despues.disponible());
         });
     }

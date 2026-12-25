@@ -75,6 +75,21 @@ public class PasosDeEntregaAutomatica {
         });
     }
 
+    /** La espera de un turno sin dueño: queda escrita en la saga, para poder listar que periodos tienen plata retenida. */
+    @Transactional
+    public void retener(UUID periodoId, String correlationId) {
+        datos.conContexto(contexto(correlationId), dsl -> {
+            sagas.retener(dsl, periodoId);
+            return null;
+        });
+    }
+
+    /** Cuantos periodos recaudados esperan porque su turno no tiene dueño. */
+    @Transactional
+    public int retenidas() {
+        return datos.conContexto(contexto(UUID.randomUUID().toString()), sagas::retenidas);
+    }
+
     @Transactional
     public List<UUID> iniciadas(OffsetDateTime antesDe, int limite) {
         return datos.conContexto(contexto(UUID.randomUUID().toString()), dsl -> sagas.iniciadas(dsl, antesDe, limite));

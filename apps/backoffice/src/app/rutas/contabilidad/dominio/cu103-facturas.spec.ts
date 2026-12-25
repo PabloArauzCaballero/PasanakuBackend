@@ -66,6 +66,10 @@ describe('CU-103 · el pago no excede el saldo (AP-CU103-04)', () => {
 describe('CU-103 · la cola de cuentas por pagar', () => {
   it('vencida es la que pasó su fecha y todavía tiene saldo', () => {
     expect(vencida(factura(), '2026-04-01T09:00:00Z')).toBe(true)
+    // Vence el 31 de marzo. En La Paz sigue siendo 31 hasta las 04:00 UTC del 1.
+    expect(vencida(factura(), '2026-04-01T00:30:00Z')).toBe(false)
+    expect(vencida(factura(), '2026-04-01T03:59:00Z')).toBe(false)
+    expect(vencida(factura(), '2026-04-01T04:00:00Z')).toBe(true)
     expect(vencida(factura({ saldoPendiente: { monto: '0.00', moneda: 'BOB' } }), '2026-04-01T09:00:00Z')).toBe(false)
   })
 
