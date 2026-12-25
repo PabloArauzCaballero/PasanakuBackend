@@ -20,7 +20,6 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
-import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,8 +30,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -109,34 +106,6 @@ class CustodiaControllerWebTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
         verifyNoInteractions(cu50);
-    }
-
-    @Test
-    @DisplayName("201: el cargo CONTABILIDAD concilia con lo que le da la siembra")
-    void contabilidadConcilia() throws Exception {
-        when(cu50.conciliarDesdeTesoreria(any(), any(), any(), any(), any()))
-                .thenReturn(
-                        new SalidaConciliacion(CONCILIACION, new BigDecimal("1.0250"), true, bob("25.00"), "CUADRADA"));
-
-        conciliar("CONTABILIDAD").andExpect(status().isCreated());
-    }
-
-    @ParameterizedTest(name = "403: {0} no concilia la custodia")
-    @ValueSource(strings = {"TESORERIA", "FINANCE_MANAGER", "ADMIN_PLATAFORMA", "SUPER_ADMIN", "AUDITOR_INTERNO"})
-    @DisplayName("quien acredita, paga o administra no declara la custodia que lo respalda")
-    void otrosCargosNoConcilian(String cargo) throws Exception {
-        conciliar(cargo)
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
-        verifyNoInteractions(cu50);
-    }
-
-    private org.springframework.test.web.servlet.ResultActions conciliar(String cargo) throws Exception {
-        return mvc.perform(post("/custodia/conciliaciones")
-                .header("Idempotency-Key", CLAVE)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(CUERPO)
-                .with(SesionDeCargo.de(cargo)));
     }
 
     @Test

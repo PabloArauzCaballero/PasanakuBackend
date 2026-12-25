@@ -169,11 +169,14 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("rechaza · quien no es de Auditoría ni de Contabilidad: 403 y sin rastro")
+    @DisplayName("rechaza · quien no tiene AUDITORIA_LEER: 403 y sin rastro; el nombre del cargo solo no alcanza")
     void soloOperadores() {
-        assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")
+        assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "AUDITORIA_LEER")
                         .estado())
                 .isEqualTo(200);
+        assertThat(pedirComo(persona, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")
+                        .estado())
+                .isEqualTo(403);
         for (String ruta : new String[] {"/contabilidad/asientos", "/contabilidad/asientos/" + UUID.randomUUID()}) {
             assertThat(pedirComo(
                                     persona,
