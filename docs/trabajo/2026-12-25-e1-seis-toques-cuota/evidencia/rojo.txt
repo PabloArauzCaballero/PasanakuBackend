@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CU21TocarVariasVeces*"   # sin el arreglo
+CU21TocarVariasVecesTest > reintento · otro toque igual paga mientras este pregunta el saldo: los dos ven el mismo pago, este ya debitado o no FAILED
+    expected: 200
+     but was: 422
+CU21TocarVariasVecesTest > rechaza · con otra clave se le dice que ya esta en proceso, no que le falta plata FAILED
+    expected: "AP-CU21-18"
+     but was: "AP-CU21-19"
+CU21TocarVariasVecesTest > concurrencia · seis toques a la vez, diez vueltas: un pago por vuelta y seis respuestas con el mismo FAILED
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 50s
