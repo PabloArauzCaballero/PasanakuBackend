@@ -1172,6 +1172,14 @@ for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{
 
 Tiene que salir: `0` dos veces.
 
+**La primera alta de un grupo** (#1165). `grupos` se prepara solo al arrancar, para que esa alta no se corte por demora:
+
+```bash
+docker logs "$(docker ps --format '{{.Names}}' | grep '^grupos-' | head -1)" 2>&1 | grep -i 'precalentamiento del alta' | tail -1
+```
+
+Tiene que decir `listo en el intento`. Si dice `sin completar`, no frena, pero o la credencial de `grupos` o `transparencia` no están respondiendo: mirar el freno 2.
+
 ### Cuatro frenos, antes de avisar que TEST volvió
 
 El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los cuatro.
