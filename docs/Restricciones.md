@@ -3512,6 +3512,28 @@ ALTER TABLE cambio_proveedor
 CREATE UNIQUE INDEX uq_cambio_proveedor_pendiente
   ON cambio_proveedor (proveedor_id)
   WHERE estado = 'PENDIENTE';
+-- El registro es la prueba de quién pidió qué: nace pendiente, de él solo se escribe la resolución, una vez, y no se borra.
+-- Sin esto, cambiar propuesto_por esquivaría el CHECK de cuatro ojos.
+CREATE OR REPLACE FUNCTION fn_not_sellar_cambio_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor resuelto esta sellado';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-NOT-05: de un cambio de proveedor solo se escribe su resolucion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+CREATE TRIGGER tg_cambio_proveedor_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON notificaciones.cambio_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_not_sellar_cambio_proveedor();
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(

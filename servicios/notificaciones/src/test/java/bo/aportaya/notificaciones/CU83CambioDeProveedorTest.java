@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.notificaciones.aplicacion.AdaptadoresConectados;
 import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
 import bo.aportaya.notificaciones.aplicacion.GobernarProveedores.Pedido;
 import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Accion;
@@ -36,11 +37,18 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
 
     private static final EmisorDeEvidenciaDeOperador IDENTIDAD = new EmisorDeEvidenciaDeOperador();
 
-    private final GobernarProveedores gobierno = new GobernarProveedores(
-            new Datos(dsl),
-            new CambioDeProveedorRepositorio(),
-            new EvidenciaDeStepUpJwt(IDENTIDAD.decodificador(), "aportaya-notificaciones"),
-            Reloj.delSistema());
+    private final GobernarProveedores gobierno = gobierno(true);
+
+    /** {@code simuladorAdmitido}: true en local y test; false en producción. */
+    private GobernarProveedores gobierno(boolean simuladorAdmitido) {
+        return new GobernarProveedores(
+                new Datos(dsl),
+                new CambioDeProveedorRepositorio(),
+                new EvidenciaDeStepUpJwt(IDENTIDAD.decodificador(), "aportaya-notificaciones"),
+                new AdaptadoresConectados("simulado", false, "simulado", simuladorAdmitido),
+                Reloj.delSistema());
+    }
+
     private final ContextoSesion ana = operador();
     private final ContextoSesion beto = operador();
     private UUID proveedor;
@@ -76,7 +84,9 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
         dslFixtura.execute("ALTER TABLE notificaciones.evidencia_step_up_mensajeria DISABLE TRIGGER USER");
         dslFixtura.execute("DELETE FROM notificaciones.evidencia_step_up_mensajeria");
         dslFixtura.execute("ALTER TABLE notificaciones.evidencia_step_up_mensajeria ENABLE TRIGGER USER");
+        dslFixtura.execute("ALTER TABLE notificaciones.cambio_proveedor DISABLE TRIGGER USER");
         dslFixtura.execute("DELETE FROM notificaciones.cambio_proveedor");
+        dslFixtura.execute("ALTER TABLE notificaciones.cambio_proveedor ENABLE TRIGGER USER");
         dslFixtura.execute("DELETE FROM notificaciones.proveedor_mensajeria WHERE codigo LIKE 'PRV\\_%'");
         fixtura.limpiar();
     }
@@ -288,5 +298,66 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
         rechaza("AP-CU83-14", () -> aprobar(beto, c.id()));
         List<Cambio> historial = transaccion.execute(t -> gobierno.ultimos(20, beto));
         assertThat(historial).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("rechaza: la misma clave con otro pedido o de otra persona es AP-CU83-18, y no devuelve lo ajeno")
+    void claveDeOtroPedido() {
+        UUID clave = UUID.randomUUID();
+        proponer(ana, Accion.APAGAR, null, IDENTIDAD.correcta(ana.usuarioId(), proveedor), clave);
+
+        rechaza(
+                "AP-CU83-18",
+                () -> proponer(ana, Accion.PRIORIDAD, 2, IDENTIDAD.correcta(ana.usuarioId(), proveedor), clave));
+        rechaza(
+                "AP-CU83-18",
+                () -> proponer(beto, Accion.APAGAR, null, IDENTIDAD.correcta(beto.usuarioId(), proveedor), clave));
+        assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: fuera de local y test no se propone ni se aprueba encender un simulador (AP-CU83-17); apagarlo sí")
+    void simuladorEnProduccion() {
+        dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = false WHERE id = ?", proveedor);
+        var produccion = gobierno(false);
+        var pedido = new Pedido(
+                proveedor, Accion.ENCENDER, null, "Encender el canal", IDENTIDAD.correcta(ana.usuarioId(), proveedor));
+        rechaza("AP-CU83-17", () -> transaccion.execute(t -> produccion.proponer(pedido, UUID.randomUUID(), ana)));
+
+        Cambio deAntes = proponer(ana, Accion.ENCENDER, null);
+        rechaza(
+                "AP-CU83-17",
+                () -> transaccion.execute(t ->
+                        produccion.aprobar(deAntes.id(), IDENTIDAD.correcta(beto.usuarioId(), deAntes.id()), beto)));
+        assertThat(deLaBase("activo")).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: R-NOT-05, el registro no se reescribe, no nace resuelto, no se borra y una vez resuelto no cambia")
+    void registroSellado() {
+        Cambio c = proponer(ana, Accion.APAGAR, null);
+        for (String reescritura : List.of(
+                "UPDATE notificaciones.cambio_proveedor SET motivo = 'reescrito por otro' WHERE id = ?",
+                "UPDATE notificaciones.cambio_proveedor SET propuesto_por = gen_random_uuid() WHERE id = ?",
+                "UPDATE notificaciones.cambio_proveedor SET accion = 'ENCENDER' WHERE id = ?",
+                "DELETE FROM notificaciones.cambio_proveedor WHERE id = ?")) {
+            assertThat(rechazaLaBase(reescritura, c.id())).isNotEmpty();
+        }
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO notificaciones.cambio_proveedor (proveedor_id, accion, prioridad_anterior, motivo, estado,
+                          propuesto_por, propuesto_en, revisado_por, revisado_en, clave_idempotencia)
+                        VALUES (?, 'APAGAR', 1, 'nacido aprobado', 'APLICADO', gen_random_uuid(), now(), gen_random_uuid(), now(),
+                          gen_random_uuid())
+                        """,
+                        proveedor))
+                .contains("nace PENDIENTE");
+        aprobar(beto, c.id());
+        assertThat(rechazaLaBase("UPDATE notificaciones.cambio_proveedor SET revisado_en = now() WHERE id = ?", c.id()))
+                .contains("sellado");
+        assertThat(deLaBase("activo")).isEqualTo(false);
     }
 }

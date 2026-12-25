@@ -83,6 +83,7 @@ export function centavos(monto: string): string {
 export function accionesDe(p: ProveedorConOperacion): AccionDeProveedor[] {
   if (!p.mensajeria || !p.operacion || p.operacion.encendidoPor === 'FIJO') return []
   if (p.operacion.encendidoPor === 'ENTORNO') return ['PRIORIDAD']
+  if (!p.operacion.encendido && !p.operacion.sePuedeEncender) return ['PRIORIDAD']
   return [p.operacion.encendido ? 'APAGAR' : 'ENCENDER', 'PRIORIDAD']
 }
 export function porQueNoSeCambia(p: ProveedorConOperacion): string | null {
@@ -90,6 +91,7 @@ export function porQueNoSeCambia(p: ProveedorConOperacion): string | null {
   if (!p.operacion) return 'No pudimos saber cómo está trabajando este proveedor, así que no se ofrece cambiarlo. Actualizá en un momento.'
   if (p.operacion.encendidoPor === 'FIJO') return 'La bandeja de la app está siempre encendida: es donde queda guardado todo aviso.'
   if (p.operacion.encendidoPor === 'ENTORNO') return 'Se enciende o se apaga con la configuración del servidor. Desde acá solo se cambia su prioridad.'
+  if (!p.operacion.encendido && !p.operacion.sePuedeEncender) return 'No se puede encender: en este entorno no tiene una conexión real, y sus mensajes figurarían como enviados sin salir.'
   return null
 }
 

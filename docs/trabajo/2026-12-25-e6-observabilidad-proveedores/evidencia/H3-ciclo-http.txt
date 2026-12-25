@@ -1,4 +1,4 @@
-# H3 · Ciclo por HTTP contra notificaciones real (sesiones reales de identidad; la evidencia la firma un DOBLE con la clave sintetica del ensayo, porque identidad todavia no conoce el acto)
+# H3 · Ciclo por HTTP contra notificaciones real, repetido con el registro sellado (sesiones reales de identidad; la evidencia la firma un DOBLE)
 SMS_LOCAL activo antes: t · accion: APAGAR
 sin token                                                      -> 401 
 evidencia de otro recurso                                      -> 422 AP-CU83-16

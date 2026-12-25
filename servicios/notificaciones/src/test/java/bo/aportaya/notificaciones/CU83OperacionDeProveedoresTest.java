@@ -88,7 +88,7 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
                         new Datos(dsl),
                         new CambioDeProveedorRepositorio(),
                         new MetricasDeProveedores(url, Duration.ofMillis(500)),
-                        new AdaptadoresConectados(correo, true, "fcm"),
+                        new AdaptadoresConectados(correo, true, "fcm", false),
                         Reloj.delSistema(),
                         transaccion.getTransactionManager(),
                         "")
@@ -173,7 +173,7 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
                 new Datos(dsl),
                 new CambioDeProveedorRepositorio(),
                 new MetricasDeProveedores("", Duration.ofMillis(500)),
-                new AdaptadoresConectados("simulado", false, "simulado"),
+                new AdaptadoresConectados("simulado", false, "simulado", true),
                 Reloj.delSistema(),
                 transaccion.getTransactionManager(),
                 tableros);
@@ -187,7 +187,7 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
         var medidor = new MedicionPeriodicaDeMensajeria(
                 new Datos(dsl),
                 new CambioDeProveedorRepositorio(),
-                new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado")),
+                new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado", true)),
                 metricas);
         assertThat(metricas.find("aportaya.notificaciones.cola_muerta").gauge()).isNull();
 

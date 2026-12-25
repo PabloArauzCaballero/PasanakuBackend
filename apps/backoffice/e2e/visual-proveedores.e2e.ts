@@ -3,8 +3,7 @@ import { sinViolacionesGraves } from './apoyo/accesibilidad'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
- * E6 (2026-12-25) · visual proof of Sistemas › Proveedores: list with operation data, record card, pending change and
- * its two dialogs, in 3 viewports × 2 themes, plus the partial state (operation endpoint down).
+ * E6 (2026-12-25) · visual proof of Sistemas › Proveedores: list with operation data and record card, in 3 viewports × 2 themes, plus the partial state (operation endpoint down).
  * **Simulated backend, declared**: every endpoint is answered with `page.route` and SYNTHETIC data shaped like the
  * notificaciones 1.3.0 contract. It proves layout, states, keyboard and console, not the service.
  * Screenshots go to `.playwright/backoffice/visual/proveedores/` (gitignored, rule 95.7.1).
@@ -28,15 +27,13 @@ const COSTOS = [{ proveedorId: uuid(10), costoTotal: '1840.50', moneda: 'BOB' }]
 const operacion = (tablerosUrl: string | null) => ({
   metricasDisponibles: true, ventanaDeMedicionHoras: 24, consumoDesde: '2026-11-25T00:00:00Z', tablerosUrl,
   proveedores: [
-    { proveedorId: uuid(1), adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'ENTORNO', latenciaP95Ms: 1240, errorPorcentaje: '8.00', envios: 1250, fallidos: 100, costos: [{ monto: '0.0000', moneda: 'BOB' }] },
-    { proveedorId: uuid(2), adaptador: 'FCM', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', latenciaP95Ms: 310, errorPorcentaje: '0.00', envios: 4830, fallidos: 0, costos: [] },
-    { proveedorId: uuid(3), adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', envios: 25, fallidos: 0, costos: [{ monto: '5.2500', moneda: 'BOB' }] },
+    { proveedorId: uuid(1), adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'ENTORNO', sePuedeEncender: false, latenciaP95Ms: 1240, errorPorcentaje: '8.00', envios: 1250, fallidos: 100, costos: [{ monto: '0.0000', moneda: 'BOB' }] },
+    { proveedorId: uuid(2), adaptador: 'FCM', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, latenciaP95Ms: 310, errorPorcentaje: '0.00', envios: 4830, fallidos: 0, costos: [] },
+    { proveedorId: uuid(3), adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, envios: 25, fallidos: 0, costos: [{ monto: '5.2500', moneda: 'BOB' }] },
   ],
 })
-const CAMBIOS = [
-  { id: uuid(90), proveedorId: uuid(3), proveedorCodigo: 'SMS_LOCAL', proveedorNombre: 'SMS local', accion: 'APAGAR', motivo: 'El operador avisó un corte programado para esta noche.', estado: 'PENDIENTE', propuestoEn: '2026-12-25T10:00:00Z', propuestoPorMi: false },
-  { id: uuid(91), proveedorId: uuid(2), proveedorCodigo: 'FCM_PUSH', proveedorNombre: 'Firebase Cloud Messaging', accion: 'PRIORIDAD', prioridadAnterior: 1, prioridadNueva: 2, motivo: 'Probar primero el canal alternativo.', estado: 'PENDIENTE', propuestoEn: '2026-12-25T11:30:00Z', propuestoPorMi: true },
-]
+/** Sin pendientes: los cambios nacen apagados hasta que identidad firme el acto; sus diálogos tienen su prueba con el PR que los enciende. */
+const CAMBIOS: unknown[] = []
 const json = (page: Page, patron: RegExp, status: number, cuerpo: unknown) =>
   page.route(patron, (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
 
@@ -50,7 +47,6 @@ async function abrir(page: Page, viewport: (typeof VIEWPORTS)[number], tema: (ty
   await json(page, /\/notificaciones\/proveedores$/, 200, LISTA)
   await json(page, /\/notificaciones\/proveedores\/operacion$/, o.cae ? 500 : 200, o.cae ? { codigo: 'AP-X', trazaId: 'traza-visual' } : operacion('http://localhost:3310'))
   await json(page, /\/notificaciones\/proveedores\/cambios(\?.*)?$/, 200, CAMBIOS)
-  await json(page, /\/sesiones\/desafios$/, 201, { desafioId: uuid(70), expiraEn: '2027-12-25T12:00:00Z', tipoDeFactor: 'TOTP' })
   await page.setViewportSize({ width: viewport.width, height: viewport.height })
   await page.emulateMedia({ colorScheme: tema })
   await iniciarSesionDePrueba(page, PERMISOS)
@@ -65,7 +61,7 @@ const sinDesborde = async (page: Page) =>
 
 for (const viewport of VIEWPORTS) {
   for (const tema of TEMAS) {
-    test(`lista, ficha y pedido de cambio con teclado — ${viewport.nombre} × ${tema}`, async ({ page }) => {
+    test(`lista y ficha con teclado — ${viewport.nombre} × ${tema}`, async ({ page }) => {
       const errores = await abrir(page, viewport, tema)
       await expect(page.getByText('Simulador').first()).toBeVisible()
       await expect(page.getByText('Sin medición').first()).toBeVisible()
@@ -80,25 +76,8 @@ for (const viewport of VIEWPORTS) {
       await expect(cajon.getByText('1,2 s')).toBeVisible()
       await captura(page, 'ficha', viewport, tema)
       await sinViolacionesGraves(page, 'ficha')
-      await cajon.getByRole('button', { name: 'Cambiar prioridad' }).click()
-      await expect(page.getByLabel('Motivo', { exact: false }).first()).toBeVisible()
-      await captura(page, 'pedir', viewport, tema)
-      await sinViolacionesGraves(page, 'pedir')
-      expect(errores).toEqual([])
-    })
-
-    test(`aprobar y rechazar un pedido — ${viewport.nombre} × ${tema}`, async ({ page }) => {
-      const errores = await abrir(page, viewport, tema)
-      await page.getByRole('button', { name: 'Aprobar' }).click()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      await captura(page, 'aprobar', viewport, tema)
-      await sinViolacionesGraves(page, 'aprobar')
-      await page.keyboard.press('Escape')
-      await expect(page.getByRole('dialog')).toBeHidden()
-      await page.getByRole('button', { name: 'Rechazar' }).click()
-      await expect(page.getByLabel('Por qué no')).toBeVisible()
-      await captura(page, 'rechazar', viewport, tema)
-      await sinViolacionesGraves(page, 'rechazar')
+      await expect(cajon.getByText('todavía no está habilitado')).toBeVisible()
+      await expect(cajon.getByRole('button', { name: 'Cambiar prioridad' })).toHaveCount(0)
       expect(errores).toEqual([])
     })
   }

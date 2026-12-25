@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 19 — 94,7 %.**
+> **AVANCE: 25 / 27 — 92,6 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
@@ -6,8 +6,8 @@
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225`
 - Peldaño: servidor, alarmas y tableros `VERIFIED` en un stack levantado en el contenedor; pantalla `VERIFIED` contra dobles; el cambio de
   proveedor de punta a punta queda en `TESTED` hasta que `identidad` acepte el acto.
-- **Falta algo para usarlo:** en un entorno real nadie puede confirmar todavía un cambio de proveedor. `identidad` rechaza el acto
-  (400 `AP-VAL-02`) porque su lista es cerrada, y ese servicio es de otro carril.
+- **Falta algo para usarlo:** pedir cambios de proveedor sale **apagado** y la pantalla lo dice. `identidad` rechaza el acto
+  (400 `AP-VAL-02`) porque su lista es cerrada. Va en un PR propio, después del de E1.
 - **No había selector de entorno dev/test/prod en Proveedores.** Se buscó en la pantalla, en su dominio y en sus textos. No se
   sacó nada ni se inventó uno.
 
@@ -15,16 +15,17 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1–M5 | Cuatro tableros versionados con datos de cinco servicios reales; Grafana pide clave y no tiene puerto público | `verificar_tableros.py` | PASS: 41 consultas, 0 rotas, 3 sin series · [H1-tableros.txt](./evidencia/H1-tableros.txt) |
-| H2.S1.M1–M4 | Ocho alarmas que se evalúan solas cada minuto y avisan en la campana | stack con incidentes inyectados · `AlarmasContratoTest` 9/9 · `test_avisos.py` 11/11 | PASS: sonaron ALR-03, 05, 06, 07 y 08 · [H2-alarmas.txt](./evidencia/H2-alarmas.txt) |
-| H3.S1.M1–M3 | Proponer, aprobar y rechazar un cambio con dos personas; la base también lo impide | `:servicios:notificaciones:test webTest integrationTest` | PASS: 408 pruebas, 0 fallas · ciclo HTTP en [H3-ciclo-http.txt](./evidencia/H3-ciclo-http.txt) |
-| H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 13/13 E2E, 3 anchos × 2 temas |
+| H2.S1.M1–M4 | Ocho alarmas que se evalúan solas cada minuto y avisan en la campana | stack con incidentes inyectados · `AlarmasContratoTest` 9/9 · `test_avisos.py` 18/18 | PASS: sonaron ALR-03, 05, 06, 07 y 08 · [H2-alarmas.txt](./evidencia/H2-alarmas.txt) |
+| H3.S1.M1–M3 | Proponer, aprobar y rechazar un cambio con dos personas; la base también lo impide | `:servicios:notificaciones:test webTest integrationTest` | PASS: 411 pruebas, 0 fallas · ciclo HTTP en [H3-ciclo-http.txt](./evidencia/H3-ciclo-http.txt) |
+| H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 7/7 E2E con la pantalla como sale (cambios apagados), 3 anchos × 2 temas; los diálogos se miraron antes con 13/13 y vuelven con su PR |
+| H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
 
 ## A medias
 ### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
 - **Qué anda:** los diálogos, el motivo, el segundo factor y la aprobación de otra persona, contra dobles. El servidor real completó el
   ciclo por HTTP con sesiones reales de `identidad` y la evidencia firmada por un doble (regla 65: correcto, límite e inválido).
-- **Qué no anda:** en un entorno real, pedir el código falla: `identidad` contesta 400 `AP-VAL-02`.
+- **Qué no anda:** `identidad` contesta 400 `AP-VAL-02`. Por eso la pantalla no ofrece la acción (`CAMBIOS_DE_PROVEEDOR_HABILITADOS`).
 - **Qué falta exactamente:** en `identidad`, agregar `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` a los actos sin dinero y a los valores
   permitidos de `acto`, y `aportaya-notificaciones` a los de `audiencia`, con su prueba de contrato. Es un agregado, no rompe a nadie.
 - **Dónde quedó:** esta rama; compila y sus pruebas pasan. El espejo de la pantalla está en `sistemas/dominio/paso-de-seguridad-v2.ts`.
@@ -32,16 +33,16 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| ninguna microtarea sin empezar | — | — |
+| H4.S1.M5 · el acto en `identidad` y encender los cambios | BLOQUEADO | Que entre el PR 2 de E1, que toca los mismos archivos; el contrato ya se simuló en sus tres niveles |
 
 ## Evidencia
 ```text
 $ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest
-RC=0 · 408 pruebas, 0 omitidas, 0 fallas, 0 errores
+RC=0 · 411 pruebas, 0 omitidas, 0 fallas, 0 errores
 $ ng test --watch=false            (suite completa del backoffice)
 Test Files  315 passed · Tests  1938 passed
 $ playwright test e2e/visual-proveedores.e2e.ts
-13 passed
+7 passed
 $ aplicar.sql + prueba_humo.sql sobre base vacía · semillas dos veces
 aplicar=0 · 159 ok, 0 falla · 53|86|279 → 53|86|279 (roles, permisos, asignaciones: la segunda corrida no agrega nada)
 ```
@@ -56,6 +57,20 @@ aplicar=0 · 159 ok, 0 falla · 53|86|279 → 53|86|279 (roles, permisos, asigna
 | Con la consulta caída, la pantalla decía «Con simulador 0», «Apagado» y «no tiene configurada su dirección» | captura del estado parcial | Dice «—» y «Sin medición», y no afirma lo que no sabe |
 | El costo 0 de fábrica se leía como gratis | comparar lista y ficha | «Sin medición»; lo demás dice «estimado» |
 
+### Revisión de R3 y de la orquestadora
+| Hallazgo | Arreglo | Cómo se probó |
+|---|---|---|
+| P1-1 · ALR-07 se «resolvía» con el servicio caído | Compara con la lista de servicios que tienen que estar | `promtool`: caída de 24 h y servicio que nunca informó; en el stack, detectó los 12 que faltaban |
+| P1-2 · 118 avisos por una condición que oscila | 2 de las últimas 5 lecturas para disparar, 10 en calma para resolver, 60 si vuelve | Oscilación de una hora: 2 avisos |
+| P1-3 · 70 de 69 tablas selladas | Cifra actualizada | Humo: 159 bien, 0 fallas |
+| P1-4 · acción que en un servidor real falla | No se ofrece y se explica | Vitest y E2E |
+| P2-1 · el registro del cambio se podía reescribir | Trigger: nace pendiente, solo se escribe su resolución, no se borra | `CU83CambioDeProveedorTest` |
+| P2-2 · una alarma sin atender avisaba una vez | Recordatorio cada 4 h, hasta 6 | 48 h simuladas: 1 aviso y 6 recordatorios por rol |
+| P2-3 · misma clave con otro pedido | 409 `AP-CU83-18` | Otro pedido y otra persona |
+| P2-4 · memoria con 17 servicios | Sigue sin medir: ver «No cubierto» | — |
+| Encender un simulador en producción | Prohibido en el servidor al proponer y al aprobar: 422 `AP-CU83-17` | `CU83CambioDeProveedorTest` |
+| Propio · el evaluador se caía con un estado guardado de otra versión | Lo descarta y sigue | Visto en el stack; prueba con estados viejos y dañados |
+
 ### Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
@@ -69,7 +84,7 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (
 segunda persona, que la ve antes de firmar.
 
 ## No cubierto
-- Los 17 servicios a la vez: se midió con cinco. La memoria con todos hay que volver a mirarla en TEST.
+- Los 17 servicios a la vez: se midió con cinco. Los topes nuevos suman 608 MiB. La memoria con todos hay que volver a mirarla en TEST.
 - El servidor de TEST (no se tocó) y un arranque por Coolify.
 - Un envío real por Gmail, Firebase o SMS: Gmail se ejercitó con credenciales falsas, para verlo fallar.
 - ALR-01, 02 y 04 no se inyectaron en este trabajo; su ensayo es el de `despliegue/ensayos/alarmas/`, que no se volvió a correr.
@@ -97,9 +112,9 @@ Archivos fuera de la lista literal del encargo, por necesidad:
 ## Decisiones y ambigüedades
 | Pregunta | Supuesto tomado | A quién |
 |---|---|---|
-| ¿Quién agrega el acto en `identidad`? | No se tocó | Orquestadora |
+| El acto en `identidad` | Asignado a E6, en un PR propio | Resuelto por la orquestadora |
 | ¿Se publica Grafana con dominio? | No: túnel | Pablo |
 | ¿Se pueden conmutar proveedores de dinero o de identidad? | No: solo lectura | Pablo y Cumplimiento |
 | ¿Apagado de emergencia por una sola persona? | No: siempre dos | Pablo |
-| ¿Se puede encender un canal que usa el simulador? | Sí, con advertencia: es lo que usa TEST | Pablo |
-| Umbrales de las alarmas | Provisorios (`apto_produccion: false`) | Operaciones y Tesorería |
+| ¿Se puede encender un canal que usa el simulador? | Solo con los perfiles `local` y `test`, con advertencia | Resuelto por la orquestadora |
+| Umbrales, esperas y recordatorios de las alarmas | Provisorios (`apto_produccion: false`) | Operaciones y Tesorería |

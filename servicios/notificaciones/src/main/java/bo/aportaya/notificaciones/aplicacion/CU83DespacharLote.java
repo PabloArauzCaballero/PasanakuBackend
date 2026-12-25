@@ -107,7 +107,7 @@ public class CU83DespacharLote {
                 gestor,
                 respaldo,
                 new MedicionDeProveedores(
-                        new SimpleMeterRegistry(), new AdaptadoresConectados("simulado", false, "simulado")));
+                        new SimpleMeterRegistry(), new AdaptadoresConectados("simulado", false, "simulado", true)));
     }
 
     @Autowired

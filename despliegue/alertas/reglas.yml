@@ -23,6 +23,18 @@ parametros:
   proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
+# E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
+# lectura suelta no despierta a nadie y una condicion que va y viene si. Se da por resuelta con `vueltas_en_calma` seguidas; si
+# vuelve dentro de `reapertura_minutos`, se avisa que volvio y se exige `calma_tras_reapertura`.
+avisos:
+  vueltas_positivas: 2
+  de_las_ultimas: 5
+  vueltas_en_calma: 10
+  reapertura_minutos: 60
+  calma_tras_reapertura: 60
+  recordatorio_horas: 4       # si sigue disparada, se recuerda; hasta `recordatorios_maximo` veces
+  recordatorios_maximo: 6
+
 reglas:
   - id: ALR-01
     nombre: brecha_de_caja
@@ -160,10 +172,11 @@ reglas:
 
   - id: ALR-07
     nombre: servicio_sin_senal
-    aviso: "Un servicio que venía informando dejó de dar señales: puede estar caído."
+    aviso: "Hay un servicio que no da señales: puede estar caído."
     enlace: /sistemas/servicios
     descripcion: >-
-      Un servicio que mando metricas en las ultimas 6 horas lleva mas de 5 minutos sin mandarlas, o Prometheus no responde.
+      Un servicio de los que tienen que estar corriendo lleva mas de 10 minutos sin mandar metricas (o nunca mando), o Prometheus
+      no responde. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
     severidad: CRITICA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -172,7 +185,7 @@ reglas:
     fuente: prometheus
     sin_fuente_dispara: true      # si Prometheus no contesta, no se sabe nada de nadie: eso tambien es una alarma
     detector: |
-      count(group by (service_name) (max_over_time(process_uptime_milliseconds[6h])) unless group by (service_name) (max_over_time(process_uptime_milliseconds[5m])))
+      count((@servicios_esperados) unless on (service_name) group by (service_name) (max_over_time(process_uptime_milliseconds[10m])))
 
   - id: ALR-08
     nombre: mensajes_en_cola_muerta

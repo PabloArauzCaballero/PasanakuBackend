@@ -129,6 +129,7 @@ class PlataformaDeMensajeriaWebTest {
                                 bo.aportaya.notificaciones.dominio.AdaptadorEnUso.SIMULADO,
                                 true,
                                 bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.EncendidoPor.OPERADORES,
+                                true,
                                 bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Medicion.NINGUNA,
                                 bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Consumo.NADA))));
         mvc.perform(get("/notificaciones/proveedores/operacion")

@@ -4,7 +4,7 @@ import { accionesDe, adaptadorDe, centavos, comoResponde, costoDe, efectoDe, enl
 
 /** Datos sintéticos con la forma del contrato (notificaciones 1.3.0). */
 const op = (o: Record<string, unknown> = {}) =>
-  ({ proveedorId: 'm', adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', envios: 10, fallidos: 0, costos: [], ...o }) as unknown as OperacionDeProveedor
+  ({ proveedorId: 'm', adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, envios: 10, fallidos: 0, costos: [], ...o }) as unknown as OperacionDeProveedor
 const prov = (o?: OperacionDeProveedor, extra: Partial<ProveedorConOperacion> = {}): ProveedorConOperacion => ({
   id: 'm', nombre: 'SMS (SMS)', categoria: 'Mensajería · SMS', costoRealUltimoPeriodo: '', moneda: '', activo: 'Activo', prioridad: 9,
   mensajeria: { codigo: 'SMS', canales: ['SMS'], salud: '97.50' }, operacion: o, ...extra,
@@ -43,6 +43,9 @@ describe('operación de un proveedor en palabras', () => {
     expect(accionesDe(prov(op({ encendidoPor: 'ENTORNO' })))).toEqual(['PRIORIDAD'])
     expect(accionesDe(prov(undefined))).toEqual([])
     expect(accionesDe(prov(op({ encendido: false })))).toEqual(['ENCENDER', 'PRIORIDAD'])
+    const sinConexion = prov(op({ encendido: false, sePuedeEncender: false }))
+    expect(accionesDe(sinConexion)).toEqual(['PRIORIDAD'])
+    expect(porQueNoSeCambia(sinConexion)).toContain('no tiene una conexión real')
   })
 
   it('el efecto avisa si un canal se queda sin nadie y si lo que se enciende es un simulador', () => {

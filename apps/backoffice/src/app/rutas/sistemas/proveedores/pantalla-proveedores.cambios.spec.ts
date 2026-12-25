@@ -9,6 +9,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import { Sesion } from '../../../nucleo/sesion'
 import { botonDe, escribir, pintar, textoDe } from '../../configuracion/mensajeria/formulario.apoyo'
 import { PUERTO_PROVEEDORES, type Proveedor } from '../dominio/puertos'
+import { CAMBIOS_DE_PROVEEDOR_HABILITADOS } from './dominio/cambios-de-proveedor'
 import { PantallaProveedores } from './pantalla-proveedores'
 
 const GW = 'http://gw/api/v1'
@@ -22,17 +23,18 @@ const FILAS: Proveedor[] = [
 ]
 const OPERACION = {
   metricasDisponibles: true, ventanaDeMedicionHoras: 24, consumoDesde: '2026-11-25T00:00:00Z', tablerosUrl: 'http://localhost:3310',
-  proveedores: [{ proveedorId: SMS, adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', latenciaP95Ms: 48, errorPorcentaje: '0.00', envios: 25, fallidos: 0, costos: [] }],
+  proveedores: [{ proveedorId: SMS, adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, latenciaP95Ms: 48, errorPorcentaje: '0.00', envios: 25, fallidos: 0, costos: [] }],
 } as unknown as OperacionDeProveedores
 const pendiente = (propuestoPorMi: boolean) =>
   ({ id: CAMBIO, proveedorId: SMS, proveedorCodigo: 'SMS_LOCAL', proveedorNombre: 'SMS local', accion: 'APAGAR', motivo: 'Mantenimiento programado', estado: 'PENDIENTE', propuestoEn: '2026-12-25T10:00:00Z', propuestoPorMi }) as CambioDeProveedor
 
-async function abrir(o: { operacion?: () => Promise<OperacionDeProveedores>; cambios?: CambioDeProveedor[]; permisos?: string[] } = {}) {
+async function abrir(o: { operacion?: () => Promise<OperacionDeProveedores>; cambios?: CambioDeProveedor[]; permisos?: string[]; habilitado?: boolean } = {}) {
   const puerto = { obtener: () => Promise.resolve(FILAS), operacion: o.operacion ?? (() => Promise.resolve(OPERACION)), cambios: () => Promise.resolve(o.cambios ?? []) }
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(),
       { provide: GATEWAY, useValue: GW }, { provide: PUERTO_PROVEEDORES, useValue: puerto },
+      ...(o.habilitado === undefined ? [{ provide: CAMBIOS_DE_PROVEEDOR_HABILITADOS, useValue: true }] : []),
       { provide: Sesion, useValue: { permisos: signal(o.permisos ?? ['ADMIN_PLATAFORMA']) } },
     ],
   })
@@ -126,6 +128,16 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     const pedido = http.expectOne(`${GW}/notificaciones/proveedores/cambios/${CAMBIO}/rechazo`)
     expect(pedido.request.body).toEqual({ motivo: 'No es el momento' })
     http.expectNone(`${GW}/sesiones/desafios`)
+  })
+
+  it('límite: mientras identidad no firme el acto, tal como sale a producción, no se ofrece nada que vaya a fallar y se explica', async () => {
+    const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], habilitado: false })
+    expect(raiz.querySelector('ap-panel-de-cambios button')).toBeNull()
+    boton(raiz, 'Ver la ficha de SMS local').click()
+    await pintar(fixture)
+    const ficha = raiz.querySelector('ap-cajon-proveedor')!
+    expect(textoDe(ficha)).toContain('todavía no está habilitado')
+    expect(Array.from(ficha.querySelectorAll('button')).map((b) => textoDe(b))).not.toContain('Apagar')
   })
 
   it('inválido: quien lo pidió no ve cómo resolverlo; quien solo mira no ve acciones; dinero explica por qué no', async () => {

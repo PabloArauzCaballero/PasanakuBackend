@@ -49550,7 +49550,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Propone encender, apagar o cambiar la prioridad de un proveedor de mensajeria",
-    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)",
+    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerCambioDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -49759,7 +49759,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "Ya esta asi, o ya tiene un cambio pendiente (AP-CU83-11, AP-CU83-12)",
+        "condicion": "Ya esta asi, ya tiene un cambio pendiente o la clave es de otro pedido (AP-CU83-11, AP-CU83-12, AP-CU83-18)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -49787,7 +49787,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Aprueba un cambio propuesto por otra persona y lo aplica",
-    "explicacionNegocio": "Exige ADMIN_PLATAFORMA, que quien aprueba no sea quien propuso, y su segundo factor (`evidenciaMfa`: mismo acto, recurso = el cambio). Se aplica en la misma transaccion. Repetirlo responde 409: ya se resolvio. AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409) - AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)",
+    "explicacionNegocio": "Exige ADMIN_PLATAFORMA, que quien aprueba no sea quien propuso, y su segundo factor (`evidenciaMfa`: mismo acto, recurso = el cambio). Se aplica en la misma transaccion. Repetirlo responde 409: ya se resolvio. AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409) - AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422)",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarCambioDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

@@ -19,7 +19,7 @@ class MedicionDeProveedoresTest {
 
     private final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private final MedicionDeProveedores medicion =
-            new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado"));
+            new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado", true));
 
     private long llamadas(String resultado) {
         return metricas.get(MedicionDeProveedores.METRICA)

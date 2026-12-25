@@ -38,6 +38,7 @@ public class ConsultarOperacionDeProveedores {
             AdaptadorEnUso adaptador,
             boolean encendido,
             EncendidoPor encendidoPor,
+            boolean sePuedeEncender,
             Medicion medicion,
             Consumo consumo) {}
 
@@ -99,6 +100,13 @@ public class ConsultarOperacionDeProveedores {
         EncendidoPor quien = GobiernoDeProveedor.encendidoPor(p.codigo(), p.canales());
         // La misma regla que enruta (ProveedorRepositorio.activos): Gmail lo enciende el entorno, no su fila.
         boolean encendido = quien == EncendidoPor.ENTORNO ? adaptadores.correoReal() : p.activo();
-        return new Fila(p.id(), adaptadores.de(p.codigo(), p.canales()), encendido, quien, medicion, consumo);
+        return new Fila(
+                p.id(),
+                adaptadores.de(p.codigo(), p.canales()),
+                encendido,
+                quien,
+                quien == EncendidoPor.OPERADORES && adaptadores.sePuedeEncender(p.codigo(), p.canales()),
+                medicion,
+                consumo);
     }
 }

@@ -15,6 +15,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -34,13 +35,19 @@ public class GobernarProveedores {
     private final Datos datos;
     private final CambioDeProveedorRepositorio repo;
     private final EvidenciaDeStepUp evidencias;
+    private final AdaptadoresConectados adaptadores;
     private final Reloj reloj;
 
     public GobernarProveedores(
-            Datos datos, CambioDeProveedorRepositorio repo, EvidenciaDeStepUp evidencias, Reloj reloj) {
+            Datos datos,
+            CambioDeProveedorRepositorio repo,
+            EvidenciaDeStepUp evidencias,
+            AdaptadoresConectados adaptadores,
+            Reloj reloj) {
         this.datos = datos;
         this.repo = repo;
         this.evidencias = evidencias;
+        this.adaptadores = adaptadores;
         this.reloj = reloj;
     }
 
@@ -54,11 +61,12 @@ public class GobernarProveedores {
                     CodigoError.de(83, 10), "La prioridad va cuando se pide cambiar la prioridad, y solo ahí.");
         }
         return datos.conContexto(ctx, dsl -> {
+            // Primero el bloqueo: dos envíos simultáneos con la misma clave se ordenan y el segundo ve al primero.
+            Actual p = repo.bloquear(dsl, pedido.proveedorId()).orElseThrow(ProveedorNoEncontrado::new);
             var repetido = repo.porClave(dsl, clave);
             if (repetido.isPresent()) {
-                return cambio(dsl, repetido.get());
+                return elMismo(cambio(dsl, repetido.get()), pedido, ctx);
             }
-            Actual p = repo.bloquear(dsl, pedido.proveedorId()).orElseThrow(ProveedorNoEncontrado::new);
             if (!GobiernoDeProveedor.admite(p, pedido.accion())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(83, 10), "Ese proveedor no se enciende ni se apaga desde el backoffice.");
@@ -67,6 +75,7 @@ public class GobernarProveedores {
                 throw new ConflictoDeEstado(
                         CodigoError.de(83, 11), "El proveedor ya está así: no hay nada que cambiar.");
             }
+            exigirConexionReal(p, pedido.accion());
             var evidencia = exigir(ctx, pedido.evidenciaMfa(), p.id());
             OffsetDateTime ahora = ahora();
             UUID id = repo.proponer(
@@ -89,6 +98,7 @@ public class GobernarProveedores {
     public Cambio aprobar(UUID cambioId, String evidenciaMfa, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             Cambio c = pendienteDeOtro(dsl, cambioId, ctx);
+            exigirConexionReal(repo.bloquear(dsl, c.proveedorId()).orElseThrow(ProveedorNoEncontrado::new), c.accion());
             var evidencia = exigir(ctx, evidenciaMfa, cambioId);
             OffsetDateTime ahora = ahora();
             if (repo.resolver(dsl, cambioId, Estado.APLICADO, ctx.usuarioId(), ahora, null) == 0) {
@@ -119,6 +129,27 @@ public class GobernarProveedores {
     @Transactional(readOnly = true)
     public List<Cambio> ultimos(int limite, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> repo.ultimos(dsl, limite));
+    }
+
+    /** La clave repetida devuelve lo ya registrado solo si el pedido es el mismo y de la misma persona. */
+    private static Cambio elMismo(Cambio c, Pedido pedido, ContextoSesion ctx) {
+        boolean igual = c.proveedorId().equals(pedido.proveedorId())
+                && c.accion() == pedido.accion()
+                && Objects.equals(c.prioridadNueva(), pedido.prioridad())
+                && c.motivo().equals(pedido.motivo().strip())
+                && c.propuestoPor().equals(ctx.usuarioId());
+        if (!igual) {
+            throw new ConflictoDeEstado(CodigoError.de(83, 18), "Esa clave ya se usó para otro pedido.");
+        }
+        return c;
+    }
+
+    private void exigirConexionReal(Actual p, Accion accion) {
+        if (accion == Accion.ENCENDER && !adaptadores.sePuedeEncender(p.codigo(), p.canales())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(83, 17),
+                    "Ese proveedor no tiene una conexión real en este entorno: los mensajes figurarían enviados sin salir.");
+        }
     }
 
     private Cambio cambio(DSLContext dsl, UUID id) {
