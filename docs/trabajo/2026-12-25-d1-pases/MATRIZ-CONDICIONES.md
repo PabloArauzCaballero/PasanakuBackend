@@ -198,7 +198,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 173 | Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr | Abierta | No lo reproduje | E6, E13 | TEST |
 | 174 | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | Abierta | No lo reproduje Pasa a después de TEST (orquestadora, 25/12) | T1, F1 | Producción |
 | 175 | Todo adaptador bancario pasa una prueba de contrato: misma clave en cada reintento, respuesta perdida y rechazo tardío | Abierta | No lo reproduje | E1, E4 | Producción |
-| 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | Abierta | No lo reproduje | E16 | TEST |
+| 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | Abierta | En `dev` (#1145). R6 la da por cumplida sobre f1bf21630; las pruebas usan respuestas simuladas y en TEST no se miró | E16 | TEST |
 | 177 | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | Abierta | No lo reproduje | E17, E1 | Producción |
 | 180 | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | Abierta | No lo reproduje | E11 | Producción |
 | 188 | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | Abierta | No lo reproduje | E1 | Producción |

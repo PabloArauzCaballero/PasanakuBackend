@@ -3,7 +3,8 @@ import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 p = D / 'MATRIZ-CONDICIONES.md'; m = p.read_text()
 test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') if re.match(r'^\| \d+(-[AB])? \|', l) and l.split('|')[-2].strip().startswith('TEST')}
-FUSIONADA = {'34': '#1098, dentro de #1173',
+FUSIONADA = {'176': '#1145, dentro de #1173; R6 cumplida en f1bf21630, con respuestas simuladas',
+            '34': '#1098, dentro de #1173',
             '35': '#1163, dentro de #1173',
             '158': '#1163, dentro de #1173',
             '185': '#1155, dentro de #1173',
@@ -115,9 +116,8 @@ ENVIADAS = {'38': 'E5; revisan R5 y R7',
             '58': '#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra',
             '65': '#1073, falta la app',
             '70': '#1065 ya en `dev`; falta confirmar la parte de E17',
-            '116': '#1175 en 6fff11535, R4 y R6; falta confirmar la parte de E7',
+            '116': 'la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario',
             '181': '#1160 en `dev` y #1169; falta la app de E2 `-h4`',
-            '176': '#1145, falta R6',
             '120': 'E7 (b9f1ae2f5), la revisa R4',
             '238': 'E15; revisan R7 y R1, y E4 repite',
             '203': 'E6 `-h29`',

@@ -2,12 +2,11 @@
 import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
-116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 | 9 (#1175) | Confirmar la parte de E7
+116 | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta quien revise la de E7 | 9 (#1175) y última | La parte de E7, en daf1031ba sin subir: pasarla a la base actual, el permiso del usuario, revisión y CI
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
 181 | E1, E6, E2 | R1 y R4 | 5 y 6 en `dev`, y 9 | La app `-h4` de E2, y el visto escrito de #1151
-176 | E16 | R6 | ya en `dev` | Veredicto escrito de R6 sobre #1145
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
@@ -28,7 +27,7 @@ FILAS = '''
 227 | Pablo (#1184), con E1 | R7; R1 ya aprobó | última (#1184, 2c4fbde7e) | R7 y su CI
 228 | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión
 239 | E4 | R2 y R6 | última; **frena** | El arreglo y los vistos
-7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta
+7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
 70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final
 '''.strip().split('\n')

@@ -2,6 +2,8 @@
 
 Resumen de [GUIA-DEL-PASE.md](./GUIA-DEL-PASE.md), que manda: ahí está cada comando completo y qué hacer si no sale lo esperado. En el servidor, desde `/opt/aportaya`, en una sola terminal. **Si una comprobación no da lo que dice, parar.** No pegar claves en ningún chat.
 
+**Desde hoy, en TEST:** no aprobar reembolsos de cuotas pagadas por QR ni cerrar días hasta que esté este pase.
+
 Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensayos fue de 214 segundos con las imágenes ya construidas; construirlas en el servidor tarda mucho más y no se midió.
 
 | # | Qué hace | Comando, o paso de la guía | Tiene que salir |
@@ -9,8 +11,8 @@ Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensa
 | 1 | Pegar los nombres que usa todo lo demás | «Abrir una terminal», antes del paso 1 | `1` |
 | 2 | Frenar lo automático | `systemctl stop aportaya-autodespliegue.timer aportaya-vigia.timer; mkdir -p vigia; touch vigia/mantenimiento` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
 | 3 | Ver qué versión corre | «Qué versión corre hoy TEST» | Una fila de la tabla que diga «Seguir» |
-| 4 | Cargar las variables en Coolify y crear las cuentas de servicio | Paso 1 | Paso 1-B: `SEGUIR` |
-| 5 | Anotar los valores y comprobar los apagados | Paso 1-D | `SEGUIR` en las tres comprobaciones |
+| 4 | Cargar las variables en Coolify y crear las cuentas de servicio. **Borrar, si están, los topes de correo de antes:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` (500) y `NOTIFICACIONES_CORREO_RESERVADO` (200); con ellos se pasa el límite diario de la casilla | Paso 1 | Paso 1-B: `SEGUIR` |
+| 5 | Anotar los valores y comprobar los apagados | Paso 1-D | `SEGUIR` en todas las comprobaciones, también la de los topes de correo |
 | 6 | Mirar la base y los datos | Pasos 2-B y 3 | Ninguna fila que diga «Parar» |
 | 7 | Ensayar el esquema en una copia, con TEST andando, si el pase trae #1071 | Paso 3-B | Lo que dice el paso |
 | 8 | Cerrar la entrada, respaldar y **probar** el respaldo | Paso 4 | `RESTAURA BIEN` y dos líneas iguales |
