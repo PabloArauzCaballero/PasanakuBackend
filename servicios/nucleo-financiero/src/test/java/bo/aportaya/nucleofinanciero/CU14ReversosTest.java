@@ -68,6 +68,21 @@ class CU14ReversosTest extends BaseDeBilletera {
                 .transaccionId();
     }
 
+    /** El titular gasta lo que recibio: el espejo del reverso lo dejaria en negativo. */
+    private void gastar(UUID cuenta, String monto) {
+        UUID otra = fixtura.billetera(fixtura.usuario(), ESTANDAR, BigDecimal.ZERO);
+        transaccion.execute(x -> transferenciaCU.ejecutar(
+                new EntradaTransferencia(
+                        "gasto-" + UUID.randomUUID(),
+                        cuenta,
+                        otra,
+                        Dinero.de(monto, Moneda.BOB),
+                        "gasto",
+                        Optional.empty(),
+                        Optional.empty()),
+                contextoDe(fixtura.titular(cuenta))));
+    }
+
     private List<ConsultarTesoreria.Reverso> todos(List<String> estados, ContextoSesion ctx) {
         var filas = new ArrayList<ConsultarTesoreria.Reverso>();
         Optional<OffsetDateTime> antesDe = Optional.empty();
@@ -169,6 +184,43 @@ class CU14ReversosTest extends BaseDeBilletera {
                 .filteredOn(r -> r.reversoId().equals(solicitado))
                 .singleElement()
                 .satisfies(r -> assertThat(r.transaccionReversoId()).isEmpty());
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un reverso que no se pudo hacer porque la plata ya se gasto · Cuando Tesorería lista los reversos · Entonces sale como pendiente de restitución, sin fecha de ejecución, y no entre los ejecutados")
+    void pendienteDeRestitucion() {
+        fixtura.tipoDeCambioDeHoy();
+        fixtura.limite("TRANSFERENCIA", ESTANDAR, "MES", new BigDecimal("100000.00"), null);
+        UUID original = transferencia("300.00");
+        UUID destino = dslFixtura
+                .fetchOne(
+                        "SELECT cuenta_billetera_id FROM nucleo_financiero.movimiento_billetera WHERE transaccion_id = ? AND sentido = 'CREDITO'",
+                        original)
+                .get(0, UUID.class);
+        gastar(destino, "300.00");
+        var salida = Reversos.pedirYAutorizar(
+                transaccion,
+                reversoCU,
+                new EntradaReverso("rev-rst-" + UUID.randomUUID(), original, "ERROR_OPERATIVO", MOTIVO),
+                contextoDe(fixtura.usuario()),
+                fixtura.usuario());
+        assertThat(salida.generaObligacionDeRestitucion()).isTrue();
+        ContextoSesion ctx = operador(fixtura.usuario());
+
+        assertThat(todos(List.of("PENDIENTE_DE_RESTITUCION"), ctx))
+                .allSatisfy(r -> assertThat(r.transaccionReversoId()).isEmpty())
+                .filteredOn(r -> r.reversoId().equals(salida.reversoId()))
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.estado()).isEqualTo("PENDIENTE_DE_RESTITUCION");
+                    assertThat(r.ejecutadaEn()).isEmpty();
+                    assertThat(r.montoReversado()).isEqualByComparingTo("300.00");
+                });
+        assertThat(todos(List.of("EJECUTADO"), ctx))
+                .allSatisfy(r -> assertThat(r.transaccionReversoId()).isPresent())
+                .noneMatch(r -> r.reversoId().equals(salida.reversoId()));
+        assertThat(todos(List.of(), ctx)).anyMatch(r -> r.reversoId().equals(salida.reversoId()));
     }
 
     @Test
