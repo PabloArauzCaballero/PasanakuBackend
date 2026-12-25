@@ -1,0 +1,62 @@
+# Reporte — Liquidación de publicidad: nada consumido queda sin cobrar (condición 104)
+
+> **AVANCE: 9 / 9 — 100 %.** Falta la revisión de R6 y R1 y el recorrido con los dos servicios levantados.
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-liquidacion-publicidad-20261225`, apilada sobre #998
+- Peldaño de evidencia alcanzado: `TESTED` (base real y rol del servicio; la pantalla, con red simulada)
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | La base sólo acepta facturas de meses terminados, en hora de La Paz (R-PUB-50) | `CU114CierreYMonedaTest`, humo | PASS |
+| H1.S1.M2 | Cada línea dice de qué mes es (R-PUB-51) | `CU114ConsumoTardioTest` | PASS |
+| H1.S1.M3 | La cuenta por cobrar es por el importe y la moneda de su factura (R-PUB-52) | `CU114ConsumoTardioTest`, `CU114CuentaPorFacturaDePublicidadTest` | PASS |
+| H1.S1.M4 | Una base con liquidaciones viejas sube sin cambiar ninguna fila | [salida](./evidencia/base-con-liquidaciones-viejas.txt) | PASS |
+| H1.S2.M1 | Lo que llega tarde se cobra en la factura siguiente, una sola vez, aun con dos meses liquidados a la vez | `CU114ConsumoTardioTest`, `ConsumoSinFacturarTest` | PASS |
+| H1.S2.M2 | `GET /publicidad/liquidaciones-pendientes` | `PublicidadListadosWebTest` | PASS |
+| H1.S2.M3 | Control diario con métrica por hallazgo | `CU114ConsumoTardioTest` | PASS |
+| H1.S3.M1 | La pantalla muestra lo que falta facturar y el total que se va a cobrar | vitest, 1934 | PASS |
+| H1.S3.M2 | 3 anchos × 2 temas, cuatro estados | `visual-liquidacion.e2e.ts`, 18 | PASS, capturas miradas |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna
+
+## Evidencia
+[Controles](./evidencia/controles.txt) · [base con liquidaciones viejas](./evidencia/base-con-liquidaciones-viejas.txt)
+
+**Qué pasa con las filas de antes.** Los controles nuevos rigen para lo que se escribe desde ahora. Una factura de un mes que
+no terminó, una línea sin mes y una cuenta por otro importe quedan como están; la huella de las tres tablas es la misma antes
+y después, y la cuenta se puede cobrar. La línea sin mes vale por el de su factura. A una factura que cobró de menos no se la
+toca: la diferencia aparece en la consulta y va en la factura siguiente de la cuenta.
+
+**Dinero (regla 91.6).** Asientos: ninguno; el ingreso se asienta al cobrar (CU-104). Repetición: un mes liquidado devuelve
+`PERIODO_YA_LIQUIDADO` y lo atrasado no se cobra dos veces. Cuadre: `ConsumoSinFacturarTest` repite 300 historias de consumo
+que llega tarde y al final lo facturado es lo consumido (medio centavo de tolerancia si la factura vieja no tenía líneas).
+Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; el resto se reparte entre las líneas.
+
+- Artifact de capturas: ninguno publicado todavía; se adjuntan al abrir el PR.
+
+## No cubierto
+- Los dos servicios levantados con Kafka y la pantalla contra el servidor real. El contrato del evento no cambió.
+- Tiempo de respuesta con volumen: la consulta recorre todo el historial de vistas y clics de la cuenta.
+- El disparo programado del control; se probó la corrida, no la hora.
+
+## Desvíos del plan
+- El plan se escribió después de los primeros cambios, no antes (regla 20).
+- Las reglas se numeraron 43 a 45, después 44 a 46, y quedaron 50 a 52, el rango asignado.
+- Las pruebas de CU-114 consumían en el mes vigente y adelantaban el reloj: ahora consumen en un mes terminado.
+
+## Riesgos residuales
+- Que la cuenta por cobrar sea del mismo anunciante no se compara: publicidad y erp no comparten su identidad.
+- Las cuentas viejas que no coinciden con su factura no se listan solas; la consulta está en la evidencia.
+- `presupuesto_consumido` guarda dos decimales y los costos, cuatro. El control lo tolera, pero una vista de menos de medio
+  centavo no descuenta presupuesto. Es de CU-113 (E8).
+
+## Decisiones y ambigüedades
+| Decisión tomada | A quién confirmar |
+|---|---|
+| Lo atrasado va en la próxima factura de la cuenta, no en una aparte | Contabilidad |
+| Consumo viejo en otra moneda no traba los meses siguientes: no se factura y el control avisa | Contabilidad |

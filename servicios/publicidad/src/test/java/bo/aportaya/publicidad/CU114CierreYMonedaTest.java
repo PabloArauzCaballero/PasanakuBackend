@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 /** CU-114 · lo que haria facturar mal: un mes que sigue abierto, otra moneda o una cuenta por cobrar ajena (R5, #998). */
 class CU114CierreYMonedaTest extends EscenarioDeCampana {
 
-    private final YearMonth mes = YearMonth.now(Reloj.ZONA);
+    private final YearMonth mes = MES_TERMINADO;
 
     private CU114LiquidarPublicidad.Salida liquidarA(Instant momento, String periodo, UUID cuentaPorCobrar) {
         var liquidacion = new CU114LiquidarPublicidad(
@@ -41,7 +41,7 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
     }
 
     private void unaVista() {
-        transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
+        transaccion.execute(t -> entregaDelMesCU.entregar(new Entrada(espacioId, null), operaciones));
     }
 
     private int facturas() {
@@ -54,7 +54,8 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
     void mesAbierto() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");
         unaVista();
-        assertThatThrownBy(() -> liquidarA(Instant.now(), mes.toString(), null)).hasMessageContaining("no termino");
+        assertThatThrownBy(() -> liquidarA(inicioDelMesSiguiente().minusSeconds(1), mes.toString(), null))
+                .hasMessageContaining("no termino");
         assertThatThrownBy(() -> liquidarA(inicioDelMesSiguiente(), mes.toString(), null))
                 .as("a las 00:00 todavia puede entrar una vista empezada a las 23:59")
                 .hasMessageContaining("no termino");
@@ -74,8 +75,9 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
         unaVista();
         // Una campana en dolares sobre una cuenta en bolivianos, como las que el alta dejaba pasar.
         dslFixtura.execute(
-                "INSERT INTO publicidad.impresion_anuncio (anuncio_id, mostrada_en, costo, moneda) VALUES (?, now(), 3, 'USD')",
-                enAire.anuncioId());
+                "INSERT INTO publicidad.impresion_anuncio (anuncio_id, mostrada_en, costo, moneda) VALUES (?, ?::timestamptz, 3, 'USD')",
+                enAire.anuncioId(),
+                mes.atDay(3).atStartOfDay(Reloj.ZONA).toOffsetDateTime());
 
         assertThatThrownBy(() -> liquidarA(inicioDelMesSiguiente().plus(Duration.ofDays(1)), mes.toString(), null))
                 .hasMessageContaining("otra moneda");
@@ -133,5 +135,18 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
                         otra.campanaId()))
                 .hasStackTraceContaining("R-PUB-40");
         assertThat(enAire.campanaId()).isNotEqualTo(otra.campanaId());
+    }
+
+    @Test
+    @DisplayName("rechaza · R-PUB-50 · el mes en curso no se factura aunque el reloj del servicio este adelantado")
+    void relojAdelantado() {
+        var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPM");
+        dslFixtura.execute(
+                "INSERT INTO publicidad.impresion_anuncio (anuncio_id, mostrada_en, costo, moneda) VALUES (?, now(), 5, 'BOB')",
+                enAire.anuncioId());
+        String enCurso = YearMonth.now(Reloj.ZONA).toString();
+        assertThatThrownBy(() -> liquidarA(Instant.now().plus(Duration.ofDays(40)), enCurso, null))
+                .hasMessageContaining("no termino");
+        assertThat(facturas()).isZero();
     }
 }

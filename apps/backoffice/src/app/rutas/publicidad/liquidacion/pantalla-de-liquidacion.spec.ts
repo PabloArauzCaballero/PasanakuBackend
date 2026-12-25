@@ -7,12 +7,16 @@ import { PantallaDeLiquidacion } from './pantalla-de-liquidacion'
 const CUENTA = '1c2d00f1-f282-4b27-8115-0942a0eaf6c1'
 const LIQUIDAR = `${GW}/publicidad/cuentas/${CUENTA}/liquidaciones`
 
-async function consultado(total: string) {
+const PENDIENTES = `${GW}/publicidad/liquidaciones-pendientes?limite=100`
+const fila = (extra = {}) => ({ cuentaPublicitariaId: CUENTA, razonSocialFacturacion: 'Panadería de prueba', periodo: '2026-08', consumo: '200.00', facturado: '100.00', pendiente: '100.00', moneda: 'BOB', liquidado: true, ...extra })
+
+async function consultado(total: string, extra: Record<string, unknown> = {}, pendientes: unknown[] = []) {
   const http = configurar([], [{ provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ cuenta: CUENTA, periodo: '2026-09' })) } }])
   const f = await montar(PantallaDeLiquidacion)
   http.expectOne(`${GW}/publicidad/anunciantes?limite=100`).flush(pagina([anunciante({ cuentaPublicitariaId: CUENTA })]))
   await esperar(f)
-  http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-09`).flush({ cuentaPublicitariaId: CUENTA, periodo: '2026-09', total })
+  http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-09`).flush({ cuentaPublicitariaId: CUENTA, periodo: '2026-09', total, aFacturar: total, liquidado: false, ...extra })
+  http.expectOne(PENDIENTES).flush({ items: pendientes })
   await esperar(f)
   return { http, f }
 }
@@ -28,6 +32,8 @@ describe('PantallaDeLiquidacion · CU-114', () => {
     const req = http.expectOne(LIQUIDAR)
     expect(req.request.body).toEqual({ periodo: '2026-09' })
     req.flush({ facturaPublicidadId: 'fp-1', montoTotal: '320.00', moneda: 'USD', estado: 'GENERADA' }, { status: 201, statusText: 'Created' })
+    await esperar(f)
+    http.expectOne(PENDIENTES).flush({ items: [] })
     await esperar(f)
     expect(texto(f)).toContain('320.00 USD')
     expect(texto(f)).toContain('Generada (sin comprobante)')
@@ -52,5 +58,39 @@ describe('PantallaDeLiquidacion · CU-114', () => {
     expect((document.querySelector('ap-dialogo dialog') as HTMLDialogElement).open).toBe(true)
     expect(document.querySelector('ap-error-de-envio')?.textContent).toContain('tz-l')
     expect(boton(document.querySelector('ap-dialogo')!, 'Liquidar período')!.disabled).toBe(false)
+  })
+
+  it('límite · lo que llegó tarde de otro mes se muestra sumado y explicado antes de liquidar', async () => {
+    const { f } = await consultado('30.00', { aFacturar: '130.00' })
+    expect(texto(f)).toContain('130,00')
+    expect(texto(f)).toContain('Incluye consumo de meses ya liquidados')
+  })
+
+  it('límite · un mes ya liquidado no ofrece liquidar de nuevo', async () => {
+    const { f } = await consultado('320.00', { aFacturar: '0.00', liquidado: true })
+    expect(boton(f.nativeElement.querySelector('section')!, 'Liquidar período')).toBeUndefined()
+    expect(texto(f)).toContain('ya fue liquidado')
+  })
+
+  it('meses por facturar · el ya liquidado espera la próxima factura y el otro se puede revisar', async () => {
+    const { http, f } = await consultado('320.00', {}, [fila(), fila({ periodo: '2026-07', facturado: '0.00', pendiente: '200.00', liquidado: false })])
+    expect(texto(f)).toContain('va en la próxima factura')
+    expect(texto(f)).toContain('200,00 BOB')
+    boton(f.nativeElement.querySelector('ap-meses-por-facturar')!, 'Revisar 2026-07 de Panadería de prueba')!.click()
+    await esperar(f)
+    http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-07`)
+  })
+
+  it('meses por facturar · error y vacío se dicen, sin tapar la consulta de arriba', async () => {
+    const http = configurar([], [{ provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } }])
+    const f = await montar(PantallaDeLiquidacion)
+    http.expectOne(PENDIENTES).flush({ codigo: 'X', mensaje: 'No se pudo', trazaId: 'tz-p' }, { status: 500, statusText: 'x' })
+    await esperar(f)
+    expect(f.nativeElement.querySelector('ap-meses-por-facturar [role=alert]')?.textContent).toContain('tz-p')
+    boton(f.nativeElement.querySelector('ap-meses-por-facturar')!, /olver a intentar/)!.click()
+    await esperar(f)
+    http.expectOne(PENDIENTES).flush({ items: [] })
+    await esperar(f)
+    expect(texto(f)).toContain('No queda consumo sin facturar')
   })
 })

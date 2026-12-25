@@ -7,32 +7,38 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "cuentaPublicitariaId": "4992945c-cca0-4c62-87ac-d97c2163390b",
+        "cuentaPublicitariaId": "4992945c-cca0-4c62-8532-683e163390be",
         "periodo": "4444-44",
-        "total": "4.44"
+        "total": "4.44",
+        "aFacturar": "4.44",
+        "liquidado": true
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "cuentaPublicitariaId": "4992945c-cca0-4c62-87ac-d97c2163390b",
+        "cuentaPublicitariaId": "4992945c-cca0-4c62-8532-683e163390be",
         "periodo": "0000-00",
-        "total": "0.00"
+        "total": "0.00",
+        "aFacturar": "0.00",
+        "liquidado": false
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "cuentaPublicitariaId": "4992945c-cca0-4c62-87ac-d97c2163390b",
+        "cuentaPublicitariaId": "4992945c-cca0-4c62-8532-683e163390be",
         "periodo": "4444-44",
-        "total": "4.44"
+        "total": "4.44",
+        "aFacturar": "4.44",
+        "liquidado": true
       }
     },
     "rechazo": {
       "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU110-01",
-        "mensaje": "Organizador no habilitado",
+        "mensaje": "Creador no habilitado",
         "detalle": {},
         "trazaId": "traza-consumoDelPeriodo-rechazo"
       }

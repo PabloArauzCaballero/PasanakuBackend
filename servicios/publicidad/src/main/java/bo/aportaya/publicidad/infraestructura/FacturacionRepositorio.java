@@ -3,12 +3,14 @@ package bo.aportaya.publicidad.infraestructura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.publicidad.dominio.ConsumoSinFacturar.Facturado;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.Linea;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -16,61 +18,107 @@ import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
-/** {@code factura_publicidad} y la suma del consumo que la origina. */
+/** {@code factura_publicidad}, el consumo que la origina y lo que ya se cobro. */
 @Component
 public class FacturacionRepositorio {
 
     private static final String ESQUEMA = "publicidad";
 
     /**
-     * Lo que la cuenta consumio en el mes, por campana. Es la unica consulta del consumo: el total de la factura sale de
-     * sumar estas filas, asi una impresion que entra en el medio no hace que las lineas y el total miren cosas distintas.
+     * Lo consumido por cuenta, campana y mes, hasta {@code hasta} inclusive; {@code cuentaId} vacia, todas las cuentas. Es la
+     * unica consulta del consumo: el total de la factura sale de sumar estas filas, asi una impresion que entra en el medio no
+     * hace que las lineas y el total miren cosas distintas.
      *
-     * <p>El mes se traduce a los dos instantes que lo limitan en la zona del negocio ({@link Reloj#ZONA}). Con
-     * {@code to_char(marca, 'YYYY-MM')} lo decidia la zona de la SESION, que el driver fija con la de la JVM: un clic del
-     * 30 de septiembre a las 21:00 en La Paz se facturaba en octubre si esa JVM estaba en UTC.
+     * <p>El mes es el de la zona del negocio ({@link Reloj#ZONA}), escrita en la consulta: sin ella lo decidia la zona de la
+     * SESION, que el driver fija con la de la JVM, y un clic del 30 de septiembre a las 21:00 en La Paz se facturaba en octubre.
      *
-     * <p>Un costo en una moneda distinta a la de la cuenta se avisa ({@link ConsumoDelMes#enOtraMoneda}): nunca se suma.
+     * <p>Un costo en una moneda distinta a la de la cuenta se avisa ({@link Consumo#enOtraMoneda}): nunca se suma.
      */
-    public ConsumoDelMes consumoPorCampana(DSLContext dsl, UUID cuentaId, YearMonth mes) {
-        OffsetDateTime desde = mes.atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
-        OffsetDateTime hasta =
-                mes.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
-        var filas = dsl.resultQuery(
+    public List<Consumo> consumos(DSLContext dsl, UUID cuentaId, YearMonth hasta) {
+        OffsetDateTime fin =
+                hasta.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
+        return dsl.resultQuery(
                         """
-                        SELECT x.campana_id, SUM(x.costo) AS consumo, bool_or(x.moneda <> cta.moneda) AS otra_moneda
-                          FROM (SELECT cj.campana_publicitaria_id AS campana_id, i.costo, i.moneda
+                        SELECT cta.id AS cuenta_id, cta.moneda, an.razon_social_facturacion, c.id AS campana_id,
+                               to_char(x.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') AS mes,
+                               COALESCE(SUM(x.costo) FILTER (WHERE x.moneda = cta.moneda), 0) AS consumo,
+                               bool_or(x.moneda <> cta.moneda) AS otra_moneda
+                          FROM (SELECT i.anuncio_id, i.mostrada_en AS cuando, i.costo, i.moneda
                                   FROM publicidad.impresion_anuncio i
-                                  JOIN publicidad.anuncio a ON a.id = i.anuncio_id
-                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                                 WHERE i.costo > 0
-                                   AND i.mostrada_en >= ?::timestamptz AND i.mostrada_en < ?::timestamptz
                                 UNION ALL
-                                SELECT cj.campana_publicitaria_id, cl.costo, cl.moneda
+                                SELECT i.anuncio_id, cl.clic_en, cl.costo, cl.moneda
                                   FROM publicidad.clic_anuncio cl
-                                  JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
-                                  JOIN publicidad.anuncio a ON a.id = i.anuncio_id
-                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                                 WHERE cl.costo > 0
-                                   AND cl.clic_en >= ?::timestamptz AND cl.clic_en < ?::timestamptz) x
-                          JOIN publicidad.campana_publicitaria c ON c.id = x.campana_id
+                                  JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id) x
+                          JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+                          JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                          JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
                           JOIN publicidad.cuenta_publicitaria cta ON cta.id = c.cuenta_publicitaria_id
-                         WHERE cta.id = ?
-                         GROUP BY x.campana_id
+                          JOIN publicidad.anunciante an ON an.id = cta.anunciante_id
+                         WHERE x.costo > 0 AND x.cuando < ?::timestamptz AND (?::uuid IS NULL OR cta.id = ?::uuid)
+                         GROUP BY cta.id, cta.moneda, an.razon_social_facturacion, c.id, mes
                         """,
-                        desde,
-                        hasta,
-                        desde,
-                        hasta,
+                        fin,
+                        cuentaId,
                         cuentaId)
-                .fetch();
-        return new ConsumoDelMes(
-                filas.map(
-                        f -> new ConsumoDeCampana(f.get("campana_id", UUID.class), f.get("consumo", BigDecimal.class))),
-                filas.stream().anyMatch(f -> f.get("otra_moneda", Boolean.class)));
+                .fetch(f -> new Consumo(
+                        f.get("cuenta_id", UUID.class),
+                        f.get("razon_social_facturacion", String.class),
+                        f.get("moneda", String.class),
+                        new ConsumoDeCampana(
+                                f.get("campana_id", UUID.class),
+                                YearMonth.parse(f.get("mes", String.class)),
+                                f.get("consumo", BigDecimal.class)),
+                        f.get("otra_moneda", Boolean.class)));
     }
 
-    public record ConsumoDelMes(List<ConsumoDeCampana> porCampana, boolean enOtraMoneda) {}
+    /** Lo ya cobrado, por cuenta y mes de consumo. Una factura de antes de las lineas aporta su total, sin campana. */
+    public Map<UUID, List<Facturado>> facturados(DSLContext dsl, UUID cuentaId) {
+        return dsl.resultQuery(
+                        """
+                        SELECT f.cuenta_publicitaria_id AS cuenta_id, f.periodo AS factura,
+                               COALESCE(l.periodo_consumo, f.periodo) AS mes, l.campana_publicitaria_id AS campana_id,
+                               COALESCE(l.consumo, f.monto_total) AS monto
+                          FROM publicidad.factura_publicidad f
+                          LEFT JOIN publicidad.linea_factura_publicidad l ON l.factura_publicidad_id = f.id
+                         WHERE (?::uuid IS NULL OR f.cuenta_publicitaria_id = ?::uuid)
+                        """,
+                        cuentaId,
+                        cuentaId)
+                .fetchGroups(
+                        f -> f.get("cuenta_id", UUID.class),
+                        f -> new Facturado(
+                                YearMonth.parse(f.get("factura", String.class)),
+                                YearMonth.parse(f.get("mes", String.class)),
+                                f.get("campana_id", UUID.class),
+                                f.get("monto", BigDecimal.class)));
+    }
+
+    public record Consumo(
+            UUID cuentaId, String razonSocial, String moneda, ConsumoDeCampana deCampana, boolean enOtraMoneda) {}
+
+    /**
+     * Campanas cuyo gasto cargado al entregar no coincide con la suma de los costos guardados. Son dos escrituras distintas de
+     * lo mismo. {@code presupuesto_consumido} guarda centavos y cada cargo lo redondea: se tolera medio centavo por cargo.
+     */
+    public List<UUID> campanasDescuadradas(DSLContext dsl) {
+        return dsl.resultQuery(
+                        """
+                        SELECT c.id
+                          FROM publicidad.campana_publicitaria c
+                          LEFT JOIN (SELECT cj.campana_publicitaria_id, SUM(x.costo) AS costo, count(*) AS cargos
+                                       FROM (SELECT i.anuncio_id, i.costo FROM publicidad.impresion_anuncio i
+                                             UNION ALL
+                                             SELECT i.anuncio_id, cl.costo FROM publicidad.clic_anuncio cl
+                                               JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id) x
+                                       JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+                                       JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                                      WHERE x.costo > 0
+                                      GROUP BY cj.campana_publicitaria_id) g ON g.campana_publicitaria_id = c.id
+                         WHERE abs(c.presupuesto_consumido - COALESCE(g.costo, 0)) > 0.005 * COALESCE(g.cargos, 0)
+                         ORDER BY c.id
+                        """)
+                .fetch(f -> f.get("id", UUID.class));
+    }
 
     /** Las lineas nacen con la factura, en su misma transaccion, y tampoco se modifican. */
     public void detallar(DSLContext dsl, UUID facturaId, String moneda, List<Linea> lineas) {
@@ -79,6 +127,9 @@ public class FacturacionRepositorio {
                     .set(DSL.field("id", UUID.class), UUID.randomUUID())
                     .set(DSL.field("factura_publicidad_id", UUID.class), facturaId)
                     .set(DSL.field("campana_publicitaria_id", UUID.class), linea.campanaId())
+                    .set(
+                            DSL.field("periodo_consumo", String.class),
+                            linea.mes() == null ? null : linea.mes().toString())
                     .set(DSL.field("consumo", BigDecimal.class), linea.consumo())
                     .set(DSL.field("monto", BigDecimal.class), linea.monto())
                     .set(DSL.field("moneda", String.class), moneda)
@@ -127,6 +178,10 @@ public class FacturacionRepositorio {
             alta.execute();
         } catch (DataAccessException rechazo) {
             String mensaje = String.valueOf(rechazo.getMessage());
+            if (mensaje.contains("R-PUB-50")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(114, 4), "El mes " + periodo + " todavia no termino: no se liquida.");
+            }
             if (mensaje.contains("uq_factura_publicidad_comprobante")) {
                 throw new ErrorDeNegocio(CodigoError.de(114, 8), "Ese comprobante fiscal ya respalda otra factura.");
             }

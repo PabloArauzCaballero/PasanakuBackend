@@ -118,6 +118,8 @@ ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia 
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.linea_factura_publicidad ADD COLUMN IF NOT EXISTS periodo_consumo VARCHAR(7);
+COMMENT ON COLUMN publicidad.linea_factura_publicidad.periodo_consumo IS 'NULL';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;
 COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS 'la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_reservado INTEGER DEFAULT 0 NOT NULL;

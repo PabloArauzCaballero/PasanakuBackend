@@ -30,7 +30,7 @@ class CU104RechazosTest extends BaseDeErp {
         return transaccion.execute(t -> cobroCU.abrir(
                 new EntradaCuenta(
                         "FACTURA_PUBLICIDAD",
-                        UUID.randomUUID(),
+                        fixtura.facturaDePublicidad(UUID.randomUUID(), monto, "BOB"),
                         cliente,
                         new BigDecimal(monto),
                         "BOB",
@@ -135,7 +135,7 @@ class CU104RechazosTest extends BaseDeErp {
                     (origen_tipo, origen_id, monto, moneda, monto_cobrado, fecha_vencimiento, estado)
                 VALUES (?, ?, 100, 'BOB', 0, current_date + 10, 'PENDIENTE')
                 """;
-        UUID factura = UUID.randomUUID();
+        UUID factura = fixtura.facturaDePublicidad(UUID.randomUUID(), "100.00", "BOB");
         dsl.execute(cuenta, "FACTURA_PUBLICIDAD", factura);
 
         // Dos cuentas de la misma factura le cobrarian dos veces lo mismo al anunciante.

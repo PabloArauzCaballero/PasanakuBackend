@@ -490,19 +490,6 @@ SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE')
 $q$);
 
--- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
-SELECT pg_temp.debe_pasar('alta de la cuenta por cobrar de una factura de publicidad', $q$
-  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
-      monto_cobrado, fecha_vencimiento, estado)
-  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
-$q$);
-
-SELECT pg_temp.debe_fallar('R-CTB-30 segunda cuenta por cobrar de la misma factura', $q$
-  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
-      monto_cobrado, fecha_vencimiento, estado)
-  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
-$q$);
-
 -- R-CTB-07 · una depreciación por activo y período
 SELECT pg_temp.debe_fallar('R-CTB-07 activo con residual mayor al costo', $q$
   INSERT INTO activo_fijo (categoria_activo_fijo_id, codigo_inventario,
@@ -638,9 +625,17 @@ $q$);
 SELECT pg_temp.debe_fallar('R-PUB-40 factura de publicidad sin líneas que la expliquen', $q$
   INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
-  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-02', 100, 'BOB',
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-02', 100, 'BOB',
           'GENERADA', now());
   SET CONSTRAINTS tg_factura_publicidad_cuadra IMMEDIATE
+$q$);
+
+-- R-PUB-50 · solo un mes terminado, según el reloj de la base
+SELECT pg_temp.debe_fallar('R-PUB-50 factura de publicidad del mes en curso', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM'), 100, 'BOB',
+          'GENERADA', now())
 $q$);
 
 -- R-PUB-06 · un período de facturación por cuenta publicitaria
@@ -648,16 +643,41 @@ SELECT pg_temp.debe_pasar('alta de factura de publicidad', $q$
   INSERT INTO factura_publicidad (id, cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
   VALUES ('bb000000-0000-0000-0000-000000000080',
-          'bb000000-0000-0000-0000-000000000020', '2999-01', 100, 'BOB',
+          'bb000000-0000-0000-0000-000000000020', '2019-01', 100, 'BOB',
           'GENERADA', now());
   INSERT INTO linea_factura_publicidad (factura_publicidad_id, campana_publicitaria_id, consumo, monto, moneda)
   VALUES ('bb000000-0000-0000-0000-000000000080', 'bb000000-0000-0000-0000-000000000040', 100, 100, 'BOB')
 $q$);
 
+-- R-PUB-51 · una línea no cobra un mes posterior al de su factura
+SELECT pg_temp.debe_fallar('R-PUB-51 línea de un mes posterior al de su factura', $q$
+  INSERT INTO linea_factura_publicidad (factura_publicidad_id, campana_publicitaria_id, periodo_consumo, consumo, monto, moneda)
+  VALUES ('bb000000-0000-0000-0000-000000000080', 'bb000000-0000-0000-0000-000000000040', '2019-02', 1, 0, 'BOB')
+$q$);
+
+-- R-PUB-52 y R-CTB-30 · una factura de publicidad, una cuenta por cobrar, y por lo mismo
+SELECT pg_temp.debe_fallar('R-PUB-52 cuenta por cobrar por otro importe que la factura', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 99, 'BOB', 0, '2999-03-01', 'PENDIENTE')
+$q$);
+
+SELECT pg_temp.debe_pasar('alta de la cuenta por cobrar de una factura de publicidad', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-30 segunda cuenta por cobrar de la misma factura', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
+$q$);
+
 SELECT pg_temp.debe_fallar('R-PUB-06 segunda factura del mismo período', $q$
   INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
-  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-01', 200, 'BOB',
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-01', 200, 'BOB',
           'GENERADA', now())
 $q$);
 
@@ -665,7 +685,7 @@ $q$);
 SELECT pg_temp.debe_fallar('R-PUB-42 factura de publicidad con un comprobante que no corresponde', $q$
   INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
       monto_total, moneda, factura_electronica_id, estado, generada_en)
-  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-03', 100, 'BOB',
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-03', 100, 'BOB',
           gen_random_uuid(), 'FACTURADA', now())
 $q$);
 

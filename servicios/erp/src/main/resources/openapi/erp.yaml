@@ -46,6 +46,7 @@
 #   AP-CU104-03  CUENTA_YA_INCOBRABLE         · una cuenta incobrable no se cobra
 #   AP-CU104-04  FILTRO_DE_LISTADO_INVALIDO   · listado de cuentas: cursor a medias o estado desconocido
 #   AP-CU104-05  CUENTA_YA_ABIERTA            · una factura de publicidad tiene una sola cuenta (R-CTB-30)
+#   AP-CU104-06  CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes

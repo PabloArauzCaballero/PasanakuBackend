@@ -67,6 +67,9 @@ class PublicidadControllerWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad listados;
 
     @MockitoBean
@@ -138,14 +141,17 @@ class PublicidadControllerWebTest {
         @Test
         @DisplayName("CU-114 · el consumo del período viaja como cadena decimal")
         void consumo() throws Exception {
-            when(cu114.consumoDelPeriodo(any(), any(), any())).thenReturn(new BigDecimal("1250.75"));
+            when(cu114.consumoDelPeriodo(any(), any(), any()))
+                    .thenReturn(new CU114LiquidarPublicidad.Consumido(
+                            new BigDecimal("1250.75"), new BigDecimal("1300.00"), false));
 
             mvc.perform(get("/publicidad/cuentas/{id}/consumo", CUENTA)
                             .param("periodo", "2026-02")
                             .with(Sesiones.como("ANUNCIANTE", "PUBLICIDAD_ANUNCIANTES")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.periodo").value("2026-02"))
-                    .andExpect(jsonPath("$.total").value("1250.75"));
+                    .andExpect(jsonPath("$.total").value("1250.75"))
+                    .andExpect(jsonPath("$.aFacturar").value("1300.00"));
         }
 
         @Test

@@ -33,6 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
             CU112ModerarPieza.class,
             CU113EntregarAnuncio.class,
             CU114LiquidarPublicidad.class,
+            bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.class,
             CU138ConsultarCatalogoDeAliados.class,
             ConsultarListadosDePublicidad.class,
             PropiedadDeAnunciante.class

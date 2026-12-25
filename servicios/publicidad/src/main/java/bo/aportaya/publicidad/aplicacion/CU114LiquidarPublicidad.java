@@ -8,11 +8,10 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.ConsumoDelPeriodo;
+import bo.aportaya.publicidad.dominio.ConsumoSinFacturar;
 import bo.aportaya.publicidad.dominio.LineasDeFactura;
-import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
-import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio.ConsumoDelMes;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -22,6 +21,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,7 +76,7 @@ public class CU114LiquidarPublicidad {
      * opera, la base rechaza la impresion ajena y esconde lo ya gastado. La autorizacion la resolvio el controlador (el
      * permiso y {@link PropiedadDeAnunciante}); aca se trabaja como proceso del sistema, con la traza de la peticion.
      */
-    private static ContextoSesion comoProceso(ContextoSesion ctx) {
+    static ContextoSesion comoProceso(ContextoSesion ctx) {
         return ContextoSesion.deSistema(PROCESO, ctx.traza());
     }
 
@@ -90,9 +90,7 @@ public class CU114LiquidarPublicidad {
                     CodigoError.de(114, 7), "La cuenta por cobrar la abre erp al recibir la factura: no se manda.");
         }
         // AP-CU114-04 · hay una factura por mes: lo que se consuma despues de liquidar no se cobraria nunca.
-        var cierre =
-                mes.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toInstant().plus(MARGEN_DE_CIERRE);
-        if (ahora.toInstant().isBefore(cierre)) {
+        if (mes.isAfter(ultimoMesTerminado(reloj))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(114, 4), "El mes " + entrada.periodo() + " todavia no termino: no se liquida.");
         }
@@ -112,7 +110,8 @@ public class CU114LiquidarPublicidad {
                         Map.of("facturaPublicidadId", yaFacturado.get().toString()));
             }
 
-            var porCampana = enLaMonedaDeLaCuenta(facturacion.consumoPorCampana(dsl, cuenta.id(), mes));
+            // Lo del mes y lo que quedo afuera de los ya facturados: nada consumido se pierde (R-PUB-51).
+            var porCampana = sinFacturar(dsl, cuenta.id(), mes).paraLaFacturaDe(mes);
             var consumo = ConsumoDelPeriodo.de(porCampana);
             // AP-CU114-01 · no hay obligacion de facturar cero.
             if (consumo.estaVacio()) {
@@ -154,8 +153,14 @@ public class CU114LiquidarPublicidad {
         });
     }
 
+    /** El ultimo mes que ya se puede liquidar. La base exige lo mismo con su propio reloj (R-PUB-50). */
+    static YearMonth ultimoMesTerminado(Reloj reloj) {
+        return YearMonth.from(reloj.ahora().minus(MARGEN_DE_CIERRE).atZone(Reloj.ZONA))
+                .minusMonths(1);
+    }
+
     /** AP-CU114-05 · el contrato pide {@code YYYY-MM}, y {@code 2026-13} lo cumple. */
-    private static YearMonth mesDe(String periodo) {
+    static YearMonth mesDe(String periodo) {
         try {
             return YearMonth.parse(periodo);
         } catch (DateTimeParseException inexistente) {
@@ -163,24 +168,38 @@ public class CU114LiquidarPublicidad {
         }
     }
 
-    /** AP-CU114-06 · dos monedas no se suman ni se convierten: se corrige la campana antes de facturar. */
-    private static List<ConsumoDeCampana> enLaMonedaDeLaCuenta(ConsumoDelMes consumo) {
-        if (consumo.enOtraMoneda()) {
+    /** Lo que la cuenta no facturo todavia, visto hasta {@code mes}. */
+    private ConsumoSinFacturar sinFacturar(DSLContext dsl, UUID cuentaId, YearMonth mes) {
+        var consumos = facturacion.consumos(dsl, cuentaId, mes);
+        // AP-CU114-06 · dos monedas no se suman ni se convierten: se corrige la campana antes de facturar. Mira solo el
+        // mes
+        // que se factura: uno viejo en otra moneda no traba los siguientes, y lo avisa el control diario.
+        if (consumos.stream()
+                .anyMatch(c -> c.enOtraMoneda() && c.deCampana().mes().equals(mes))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(114, 6),
                     "Hay consumo en otra moneda que la de la cuenta: no se puede facturar junto.");
         }
-        return consumo.porCampana();
+        return new ConsumoSinFacturar(
+                consumos.stream().map(FacturacionRepositorio.Consumo::deCampana).toList(),
+                facturacion.facturados(dsl, cuentaId).getOrDefault(cuentaId, List.of()));
     }
 
-    /** Lo consumido en el mes, sin emitir nada: es lo que mira Contabilidad antes de correr. */
+    /** Lo del mes y lo que se facturaria ahora, sin emitir nada: es lo que mira Contabilidad antes de correr. */
     @Transactional(readOnly = true)
-    public BigDecimal consumoDelPeriodo(UUID cuentaId, String periodo, ContextoSesion ctx) {
+    public Consumido consumoDelPeriodo(UUID cuentaId, String periodo, ContextoSesion ctx) {
         YearMonth mes = mesDe(periodo);
-        return datos.conContexto(comoProceso(ctx), dsl -> ConsumoDelPeriodo.de(
-                        enLaMonedaDeLaCuenta(facturacion.consumoPorCampana(dsl, cuentaId, mes)))
-                .aFacturar());
+        return datos.conContexto(comoProceso(ctx), dsl -> {
+            var cuenta = sinFacturar(dsl, cuentaId, mes);
+            return new Consumido(
+                    new ConsumoDelPeriodo(cuenta.consumido(mes)).aFacturar(),
+                    ConsumoDelPeriodo.de(cuenta.paraLaFacturaDe(mes)).aFacturar(),
+                    cuenta.liquidado(mes));
+        });
     }
+
+    /** {@code aFacturar} suma lo que quedo afuera de meses ya liquidados; en un mes liquidado es cero. */
+    public record Consumido(BigDecimal total, BigDecimal aFacturar, boolean liquidado) {}
 
     public record Entrada(
             UUID cuentaPublicitariaId, String periodo, UUID facturaElectronicaId, UUID cuentaPorCobrarId) {}

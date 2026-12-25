@@ -1,10 +1,13 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +32,7 @@ public class CobranzasRepositorio {
             java.time.LocalDate vencimiento) {
 
         UUID id = UUID.randomUUID();
-        int filas = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+        var alta = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
@@ -39,9 +42,18 @@ public class CobranzasRepositorio {
                 .set(DSL.field("monto_cobrado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
-                .onConflictDoNothing()
-                .execute();
-        return filas == 0 ? Optional.empty() : Optional.of(id);
+                .onConflictDoNothing();
+        try {
+            return alta.execute() == 0 ? Optional.empty() : Optional.of(id);
+        } catch (DataAccessException rechazo) {
+            // Lo compara la base: la factura vive en publicidad, que este servicio no lee.
+            if (String.valueOf(rechazo.getMessage()).contains("R-PUB-52")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(104, 6),
+                        "La cuenta no coincide con la factura de publicidad: revisa la factura, el importe y la moneda.");
+            }
+            throw rechazo;
+        }
     }
 
     /** Lo que se cobra por ese origen, si ya tiene cuenta. */

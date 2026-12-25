@@ -30,7 +30,7 @@ class CU104Test extends BaseDeErp {
         return transaccion.execute(t -> cobroCU.abrir(
                 new EntradaCuenta(
                         "FACTURA_PUBLICIDAD",
-                        UUID.randomUUID(),
+                        fixtura.facturaDePublicidad(UUID.randomUUID(), monto, "BOB"),
                         cliente,
                         new BigDecimal(monto),
                         "BOB",

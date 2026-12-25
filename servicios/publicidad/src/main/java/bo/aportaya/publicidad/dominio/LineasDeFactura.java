@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.dominio;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -22,9 +23,14 @@ public final class LineasDeFactura {
 
     private LineasDeFactura() {}
 
-    public record ConsumoDeCampana(UUID campanaId, BigDecimal consumo) {}
+    /** {@code mes}: de cuando es el consumo. Vacio, el mes de la factura. */
+    public record ConsumoDeCampana(UUID campanaId, YearMonth mes, BigDecimal consumo) {
+        public ConsumoDeCampana(UUID campanaId, BigDecimal consumo) {
+            this(campanaId, null, consumo);
+        }
+    }
 
-    public record Linea(UUID campanaId, BigDecimal consumo, BigDecimal monto) {}
+    public record Linea(UUID campanaId, YearMonth mes, BigDecimal consumo, BigDecimal monto) {}
 
     public static List<Linea> repartir(BigDecimal total, List<ConsumoDeCampana> consumos) {
         BigDecimal suma = consumos.stream().map(ConsumoDeCampana::consumo).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -38,7 +44,7 @@ public final class LineasDeFactura {
                 .filter(c -> c.consumo().signum() > 0)
                 .sorted(Comparator.comparing(ConsumoDeCampana::consumo)
                         .reversed()
-                        .thenComparing(c -> c.campanaId().toString()))
+                        .thenComparing(c -> c.campanaId() + "|" + c.mes()))
                 .toList();
         List<BigDecimal> montos = new ArrayList<>();
         BigDecimal repartido = BigDecimal.ZERO;
@@ -52,7 +58,8 @@ public final class LineasDeFactura {
         List<Linea> lineas = new ArrayList<>();
         for (int i = 0; i < orden.size(); i++) {
             BigDecimal monto = i < sobran ? montos.get(i).add(CENTAVO) : montos.get(i);
-            lineas.add(new Linea(orden.get(i).campanaId(), orden.get(i).consumo(), monto));
+            lineas.add(new Linea(
+                    orden.get(i).campanaId(), orden.get(i).mes(), orden.get(i).consumo(), monto));
         }
         return List.copyOf(lineas);
     }
