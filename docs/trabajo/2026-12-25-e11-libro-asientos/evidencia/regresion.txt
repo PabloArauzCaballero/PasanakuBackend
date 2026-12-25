@@ -13,3 +13,10 @@ $ gradlew :servicios:nucleo-financiero:testBarrido webTest integrationTest --tes
   BUILD SUCCESSFUL in 1m 7s
   testBarrido 4 fallos 0 · webTest 188 fallos 0 · integrationTest 27 fallos 0 · salteadas 0
 Las 823 de integración no se repitieron después del arreglo.
+
+Control de rol real de #989 (aaa6a2f2a), corrido en una copia con las dos ramas unidas
+  antes: nucleo-financiero con_rol_real= 9, con las rutas del libro como huecos: ya corrían con SET ROLE svc_nucleo_financiero,
+         pero la prueba armaba la ruta por partes y el control no la reconocía
+  después de CU192RolRealTest: con_rol_real= 17; los cinco que siguen fallando son de #976
+$ integrationTest --tests '*CU192RolReal*' → pruebas 1 fallos 0
+La unión con #989 choca en docs/Arquitectura/_Arquitectura.md y docs/planes/00 Plan maestro.md: se resuelve al integrar.

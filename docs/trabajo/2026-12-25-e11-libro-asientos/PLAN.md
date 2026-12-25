@@ -87,6 +87,7 @@
 | H3.S1.M5 | (agregada, ídem) Propuesta a Contabilidad para los tres movimientos sin asiento | Solo cuentas que existen en el plan, sin implementar | sección en REPORTE + consulta del plan de cuentas en `evidencia/` | HECHO (propuesta escrita; la decisión es de Contabilidad) |
 | H3.S1.M6 | (agregada, P2-3 de R1) Permiso propio `CONTABILIDAD_LIBRO_LEER`, solo Contabilidad, Finanzas, Tesorería y Auditoría | Sistemas, identidades, fraude y seguridad reciben 403 aunque tengan `AUDITORIA_LEER`; el menú no lo muestra | `webTest --tests '*ControlContable*'`, `integrationTest` del libro, `quien-lee-el-libro.spec` | HECHO (`evidencia/permiso-del-libro.txt`) |
 | H3.S1.M7 | (agregada, P3 de R1) Fórmulas con espacio delante o signos de ancho completo en el CSV | Salen como texto | prueba de `CsvDelLibro` | HECHO (ídem) |
+| H3.S1.M8 | (agregada, pedido de la fusionadora) Cada ruta del libro a la vista del control de rol real de #989 (ADR-093) | Con su permiso responde y con el de la bitácora no, sin rastro | `integrationTest --tests '*CU192RolReal*'` y `verificar_rol_real.py` sobre la unión con #989 | HECHO (`evidencia/regresion.txt`) |
 | H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
 
 ## Riesgos y bloqueos previstos

@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 26 — 88,5 %.**
+> **AVANCE: 24 / 27 — 88,9 %.**
 
 # Reporte — E11: libro de asientos en el backoffice
 
@@ -19,6 +19,7 @@
 | H3.S1.M4 | Retiro real con su debe y haber, filtro, archivo igual al mayor y rechazo sin permiso, contra `nucleo-financiero` real | `playwright.real.config.ts` | PASS, 5 de 5 · `evidencia/contra-servidor-real.txt` |
 | H3.S1.M6 | Permiso propio para leer el libro; la bitácora ya no lo abre | `ControlContableWebTest`, `CU24LibroDeAsientosTest`, `quien-lee-el-libro.spec`, recorrido real | PASS · `evidencia/permiso-del-libro.txt` |
 | H3.S1.M7 | El archivo neutraliza fórmulas con espacios delante o signos de ancho completo | `CsvDelLibroTest` | PASS |
+| H3.S1.M8 | Las ocho rutas del libro con el rol real de la base, con y sin permiso | `CU192RolRealTest`; `verificar_rol_real.py` unido a #989 | PASS; ninguna de este trabajo figura como hueco |
 | H3.S1.M5 | Propuesta para los movimientos sin asiento | base real con `ROLLBACK` | Escrita abajo; falta la decisión |
 
 ## A medias
