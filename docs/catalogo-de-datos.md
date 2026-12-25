@@ -9802,6 +9802,37 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 
+### `codigo_de_entrega`
+
+**Qué es.** un código de ocho dígitos, de un solo uso, que quien compró muestra al recibir.
+
+**Para qué sirve**: que la entrega la autorice quien pagó. Con él, el negocio confirma y cobra.
+
+**Por qué existe.** si el negocio pudiera confirmar solo, la retención no protegería a nadie. La base exige un código usado para pasar la compra a `ENTREGA_CONFIRMADA` (R-PUB-21).
+
+- `compra_a_aliado_id`: la compra que entrega.
+- `codigo_hash`: HMAC-SHA-256 del código con un secreto del servicio; el código nunca se guarda.
+- `emitido_en`: cuándo se pidió.
+- `vence_en`: hasta cuándo sirve (10 minutos, sin pasar del vencimiento de la compra).
+- `intentos`: cuántas veces se escribió mal; al llegar al tope hay que pedir otro.
+- `usado_en`: cuándo se usó; una sola vez.
+- `anulado_en`: cuándo dejó de valer porque se pidió otro.
+
+**Casos de uso que la nombran.** CU-160 Entregar una compra con un código de un solo uso
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`. Reglas nombradas: `ck_codigo_de_entrega_vigencia`, `ck_codigo_de_entrega_cierre`, `ck_codigo_de_entrega_hash`, `uq_codigo_de_entrega_vigente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `compra_a_aliado_id` | UUID | la compra que entrega. | UUID, obligatoria, referencia a `compra_a_aliado`, índice b-tree. | NINGUNA |
+| `codigo_hash` | VARCHAR(64) | HMAC-SHA-256 del código con un secreto del servicio; el código nunca se guarda. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
+| `emitido_en` | TIMESTAMPTZ | cuándo se pidió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `vence_en` | TIMESTAMPTZ | hasta cuándo sirve (10 minutos, sin pasar del vencimiento de la compra). | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `intentos` | SMALLINT | cuántas veces se escribió mal; al llegar al tope hay que pedir otro. | SMALLINT, obligatoria. | NINGUNA |
+| `usado_en` | TIMESTAMPTZ | cuándo se usó; una sola vez. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `anulado_en` | TIMESTAMPTZ | cuándo dejó de valer porque se pidió otro. | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `compra_a_aliado`
 
 **Qué es.** la compra de una oferta de la tienda por una persona, con su estado (`PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA`, o `LIBERADA` / `RECHAZADA` / `PAGO_FALLIDO`), el precio fijado por el servidor y su moneda.
@@ -9810,9 +9841,13 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** sin ella, un doble envío crearía dos retenciones (`clave_idempotencia` UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería más de una vez.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
+- `sucursal_socio_id`: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).
+- `entregada_en`: cuándo se confirmó la entrega con el código.
+- `entregada_por`: qué usuario del negocio la confirmó.
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `publicacion_comercial`, `socio_comercial`. La referencian `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`.
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-160 Entregar una compra con un código de un solo uso · CU-161 Administrar las sucursales del socio
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `publicacion_comercial`, `socio_comercial`, `sucursal_socio`. La referencian `codigo_de_entrega`, `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9831,6 +9866,9 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `motivo_cierre` | VARCHAR(40) | Atributo que representa motivo cierre en el modelo de `compra_a_aliado`. | VARCHAR(40), opcional. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `sucursal_socio_id` | UUID | la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17). | UUID, opcional, referencia a `sucursal_socio`, índice b-tree. | NINGUNA |
+| `entregada_en` | TIMESTAMPTZ | cuándo se confirmó la entrega con el código. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `entregada_por` | UUID | qué usuario del negocio la confirmó. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 
 ### `compra_a_aliado_operacion`
 
@@ -9840,7 +9878,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** la clave de la compra identifica la compra, no las operaciones posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`)
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-160 Entregar una compra con un código de un solo uso
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`.
 
@@ -10356,7 +10394,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `anuncio`, `publicacion_comercial`, `revision_creativa`. Reglas nombradas: `ix_pieza_creativa_busqueda`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `anuncio`, `publicacion_comercial`, `publicacion_imagen`, `revision_creativa`. Reglas nombradas: `ix_pieza_creativa_busqueda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10375,9 +10413,9 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** `pieza_creativa` describe qué se muestra, no qué se vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o se retira sin volver a moderar). Es la primera tabla de `CommercialPublication` (M16, `docs/planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
-**Casos de uso que la nombran.** CU-138 Consultar el catálogo de aliados · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-138 Consultar el catálogo de aliados · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio · CU-162 Guardar publicaciones de la tienda
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `categoria_comercial`, `pieza_creativa`, `socio_comercial`. La referencian `compra_a_aliado`, `fila_importacion_catalogo`, `resena_compra`. Reglas nombradas: `ck_publicacion_comercial_vigencia`, `ck_publicacion_comercial_moneda`, `ix_publicacion_comercial_catalogo`, `ck_publicacion_comercial_stock`, `ix_publicacion_comercial_categoria_catalogo`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `categoria_comercial`, `pieza_creativa`, `socio_comercial`. La referencian `compra_a_aliado`, `fila_importacion_catalogo`, `publicacion_guardada`, `publicacion_imagen`, `resena_compra`. Reglas nombradas: `ck_publicacion_comercial_vigencia`, `ck_publicacion_comercial_moneda`, `ix_publicacion_comercial_catalogo`, `ck_publicacion_comercial_stock`, `ix_publicacion_comercial_categoria_catalogo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10395,6 +10433,60 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `stock_reservado` | INTEGER | Atributo que representa stock reservado en el modelo de `publicacion_comercial`. | INTEGER, obligatoria. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `publicacion_guardada`
+
+**Qué es.** una publicación que una persona marcó para ver después.
+
+**Para qué sirve**: la lista «Guardados» de la tienda.
+
+**Por qué existe.** es dato de la persona y tiene que seguirla entre teléfonos. Solo ella la ve (política de fila) y no se le informa al negocio.
+
+- `usuario_id`: quien la guardó.
+- `publicacion_comercial_id`: lo que guardó; una vez por persona (R-PUB-19).
+- `guardada_en`: cuándo.
+- `quitada_en`: cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive.
+
+**Casos de uso que la nombran.** CU-162 Guardar publicaciones de la tienda
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `publicacion_comercial`. Reglas nombradas: `uq_publicacion_guardada_persona`, `ix_publicacion_guardada_lista`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | quien la guardó. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `publicacion_comercial_id` | UUID | lo que guardó; una vez por persona (R-PUB-19). | UUID, obligatoria, referencia a `publicacion_comercial`, índice b-tree. | NINGUNA |
+| `guardada_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `quitada_en` | TIMESTAMPTZ | cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `publicacion_imagen`
+
+**Qué es.** una foto adicional de una publicación.
+
+**Para qué sirve**: mostrar el producto desde varios ángulos. La portada sigue siendo la pieza de la publicación.
+
+**Por qué existe.** una pieza creativa tiene un solo recurso. Cada foto es su propia pieza para reusar la moderación previa (R-PUB-04) sin sacar de la venta un producto por sumarle una foto.
+
+- `publicacion_comercial_id`: la publicación que ilustra.
+- `pieza_creativa_id`: la pieza con el archivo y su moderación; una pieza es una sola foto.
+- `orden`: su lugar, de 1 a 9 (R-PUB-18).
+- `texto_alternativo`: qué muestra, para quien no la ve.
+- `creada_en`: cuándo se subió.
+- `quitada_en`: cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación.
+
+**Casos de uso que la nombran.** CU-147 Gestionar los productos del socio
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `pieza_creativa`, `publicacion_comercial`. Reglas nombradas: `ck_publicacion_imagen_orden`, `uq_publicacion_imagen_orden`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `publicacion_comercial_id` | UUID | la publicación que ilustra. | UUID, obligatoria, referencia a `publicacion_comercial`, índice b-tree. | NINGUNA |
+| `pieza_creativa_id` | UUID | la pieza con el archivo y su moderación; una pieza es una sola foto. | UUID, obligatoria, referencia a `pieza_creativa`, restricción única. | NINGUNA |
+| `orden` | SMALLINT | su lugar, de 1 a 9 (R-PUB-18). | SMALLINT, obligatoria. | NINGUNA |
+| `texto_alternativo` | VARCHAR(160) | qué muestra, para quien no la ve. | VARCHAR(160), opcional. | NINGUNA |
+| `creada_en` | TIMESTAMPTZ | cuándo se subió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `quitada_en` | TIMESTAMPTZ | cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación. | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `representante_socio_comercial`
 
 **Qué es.** el vínculo entre un usuario y el socio comercial al que representa, `ACTIVO` o `REVOCADO`, con quién lo registró.
@@ -10403,7 +10495,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`) · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`)
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`) · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`) · CU-160 Entregar una compra con un código de un solo uso · CU-161 Administrar las sucursales del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `socio_comercial`. La referencian `permiso_usuario_socio`, `sucursal_usuario_socio`. Reglas nombradas: `uq_representante_socio_usuario`.
 
@@ -10542,7 +10634,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** sin `anunciante`, cada tabla de campaña necesitaría dos FK opcionales (una a organizador, otra a socio comercial) repetidas en cada entidad de la cadena. Con `anunciante` como punto único, el resto del módulo es agnóstico a quién hay detrás.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-144 Cargar el catálogo de un socio · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`) · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-144 Cargar el catálogo de un socio · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`) · CU-147 Gestionar los productos del socio · CU-161 Administrar las sucursales del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `actuacion_expediente_kyb`, `anunciante`, `beneficiario_final_socio`, `compra_a_aliado`, `documento_socio_comercial`, `expediente_kyb_socio`, `importacion_catalogo`, `paquete_asignado_socio`, `publicacion_comercial`, `representante_socio_comercial`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ix_socio_comercial_busqueda`.
 

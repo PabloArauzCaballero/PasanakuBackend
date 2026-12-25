@@ -58,6 +58,7 @@ normas: [Política comercial interna, Regla 96.6 (listados y búsqueda), Regla 9
 | 2c | `categoria` que no existe o está inactiva | 400 `AP-CU140-03` (la app solo ofrece las activas) |
 | 2d | `q` con menos de 2 o más de 80 caracteres después de normalizar | 400 `AP-CU140-04` |
 | 2e | `cursor` que no corresponde al `orden` pedido, o `cursor` junto con `despuesDeFecha`/`despuesDeId` | 400 `AP-CU140-05` |
+| 2f | `lat` sin `lon` o al revés; `radioKm` o `orden=CERCANIA` sin ubicación | 400 `AP-CU140-06` |
 | 3a | Nada coincide | Página vacía (200); la app dice qué filtro quitar |
 | 5a | El socio no existe, no está `ACTIVO` o no tiene nada a la venta | 404 igual en todos los casos: no se cuenta por qué |
 | — | Sin sesión / con otro rol | 401 / 403 |
@@ -85,7 +86,10 @@ export const FiltrosCU140 = z.object({
   precioMax: z.string().regex(/^\d+\.\d{2}$/).optional(),
   entregaMaxDias: z.number().int().min(1).max(30).optional(),
   calificacionMin: z.number().int().min(1).max(5).optional(),
-  orden: z.enum(['RECIENTES', 'PRECIO_ASC', 'PRECIO_DESC', 'MEJOR_CALIFICADOS']).default('RECIENTES'),
+  orden: z.enum(['RECIENTES', 'PRECIO_ASC', 'PRECIO_DESC', 'MEJOR_CALIFICADOS', 'CERCANIA']).default('RECIENTES'),
+  lat: z.string().optional(), // WGS 84, como mucho dos decimales: posición aproximada
+  lon: z.string().optional(),
+  radioKm: z.number().int().min(1).max(500).optional(),
   limite: z.number().int().min(1).max(50).default(20),
   cursor: z.string().max(200).optional(),
 }).strict()
@@ -96,6 +100,7 @@ export const ErroresCU140 = {
   CATEGORIA_DESCONOCIDA: 'AP-CU140-03',
   BUSQUEDA_FUERA_DE_RANGO: 'AP-CU140-04',
   CURSOR_INVALIDO: 'AP-CU140-05',
+  UBICACION_INCOMPLETA: 'AP-CU140-06',
 } as const
 ```
 
@@ -106,6 +111,7 @@ export const ErroresCU140 = {
 | `CATEGORIA_DESCONOCIDA` | El código de categoría no existe o está inactivo |
 | `BUSQUEDA_FUERA_DE_RANGO` | `q` normalizado tiene menos de 2 o más de 80 caracteres |
 | `CURSOR_INVALIDO` | El cursor no se puede leer, es de otro orden, o viene junto con el cursor de 1.1.0 |
+| `UBICACION_INCOMPLETA` | Falta una de las dos coordenadas, o se pide radio o cercanía sin ubicación |
 
 ## Descomposición atómica
 
@@ -165,9 +171,18 @@ Entonces recibe 404 igual que para un socio que no existe
 Dado un socio ACTIVO con dos compras entregadas y una reseña de 4 estrellas
 Cuando el participante abre su página
 Entonces ve ventasConfirmadas 2, promedio 4.0 con 1 reseña, y ningún dato de contacto ni documento
+
+Dadas ofertas de negocios con sucursales a distintas distancias
+Cuando el participante ordena por CERCANIA y recorre todas las páginas
+Entonces ve cada oferta una sola vez, de la más cercana a la más lejana, y al final las que no tienen sucursal
+
+Dadas ofertas con sucursal cerca y lejos de donde está la persona
+Cuando filtra por un radio de 5 km con cualquier orden
+Entonces solo ve las que tienen una sucursal activa adentro
 ```
 
 ## Ver también
 
 [[CU-138 Consultar el catálogo de aliados]] · [[CU-141 Calificar y reseñar una compra]] ·
-[[CU-142 Sugerir al socio]]
+[[CU-142 Sugerir al socio]] · [[CU-161 Administrar las sucursales del socio]] ·
+[[CU-162 Guardar publicaciones de la tienda]]

@@ -25,9 +25,12 @@ Las **71 claves foráneas** que salen de las tablas de este módulo.
 | [[campana_publicitaria.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[clic_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | no |
 | [[clic_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[codigo_de_entrega.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[compra_a_aliado.entregada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] | [[sucursal_socio]] | — | sí |
 | [[compra_a_aliado_operacion.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[conjunto_anuncios.campana_publicitaria_id → campana_publicitaria]] | [[campana_publicitaria]] | — | no |
 | [[conjunto_anuncios.espacio_publicitario_id → espacio_publicitario]] | [[espacio_publicitario]] | — | no |
@@ -66,6 +69,10 @@ Las **71 claves foráneas** que salen de las tablas de este módulo.
 | [[publicacion_comercial.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | sí |
 | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[publicacion_guardada.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
+| [[publicacion_guardada.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[publicacion_imagen.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
+| [[publicacion_imagen.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[representante_socio_comercial.registrado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[representante_socio_comercial.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |

@@ -66,6 +66,7 @@ append_only: false
 | [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
 | [[representante_socio_comercial]] | `socio_comercial_id` | 14 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
 | [[resena_compra]] | `socio_comercial_id` | 14 | [[resena_compra.socio_comercial_id → socio_comercial]] |
+| [[sucursal_socio]] | `socio_comercial_id` | 14 | [[sucursal_socio.socio_comercial_id → socio_comercial]] |
 | [[sugerencia_socio]] | `socio_comercial_id` | 14 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] |
 
 ## Entidades vecinas

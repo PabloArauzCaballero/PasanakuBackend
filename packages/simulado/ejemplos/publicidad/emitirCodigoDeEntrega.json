@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "emitirCodigoDeEntrega",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/codigo-de-entrega",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "codigo": "04821937",
+        "contenidoQr": "APORTAYA:ENTREGA:1:5e7a0000-0000-4000-8000-000000000503:04821937",
+        "venceEn": "2030-01-15T10:40:00Z",
+        "intentos": 5
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "codigo": "00000000",
+        "contenidoQr": "APORTAYA:ENTREGA:1:5e7a0000-0000-4000-8000-000000000503:00000000",
+        "venceEn": "2030-01-15T10:40:00Z",
+        "intentos": 5
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "codigo": "90000001",
+        "contenidoQr": "APORTAYA:ENTREGA:1:5e7a0000-0000-4000-8000-000000000503:90000001",
+        "venceEn": "2026-01-15T10:31:00Z",
+        "intentos": 5
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "codigo": "04821937",
+        "contenidoQr": "APORTAYA:ENTREGA:1:5e7a0000-0000-4000-8000-000000000503:04821937",
+        "venceEn": "2030-01-15T10:40:00Z",
+        "intentos": 5
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Compra sin entrega pendiente",
+        "detalle": {},
+        "trazaId": "traza-emitirCodigoDeEntrega-rechazo"
+      }
+    }
+  }
+}

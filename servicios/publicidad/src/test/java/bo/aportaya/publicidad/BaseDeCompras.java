@@ -6,11 +6,16 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
+import bo.aportaya.publicidad.aplicacion.CU160EntregarConCodigo;
 import bo.aportaya.publicidad.consumo.ConsumidorDeLiberacionesKafka;
+import bo.aportaya.publicidad.infraestructura.CodigosDeEntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
+import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -18,7 +23,10 @@ import org.junit.jupiter.api.BeforeEach;
  * Armado comun de las pruebas de CU-139 (CORR-C H5) contra PostgreSQL real. {@code nucleo-financiero} es el DOBLE
  * DECLARADO {@link DobleDeNucleo} del contrato {@code BilleteraDeCompras} (regla 65). Datos SINTETICOS.
  */
-abstract class BaseDeCompras extends BaseDePublicidad {
+abstract class BaseDeCompras extends BaseDeLaTienda {
+
+    /** SINTETICO: solo de estas pruebas. */
+    static final String SECRETO = "secreto-sintetico-de-las-pruebas-de-entrega";
 
     DobleDeNucleo nucleo;
     CU139ComprarAAliado cu139;
@@ -37,6 +45,8 @@ abstract class BaseDeCompras extends BaseDePublicidad {
                 datos,
                 new CompraAAliadoRepositorio(),
                 nucleo,
+                new CU160EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
+                new SucursalesRepositorio(),
                 transaccion.getTransactionManager(),
                 Reloj.delSistema(),
                 7);
@@ -60,7 +70,20 @@ abstract class BaseDeCompras extends BaseDePublicidad {
 
     Vista comprar(String clave, UUID publicacion, String monto) {
         return cu139.comprar(
-                new EntradaCompra(publicacion, billetera, new BigDecimal(monto), "BOB"), clave, contextoDe(comprador));
+                new EntradaCompra(publicacion, billetera, new BigDecimal(monto), "BOB", Optional.empty()),
+                clave,
+                contextoDe(comprador));
+    }
+
+    /** El codigo que quien compro pide en su app cuando tiene el producto (CU-160). */
+    String codigoDe(Vista compra) {
+        return cu139.emitirCodigo(compra.compraId(), contextoDe(comprador)).codigo();
+    }
+
+    /** El negocio confirma con el codigo de quien compro; si la entrega ya se confirmo, el codigo no se pide de nuevo. */
+    Vista confirmar(Vista compra, String clave, UUID quien) {
+        String codigo = "RETENIDA".equals(estado(compra.compraId())) ? codigoDe(compra) : null;
+        return cu139.confirmarEntrega(compra.compraId(), codigo, clave, contextoDe(quien));
     }
 
     String evento(Vista compra) {
@@ -116,5 +139,24 @@ abstract class BaseDeCompras extends BaseDePublicidad {
                 OffsetDateTime.now(ZoneOffset.UTC).minusDays(1),
                 stock);
         return id;
+    }
+
+    Vista comprarEn(UUID publicacion, UUID sucursal) {
+        return cu139.comprar(
+                new EntradaCompra(publicacion, billetera, new BigDecimal("120.00"), "BOB", Optional.of(sucursal)),
+                UUID.randomUUID().toString(),
+                contextoDe(comprador));
+    }
+
+    static UUID sucursal(UUID socioId, String estado) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        INSERT INTO publicidad.sucursal_socio (socio_comercial_id, nombre, direccion, ciudad, latitud, longitud, horario, estado, clave_idempotencia, actualizada_en)
+                        VALUES (?, gen_random_uuid()::text, 'Calle de prueba', 'La Paz', -16.5, -68.13, '[]', ?, gen_random_uuid()::text, now()) RETURNING id
+                        """,
+                        socioId,
+                        estado)
+                .get(0, UUID.class);
     }
 }

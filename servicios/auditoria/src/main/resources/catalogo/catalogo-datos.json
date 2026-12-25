@@ -61362,6 +61362,26 @@
       "obligatoria": true
      },
      {
+      "columna": "entregada_por",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_entregada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "publicacion_guardada",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_guardada_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
       "columna": "usuario_id",
       "tabla": "representante_socio_comercial",
       "esquema": "publicidad",
@@ -82949,6 +82969,138 @@
    ]
   },
   {
+   "tabla": "codigo_de_entrega",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "un código de ocho dígitos, de un solo uso, que quien compró muestra al recibir.\n\nPara qué sirve: que la entrega la autorice quien pagó. Con él, el negocio confirma y cobra.",
+    "porQue": "si el negocio pudiera confirmar solo, la retención no protegería a nadie. La base exige un código usado para pasar la compra a ENTREGA_CONFIRMADA (R-PUB-21).\n\n- compra_a_aliado_id: la compra que entrega.\n- codigo_hash: HMAC-SHA-256 del código con un secreto del servicio; el código nunca se guarda.\n- emitido_en: cuándo se pidió.\n- vence_en: hasta cuándo sirve (10 minutos, sin pasar del vencimiento de la compra).\n- intentos: cuántas veces se escribió mal; al llegar al tope hay que pedir otro.\n- usado_en: cuándo se usó; una sola vez.\n- anulado_en: cuándo dejó de valer porque se pidió otro."
+   },
+   "reglas": [
+    "ck_codigo_de_entrega_vigencia",
+    "ck_codigo_de_entrega_cierre",
+    "ck_codigo_de_entrega_hash",
+    "uq_codigo_de_entrega_vigente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "compra_a_aliado_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "compra_a_aliado",
+     "negocio": "la compra que entrega.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a compra_a_aliado, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "codigo_hash",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "HMAC-SHA-256 del código con un secreto del servicio; el código nunca se guarda.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(64), obligatoria, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "emitido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "hasta cuándo sirve (10 minutos, sin pasar del vencimiento de la compra).",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "intentos",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuántas veces se escribió mal; al llegar al tope hay que pedir otro.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se usó; una sola vez.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "anulado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo dejó de valer porque se pidió otro.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "compra_a_aliado_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_codigo_de_entrega_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de compra_a_aliado. Reglas nombradas: ck_codigo_de_entrega_vigencia, ck_codigo_de_entrega_cierre, ck_codigo_de_entrega_hash, uq_codigo_de_entrega_vigente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-160",
+     "titulo": "Entregar una compra con un código de un solo uso",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "compra_a_aliado",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -82958,7 +83110,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "la compra de una oferta de la tienda por una persona, con su estado (PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA, o LIBERADA / RECHAZADA / PAGO_FALLIDO), el precio fijado por el servidor y su moneda.\n\nPara qué sirve: orquesta la saga de CU-139 desde publicidad y atribuye cada pago al aliado que corresponde, cosa que el libro no hace (núcleo acredita una sola obligación con aliados por moneda). La plata no pasa por acá: cuenta_billetera_id, retencion_id y transaccion_pago_id son referencias lógicas a nucleo_financiero, sin clave foránea (regla 98.1.1).",
-    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez."
+    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez.\n\n- sucursal_socio_id: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).\n- entregada_en: cuándo se confirmó la entrega con el código.\n- entregada_por: qué usuario del negocio la confirmó."
    },
    "reglas": [
     "ck_compra_a_aliado_moneda",
@@ -83123,6 +83275,40 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "sucursal_socio_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "sucursal_socio",
+     "negocio": "la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a sucursal_socio, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "entregada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se confirmó la entrega con el código.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "entregada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "qué usuario del negocio la confirmó.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
     }
    ],
    "relaciones": {
@@ -83156,9 +83342,39 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "sucursal_socio_id",
+      "tabla": "sucursal_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_sucursal_socio_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "entregada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_entregada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": [
+     {
+      "columna": "compra_a_aliado_id",
+      "tabla": "codigo_de_entrega",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_codigo_de_entrega_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
      {
       "columna": "compra_a_aliado_id",
       "tabla": "resena_compra",
@@ -83191,7 +83407,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial. La referencian compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -83251,6 +83467,16 @@
        "operationId": "listarVentasDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-160",
+     "titulo": "Entregar una compra con un código de un solo uso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-161",
+     "titulo": "Administrar las sucursales del socio",
+     "endpoints": []
     }
    ]
   },
@@ -83368,6 +83594,11 @@
        "operationId": "listarCatalogoDeAliados"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-160",
+     "titulo": "Entregar una compra con un código de un solo uso",
+     "endpoints": []
     }
    ]
   },
@@ -86485,6 +86716,16 @@
      },
      {
       "columna": "pieza_creativa_id",
+      "tabla": "publicacion_imagen",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_imagen_pieza_creativa_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "pieza_creativa_id",
       "tabla": "revision_creativa",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -86505,7 +86746,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, publicacion_imagen, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -86800,6 +87041,26 @@
      },
      {
       "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_imagen",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_imagen_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_guardada",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_guardada_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
       "tabla": "fila_importacion_catalogo",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -86820,7 +87081,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de categoria_comercial, pieza_creativa, socio_comercial. La referencian compra_a_aliado, fila_importacion_catalogo, resena_compra. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock, ix_publicacion_comercial_categoria_catalogo.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de categoria_comercial, pieza_creativa, socio_comercial. La referencian compra_a_aliado, fila_importacion_catalogo, publicacion_guardada, publicacion_imagen, resena_compra. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock, ix_publicacion_comercial_categoria_catalogo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -86862,6 +87123,256 @@
      "titulo": "Cargar el catálogo de un socio",
      "endpoints": []
     },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-162",
+     "titulo": "Guardar publicaciones de la tienda",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "publicacion_guardada",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una publicación que una persona marcó para ver después.\n\nPara qué sirve: la lista «Guardados» de la tienda.",
+    "porQue": "es dato de la persona y tiene que seguirla entre teléfonos. Solo ella la ve (política de fila) y no se le informa al negocio.\n\n- usuario_id: quien la guardó.\n- publicacion_comercial_id: lo que guardó; una vez por persona (R-PUB-19).\n- guardada_en: cuándo.\n- quitada_en: cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive."
+   },
+   "reglas": [
+    "uq_publicacion_guardada_persona",
+    "ix_publicacion_guardada_lista"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quien la guardó.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "publicacion_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "publicacion_comercial",
+     "negocio": "lo que guardó; una vez por persona (R-PUB-19).",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a publicacion_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "guardada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "quitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_guardada_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_guardada_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial. Reglas nombradas: uq_publicacion_guardada_persona, ix_publicacion_guardada_lista.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-162",
+     "titulo": "Guardar publicaciones de la tienda",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "publicacion_imagen",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una foto adicional de una publicación.\n\nPara qué sirve: mostrar el producto desde varios ángulos. La portada sigue siendo la pieza de la publicación.",
+    "porQue": "una pieza creativa tiene un solo recurso. Cada foto es su propia pieza para reusar la moderación previa (R-PUB-04) sin sacar de la venta un producto por sumarle una foto.\n\n- publicacion_comercial_id: la publicación que ilustra.\n- pieza_creativa_id: la pieza con el archivo y su moderación; una pieza es una sola foto.\n- orden: su lugar, de 1 a 9 (R-PUB-18).\n- texto_alternativo: qué muestra, para quien no la ve.\n- creada_en: cuándo se subió.\n- quitada_en: cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación."
+   },
+   "reglas": [
+    "ck_publicacion_imagen_orden",
+    "uq_publicacion_imagen_orden"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicacion_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "publicacion_comercial",
+     "negocio": "la publicación que ilustra.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a publicacion_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "pieza_creativa_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "pieza_creativa",
+     "negocio": "la pieza con el archivo y su moderación; una pieza es una sola foto.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a pieza_creativa, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "orden",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "su lugar, de 1 a 9 (R-PUB-18).",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto_alternativo",
+     "tipo": "VARCHAR(160)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "qué muestra, para quien no la ve.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(160), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se subió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "quitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_imagen_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "pieza_creativa_id",
+      "tabla": "pieza_creativa",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_imagen_pieza_creativa_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pieza_creativa, publicacion_comercial. Reglas nombradas: ck_publicacion_imagen_orden, uq_publicacion_imagen_orden.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
     {
      "casoDeUso": "CU-147",
      "titulo": "Gestionar los productos del socio",
@@ -87139,6 +87650,16 @@
        "operationId": "editarPerfilDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-160",
+     "titulo": "Entregar una compra con un código de un solo uso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-161",
+     "titulo": "Administrar las sucursales del socio",
+     "endpoints": []
     }
    ]
   },
@@ -88113,6 +88634,16 @@
      },
      {
       "columna": "socio_comercial_id",
+      "tabla": "sucursal_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sucursal_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
       "tabla": "representante_socio_comercial",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -88300,6 +88831,217 @@
     {
      "casoDeUso": "CU-147",
      "titulo": "Gestionar los productos del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-161",
+     "titulo": "Administrar las sucursales del socio",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "sucursal_socio",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "un local de un negocio verificado, con dirección, ubicación, horario y estado.\n\nPara qué sirve: que quien compra elija dónde retirar y que la tienda ordene por cercanía.",
+    "porQue": "sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a INACTIVA, porque sus compras la siguen nombrando (R-PUB-17).\n\n- socio_comercial_id: el negocio dueño.\n- nombre: cómo la llama el negocio; único dentro de él, sin distinguir mayúsculas ni acentos.\n- direccion: la dirección que ve quien compra.\n- ciudad: la ciudad o localidad, escrita por el negocio (no es un catálogo oficial).\n- referencia: cómo llegar.\n- latitud: grados WGS 84 con seis decimales.\n- longitud: grados WGS 84 con seis decimales.\n- horario: lista de tramos {dia, abre, cierra} en hora de Bolivia; dia de 1 (lunes) a 7 (domingo). Vacía = a consultar.\n- estado: ACTIVA o INACTIVA; inactiva no se ofrece para compras nuevas.\n- clave_idempotencia: la clave del alta; repetirla devuelve la misma sucursal.\n- creada_en: cuándo se dio de alta.\n- actualizada_en: la última edición."
+   },
+   "reglas": [
+    "ck_sucursal_socio_ubicacion",
+    "ck_sucursal_socio_horario",
+    "uq_sucursal_socio_nombre",
+    "ix_sucursal_socio_ubicacion"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "el negocio dueño.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cómo la llama el negocio; único dentro de él, sin distinguir mayúsculas ni acentos.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "direccion",
+     "tipo": "VARCHAR(250)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la dirección que ve quien compra.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(250), obligatoria, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "ciudad",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la ciudad o localidad, escrita por el negocio (no es un catálogo oficial).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia",
+     "tipo": "VARCHAR(200)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cómo llegar.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(200), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "latitud",
+     "tipo": "DECIMAL(8,6)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "grados WGS 84 con seis decimales.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(8,6), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "longitud",
+     "tipo": "DECIMAL(9,6)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "grados WGS 84 con seis decimales.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(9,6), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "horario",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "lista de tramos {dia, abre, cierra} en hora de Bolivia; dia de 1 (lunes) a 7 (domingo). Vacía = a consultar.",
+     "origenNegocio": "ficha",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "ACTIVA o INACTIVA; inactiva no se ofrece para compras nuevas.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del alta; repetirla devuelve la misma sucursal.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se dio de alta.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la última edición.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sucursal_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "sucursal_socio_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_sucursal_socio_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de socio_comercial. La referencian compra_a_aliado. Reglas nombradas: ck_sucursal_socio_ubicacion, ck_sucursal_socio_horario, uq_sucursal_socio_nombre, ix_sucursal_socio_ubicacion.",
+   "clasificacion": {
+    "personales": 1,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-139",
+     "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": [
+      {
+       "servicio": "publicidad",
+       "metodo": "PATCH",
+       "ruta": "/socios/{socioId}/productos/{publicacionId}",
+       "operationId": "editarProductoDelSocio"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-161",
+     "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
    ]

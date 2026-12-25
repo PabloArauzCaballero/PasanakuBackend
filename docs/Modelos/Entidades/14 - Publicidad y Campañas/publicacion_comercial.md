@@ -65,7 +65,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[categoria_comercial]] · [[compra_a_aliado]] · [[fila_importacion_catalogo]] · [[pieza_creativa]] · [[resena_compra]] · [[socio_comercial]]
+[[categoria_comercial]] · [[compra_a_aliado]] · [[fila_importacion_catalogo]] · [[pieza_creativa]] · [[publicacion_guardada]] · [[publicacion_imagen]] · [[resena_compra]] · [[socio_comercial]]
 
 ## Notas del modelo
 

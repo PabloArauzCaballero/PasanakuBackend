@@ -30,8 +30,8 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
     void confirmarEntrega() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         String clave = UUID.randomUUID().toString();
-        Vista pagada = cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante));
-        Vista otra = cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante));
+        Vista pagada = confirmar(compra, clave, representante);
+        Vista otra = confirmar(compra, clave, representante);
 
         assertThat(pagada.estado()).isEqualTo("PAGADA");
         assertThat(otra.estado()).isEqualTo("PAGADA");
@@ -63,8 +63,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
                 revocado,
                 revocado);
         for (UUID ajeno : List.of(comprador, fixtura.usuario(), deOtroSocio, revocado)) {
-            assertThatThrownBy(() -> cu139.confirmarEntrega(
-                            compra.compraId(), UUID.randomUUID().toString(), contextoDe(ajeno)))
+            assertThatThrownBy(() -> confirmar(compra, UUID.randomUUID().toString(), ajeno))
                     .isInstanceOf(CompraNoEncontrada.class);
         }
         assertThatThrownBy(() ->
@@ -81,8 +80,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         nucleo.alMarcar = BilleteraDeCompras.Resultado.YA_CERRADA;
         nucleo.alPagar = BilleteraDeCompras.Resultado.YA_CERRADA;
-        assertThatThrownBy(() -> cu139.confirmarEntrega(
-                        compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante)))
+        assertThatThrownBy(() -> confirmar(compra, UUID.randomUUID().toString(), representante))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-07"));
         assertThat(estado(compra.compraId())).isEqualTo("LIBERADA");
         assertThat(stockReservado(oferta)).isZero();
@@ -100,14 +98,11 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         nucleo.alPagar = BilleteraDeCompras.Resultado.NO_DISPONIBLE;
         String clave = UUID.randomUUID().toString();
-        assertThatThrownBy(() -> cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante)))
-                .isInstanceOf(BilleteraNoDisponible.class);
+        assertThatThrownBy(() -> confirmar(compra, clave, representante)).isInstanceOf(BilleteraNoDisponible.class);
         assertThat(estado(compra.compraId())).isEqualTo("ENTREGA_CONFIRMADA");
 
         nucleo.alPagar = BilleteraDeCompras.Resultado.HECHO;
-        assertThat(cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante))
-                        .estado())
-                .isEqualTo("PAGADA");
+        assertThat(confirmar(compra, clave, representante).estado()).isEqualTo("PAGADA");
         assertThat(nucleo.clavesDePago).hasSize(2).containsOnly(nucleo.clavesDePago.get(0));
     }
 
@@ -144,8 +139,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
             Future<String> confirma = hilos.submit(() -> {
                 listo.await();
                 try {
-                    return cu139.confirmarEntrega(
-                                    compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante))
+                    return confirmar(compra, UUID.randomUUID().toString(), representante)
                             .estado();
                 } catch (ErrorDeNegocio e) {
                     return e.codigo().valor();
@@ -185,5 +179,16 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
                 .isEqualTo("LIBERADA");
         assertThat(stockReservado(oferta)).isZero();
         assertThat(nucleo.liberaciones).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("rechaza que el negocio confirme sin el código de quien compró (R-PUB-21), y no paga nada")
+    void sinCodigoNoSeConfirma() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        assertThatThrownBy(() -> cu139.confirmarEntrega(
+                        compra.compraId(), null, UUID.randomUUID().toString(), contextoDe(representante)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-03"));
+        assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
+        assertThat(nucleo.pagos).isEmpty();
     }
 }

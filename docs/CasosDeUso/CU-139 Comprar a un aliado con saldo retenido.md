@@ -34,12 +34,14 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 
 ## Flujo principal
 
-1. El participante confirma la compra con `Idempotency-Key`, el precio que vio y su billetera.
+1. El participante confirma la compra con `Idempotency-Key`, el precio que vio, su billetera y, si
+   quiere, la [[sucursal_socio]] donde va a retirar.
 2. Publicidad registra la [[compra_a_aliado]] `PENDIENTE_RETENCION` y reserva una unidad
    de stock (`stock_reservado + 1` con la precondición en el `UPDATE`).
 3. Publicidad pide a núcleo `retenerSaldo` (motivo `COMPRA_A_ALIADO`, referencia la compra,
    vence en 7 días) con una clave derivada de la de la compra; la compra pasa a `RETENIDA`.
-4. El aliado confirma la entrega: publicidad marca la compra `ENTREGA_CONFIRMADA`, pone
+4. El aliado confirma la entrega con el código de quien compró
+   ([[CU-160 Entregar una compra con un código de un solo uso]]): publicidad marca la compra `ENTREGA_CONFIRMADA`, pone
    `ejecucion_pendiente` en la retención y pide `pagarAlAliado`; núcleo ejecuta la
    retención y asienta en la misma transacción; la compra pasa a `PAGADA`.
 
@@ -49,12 +51,13 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 | :-: | --- | --- |
 | 1a | Misma `Idempotency-Key` repetida | La misma compra, sin segunda retención |
 | 1b | El precio cambió | 422 `PRECIO_CAMBIO`, nada se reserva |
+| 1c | La sucursal no está activa o es de otro negocio | 422 `SUCURSAL_NO_DISPONIBLE`, nada se reserva |
 | 2a | Sin stock | 422 `SIN_STOCK` |
 | 3a | Saldo insuficiente | 422 `SALDO_INSUFICIENTE`; la compra queda `RECHAZADA` y el stock vuelve |
 | 3b | Núcleo no responde | 503; la compra queda `PENDIENTE_RETENCION` y el reintento con la misma clave la retoma |
 | 4a | Confirma otro aliado u otra persona | 404, sin contar por qué (BOLA) |
 | 4b | La retención venció antes de ejecutarse | 422 `COMPRA_VENCIDA`; la plata ya volvió a la persona |
-| 4c | Núcleo caído al pagar | la compra queda `ENTREGA_CONFIRMADA` con la marca puesta; se reintenta con la misma clave |
+| 4c | Núcleo caído al pagar | la compra queda `ENTREGA_CONFIRMADA`; el trabajo programado la termina, y repetir también |
 | 5 | Vence sin entrega o la persona cancela | Núcleo libera y publica `retencion_liberada`; publicidad cierra `LIBERADA` y devuelve el stock una sola vez |
 
 ## Postcondiciones
@@ -75,6 +78,7 @@ export const EntradaCU139 = z.object({
   publicacionId: z.string().uuid(),
   cuentaBilleteraId: z.string().uuid(),
   montoEsperado: z.object({ monto: z.string().regex(/^\d+\.\d{2}$/), moneda: z.literal('BOB') }),
+  sucursalId: z.string().uuid().nullable().optional(),
 }).strict()
 
 export const ErroresCU139 = {
@@ -88,6 +92,7 @@ export const ErroresCU139 = {
   CLAVE_DE_OTRA_OPERACION: 'AP-CU139-08',
   BILLETERA_NO_DISPONIBLE: 'AP-CU139-09',
   BILLETERA_RECHAZADA: 'AP-CU139-10',
+  SUCURSAL_NO_DISPONIBLE: 'AP-CU139-11',
 } as const
 ```
 
@@ -103,6 +108,7 @@ export const ErroresCU139 = {
 | `CLAVE_DE_OTRA_OPERACION` | La clave ya identifica otra compra u otra operación |
 | `BILLETERA_NO_DISPONIBLE` | Núcleo no respondió (503): reintentar con la misma clave retoma |
 | `BILLETERA_RECHAZADA` | Núcleo rechazó la retención o el pago por otra regla (billetera ajena o no personal, cuenta de sistema ausente) |
+| `SUCURSAL_NO_DISPONIBLE` | La sucursal elegida no está activa o no es del negocio que vende |
 
 ## Descomposición atómica
 
@@ -125,11 +131,12 @@ export const ErroresCU139 = {
 - **App:** detalle de la oferta con «Comprar con mi saldo» y hoja de confirmación
   (precio, plazo de retención, qué pasa si el aliado no entrega); botón bloqueado mientras
   la compra está en curso.
-- **Backoffice / aliado:** la confirmación de entrega se expone por API; su pantalla es otro trabajo.
+- **Portal del socio:** «Confirmar entrega» en Ventas, con el código (CU-160).
 
 ## Restricciones aplicables
 
-`R-PUB-08` (idempotencia, stock y precondición en la escritura). Del lado de núcleo valen las de [[CU-13 Retener y liberar saldo]]: un pago por retención, una obligación con aliados por moneda y la retención que nombra la compra.
+`R-PUB-08` (idempotencia, stock y precondición en la escritura) · `R-PUB-17` (la sucursal es de ese negocio) ·
+`R-PUB-21` (sin código usado no hay entrega confirmada). Del lado de núcleo valen las de [[CU-13 Retener y liberar saldo]]: un pago por retención, una obligación con aliados por moneda y la retención que nombra la compra.
 
 ## Evidencia que deja
 
@@ -158,8 +165,13 @@ Entonces la compra queda LIBERADA y el stock vuelve una sola vez
 Dada una compra de otra persona o de otro aliado
 Cuando alguien ajeno intenta confirmarla o cancelarla
 Entonces recibe 404 y nada cambia
+
+Dada una sucursal inactiva o de otro negocio
+Cuando alguien compra para retirar ahí
+Entonces recibe AP-CU139-11 y no se reserva stock ni saldo
 ```
 
 ## Ver también
 
-[[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]] · [[CU-141 Calificar y reseñar una compra]]
+[[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]] · [[CU-141 Calificar y reseñar una compra]] ·
+[[CU-160 Entregar una compra con un código de un solo uso]] · [[CU-161 Administrar las sucursales del socio]]

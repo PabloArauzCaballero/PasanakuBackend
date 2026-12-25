@@ -84,9 +84,11 @@ public class ExpedientesDeSocio {
      * D9 (H7.S5.M2 fila 24): abrir la ficha identifica al representante legal; deja UNA fila de rastro sobre esa
      * persona ANTES de mostrar nada (la llamada a nucleo de {@link #ver} va fuera de la transaccion, regla 98.3), y
      * sin origen de la peticion no se lee. {@link #ver} sigue siendo la vista que arman las demas operaciones.
+     * El rastro se escribe como sistema: un operador del area comercial no es un rol privilegiado para la politica de fila y
+     * abrir la ficha fallaba (E3, F4). Quien consulto sigue siendo la persona de la sesion.
      */
     public Vista consultar(UUID socioId, ContextoSesion ctx, String ipOrigen) {
-        tx.en(ctx, dsl -> {
+        tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
                 RastroDeLectura.registrar(

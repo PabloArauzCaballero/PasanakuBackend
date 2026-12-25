@@ -64009,6 +64009,27 @@
           "requerido": false,
           "validacion": "Ubicación: None",
           "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -64073,7 +64094,7 @@
       {
         "codigo": "HTTP_400",
         "http": 400,
-        "condicion": "AP-VAL-02 · limite fuera de 1..50, fecha o id mal formados, o cursor a medias (despuesDeFecha sin despuesDeId o al reves). AP-CU140-01 ORDEN_NO_ADMITIDO · AP-CU140-02 FILTRO_DE_PRECIO_INVALIDO · AP-CU140-03 CATEGORIA_DESCONOCIDA · AP-CU140-04 BUSQUEDA_FUERA_DE_RANGO · AP-CU140-05 CURSOR_INVALIDO",
+        "condicion": "AP-VAL-02 · limite fuera de 1..50, fecha o id mal formados, o cursor a medias (despuesDeFecha sin despuesDeId o al reves). AP-CU140-01 ORDEN_NO_ADMITIDO · AP-CU140-02 FILTRO_DE_PRECIO_INVALIDO · AP-CU140-03 CATEGORIA_DESCONOCIDA · AP-CU140-04 BUSQUEDA_FUERA_DE_RANGO · AP-CU140-05 CURSOR_INVALIDO · AP-CU140-06 UBICACION_INCOMPLETA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64109,13 +64130,19 @@
       {
         "codigo": "AP-CU140-04",
         "http": null,
-        "condicion": "BUSQUEDA_FUERA_DE_RANGO · AP-CU140-05 CURSOR_INVALIDO",
+        "condicion": "BUSQUEDA_FUERA_DE_RANGO · AP-CU140-05 CURSOR_INVALIDO · AP-CU140-06 UBICACION_INCOMPLETA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU140-05",
         "http": null,
         "condicion": "CURSOR_INVALIDO · cursor ilegible, de otro orden, o junto al cursor de 1.1.0",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU140-06",
+        "http": null,
+        "condicion": "UBICACION_INCOMPLETA · latitud sin longitud, o radio/CERCANIA sin ubicacion (3.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -64267,6 +64294,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo calificacion de la operación"
+        },
+        {
+          "nombre": "guardada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · si quien consulta la tiene en sus guardados"
+        },
+        {
+          "nombre": "cercania",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna."
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene."
         }
       ]
     },
@@ -64294,7 +64342,12 @@
       "calificacion": {
         "promedio": {},
         "cantidad": {}
-      }
+      },
+      "guardada": true,
+      "cercania": "Ejemplo de texto",
+      "fotos": [
+        {}
+      ]
     },
     "decisiones": [
       {
@@ -64388,6 +64441,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        },
+        {
+          "nombre": "sucursalId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se coordina por chat con el negocio."
         }
       ]
     },
@@ -64428,6 +64488,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -64437,7 +64504,8 @@
       "montoEsperado": {
         "monto": {},
         "moneda": {}
-      }
+      },
+      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -64447,7 +64515,8 @@
         "monto": {},
         "moneda": {}
       },
-      "venceEn": "2026-10-20T14:30:00Z"
+      "venceEn": "2026-10-20T14:30:00Z",
+      "sucursal": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -64497,9 +64566,9 @@
     "ruta": "/publicidad/compras/{compraId}/entrega",
     "operationId": "confirmarEntregaDeCompra",
     "modulo": "publicidad",
-    "cu": null,
+    "cu": "CU-160",
     "proposito": "El aliado confirma que entrego; se le paga desde la retencion",
-    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.",
+    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-160): sin cuerpo, AP-CU160-03.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -64507,6 +64576,14 @@
     "pideSesion": true,
     "idempotencia": true,
     "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `confirmarEntregaDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "publicidad",
         "tabla": "factura_publicidad",
@@ -64525,21 +64602,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_confirmarEntregaDeCompra",
+      "nombre": "EntradaConfirmacionDeEntrega",
       "campos": [
         {
-          "nombre": "param",
+          "nombre": "codigo",
           "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 100",
+          "descripcion": "Los ocho digitos (se admiten espacios) o el texto completo del QR"
         }
       ]
     },
@@ -64580,11 +64650,18 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
     "payloadEjemplo": {
-      "null": "1"
+      "codigo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -64594,7 +64671,8 @@
         "monto": {},
         "moneda": {}
       },
-      "venceEn": "2026-10-20T14:30:00Z"
+      "venceEn": "2026-10-20T14:30:00Z",
+      "sucursal": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -64631,6 +64709,42 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-01",
+        "http": null,
+        "condicion": "COMPRA_SIN_ENTREGA_PENDIENTE · solo una compra RETENIDA tiene codigo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-02",
+        "http": null,
+        "condicion": "CODIGO_INCORRECTO · AP-CU160-03 CODIGO_VENCIDO · AP-CU160-04 CODIGO_BLOQUEADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-03",
+        "http": null,
+        "condicion": "CODIGO_VENCIDO · vencio, se anulo o nunca se emitio: la persona pide otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-04",
+        "http": null,
+        "condicion": "CODIGO_BLOQUEADO · se agotaron los intentos: la persona pide otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-05",
+        "http": 503,
+        "condicion": "CODIGO_NO_DISPONIBLE · 503: falta la configuracion del secreto; falla cerrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU160-06",
+        "http": 403,
+        "condicion": "ROL_INSUFICIENTE · 403: ATENCION no confirma entregas (libera dinero)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -64733,6 +64847,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -64747,7 +64868,8 @@
         "monto": {},
         "moneda": {}
       },
-      "venceEn": "2026-10-20T14:30:00Z"
+      "venceEn": "2026-10-20T14:30:00Z",
+      "sucursal": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -64784,6 +64906,742 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-emitirCodigoDeEntrega",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/publicidad/compras/{compraId}/codigo-de-entrega",
+    "operationId": "emitirCodigoDeEntrega",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Quien compro pide el codigo de un solo uso para retirar su compra",
+    "explicacionNegocio": "Solo quien compro (otra persona: 404) y solo con la compra RETENIDA. Devuelve ocho digitos y el texto del QR; vale 10 minutos, para una entrega, con 5 intentos (NIST SP 800-63B-4). Pedir otro ANULA el anterior. El servidor guarda solo su hash: no hay forma de volver a leerlo, se pide uno nuevo. SIN `Idempotency-Key` a proposito: si llega, 400 AP-VAL-02, porque su respuesta quedaria guardada en claro. La persona lo muestra RECIEN cuando tiene el producto en la mano.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `emitirCodigoDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `emitirCodigoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_emitirCodigoDeEntrega",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CodigoDeEntrega",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{8}$",
+          "descripcion": "Para dictarlo o escribirlo; conviene mostrarlo en dos grupos de cuatro"
+        },
+        {
+          "nombre": "contenidoQr",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 100",
+          "descripcion": "Texto a pintar en el QR, tal cual: `APORTAYA:ENTREGA:1:<compraId>:<codigo>`"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "intentos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Cuantas veces se puede errar antes de tener que pedir otro"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "contenidoQr": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "intentos": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "El codigo. No se guarda en cache (`Cache-Control: no-store`).",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · llego una Idempotency-Key",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no es de la persona",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU160-05 CODIGO_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verImagenDeLaTienda",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/imagenes/{piezaId}",
+    "operationId": "verImagenDeLaTienda",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Los bytes de una imagen APROBADA de la tienda, sin sesion",
+    "explicacionNegocio": "Publica porque un visor de imagenes no manda el token: solo sirve piezas APROBADAS (R-PUB-04) por su id; cualquier otra responde 404 igual. Sin metadatos (se quitan al subirla). Se puede guardar en cache una hora.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verImagenDeLaTienda`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verImagenDeLaTienda",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "v",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Version de la imagen; solo para la cache"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "v": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La imagen",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no esta aprobada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen no respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verContenidoDePieza",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/piezas-creativas/{piezaId}/contenido",
+    "operationId": "verContenidoDePieza",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Los bytes de una pieza en cualquier estado, para quien modera",
+    "explicacionNegocio": "Permiso de moderacion. Sin esto la foto que sube un socio se aprobaria sin verla.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verContenidoDePieza`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verContenidoDePieza",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La imagen",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso de moderacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no tiene un archivo propio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen no respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-guardarPublicacion",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/publicidad/catalogo/{publicacionId}/guardado",
+    "operationId": "guardarPublicacion",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Guarda una publicacion para despues; repetirlo no cambia nada",
+    "explicacionNegocio": "Guarda una publicacion para despues; repetirlo no cambia nada",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `guardarPublicacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "importacion_catalogo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `importacion_catalogo` al invocar `guardarPublicacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "fila_importacion_catalogo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fila_importacion_catalogo` al invocar `guardarPublicacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `guardarPublicacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_guardarPublicacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Guardada (o ya lo estaba)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No esta a la venta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-quitarGuardado",
+    "servicio": "publicidad",
+    "metodo": "DELETE",
+    "ruta": "/publicidad/catalogo/{publicacionId}/guardado",
+    "operationId": "quitarGuardado",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Quita una publicacion de los guardados; repetirlo no cambia nada",
+    "explicacionNegocio": "Quita una publicacion de los guardados; repetirlo no cambia nada",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `quitarGuardado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "importacion_catalogo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `importacion_catalogo` al invocar `quitarGuardado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "fila_importacion_catalogo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fila_importacion_catalogo` al invocar `quitarGuardado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `quitarGuardado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_quitarGuardado",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Ya no esta guardada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarGuardados",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/guardados",
+    "operationId": "listarGuardados",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Lo que guardo la persona, de lo ultimo a lo primero",
+    "explicacionNegocio": "Solo lo de quien tiene la sesion. Lo que ya no esta a la venta sigue en la lista con `disponible` en false; lo que moderacion retiro no se muestra.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarGuardados`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarGuardados",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeGuardados",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de guardados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · limite fuera de rango · AP-CU140-05 CURSOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarSucursalesDeSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios/{socioId}/sucursales",
+    "operationId": "listarSucursalesDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las sucursales ACTIVAS de un socio, donde se retira una compra",
+    "explicacionNegocio": "Como mucho 100, por nombre. Cada una entrega todos los productos del socio (el stock no se lleva por sucursal). Un socio que no existe o no esta ACTIVO responde 404 igual.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarSucursalesDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSucursalesDeSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeSucursales",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las sucursales (vacia si el negocio no cargo ninguna)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no esta activo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -65305,6 +66163,27 @@
           "requerido": false,
           "validacion": "Ubicación: None",
           "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -65366,7 +66245,7 @@
       {
         "codigo": "HTTP_400",
         "http": 400,
-        "condicion": "AP-VAL-02 · AP-CU140-01 · AP-CU140-02 · AP-CU140-03 · AP-CU140-04 · AP-CU140-05",
+        "condicion": "AP-VAL-02 · AP-CU140-01 · AP-CU140-02 · AP-CU140-03 · AP-CU140-04 · AP-CU140-05 · AP-CU140-06",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -68688,6 +69567,14 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `entregarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "anuncio",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `anuncio` al invocar `entregarAnuncio`.",
@@ -69380,6 +70267,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "publicidad",
         "tabla": "importacion_catalogo",
@@ -76547,10 +77442,10 @@
         },
         {
           "nombre": "imagenUrl",
-          "tipo": "['string', 'null'] (uri)",
+          "tipo": "['string', 'null'] (uri-reference)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo imagenUrl de la operación"
+          "descripcion": "Solo con la portada aprobada; antes, `verFotoDeProducto`"
         },
         {
           "nombre": "precio",
@@ -76825,10 +77720,10 @@
         },
         {
           "nombre": "imagenUrl",
-          "tipo": "['string', 'null'] (uri)",
+          "tipo": "['string', 'null'] (uri-reference)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo imagenUrl de la operación"
+          "descripcion": "Solo con la portada aprobada; antes, `verFotoDeProducto`"
         },
         {
           "nombre": "precio",
@@ -76997,7 +77892,13 @@
       {
         "codigo": "AP-CU139-06",
         "http": null,
-        "condicion": "COMPRA_YA_CERRADA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION",
+        "condicion": "COMPRA_YA_CERRADA · AP-CU139-07 COMPRA_VENCIDA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU139-10",
+        "http": null,
+        "condicion": "BILLETERA_RECHAZADA · AP-CU160-02 · AP-CU160-03 · AP-CU160-04",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -77029,9 +77930,9 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "publicacion_imagen",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `subirImagenDeProducto`.",
+        "impacto": "Afecta el estado de negocio de `publicacion_imagen` al invocar `subirImagenDeProducto`.",
         "principal": true,
         "auditoria": false
       },
@@ -77077,10 +77978,10 @@
         },
         {
           "nombre": "imagenUrl",
-          "tipo": "['string', 'null'] (uri)",
+          "tipo": "['string', 'null'] (uri-reference)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo imagenUrl de la operación"
+          "descripcion": "Solo con la portada aprobada; antes, `verFotoDeProducto`"
         },
         {
           "nombre": "precio",
@@ -77305,10 +78206,10 @@
         },
         {
           "nombre": "imagenUrl",
-          "tipo": "['string', 'null'] (uri)",
+          "tipo": "['string', 'null'] (uri-reference)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo imagenUrl de la operación"
+          "descripcion": "Solo con la portada aprobada; antes, `verFotoDeProducto`"
         },
         {
           "nombre": "precio",
@@ -77569,6 +78470,1287 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No existe o la persona no lo representa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-confirmarEntregaDeVenta",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/ventas/{compraId}/entrega",
+    "operationId": "confirmarEntregaDeVenta",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "El negocio confirma la entrega con el codigo que muestra quien compro, y cobra",
+    "explicacionNegocio": "PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU160-06; quien no lo representa, 404. `codigo` admite los ocho digitos o el texto completo del QR. Con el codigo correcto la compra pasa a ENTREGA_CONFIRMADA y nucleo paga desde la retencion. Si nucleo no responde, 503: la entrega YA quedo confirmada, el servidor reintenta el pago solo y repetir tambien sirve (el codigo no se vuelve a pedir).",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeVenta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `confirmarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeEntrega",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 100",
+          "descripcion": "Los ocho digitos (se admiten espacios) o el texto completo del QR"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VentaDelSocio",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "comprador",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido; nunca contacto ni documento"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RETENIDA, ENTREGA_CONFIRMADA, PAGADA, CANCELADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "entregadaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo entregadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · hasta cuando se puede confirmar la entrega"
+        },
+        {
+          "nombre": "sucursal",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · nombre de la sucursal elegida para retirar"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "comprador": "Ejemplo de texto",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "estado": "RETENIDA",
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "entregadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "sucursal": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La venta, PAGADA (o la misma respuesta si se repite)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU160-06 ROL_INSUFICIENTE (ATENCION)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, es de otro socio o la persona no lo representa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarSucursalesDelPortal",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/{socioId}/sucursales",
+    "operationId": "listarSucursalesDelPortal",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Todas las sucursales del negocio, activas e inactivas (cualquier rol del socio)",
+    "explicacionNegocio": "Todas las sucursales del negocio, activas e inactivas (cualquier rol del socio)",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarSucursalesDelPortal`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSucursalesDelPortal",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeSucursales",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como mucho 100, por nombre",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PORTAL_SOCIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o la persona no lo representa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-crearSucursal",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/sucursales",
+    "operationId": "crearSucursal",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Agrega una sucursal ACTIVA (ADMIN)",
+    "explicacionNegocio": "Agrega una sucursal ACTIVA (ADMIN)",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearSucursal`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `crearSucursal`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSucursal",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 250",
+          "descripcion": "Campo direccion de la operación"
+        },
+        {
+          "nombre": "ciudad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo ciudad de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo referencia de la operación"
+        },
+        {
+          "nombre": "latitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?([0-8]?\\d(\\.\\d{1,6})?|90(\\.0{1,6})?)$",
+          "descripcion": "Campo latitud de la operación"
+        },
+        {
+          "nombre": "longitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?((\\d{1,2}|1[0-7]\\d)(\\.\\d{1,6})?|180(\\.0{1,6})?)$",
+          "descripcion": "Campo longitud de la operación"
+        },
+        {
+          "nombre": "horario",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo horario de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Sucursal",
+      "campos": [
+        {
+          "nombre": "sucursalId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sucursalId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo direccion de la operación"
+        },
+        {
+          "nombre": "ciudad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ciudad de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Como llegar"
+        },
+        {
+          "nombre": "latitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d{1,2}\\.\\d{6}$",
+          "descripcion": "WGS 84"
+        },
+        {
+          "nombre": "longitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d{1,3}\\.\\d{6}$",
+          "descripcion": "WGS 84"
+        },
+        {
+          "nombre": "horario",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hora de Bolivia (America/La_Paz), por dia y hora. Un dia sin tramo esta cerrado; la lista vacia = horario a consultar."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, INACTIVA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "direccion": "Ejemplo de texto",
+      "ciudad": "Ejemplo de texto",
+      "referencia": "valor",
+      "latitud": "Ejemplo de texto",
+      "longitud": "Ejemplo de texto",
+      "horario": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "direccion": "Ejemplo de texto",
+      "ciudad": "Ejemplo de texto",
+      "referencia": "valor",
+      "latitud": "Ejemplo de texto",
+      "longitud": "Ejemplo de texto",
+      "horario": [
+        {}
+      ],
+      "estado": "ACTIVA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Creada (o la misma si se repite la clave)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU161-01 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o la persona no lo representa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-03 NOMBRE_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-editarSucursal",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/socios/{socioId}/sucursales/{sucursalId}",
+    "operationId": "editarSucursal",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Reemplaza los datos de una sucursal, incluido su estado (ADMIN)",
+    "explicacionNegocio": "INACTIVA deja de ofrecerse para compras nuevas; las compras que ya la eligieron la conservan. Una sucursal no se borra: es parte de la historia de sus compras.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `editarSucursal`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `editarSucursal`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEdicionDeSucursal",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 250",
+          "descripcion": "Campo direccion de la operación"
+        },
+        {
+          "nombre": "ciudad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo ciudad de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo referencia de la operación"
+        },
+        {
+          "nombre": "latitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?([0-8]?\\d(\\.\\d{1,6})?|90(\\.0{1,6})?)$",
+          "descripcion": "Campo latitud de la operación"
+        },
+        {
+          "nombre": "longitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?((\\d{1,2}|1[0-7]\\d)(\\.\\d{1,6})?|180(\\.0{1,6})?)$",
+          "descripcion": "Campo longitud de la operación"
+        },
+        {
+          "nombre": "horario",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo horario de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, INACTIVA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Sucursal",
+      "campos": [
+        {
+          "nombre": "sucursalId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sucursalId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo direccion de la operación"
+        },
+        {
+          "nombre": "ciudad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ciudad de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Como llegar"
+        },
+        {
+          "nombre": "latitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d{1,2}\\.\\d{6}$",
+          "descripcion": "WGS 84"
+        },
+        {
+          "nombre": "longitud",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d{1,3}\\.\\d{6}$",
+          "descripcion": "WGS 84"
+        },
+        {
+          "nombre": "horario",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hora de Bolivia (America/La_Paz), por dia y hora. Un dia sin tramo esta cerrado; la lista vacia = horario a consultar."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, INACTIVA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "direccion": "Ejemplo de texto",
+      "ciudad": "Ejemplo de texto",
+      "referencia": "valor",
+      "latitud": "Ejemplo de texto",
+      "longitud": "Ejemplo de texto",
+      "horario": [
+        {}
+      ],
+      "estado": "ACTIVA"
+    },
+    "payloadRespuesta": {
+      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "direccion": "Ejemplo de texto",
+      "ciudad": "Ejemplo de texto",
+      "referencia": "valor",
+      "latitud": "Ejemplo de texto",
+      "longitud": "Ejemplo de texto",
+      "horario": [
+        {}
+      ],
+      "estado": "ACTIVA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Actualizada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU161-01 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-03 NOMBRE_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarFotosDeProducto",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos",
+    "operationId": "listarFotosDeProducto",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las fotos del producto en cualquier estado de moderacion; la portada va primera",
+    "explicacionNegocio": "Las fotos del producto en cualquier estado de moderacion; la portada va primera",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarFotosDeProducto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarFotosDeProducto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeFotos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como mucho 10 (la portada y 9 mas)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU147-04 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-agregarFotoDeProducto",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos",
+    "operationId": "agregarFotoDeProducto",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Agrega una foto adicional; se ve en la tienda cuando moderacion la aprueba",
+    "explicacionNegocio": "JPEG, PNG o WebP por su contenido, hasta 5 MB. Agregar una foto NO saca el producto de la venta: cada foto se modera por separado. La portada se cambia con `subirImagenDeProducto`.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `agregarFotoDeProducto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `agregarFotoDeProducto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeFotos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Las fotos del producto con la nueva (o las mismas si se repite la clave)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU147-04 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_413",
+        "http": 413,
+        "condicion": "Mas de 5 MB",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen no respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-ordenarFotosDeProducto",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos/orden",
+    "operationId": "ordenarFotosDeProducto",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Fija el orden de las fotos adicionales (todas, una vez cada una; la portada no se nombra)",
+    "explicacionNegocio": "Fija el orden de las fotos adicionales (todas, una vez cada una; la portada no se nombra)",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `ordenarFotosDeProducto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `ordenarFotosDeProducto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaOrdenDeFotos",
+      "campos": [
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fotos de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeFotos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fotos": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las fotos en el orden nuevo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU147-04 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU147-07 FOTOS_CAMBIARON · la lista no coincide con las fotos actuales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-quitarFotoDeProducto",
+    "servicio": "publicidad",
+    "metodo": "DELETE",
+    "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}",
+    "operationId": "quitarFotoDeProducto",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Quita una foto adicional; repetirlo no cambia nada",
+    "explicacionNegocio": "Quita una foto adicional; repetirlo no cambia nada",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `quitarFotoDeProducto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `quitarFotoDeProducto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_quitarFotoDeProducto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Ya no esta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU147-04 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El producto no existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verFotoDeProducto",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}/contenido",
+    "operationId": "verFotoDeProducto",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Los bytes de una foto propia en cualquier estado (el portal la muestra antes de que se apruebe)",
+    "explicacionNegocio": "Los bytes de una foto propia en cualquier estado (el portal la muestra antes de que se apruebe)",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verFotoDeProducto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verFotoDeProducto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La imagen",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU147-04 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen no respondio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

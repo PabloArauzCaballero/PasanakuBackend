@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.publicidad.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
@@ -49,7 +50,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -96,17 +96,15 @@ abstract class BaseDeSocios {
 
     @BeforeAll
     static void armarBase() {
-        var c = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+        DataSource fuente = ComoElServicio.servicio();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transacciones = new DataSourceTransactionManager(fuente);
         datos = new Datos(dsl);
         tx = new TransaccionDeSocios(datos, transacciones);
         config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
                 "INTERMEDIO",
-                "",
                 new java.math.BigDecimal("20"));
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
@@ -214,7 +212,10 @@ abstract class BaseDeSocios {
     }
 
     static byte[] png() {
-        return new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D};
+        // Un PNG de 1x1 completo: la carga lo recorre para quitarle los metadatos y rechaza uno cortado.
+        return java.util.Base64.getDecoder()
+                .decode(
+                        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
     }
 
     static byte[] ejecutable() {
