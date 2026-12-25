@@ -44,6 +44,7 @@ normas: [Código de Comercio, NIIF]
 | 1a | Ya hay una anulación pedida o confirmada | Se rechaza |
 | 3a | Se descarta el pedido | El documento vuelve a valer igual que antes y se puede volver a pedir. La puede descartar quien la pidió |
 | 3b | Dos personas confirman a la vez | Queda una; la otra recibe `NADA_QUE_RESOLVER` |
+| 3c | El documento es de antes y no dice quién intervino | No se confirma hasta que otra persona reconfirme la factura o la cuenta. Un cobro sin autor no tiene hoy cómo reconfirmarse: queda vigente |
 | 4a | El documento nunca se informó al libro | No se informa la anulación: no hay asiento que revertir |
 | — | Se vuelve a cargar una factura anulada con el mismo número | Entra como su corrección (`correccion_de`), una sola vez |
 | — | Se quiere reusar el comprobante de un pago anulado | Se rechaza: sigue ocupado |
@@ -77,6 +78,7 @@ export const ErroresCU210 = {
   CORRECCION_NO_ADMITIDA: 'AP-CU210-08',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU210-09',
   DEVOLUCION_REPETIDA: 'AP-CU210-10',
+  SIN_AUTOR_CONOCIDO: 'AP-CU210-11',
 } as const
 ```
 
@@ -92,6 +94,7 @@ export const ErroresCU210 = {
 | `CORRECCION_NO_ADMITIDA` | La factura corrige a una que no está anulada |
 | `FILTRO_DE_LISTADO_INVALIDO` | El cursor del listado de pendientes llega a medias |
 | `DEVOLUCION_REPETIDA` | Ese número de devolución del banco ya respalda otra anulación |
+| `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura del pago, quién registró el cobro o quién abrió su cuenta |
 
 Las rutas son una por documento, `POST …/anulacion` y `POST …/anulacion/resolucion`, para que cada una exija el permiso
 de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la más vieja a la más nueva.

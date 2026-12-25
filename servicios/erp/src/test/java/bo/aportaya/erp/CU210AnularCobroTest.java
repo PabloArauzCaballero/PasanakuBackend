@@ -121,6 +121,39 @@ class CU210AnularCobroTest extends EscenarioDeAnulacion {
     }
 
     @Test
+    @DisplayName(
+            "rechaza por R-CTB-18 confirmar la anulacion de un cobro de antes que no dice quien lo registro, y la de"
+                    + " un pago cuya factura no dice quien la cargo")
+    void sinAutor() {
+        UUID viejo = UUID.randomUUID();
+        transaccionDelDueno.executeWithoutResult(t -> {
+            dslFixtura.execute("SET LOCAL session_replication_role = replica");
+            dslFixtura.execute(
+                    """
+                    INSERT INTO erp.cobro_cuenta_por_cobrar
+                        (id, cuenta_por_cobrar_id, monto, moneda, fecha_cobro, forma_cobro)
+                    VALUES (?, ?, 40, 'BOB', now(), 'TRANSFERENCIA')
+                    """,
+                    viejo,
+                    cuenta);
+        });
+        pedir(Tipo.COBRO, viejo, pide);
+        rechaza(11, () -> resolver(Tipo.COBRO, viejo, Resultado.CONFIRMADA, confirma));
+        resolver(Tipo.COBRO, viejo, Resultado.DESCARTADA, confirma);
+        assertThat(listado(viejo).estado()).isEqualTo("VIGENTE");
+
+        UUID factura = aprobada(factura("30.00", enPeriodo(1))).facturaId();
+        pagar(pago(factura, "30.00"));
+        UUID pago = pagoDe(factura);
+        transaccionDelDueno.executeWithoutResult(t -> {
+            dslFixtura.execute("SET LOCAL session_replication_role = replica");
+            dslFixtura.execute("UPDATE erp.factura_proveedor SET registrada_por = NULL WHERE id = ?", factura);
+        });
+        pedir(Tipo.PAGO, pago, pide);
+        rechaza(11, () -> resolver(Tipo.PAGO, pago, Resultado.CONFIRMADA, confirma));
+    }
+
+    @Test
     @DisplayName("rechaza por R-CTB-18 un cobro sin caso, con el caso de un pago, sin su devolucion o que no existe")
     void faltanDatos() {
         UUID cobro = cobrar(cobro("40.00"));

@@ -98,6 +98,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU210-04': 'La tiene que confirmar otra persona: no quien la pidió, ni quien cargó, pagó o cobró ese documento.',
   'AP-CU210-05': 'Falta el motivo. En un pago o un cobro, decí también si el dinero volvió, con su número, o si nunca se movió.',
   'AP-CU210-10': 'Ese número de devolución ya respalda otra anulación. Revisalo en el comprobante del banco.',
+  'AP-CU210-11': 'No consta quién cargó la factura, abrió la cuenta o registró el cobro. Reconfirmá la factura o la cuenta en Compras, «Por reconfirmar». Un cobro de antes sin autor todavía no se anula.',
   'AP-CU210-06': 'Otra persona ya respondió esa anulación. La lista ya está al día.',
   'AP-CU210-07': 'El documento está anulado o tiene una anulación pedida.',
   'AP-CU210-08': 'Solo se vuelve a cargar una factura que esté anulada.',

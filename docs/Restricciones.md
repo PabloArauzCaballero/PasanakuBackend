@@ -5233,6 +5233,18 @@ DECLARE
 BEGIN
   SELECT * INTO v_pedido FROM anulacion_de_documento WHERE id = NEW.anulacion_de_documento_id;
   PERFORM fn_ctb_candado_del_documento(v_pedido.documento_tipo, v_pedido.documento_id);
+  -- Sin saber quién intervino no se puede decir que confirma otra persona.
+  IF NEW.resultado = 'CONFIRMADA' AND EXISTS (
+       SELECT 1 FROM pago_a_proveedor p
+        WHERE v_pedido.documento_tipo = 'PAGO' AND p.id = v_pedido.documento_id
+          AND erp.fn_ctb_autor('FACTURA', p.factura_proveedor_id) IS NULL
+       UNION ALL
+       SELECT 1 FROM cobro_cuenta_por_cobrar k
+        WHERE v_pedido.documento_tipo = 'COBRO' AND k.id = v_pedido.documento_id
+          AND (k.registrado_por IS NULL OR erp.fn_ctb_autor('CUENTA_POR_COBRAR', k.cuenta_por_cobrar_id) IS NULL)) THEN
+    RAISE EXCEPTION 'R-CTB-18/SIN_AUTOR: no consta quién cargó o registró el documento de la anulación %; no se confirma',
+      v_pedido.id;
+  END IF;
   IF NEW.resultado = 'CONFIRMADA' AND (NEW.resuelta_por = v_pedido.solicitada_por OR EXISTS (
        SELECT 1 FROM pago_a_proveedor p
         WHERE v_pedido.documento_tipo = 'PAGO' AND p.id = v_pedido.documento_id

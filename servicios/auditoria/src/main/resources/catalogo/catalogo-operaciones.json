@@ -23046,6 +23046,12 @@
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23195,6 +23201,12 @@
         "codigo": "AP-CU210-10",
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23375,6 +23387,12 @@
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23524,6 +23542,12 @@
         "codigo": "AP-CU210-10",
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23688,6 +23712,12 @@
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23837,6 +23867,12 @@
         "codigo": "AP-CU210-10",
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24009,6 +24045,12 @@
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24150,6 +24192,12 @@
         "codigo": "AP-CU210-10",
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24315,6 +24363,12 @@
         "codigo": "AP-CU210-10",
         "http": null,
         "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
