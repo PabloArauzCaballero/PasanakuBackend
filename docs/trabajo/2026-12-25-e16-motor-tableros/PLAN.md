@@ -71,7 +71,9 @@
 | H1.S2.M4 | Motivo de sin dato (`-h6`) | La API dice el motivo y nunca 0 | pacto `indicador-sin-valor` en los dos lados y `visual` del tablero | HECHO |
 | H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | `:servicios:auditoria:integrationTest --tests '*CURegistroDeIndicadores*'` | HECHO |
 | H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
-| H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto | prueba de integración | TODO |
+| H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto (`-h7`) | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` → `evidencia/h7-ocultamiento.txt` | HECHO |
+| H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse (P1 de R6, `-h6`) | El tablero dice «sin datos» y «corregido», y la fila queda | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresRetirados*'` | HECHO |
+| H1.S2.M13 | `grupos` manda el usuario de cada cupo en el evento de período abierto, como campo opcional, y `aportes` lo guarda | La persona se cuenta aunque nunca haya emitido una orden, y un evento sin el campo se sigue leyendo | pacto en los dos lados y `:servicios:aportes:integrationTest --tests '*CUIndicadoresDeMora*'` | TODO |
 | H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
 | H1.S2.M10 | El reporte no muestra la variación guardada (P2 de R6, `-h5`) | La columna ya no sale | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` | HECHO |
 | H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor, y lo enviado con el servicio apagado llega al volver | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresPorKafka*'` | HECHO |
@@ -85,6 +87,8 @@
 | H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |
+| H1.S3.M5 | Los indicadores que componen a otro, y los desgloses, se ocultan juntos | Con una sola parte oculta, el total o la parte siguiente también se oculta | prueba de integración | TODO |
+| H1.S3.M6 | La pantalla dice desde qué día hay datos | «Personas que entraron» muestra la fecha de su primer valor | prueba de la pantalla | TODO |
 
 ## H2 — Armador
 **CA:** Dado alguien que no es de sistemas, cuando elige indicadores, gráfico, período y filtros, entonces guarda su tablero y lo comparte con un cargo.

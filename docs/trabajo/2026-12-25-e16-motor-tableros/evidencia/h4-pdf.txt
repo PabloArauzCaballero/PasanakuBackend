@@ -18,3 +18,7 @@ Misma imagen, 512 MB, 0,5 CPU, solo lectura:
 filas=3600  0,546 MB  17,2 s  114 MB residentes
 filas=3600  tres a la vez: dos salen en 29,8 s (156 MB residentes), el tercero se rechaza en el acto
 El PDF terminado queda en memoria hasta entregarse (en los contenedores /tmp tambien es memoria): 0,5 MB, uno por persona
+
+--- commit 734fc2559: descarga cortada ---
+73 pruebas, 0 fallas. TurnosDePdfTest.seLiberaSolo: a los 20 segundos la persona puede pedir otro PDF, y la descarga vieja, al
+fallar, no le quita el turno al nuevo. No se probo con un celular real sin senal
