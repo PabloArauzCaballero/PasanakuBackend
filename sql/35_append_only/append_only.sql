@@ -28,6 +28,11 @@ CREATE TRIGGER tg_alta_grupo_append_only
   BEFORE UPDATE OR DELETE ON grupos.alta_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_anulacion_de_documento_append_only ON erp.anulacion_de_documento;
+CREATE TRIGGER tg_anulacion_de_documento_append_only
+  BEFORE UPDATE OR DELETE ON erp.anulacion_de_documento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_aprobacion_factura_proveedor_append_only ON erp.aprobacion_factura_proveedor;
 CREATE TRIGGER tg_aprobacion_factura_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.aprobacion_factura_proveedor
@@ -316,6 +321,11 @@ CREATE TRIGGER tg_registro_operacion_relevante_append_only
 DROP TRIGGER IF EXISTS tg_registro_sellado_append_only ON transparencia.registro_sellado;
 CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_resolucion_de_anulacion_append_only ON erp.resolucion_de_anulacion;
+CREATE TRIGGER tg_resolucion_de_anulacion_append_only
+  BEFORE UPDATE OR DELETE ON erp.resolucion_de_anulacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;

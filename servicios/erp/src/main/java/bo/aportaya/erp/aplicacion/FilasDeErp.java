@@ -58,6 +58,7 @@ public final class FilasDeErp {
             boolean cargadaPorLaSesion,
             boolean pedidaPorLaSesion,
             boolean sinAutor,
+            boolean anulacionPendiente,
             Optional<UUID> asientoContableId) {}
 
     public record CuentaPorCobrar(
@@ -70,7 +71,8 @@ public final class FilasDeErp {
             String estado,
             Dinero monto,
             Dinero cobrado,
-            Dinero saldoPendiente) {}
+            Dinero saldoPendiente,
+            boolean anulacionPendiente) {}
 
     public record Activo(
             UUID activoFijoId,

@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 17 |
+| `R-CTB` | Contabilidad financiera y ERP | 18 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -4176,6 +4176,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez. Si no consta quién fue, espera a que otra persona lo reconfirme | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4257,14 +4258,18 @@ ALTER TABLE partida_presupuestaria
 
 -- R-CTB-04 · una factura por proveedor y número, con saldo coherente
 ALTER TABLE factura_proveedor
-  ADD CONSTRAINT uq_factura_proveedor_numero
-    UNIQUE (tercero_comercial_id, numero_factura),
   ADD CONSTRAINT ck_factura_proveedor_pagado CHECK (
         monto_pagado >= 0 AND monto_pagado <= monto),
   ADD CONSTRAINT ck_factura_proveedor_vencimiento CHECK (
         fecha_vencimiento >= fecha_emision),
   ADD CONSTRAINT ck_factura_proveedor_aprobacion CHECK (
         estado = 'REGISTRADA' OR estado = 'ANULADA' OR aprobada_por IS NOT NULL);
+
+-- La correccion de una anulada (R-CTB-18) repite su numero: es unica por la que corrige. Antes era una restriccion.
+ALTER TABLE factura_proveedor DROP CONSTRAINT IF EXISTS uq_factura_proveedor_numero;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_proveedor_numero
+  ON factura_proveedor (tercero_comercial_id, numero_factura,
+                        coalesce(correccion_de, '00000000-0000-0000-0000-000000000000'::uuid));
 
 ALTER TABLE orden_compra
   ADD CONSTRAINT ck_orden_compra_aprobacion CHECK (
@@ -4504,7 +4509,8 @@ BEGIN
       NEW.orden_compra_id, v_orden.moneda, NEW.moneda;
   END IF;
   SELECT coalesce(sum(monto), 0) INTO v_facturado
-    FROM factura_proveedor WHERE orden_compra_id = NEW.orden_compra_id AND estado <> 'ANULADA';
+    FROM factura_proveedor WHERE orden_compra_id = NEW.orden_compra_id AND estado <> 'ANULADA'
+     AND NOT erp.fn_ctb_anulado('FACTURA', id);
   IF v_facturado + NEW.monto > v_orden.monto_total THEN
     RAISE EXCEPTION 'R-CTB-13: la orden % aprobó %, ya se facturó % y la factura es de %',
       NEW.orden_compra_id, v_orden.monto_total, v_facturado, NEW.monto;
@@ -4703,6 +4709,127 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_periodo_contable_cierre
   BEFORE UPDATE ON periodo_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
+
+-- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
+-- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_anulado(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.anulacion_de_documento a
+                   JOIN erp.resolucion_de_anulacion r ON r.anulacion_de_documento_id = a.id
+                  WHERE a.documento_tipo = p_tipo AND a.documento_id = p_id AND r.resultado = 'CONFIRMADA')
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION erp.fn_ctb_anulacion_pendiente(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.anulacion_de_documento a
+                  WHERE a.documento_tipo = p_tipo AND a.documento_id = p_id
+                    AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_anulacion r
+                                     WHERE r.anulacion_de_documento_id = a.id))
+$$ LANGUAGE sql STABLE;
+
+-- El mismo candado que toman pagar, aprobar y cobrar: uno por factura o por cuenta (ADR-093).
+CREATE OR REPLACE FUNCTION fn_ctb_candado_del_documento(p_tipo TEXT, p_id UUID) RETURNS VOID AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    CASE p_tipo
+      WHEN 'FACTURA' THEN 'factura_proveedor|' || p_id
+      WHEN 'PAGO' THEN 'factura_proveedor|' || (SELECT factura_proveedor_id FROM pago_a_proveedor WHERE id = p_id)
+      ELSE 'cuenta_por_cobrar|' || p_id END, 0::bigint));
+END $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_ctb_pedir_anulacion() RETURNS trigger AS $$
+BEGIN
+  PERFORM fn_ctb_candado_del_documento(NEW.documento_tipo, NEW.documento_id);
+  IF NOT (CASE NEW.documento_tipo
+      WHEN 'FACTURA' THEN EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id AND estado <> 'ANULADA')
+      WHEN 'PAGO' THEN EXISTS (SELECT 1 FROM pago_a_proveedor WHERE id = NEW.documento_id)
+      ELSE EXISTS (SELECT 1 FROM cuenta_por_cobrar WHERE id = NEW.documento_id) END) THEN
+    RAISE EXCEPTION 'R-CTB-18/NO_EXISTE: no hay un documento % %', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF erp.fn_ctb_anulado(NEW.documento_tipo, NEW.documento_id)
+     OR erp.fn_ctb_anulacion_pendiente(NEW.documento_tipo, NEW.documento_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/YA_PEDIDA: % % ya tiene una anulación', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF (NEW.documento_tipo = 'PAGO') <> (NEW.caso IS NOT NULL)
+     OR (NEW.caso IS NOT DISTINCT FROM 'DINERO_VOLVIO') <> (coalesce(trim(NEW.numero_devolucion), '') <> '')
+     OR trim(NEW.motivo) = '' THEN
+    RAISE EXCEPTION 'R-CTB-18/FALTAN_DATOS: el motivo va siempre; en un pago, el caso y, si el dinero volvió, su número';
+  END IF;
+  IF NEW.documento_tipo = 'FACTURA' AND EXISTS (
+       SELECT 1 FROM pago_a_proveedor p
+        WHERE p.factura_proveedor_id = NEW.documento_id AND NOT erp.fn_ctb_anulado('PAGO', p.id)) THEN
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la factura % tiene pagos sin anular', NEW.documento_id;
+  END IF;
+  IF NEW.documento_tipo = 'CUENTA_POR_COBRAR' AND EXISTS (
+       SELECT 1 FROM cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = NEW.documento_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % ya tiene cobros', NEW.documento_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_anulacion_de_documento_pedir
+  BEFORE INSERT ON anulacion_de_documento
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pedir_anulacion();
+
+-- Confirma otra persona que quien la pidio. La de un pago, tampoco quien lo hizo ni quien cargo la factura. Descartarla
+-- no mueve nada: la puede retirar cualquiera de las dos.
+CREATE OR REPLACE FUNCTION fn_ctb_resolver_anulacion() RETURNS trigger AS $$
+DECLARE
+  v_pedido anulacion_de_documento%ROWTYPE;
+BEGIN
+  SELECT * INTO v_pedido FROM anulacion_de_documento WHERE id = NEW.anulacion_de_documento_id;
+  PERFORM fn_ctb_candado_del_documento(v_pedido.documento_tipo, v_pedido.documento_id);
+  IF NEW.resultado = 'CONFIRMADA' AND (NEW.resuelta_por = v_pedido.solicitada_por OR EXISTS (
+       SELECT 1 FROM pago_a_proveedor p
+        WHERE v_pedido.documento_tipo = 'PAGO' AND p.id = v_pedido.documento_id
+          AND NEW.resuelta_por IN (p.autorizado_por, erp.fn_ctb_autor('FACTURA', p.factura_proveedor_id)))) THEN
+    RAISE EXCEPTION 'R-CTB-18/MISMA_PERSONA: % pidió la anulación %, hizo el pago o cargó la factura; no la confirma',
+      NEW.resuelta_por, v_pedido.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resolucion_de_anulacion_segregacion
+  BEFORE INSERT ON resolucion_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_resolver_anulacion();
+
+-- Con una anulacion pedida o confirmada, el documento no se aprueba, no se paga y no se cobra.
+CREATE OR REPLACE FUNCTION fn_ctb_sin_anulacion() RETURNS trigger AS $$
+DECLARE
+  v_tipo TEXT := CASE TG_TABLE_NAME WHEN 'cobro_cuenta_por_cobrar' THEN 'CUENTA_POR_COBRAR' ELSE 'FACTURA' END;
+  v_id UUID := (to_jsonb(NEW)->>CASE v_tipo WHEN 'FACTURA' THEN 'factura_proveedor_id' ELSE 'cuenta_por_cobrar_id' END)::uuid;
+BEGIN
+  PERFORM fn_ctb_candado_del_documento(v_tipo, v_id);
+  IF erp.fn_ctb_anulado(v_tipo, v_id) OR erp.fn_ctb_anulacion_pendiente(v_tipo, v_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/ANULADO: % % está anulado o tiene una anulación pedida', v_tipo, v_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_aprobacion_factura_sin_anulacion
+  BEFORE INSERT ON aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE TRIGGER tg_pago_proveedor_sin_anulacion
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE TRIGGER tg_cobro_sin_anulacion
+  BEFORE INSERT ON cobro_cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE OR REPLACE FUNCTION fn_ctb_correccion_de_factura() RETURNS trigger AS $$
+BEGIN
+  IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM factura_proveedor f
+        WHERE f.id = NEW.correccion_de AND f.tercero_comercial_id = NEW.tercero_comercial_id
+          AND f.numero_factura = NEW.numero_factura AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
+    RAISE EXCEPTION 'R-CTB-18/CORRECCION: solo se corrige una factura anulada, del mismo proveedor y número';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_correccion
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_correccion_de_factura();
 ```
 
 ---

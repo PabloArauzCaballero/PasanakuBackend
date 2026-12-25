@@ -17,7 +17,7 @@ import { cargadorErpPorCursor, contextoConClave, type Importe } from './contrato
  * incobrable**: la tabla es append-only y el estado se decide al insertar. La pantalla
  * por lo tanto muestra `INCOBRABLE` pero no ofrece declararlo.
  */
-export type EstadoCuentaPorCobrar = 'PENDIENTE' | 'COBRADA_PARCIAL' | 'COBRADA' | 'INCOBRABLE'
+export type EstadoCuentaPorCobrar = 'PENDIENTE' | 'COBRADA_PARCIAL' | 'COBRADA' | 'INCOBRABLE' | 'ANULADA'
 export type FormaDeCobro = 'TRANSFERENCIA' | 'QR' | 'TARJETA' | 'EFECTIVO'
 
 export type OrigenCuentaPorCobrar = 'FACTURA_PUBLICIDAD' | 'OTRO' | 'VENTA_SERVICIO'
@@ -34,6 +34,8 @@ export type CuentaPorCobrar = {
   monto: Importe
   cobrado: Importe
   saldoPendiente: Importe
+  /** Cierto si alguien pidió anularla y falta que otra persona responda: no se cobra (AP-CU210-07). */
+  anulacionPendiente?: boolean
 }
 
 /** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado`, en centavos enteros. */
@@ -43,11 +45,13 @@ export function saldoPendienteDe(cuenta: CuentaPorCobrar): Importe {
 
 /** Una cuenta incobrable no se cobra (`AP-CU104-03`); una ya cobrada tampoco tiene qué cobrar. */
 export function admiteCobro(cuenta: CuentaPorCobrar): boolean {
-  return cuenta.estado !== 'INCOBRABLE' && cuenta.estado !== 'COBRADA' && aCentavos(cuenta.saldoPendiente.monto) > 0
+  return !cuenta.anulacionPendiente && cuenta.estado !== 'ANULADA' && cuenta.estado !== 'INCOBRABLE' && cuenta.estado !== 'COBRADA' && aCentavos(cuenta.saldoPendiente.monto) > 0
 }
 
 export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolean): string | null {
   if (!tienePermiso) return 'Registrar el cobro es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_COBRAR.'
+  if (cuenta.estado === 'ANULADA') return 'Cuenta anulada: no se cobra.'
+  if (cuenta.anulacionPendiente) return 'Alguien pidió anular esta cuenta. No se cobra hasta que otra persona responda.'
   if (cuenta.estado === 'INCOBRABLE') return 'Cuenta declarada incobrable: no admite cobros.'
   if (!admiteCobro(cuenta)) return 'La cuenta no tiene saldo pendiente que cobrar.'
   return null

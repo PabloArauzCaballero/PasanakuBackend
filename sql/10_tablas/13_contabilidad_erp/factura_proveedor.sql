@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS erp.factura_proveedor (
   registrada_por                     UUID,
   aprobada_por                       UUID,
   asiento_contable_id                UUID,
+  correccion_de                      UUID,
   CONSTRAINT pk_factura_proveedor PRIMARY KEY (id),
   CONSTRAINT ck_factura_proveedor_monto CHECK (monto > 0),
   CONSTRAINT ck_factura_proveedor_estado CHECK (estado IN ('ANULADA', 'APROBADA', 'PAGADA', 'PAGADA_PARCIAL', 'REGISTRADA'))

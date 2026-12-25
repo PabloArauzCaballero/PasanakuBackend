@@ -190,7 +190,7 @@ python3 scripts/generar_ddl.py      # esquema SQL completo desde los .puml + el 
 ./gradlew bd:humo                   # 165 comprobaciones, sobre una base DESECHABLE
 ```
 
-El esquema son **387 tablas en un archivo cada una**, con las claves foráneas y los
+El esquema son **389 tablas en un archivo cada una**, con las claves foráneas y los
 índices en pasadas aparte —el orden que necesita la introspección de tipos— más el
 sellado de las tablas append-only y el catálogo de restricciones. Verificado sobre
 PostgreSQL 16: aplica sin errores **las veces que haga falta** —cada objeto se borra
@@ -241,7 +241,7 @@ autorización de ASFI antes de operar con dinero real**.
 | Billetera, Custodia y Dinero Electrónico | [`.puml`](docs/entidades/10_billetera_custodia.puml) | [`.md`](docs/entidades/10_billetera_custodia.md) | RF-22, RN-23, RN-24 |
 | Tarifas, Comisiones, Impuestos y Facturación | [`.puml`](docs/entidades/11_tarifas_comisiones.puml) | [`.md`](docs/entidades/11_tarifas_comisiones.md) | RF-23, RN-25, RN-26 |
 | Cumplimiento Regulatorio y Consumidor Financiero | [`.puml`](docs/entidades/12_cumplimiento_asfi.puml) | [`.md`](docs/entidades/12_cumplimiento_asfi.md) | RN-27 a RN-30 |
-| Contabilidad Financiera y ERP | [`.puml`](docs/entidades/13_contabilidad_erp.puml) | [`.md`](docs/entidades/13_contabilidad_erp.md) | CU-100 a CU-106 |
+| Contabilidad Financiera y ERP | [`.puml`](docs/entidades/13_contabilidad_erp.puml) | [`.md`](docs/entidades/13_contabilidad_erp.md) | CU-100 a CU-106 y CU-210 |
 | Publicidad y Campañas | [`.puml`](docs/entidades/14_publicidad_campanas.puml) | [`.md`](docs/entidades/14_publicidad_campanas.md) | CU-110 a CU-114 |
 
 ## Decisiones de diseño que atraviesan todo el modelo

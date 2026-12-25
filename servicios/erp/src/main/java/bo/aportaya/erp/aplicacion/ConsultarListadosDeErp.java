@@ -40,7 +40,8 @@ public class ConsultarListadosDeErp {
             List.of("BORRADOR", "APROBADA", "RECIBIDA_PARCIAL", "RECIBIDA_TOTAL", "CANCELADA");
     static final List<String> ESTADOS_FACTURA =
             List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA");
-    static final List<String> ESTADOS_CUENTA = List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE");
+    static final List<String> ESTADOS_CUENTA =
+            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA");
     static final List<String> ESTADOS_ACTIVO = List.of("ACTIVO", "DADO_DE_BAJA", "VENDIDO");
 
     private final Datos datos;
@@ -132,6 +133,7 @@ public class ConsultarListadosDeErp {
                         f.cargadaPorLaSesion(),
                         f.pedidaPorLaSesion(),
                         f.sinAutor(),
+                        f.anulacionPendiente(),
                         Optional.ofNullable(f.asientoContableId())))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
@@ -156,7 +158,8 @@ public class ConsultarListadosDeErp {
                         c.estado(),
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
-                        dinero(c.saldo(), c.moneda())))
+                        dinero(c.saldo(), c.moneda()),
+                        c.anulacionPendiente()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }
@@ -205,7 +208,7 @@ public class ConsultarListadosDeErp {
         return filtro.antesDeId().orElse(null);
     }
 
-    private static Dinero dinero(BigDecimal monto, String moneda) {
+    static Dinero dinero(BigDecimal monto, String moneda) {
         return Dinero.de(monto, Moneda.valueOf(moneda));
     }
 

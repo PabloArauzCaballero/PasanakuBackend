@@ -33,6 +33,7 @@ public class CierresDelEjercicioRepositorio {
                 SELECT p.id, p.mes, p.estado, p.fecha_inicio, p.fecha_fin, c.cerrado_en, c.total_debe, c.total_haber,
                        (SELECT count(*) FROM erp.factura_proveedor f
                          WHERE f.fecha_emision BETWEEN p.fecha_inicio AND p.fecha_fin AND f.estado = 'REGISTRADA'
+                           AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                            AND NOT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor a
                                             WHERE a.factura_proveedor_id = f.id)) AS facturas_sin_aprobar
                   FROM erp.periodo_contable p

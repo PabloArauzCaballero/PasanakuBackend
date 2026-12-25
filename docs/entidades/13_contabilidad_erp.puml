@@ -210,6 +210,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - registradaPor: UUID
     - aprobadaPor: UUID
     - asientoContableId: UUID
+    - correccionDe: UUID
     --
     + aprobar(usuarioId)
     + registrarPago(monto): PagoAProveedor
@@ -242,6 +243,25 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - reconfirmadaPor: UUID
     - reconfirmadaEn: DateTime
     - motivo: String
+  }
+
+  class AnulacionDeDocumento {
+    - id: UUID
+    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR>>
+    - documentoId: UUID
+    - motivo: String
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO>>
+    - numeroDevolucion: String
+    - solicitadaPor: UUID
+    - solicitadaEn: DateTime
+  }
+
+  class ResolucionDeAnulacion {
+    - id: UUID
+    - anulacionDeDocumentoId: UUID
+    - resultado: String <<CONFIRMADA | DESCARTADA>>
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
   }
 
   class EnlaceDeAsiento {
@@ -576,6 +596,7 @@ entity "factura_proveedor" as facprov {
   # registrada_por : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  correccion_de : UUID <<NULL>>
 }
 
 entity "pago_a_proveedor" as pagprov {
@@ -705,6 +726,27 @@ entity "reconfirmacion_de_autor" as reconf {
   # reconfirmada_por : UUID <<FK, IDX>>
   reconfirmada_en : TIMESTAMPTZ
   motivo : VARCHAR(300)
+}
+
+entity "anulacion_de_documento" as anudoc {
+  * id : UUID <<PK>>
+  --
+  documento_tipo : VARCHAR(20) <<CK>>
+  documento_id : UUID <<IDX>>
+  motivo : VARCHAR(300)
+  caso : VARCHAR(15) <<CK, NULL>>
+  numero_devolucion : VARCHAR(40) <<NULL>>
+  # solicitada_por : UUID <<FK, IDX>>
+  solicitada_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_anulacion" as resanu {
+  * id : UUID <<PK>>
+  --
+  # anulacion_de_documento_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelta_por : UUID <<FK, IDX>>
+  resuelta_en : TIMESTAMPTZ
 }
 
 entity "enlace_asiento_documento" as enlasi {

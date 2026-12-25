@@ -144,4 +144,4 @@ Entonces la cobrada figura COBRADA con saldo cero, la pendiente sigue PENDIENTE 
 
 ## Ver también
 
-[[CU-114 Liquidar y facturar el gasto publicitario]]
+[[CU-114 Liquidar y facturar el gasto publicitario]] · [[CU-210 Anular un documento de compra o de cobro]]

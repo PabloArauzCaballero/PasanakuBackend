@@ -2,7 +2,7 @@ package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
-import bo.aportaya.erp.infraestructura.ComprasRepositorio.Factura;
+import bo.aportaya.erp.infraestructura.FacturaBloqueada;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
@@ -15,7 +15,7 @@ final class ControlesDelPago {
     private ControlesDelPago() {}
 
     /** AP-CU103-11 · R-CTB-05 y 15: sin saber quien cargo, pidio o dio de alta, no se aprueba ni se paga. */
-    static void exigirQueConsten(ComprasRepositorio.Personas personas) {
+    static void exigirQueConsten(FacturaBloqueada.Personas personas) {
         if (!personas.constan()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(103, 11),
@@ -25,7 +25,14 @@ final class ControlesDelPago {
     }
 
     static void comprobar(
-            ComprasRepositorio compras, DSLContext dsl, Factura factura, EntradaPago entrada, UUID autorizadoPor) {
+            ComprasRepositorio compras,
+            DSLContext dsl,
+            FacturaBloqueada factura,
+            EntradaPago entrada,
+            UUID autorizadoPor) {
+        if (factura.conAnulacion()) {
+            throw RechazoDeAnulacion.ANULADO.error();
+        }
         // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
         // frena igual con fn_ctb_segregacion_pago.
         if (factura.personas().aprobo() == null) {

@@ -46,6 +46,8 @@ export type FacturaDeProveedor = {
   pedidaPorLaSesion?: boolean
   /** Cierto si no consta quién cargó la factura, pidió su orden o dio de alta al proveedor: no se aprueba ni se paga (AP-CU103-11). */
   sinAutor?: boolean
+  /** Cierto si alguien pidió anularla y falta que otra persona responda: no se aprueba ni se paga (AP-CU210-07). */
+  anulacionPendiente?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
   asientoContableId: string | null
 }
@@ -72,6 +74,7 @@ export function mismoAprobadorYPagador(factura: FacturaDeProveedor): boolean {
   return factura.aprobadaPorLaSesion
 }
 
+const ANULACION_PEDIDA = 'Alguien pidió anular esta factura. No se aprueba ni se paga hasta que otra persona responda.'
 const SIN_AUTOR = 'No consta quién cargó esta compra. Otra persona la tiene que reconfirmar en «Por reconfirmar».'
 
 /** Por qué esta cuenta no puede pagar esta factura. `null` si sí puede. */
@@ -79,6 +82,7 @@ export function motivoParaNoPagar(factura: FacturaDeProveedor, tienePermisoDePag
   if (!tienePermisoDePago) return 'Registrar el pago es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_PAGAR.'
   if (mismoAprobadorYPagador(factura)) return 'Quien aprobó la factura no puede autorizar su pago. Esta cuenta aprobó esta factura.'
   if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la paga. Tiene que pagarla otra persona.'
+  if (factura.anulacionPendiente) return ANULACION_PEDIDA
   if (factura.sinAutor && factura.estado !== 'ANULADA' && factura.estado !== 'PAGADA') return SIN_AUTOR
   if (factura.estado === 'ANULADA') return 'La factura está anulada: no admite pagos.'
   if (factura.estado === 'REGISTRADA') return 'La factura todavía no está aprobada: se paga después de aprobarla.'
@@ -93,6 +97,7 @@ export function esperaAprobacion(factura: FacturaDeProveedor): boolean {
 
 /** Por qué esta cuenta no puede aprobar una factura que espera aprobación (R-CTB-15). `null` si puede. */
 export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null {
+  if (factura.anulacionPendiente) return ANULACION_PEDIDA
   if (factura.sinAutor) return SIN_AUTOR
   if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la aprueba. Tiene que aprobarla otra persona.'
   if (factura.pedidaPorLaSesion) return 'Quien pidió la compra no aprueba su factura. Tiene que aprobarla otra persona.'

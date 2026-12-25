@@ -63,6 +63,7 @@ final class MapeoDeListados {
                 .cargadaPorLaSesion(f.cargadaPorLaSesion())
                 .pedidaPorLaSesion(f.pedidaPorLaSesion())
                 .sinAutor(f.sinAutor())
+                .anulacionPendiente(f.anulacionPendiente())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -77,6 +78,7 @@ final class MapeoDeListados {
                 .estado(CuentaPorCobrarEnLista.EstadoEnum.fromValue(c.estado()))
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
+                .anulacionPendiente(c.anulacionPendiente())
                 .saldoPendiente(dinero(c.saldoPendiente()));
     }
 
@@ -96,7 +98,7 @@ final class MapeoDeListados {
                 .depreciadoEnElPeriodoVigente(a.depreciadoEnElPeriodoVigente());
     }
 
-    private static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
+    static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
         return new Dinero()
                 .monto(d.toString())
                 .moneda(Dinero.MonedaEnum.fromValue(d.moneda().name()));

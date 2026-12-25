@@ -108,7 +108,9 @@ public class CU103FacturaDeProveedor {
                         entrada.vencimiento(),
                         entrada.monto(),
                         entrada.moneda(),
-                        ctx.usuarioId());
+                        ctx.usuarioId(),
+                        compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
+                                .orElse(null));
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
                 // uq_factura_proveedor_numero: la misma factura cargada dos veces se

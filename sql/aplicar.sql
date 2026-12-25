@@ -366,6 +366,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/estado_financiero_generado.sql
 \ir 10_tablas/13_contabilidad_erp/aprobacion_factura_proveedor.sql
 \ir 10_tablas/13_contabilidad_erp/reconfirmacion_de_autor.sql
+\ir 10_tablas/13_contabilidad_erp/anulacion_de_documento.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_anulacion.sql
 \ir 10_tablas/13_contabilidad_erp/enlace_asiento_documento.sql
 --    módulo 14 — Publicidad y Campañas
 \ir 10_tablas/14_publicidad_campanas/socio_comercial.sql

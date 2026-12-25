@@ -108,6 +108,8 @@ de operar publicidad, no solo el ingreso que genera.
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
 | `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `anulacion_de_documento` | Quién pidió anular una factura, un pago o una cuenta por cobrar, y por qué. El documento no se toca. |
+| `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
 | `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
 | `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
 
@@ -140,7 +142,7 @@ facturas anteriores a esa tabla.
 una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo.
 
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
-registro de anulación, nunca se borra ni se edita el monto.
+registro de anulación (`anulacion_de_documento` y su `resolucion_de_anulacion`), nunca se borra ni se edita el monto.
 
 ## Del documento a su asiento
 

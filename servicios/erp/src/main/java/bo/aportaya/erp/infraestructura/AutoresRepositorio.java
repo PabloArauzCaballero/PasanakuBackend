@@ -25,8 +25,9 @@ public class AutoresRepositorio {
                         SELECT 'FACTURA', f.id, f.numero_factura, f.tercero_comercial_id
                           FROM erp.factura_proveedor f
                          WHERE f.registrada_por IS NULL AND f.estado <> 'ANULADA'
+                           AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                            AND f.monto > (SELECT coalesce(sum(g.monto), 0) FROM erp.pago_a_proveedor g
-                                           WHERE g.factura_proveedor_id = f.id)) d
+                                           WHERE g.factura_proveedor_id = f.id AND NOT erp.fn_ctb_anulado('PAGO', g.id))) d
                   JOIN erp.tercero_comercial t ON t.id = d.tercero_id
                  WHERE NOT EXISTS (SELECT 1 FROM erp.reconfirmacion_de_autor r
                                     WHERE r.documento_tipo = d.tipo AND r.documento_id = d.id)

@@ -19,7 +19,7 @@
 #   AP-CU100-05  EJERCICIO_INEXISTENTE        · ese ejercicio fiscal no existe
 #   AP-CU100-06  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego el libro del periodo: no se cierra (H4.S5.M1)
 #   AP-CU100-07  MONEDAS_MEZCLADAS            · el periodo tiene asientos en mas de una moneda: no se sella una suma
-#   AP-CU100-08  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
+#   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
 #   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
 #   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
 #
@@ -51,6 +51,17 @@
 #   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, y hasta dos decimales
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
+#
+# CU-210 · Anular un documento de compra o de cobro (R-CTB-18)
+#   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
+#   AP-CU210-02  ANULACION_YA_PEDIDA          · ya tiene una pedida o confirmada
+#   AP-CU210-03  DOCUMENTO_CON_MOVIMIENTOS    · tiene pagos o cobros sin anular
+#   AP-CU210-04  MISMA_PERSONA                · confirma quien la pidio, hizo el pago o cargo la factura
+#   AP-CU210-05  FALTAN_DATOS                 · motivo; en un pago, el caso y el numero de la devolucion
+#   AP-CU210-06  NADA_QUE_RESOLVER            · no hay una pedida, u otra persona ya respondio
+#   AP-CU210-07  DOCUMENTO_ANULADO            · no se aprueba, no se paga ni se cobra
+#   AP-CU210-08  CORRECCION_NO_ADMITIDA       · solo se vuelve a cargar una factura anulada
+#   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -197,7 +208,7 @@ paths:
       summary: CU-100 · Cierra el mes contra su cuadre
       description: |
         Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible y va despues del ultimo dia del mes
-        (422 AP-CU100-08). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe
+        (422 AP-CU100-11). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe
         asientos; si algo falla vuelve a ABIERTO.
       parameters:
         - $ref: '#/components/parameters/PeriodoId'
@@ -311,6 +322,148 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaTercero' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/facturas-de-proveedor/{facturaId}/anulacion:
+    post:
+      operationId: pedirAnulacionDeFactura
+      summary: CU-210 · Pide anular una factura de proveedor, con su motivo
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la anula todavia: la confirma otra persona. Con pagos sin anular, 422 AP-CU210-03. El documento no se borra (R-CTB-18).
+      parameters:
+        - $ref: '#/components/parameters/FacturaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacion' }
+      responses:
+        '201':
+          description: Anulacion pedida, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/facturas-de-proveedor/{facturaId}/anulacion/resolucion:
+    post:
+      operationId: resolverAnulacionDeFactura
+      summary: CU-210 · Confirma o descarta la anulacion pedida
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).
+      parameters:
+        - $ref: '#/components/parameters/FacturaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucion' }
+      responses:
+        '204':
+          description: Respondida
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/pagos-a-proveedores/{pagoId}/anulacion:
+    post:
+      operationId: pedirAnulacionDePago
+      summary: CU-210 · Pide anular un pago a proveedor, con su motivo
+      description: >-
+        Exige CONTABILIDAD_ERP_PAGAR. No la anula todavia: la confirma otra persona. Mientras espera, el pago sigue contando como pagado. El documento no se borra (R-CTB-18).
+      parameters:
+        - { name: pagoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacionDePago' }
+      responses:
+        '201':
+          description: Anulacion pedida, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/pagos-a-proveedores/{pagoId}/anulacion/resolucion:
+    post:
+      operationId: resolverAnulacionDePago
+      summary: CU-210 · Confirma o descarta la anulacion pedida
+      description: >-
+        Exige CONTABILIDAD_ERP_PAGAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).
+      parameters:
+        - { name: pagoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucion' }
+      responses:
+        '204':
+          description: Respondida
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/cuentas-por-cobrar/{cuentaPorCobrarId}/anulacion:
+    post:
+      operationId: pedirAnulacionDeCuentaPorCobrar
+      summary: CU-210 · Pide anular una cuenta por cobrar mal abierta, con su motivo
+      description: >-
+        Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros, 422 AP-CU210-03. El documento no se borra (R-CTB-18).
+      parameters:
+        - { name: cuentaPorCobrarId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacion' }
+      responses:
+        '201':
+          description: Anulacion pedida, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/cuentas-por-cobrar/{cuentaPorCobrarId}/anulacion/resolucion:
+    post:
+      operationId: resolverAnulacionDeCuentaPorCobrar
+      summary: CU-210 · Confirma o descarta la anulacion pedida
+      description: >-
+        Exige CONTABILIDAD_ERP_COBRAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).
+      parameters:
+        - { name: cuentaPorCobrarId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucion' }
+      responses:
+        '204':
+          description: Respondida
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/anulaciones-pendientes:
+    get:
+      operationId: listarAnulacionesPendientes
+      summary: CU-210 · Las anulaciones que esperan a otra persona, de la mas vieja a la mas nueva
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_COBRAR o
+        CONTABILIDAD_ERP_REPORTES. Cursor (solicitadaEn, anulacionId); a medias, 422 AP-CU210-09.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAnulaciones' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /erp/documentos-sin-autor:
@@ -509,6 +662,18 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /erp/facturas-de-proveedor/{facturaId}/pagos:
+    get:
+      operationId: listarPagosDeFactura
+      summary: CU-103 · Los pagos de una factura, con su anulacion si la tienen
+      description: Exige CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR o CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - $ref: '#/components/parameters/FacturaId'
+      responses:
+        '200':
+          description: Los pagos, del mas reciente al mas antiguo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagosDeFactura' }
     post:
       operationId: pagarFacturaDeProveedor
       summary: CU-103 · Paga, total o parcialmente, una factura aprobada
@@ -549,9 +714,9 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE] }
+            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
             minItems: 1
-            maxItems: 4
+            maxItems: 5
           style: form
           explode: false
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
@@ -803,6 +968,84 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    EntradaAnulacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+    EntradaAnulacionDePago:
+      type: object
+      additionalProperties: false
+      required: [motivo, caso]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+        caso:
+          type: string
+          enum: [DINERO_VOLVIO, NUNCA_SALIO]
+          description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite.
+        numeroDevolucion: { type: string, maxLength: 40 }
+    SalidaAnulacion:
+      type: object
+      additionalProperties: false
+      required: [anulacionId]
+      properties:
+        anulacionId: { type: string, format: uuid }
+    EntradaResolucion:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [CONFIRMADA, DESCARTADA] }
+    AnulacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [anulacionId, documentoTipo, documentoId, monto, motivo, solicitadaEn, pedidaPorLaSesion]
+      properties:
+        anulacionId: { type: string, format: uuid }
+        documentoTipo: { type: string, enum: [FACTURA, PAGO, CUENTA_POR_COBRAR] }
+        documentoId: { type: string, format: uuid }
+        numero:
+          type: [string, 'null']
+          description: Numero de la factura (la del pago, si es un pago); null en una cuenta por cobrar.
+        terceroRazonSocial: { type: [string, 'null'] }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        motivo: { type: string }
+        caso:
+          type: [string, 'null']
+          description: DINERO_VOLVIO o NUNCA_SALIO en un pago; null en lo demas.
+        solicitadaEn: { type: string, format: date-time }
+        pedidaPorLaSesion:
+          type: boolean
+          description: Cierto si la pidio el sujeto del token (no la puede confirmar).
+    PaginaDeAnulaciones:
+      type: object
+      additionalProperties: false
+      required: [items, hayMas]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AnulacionPendiente' }
+        hayMas: { type: boolean }
+    PagoDeFactura:
+      type: object
+      additionalProperties: false
+      required: [pagoId, monto, formaPago, fechaPago, estado]
+      properties:
+        pagoId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        formaPago: { type: string }
+        numeroComprobante: { type: [string, 'null'] }
+        fechaPago: { type: string, format: date-time }
+        estado: { type: string, enum: [VIGENTE, ANULACION_PENDIENTE, ANULADO] }
+    PagosDeFactura:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PagoDeFactura' }
     TipoDeDocumento:
       type: string
       enum: [PROVEEDOR, ORDEN, FACTURA]
@@ -959,6 +1202,9 @@ components:
           description: >-
             Cierto si no consta quien cargo la factura, pidio su orden o dio de alta a su proveedor. No se aprueba ni se
             paga hasta que se lo reconfirme (422 AP-CU103-11, reconfirmarAutor).
+        anulacionPendiente:
+          type: boolean
+          description: Cierto si alguien pidio anularla y falta que otra persona responda. No se aprueba ni se paga.
         pedidaPorLaSesion:
           type: boolean
           description: Cierto si el sujeto del token pidio la orden de esta factura (no puede aprobarla, R-CTB-15).
@@ -982,10 +1228,13 @@ components:
         terceroComercialId: { type: [string, 'null'], format: uuid }
         terceroRazonSocial: { type: [string, 'null'] }
         fechaVencimiento: { type: string, format: date }
-        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE] }
+        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
         monto: { $ref: '#/components/schemas/Dinero' }
         cobrado: { $ref: '#/components/schemas/Dinero' }
         saldoPendiente: { $ref: '#/components/schemas/Dinero' }
+        anulacionPendiente:
+          type: boolean
+          description: Cierto si alguien pidio anularla y falta que otra persona responda. No se cobra.
     PaginaDeActivos:
       type: object
       additionalProperties: false
@@ -1242,7 +1491,7 @@ components:
         cuentaPorCobrarId: { type: string, format: uuid }
         estado:
           type: string
-          enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE]
+          enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA]
           description: Derivado de la suma de cobros; la columna es append-only
         cobrado: { $ref: '#/components/schemas/Monto' }
         saldoPendiente: { $ref: '#/components/schemas/Monto' }

@@ -24,6 +24,11 @@ ALTER TABLE erp.activo_fijo
   ADD CONSTRAINT fk_activo_fijo_factura_proveedor_id
   FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.anulacion_de_documento DROP CONSTRAINT IF EXISTS fk_anulacion_de_documento_solicitada_por;
+ALTER TABLE erp.anulacion_de_documento
+  ADD CONSTRAINT fk_anulacion_de_documento_solicitada_por
+  FOREIGN KEY (solicitada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.aprobacion_factura_proveedor DROP CONSTRAINT IF EXISTS fk_aprobacion_factura_proveedor_aprobada_por;
 ALTER TABLE erp.aprobacion_factura_proveedor
   ADD CONSTRAINT fk_aprobacion_factura_proveedor_aprobada_por
@@ -228,6 +233,16 @@ ALTER TABLE erp.reconfirmacion_de_autor DROP CONSTRAINT IF EXISTS fk_reconfirmac
 ALTER TABLE erp.reconfirmacion_de_autor
   ADD CONSTRAINT fk_reconfirmacion_de_autor_reconfirmada_por
   FOREIGN KEY (reconfirmada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_anulacion DROP CONSTRAINT IF EXISTS fk_resolucion_de_anulacion_anulacion_de_documento_id;
+ALTER TABLE erp.resolucion_de_anulacion
+  ADD CONSTRAINT fk_resolucion_de_anulacion_anulacion_de_documento_id
+  FOREIGN KEY (anulacion_de_documento_id) REFERENCES erp.anulacion_de_documento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_anulacion DROP CONSTRAINT IF EXISTS fk_resolucion_de_anulacion_resuelta_por;
+ALTER TABLE erp.resolucion_de_anulacion
+  ADD CONSTRAINT fk_resolucion_de_anulacion_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_creado_por;
 ALTER TABLE erp.tercero_comercial

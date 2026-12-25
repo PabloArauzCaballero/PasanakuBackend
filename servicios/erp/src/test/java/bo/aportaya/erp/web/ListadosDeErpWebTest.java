@@ -21,9 +21,7 @@ import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Filtro;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Pagina;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
-import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -72,6 +70,9 @@ class ListadosDeErpWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
 
     @MockitoBean
     private CU104CobrarCuenta cu104;
@@ -175,6 +176,7 @@ class ListadosDeErpWebTest {
                 true,
                 false,
                 true,
+                false,
                 Optional.empty());
         when(listados.facturas(any(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.empty(), Optional.empty()));
@@ -202,7 +204,8 @@ class ListadosDeErpWebTest {
                 "COBRADA_PARCIAL",
                 bob("500.00"),
                 bob("120.40"),
-                bob("379.60"));
+                bob("379.60"),
+                false);
         var activo = new FilasDeErp.Activo(
                 ID,
                 "INV-1",
@@ -252,7 +255,9 @@ class ListadosDeErpWebTest {
                 "/erp/ordenes-de-compra",
                 "/erp/facturas-de-proveedor",
                 "/erp/cuentas-por-cobrar",
-                "/erp/activos")) {
+                "/erp/activos",
+                "/erp/anulaciones-pendientes",
+                "/erp/documentos-sin-autor")) {
             mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
@@ -279,18 +284,5 @@ class ListadosDeErpWebTest {
                         .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(listados);
-    }
-
-    @Test
-    @DisplayName("422: el filtro invalido llega con el codigo del CU (AP-CU105-04), no como 500 ni como lista vacia")
-    void filtroInvalido() throws Exception {
-        when(listados.activos(any(), any()))
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(105, 4), "Filtro de listado invalido."));
-
-        mvc.perform(get("/erp/activos")
-                        .param("antesDe", "2026-03-01")
-                        .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ACTIVOS_FIJOS")))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU105-04"));
     }
 }

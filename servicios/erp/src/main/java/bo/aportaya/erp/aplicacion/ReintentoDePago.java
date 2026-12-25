@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.FacturaBloqueada;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -31,7 +32,7 @@ final class ReintentoDePago {
             DSLContext dsl,
             ComprasRepositorio.Pago previo,
             CU103FacturaDeProveedor.EntradaPago entrada,
-            ComprasRepositorio.Factura factura,
+            FacturaBloqueada factura,
             ContextoSesion ctx) {
         boolean mismoPago = previo.monto().compareTo(entrada.monto()) == 0
                 && previo.moneda().equals(entrada.moneda())
@@ -42,6 +43,10 @@ final class ReintentoDePago {
             throw new ErrorDeNegocio(
                     CodigoError.de(103, 5),
                     "Esa clave de idempotencia ya se uso para otro pago de esta factura (R-CTB-11).");
+        }
+        // Responder «pagado» por un pago anulado le haria creer al cliente que el dinero salio.
+        if (previo.anulado()) {
+            throw RechazoDeAnulacion.ANULADO.error();
         }
         BigDecimal pagadoEntonces = compras.pagadoHasta(dsl, entrada.facturaId(), previo.fechaPago());
         return new CU103FacturaDeProveedor.SalidaFactura(

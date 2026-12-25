@@ -68,7 +68,7 @@ describe('CU-100 · el orden estricto de cierre (AP-CU100-02)', () => {
     expect(periodoMasAntiguoAbierto(aMedias)?.mes).toBe(2)
   })
 
-  it('un mes se cierra cuando el período de hoy ya es otro posterior (AP-CU100-08)', () => {
+  it('un mes se cierra cuando el período de hoy ya es otro posterior (AP-CU100-11)', () => {
     expect(yaTermino({ fechaFin: '2026-02-28' }, { fechaInicio: '2026-02-01' })).toBe(false)
     expect(yaTermino({ fechaFin: '2026-02-28' }, { fechaInicio: '2026-03-01' })).toBe(true)
     expect(yaTermino({ fechaFin: '2026-02-28' }, null)).toBe(true)

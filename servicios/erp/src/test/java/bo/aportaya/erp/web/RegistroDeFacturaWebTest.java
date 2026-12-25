@@ -73,6 +73,9 @@ class RegistroDeFacturaWebTest {
     private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean

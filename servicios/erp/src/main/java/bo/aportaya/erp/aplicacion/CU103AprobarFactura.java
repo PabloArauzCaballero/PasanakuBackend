@@ -45,6 +45,9 @@ public class CU103AprobarFactura {
             // Bajo el candado de la factura: dos aprobaciones a la vez se evaluan una detras de otra.
             var factura = compras.facturaBloqueada(dsl, facturaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(103, 3), "Esa factura no existe."));
+            if (factura.conAnulacion()) {
+                throw RechazoDeAnulacion.ANULADO.error();
+            }
             var personas = factura.personas();
             if (personas.aprobo() != null || !"REGISTRADA".equals(factura.estado())) {
                 throw new ErrorDeNegocio(CodigoError.de(103, 8), "Esa factura ya no espera aprobacion.");

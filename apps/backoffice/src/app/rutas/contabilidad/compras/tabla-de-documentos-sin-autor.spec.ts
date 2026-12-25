@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing'
 import { describe, expect, it } from 'vitest'
 import type { DocumentoSinAutor } from '../dominio/cu102-autores'
 import { motivoParaNoAprobar, motivoParaNoPagar, type FacturaDeProveedor } from '../dominio/cu103-facturas'
+import { motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
 import { configurarListado, esperar, GW, montarListado, textoDe } from '../listado/listado.apoyo'
 import { TablaDeDocumentosSinAutor } from './tabla-de-documentos-sin-autor'
 
@@ -68,5 +69,14 @@ describe('TablaDeDocumentosSinAutor', () => {
     const factura = { estado: 'APROBADA', sinAutor: true, saldoPendiente: { monto: '10.00', moneda: 'BOB' } } as FacturaDeProveedor
     expect(motivoParaNoPagar(factura, true)).toContain('Por reconfirmar')
     expect(motivoParaNoAprobar({ ...factura, estado: 'REGISTRADA' })).toContain('Por reconfirmar')
+  })
+
+  it('con una anulación pedida, ni la factura ni la cuenta por cobrar ofrecen seguir, y dicen por qué', () => {
+    const factura = { estado: 'APROBADA', anulacionPendiente: true, saldoPendiente: { monto: '10.00', moneda: 'BOB' } } as FacturaDeProveedor
+    expect(motivoParaNoPagar(factura, true)).toContain('pidió anular')
+    expect(motivoParaNoAprobar(factura)).toContain('pidió anular')
+    const cuenta = { estado: 'PENDIENTE', anulacionPendiente: true, saldoPendiente: { monto: '10.00', moneda: 'BOB' } } as CuentaPorCobrar
+    expect(motivoParaNoCobrar(cuenta, true)).toContain('pidió anular')
+    expect(motivoParaNoCobrar({ ...cuenta, estado: 'ANULADA', anulacionPendiente: false }, true)).toContain('anulada')
   })
 })

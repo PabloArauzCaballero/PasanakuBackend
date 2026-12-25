@@ -365,6 +365,8 @@ ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN bloqueada_hasta DR
 ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN revisa_a_id DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN factura_proveedor_id DROP NOT NULL;
+ALTER TABLE erp.anulacion_de_documento ALTER COLUMN caso DROP NOT NULL;
+ALTER TABLE erp.anulacion_de_documento ALTER COLUMN numero_devolucion DROP NOT NULL;
 ALTER TABLE erp.cierre_periodo_contable ALTER COLUMN observaciones DROP NOT NULL;
 ALTER TABLE erp.cobro_cuenta_por_cobrar ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.cuenta_por_cobrar ALTER COLUMN tercero_comercial_id DROP NOT NULL;
@@ -374,6 +376,7 @@ ALTER TABLE erp.ejercicio_fiscal ALTER COLUMN cerrado_por DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN centro_costo_id DROP NOT NULL;
+ALTER TABLE erp.factura_proveedor ALTER COLUMN correccion_de DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN orden_compra_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN registrada_por DROP NOT NULL;
 ALTER TABLE erp.linea_plantilla_asiento ALTER COLUMN monto_referencial DROP NOT NULL;

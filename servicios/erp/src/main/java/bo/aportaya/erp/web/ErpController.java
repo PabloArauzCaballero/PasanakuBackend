@@ -18,6 +18,7 @@ import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
+import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaCierre;
 import bo.aportaya.erp.web.generado.modelo.EntradaCobro;
@@ -84,13 +85,14 @@ public class ErpController extends FacturasDeProveedorController {
             CU103FacturaDeProveedor cu103,
             CU103AprobarFactura aprobarFactura,
             CU102ReconfirmarAutor autores,
+            CU210AnularDocumento cu210,
             CU104CobrarCuenta cu104,
             CU105DepreciarActivo cu105,
             CU106GenerarEstadoFinanciero cu106,
             CU106DescargarEstadoFinanciero descarga,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(cu103, aprobarFactura, autores, listados, sesion);
+        super(cu103, aprobarFactura, autores, cu210, listados, sesion);
         this.cu100 = cu100;
         this.cu101 = cu101;
         this.cu102 = cu102;

@@ -121,7 +121,7 @@ export function puedeCerrar(periodo: PeriodoContable, periodos: readonly Periodo
 }
 
 /**
- * Un mes se cierra después de su último día (AP-CU100-08). «Hoy» es el período vigente que dio el servidor, no el reloj del
+ * Un mes se cierra después de su último día (AP-CU100-11). «Hoy» es el período vigente que dio el servidor, no el reloj del
  * navegador. Sin período vigente no se afirma nada: decide el servidor.
  */
 export function yaTermino(periodo: Pick<PeriodoContable, 'fechaFin'>, vigente: Pick<PeriodoVigente, 'fechaInicio'> | null): boolean {

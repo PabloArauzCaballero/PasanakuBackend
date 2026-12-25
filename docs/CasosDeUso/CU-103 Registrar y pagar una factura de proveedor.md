@@ -213,4 +213,4 @@ Entonces no se repiten y la pagada figura PAGADA con saldo cero
 
 ## Ver también
 
-[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]]
+[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-210 Anular un documento de compra o de cobro]]
