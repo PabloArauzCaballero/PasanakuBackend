@@ -32,6 +32,7 @@
 | D8 | `kyc` guarda dos huellas con clave (HMAC, clave fuera de la base, con su identificador): número solo y número con extensión. La huella anterior no cambia | Orquestadora |
 | D9 | Sin huella nueva la persona queda «documento sin comparar», contada en pantalla; nunca limpia. `kyc` caído deja el control pendiente | Orquestadora |
 | D11 | Hay un freno por control. Las salidas vuelven cuando no queda ninguno, y el aviso sale solo cuando eso cambia | E18 |
+| D12 | Permisos propios `CRIBADO_VER` y `CRIBADO_RESOLVER` (con segundo factor y motivo), con los códigos de E13, en lugar del cargo. La base comprueba además que `liberado_por` sea quien está en sesión | E13 y E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
 ## Ambigüedades
@@ -99,6 +100,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
+| H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | TODO |
 | H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
 | H4.S1.M2 | Marca de mes ya remitido | Un registro que entra tarde en un mes remitido se ve marcado y no reabre nada | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
 
