@@ -1,0 +1,71 @@
+{
+  "servicio": "kyc",
+  "operacion": "consultarAprobadasVigentes",
+  "metodo": "post",
+  "ruta": "/kyc/verificaciones/aprobadas-vigentes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "aprobadas": [
+          {
+            "usuarioId": "3fba76b6-e725-4586-889f-733026df7c3c",
+            "verificacionId": "46d48e4c-9243-4a26-8497-146ad9182872",
+            "nivelKyc": "BASICO",
+            "revisadaPor": "679b2ab3-2824-4bfd-8fbf-914e8fbfe6b0"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "aprobadas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "aprobadas": [
+          {
+            "usuarioId": "3fba76b6-e725-4586-889f-733026df7c3c",
+            "verificacionId": "46d48e4c-9243-4a26-8497-146ad9182872",
+            "nivelKyc": "BASICO",
+            "revisadaPor": "679b2ab3-2824-4bfd-8fbf-914e8fbfe6b0"
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "aprobadas": [
+          {
+            "usuarioId": "3fba76b6-e725-4586-889f-733026df7c3c",
+            "verificacionId": "46d48e4c-9243-4a26-8497-146ad9182872",
+            "nivelKyc": "BASICO",
+            "revisadaPor": "679b2ab3-2824-4bfd-8fbf-914e8fbfe6b0"
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-08",
+        "mensaje": "Expediente ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-consultarAprobadasVigentes-rechazo"
+      }
+    }
+  }
+}

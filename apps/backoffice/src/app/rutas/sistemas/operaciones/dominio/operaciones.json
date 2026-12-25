@@ -49362,6 +49362,103 @@
     }
   },
   {
+    "id": "kyc-consultarAprobadasVigentes",
+    "servicio": "kyc",
+    "metodo": "POST",
+    "ruta": "/kyc/verificaciones/aprobadas-vigentes",
+    "operationId": "consultarAprobadasVigentes",
+    "modulo": "kyc",
+    "cu": null,
+    "proposito": "[INTERNA · SOLO identidad] De esas personas, cuales tienen hoy la identidad aprobada y vigente",
+    "explicacionNegocio": "Para poner al dia las cuentas que quedaron en revision aunque kyc ya las aprobo: identidad pregunta por el estado de HOY en vez de confiar en un aviso viejo. Vuelve solo quien tiene su ULTIMA verificacion APROBADA y un documento aprobado con fecha de vencimiento sin pasar; quien no vuelve no se activa (denegar por omision). Ningun dato personal ni el documento. Los identificadores viajan en el cuerpo. Exige la identidad de servicio SERVICIO_IDENTIDAD; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `consultarAprobadasVigentes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `verificacion_kyc` al invocar `consultarAprobadasVigentes`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "kyc",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeAprobadasVigentes",
+      "campos": [
+        {
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AprobadasVigentes",
+      "campos": [
+        {
+          "nombre": "aprobadas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo aprobadas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "aprobadas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las personas aprobadas y vigentes hoy (vacio si no hay ninguna)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la identidad de servicio de identidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "notificaciones-emitirNotificacion",
     "servicio": "notificaciones",
     "metodo": "POST",
