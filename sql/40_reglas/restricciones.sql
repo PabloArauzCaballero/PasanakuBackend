@@ -5126,6 +5126,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable
   ON erp.evento_dominio (agregado_id, (payload->>'hecho'))
   WHERE tipo = 'erp.hecho_contable';
 
+-- R-CTB-54 · un cobro por cuenta y clave de idempotencia, igual que el pago (R-CTB-11)
+-- Los cobros de antes no tienen clave: dos NULL no compiten entre si.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cobro_cuenta_por_cobrar_clave
+  ON erp.cobro_cuenta_por_cobrar (cuenta_por_cobrar_id, clave_idempotencia);
+
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.
 CREATE OR REPLACE FUNCTION erp.fn_ctb_anulado(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$

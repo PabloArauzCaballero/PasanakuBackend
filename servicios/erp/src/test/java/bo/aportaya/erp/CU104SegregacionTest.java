@@ -58,7 +58,9 @@ class CU104SegregacionTest extends BaseDeErp {
     private String cobrar(UUID cuenta, ContextoSesion quien) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_erp");
-            return cobroCU.cobrar(new EntradaCobro(cuenta, new BigDecimal("100.00"), "TRANSFERENCIA"), quien)
+            return cobroCU.cobrar(
+                            new EntradaCobro(cuenta, new BigDecimal("100.00"), "TRANSFERENCIA", UUID.randomUUID()),
+                            quien)
                     .estado();
         });
     }

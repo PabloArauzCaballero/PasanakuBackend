@@ -56,8 +56,9 @@ public class ConsumidorDeAsientosRegistradosKafka {
                 throw new IllegalArgumentException("El evento no trae cuerpo");
             }
             String origenTipo = texto(cuerpo, "origenTipo");
-            // Los asientos de los demas servicios pueden no decir el hecho: no se les exige.
-            String hecho = HechoContable.Tipo.esDelErp(origenTipo) ? texto(cuerpo, "hecho") : "";
+            // El libro no manda el hecho: sale del origen, que en el ERP tiene uno solo. Vacio en los de otro servicio.
+            String hecho =
+                    HechoContable.Tipo.deOrigen(origenTipo).map(Enum::name).orElse("");
             return new AsientoRegistrado(
                     UUID.fromString(cabecera(registro, "event_id")),
                     UUID.fromString(clave(registro)),

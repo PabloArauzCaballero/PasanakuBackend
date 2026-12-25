@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 28,
    "tablasDeNegocio": 24,
-   "columnas": 227,
+   "columnas": 228,
    "relaciones": 55,
    "appendOnly": 13,
    "conDatosPersonales": 4,
@@ -32292,7 +32292,9 @@
     "porQue": "hasta este módulo, todo lo que la plataforma cobra pasa por la billetera de un participante (módulo 03/10). Pero la facturación de publicidad (módulo 14) es a un anunciante — que puede ser un socio_comercial externo sin billetera en la plataforma. cuenta_por_cobrar es el puente: origen_tipo = 'FACTURA_PUBLICIDAD' apunta a factura_publicidad.id (M14), y desde ahí todo el seguimiento de cobro es igual de riguroso que el de cualquier otra plata que entra: pendiente, cobrada parcial, cobrada, o declarada incobrable con motivo."
    },
    "notaDeSistema": "origen_tipo/origen_id es polimórfica, igual que asiento_contable.origen_id en M3 — mismo patrón, no uno nuevo. Es la única tabla de M13 que M14 conoce: la publicidad no inventa su propio circuito de cobro.",
-   "reglas": [],
+   "reglas": [
+    "uq_cobro_cuenta_por_cobrar_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -32379,6 +32381,16 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -32416,7 +32428,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_por_cobrar, identidad.usuario, nucleo_financiero.asiento_contable.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_por_cobrar, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_cobro_cuenta_por_cobrar_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

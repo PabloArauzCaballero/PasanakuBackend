@@ -226,7 +226,8 @@ public class ErpController extends FacturasDeProveedorController {
                 new CU104CobrarCuenta.EntradaCobro(
                         cuentaId,
                         new BigDecimal(cuerpo.getMonto()),
-                        cuerpo.getFormaCobro().getValue()),
+                        cuerpo.getFormaCobro().getValue(),
+                        idempotencyKey),
                 sesion.actual());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeErp.cobro(salida));

@@ -76,8 +76,8 @@ class CU104ListadoTest extends BaseDeErp {
             + " INCOBRABLE")
     void cobradaEnParteEIncobrable() {
         UUID parcial = cuenta("500.00", LocalDate.of(anio, 6, 30));
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(parcial, new BigDecimal("120.40"), "TRANSFERENCIA"), cobra));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(parcial, new BigDecimal("120.40"), "TRANSFERENCIA", UUID.randomUUID()), cobra));
         UUID perdida = incobrable(LocalDate.of(anio, 3, 31));
 
         var pagina = transaccion.execute(t -> listadosCU.cuentasPorCobrar(desdeMiAnio(List.of(), 2), tesoreria));
@@ -101,8 +101,8 @@ class CU104ListadoTest extends BaseDeErp {
     void cobradaEntera() {
         UUID entera = cuenta("40.00", LocalDate.of(anio, 2, 1));
         UUID pendiente = cuenta("41.00", LocalDate.of(anio, 1, 15));
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(entera, new BigDecimal("40.00"), "TRANSFERENCIA"), cobra));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(entera, new BigDecimal("40.00"), "TRANSFERENCIA", UUID.randomUUID()), cobra));
 
         var cobradas =
                 transaccion.execute(t -> listadosCU.cuentasPorCobrar(desdeMiAnio(List.of("COBRADA"), 1), tesoreria));

@@ -80,8 +80,9 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
         pagoId = pagoDe(facturaId);
         cuentaId = abrir();
         cobroId = transaccion
-                .execute(t ->
-                        cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("40.25"), "TRANSFERENCIA"), aprobador))
+                .execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("40.25"), "TRANSFERENCIA", UUID.randomUUID()),
+                        aprobador))
                 .cobroId();
         olvidar();
     }

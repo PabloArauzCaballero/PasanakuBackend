@@ -369,6 +369,7 @@ ALTER TABLE erp.anulacion_de_documento ALTER COLUMN caso DROP NOT NULL;
 ALTER TABLE erp.anulacion_de_documento ALTER COLUMN numero_devolucion DROP NOT NULL;
 ALTER TABLE erp.cierre_periodo_contable ALTER COLUMN observaciones DROP NOT NULL;
 ALTER TABLE erp.cobro_cuenta_por_cobrar ALTER COLUMN asiento_contable_id DROP NOT NULL;
+ALTER TABLE erp.cobro_cuenta_por_cobrar ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE erp.cobro_cuenta_por_cobrar ALTER COLUMN registrado_por DROP NOT NULL;
 ALTER TABLE erp.cuenta_por_cobrar ALTER COLUMN abierta_por DROP NOT NULL;
 ALTER TABLE erp.cuenta_por_cobrar ALTER COLUMN tercero_comercial_id DROP NOT NULL;

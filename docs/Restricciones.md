@@ -4294,6 +4294,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-51 | Una factura gasta sólo del presupuesto de su centro de costo; sin centro, su gasto queda sin asignar | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-53 | Cada hecho de un documento se informa al libro una sola vez | Regla 91.1.4 (idempotencia) · integridad del libro | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-54 | Un cobro por cuenta y clave de idempotencia: reintentar el mismo cobro no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-23 | Cada hecho del ERP entra una vez, completo, y tiene un solo asiento | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-24 | La plata de la empresa y la de la gente no se mezclan en un asiento | Ley 393 · custodia separada | [[CU-24 Registrar el asiento contable de una operación]] |
@@ -5095,6 +5096,11 @@ CREATE TRIGGER tg_cobro_cuenta_por_cobrar_segregacion
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable
   ON erp.evento_dominio (agregado_id, (payload->>'hecho'))
   WHERE tipo = 'erp.hecho_contable';
+
+-- R-CTB-54 · un cobro por cuenta y clave de idempotencia, igual que el pago (R-CTB-11)
+-- Los cobros de antes no tienen clave: dos NULL no compiten entre si.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cobro_cuenta_por_cobrar_clave
+  ON erp.cobro_cuenta_por_cobrar (cuenta_por_cobrar_id, clave_idempotencia);
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.

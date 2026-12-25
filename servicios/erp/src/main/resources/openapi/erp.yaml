@@ -73,6 +73,7 @@
 #   AP-CU104-03  CUENTA_YA_INCOBRABLE         · una cuenta incobrable no se cobra
 #   AP-CU104-04  FILTRO_DE_LISTADO_INVALIDO   · listado de cuentas: cursor a medias o estado desconocido
 #   AP-CU104-05  COBRA_QUIEN_ABRIO            · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta
+#   AP-CU104-06  CLAVE_DE_OTRO_COBRO          · R-CTB-54: la clave ya se uso para otro cobro de esa cuenta
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes

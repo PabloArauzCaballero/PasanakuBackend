@@ -25,7 +25,7 @@ Las **24 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[factura_proveedor]] | 17 | 7 | 4 |
 | [[pago_a_proveedor]] | 10 | 3 | 0 |
 | [[cuenta_por_cobrar]] | 11 | 1 | 2 |
-| [[cobro_cuenta_por_cobrar]] | 8 | 3 | 0 |
+| [[cobro_cuenta_por_cobrar]] | 9 | 3 | 0 |
 | [[categoria_activo_fijo]] | 8 | 3 | 1 |
 | [[activo_fijo]] | 13 | 3 | 1 |
 | [[depreciacion_activo]] | 7 | 3 | 0 |

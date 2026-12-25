@@ -314,6 +314,8 @@ package "Cuentas por cobrar" {
     - fechaCobro: DateTime
     - formaCobro: String <<TRANSFERENCIA | QR | TARJETA | EFECTIVO>>
     - asientoContableId: UUID
+    - registradoPor: UUID
+    - claveIdempotencia: UUID
   }
 }
 
@@ -654,6 +656,7 @@ entity "cobro_cuenta_por_cobrar" as cobrocxc {
   forma_cobro : VARCHAR(20) <<CK>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   # registrado_por : UUID <<FK, NULL>>
+  clave_idempotencia : UUID <<NULL>>
 }
 
 entity "categoria_activo_fijo" as catact {

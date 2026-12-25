@@ -96,6 +96,28 @@ public class CobranzasRepositorio {
                         cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
     }
 
+    /** El cobro que ya se registro con esa clave en esa cuenta (R-CTB-54), con lo cobrado hasta el inclusive. */
+    public Optional<Cobro> cobroPorClave(DSLContext dsl, UUID cuentaId, UUID clave) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT k.id, k.monto, k.forma_cobro, k.registrado_por,
+                       (SELECT sum(o.monto) FROM erp.cobro_cuenta_por_cobrar o
+                         WHERE o.cuenta_por_cobrar_id = k.cuenta_por_cobrar_id AND o.fecha_cobro <= k.fecha_cobro) AS hasta
+                  FROM erp.cobro_cuenta_por_cobrar k
+                 WHERE k.cuenta_por_cobrar_id = ? AND k.clave_idempotencia = ?
+                """,
+                        cuentaId,
+                        clave))
+                .map(f -> new Cobro(
+                        f.get("id", UUID.class),
+                        f.get("monto", BigDecimal.class),
+                        f.get("forma_cobro", String.class),
+                        f.get("registrado_por", UUID.class),
+                        f.get("hasta", BigDecimal.class)));
+    }
+
+    public record Cobro(UUID id, BigDecimal monto, String formaCobro, UUID registradoPor, BigDecimal cobradoHasta) {}
+
     public UUID cobrar(
             DSLContext dsl,
             UUID cuentaId,
@@ -105,7 +127,8 @@ public class CobranzasRepositorio {
             BigDecimal cobradoNuevo,
             BigDecimal montoTotal,
             OffsetDateTime ahora,
-            UUID registradoPor) {
+            UUID registradoPor,
+            UUID claveIdempotencia) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
@@ -116,6 +139,7 @@ public class CobranzasRepositorio {
                 .set(DSL.field("fecha_cobro", OffsetDateTime.class), ahora)
                 .set(DSL.field("forma_cobro", String.class), formaCobro)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor)
+                .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
                 .execute();
 
         // La cuenta NO se toca: es append-only. Su estado se deriva de la suma de sus

@@ -17,7 +17,8 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(1600);
+    // Libre de 1584 (calendario gregoriano) a 1700, donde empieza otra clase: 116 casos.
+    private static final AtomicInteger ANIO = new AtomicInteger(1583);
 
     protected int anio;
     protected UUID ejercicioId;

@@ -2,7 +2,7 @@
  "productor": "nucleo-financiero",
  "consumidor": "erp",
  "version": 1,
- "descripcion": "ADR-096. nucleo-financiero avisa que registro un asiento y erp lo enlaza a su documento. La clave del mensaje es el id del asiento. erp solo mira los origenes de sus documentos. PENDIENTE del productor (E15): sumar `hecho` a la carga, igual al que mando erp; hasta entonces erp se prueba contra este ejemplo.",
+ "descripcion": "ADR-096. nucleo-financiero avisa que registro un asiento y erp lo enlaza a su documento. La clave del mensaje es el id del asiento. erp solo mira los origenes de sus documentos. El hecho no viaja: cada origen del ERP tiene uno solo. El contra-asiento no se avisa por este tema.",
  "topico": "aportaya.nucleo_financiero.asiento_registrado",
  "tipo": "nucleo_financiero.asiento_registrado",
  "agregado": "asiento_contable",
@@ -12,12 +12,10 @@
  ],
  "consumidorExige": [
   "origenTipo",
-  "origenId",
-  "hecho"
+  "origenId"
  ],
  "ejemplo": {
   "origenTipo": "FACTURA_PROVEEDOR",
-  "origenId": "e1400000-0000-4000-8000-0000000000f1",
-  "hecho": "FACTURA_APROBADA"
+  "origenId": "e1400000-0000-4000-8000-0000000000f1"
  }
 }

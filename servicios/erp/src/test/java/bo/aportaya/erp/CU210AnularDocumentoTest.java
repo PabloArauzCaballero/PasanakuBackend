@@ -207,6 +207,7 @@ class CU210AnularDocumentoTest extends EscenarioDeAnulacion {
 
     private void cobrar(UUID cuenta) {
         transaccion.execute(t -> cobroCU.cobrar(
-                new EntradaCobro(cuenta, new BigDecimal("10.00"), "TRANSFERENCIA"), contextoDe(fixtura.usuario())));
+                new EntradaCobro(cuenta, new BigDecimal("10.00"), "TRANSFERENCIA", UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
     }
 }

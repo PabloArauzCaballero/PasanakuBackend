@@ -99,6 +99,8 @@ COLUMNAS_AGREGADAS = {
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
+    # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
+    ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
     ("presupuesto", "creado_por"),
     ("partida_presupuestaria", "agregada_por"),
     # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.

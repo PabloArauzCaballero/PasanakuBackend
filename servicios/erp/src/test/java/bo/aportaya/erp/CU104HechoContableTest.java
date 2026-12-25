@@ -71,7 +71,8 @@ class CU104HechoContableTest extends BaseDeErp {
     private UUID cobrar(UUID cuenta, String monto) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_erp");
-            return cobroCU.cobrar(new EntradaCobro(cuenta, new BigDecimal(monto), "TRANSFERENCIA"), cobra)
+            return cobroCU.cobrar(
+                            new EntradaCobro(cuenta, new BigDecimal(monto), "TRANSFERENCIA", UUID.randomUUID()), cobra)
                     .cobroId();
         });
     }

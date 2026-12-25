@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,13 +85,18 @@ public class CU104CobrarCuenta {
 
     @Transactional
     public SalidaCobro cobrar(EntradaCobro entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cobranzas
                     .bloqueada(dsl, entrada.cuentaPorCobrarId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(104, 1), "Esa cuenta por cobrar no existe."));
 
+            // R-CTB-54 · bajo el candado de la cuenta: el reintento ve el cobro del original y responde lo mismo.
+            var previo = cobranzas.cobroPorClave(dsl, entrada.cuentaPorCobrarId(), entrada.claveIdempotencia());
+            if (previo.isPresent()) {
+                return repetido(previo.get(), entrada, cuenta, ctx);
+            }
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             if (cuenta.conAnulacion()) {
                 throw RechazoDeAnulacion.ANULADO.error();
             }
@@ -130,7 +136,8 @@ public class CU104CobrarCuenta {
                     cobradoNuevo,
                     cuenta.monto(),
                     ahora,
-                    ctx.usuarioId());
+                    ctx.usuarioId(),
+                    entrada.claveIdempotencia());
 
             outbox.emitir(
                     dsl,
@@ -159,19 +166,43 @@ public class CU104CobrarCuenta {
                             cuenta.procedencia()),
                     ctx);
 
-            return new SalidaCobro(
-                    cobroId,
-                    entrada.cuentaPorCobrarId(),
-                    cobradoNuevo.compareTo(cuenta.monto()) >= 0 ? "COBRADA" : "COBRADA_PARCIAL",
-                    cobradoNuevo,
-                    cuenta.monto().subtract(cobradoNuevo));
+            return salida(cobroId, cuenta, cobradoNuevo);
         });
+    }
+
+    /** El mismo cobro, otra vez: nada se escribe. Con otros datos es otro cobro que reusa la clave, y se rechaza. */
+    private static SalidaCobro repetido(
+            CobranzasRepositorio.Cobro previo,
+            EntradaCobro entrada,
+            CobranzasRepositorio.Cuenta cuenta,
+            ContextoSesion ctx) {
+        if (previo.monto().compareTo(entrada.monto()) != 0
+                || !previo.formaCobro().equals(entrada.formaCobro())
+                || !ctx.usuarioId().equals(previo.registradoPor())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(104, 6), "Esa clave de idempotencia ya se uso para otro cobro de esta cuenta.");
+        }
+        return salida(previo.id(), cuenta, previo.cobradoHasta());
+    }
+
+    private static SalidaCobro salida(UUID cobroId, CobranzasRepositorio.Cuenta cuenta, BigDecimal cobrado) {
+        return new SalidaCobro(
+                cobroId,
+                cuenta.id(),
+                cobrado.compareTo(cuenta.monto()) >= 0 ? "COBRADA" : "COBRADA_PARCIAL",
+                cobrado,
+                cuenta.monto().subtract(cobrado));
     }
 
     public record EntradaCuenta(
             String origenTipo, UUID origenId, UUID terceroId, BigDecimal monto, String moneda, LocalDate vencimiento) {}
 
-    public record EntradaCobro(UUID cuentaPorCobrarId, BigDecimal monto, String formaCobro) {}
+    /** {@code claveIdempotencia} es la cabecera {@code Idempotency-Key}: un cobro reintentable sin clave se duplica. */
+    public record EntradaCobro(UUID cuentaPorCobrarId, BigDecimal monto, String formaCobro, UUID claveIdempotencia) {
+        public EntradaCobro {
+            Objects.requireNonNull(claveIdempotencia, "el cobro exige su clave de idempotencia");
+        }
+    }
 
     public record SalidaCobro(
             UUID cobroId, UUID cuentaPorCobrarId, String estado, BigDecimal cobrado, BigDecimal saldoPendiente) {}

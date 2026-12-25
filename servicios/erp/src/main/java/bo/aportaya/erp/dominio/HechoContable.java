@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,14 +55,11 @@ public record HechoContable(
             return origenTipo;
         }
 
-        /** Si ese origen es un documento de este servicio: el libro avisa tambien los asientos de los demas. */
-        public static boolean esDelErp(String origenTipo) {
-            for (Tipo tipo : values()) {
-                if (tipo.origenTipo.equals(origenTipo)) {
-                    return true;
-                }
-            }
-            return false;
+        /** El hecho de ese origen: hay uno solo por documento. Vacio si no es de este servicio, que el libro tambien avisa. */
+        public static Optional<Tipo> deOrigen(String origenTipo) {
+            return Arrays.stream(values())
+                    .filter(tipo -> tipo.origenTipo.equals(origenTipo))
+                    .findFirst();
         }
     }
 
