@@ -2,9 +2,6 @@
 # al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
 
 # Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
-nadie GET /publicidad/campanas
-nadie POST /erp/facturas-de-proveedor/{facturaId}/pagos
-nadie POST /publicidad/campanas
 
 # El rol tiene el permiso y la pantalla que hace la tarea no se le abre. Las que quedan son de SUPER_ADMIN: esperan que se decida qué conserva.
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
@@ -15,10 +12,10 @@ rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
 rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
 
 # La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
-lectura /publicidad/campanas GET /publicidad/campanas · OPERADOR_PUBLICIDAD
 
 # Un rol del personal tiene el permiso y ninguna pantalla lo ofrece. `/identidad/tutoriales` lo pide el centro de ayuda (packages/tutoriales).
 sin-pantalla DELETE /identidad/tutoriales/progreso/{tutorialId}
+sin-pantalla DELETE /socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}
 sin-pantalla PATCH /socios/{socioId}/productos/{publicacionId}
 sin-pantalla PATCH /socios/{socioId}/usuarios/{representanteId}
 sin-pantalla POST /aportes/periodos/{periodoId}/obligaciones
@@ -80,14 +77,13 @@ sin-pantalla POST /reputacion/resenas/{resenaId}/moderacion
 sin-pantalla POST /reputacion/riesgo/alertas/{alertaId}/cierre
 sin-pantalla POST /reputacion/riesgo/evaluacion
 sin-pantalla POST /reputacion/snapshots
-sin-pantalla POST /socios/expedientes
 sin-pantalla POST /socios/{socioId}/productos
 sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/estado
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/fotos
 sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/imagen
-sin-pantalla POST /socios/{socioId}/usuarios/{representanteId}/revocacion
 sin-pantalla POST /tarifas/liquidaciones/{periodo}/cierre
 sin-pantalla POST /tarifas/segmentos
 sin-pantalla POST /usuarios/{usuarioId}/titularidad/verificacion
 sin-pantalla PUT /identidad/tutoriales/progreso/{tutorialId}
-sin-pantalla PUT /socios/expedientes/{socioId}/representante-legal
+sin-pantalla PUT /socios/{socioId}/productos/{publicacionId}/fotos/orden
 sin-pantalla PUT /usuarios-internos/{id}/roles

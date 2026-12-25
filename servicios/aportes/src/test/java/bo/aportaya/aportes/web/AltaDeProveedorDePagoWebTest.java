@@ -59,7 +59,7 @@ class AltaDeProveedorDePagoWebTest {
 
     private ResultActions alta(String cuerpo) throws Exception {
         return mvc.perform(post("/pagos/proveedores")
-                .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA"))
+                .with(Sesiones.como("ADMIN_PLATAFORMA", "PROVEEDOR_PAGO_REGISTRAR"))
                 .header("Idempotency-Key", UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo));
