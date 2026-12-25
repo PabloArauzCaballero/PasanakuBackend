@@ -383,6 +383,40 @@ Entonces no se consume el enlace ni se crea credencial
 Dado un enlace vencido, falso o de otro proposito
 Cuando se intenta completar el primer acceso
 Entonces no se crea credencial y se responde lo mismo
+
+Dada una persona con dos sesiones abiertas y el código que llegó a su correo
+Cuando lo presenta con una clave nueva
+Entonces entra solo con la clave nueva
+Y todas sus sesiones quedan cerradas
+Y queda el rastro y el pedido de aviso, uno solo de cada uno
+
+Dada una persona frenada por intentos fallidos
+Cuando recupera su clave
+Entonces entra en el momento con la nueva
+Y los errores anteriores dejan de contar
+
+Dada una persona para la que alguien pidió un código que nadie usó
+Cuando quiere retirar
+Entonces no hay ninguna espera
+
+Dada una persona con su correo confirmado que olvidó la clave
+Cuando pide el código con su celular
+Entonces le llega un código de ocho dígitos a ese correo
+Y en la base solo queda su hash
+
+Dada una persona que se acuerda de su correo y no de su celular
+Cuando pide el código con el correo, sin importar mayúsculas
+Entonces le llega igual
+
+Dado un celular o un correo sin cuenta, sin correo confirmado, de personal interno, dado de baja o con otro freno
+Cuando alguien pide el código
+Entonces la respuesta es la misma que para una cuenta que sí puede
+Y no sale ningún correo
+
+Dada una persona para la que otros agotaron el cupo de pedidos
+Cuando presenta el código que pidió desde su propio teléfono
+Entonces sirve
+Y los pedidos ajenos no lo anularon
 ```
 
 ## Ver también

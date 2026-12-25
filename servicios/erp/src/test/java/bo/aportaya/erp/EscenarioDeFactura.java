@@ -37,7 +37,8 @@ abstract class EscenarioDeFactura extends BaseDeErp {
     }
 
     protected LocalDate enPeriodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT fecha_inicio FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)
@@ -45,7 +46,8 @@ abstract class EscenarioDeFactura extends BaseDeErp {
     }
 
     protected UUID idDelPeriodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)

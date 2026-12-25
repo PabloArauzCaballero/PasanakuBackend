@@ -16,7 +16,8 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
             new CU09PedirClaveOlvidada.Recibido(900, 120);
 
     @Test
-    @DisplayName("feliz: el codigo de ocho digitos va al correo confirmado y a la base solo llega su hash")
+    @DisplayName(
+            "Dada una persona con su correo confirmado que olvidó la clave · Cuando pide el código con su celular · Entonces le llega un código de ocho dígitos a ese correo · Y en la base solo queda su hash")
     void mandaElCodigoAlCorreoConfirmado() {
         Persona ana = persona();
 
@@ -32,7 +33,8 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("feliz: con el correo en vez del telefono, sin importar mayusculas, es lo mismo")
+    @DisplayName(
+            "Dada una persona que se acuerda de su correo y no de su celular · Cuando pide el código con el correo, sin importar mayúsculas · Entonces le llega igual")
     void porCorreo() {
         Persona ana = persona();
         pedirCodigo(ana.correo().toUpperCase(java.util.Locale.ROOT), "x");
@@ -40,8 +42,8 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("peor caso: cuenta que no existe, sin correo confirmado, interna, dada de baja o con otro freno: "
-            + "misma respuesta y ningun correo")
+    @DisplayName(
+            "Dado un celular o un correo sin cuenta, sin correo confirmado, de personal interno, dado de baja o con otro freno · Cuando alguien pide el código · Entonces la respuesta es la misma que para una cuenta que sí puede · Y no sale ningún correo")
     void laRespuestaNoDiceNada() {
         Persona sinConfirmar = persona();
         dsl.execute("DELETE FROM identidad.token_verificacion WHERE usuario_id = ?", sinConfirmar.id());
@@ -67,7 +69,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
                 conFraude.id());
 
         for (String quien : new String[] {
-            "+59160000001",
+            TelefonosDePrueba.unico(),
             "nadie@ejemplo.test",
             sinConfirmar.telefono(),
             interna.telefono(),
@@ -75,20 +77,20 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
             deBaja.telefono(),
             conFraude.telefono()
         }) {
-            assertThat(pedir.pedir(new Pedido(UUID.randomUUID(), quien, "x"), origen()))
+            assertThat(pedir.solicitar(new Pedido(UUID.randomUUID(), quien, "x"), origen()))
                     .isEqualTo(LO_MISMO_PARA_TODOS);
         }
         assertThat(correo.enviados).isEmpty();
     }
 
     @Test
-    @DisplayName("limite: repetir el mismo pedido no manda otro codigo ni cambia el que hay")
+    @DisplayName("reintento · repetir el mismo pedido no manda otro codigo ni cambia el que hay")
     void elReintentoEsElMismoPedido() {
         Persona ana = persona();
         UUID pedido = UUID.randomUUID();
-        var primero = pedir.pedir(new Pedido(pedido, ana.telefono(), "x"), origen());
+        var primero = pedir.solicitar(new Pedido(pedido, ana.telefono(), "x"), origen());
         avanzar(Duration.ofMinutes(5));
-        var segundo = pedir.pedir(new Pedido(pedido, ana.telefono(), "x"), origen());
+        var segundo = pedir.solicitar(new Pedido(pedido, ana.telefono(), "x"), origen());
 
         assertThat(segundo).isEqualTo(primero);
         assertThat(correo.enviados).hasSize(1);
@@ -97,20 +99,20 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("limite: el pedido de una persona no se puede reusar para otra")
+    @DisplayName("rechaza · el pedido de una persona no se puede reusar para otra")
     void unPedidoEsDeUnaPersona() {
         Persona ana = persona();
         Persona beto = persona();
         UUID pedido = UUID.randomUUID();
-        pedir.pedir(new Pedido(pedido, ana.telefono(), "x"), origen());
-        pedir.pedir(new Pedido(pedido, beto.telefono(), "x"), origen());
+        pedir.solicitar(new Pedido(pedido, ana.telefono(), "x"), origen());
+        pedir.solicitar(new Pedido(pedido, beto.telefono(), "x"), origen());
 
         assertThat(correo.enviados).hasSize(1);
         assertThat(correo.ultimo().destino()).isEqualTo(ana.correo());
     }
 
     @Test
-    @DisplayName("limite: espera de 120 s, 3 por hora y 5 por dia; pasado el tope responde igual y no manda")
+    @DisplayName("rechaza · pasada la espera de 120 s, los 3 por hora o los 5 por dia responde igual y no manda")
     void elCupo() {
         Persona ana = persona();
         pedirCodigo(ana.telefono(), "x");
@@ -130,7 +132,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
         avanzar(Duration.ofHours(1));
         pedirCodigo(ana.telefono(), "x");
         avanzar(Duration.ofHours(1));
-        assertThat(pedir.pedir(new Pedido(UUID.randomUUID(), ana.telefono(), "x"), origen()))
+        assertThat(pedir.solicitar(new Pedido(UUID.randomUUID(), ana.telefono(), "x"), origen()))
                 .isEqualTo(LO_MISMO_PARA_TODOS);
         assertThat(correo.enviados).as("cinco en el dia").hasSize(5);
         avanzar(Duration.ofDays(1));
@@ -140,7 +142,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
 
     @Test
     @DisplayName(
-            "peor caso: aunque otro agote el cupo, la duena recibe su codigo desde su telefono, y el anterior sirve")
+            "Dada una persona para la que otros agotaron el cupo de pedidos · Cuando presenta el código que pidió desde su propio teléfono · Entonces sirve · Y los pedidos ajenos no lo anularon")
     void elCupoDeLaDuenaEsSuyo() {
         Persona ana = persona();
         fixtura.dispositivoConfiable(ana.id(), "telefono-de-ana");
@@ -155,12 +157,12 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("peor caso: si el correo no sale, el codigo muere, no gasta el cupo y la respuesta es la misma")
+    @DisplayName("compensa · si el correo no sale, el codigo muere, no gasta el cupo y la respuesta es la misma")
     void elCorreoNoSale() {
         Persona ana = persona();
         correo.fallar(new IllegalStateException("proveedor caido"));
         UUID pedido = UUID.randomUUID();
-        assertThat(pedir.pedir(new Pedido(pedido, ana.telefono(), "x"), origen()))
+        assertThat(pedir.solicitar(new Pedido(pedido, ana.telefono(), "x"), origen()))
                 .isEqualTo(LO_MISMO_PARA_TODOS);
         assertThat(estadoDelPedido(pedido)).isEqualTo("INVALIDADO");
 
@@ -170,14 +172,14 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("peor caso: con la cola de envios llena responde igual y descarta el codigo")
+    @DisplayName("compensa · con la cola de envios llena responde igual y descarta el codigo")
     void laColaLlena() {
         Persona ana = persona();
         armar(tarea -> {
             throw new java.util.concurrent.RejectedExecutionException("llena");
         });
         UUID pedido = UUID.randomUUID();
-        assertThat(pedir.pedir(new Pedido(pedido, ana.telefono(), "x"), origen()))
+        assertThat(pedir.solicitar(new Pedido(pedido, ana.telefono(), "x"), origen()))
                 .isEqualTo(LO_MISMO_PARA_TODOS);
         assertThat(estadoDelPedido(pedido)).isEqualTo("INVALIDADO");
     }

@@ -60,7 +60,7 @@ public class RastroDeClaveOlvidada {
                                 "afectadoId",
                                 persona.toString(),
                                 "motivo",
-                                "Codigo de un solo uso a su correo confirmado",
+                                "Recuperacion por autoservicio (CU-09)",
                                 "ocurridoEn",
                                 ahora.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
                                 "sesionesCerradas",

@@ -50,7 +50,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         "BOB"),
                 c.ctx()));
         fixtura.verificadaPorElVerificador(cuenta.cuentaId());
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
                 WHERE id = ?""",
@@ -88,12 +88,12 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
         var e = entregarElPozo(c, "REF-BANCO-6000");
 
         // COMPROBANTE: la entrega entera y la orden, al centavo, sin deducciones.
-        var entrega = dsl.fetchOne(
+        var entrega = dslFixtura.fetchOne(
                 """
                 SELECT estado, monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar
                 FROM entregas.entrega_fondo WHERE id = ?""",
                 e.entregaId());
-        var orden = dsl.fetchOne(
+        var orden = dslFixtura.fetchOne(
                 "SELECT estado, monto, referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?", e.ordenId());
         assertThat(entrega.get("estado", String.class)).isEqualTo("ENTREGADA");
         assertThat(entrega.get("monto_bolsa_bruto", BigDecimal.class)).isEqualByComparingTo("6000.00");
@@ -105,7 +105,8 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
 
         // LEDGER: el asiento propuesto viaja en el evento, cuadra y su origen es la entrega.
         var mayor = new MayorDeDoble();
-        JsonNode evento = MayorDeDoble.leer(dsl.fetchOne(
+        JsonNode evento = MayorDeDoble.leer(dslFixtura
+                .fetchOne(
                         """
                         SELECT payload::text FROM entregas.evento_dominio
                         WHERE tipo = 'entregas.desembolso_acreditado' AND agregado_id = ?""",
@@ -139,7 +140,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
     void conDeduccionesElAsientoLasExplica() {
         var c = caso();
         var e = entregarElPozo(c, "REF-BANCO-DED", entregaId -> {
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO entregas.deduccion_entrega (entrega_id, tipo, descripcion, monto, es_obligatoria, clave_idempotencia)
                     VALUES (?, 'COMISION_PLATAFORMA', 'Deduccion sintetica de prueba', 100.00, true, ?),
@@ -150,11 +151,12 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                     "ded-b-" + entregaId);
         });
 
-        var entrega = dsl.fetchOne(
+        var entrega = dslFixtura.fetchOne(
                 "SELECT monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?",
                 e.entregaId());
         assertThat(entrega.get("monto_neto_a_entregar", BigDecimal.class)).isEqualByComparingTo("5874.50");
-        JsonNode evento = MayorDeDoble.leer(dsl.fetchOne(
+        JsonNode evento = MayorDeDoble.leer(dslFixtura
+                .fetchOne(
                         """
                         SELECT payload::text FROM entregas.evento_dominio
                         WHERE tipo = 'entregas.desembolso_acreditado' AND agregado_id = ?""",

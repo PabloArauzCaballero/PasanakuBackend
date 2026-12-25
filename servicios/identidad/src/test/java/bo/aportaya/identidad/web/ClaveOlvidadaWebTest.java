@@ -59,8 +59,8 @@ class ClaveOlvidadaWebTest {
     @Test
     @DisplayName("correcto: pedir el codigo de la clave olvidada no pide sesion y no se cachea")
     void pedirClaveOlvidada() throws Exception {
-        when(pedirClaveOlvidada.pedir(any(), any())).thenReturn(new CU09PedirClaveOlvidada.Recibido(900, 120));
-        for (String quien : List.of("\"telefonoE164\":\"+59160000001\"", "\"correo\":\"alguien@ejemplo.test\"")) {
+        when(pedirClaveOlvidada.solicitar(any(), any())).thenReturn(new CU09PedirClaveOlvidada.Recibido(900, 120));
+        for (String quien : List.of("\"telefonoE164\":\"+59170000001\"", "\"correo\":\"alguien@ejemplo.test\"")) {
             mvc.perform(post("/cuenta/clave-olvidada")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"pedidoId\":\"" + SOLICITUD + "\",\"huellaDispositivo\":\"h\"," + quien + "}"))
@@ -74,7 +74,7 @@ class ClaveOlvidadaWebTest {
     @Test
     @DisplayName("invalido: ni telefono ni correo, o los dos, es 400 y no llega al caso de uso")
     void pedirClaveOlvidadaSinIdentificador() throws Exception {
-        for (String quien : List.of("", ",\"telefonoE164\":\"+59160000001\",\"correo\":\"alguien@ejemplo.test\"")) {
+        for (String quien : List.of("", ",\"telefonoE164\":\"+59170000001\",\"correo\":\"alguien@ejemplo.test\"")) {
             mvc.perform(post("/cuenta/clave-olvidada")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"pedidoId\":\"" + SOLICITUD + "\",\"huellaDispositivo\":\"h\"" + quien + "}"))

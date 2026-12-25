@@ -33,14 +33,14 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducir contra dev | Punto de partida observado con el servicio real | recorrido → notas de la sesión, sin publicar el detalle | TODO |
-| H1.S1.M2 | Contrato 2.8.0 con las dos rutas públicas | El contrato valida y los clientes generan | `./gradlew :servicios:identidad:compileJava` → exit 0 | TODO |
-| H1.S1.M3 | Pedido con respuesta idéntica y topes | Exista o no la cuenta: mismo estado y cuerpo; el tope no se nota desde afuera | `integrationTest --tests '*ClaveOlvidadaPedidoTest'` | TODO |
-| H1.S1.M4 | Confirmación de un solo uso | Código vencido, usado, ajeno o errado dan el mismo rechazo; al tercero muere | `integrationTest --tests '*ClaveOlvidadaConfirmacionTest'` | TODO |
-| H1.S1.M5 | Concurrencia e idempotencia | Dos confirmaciones a la vez cambian la clave una sola vez; repetir la misma responde igual | `integrationTest --tests '*ClaveOlvidadaConcurrenciaTest'` | TODO |
-| H1.S1.M6 | Espera de 24 h | A las 23:59 no se firma el retiro y se dice desde cuándo; a las 24:00 sí | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | TODO |
-| H1.S1.M7 | Aviso por correo, bandeja y push | Un cambio produce un aviso por canal; el evento repetido no lo duplica | `:servicios:notificaciones:integrationTest --tests '*AvisoDeClave*'` | TODO |
-| H1.S1.M8 | Generados al día | Kong, Postman, catálogos y errores sin diferencia | scripts del CI → diff vacío | TODO |
+| H1.S1.M1 | Reproducir contra dev | Punto de partida observado con el servicio real | recorrido → notas de la sesión, sin publicar el detalle | HECHO |
+| H1.S1.M2 | Contrato 2.8.0 con las dos rutas públicas | El contrato valida y los clientes generan | `./gradlew :servicios:identidad:compileJava` → exit 0 | HECHO |
+| H1.S1.M3 | Pedido con respuesta idéntica y topes | Exista o no la cuenta: mismo estado y cuerpo; el tope no se nota desde afuera | `integrationTest --tests '*ClaveOlvidadaPedidoTest'` | HECHO |
+| H1.S1.M4 | Confirmación de un solo uso | Código vencido, usado, ajeno o errado dan el mismo rechazo; al tercero muere | `integrationTest --tests '*ClaveOlvidadaConfirmacionTest'` | HECHO |
+| H1.S1.M5 | Concurrencia e idempotencia | Dos confirmaciones a la vez cambian la clave una sola vez; repetir la misma responde igual | `integrationTest --tests '*ClaveOlvidadaConfirmacionTest'` | HECHO |
+| H1.S1.M6 | Espera de 24 h | A las 23:59 no se firma el retiro y se dice desde cuándo; a las 24:00 sí | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | HECHO |
+| H1.S1.M7 | Aviso por correo, bandeja y push | Un cambio produce un aviso por canal; el evento repetido no lo duplica | `:servicios:notificaciones:integrationTest --tests '*CU80AvisoDeClave*'` | HECHO |
+| H1.S1.M8 | Generados al día | Kong, Postman, catálogos y errores sin diferencia | scripts del CI → diff vacío | HECHO |
 
 ### H1.S2 — App
 
@@ -49,10 +49,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pantalla de pedido y pantalla de código y clave nueva | Los cuatro estados resueltos, sin doble envío, datos preservados ante un fallo | `flutter test test/pantallas/identidad/clave_olvidada*` | TODO |
-| H1.S2.M2 | El retiro en espera dice desde cuándo se puede | Se lee la fecha, no un código | `flutter test` de la pantalla de retiro | TODO |
-| H1.S2.M3 | Capturas en tres anchos y dos temas | Miradas, sin desbordes | artifact de CI | TODO |
-| H1.S2.M4 | Recorrido entero con servicios reales | Pedir, cambiar, entrar con la nueva; la vieja no entra | guion → `evidencia/h1-recorrido.txt` | TODO |
+| H1.S2.M1 | Pantalla de pedido y pantalla de código y clave nueva | Los cuatro estados resueltos, sin doble envío, datos preservados ante un fallo | `flutter test test/identidad/clave_olvidada_test.dart` | HECHO |
+| H1.S2.M2 | El retiro en espera dice desde cuándo se puede | Se lee la fecha, no un código | `flutter test` de la pantalla de retiro | A MEDIAS |
+| H1.S2.M3 | Capturas en tres anchos y dos temas | Miradas, sin desbordes | artifact de CI | A MEDIAS |
+| H1.S2.M4 | Recorrido entero con servicios reales | Pedir, cambiar, entrar con la nueva; la vieja no entra | guion → `evidencia/h1-recorrido.txt` | HECHO |
 
 ### H1.S3 — Vía asistida (perdió también el correo o el teléfono)
 
@@ -61,7 +61,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Diseño y ADR-099 | Decidido qué se pide, quién decide y qué se avisa | ADR escrito | TODO |
+| H1.S3.M1 | Diseño y ADR-099 | Decidido qué se pide, quién decide y qué se avisa | ADR escrito | HECHO |
 | H1.S3.M2 | Expediente y pedido sin sesión | Misma respuesta exista o no la cuenta; exige correo nuevo confirmado | `integrationTest --tests '*RecuperacionAsistidaPedido*'` | TODO |
 | H1.S3.M3 | Verificación y aprobación de dos personas | La base rechaza que sea la misma persona | `integrationTest --tests '*RecuperacionAsistidaDosPersonas*'` | TODO |
 | H1.S3.M4 | Espera, aviso a los canales viejos y derecho a frenarla | El dueño la cancela desde el aviso o ingresando | `integrationTest --tests '*RecuperacionAsistidaFreno*'` | TODO |

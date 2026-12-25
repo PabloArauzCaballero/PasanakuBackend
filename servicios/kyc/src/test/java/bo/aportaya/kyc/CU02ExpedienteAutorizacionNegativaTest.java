@@ -100,6 +100,20 @@ class CU02ExpedienteAutorizacionNegativaTest extends BaseDeAutorizacionNegativa 
         assertThat(lecturasDe(titular)).containsExactly(titular + "|DOCUMENTO_IDENTIDAD|LECTURA|" + IP);
     }
 
+    @Test
+    @DisplayName(
+            "expediente propio: la persona corrige la fecha de vencimiento de SU documento con el rol real (ADR-093)")
+    void fechaPropiaSeGuarda() throws Exception {
+        mvc.perform(put("/usuarios/{id}/documento/fecha-expiracion", titular)
+                        .with(participante(titular))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(FECHA))
+                .andExpect(status().isNoContent());
+        assertThat(dsl.fetchValue(
+                        "SELECT fecha_expiracion::text FROM kyc.documento_identidad WHERE usuario_id = ?", titular))
+                .isEqualTo("2030-01-15");
+    }
+
     private MockHttpServletRequestBuilder titularidad() {
         return post("/usuarios/{id}/titularidad/verificacion", titular)
                 .contentType(MediaType.APPLICATION_JSON)

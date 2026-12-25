@@ -11,7 +11,7 @@ import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -22,7 +22,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -43,15 +42,16 @@ class BorradorOnboardingGuardadoRepositorioTest {
     private static final Instant AHORA = Instant.parse("2026-10-21T12:00:00Z");
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate tx;
     private TitularesEnMemoria identidad;
     private GuardarBorradorOnboarding caso;
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        var ds = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
     }
 
@@ -92,7 +92,8 @@ class BorradorOnboardingGuardadoRepositorioTest {
     }
 
     private static int borradoresDe(String correo) {
-        return (Integer) dsl.fetchValue("SELECT count(*)::int FROM kyc.borrador_onboarding WHERE correo = ?", correo);
+        return (Integer)
+                dslFixtura.fetchValue("SELECT count(*)::int FROM kyc.borrador_onboarding WHERE correo = ?", correo);
     }
 
     @Test

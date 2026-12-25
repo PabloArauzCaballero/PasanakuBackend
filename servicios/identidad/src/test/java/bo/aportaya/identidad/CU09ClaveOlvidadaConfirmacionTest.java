@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
 
     @Test
-    @DisplayName("feliz: cambia la clave, cierra todas las sesiones, deja rastro y la persona entra solo con la nueva")
+    @DisplayName(
+            "Dada una persona con dos sesiones abiertas y el código que llegó a su correo · Cuando lo presenta con una clave nueva · Entonces entra solo con la clave nueva · Y todas sus sesiones quedan cerradas · Y queda el rastro y el pedido de aviso, uno solo de cada uno")
     void elRecorridoEntero() {
         Persona ana = persona();
         fixtura.sesionAbierta(ana.id());
@@ -51,7 +52,8 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("feliz: quien quedo frenado por intentos se destraba, y sus errores viejos dejan de contar")
+    @DisplayName(
+            "Dada una persona frenada por intentos fallidos · Cuando recupera su clave · Entonces entra en el momento con la nueva · Y los errores anteriores dejan de contar")
     void levantaElFrenoPorIntentos() {
         Persona ana = persona();
         for (int i = 0; i < 5; i++) {
@@ -68,7 +70,8 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("peor caso: errado, vencido, usado, ajeno o de un pedido inexistente dan el MISMO rechazo")
+    @DisplayName(
+            "rechaza · un codigo errado, vencido, usado, ajeno o de un pedido inexistente da el MISMO TOKEN_INVALIDO")
     void unSoloRechazo() {
         Persona ana = persona();
         UUID errado = pedirCodigo(ana.telefono(), "x");
@@ -96,7 +99,8 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("limite: al segundo antes de vencer sirve; al tercer error muere aunque despues se acierte")
+    @DisplayName(
+            "rechaza · al tercer error el codigo muere aunque despues se acierte; al segundo antes de vencer todavia sirve")
     void losBordes() {
         Persona ana = persona();
         UUID justo = pedirCodigo(ana.telefono(), "x");
@@ -119,7 +123,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("limite: una clave debil o ya usada se explica y NO gasta el codigo")
+    @DisplayName("rechaza · una clave debil o ya usada se explica y NO gasta el codigo")
     void laClaveDebilNoGastaElCodigo() {
         Persona ana = persona();
         UUID primero = pedirCodigo(ana.telefono(), "x");
@@ -137,7 +141,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("peor caso: si entre el pedido y el codigo la cuenta quedo frenada por fraude, la clave no cambia")
+    @DisplayName("rechaza · si entre el pedido y el codigo la cuenta quedo frenada por otro motivo, la clave no cambia")
     void laCuentaCambioEnElMedio() {
         Persona ana = persona();
         UUID pedido = pedirCodigo(ana.telefono(), "x");
@@ -154,7 +158,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("idempotencia: repetir la confirmacion ya hecha responde lo mismo y no repite el efecto")
+    @DisplayName("reintento · repetir la confirmacion ya hecha responde lo mismo y no repite el efecto")
     void repetirNoRepiteElEfecto() {
         Persona ana = persona();
         UUID pedido = pedirCodigo(ana.telefono(), "x");

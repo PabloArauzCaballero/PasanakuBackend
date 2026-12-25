@@ -34,7 +34,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -171,7 +170,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     protected record Persona(UUID id, String telefono, String correo) {}
 
     protected Persona persona() {
-        String telefono = "+5916" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        String telefono = TelefonosDePrueba.unico();
         UUID id = fixtura.usuario(telefono);
         fixtura.credencial(id, hasheador.hashear(CLAVE_VIEJA.toCharArray()));
         String direccion = "p" + telefono.substring(4) + "@ejemplo.test";
@@ -182,7 +181,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
 
     protected UUID pedirCodigo(String identificador, String huella) {
         UUID pedido = UUID.randomUUID();
-        pedir.pedir(new CU09PedirClaveOlvidada.Pedido(pedido, identificador, huella), origen());
+        pedir.solicitar(new CU09PedirClaveOlvidada.Pedido(pedido, identificador, huella), origen());
         return pedido;
     }
 

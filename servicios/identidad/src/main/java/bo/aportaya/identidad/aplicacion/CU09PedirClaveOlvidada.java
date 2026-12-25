@@ -86,7 +86,7 @@ public class CU09PedirClaveOlvidada {
         }
     }
 
-    public Recibido pedir(Pedido pedido, InvitacionesDeCuenta.Origen origen) {
+    public Recibido solicitar(Pedido pedido, InvitacionesDeCuenta.Origen origen) {
         long inicio = piso.iniciar();
         try {
             ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, origen.traza());

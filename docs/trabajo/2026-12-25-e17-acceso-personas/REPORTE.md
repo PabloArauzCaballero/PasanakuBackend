@@ -1,0 +1,85 @@
+> **AVANCE: 11 / 26 — 42,3 %.**
+
+# Reporte — Acceso de personas
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e17-acceso-personas-20261225`
+- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). Falta la regresión en CI. Lo demás, sin empezar.
+- Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
+
+## Completado
+
+| ID | Qué se logró | Comando de verificación | Resultado |
+|---|---|---|---|
+| H1.S1.M1 a M5 | Una persona pide un código a su correo confirmado y elige una clave nueva. La respuesta no dice si la cuenta existe, el código es de un solo uso y se cierran todas las sesiones | `./gradlew :servicios:identidad:integrationTest --tests '*CU09ClaveOlvidada*'` | PASS, 17 pruebas con el rol `svc_identidad` |
+| H1.S1.M6 | Por 24 horas no se firma un retiro, un cambio de cuenta de cobro ni una transferencia, y se dice desde cuándo | `… --tests '*CU09EsperaTras*'` | PASS, 2 pruebas |
+| H1.S1.M7 | El aviso sale por bandeja, teléfono y correo, una vez por canal; queda en la bitácora | `… :notificaciones:integrationTest --tests '*CU80AvisoDeClave*'` | PASS, 3 pruebas |
+| H1.S1.M8 | Kong, Postman, catálogos, esquemas y criterios al día | verificadores del CI | PASS |
+| H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 8 pruebas |
+| H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 14 de 14 y 1 de 1 |
+| H1.S3.M1 | Decidida la vía asistida | ADR-099, punto 7 | Escrito |
+
+## A medias
+
+### H1.S2.M2 — El retiro en espera dice desde cuándo se puede
+- Qué anda: el servidor responde `AP-CU09-13` con `detalle.habilitadoDesde`; la pantalla final de la recuperación muestra la fecha.
+- Qué no anda: la pantalla de retiro muestra un texto genérico ante ese código.
+- Qué falta exactamente: sumar el código a `fallaDelSegundoFactor` en billetera. Es de E2 y se le pidió; su rama `-h3` ya lee ese campo para otro caso.
+- Dónde quedó: `apps/movil/lib/dominio/cu11_estado_del_segundo_factor.dart`, sin tocar.
+
+### H1.S2.M3 — Capturas en tres anchos y dos temas
+- Qué anda: 42 capturas generadas y miradas, sin desbordes; se corrigieron dos textos a partir de ellas.
+- Qué no anda: nada observado.
+- Qué falta exactamente: publicarlas como artifact del CI y enlazarlas acá.
+- Dónde quedó: `test/capturas/clave_olvidada_capturas_test.dart`.
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S3.M2 a M5 | TODO | Vía asistida: sigue en un PR aparte |
+| H2.S1.M1 a M5 | TODO | Sigue después del punto 1 |
+| H3.S1.M1 a M4 | TODO | Se apoya en #993 (E12), que cambia el mismo caso de uso |
+
+## Evidencia
+
+Ver [evidencia/h1-recorrido-servidor.txt](./evidencia/h1-recorrido-servidor.txt). Extracto:
+
+```text
+PASS 6 diez confirmaciones iguales a la vez: todas 200, un solo cambio · [200]
+PASS 8 la sesion anterior no se renueva · 401
+PASS 10 misma respuesta exista o no la cuenta
+PASS 12 aviso en la bandeja por Kafka, uno por cambio · 2
+PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
+```
+
+- Artifact de capturas: pendiente del CI del PR.
+
+## Seguridad (regla 90.6)
+
+- Amenaza considerada: tomar una cuenta por la recuperación, averiguar qué cuentas existen, agotar los pedidos de otra persona.
+- Controles: `CU09PedirClaveOlvidada`, `CU09ConfirmarClaveOlvidada`, `ClaveOlvidadaRepositorio`, `EsperaTrasRecuperarClave`.
+- Pruebas negativas: respuesta única, rechazo único, código ajeno, cupos, cuenta interna y cuenta frenada.
+- Riesgo residual: quien controla el correo de una persona puede cambiarle la clave. Lo contienen la espera, el segundo factor intacto y los avisos.
+
+## No cubierto
+
+- El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.
+- El recorrido por Kong: se llamó a identidad directo. Las rutas y su límite están generados y verificados, no ejercitados.
+- La app en un teléfono físico o emulador.
+- El aviso por correo depende de que la persona tenga su correo vinculado en notificaciones; no se encontró quién lo vincula hoy. Consultado a E12.
+
+## Desvíos del plan
+
+- El plan no preveía tocar `notificaciones` ni `auditoria` más allá del aviso: se sumó la bitácora, que CU-09 exige.
+- El recorrido encontró que, si un tema de Kafka no existe al arrancar, auditoría tarda en descubrirlo. En los despliegues los temas se crean antes.
+
+## Riesgos residuales
+
+- El plazo de 24 horas se calcula al consultar: bajarlo acorta también las esperas en curso.
+- Un reinicio con correos en cola los pierde; el código vence y la persona pide otro.
+
+## Decisiones y ambigüedades
+
+- Las 24 horas usan el parámetro que ya existía para el factor reinscrito. Confirmar con Cumplimiento.
+- Pagar una cuota queda fuera de la espera, para no llevar a mora a quien solo olvidó su clave. Confirmar con el usuario.
+- La recuperación funciona solo con correo confirmado: es el único canal que hoy se verifica.

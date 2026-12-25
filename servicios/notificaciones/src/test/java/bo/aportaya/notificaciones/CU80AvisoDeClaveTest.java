@@ -46,7 +46,7 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "feliz: con bandeja, telefono y correo sale por los tres, deja UNA fila en la bandeja y repetirlo no agrega")
+            "Dada una persona que recuperó su clave y tiene teléfono y correo vinculados · Cuando notificaciones recibe el aviso dos veces · Entonces sale una vez por la bandeja, una por el teléfono y una por el correo · Y su bandeja tiene una sola fila")
     void porTodosSusCanales() {
         enTransaccionQueSeDeshace(() -> {
             UUID persona = fixtura.usuario();
@@ -73,7 +73,8 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: sin telefono ni correo vinculados, el aviso queda en su bandeja")
+    @DisplayName(
+            "Dada una persona que recuperó su clave sin teléfono ni correo vinculados · Cuando notificaciones recibe el aviso · Entonces queda en su bandeja")
     void soloEnLaBandeja() {
         enTransaccionQueSeDeshace(() -> {
             UUID persona = fixtura.usuario();
@@ -84,7 +85,7 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("invalido: el aviso de clave con el canal de otro aviso se rechaza sin consumir")
+    @DisplayName("rechaza · el aviso de clave con el canal de otro aviso se rechaza sin consumir")
     void conCanalAjeno() {
         UUID persona = UUID.randomUUID();
         assertThatThrownBy(() -> Aviso.deV1(

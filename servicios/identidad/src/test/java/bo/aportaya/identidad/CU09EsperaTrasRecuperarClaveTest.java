@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
 
     @Test
-    @DisplayName("limite: a 23:59:59 no abre RETIRO ni CAMBIO_CUENTA y dice desde cuando; a las 24:00:00 si")
+    @DisplayName(
+            "rechaza · a 23:59:59 no abre RETIRO ni CAMBIO_CUENTA y dice desde cuando (CUENTA_EN_ESPERA); a las 24:00:00 si")
     void elPlazo() {
         Persona ana = persona();
         fixtura.factor(ana.id(), "TOTP", true, true);
@@ -38,7 +39,8 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("limite: pedir el codigo sin usarlo no frena nada: nadie le frena los retiros a otro con solo pedirlo")
+    @DisplayName(
+            "Dada una persona para la que alguien pidió un código que nadie usó · Cuando quiere retirar · Entonces no hay ninguna espera")
     void pedirNoFrena() {
         Persona ana = persona();
         fixtura.factor(ana.id(), "TOTP", true, true);

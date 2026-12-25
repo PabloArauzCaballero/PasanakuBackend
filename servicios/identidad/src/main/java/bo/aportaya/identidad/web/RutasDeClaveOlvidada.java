@@ -45,7 +45,7 @@ abstract class RutasDeClaveOlvidada implements CuentaApi {
     @Publico("CU-09 §4: quien olvido su clave no tiene sesion; la respuesta no dice si la cuenta existe")
     public ResponseEntity<SalidaPedidoDeClaveOlvidada> pedirClaveOlvidada(EntradaPedidoDeClaveOlvidada cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-09", "clave-olvidada-pedir");
-        var recibido = pedidoDeClave.pedir(
+        var recibido = pedidoDeClave.solicitar(
                 new CU09PedirClaveOlvidada.Pedido(
                         cuerpo.getPedidoId(), identificador(cuerpo), cuerpo.getHuellaDispositivo()),
                 origenDelPedido());
