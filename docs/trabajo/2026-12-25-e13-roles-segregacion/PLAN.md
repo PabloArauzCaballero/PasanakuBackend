@@ -36,10 +36,10 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | TODO |
-| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | TODO |
+| H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
 | H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
-| H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | TODO |
+| H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
 
 ### H1.S2 — Rechazo en servidor y base
 **CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** TODO
@@ -50,7 +50,7 @@ superadministradores sin el sí del usuario.
 | H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
 | H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
 | H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO |
-| H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | TODO |
+| H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
 
 ### H1.S3 — Puertas por permiso
@@ -58,7 +58,7 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `testBarrido` | TODO |
+| H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `webTest` de núcleo, acordado con su dueña | TODO |
 | H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | TODO |
 
@@ -71,9 +71,9 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Correo y teléfono del personal enmascarados | La respuesta no contiene el dato sembrado | `webTest` | TODO |
-| H2.S1.M2 | Búsqueda que no permite adivinar | Un fragmento no encuentra; sin resultados queda rastro; hay límite | `integrationTest` | TODO |
-| H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | TODO |
+| H2.S1.M1 | Correo y teléfono del personal enmascarados | La respuesta no contiene el dato sembrado | `webTest` | HECHO |
+| H2.S1.M2 | Búsqueda que no permite adivinar | Un fragmento no encuentra; sin resultados queda rastro; hay límite | `integrationTest` | HECHO |
+| H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | HECHO |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
@@ -95,7 +95,7 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | TODO |
-| H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | TODO |
+| H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
 | H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | TODO |
 | H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | TODO |
 

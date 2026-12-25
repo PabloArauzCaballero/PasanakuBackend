@@ -1,0 +1,10 @@
+Salidas recortadas del 2026-12-25. PostgreSQL 16 real; svc_identidad donde la prueba lo dice.
+
+-h2 f073f3cb3 (aprobado por R6): integrationTest 474, test 260, webTest 227 · 0 fallas. Las de segregacion, separadas en dos archivos: 12 de 12.
+-h3 e728b5237: integrationTest 494, test 267, webTest 234, contractTest 22, testBarrido 3 · 0 fallas.
+-h3 d32d9e38f (correccion): dirigidas CU-08, CU-134, CU-135, web de participantes y barrido · BUILD SUCCESSFUL.
+-h4 9f6095c51: contractTest de comun-pruebas · BUILD SUCCESSFUL. Ruta nueva por rol, sin --rerun: FAILED. Deshecha: verde.
+   Semillas: 96 permisos, 307 concesiones, 11 pares; la segunda corrida no agrega nada. prueba_humo OK=160 FALLA=0.
+-h5 6d7af26e2: integrationTest 503, test 267, webTest 235, contractTest 22, testBarrido 3 · 0 fallas.
+-h5: backoffice, rutas/sistemas: 73 archivos, 336 pruebas · 0 fallas. Playwright, roles internos: 6 de 6 (3 anchos, 2 temas).
+Dueno NOSUPERUSER BYPASSRLS: aplicar.sql rc=0, sembrar.sql rc=0 y el conflicto se rechaza.
