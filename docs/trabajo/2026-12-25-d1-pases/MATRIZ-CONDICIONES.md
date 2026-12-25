@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 36 las sumó la orquestadora después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 36: 1 cerrada, 4 preparadas, 31 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 37: 1 cerrada, 4 preparadas, 32 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -32,19 +32,20 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose | Contabilidad, E6 | Producción |
 | 22 | Pasada final de cada flujo en tres escenarios, sin P0 ni P1 | Abierta | Espera a que `dev` esté completo. El ensayo se levanta con un comando: `ensayo/LEER.md` | A1, T2 | TEST y producción |
 | 23 | Portal del proveedor creado en Coolify, con dominio | Abierta | Nunca se desplegó. Depende de #977. Pasos en la guía, paso 6-B | Operador | TEST |
-| 24 | El ERP no se usa con datos reales en el primer pase | Abierta | Lo declaró la orquestadora. Propuesta de bloqueo en `RIESGOS-MAIN.md`, punto 4 | E14; quien mantiene Kong | Producción |
+| 24 | El ERP no se usa con datos reales en el primer pase | Abierta | PR de D1 (rama `-h4`) que cierra pagos y cobros en el gateway de producción. Falta la revisión de R6 | R6, F1 | Producción |
 | 25 | Separación de funciones sostenida por la base (parte A de E13) | Abierta | Ramas E13, sin fusionar. Antes de activarla: consulta de personas con permisos incompatibles, y al menos un administrador con acceso | E13, operador | Producción; la consulta, TEST |
 | 26 | Los tres primeros puntos de E16 sobre indicadores | Abierta | No encontré la rama publicada | E16 | Producción |
 | 27 | Representantes de negocio activos sin rol | Abierta | Consulta en la descripción de #977 y en la guía, paso 3 | Operador, E3 | TEST |
 | 28 | La comisión devengada entra al mayor | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
-| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | La omisión del compose de TEST es `false` (línea 860): si nadie lo carga, queda apagado. Hay que cargar `true` | Operador; E15 o E6 (guardia) | TEST |
+| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | La omisión del compose de TEST es `false` (línea 860). E15 la pasa a `true` y agrega la guardia de arranque; hasta entonces hay que cargarla | E15, operador | TEST |
 | 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Según la matriz de E15; no lo reproduje. Falta la consulta de grupos que ya discrepan | E15 | TEST |
-| 32 | El PR chico de E14 entra antes o junto con #989 | Abierta | #989 está aprobado y puede entrar antes; F1 tiene que saberlo | E14, T1, F1 | TEST |
+| 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | Es condición de `test`: #989 puede entrar a `dev` antes. Se comprueba en la rama del pase | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
 | 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
 | 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
 | 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
+| 37 | Kafka del servidor actualizado | Abierta | Plan y ensayo chico en `PLAN-ACTUALIZACIONES.md`. Sin fecha ni responsable | El usuario | Producción |
 
 ## Fuera de la lista, y también frena
 

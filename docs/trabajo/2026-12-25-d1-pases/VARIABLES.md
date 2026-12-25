@@ -11,7 +11,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | 🔒 | Qué cargar | Si falta |
 |---|---|---|---|
 | `URL_BACKOFFICE` | no | `https://backoffice.aportaya.161.97.85.216.sslip.io` | **Identidad no arranca y nadie entra.** Es la única obligatoria nueva |
-| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | Ver «Decisiones», punto 1 | Queda en `false`: el operador entra con autenticador |
+| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | `true` para el primer ingreso; `false` después (guía, paso 9) | Queda en `false`: quien no tenga autenticador no entra |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | no | Nada, o `gmail_api` para que salgan avisos por correo | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | no | Nada | Queda en `true`. **Empieza a despachar la cola acumulada**: ver la guía, paso 3 |
 | `APORTES_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Nada por ahora | Vacías: sin cuenta de servicio propia |
@@ -78,12 +78,11 @@ autorizada, con el saldo retenido (`ProveedorDeRetiroNoConfigurado`). `despliegu
 
 ## Decisiones que no son mías
 
-1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: la guía de #1001 dice `true` (decisión D39) y la de #993 dice `false`, porque con `true` no
-   se le pide el autenticador al operador. Son contrarias. Sugiero `false` después de que cada operador active su autenticador.
+1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: definido por la orquestadora. `true` solo para el primer ingreso, y `false` cuando cada
+   operador tenga su autenticador. Cómo comprobarlo: guía, paso 9.
 2. `RETIRO_DESEMBOLSO_MODO=prueba` en TEST: simula la salida al banco.
 
-## Propuesta para la condición 30
+## Condición 30
 
-Que el servicio de dinero **no arranque** con el marketplace encendido y `CONSUMO_DE_SOCIOS_HABILITADO` en `false`, con un mensaje
-que nombre la variable, igual que `GuardiaDeCuentasLogicas`. Mejor fallar que avisar: un aviso en el log no lo lee nadie, y cada
-operación que falte hay que asentarla después a mano. Además, que la omisión del compose pase a `true`. Es código de E15 o E6.
+E15 pasa la omisión a `true` y hace que el servicio de dinero no arranque con el marketplace encendido y esto apagado. Hasta que ese
+cambio esté en el pase, hay que cargar la variable a mano.

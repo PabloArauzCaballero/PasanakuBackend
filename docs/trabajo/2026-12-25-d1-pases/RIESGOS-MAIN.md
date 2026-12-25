@@ -57,18 +57,9 @@ Son 20 cambios de dependabot y sus 20 fusiones. No hay código de producto. Al u
 
 ## 4. Bloquear los pagos del ERP en producción (condición 24)
 
-El motivo lo tiene E14. **Propuesta:** cortar las dos operaciones en el borde, igual que ya se cortan
-las rutas solo de prueba en `despliegue/kong/rutas-solo-test.yml`:
-
-- `POST /api/v1/erp/facturas-de-proveedor/{id}/pagos`
-- `POST /api/v1/erp/cuentas-por-cobrar/{id}/cobros`
-
-La entrada `/erp/facturas-de-proveedor/{facturaId}/pagos` y su par de cobros se agregan a esa lista y se regenera Kong con
-`scripts/generar_gateway.py`. En producción responden 404; en TEST siguen andando para probar; el resto del ERP no cambia. La
-guardia de arranque de Kong ya impide que producción salga con esas rutas abiertas.
-
-Límites: es código, y lo tiene que hacer y revisar su dueña. Corta lo que entra por el gateway, que es la única entrada pública.
-**No sirve quitar el permiso a los roles:** cualquiera con permiso de administrar roles lo devuelve.
+**En curso**, en la rama `claude/d1-pases-20261225-h4`: el gateway de producción responde 404 a pagar una factura de proveedor y a
+registrar un cobro. En TEST siguen andando y el resto del ERP no cambia. Para habilitarlas se quitan de
+`despliegue/kong/rutas-solo-test.yml`, con decisión registrada. Corta lo que entra por el gateway, que es la única entrada pública.
 
 ## 5. Avisos de seguridad abiertos
 

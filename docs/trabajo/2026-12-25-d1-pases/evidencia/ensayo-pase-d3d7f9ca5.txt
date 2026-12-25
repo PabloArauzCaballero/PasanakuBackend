@@ -26,7 +26,7 @@
 2026-12-25 05:24:31.326 UTC [2688] LOG:  redo starts at 0/12491BF0
 2026-12-25 05:24:31.327 UTC [2688] WARNING:  could not open directory "base/103579": No such file or directory
 2026-12-25 05:24:31.327 UTC [2688] CONTEXT:  WAL redo at 0/12491CA0 for Database/DROP: dir 1663/103579
-memoria: pico 433 MB de 700 MB; oom_kill 0. Repetido despues 6 veces (5 restauraciones + cambio de nombre, y la vuelta completa): no reaparece.
+memoria: pico 433 MB de 700 MB; oom_kill 0. La vuelta completa, repetida una vez, salio bien. Las 5 restauraciones sueltas usaron una base sin conexiones y no reproducen el caso.
 
 ## viejo
 BIEN ingreso con segundo factor: HTTP 200 

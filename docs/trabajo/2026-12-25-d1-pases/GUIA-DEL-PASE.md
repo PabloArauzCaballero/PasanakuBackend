@@ -210,6 +210,24 @@ systemctl start aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportay
 
 Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
 
+## Paso 9 · Quitar el código por correo de los operadores (otro día)
+
+Al principio `IDENTIDAD_FACTOR_CORREO_OPERADOR` queda en `true`, para que cada operador pueda entrar la primera vez. Antes de pasarla
+a `false`, comprobar que nadie quede afuera:
+
+```bash
+sql -c "SELECT u.codigo_publico FROM identidad.usuario u
+ WHERE u.estado = 'ACTIVO'
+   AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
+                WHERE a.usuario_id = u.id AND a.ambito = 'GLOBAL' AND a.revocada_en IS NULL
+                  AND r.codigo NOT IN ('PARTICIPANTE','ORGANIZADOR') AND r.codigo NOT LIKE 'SERVICIO_%')
+   AND NOT EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo
+                      AND f.confirmado_en IS NOT NULL AND f.secreto_cifrado NOT LIKE 'enc:v1:sintetico-%') ORDER BY 1"
+```
+
+Tiene que salir: `(0 rows)`. Si sale alguien, esa persona tiene que activar su autenticador primero. Después cambiar la variable a
+`false`, redesplegar `identidad` y pedirle a un operador que entre **con otra sesión abierta**, por si hay que volver atrás.
+
 ---
 
 ## Si algo sale mal: volver atrás
@@ -258,5 +276,6 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
-los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo justo antes del cambio de nombre; no encontré la
-causa y no volvió a pasar en 6 repeticiones. Ahí el cambio de nombre no se hizo y hubo que repetirlo. Por eso la guía detiene PgBouncer antes y exige leer cada salida.
+los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo y el
+cambio de nombre no se hizo; repetido, funcionó. **La causa sigue sin conocerse y es un riesgo abierto.** Lo que sí se comprobó: con
+PgBouncer conectado, el cambio de nombre se niega después de 5 segundos. Por eso la guía lo detiene antes.

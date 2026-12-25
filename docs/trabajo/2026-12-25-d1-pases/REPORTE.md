@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 19 / 24 — 79,2 %.** Hoy no se puede fusionar: 31 de las 36 condiciones siguen abiertas.
+> **AVANCE: 21 / 27 — 77.8 %.** Hoy no se puede fusionar: 32 de las 37 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -15,6 +15,8 @@
 | H3.S2.M1 | Landing sin datos falsos y publicación a mano (#1010) | capturas en 360, 768 y 1440, dos temas | PASS; sin revisar por R4 |
 | H3.S2.M2 | Los 13 avisos contra las excepciones | `api.osv.dev` y búsqueda en el código | PASS |
 | H3.S2.M3 | TEST ofrece «Simular carga» (#1014) | `probar_reconstruir.sh` | 37 bien, 0 fallos; sin revisar |
+| H3.S2.M6 | El gateway de producción cierra pagos y cobros del ERP (#1018) | pruebas del generador y guardia con Kong real | 39 y 132 bien, 0 fallas; sin revisar |
+| H3.S2.M7 | Plan de Kafka y Spring Boot, con ensayo chico de Kafka 7.7.1 → 4.2.2 y vuelta | `PLAN-ACTUALIZACIONES.md` | PASS |
 | H3.S2.M4 | Condiciones nuevas y pasos del portal | — | PASS |
 
 **Qué cambia en los datos con este `dev`:** los textos de `auditoria.definicion_reporte` se actualizan, y se agregan filas de catálogo
@@ -26,6 +28,12 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Qué no anda: nada conocido; `todo.sh` de punta a punta en una carpeta nueva todavía no terminó.
 - Qué falta exactamente: que termine con 18 sanos.
 - Dónde quedó: `ensayo/todo.sh`, en esta rama.
+
+### H3.S2.M8 — Causa del reinicio de PostgreSQL
+- Qué anda: descartada la memoria (pico de 433 MB sobre 700) y las conexiones abiertas (con ellas el cambio de nombre se niega, no se cae).
+- Qué no anda: no se sabe quién cerró ese proceso con código 2, que es el de una señal de cierre.
+- Qué falta exactamente: reproducirlo, o verlo de nuevo con más registro.
+- Dónde quedó: `evidencia/ensayo-pase-d3d7f9ca5.txt`. Sigue como riesgo abierto del pase.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -55,11 +63,10 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Las imágenes se arman con los jar compilados fuera de Docker, sin las actualizaciones de paquetes de Ubuntu del Dockerfile.
 
 ## Riesgos residuales
-- **PostgreSQL se reinició solo una vez**, al empezar el cambio de nombre en la primera vuelta atrás. Un proceso salió con código 2. No fue
-  memoria. No encontré la causa y no volvió en 6 repeticiones. La guía detiene PgBouncer antes y pide leer cada salida.
+- **PostgreSQL se reinició solo una vez** en la primera vuelta atrás. Ver «A medias». Corrección: las 5 primeras repeticiones no
+  reproducían el caso, porque usaron una base sin conexiones. La que vale es la vuelta atrás completa, que salió bien una vez.
 - `test` y `main` no tienen protección de rama, y #1001 sigue abierto hacia `test`.
 - La actualización de Kafka y la de Spring Boot 4 no tienen dueño ni fecha.
-- El sitio público `apps/web` usa el mismo correo de un dominio inexistente que se quitó de la landing.
 
 ## Decisiones y ambigüedades
 | Qué | Supuesto | A quién confirmar |
