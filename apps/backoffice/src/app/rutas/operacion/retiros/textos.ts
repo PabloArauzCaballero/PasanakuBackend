@@ -1,0 +1,41 @@
+/** Los textos de la bandeja de retiros (CU-11), en voz de marca. */
+export const textosRetiros = {
+  titulo: 'Retiros de saldo',
+  proposito:
+    'Los retiros que todavía no terminaron, con los que más esperan arriba. Salen solos hacia el banco: acá no se aprueban ni se pagan a mano.',
+  vacio: 'No hay retiros en curso.',
+  explicacionVacio: 'Todos los que se pidieron ya terminaron. Para ver los anteriores, elegí «Todos» en el filtro de estado.',
+  denegado: 'Esta bandeja es de quien tiene el permiso de ver retiros.',
+  ayudaBusqueda: 'Busca en la página cargada por identificador de la orden, estado, importe o fecha.',
+  sinDato: '—',
+  trabado: 'Trabado',
+  avisoUno: 'Hay 1 retiro que lleva más tiempo del normal.',
+  avisoVarios: (n: number) => `Hay ${n} retiros que llevan más tiempo del normal.`,
+  avisoAyuda:
+    'El sistema le vuelve a preguntar al banco cada pocos minutos. Si uno sigue acá, consultalo con el banco usando el identificador de la orden. No lo pagues por otro lado: la persona podría cobrar dos veces.',
+  estados: {
+    PENDIENTE: 'Pedido',
+    AUTORIZADA: 'Por enviar al banco',
+    EN_PROCESO: 'En el banco',
+    PAGADA: 'Pagado',
+    RECHAZADA: 'Rechazado, saldo devuelto',
+    REVERSADA: 'Reversado',
+  },
+  alertas: { MONTO_ALTO: 'Importe alto' },
+  filtroEstado: 'Estado',
+  enCurso: 'En curso',
+  todos: 'Todos',
+  filtroEspera: 'Pedido hace más de',
+  cualquierEspera: 'Cualquier fecha',
+  esperas: { '1': '1 hora', '24': '1 día', '72': '3 días' },
+  columnas: {
+    solicitadaEn: 'Pedido el',
+    estado: 'Estado',
+    solicitado: 'Pidió',
+    costo: 'Costo',
+    neto: 'Recibe',
+    alerta: 'Alerta',
+    pagadaEn: 'Pagado el',
+    ordenRetiroId: 'Orden de retiro',
+  },
+} as const

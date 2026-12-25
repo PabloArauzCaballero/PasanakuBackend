@@ -37,6 +37,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Revisión manual de personas que desean unirse a un grupo pero el sistema automático detectó alguna duda (por ejemplo, datos no legibles en su documento). El operador analiza el caso con criterio humano para no dejar afuera a nadie honesto sin motivo.',
     },
+    '/operacion/retiros': {
+      sistemas:
+        'Bandeja de retiros de la billetera (CU-11), de solo lectura, paginada por cursor. Un retiro nace autorizado y lo despacha un trabajo; la reconciliación le pregunta al proveedor por los que siguen en curso. Cada lectura queda en el registro de acceso a datos.',
+      negocio:
+        'Los retiros que las personas pidieron y todavía no terminaron, con los que más esperan arriba. Sirve para darse cuenta a tiempo de que uno no salió y consultarlo con el banco. Nadie aprueba ni paga un retiro a mano.',
+    },
     '/operacion/custodia': {
       sistemas:
         'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',

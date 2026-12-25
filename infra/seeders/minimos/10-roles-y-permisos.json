@@ -1186,6 +1186,15 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "RETIRO_VER",
+          "descripcion": "Ver la bandeja de retiros de saldo para operarlos (CU-11): cuales siguen en curso y desde cuando; cada lectura queda en el registro de acceso a datos",
+          "recurso": "orden_retiro",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -3976,6 +3985,66 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
           }
         }
       ]

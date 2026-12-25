@@ -140,7 +140,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE),
-  ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE)
+  ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE),
+  ('RETIRO_VER', 'Ver la bandeja de retiros de saldo para operarlos (CU-11): cuales siguen en curso y desde cuando; cada lectura queda en el registro de acceso a datos', 'orden_retiro', 'LEER', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -423,7 +424,13 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'DISPUTA_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PUNTO_OPERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_VER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

@@ -91,6 +91,14 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RECARGA_VER')],
   },
   {
+    // CU-11 · bandeja `listarRetiros` (exige RETIRO_VER). Solo lectura: un retiro no se aprueba (F2.L4.M01).
+    path: 'retiros',
+    pathMatch: 'full',
+    loadComponent: () => import('./retiros/bandeja-de-retiros').then((m) => m.BandejaDeRetiros),
+    title: 'Retiros de saldo · AportaYa',
+    canMatch: [requierePermiso('RETIRO_VER')],
+  },
+  {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',

@@ -76,6 +76,9 @@ aportaya:
       # prueba = DesembolsosProveedorLocal: el pago lo simula /pagos-de-prueba. Solo con perfil local/test; en cualquier
       # otro el proceso NO arranca (GuardiaDeSimulaciones).
       modo: ${RETIRO_DESEMBOLSO_MODO:proveedor}
+    # Desde cuando la bandeja de operacion marca como trabado un retiro en curso. Tecnico: la reconciliacion pregunta cada 5
+    # minutos. SUPUESTO a confirmar con Tesoreria.
+    trabado-despues-de: ${RETIRO_TRABADO_DESPUES_DE:PT30M}
   qr:
     negocio-de-prueba:
       # El socio ACTIVO que hace de local en /pagos-de-prueba/qr-de-negocio. Vacio = la ruta no existe (404). Solo local/test.

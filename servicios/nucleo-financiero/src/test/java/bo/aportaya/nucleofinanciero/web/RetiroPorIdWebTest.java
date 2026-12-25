@@ -118,10 +118,10 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
 
     @Test
     @DisplayName(
-            "F2.L4.M01 · INVALIDO · no existe ruta de bandeja ni de aprobacion de retiros, ni para un operador con todo")
+            "F2.L4.M01 · INVALIDO · no existe ruta de aprobacion de retiros, ni para un operador con todo; la bandeja pide RETIRO_VER")
     void noHayRutaDeAprobacion() throws Exception {
         var sesion = Sesiones.como("TESORERIA", "TESORERIA", "AUDITORIA_LEER", "BILLETERA_OPERAR");
-        mvc.perform(get("/billetera/retiros").with(sesion)).andExpect(status().is4xxClientError());
+        mvc.perform(get("/billetera/retiros").with(sesion)).andExpect(status().isForbidden());
         mvc.perform(post("/billetera/retiros/{id}/aprobacion", ORDEN_LEIDA)
                         .with(sesion)
                         .header("Idempotency-Key", UUID.randomUUID().toString())

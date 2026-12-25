@@ -50,10 +50,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.3.0
+  version: 3.4.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.4.0 (2026-12-25) · BANDEJA DE RETIROS, aditivo: `listarRetiros` (`GET /billetera/retiros`) para operacion, con el permiso
+    nuevo RETIRO_VER. Solo lectura.
 
 
     3.3.0 (2026-12-25) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
@@ -862,6 +866,34 @@ paths:
   # ADR-039 retiro el efectivo del alcance el 20-08-2026.
 
   /billetera/retiros:
+    get:
+      operationId: listarRetiros              # CU-11 (bandeja de operacion, 3.4.0)
+      summary: Bandeja de retiros para operacion, con los que llevan mas tiempo en curso primero
+      description: >-
+        [CONTRATO] Para el backoffice: exige RETIRO_VER. Sin `estado`, los que estan en curso (la plata sigue apartada), del mas
+        viejo al mas nuevo. Con `TODOS`, la historia completa del mas nuevo al mas viejo. `trabado` marca los que estan en curso
+        hace mas de lo normal y `trabados` dice cuantos hay en total. Cursor por (solicitadaEn, id). Cada fila trae
+        identificadores, estado e importes con su moneda, y nada de la persona ni de su cuenta de destino. Es de solo lectura:
+        un retiro no se aprueba ni se cancela desde aca. Cada lectura deja rastro por titular (regla 90.2.7).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA, TODOS] } }
+        - { name: pedidoAntesDe, in: query, required: false, description: Solo los pedidos en ese momento o antes, schema: { type: string, format: date-time } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de la bandeja (vacia si no hay retiros con ese filtro)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-21 FILTRO_DE_RETIROS_INVALIDO
+        '403':
+          description: Sin el permiso RETIRO_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: solicitarRetiro             # CU-11
       summary: Solicitar un retiro hacia una cuenta de destino
@@ -2588,6 +2620,33 @@ components:
         solicitadaEn: { type: string, format: date-time }
         expiraEn: { type: string, format: date-time }
         acreditadaEn: { type: [string, 'null'], format: date-time }
+    ItemRetiro:
+      type: object
+      additionalProperties: false
+      required: [ordenRetiroId, cuentaBilleteraId, estado, solicitado, costo, neto, solicitadaEn, trabado]
+      properties:
+        ordenRetiroId: { type: string, format: uuid }
+        cuentaBilleteraId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
+        solicitado: { $ref: '#/components/schemas/Dinero' }
+        costo: { $ref: '#/components/schemas/Dinero' }
+        neto: { $ref: '#/components/schemas/Dinero' }
+        alerta: { type: string, maxLength: 40, description: 'Alerta del monitoreo al pedirlo (p. ej. MONTO_ALTO). No frena el retiro.' }
+        solicitadaEn: { type: string, format: date-time }
+        pagadaEn: { type: string, format: date-time }
+        trabado: { type: boolean, description: En curso hace mas de lo normal }
+    PaginaRetiros:
+      type: object
+      additionalProperties: false
+      required: [items, trabados]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ItemRetiro' }
+        trabados: { type: integer, minimum: 0, description: 'Cuantos hay trabados en total, no en la pagina' }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId:    { type: [string, 'null'], format: uuid }
     PaginaRecargas:
       type: object
       additionalProperties: false

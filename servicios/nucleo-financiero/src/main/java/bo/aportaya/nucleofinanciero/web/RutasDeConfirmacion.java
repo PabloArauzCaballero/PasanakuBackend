@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /** Lo que la persona confirma con su segundo factor antes de mover saldo (3.0.0), y la retencion, que lo exige en una compra. */
-abstract class RutasDeConfirmacion extends RutasDeRecargasDeLaBilletera implements BilleteraApi {
+abstract class RutasDeConfirmacion extends RutasDeRetirosDeOperacion implements BilleteraApi {
 
     private SesionDeLaPeticion sesionDeConfirmacion;
     private ObjectProvider<RetencionConfirmada> retenciones;
