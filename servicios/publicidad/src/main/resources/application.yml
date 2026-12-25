@@ -16,6 +16,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # Un grupo nuevo lee desde el principio: lo publicado con el servicio apagado no se pierde. Releer es seguro:
+      # cada evento deja su marca y no cierra dos veces una compra.
+      auto-offset-reset: earliest
   servlet:
     multipart:
       # MKT Ola 2 L1: el mayor archivo del contrato es el ZIP de imagenes del catalogo (50 MB, CU-144); cada caso de uso

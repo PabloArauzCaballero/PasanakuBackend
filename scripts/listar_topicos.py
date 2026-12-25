@@ -95,8 +95,38 @@ def _java(texto: str) -> str:
     return texto.encode("utf-8").decode("unicode_escape")
 
 
+def _constante(nombre: str, texto: str, archivo: pathlib.Path) -> str | None:
+    """El valor de `CONSTANTE` (del mismo archivo) o `Clase.CONSTANTE` (de esa clase, en el mismo servicio)."""
+    clase, _, simple = nombre.rpartition(".")
+    if clase:
+        main = next(p for p in archivo.parents if p.name == "main")
+        hallada = sorted(main.rglob(clase.split(".")[-1] + ".java"))
+        if len(hallada) != 1:
+            return None
+        archivo, texto = hallada[0], hallada[0].read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"\bString\s+%s\s*=\s*([^;]+);" % re.escape(simple), re.sub(r"//[^\n]*", "", texto))
+    return _expresion(m.group(1), texto, archivo) if m else None
+
+
+def _expresion(expresion: str, texto: str, archivo: pathlib.Path) -> str | None:
+    """Un literal, una constante o una suma de los dos. `None` si algo no se puede leer: no se adivina."""
+    valor = ""
+    for termino in expresion.split("+"):
+        termino = termino.strip()
+        if _LITERAL.fullmatch(termino):
+            valor += _java(termino[1:-1])
+        elif re.fullmatch(r"(?:\w+\.)*[A-Z][A-Z0-9_]*", termino):
+            resuelto = _constante(termino, texto, archivo)
+            if resuelto is None:
+                return None
+            valor += resuelto
+        else:
+            return None
+    return valor
+
+
 def oyentes() -> list[dict]:
-    """Cada @KafkaListener de src/main: archivo, topicos literales y patrones (resueltos si son constantes)."""
+    """Cada @KafkaListener de src/main: archivo, topicos y patrones (resueltos si son constantes) y lo que no se pudo leer."""
     hallados = []
     for raiz in (SERVICIOS, R / "plataforma"):
         for archivo in raiz.rglob("*.java"):
@@ -108,10 +138,13 @@ def oyentes() -> list[dict]:
             sin_comentarios = re.sub(r"//[^\n]*", "", texto)
             for m in _OYENTE.finditer(sin_comentarios):
                 cuerpo = m.group(1)
-                topicos, patrones = [], []
-                t = re.search(r"\btopics\s*=\s*(\{.*?\}|\"(?:[^\"\\]|\\.)*\")", cuerpo, re.S)
+                topicos, patrones, sin_leer = [], [], []
+                t = re.search(r"\btopics\s*=\s*(\{.*?\}|[^,]+)", cuerpo, re.S)
                 if t:
-                    topicos = [_java(x) for x in _LITERAL.findall(t.group(1))]
+                    for expresion in t.group(1).strip().strip("{}").split(","):
+                        if expresion.strip():
+                            valor = _expresion(expresion, texto, archivo)
+                            topicos.append(valor) if valor else sin_leer.append(expresion.strip())
                 pat = re.search(r'\btopicPattern\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([A-Z_][A-Z0-9_]*))', cuerpo)
                 if pat:
                     if pat.group(1) is not None:
@@ -120,8 +153,45 @@ def oyentes() -> list[dict]:
                         const = re.search(r"\b%s\s*=\s*\"((?:[^\"\\]|\\.)*)\"" % pat.group(2), texto)
                         if const:
                             patrones.append(_java(const.group(1)))
-                hallados.append({"archivo": archivo.relative_to(R).as_posix(), "topicos": topicos, "patrones": patrones})
+                hallados.append({"archivo": archivo.relative_to(R).as_posix(), "topicos": topicos, "patrones": patrones,
+                                 "sin_leer": sin_leer, "cuerpo": cuerpo})
     return hallados
+
+
+_DESDE_DONDE = re.compile(r"auto\.offset\.reset\s*[=:]\s*(\w+)")
+
+
+def _del_yml(texto: str) -> str | None:
+    """`spring.kafka.consumer.auto-offset-reset` de un application.yml, por sangria (sin dependencias: corre con `-I`)."""
+    camino: list[tuple[int, str]] = []
+    for linea in texto.splitlines():
+        m = re.match(r"^( *)([\w.-]+):\s*([^#]*)", linea)
+        if not m:
+            continue
+        sangria = len(m.group(1))
+        camino = [(n, c) for n, c in camino if n < sangria] + [(sangria, m.group(2))]
+        if ".".join(c for _, c in camino) == "spring.kafka.consumer.auto-offset-reset":
+            return m.group(3).strip().strip("\"'") or None
+    return None
+
+
+def sin_punto_de_partida() -> list[str]:
+    """Los @KafkaListener que no declaran desde donde lee un grupo nuevo: ni en `properties` ni en su application.yml.
+
+    Sin declararlo vale el `latest` de Kafka: la primera vez que se enciende, el servicio pierde lo ya publicado.
+    """
+    faltan = []
+    for o in oyentes():
+        if _DESDE_DONDE.search(o["cuerpo"]):
+            continue
+        servicio = (R / o["archivo"]).parents
+        main = next((p for p in servicio if p.name == "main"), None)
+        yml = main / "resources" / "application.yml" if main else None
+        valor = _del_yml(yml.read_text(encoding="utf-8")) if yml and yml.is_file() else None
+        if valor != "earliest":
+            faltan.append(f"{o['archivo']}: lee {o['topicos'] or o['patrones']} y su application.yml dice "
+                          f"{valor or 'nada'} (se espera spring.kafka.consumer.auto-offset-reset: earliest)")
+    return faltan
 
 
 def consumidos(publicados: set[str]) -> set[str]:
