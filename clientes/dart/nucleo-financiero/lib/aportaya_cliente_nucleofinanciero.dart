@@ -79,9 +79,11 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_pendiente.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_de_cuenta_contable.dart';

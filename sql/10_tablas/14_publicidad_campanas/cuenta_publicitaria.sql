@@ -7,9 +7,10 @@ CREATE TABLE IF NOT EXISTS publicidad.cuenta_publicitaria (
   anunciante_id                      UUID NOT NULL,
   limite_gasto_mensual               NUMERIC(14,2),
   moneda                             CHAR(3) NOT NULL,
-  saldo_consumido_mes                NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  saldo_consumido_mes                NUMERIC(16,4) DEFAULT 0 NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
+  mes_consumido                      CHAR(7),
   CONSTRAINT pk_cuenta_publicitaria PRIMARY KEY (id),
   CONSTRAINT ck_cuenta_publicitaria_estado CHECK (estado IN ('ACTIVA', 'CERRADA', 'SUSPENDIDA'))
 );
