@@ -29,6 +29,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -53,6 +54,7 @@ public class CU15DescargarExtracto {
     private final NombreDelTitular nombres;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final int maximoDePaginas;
     private final SecureRandom azar = new SecureRandom();
 
     public CU15DescargarExtracto(
@@ -63,7 +65,11 @@ public class CU15DescargarExtracto {
             DibujanteDeQr qr,
             NombreDelTitular nombres,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.extracto.maximo-de-paginas}") int maximoDePaginas) {
+        if (maximoDePaginas <= 0) {
+            throw new IllegalStateException("aportaya.extracto.maximo-de-paginas tiene que ser mayor que cero");
+        }
         this.datos = datos;
         this.transaccion = new TransactionTemplate(manager);
         this.armar = armar;
@@ -72,6 +78,7 @@ public class CU15DescargarExtracto {
         this.nombres = nombres;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.maximoDePaginas = maximoDePaginas;
     }
 
     public Archivo descargar(Pedido pedido, ContextoSesion ctx) {
@@ -129,7 +136,7 @@ public class CU15DescargarExtracto {
             Instant ahora,
             ByteArrayOutputStream salida) {
         var documento = DocumentoDeExtracto.de(titular, armado, codigo, qr.dibujar(codigo), ahora);
-        var escritor = formato == Formato.PDF ? PdfDeDocumento.para(solicitante) : CsvDeDocumento.paraPersonas();
+        var escritor = formato == Formato.PDF ? PdfDeDocumento.para(solicitante, maximoDePaginas) : CsvDeDocumento.paraPersonas();
         try {
             return escritor.escribir(documento, DocumentoDeExtracto.filas(armado.extracto()), salida);
         } catch (DocumentoDemasiadoLargo | GeneracionDemasiadoLenta largo) {

@@ -37,7 +37,7 @@ class PdfDeDocumentoTest {
             List.of(new Columna("Descripción", Tipo.TEXTO), new Columna("Importe", Tipo.NUMERO));
 
     private static PdfDeDocumento nuevo(int paginas) {
-        return new PdfDeDocumento(new TurnosDePdf(), UUID.randomUUID(), paginas, System::nanoTime);
+        return new PdfDeDocumento(new TurnosDePdf(System::nanoTime), UUID.randomUUID(), paginas, System::nanoTime);
     }
 
     private static byte[] escribir(Documento d, Filas filas) {
@@ -213,6 +213,15 @@ class PdfDeDocumentoTest {
                 .contains("-1234567890,50");
         assertThatThrownBy(() -> escribir(d, f -> f.accept(List.of("x", "9".repeat(40)))))
                 .hasMessage("El numero de la celda 2 de la fila 1 no entra en su columna.");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("sin un tope de paginas valido no hay PDF: falla antes de generar nada")
+    void sinTopeNoHayPdf(int tope) {
+        assertThatThrownBy(() -> PdfDeDocumento.para(UUID.randomUUID(), tope))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("tope de paginas");
     }
 
     @Test

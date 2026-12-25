@@ -31,7 +31,7 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
     private final DeudaCubiertaPorElFondo garantia = cupo -> respuesta;
 
     private CU22EntregarPozoCompleto cu() {
-        return new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo, garantia);
+        return new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo, garantia, titularesDoble);
     }
 
     private static Linea deuda(String monto) {

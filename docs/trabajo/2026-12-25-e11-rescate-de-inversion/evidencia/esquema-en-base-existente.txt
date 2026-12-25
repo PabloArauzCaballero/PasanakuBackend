@@ -1,0 +1,37 @@
+== corrida 1
+esquema: esperando a /var/run/postgresql
+esquema: columnas expandidas: 1
+esquema: restricciones CHECK actualizadas: 1
+esquema:   + columna agregada nucleo_financiero.transaccion_billetera.orden_inversion_id
+esquema:   + restriccion actualizada inversiones.instruccion_libro.ck_instruccion_libro_tipo
+esquema: aplicando sql/aplicar.sql
+esquema: catalogos minimos (sql/60_semillas)
+esquema: 523 tablas en libro_real
+esquema: listo
+== corrida 2
+esquema: esperando a /var/run/postgresql
+esquema: columnas expandidas: 0
+esquema: restricciones CHECK actualizadas: 0
+esquema: aplicando sql/aplicar.sql
+esquema: catalogos minimos (sql/60_semillas)
+esquema: 523 tablas en libro_real
+esquema: listo
+ id | rescate | moneda | monto_total | ocurrida_en 
+----+---------+--------+-------------+-------------
+(0 rows)
+
+ id | rescate | monto | principal | neto 
+----+---------+-------+-----------+------
+(0 rows)
+
+== con un rescate viejo sin orden (sintetico, transaccion deshecha): la consulta lo encuentra
+BEGIN
+SET
+INSERT 0 1
+SET
+ rescates_sin_orden 
+--------------------
+                  1
+(1 row)
+
+ROLLBACK

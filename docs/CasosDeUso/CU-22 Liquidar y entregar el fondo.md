@@ -52,6 +52,8 @@ normas: [ASFI transparencia, SIN facturación, contabilidad]
 | # | Situación | Comportamiento |
 | --- | --- | --- |
 | 1a | `aportes` no responde | No se escribe nada (`AP-CU22-06`); el reintento es seguro |
+| 1c | El dueño del turno se retiró del grupo | No se crea la entrega (`AP-CU22-26`): la plata queda en la billetera del grupo y el período figura retenido |
+| 1d | `grupos` no confirma quién es el dueño | No se escribe nada (`AP-CU22-06`); el reintento es seguro |
 | 1b | El período no es del grupo | Se rechaza (`AP-CU22-07`) |
 | 2a | Se repite el fondeo con la misma clave | Devuelve la misma entrega y el mismo fondeo |
 | 2b | El turno ya tiene una entrega anterior al fondeo | Se rechaza (`AP-CU22-09`); la base además impide una segunda entrega (`R-GRP-01`) |

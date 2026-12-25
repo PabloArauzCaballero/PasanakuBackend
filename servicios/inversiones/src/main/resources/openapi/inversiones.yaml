@@ -17,6 +17,7 @@
 #                            AP-CU121-03 MONTO_BAJO_EL_MINIMO · AP-CU121-04 SALDO_INSUFICIENTE
 #                            AP-CU121-05 SALDO_AFECTADO_A_POZO · AP-CU121-06 IDEMPOTENCIA_CONTENIDO_DISTINTO
 #                            AP-CU121-07 NO_SE_PUDO_VERIFICAR_SALDO · AP-CU121-08 MONEDA_NO_SOPORTADA
+#                            AP-CU121-09 INVERSIONES_NUEVAS_CERRADAS
 #   CU-122 · confirmar       AP-CU122-01 ORDEN_INEXISTENTE · AP-CU122-02 CONFIRMACION_NO_COINCIDE
 #                            AP-CU122-03 IDEMPOTENCIA_CONTENIDO_DISTINTO · AP-CU122-04 OPERACION_EN_CURSO
 #   CU-123 · devengo y valor AP-CU123-01 POSICION_INEXISTENTE · AP-CU123-02 VALOR_CUOTA_NO_DISPONIBLE
@@ -35,7 +36,7 @@
 openapi: 3.1.0
 info:
   title: inversiones
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -57,6 +58,12 @@ info:
     trae un renglon por moneda. `totales` pasa a nullable y deprecated: null si el periodo tiene comprobantes en
     mas de una moneda; los cuatro montos de `conciliacion` tambien son null en ese caso (los conteos y `cuadra`
     siguen). Un periodo sin comprobantes informa ceros en BOB, como antes. El CSV trae una fila TOTAL por moneda.
+
+
+    1.3.0 (2026-12-25) · R-BIL-39 y ADR-094 (sin cambio de forma): un rescate acredita solo el capital propio. Si hubo
+    ganancia, el rescate queda `POR_ACREDITAR` con el capital ya en el saldo, y `mensaje` dice cuanto volvio y cuanto
+    rendimiento falta que el aliado entregue. `netoAcreditar` sigue siendo el total del comprobante. Ordenar una inversion
+    nueva responde AP-CU121-09 mientras el interruptor este apagado, que es como viene en todos los ambientes.
 
 servers:
   - url: /api/v1

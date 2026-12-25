@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 406,
+   "columnas": 407,
    "relaciones": 80,
    "appendOnly": 9,
    "conDatosPersonales": 5,
@@ -79095,6 +79095,16 @@
      "negocio": "Identificador de referencia para el concepto de origen en transaccion_billetera.",
      "origenNegocio": "convencion",
      "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "orden_inversion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de orden inversion en transaccion_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"
     },
     {

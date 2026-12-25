@@ -14,9 +14,9 @@ import java.util.Optional;
  */
 public record CodigoDeComprobacion(String valor) {
 
-    /** Base 32 de Crockford: sin I, L, O ni U, que se confunden al copiarlas de un papel. */
     private static final char SIGNO_MENOS = '\u2212';
 
+    /** Base 32 de Crockford: sin I, L, O ni U, que se confunden al copiarlas de un papel. */
     private static final String ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     private static final int LARGO = 20;
