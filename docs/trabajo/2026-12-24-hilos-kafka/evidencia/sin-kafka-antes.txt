@@ -1,0 +1,43 @@
+> Task :plataforma:comun-mensajeria:integrationTest
+
+ArranqueSinKafkaTest > sin resolver `kafka`: levanta y guarda; al aparecer consume todo una vez; un corte no pierde nada FAILED
+    org.opentest4j.AssertionFailedError: [2026-12-25T01:33:31.132Z  INFO 3797 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-25T01:33:31.230Z  WARN 3797 --- [           main] org.apache.kafka.clients.ClientUtils     : Couldn't resolve server kafka:32781 from bootstrap.servers as DNS resolution failed for kafka
+    2026-12-25T01:33:31.231Z  INFO 3797 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-25T01:33:31.231Z  INFO 3797 --- [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-25T01:33:31.232Z  INFO 3797 --- [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+    2026-12-25T01:33:31.232Z  INFO 3797 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-25T01:33:31.233Z  INFO 3797 --- [           main] o.a.kafka.common.utils.AppInfoParser     : App info kafka.consumer for consumer-ensayo-seis-1 unregistered
+    2026-12-25T01:33:31.236Z  INFO 3797 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+    2026-12-25T01:33:31.241Z  INFO 3797 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+    2026-12-25T01:33:31.244Z  WARN 3797 --- [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed
+    2026-12-25T01:33:31.250Z  INFO 3797 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+    2026-12-25T01:33:31.253Z  INFO 3797 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+    2026-12-25T01:33:31.271Z  INFO 3797 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+    Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+    2026-12-25T01:33:31.282Z ERROR 3797 --- [           main] o.s.boot.SpringApplication               : Application run failed
+
+    org.springframework.context.ApplicationContextException: Failed to start bean 'org.springframework.kafka.config.internalKafkaListenerEndpointRegistry'
+    Caused by: org.apache.kafka.common.KafkaException: Failed to construct kafka consumer
+    	... 14 common frames omitted
+    Caused by: org.apache.kafka.common.config.ConfigException: No resolvable bootstrap urls given in bootstrap.servers
+    	... 31 common frames omitted
+    ] 
+    Expecting value to be true but was false
+
+1 test completed, 1 failed
+
+> Task :plataforma:comun-mensajeria:integrationTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':plataforma:comun-mensajeria:integrationTest'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/plataforma/comun-mensajeria/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 18s
+21 actionable tasks: 3 executed, 1 from cache, 17 up-to-date

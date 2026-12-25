@@ -1,6 +1,6 @@
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
-import 'package:aportaya_movil/pantallas/alianzas/pantalla_socio.dart';
+import 'package:aportaya_movil/pantallas/alianzas/pie_del_catalogo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,6 +128,7 @@ void main() {
       expect(q['orden'], 'PRECIO_ASC');
       expect(find.text('Filtros (4)'), findsOneWidget);
       // Quitar un chip quita solo ese filtro.
+      await t.ensureVisible(find.byTooltip('Quitar Menor precio'));
       await t.tap(find.byTooltip('Quitar Menor precio'));
       await asentar(t);
       expect(consultasDelCatalogo(pedidos).last.containsKey('orden'), isFalse);
@@ -406,7 +407,7 @@ void main() {
   );
 
   testWidgets(
-    'correcto: tarjeta con estrellas y precio; tocar el comercio abre su página',
+    'correcto: la tarjeta es un solo toque que se lee entero y abre la ficha',
     (t) async {
       final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
       final asa = t.ensureSemantics();
@@ -416,84 +417,94 @@ void main() {
       );
       adaptador.onGet(
         '/publicidad/catalogo',
-        (s) => s.reply(200, pagina([publicacion(1, monto: '1250.00')])),
+        (s) => s.reply(
+          200,
+          pagina([publicacion(1, monto: '1250.00', guardada: false)]),
+        ),
       );
       adaptador.onGet(
-        '/publicidad/socios/$socioA',
-        (s) => s.reply(200, perfil()),
-      );
-      adaptador.onGet(
-        '/publicidad/socios/$socioA/catalogo',
-        (s) => s.reply(200, pagina([])),
-      );
-      adaptador.onGet(
-        '/publicidad/compras/mias',
-        (s) => s.reply(200, {'items': [], 'proximoCursor': null}),
+        '/publicidad/catalogo/${idDe(1)}',
+        (s) => s.reply(200, publicacion(1, monto: '1250.00')),
       );
       final r = await montarTienda(t, dio);
       await asentar(t);
-      expect(find.text('Bs 1.250,00'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp('Calificación 4,3 de 5, 12 reseñas')),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('Ver el comercio Comercio sintético Uno'),
+        find.bySemanticsLabel(
+          RegExp('Precio.*1.250,00.*\nCafé de altura sintético\nComercio'),
+        ),
         findsOneWidget,
       );
       await expectLater(t, meetsGuideline(androidTapTargetGuideline));
-      await t.tap(find.byKey(ValueKey('publicacion-socio-${idDe(1)}')));
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      await t.tap(find.byKey(ValueKey('publicacion-${idDe(1)}')));
       await asentar(t);
-      expect(r.state.uri.toString(), '/alianzas/tienda/socios/$socioA');
-      expect(find.byType(PantallaSocio), findsOneWidget);
+      expect(r.state.uri.toString(), '/alianzas/tienda/${idDe(1)}');
       asa.dispose();
     },
   );
 
-  testWidgets('límite: 50 ítems en tres páginas por cursor opaco, sin repetir', (
-    t,
-  ) async {
-    final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
-    adaptador.onGet(
-      '/publicidad/categorias',
-      (s) => s.reply(200, categorias()),
-    );
-    // El adaptador arma la respuesta al registrarla: se registra cada página antes de pedirla.
-    void pagina3(int n) {
-      final desde = n * 20;
-      final hasta = (desde + 20).clamp(0, 50);
+  testWidgets(
+    'límite: 50 ítems en tres páginas por cursor opaco, sin repetir',
+    (t) async {
+      final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
       adaptador.onGet(
-        '/publicidad/catalogo',
-        (s) => s.reply(
+        '/publicidad/categorias',
+        (s) => s.reply(200, categorias()),
+      );
+      final cursores = <Object?>[];
+      responderSegun(dio, '/publicidad/catalogo', (o) {
+        final cursor = o.queryParameters['cursor'] as String?;
+        cursores.add(cursor);
+        final desde = cursor == null ? 0 : int.parse(cursor.split('-').last);
+        final hasta = (desde + 20).clamp(0, 50);
+        return (
           200,
           pagina([
             for (var i = desde; i < hasta; i++)
               publicacion(i + 1, titulo: 'Oferta ${i + 1}'),
           ], cursor: hasta < 50 ? 'cursor-$hasta' : null),
-        ),
-      );
-    }
+        );
+      });
+      await montarTienda(t, dio, tamano: const Size(412, 30000));
+      await asentar(t);
+      for (var i = 1; i <= 50; i++) {
+        expect(
+          find.text('Oferta $i'),
+          findsOneWidget,
+          reason: 'sin repetir ni perder: $i',
+        );
+      }
+      expect(cursores, [null, 'cursor-20', 'cursor-40']);
+    },
+  );
 
-    pagina3(0);
-    await montarTienda(t, dio, tamano: const Size(412, 30000));
-    await asentar(t);
-    pagina3(1);
-    await t.tap(find.text('Ver más ofertas'));
-    await asentar(t);
-    pagina3(2);
-    await t.tap(find.text('Ver más ofertas'));
-    await asentar(t);
-    for (var i = 1; i <= 50; i++) {
-      expect(
-        find.text('Oferta $i'),
-        findsOneWidget,
-        reason: 'sin repetir ni perder: $i',
+  testWidgets(
+    'límite: una página toda repetida no corta la lista; un cursor que se repite la termina',
+    (t) async {
+      final (:dio, :adaptador, pedidos: _) = dobleDeLaTienda();
+      adaptador.onGet(
+        '/publicidad/categorias',
+        (s) => s.reply(200, categorias()),
       );
-    }
-    expect(find.text('Ver más ofertas'), findsNothing);
-    final cursores = consultasDelCatalogo(
-      pedidos,
-    ).map((q) => q['cursor']).toList();
-    expect(cursores, [null, 'cursor-20', 'cursor-40']);
-  });
+      final cursores = <Object?>[];
+      responderSegun(dio, '/publicidad/catalogo', (o) {
+        final c = o.queryParameters['cursor'];
+        cursores.add(c);
+        return (
+          200,
+          switch (c) {
+            null => pagina([publicacion(1, titulo: 'Una')], cursor: 'a'),
+            'a' => pagina([publicacion(1, titulo: 'Una')], cursor: 'b'),
+            _ => pagina([publicacion(2, titulo: 'Dos')], cursor: 'b'),
+          },
+        );
+      });
+      await montarTienda(t, dio);
+      await asentar(t);
+      expect(find.text('Una'), findsOneWidget);
+      expect(find.text('Dos'), findsOneWidget);
+      expect(cursores, [null, 'a', 'b']);
+      expect(find.byType(PieDelCatalogo), findsNothing);
+    },
+  );
 }

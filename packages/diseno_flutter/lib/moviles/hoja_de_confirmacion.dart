@@ -21,6 +21,7 @@ class HojaDeConfirmacion extends StatelessWidget {
     required this.textoConfirmar,
     required this.onConfirmar,
     this.onCancelar,
+    this.textoCancelar = 'Cancelar',
     this.cargando = false,
     this.peligro = false,
   });
@@ -29,6 +30,9 @@ class HojaDeConfirmacion extends StatelessWidget {
   final String textoConfirmar;
   final VoidCallback? onConfirmar;
   final VoidCallback? onCancelar;
+
+  /// El de la salida. Se cambia cuando «Cancelar» confunde (la hoja que cancela una compra).
+  final String textoCancelar;
   final bool cargando;
   final bool peligro;
 
@@ -128,7 +132,7 @@ class HojaDeConfirmacion extends StatelessWidget {
                         ),
                         const SizedBox(height: Espacio.s2),
                         Boton(
-                          texto: 'Cancelar',
+                          texto: textoCancelar,
                           variante: BotonVariante.enlace,
                           onPressed: cargando
                               ? null

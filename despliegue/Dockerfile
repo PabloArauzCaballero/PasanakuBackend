@@ -69,7 +69,9 @@ COPY ${MODULO}/${SERVICIO} ${MODULO}/${SERVICIO}
 ARG BD_URL_ADMIN=jdbc:postgresql://postgres:5432/pasanaku
 ARG BD_USUARIO_ADMIN=pasanaku
 ARG BD_CLAVE_ADMIN=pasanaku
-RUN --mount=type=cache,target=/root/.gradle \
+# `sharing=locked`: dos construcciones a la vez esperan su turno en lugar de pelear el lock de
+# caches/journal-1 («Timeout waiting to lock journal cache», 5b391ff).
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
     --mount=type=secret,id=bd_clave_admin,required=false \
     BD_URL_ADMIN=${BD_URL_ADMIN} \
     BD_USUARIO_ADMIN=${BD_USUARIO_ADMIN} \

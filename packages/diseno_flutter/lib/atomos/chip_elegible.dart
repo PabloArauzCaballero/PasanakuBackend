@@ -38,9 +38,11 @@ class ChipElegible extends StatelessWidget {
             duration: duracion(context, Movimiento.cambioDeEstado),
             curve: Movimiento.llega,
             constraints: const BoxConstraints(minHeight: Tactil.minimo),
-            padding: const EdgeInsets.symmetric(
+            // El botón de quitar ya trae su área de 48: con relleno arriba y abajo, este chip
+            // medía 64 y quedaba más alto que sus vecinos.
+            padding: EdgeInsets.symmetric(
               horizontal: Espacio.s3,
-              vertical: Espacio.s2,
+              vertical: onCerrar == null ? Espacio.s2 : 0,
             ),
             decoration: BoxDecoration(
               color: seleccionado ? t.verdeSolido : t.surface2,
