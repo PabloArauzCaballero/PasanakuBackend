@@ -151,6 +151,11 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/05_notificaciones/programacion_recordatorio.sql
 \ir 10_tablas/05_notificaciones/bandeja_entrada.sql
 \ir 10_tablas/05_notificaciones/aviso_interno.sql
+\ir 10_tablas/05_notificaciones/campana_push.sql
+\ir 10_tablas/05_notificaciones/destinatario_campana.sql
+\ir 10_tablas/05_notificaciones/permiso_marketing.sql
+\ir 10_tablas/05_notificaciones/politica_marketing.sql
+\ir 10_tablas/05_notificaciones/propuesta_politica_marketing.sql
 --    módulo 06 — Transparencia y Reputación
 \ir 10_tablas/06_transparencia_reputacion/modelo_scoring.sql
 \ir 10_tablas/06_transparencia_reputacion/peso_factor.sql
@@ -248,6 +253,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
 \ir 10_tablas/10_billetera_custodia/orden_recarga.sql
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
+\ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql
+\ir 10_tablas/10_billetera_custodia/cierre_de_grupo.sql
+\ir 10_tablas/10_billetera_custodia/devolucion_de_movimiento.sql
 \ir 10_tablas/10_billetera_custodia/transferencia_p2p.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_custodia.sql
 \ir 10_tablas/10_billetera_custodia/movimiento_custodia.sql
@@ -406,6 +414,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/clic_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/conversion_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/factura_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/linea_factura_publicidad.sql
 --    módulo 15 — Inversiones voluntarias
 \ir 10_tablas/15_inversiones/producto_inversion.sql
 \ir 10_tablas/15_inversiones/version_condiciones.sql
@@ -455,6 +464,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
 \ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
+-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).
+\ir 15_infra/correccion_topes_de_publicidad.sql
 
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql

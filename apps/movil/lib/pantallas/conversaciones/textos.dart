@@ -84,6 +84,8 @@ abstract final class TextosDelChat {
   static const sinUbicacion = 'Falta el permiso de ubicación';
   static const sinUbicacionDetalle =
       'Para mandar dónde estás, AportaYa necesita la ubicación. Podés activarla en Ajustes, o marcar el punto en el mapa.';
+  static const audioNoSuena =
+      'No pudimos reproducir este audio. Probá de nuevo en un momento.';
   static const fotoNoCargo = 'No se pudo cargar la foto. Tocá para reintentar.';
   static String grabando(String transcurrido) => '$transcurrido de 5:00';
   static const cargandoHilo = 'Cargando la conversación';

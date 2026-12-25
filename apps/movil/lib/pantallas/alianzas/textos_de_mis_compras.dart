@@ -25,6 +25,9 @@ abstract final class TextosDeMisCompras {
   static const pasoAPagar = 'Apartando tu plata';
   static const pasoAPagarDetalle =
       'Todavía no está confirmada. Deslizá hacia abajo para ver cómo sigue.';
+  static const retomar = 'Intentar de nuevo';
+  static const retomarDetalle =
+      'No terminó. Podés retomarla desde la oferta: es la misma compra y no se te cobra dos veces.';
   static const pasoApartada = 'Plata apartada';
   static const pasoApartadaDetalle =
       'Salió de tu saldo disponible, pero el comercio todavía no la cobró.';
@@ -70,7 +73,7 @@ abstract final class TextosDeMisCompras {
       'No pudimos cancelar la compra. Probá de nuevo en un momento.';
 
   static String estado(MiCompraEstadoEnum e) => switch (e) {
-    MiCompraEstadoEnum.PENDIENTE_RETENCION => 'Procesando',
+    MiCompraEstadoEnum.PENDIENTE_RETENCION => 'Sin terminar',
     MiCompraEstadoEnum.RETENIDA => 'Para retirar',
     MiCompraEstadoEnum.RECHAZADA => 'No se pudo comprar',
     MiCompraEstadoEnum.ENTREGA_CONFIRMADA => 'Entregada',

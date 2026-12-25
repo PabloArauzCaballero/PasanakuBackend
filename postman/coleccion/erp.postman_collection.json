@@ -348,7 +348,7 @@
             }
           ]
         },
-        "description": "## CU-100 · Cierra el mes contra su cuadre\n\nExige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `cerrarPeriodoContable` |\n| **Ruta** | `POST /api/v1/erp/periodos/{periodoId}/cierre` |\n| **Permiso** | `CONTABILIDAD_ERP_CERRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-100 · Cierra el mes contra su cuadre\n\nExige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible y va despues del ultimo dia del mes\n(422 AP-CU100-11). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe\nasientos; si algo falla vuelve a ABIERTO.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `cerrarPeriodoContable` |\n| **Ruta** | `POST /api/v1/erp/periodos/{periodoId}/cierre` |\n| **Permiso** | `CONTABILIDAD_ERP_CERRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"glosa\": \"glosa-de-prueba\"\n}",

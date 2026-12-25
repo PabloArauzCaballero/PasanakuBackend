@@ -18,7 +18,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
-    public UUID abrir(
+    /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-30), no una lectura previa. */
+    public Optional<UUID> abrir(
             DSLContext dsl,
             String origenTipo,
             UUID origenId,
@@ -28,7 +29,7 @@ public class CobranzasRepositorio {
             java.time.LocalDate vencimiento) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+        int filas = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
@@ -38,9 +39,25 @@ public class CobranzasRepositorio {
                 .set(DSL.field("monto_cobrado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
+                .onConflictDoNothing()
                 .execute();
-        return id;
+        return filas == 0 ? Optional.empty() : Optional.of(id);
     }
+
+    /** Lo que se cobra por ese origen, si ya tiene cuenta. */
+    public Optional<Importe> importeDelOrigen(DSLContext dsl, String origenTipo, UUID origenId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("monto", BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+                .where(DSL.field("origen_tipo", String.class).eq(origenTipo))
+                .and(DSL.field("origen_id", UUID.class).eq(origenId))
+                .fetchOptional(f -> new Importe(
+                        f.get("id", UUID.class), f.get("monto", BigDecimal.class), f.get("moneda", String.class)));
+    }
+
+    public record Importe(UUID cuentaId, BigDecimal monto, String moneda) {}
 
     /**
      * La cuenta con bloqueo y **lo cobrado derivado de sus cobros**.

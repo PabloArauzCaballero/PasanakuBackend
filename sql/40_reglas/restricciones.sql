@@ -477,6 +477,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_intento_pago_idem
   ON intento_pago (orden_cobro_id, clave_idempotencia);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_idem
   ON pago (obligacion_id, clave_idempotencia);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_retiro_idem
+  ON solicitud_retiro (participante_id, clave_idempotencia);
 -- F1.L1.M16 · la idempotencia del aviso de la pasarela es GLOBAL (proveedor + clave), no por mes. `webhook_pasarela`
 -- esta particionada por `recibido_en` y un UNIQUE de una tabla particionada tiene que incluir la columna de particion:
 -- el mismo aviso reenviado en otro mes entraria. La unicidad la ampara `webhook_clave` (PK proveedor + clave, sin
@@ -3678,6 +3680,75 @@ CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
 
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
+ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_revision;
+ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_cuatro_ojos;
+ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_descanso;
+ALTER TABLE propuesta_politica_marketing
+  ADD CONSTRAINT ck_propuesta_politica_revision CHECK (
+        (estado = 'PENDIENTE') = (revisada_por IS NULL)
+        AND (revisada_por IS NULL) = (revisada_en IS NULL)),
+  ADD CONSTRAINT ck_propuesta_politica_cuatro_ojos CHECK (
+        estado <> 'APROBADA' OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_propuesta_politica_descanso CHECK (descanso_desde <> descanso_hasta);
+
+-- Una por vez: con dos abiertas, quien aprueba la segunda pisa la primera sin verla.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_politica_pendiente
+  ON propuesta_politica_marketing (estado)
+  WHERE estado = 'PENDIENTE';
+
+-- Lo propuesto no se edita y lo decidido no vuelve: se aprueba lo que se leyó.
+CREATE OR REPLACE FUNCTION fn_not_propuesta_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias, NEW.propuesta_por,
+         NEW.propuesta_en, NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
+         OLD.propuesta_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_politica_inmutable ON propuesta_politica_marketing;
+CREATE TRIGGER tg_propuesta_politica_inmutable
+  BEFORE UPDATE ON propuesta_politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_propuesta_inmutable();
+
+-- La política que rige sale de una propuesta aprobada, con los mismos valores. La única sin propuesta es la
+-- primera (la semilla): con una ya vigente, nadie agrega otra sin pasar por dos personas.
+ALTER TABLE politica_marketing DROP CONSTRAINT IF EXISTS ck_politica_marketing_cuatro_ojos;
+ALTER TABLE politica_marketing
+  ADD CONSTRAINT ck_politica_marketing_cuatro_ojos CHECK (
+        (definida_por IS NULL AND aprobada_por IS NULL AND propuesta_id IS NULL)
+     OR (definida_por IS NOT NULL AND aprobada_por IS NOT NULL AND propuesta_id IS NOT NULL
+         AND definida_por <> aprobada_por));
+
+CREATE OR REPLACE FUNCTION fn_not_politica_aprobada() RETURNS trigger AS $$
+BEGIN
+  IF NEW.propuesta_id IS NULL
+     AND (NOT EXISTS (SELECT 1 FROM notificaciones.politica_marketing)
+          -- Volver a sembrar: esa fila ya está y la unicidad de vigente_desde la descarta.
+          OR EXISTS (SELECT 1 FROM notificaciones.politica_marketing p WHERE p.vigente_desde = NEW.vigente_desde)) THEN
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM notificaciones.propuesta_politica_marketing p
+        WHERE p.id = NEW.propuesta_id AND p.estado = 'APROBADA'
+          AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
+          AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
+            = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_politica_marketing_aprobada ON politica_marketing;
+CREATE TRIGGER tg_politica_marketing_aprobada
+  BEFORE INSERT ON politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_politica_aprobada();
+
 
 -- ---------------------------------------------------------------------
 -- R-GAR — Garantía, incumplimiento y cobranza
@@ -3813,6 +3884,211 @@ DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-BIL-50 · el reparto al terminar el grupo (CU-215)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
+  ON reparto_del_cierre (tipo, referencia_id);
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (
+    (estado = 'PAGADO') = (transaccion_id IS NOT NULL AND pagado_en IS NOT NULL)
+    AND (estado = 'PENDIENTE' OR motivo_espera IS NULL)
+  );
+ALTER TABLE reparto_del_cierre ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reparto_del_cierre FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reparto_del_cierre_lectura ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_lectura ON reparto_del_cierre
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+DROP POLICY IF EXISTS pol_reparto_del_cierre_alta ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_alta ON reparto_del_cierre
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reparto_del_cierre_pago ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
+-- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
+--
+-- `devolucion_de_movimiento` es el unico lugar donde se anota que un movimiento volvio: por un reembolso (CU-19), por un reverso
+-- del operador (CU-14) o al terminar el grupo (CU-215). Vale para cualquier original: un aporte, una compra, un cobro por QR o
+-- una transferencia. Una via nueva no necesita su propia regla: su transaccion (DEVOLUCION o REVERSO) no se confirma sin su fila,
+-- y la fila no entra si no queda tanto por devolver.
+--
+-- Deshacer una devolucion la descuenta: lo que se habia devuelto se puede devolver otra vez, una sola.
+-- La fila CIERRE cierra el movimiento: despues de ella no entra ninguna otra, tampoco si quedo en cero.
+--
+-- El candado consultivo es por el movimiento del que sale toda la cadena: dos vias a la vez se turnan, y la segunda ve la primera.
+-- Lo que dejaron las puntas anteriores de esta regla, que nunca llegaron a dev: su disparador rechazaria todo reembolso.
+DROP TRIGGER IF EXISTS tg_reembolso_con_su_aporte ON transaccion_billetera;
+DROP TRIGGER IF EXISTS tg_reverso_de_aporte_abierto ON reverso_transaccion;
+DROP TRIGGER IF EXISTS tg_devolucion_de_aporte_una_vez ON nucleo_financiero.devolucion_de_aporte;
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reembolso_con_su_aporte();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reverso_de_aporte_abierto();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_devolver_una_vez();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_es_de_un_aporte_cerrado(UUID);
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_aporte_vigente(UUID);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_cierre
+  ON devolucion_de_movimiento (transaccion_original_id) WHERE via = 'CIERRE';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_transaccion
+  ON devolucion_de_movimiento (transaccion_id) WHERE transaccion_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_devolucion_de_movimiento_original
+  ON devolucion_de_movimiento (transaccion_original_id);
+ALTER TABLE devolucion_de_movimiento DROP CONSTRAINT IF EXISTS ck_devolucion_de_movimiento_por_via;
+ALTER TABLE devolucion_de_movimiento
+  ADD CONSTRAINT ck_devolucion_de_movimiento_por_via CHECK (
+    (via <> 'CIERRE' AND transaccion_id IS NOT NULL AND transaccion_id <> transaccion_original_id
+      AND solicitud_retiro_id IS NULL AND monto > 0)
+    OR (via = 'CIERRE' AND transaccion_id IS NULL AND solicitud_retiro_id IS NOT NULL)
+  );
+ALTER TABLE devolucion_de_movimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_de_movimiento FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_devolucion_de_movimiento_lectura ON devolucion_de_movimiento;
+CREATE POLICY pol_devolucion_de_movimiento_lectura ON devolucion_de_movimiento
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+DROP POLICY IF EXISTS pol_devolucion_de_movimiento_alta ON devolucion_de_movimiento;
+CREATE POLICY pol_devolucion_de_movimiento_alta ON devolucion_de_movimiento
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema() OR (via = 'REVERSO' AND fn_seg_rol_privilegiado()));
+
+-- Lo devuelto antes de esta regla. Se anota como fue, tambien si se devolvio de mas: el disparador se crea despues.
+DO $$ BEGIN
+  INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id, creado_en)
+  SELECT DISTINCT a.id, 'REEMBOLSO', r.monto_total, r.moneda, r.id, r.registrada_en
+    FROM nucleo_financiero.transaccion_billetera r
+    JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = r.id
+    JOIN nucleo_financiero.transaccion_billetera a
+      ON a.origen_tipo = 'OBLIGACION_APORTE'
+     AND a.clave_idempotencia = 'aporte-cobrado:' || substring(m.glosa FROM ' del pago ([0-9a-f-]{36})$')
+   WHERE r.tipo = 'DEVOLUCION' AND r.clave_idempotencia LIKE 'reembolso-ejecutado:%'
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = r.id);
+  INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id, creado_en)
+  SELECT r.transaccion_original_id, 'REVERSO', t.monto_total, t.moneda, t.id, t.registrada_en
+    FROM nucleo_financiero.reverso_transaccion r
+    JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_reverso_id
+   WHERE r.estado <> 'RECHAZADO'
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id);
+END $$;
+
+-- De donde sale una transaccion: ella misma, lo que devolvio, lo que esa habia devuelto, y asi hasta el original.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion UUID)
+RETURNS TABLE (id UUID, distancia INT) AS $$
+  WITH RECURSIVE cadena AS (
+    SELECT p_transaccion AS id, 0 AS distancia
+    UNION ALL
+    SELECT d.transaccion_original_id, c.distancia + 1
+      FROM cadena c JOIN nucleo_financiero.devolucion_de_movimiento d ON d.transaccion_id = c.id
+  )
+  SELECT c.id, c.distancia FROM cadena c
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- Lo que queda de un movimiento despues de sus devoluciones (y de las que se deshicieron).
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_vigente(p_transaccion UUID) RETURNS NUMERIC AS $$
+  WITH RECURSIVE efecto AS (
+    SELECT t.id, t.monto_total::numeric AS monto, 1 AS signo
+      FROM nucleo_financiero.transaccion_billetera t WHERE t.id = p_transaccion AND t.estado = 'APLICADA'
+    UNION ALL
+    SELECT d.transaccion_id, d.monto, -e.signo
+      FROM efecto e JOIN nucleo_financiero.devolucion_de_movimiento d ON d.transaccion_original_id = e.id
+  )
+  SELECT COALESCE(SUM(signo * monto), 0) FROM efecto
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- Si el movimiento ya se devolvio al terminar un grupo, o es el pago de ese reparto.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion) c
+     WHERE EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                    WHERE d.transaccion_original_id = c.id AND d.via = 'CIERRE')
+        OR EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                    WHERE t.id = c.id AND t.clave_idempotencia LIKE 'reparto-del-cierre:%'))
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- Cuanto se puede devolver todavia. Deshacer un reverso vuelve a poner lo que ese reverso habia sacado de su origen, dos
+-- pasos atras: ahi tambien tiene que quedar.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolvible(p_transaccion UUID) RETURNS NUMERIC AS $$
+  SELECT CASE WHEN nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion) THEN 0
+              ELSE GREATEST(MIN(nucleo_financiero.fn_bil_vigente(c.id)), 0) END
+    FROM nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion) c
+   WHERE c.distancia % 2 = 0
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolver_sin_pasarse() RETURNS trigger AS $$
+DECLARE
+  v_origen UUID;
+BEGIN
+  SELECT c.id INTO v_origen FROM nucleo_financiero.fn_bil_cadena_del_movimiento(NEW.transaccion_original_id) c
+   ORDER BY c.distancia DESC LIMIT 1;
+  PERFORM pg_advisory_xact_lock(hashtextextended('movimiento:' || v_origen::text, 0));
+  IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                  WHERE t.id = NEW.transaccion_original_id AND t.moneda = NEW.moneda) THEN
+    RAISE EXCEPTION 'R-BIL-51: la devolucion no va en la moneda del movimiento %', NEW.transaccion_original_id;
+  END IF;
+  IF nucleo_financiero.fn_bil_devuelto_al_cierre(NEW.transaccion_original_id) THEN
+    RAISE EXCEPTION 'R-BIL-51: el movimiento % ya se devolvio al terminar su grupo', NEW.transaccion_original_id;
+  END IF;
+  IF NEW.monto > nucleo_financiero.fn_bil_devolvible(NEW.transaccion_original_id) THEN
+    RAISE EXCEPTION 'R-BIL-51: se devolveria mas de lo que queda del movimiento %', NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_de_movimiento_sin_pasarse ON devolucion_de_movimiento;
+CREATE TRIGGER tg_devolucion_de_movimiento_sin_pasarse
+  BEFORE INSERT ON devolucion_de_movimiento
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_devolver_sin_pasarse();
+
+-- Una devolucion que no dice de que movimiento sale no se descontaria: al confirmar tiene que estar su fila, por su importe.
+-- Quedan afuera la devolucion del fondo de garantia y el pago del reparto, que no devuelven un movimiento sino un saldo: cada
+-- una tiene su propia unicidad (por beneficiario, y R-BIL-50).
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                  WHERE d.transaccion_id = NEW.id AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
+    RAISE EXCEPTION 'R-BIL-51: la devolucion % no dice de que movimiento sale', NEW.id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_con_su_origen ON transaccion_billetera;
+CREATE CONSTRAINT TRIGGER tg_devolucion_con_su_origen
+  AFTER INSERT ON transaccion_billetera
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW WHEN (NEW.tipo IN ('DEVOLUCION', 'REVERSO')
+                     AND NEW.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
+                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%')
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen();
+
+-- ALR-35 · cuantos movimientos ya volvieron de mas, y cuantas devoluciones no dicen de que movimiento salen. Tiene que dar cero. Se
+-- calcula en el momento: no depende de un trabajo que pueda dejar de correr. No dice cuales ni cuanto; la lista la saca una persona
+-- de Tesoreria con la consulta de la guia, y nada se corrige solo.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
+  SELECT ((SELECT count(*) FROM (SELECT DISTINCT d.transaccion_original_id AS id FROM nucleo_financiero.devolucion_de_movimiento d) o
+            WHERE nucleo_financiero.fn_bil_vigente(o.id) < 0)
+        + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+            WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
+              AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_de_mas() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_de_mas() TO rol_alarmas;
+  END IF;
+END $$;
+
+-- R-BIL-52 · un solo cierre por grupo (CU-215)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo
+  ON cierre_de_grupo (grupo_id);
+CREATE INDEX IF NOT EXISTS ix_cierre_de_grupo_por_mirar
+  ON cierre_de_grupo (recibido_en, id) WHERE estado = 'ESPERA_ENTREGAS' OR queda_sin_dueno > 0;
+ALTER TABLE cierre_de_grupo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cierre_de_grupo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_cierre_de_grupo_lectura ON cierre_de_grupo;
+CREATE POLICY pol_cierre_de_grupo_lectura ON cierre_de_grupo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_cierre_de_grupo_alta ON cierre_de_grupo;
+CREATE POLICY pol_cierre_de_grupo_alta ON cierre_de_grupo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_cierre_de_grupo_cambio ON cierre_de_grupo;
+CREATE POLICY pol_cierre_de_grupo_cambio ON cierre_de_grupo
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 -- R-GAR-21 · sin constancia del aviso el plazo no corre (regla 91.4). La escribe solo el sistema, al recibir de
 -- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. Una que valga por
 -- origen (lo exige tg_constancia_con_fecha_posible) y la tabla es append-only (scripts/modelo.py). Con dos, vale el
@@ -4477,13 +4753,35 @@ ALTER TABLE cierre_periodo_contable
 CREATE OR REPLACE FUNCTION fn_ctb_periodo_abierto() RETURNS trigger AS $$
 DECLARE
   v_estado TEXT;
+  v_dia DATE := (NEW.fecha AT TIME ZONE 'America/La_Paz')::date;
 BEGIN
-  IF NEW.periodo_contable_id IS NULL THEN
-    -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
+  IF NEW.periodo_contable_id IS NULL
+     AND EXISTS (SELECT 1 FROM periodo_contable WHERE v_dia BETWEEN fecha_inicio AND fecha_fin) THEN
+    -- El asiento automático no conoce el período (es del ERP): lo pone la base por su fecha de Bolivia. Sin esto
+    -- nacía sin período, entraba en un mes cerrado y ningún cierre ni balance lo sumaba. Si el de su fecha ya
+    -- cerró, va al primero abierto que le sigue: lo sellado no cambia y la operación de la persona no se frena.
+    -- Sin ninguno abierto queda sin período, que nunca es uno cerrado, y lo informa el control contable.
+    -- FOR SHARE: el cierre espera a los asientos en curso. Si el período elegido se cierra mientras este
+    -- asiento espera, la fila deja de cumplir y se elige de nuevo.
+    LOOP
+      SELECT p.id INTO NEW.periodo_contable_id
+        FROM periodo_contable p
+       WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia
+       ORDER BY p.fecha_inicio, p.id
+       LIMIT 1
+         FOR SHARE OF p;
+      EXIT WHEN FOUND OR NOT EXISTS (
+        SELECT 1 FROM periodo_contable p WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia);
+    END LOOP;
     RETURN NEW;
   END IF;
+  IF NEW.periodo_contable_id IS NULL THEN
+    -- Ningún período contiene esa fecha: Contabilidad todavía no lo abrió.
+    RETURN NEW;
+  END IF;
+  -- FOR SHARE: el cierre espera a los asientos en curso antes de leer sus totales (R-CTB-17).
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4499,6 +4797,47 @@ DROP TRIGGER IF EXISTS tg_asiento_periodo_abierto ON asiento_contable;
 CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
+
+-- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
+--
+-- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
+-- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
+-- siguiente. Se compara con el instante del cierre, que no cambia, así que la respuesta es siempre la misma.
+CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID AS $$
+  SELECT p.id FROM periodo_contable p
+   WHERE p.fecha_fin >= (p_fecha AT TIME ZONE 'America/La_Paz')::date
+     AND EXISTS (SELECT 1 FROM periodo_contable d
+                  WHERE (p_fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN d.fecha_inicio AND d.fecha_fin)
+     AND NOT EXISTS (SELECT 1 FROM cierre_periodo_contable c
+                      WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= p_fecha)
+   ORDER BY p.fecha_inicio, p.id LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+CREATE INDEX IF NOT EXISTS ix_asiento_contable_sin_periodo
+  ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
+
+-- Un mes no se cierra si en su ejercicio, hasta ese mes, queda un asiento que ningún período contiene.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_huecos() RETURNS trigger AS $$
+DECLARE v_sueltos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_sueltos
+    FROM asiento_contable a, ejercicio_fiscal e
+   WHERE e.id = NEW.ejercicio_fiscal_id AND a.periodo_contable_id IS NULL
+     AND a.fecha >= (e.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz')
+     AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
+     AND fn_ctb_periodo_de(a.fecha) IS NULL;
+  IF v_sueltos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-20: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+                    v_sueltos, NEW.fecha_fin;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_cierre_sin_huecos ON periodo_contable;
+CREATE TRIGGER tg_periodo_cierre_sin_huecos
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_huecos();
 
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$
@@ -4729,6 +5068,45 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_contable_cierre ON periodo_contable;
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
+
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 
 
 -- ---------------------------------------------------------------------
@@ -5510,6 +5888,93 @@ DROP TRIGGER IF EXISTS tg_compra_a_aliado_entrega_con_codigo ON publicidad.compr
 CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+
+-- R-PUB-44 · un solo toque cobrado por vista servida
+-- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
+-- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_vista_cobrada() RETURNS trigger AS $$
+BEGIN
+  NEW.vista_cobrada := CASE WHEN NEW.costo > 0 THEN NEW.impresion_id END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+CREATE TRIGGER tg_clic_anuncio_vista_cobrada
+  BEFORE INSERT ON clic_anuncio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_vista_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_anuncio_vista_cobrada
+  ON clic_anuncio (vista_cobrada)
+  WHERE vista_cobrada IS NOT NULL;
+
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_cuadra ON factura_publicidad;
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_cuadra ON linea_factura_publicidad;
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+-- R-PUB-41 · un comprobante fiscal respalda una sola factura de publicidad
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_publicidad_comprobante
+  ON factura_publicidad (factura_electronica_id)
+  WHERE factura_electronica_id IS NOT NULL;
+
+-- R-PUB-42 · el comprobante dice lo mismo que la factura que respalda
+-- La base es la única que ve los dos lados: `publicidad` no lee las tablas de `tarifas`. SECURITY DEFINER por eso. El
+-- comprobante que no se encuentra se rechaza igual: no se da por bueno lo que no se pudo comparar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_comprobante_coincide() RETURNS trigger AS $$
+BEGIN
+  IF NEW.factura_electronica_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM tarifas.factura_electronica e
+        WHERE e.id = NEW.factura_electronica_id
+          AND e.monto_total = NEW.monto_total
+          AND e.moneda = NEW.moneda
+          AND e.estado_fiscal NOT IN ('ANULADA', 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-PUB-42: el comprobante % no respalda la factura %: importe, moneda o estado',
+                    NEW.factura_electronica_id, NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
+DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
+CREATE TRIGGER tg_factura_publicidad_comprobante
+  BEFORE INSERT ON factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_comprobante_coincide();
 
 
 -- ---------------------------------------------------------------------
