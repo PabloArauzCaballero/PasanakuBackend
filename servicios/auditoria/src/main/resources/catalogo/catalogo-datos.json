@@ -176,9 +176,9 @@
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 34,
-   "tablasDeNegocio": 31,
-   "columnas": 403,
+   "tablas": 35,
+   "tablasDeNegocio": 32,
+   "columnas": 408,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -78962,6 +78962,190 @@
        "metodo": "GET",
        "ruta": "/contabilidad/cierres-diarios",
        "operationId": "listarCierresDiarios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "salidas_de_persona",
+   "esquema": "nucleo_financiero",
+   "tipo": "NEGOCIO",
+   "modulo": "10",
+   "nombreModulo": "Billetera, Custodia y Dinero Electrónico",
+   "servicio": "nucleo-financiero",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.",
+    "negocio": "Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra.",
+    "porQue": "nucleo-financiero no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta."
+   },
+   "notaDeSistema": "Una fila por persona; sin fila, puede. Solo se aplica una decisión posterior a la guardada (decidida_en). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.\n\n*Fuente: CU-11, CU-12, CU-13; servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "habilitadas",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa habilitadas en el modelo de salidas_de_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "decidida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de decidida en salidas_de_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre esta entidad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-11",
+     "titulo": "Retirar saldo",
+     "endpoints": [
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/retiros",
+       "operationId": "solicitarRetiro"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billeteras-de-socio/{socioId}/retiros",
+       "operationId": "solicitarRetiroDeSocio"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-12",
+     "titulo": "Transferir saldo entre billeteras",
+     "endpoints": [
+      {
+       "servicio": "grupos",
+       "metodo": "GET",
+       "ruta": "/grupos/participantes/alias/{alias}",
+       "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/inversiones/acreditaciones",
+       "operationId": "acreditarRescate"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/qr",
+       "operationId": "emitirQr"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/qr/lecturas",
+       "operationId": "leerQr"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/qr/pagos",
+       "operationId": "pagarQr"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/transferencias",
+       "operationId": "transferirSaldo"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-13",
+     "titulo": "Retener y liberar saldo",
+     "endpoints": [
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/inversiones/debitos",
+       "operationId": "debitarInversion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/retenciones",
+       "operationId": "retenerSaldo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/retenciones/{retencionId}/cierre",
+       "operationId": "cerrarRetencion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/billetera/{cuentaId}/saldo",
+       "operationId": "consultarSaldo"
+      },
+      {
+       "servicio": "publicidad",
+       "metodo": "POST",
+       "ruta": "/publicidad/compras",
+       "operationId": "comprarAAliado"
       }
      ]
     }

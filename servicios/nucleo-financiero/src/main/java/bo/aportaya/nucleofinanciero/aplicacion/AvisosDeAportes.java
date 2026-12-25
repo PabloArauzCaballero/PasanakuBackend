@@ -23,6 +23,17 @@ final class AvisosDeAportes {
      * idempotente por {@code pagoId}.
      */
     static void rechazarPorSaldo(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
+        rechazar(outbox, dsl, aporte, "SALDO_INSUFICIENTE", CodigoError.de(12, 1));
+    }
+
+    /** Igual que sin saldo, con el motivo comun a cualquier billetera que no opera: no dice cual es la causa. */
+    static ConsumoDeAportes.Salida rechazarPorCuenta(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
+        rechazar(outbox, dsl, aporte, "CUENTA_NO_DISPONIBLE", CodigoError.de(12, 3));
+        return ConsumoDeAportes.Salida.sinEfecto(ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA);
+    }
+
+    private static void rechazar(
+            Outbox outbox, DSLContext dsl, AporteCobrado aporte, String motivo, CodigoError codigo) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -35,8 +46,8 @@ final class AvisosDeAportes {
                                 "grupoId", aporte.grupoId().toString(),
                                 "monto", aporte.monto().toString(),
                                 "moneda", aporte.monto().moneda().name(),
-                                "motivo", "SALDO_INSUFICIENTE",
-                                "codigo", CodigoError.de(12, 1).valor()),
+                                "motivo", motivo,
+                                "codigo", codigo.valor()),
                         aporte.correlationId()));
     }
 

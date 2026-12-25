@@ -42,6 +42,7 @@ public class LibroDoble implements LibroDelTitular {
     private final Map<String, UUID> porClave = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> llamadasPorClave = new ConcurrentHashMap<>();
     private final List<Asiento> asientos = new CopyOnWriteArrayList<>();
+    private final java.util.Set<UUID> sinSalidas = ConcurrentHashMap.newKeySet();
     private volatile boolean caido;
     private final java.util.Set<String> fallan = ConcurrentHashMap.newKeySet();
 
@@ -52,6 +53,11 @@ public class LibroDoble implements LibroDelTitular {
 
     public void comprometerEnPozos(UUID cuenta, String monto) {
         enPozos.put(cuenta, new BigDecimal(monto));
+    }
+
+    /** De esa billetera no sale dinero: el libro responde AP-CU13-20. */
+    public void sinSalidas(UUID cuenta) {
+        sinSalidas.add(cuenta);
     }
 
     public void caido(boolean valor) {
@@ -117,6 +123,9 @@ public class LibroDoble implements LibroDelTitular {
         exigir("retener");
         if (porClave.containsKey(clave)) {
             return porClave.get(clave); // misma clave: devuelve lo que ya hizo
+        }
+        if (sinSalidas.contains(cuenta)) {
+            throw new CuentaNoDisponible();
         }
         if (monto.monto().compareTo(disponible(cuenta)) > 0) {
             throw new SaldoInsuficiente();

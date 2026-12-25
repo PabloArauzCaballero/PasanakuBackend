@@ -32,6 +32,14 @@ public final class VigenciaDeRetencion {
          */
         COMPRA_A_ALIADO;
 
+        /** Las que la persona pide para gastar su saldo; las demas las pone la plataforma o una autoridad. */
+        public boolean esParaGastar() {
+            return switch (this) {
+                case APORTE_PROGRAMADO, INVERSION_VOLUNTARIA, COMPRA_EN_MERCADO, COMPRA_A_ALIADO -> true;
+                default -> false;
+            };
+        }
+
         /** La unica que puede vivir sin fecha de fin. */
         public boolean puedeSerIndefinida() {
             return this == ORDEN_AUTORIDAD;

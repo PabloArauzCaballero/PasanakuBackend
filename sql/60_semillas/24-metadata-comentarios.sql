@@ -3375,6 +3375,12 @@ COMMENT ON COLUMN nucleo_financiero.qr_transferencia.estado IS '[NEGOCIO] Estado
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.usado_en IS '[NEGOCIO] Marca temporal o fecha de usado en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE nucleo_financiero.salidas_de_persona IS '[NEGOCIO] Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.. Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.habilitadas IS '[NEGOCIO] Atributo que representa habilitadas en el modelo de `salidas_de_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `salidas_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 11 — TARIFAS, COMISIONES, IMPUESTOS Y FACTURACIÓN

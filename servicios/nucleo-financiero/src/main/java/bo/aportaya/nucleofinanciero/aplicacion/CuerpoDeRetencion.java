@@ -1,6 +1,9 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.HuellaDePeticion;
+import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -92,6 +95,13 @@ final class CuerpoDeRetencion {
         return e.referenciaTipo()
                 .filter(bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.REFERENCIA_DE_RETIRO::equals)
                 .isPresent();
+    }
+
+    /** AP-CU13-20 · apartar para gastar es una salida. El retiro lo comprueba CU-11, con su propio codigo. */
+    static void exigirQuePuedaGastar(VigenciaDeRetencion.Motivo motivo, CuentaBilleteraRepositorio.Cuenta cuenta) {
+        if (motivo.esParaGastar() && !SalidaDeDinero.puedeSacar(cuenta)) {
+            throw new ErrorDeNegocio(CodigoError.de(13, 20), SalidaDeDinero.NO_DISPONIBLE);
+        }
     }
 
     /** F1.L4.M21: la retencion de un retiro la crea el retiro; pedirla por el endpoint la dejaria presa, sin orden. */

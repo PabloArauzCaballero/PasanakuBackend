@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidasDePersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -54,6 +56,10 @@ public class CU11InstruirRetiro {
                     throw new ErrorDeNegocio(
                             CodigoError.de(11, 3),
                             "El destino se agrego hace poco: este retiro todavia no puede salir.");
+                }
+                if (!SalidasDePersonaRepositorio.titularDeLaOrdenPuedeSacar(dsl, ordenId)) {
+                    // Sigue AUTORIZADA y con su importe apartado: sale sola cuando se pueda.
+                    throw new ErrorDeNegocio(CodigoError.de(11, 22), SalidaDeDinero.NO_DISPONIBLE);
                 }
                 if (!ordenes.encajeCumplido(dsl, orden.neto().moneda().name())) {
                     throw new ErrorDeNegocio(

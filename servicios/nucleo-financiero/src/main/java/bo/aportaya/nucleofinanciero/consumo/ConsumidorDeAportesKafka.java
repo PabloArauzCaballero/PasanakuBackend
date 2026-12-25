@@ -60,6 +60,11 @@ public class ConsumidorDeAportesKafka {
                     "pago {}: el saldo no alcanza; se publico aporte_no_aplicado para que aportes compense el pago",
                     aporte.pagoId());
         }
+        if (salida.resultado() == ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA) {
+            BITACORA.warn(
+                    "pago {}: la billetera no opera; se publico aporte_no_aplicado para que aportes compense el pago",
+                    aporte.pagoId());
+        }
         if (salida.resultado() == ConsumoDeAportes.Resultado.CANAL_SIN_BILLETERA) {
             BITACORA.warn(
                     "pago {}: el canal {} no sale de una billetera; su contrapartida entra por la conciliacion, no por"

@@ -101,6 +101,10 @@ export const ErroresCU13 = {
 | `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
 | `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
 
+Apartar saldo para gastarlo (cuota, inversión, compra) tiene además el rechazo `AP-CU13-20` (`CUENTA_NO_DISPONIBLE`): de esa
+billetera no sale dinero por ahora ([[salidas_de_persona]]). Es el mismo sea cual sea la causa, y no la dice. Las retenciones
+que pone la plataforma o una autoridad no lo miran.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |

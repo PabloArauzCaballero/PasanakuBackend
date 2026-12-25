@@ -53,17 +53,15 @@ import org.springframework.transaction.annotation.Transactional;
  *       existe conversion: sin cuenta en esa moneda, el evento se rechaza.
  *   <li><b>Sin dinero inventado</b>: el saldo del participante se lee del libro. Si una de las cuentas no existe o no esta
  *       operativa ({@code AP-CU12-02}/{@code 03}), NO se escribe nada y el evento NO se marca como consumido: el reproceso
- *       lo aplica cuando la causa se resuelva (se abre la cuenta, se descongela). Si el saldo no alcanza ({@code AP-CU12-01})
+ *       lo aplica cuando la causa se resuelva (se abre la cuenta, se descongela). Si no alcanza el saldo o de ahi no sale dinero
  *       el rechazo es DEFINITIVO: no se escribe en el libro ni en el mayor, el evento SE marca como consumido y se publica
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
  *
  * <p><b>Alcance declarado:</b> {@code BILLETERA_MOVIL} sale de una billetera y {@code QR_INTEROPERABLE} entra por la
- * custodia (H3.S1.M3). Los demas canales (
- * tarjeta, transferencia bancaria, efectivo al organizador, compensacion interna, fondo de garantia) entran por la
- * conciliacion y por su propio asiento; aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se
- * marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
- * producto/riesgos; ver el informe del carril Q).
+ * custodia (H3.S1.M3). Los demas canales entran por la conciliacion y por su propio asiento; aca no se inventa su
+ * contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se marca consumido y se avisa en el registro). Tampoco se aplican
+ * los limites por concepto de CU-40 (DECISION PENDIENTE de producto/riesgos; ver el informe del carril Q).
  */
 @Service
 public class ConsumoDeAportes {
@@ -96,8 +94,9 @@ public class ConsumoDeAportes {
         DUPLICADO,
         YA_APLICADO,
         CANAL_SIN_BILLETERA,
-        /** Rechazo DEFINITIVO por saldo: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
-        RECHAZADO_POR_SALDO
+        /** Rechazos DEFINITIVOS: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
+        RECHAZADO_POR_SALDO,
+        RECHAZADO_POR_CUENTA
     }
 
     public record Salida(Resultado resultado, Optional<UUID> transaccionId, Optional<UUID> asientoId) {
@@ -210,6 +209,9 @@ public class ConsumoDeAportes {
         if (!destino.operativa()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(12, 3), hacia.billetera + " esta " + destino.estado() + ".", detalle(aporte));
+        }
+        if (!origen.salidasHabilitadas()) {
+            return AvisosDeAportes.rechazarPorCuenta(outbox, dsl, aporte);
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {

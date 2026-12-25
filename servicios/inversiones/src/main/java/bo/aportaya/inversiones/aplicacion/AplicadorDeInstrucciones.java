@@ -2,6 +2,7 @@ package bo.aportaya.inversiones.aplicacion;
 
 import bo.aportaya.inversiones.dominio.PoliticaDeReintento;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular;
+import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.CuentaNoDisponible;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.LibroNoDisponible;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.SaldoInsuficiente;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.SobreElCapital;
@@ -102,14 +103,9 @@ public class AplicadorDeInstrucciones {
         try {
             referencia = pedirAlLibro(i, previo.retencion(), previo.orden());
         } catch (SaldoInsuficiente sinSaldo) {
-            tx.en(() -> datos.conContexto(ctx, dsl -> {
-                instrucciones.fallida(dsl, i.id(), "SALDO_INSUFICIENTE");
-                if (ordenes.rechazar(dsl, i.origenId(), List.of("CREADA"), "SALDO_INSUFICIENTE", ahora())) {
-                    evento(dsl, "inversiones.orden_rechazada", "orden_inversion", i.origenId(), ctx);
-                }
-                return null;
-            }));
-            return "FALLIDA";
+            return rechazar(i, "SALDO_INSUFICIENTE", ctx);
+        } catch (CuentaNoDisponible noOpera) {
+            return rechazar(i, "CUENTA_NO_DISPONIBLE", ctx);
         } catch (SobreElCapital rechazado) {
             tx.en(() -> datos.conContexto(ctx, dsl -> {
                 instrucciones.registrarIntento(dsl, i.id(), "SOBRE_EL_CAPITAL_PROPIO");
@@ -131,6 +127,18 @@ public class AplicadorDeInstrucciones {
             return null;
         }));
         return "APLICADA";
+    }
+
+    /** El libro dijo que no en firme: la instruccion no se reintenta y la orden termina. */
+    private String rechazar(Instruccion i, String motivo, ContextoSesion ctx) {
+        tx.en(() -> datos.conContexto(ctx, dsl -> {
+            instrucciones.fallida(dsl, i.id(), motivo);
+            if (ordenes.rechazar(dsl, i.origenId(), List.of("CREADA"), motivo, ahora())) {
+                evento(dsl, "inversiones.orden_rechazada", "orden_inversion", i.origenId(), ctx);
+            }
+            return null;
+        }));
+        return "FALLIDA";
     }
 
     /** Lo que dejo un barrido de reintento: cuantas se aplicaron, cuantas siguen y cuantas el trabajo ya no toca. */

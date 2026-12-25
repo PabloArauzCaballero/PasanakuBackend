@@ -53936,9 +53936,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `pagarRecargaDePrueba`.",
+        "impacto": "Afecta el estado de negocio de `salidas_de_persona` al invocar `pagarRecargaDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -56154,9 +56154,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `simularDesembolso`.",
+        "impacto": "Afecta el estado de negocio de `salidas_de_persona` al invocar `simularDesembolso`.",
         "principal": true,
         "auditoria": false
       },
@@ -56324,6 +56324,14 @@
         "tabla": "qr_transferencia",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "salidas_de_persona",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `salidas_de_persona` al invocar `emitirQrDeNegocioDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -60803,9 +60811,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `salidas_de_persona` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -60973,9 +60981,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `salidas_de_persona` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -61690,9 +61698,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `solicitarRetiroDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `salidas_de_persona` al invocar `solicitarRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -61894,6 +61902,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU11-22",
+        "http": null,
+        "condicion": "CUENTA_NO_DISPONIBLE · de esa billetera no sale dinero por ahora",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU11-16",
         "http": 404,
         "condicion": "RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)",
@@ -61952,9 +61966,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "salidas_de_persona",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `salidas_de_persona` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -62081,6 +62095,14 @@
         "tabla": "qr_transferencia",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "salidas_de_persona",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `salidas_de_persona` al invocar `emitirQrDeSocio`.",
         "principal": true,
         "auditoria": false
       },

@@ -436,6 +436,14 @@ package "Limites, fraude y medidas restrictivas" {
     + evaluar(cuenta, monto): ResultadoLimite
   }
 
+  class SalidasDePersona <<AR>> {
+    - id: UUID
+    - usuarioId: UUID <<por valor: la persona (M1)>>
+    - habilitadas: Boolean
+    - decididaEn: DateTime
+    - actualizadaEn: DateTime
+  }
+
   class ConsumoLimite <<VO>> {
     - id: UUID
     - cuentaBilleteraId: UUID
@@ -1175,6 +1183,22 @@ note bottom of bloqsaldo
   siendo del titular, pero deja de estar disponible.
   Se conserva el oficio y su hash para poder demostrar que
   el bloqueo tuvo respaldo legal.
+end note
+
+entity "salidas_de_persona" as salidasper {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<UQ>>
+  habilitadas : BOOLEAN
+  decidida_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+note bottom of salidasper
+  Si una persona puede sacar dinero de sus billeteras. Es de
+  la persona y no de la cuenta: vale tambien para la que se
+  abra despues. Sin fila, puede. No dice por que no, y la
+  persona no la ve; lo que le entra, entra.
 end note
 
 @enduml

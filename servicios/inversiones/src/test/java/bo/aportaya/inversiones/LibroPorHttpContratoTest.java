@@ -116,6 +116,13 @@ class LibroPorHttpContratoTest extends BaseDelLibroHttp {
                     .isInstanceOf(LibroDelTitular.SobreElCapital.class);
         }
 
+        // Lo mismo si esa billetera no opera: que una persona insista no deja sin libro a las demas.
+        responder(422, "{\"codigo\":\"AP-CU13-20\",\"mensaje\":\"x\",\"trazaId\":\"t\"}");
+        for (int n = 0; n < 25; n++) {
+            assertThatThrownBy(() -> libro.retener(UUID.randomUUID(), bob("1.00"), "k", UUID.randomUUID()))
+                    .isInstanceOf(LibroDelTitular.CuentaNoDisponible.class);
+        }
+
         responder(422, "{\"codigo\":\"AP-CU13-03\",\"mensaje\":\"ya ejecutada\",\"trazaId\":\"t\"}");
         assertThatThrownBy(() -> libro.liberar(UUID.randomUUID(), "k")).isInstanceOf(LibroNoDisponible.class);
     }

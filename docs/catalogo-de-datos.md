@@ -9314,6 +9314,26 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `hash_anterior` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de anterior. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `saldo_diario_billetera`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `salidas_de_persona`
+
+**Qué es.** Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.
+
+**Para qué sirve.** Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra.
+
+**Por qué existe.** `nucleo-financiero` no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta.
+
+**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`)
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única. | NINGUNA |
+| `habilitadas` | BOOLEAN | Atributo que representa habilitadas en el modelo de `salidas_de_persona`. | BOOLEAN, obligatoria. | NINGUNA |
+| `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `salidas_de_persona`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).

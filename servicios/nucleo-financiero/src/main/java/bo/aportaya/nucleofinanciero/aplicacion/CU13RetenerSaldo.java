@@ -122,6 +122,7 @@ public class CU13RetenerSaldo {
 
         var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
+        CuerpoDeRetencion.exigirQuePuedaGastar(motivo, cuenta);
 
         // AP-CU13-01. Se compara contra el DISPONIBLE, no contra el total: lo ya
         // retenido esta comprometido con otra cosa.

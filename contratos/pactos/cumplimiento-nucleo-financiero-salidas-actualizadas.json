@@ -2,7 +2,7 @@
   "productor": "cumplimiento",
   "consumidor": "nucleo-financiero",
   "version": 1,
-  "estado": "EN CONSTRUCCION. Productor: FrenoDeSalidas, por outbox. Consumidor: pendiente en nucleo-financiero.",
+  "estado": "VIGENTE. Productor: FrenoDeSalidas, por outbox. Consumidor: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka. Las dos mitades se prueban en FrenoDeSalidasRepositorioTest (cumplimiento) y SalidasDePersonaPactoContratoTest (nucleo-financiero).",
   "descripcion": "Si una persona puede sacar dinero de su billetera. Dice de quien es y si o no; nunca el motivo (deber de reserva). Lo que entra a la billetera no cambia.",
   "topico": "aportaya.cumplimiento.salidas_actualizadas",
   "tipo": "cumplimiento.salidas_actualizadas",

@@ -23,7 +23,7 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 ## Precondiciones
 
 1. Cuenta `ACTIVA` o `LIMITADA` (retirar el propio saldo siempre debe ser posible,
-   salvo bloqueo de autoridad).
+   salvo bloqueo de autoridad) y salidas habilitadas para la persona ([[salidas_de_persona]]).
 2. [[instrumento_fondeo]] destino verificado, `titular_coincide=true` y
    `bloqueado_hasta` vencido (`R-BIL-09`).
 3. Sin [[bloqueo_saldo]] vigente que afecte el importe.
@@ -67,6 +67,7 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 | 6a | El proveedor falla o rechaza | Se libera la retención (`estado='LIBERADA'`) y el saldo vuelve a disponible. **Nunca queda dinero en el limbo** |
 | 6b | Timeout sin respuesta | Se consulta estado por idempotencia; sin confirmación, la retención vence por `expira_en` y se libera |
 | 3a | Instrumento agregado hoy | `bloqueado_hasta` impide el retiro: enfriamiento anti-toma de cuenta |
+| 6c | La persona queda sin salidas antes de despachar | La orden sigue `AUTORIZADA` con su importe apartado y sale cuando se habiliten; la que ya está en el proveedor se completa |
 | — | Existe [[bloqueo_saldo]] parcial | Solo se puede retirar el excedente no bloqueado |
 
 ## Postcondiciones
@@ -141,6 +142,9 @@ export const ErroresCU11 = {
 | `CURSOR_NO_VALIDO` | El cursor de «mis retiros» no es legible |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
+
+Hay además un rechazo `AP-CU11-22` (`CUENTA_NO_DISPONIBLE`): de esa billetera no sale dinero por ahora. Es el mismo sea cual
+sea la causa, y no la dice. Entra a la tabla cuando se integre el código anterior, que viene por otra rama.
 
 ## Descomposición atómica
 

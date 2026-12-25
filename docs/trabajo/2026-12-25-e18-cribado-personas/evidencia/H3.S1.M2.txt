@@ -1,0 +1,28 @@
+$ ./gradlew spotlessCheck :servicios:nucleo-financiero:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:testBarrido
+BUILD SUCCESSFUL in 7m 57s
+nucleo-financiero: test 172 · integrationTest 948 · webTest 188 · contractTest 21 · fallas 0 · salteadas 0
+
+$ ./gradlew :servicios:inversiones:{test,integrationTest,webTest,contractTest,testBarrido} (y contractTest de cumplimiento, aportes, notificaciones, publicidad y auditoria)
+BUILD SUCCESSFUL in 2m 48s
+inversiones: test 36 · integrationTest 164 · webTest 38 · contractTest 23 · fallas 0 · salteadas 0
+
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*' :servicios:nucleo-financiero:testBarrido
+BUILD SUCCESSFUL in 36s
+
+PASS CU12SalidasFrenadasQrTest · rechaza un pago por QR nuevo sin decir por que, y repetir con su clave uno ya hecho devuelve el mismo comprobante
+PASS SalidasDePersonaPactoContratoTest · correcto: el ejemplo del pacto se lee tal cual
+PASS SalidasDePersonaPactoContratoTest · invalido: sin un campo exigido, con una fecha ilegible o con «false» como texto se rechaza
+PASS SalidasFrenadasRepositorioTest · concurrencia: una salida que espero el candado mientras se aplicaba el freno ya lo ve
+PASS SalidasFrenadasRepositorioTest · evento duplicado: se aplica una vez; uno anterior que llega tarde no pisa al nuevo
+PASS SalidasFrenadasRepositorioTest · frenada: ni retiro, ni transferencia, ni compra, ni inversion, ni cuota; el saldo queda igual
+PASS SalidasFrenadasRepositorioTest · lo que entra, entra; y al levantarlo todo vuelve a salir
+PASS SalidasFrenadasRepositorioTest · reserva: el rechazo es el mismo, letra por letra, que el de una cuenta que no opera
+PASS SalidasFrenadasRepositorioTest · si el aviso llega antes que la billetera, la que se abre despues ya nace sin salidas
+PASS SalidasFrenadasRepositorioTest · un retiro ya autorizado que no salio espera con su importe apartado, y sale cuando se levanta
+PASS CU11SalidasDePersonaKafkaTest y SalidasDePersonaPactoContratoTest: en la corrida completa de arriba
+
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (base ya creada: segunda aplicacion)
+salida 0
+
+$ python3 scripts/verificar_{boveda,criterios,seguridad,contratos_limites,rol_real,carriles,narrativas,matriz_negativa,pruebas_web}.py
+los nueve con salida 0

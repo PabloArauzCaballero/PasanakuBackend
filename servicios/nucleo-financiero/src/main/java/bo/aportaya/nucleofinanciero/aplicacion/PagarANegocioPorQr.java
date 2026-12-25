@@ -11,6 +11,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio.Qr;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -209,8 +210,8 @@ public class PagarANegocioPorQr {
                 // BOLA: pagar con una billetera ajena no se autoriza con el permiso de la ruta.
                 .filter(c -> ctx.usuarioId().equals(c.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "La billetera de origen no es tuya."));
-        if (!origen.operativa()) {
-            throw new ErrorDeNegocio(CodigoError.de(12, 3), "Tu billetera esta " + origen.estado() + ": no paga.");
+        if (!SalidaDeDinero.puedeSacar(origen)) {
+            throw new ErrorDeNegocio(CodigoError.de(12, 3), SalidaDeDinero.NO_DISPONIBLE);
         }
         if (importe.moneda() != origen.moneda()) {
             throw new ErrorDeNegocio(CodigoError.de(12, 2), "Tu billetera no es en la moneda del cobro.");

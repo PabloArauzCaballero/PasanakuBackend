@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -108,8 +109,8 @@ public class CU12TransferirSaldo {
                 throw new ErrorDeNegocio(
                         CodigoError.de(12, 3), "La billetera de destino esta " + destino.estado() + ".");
             }
-            if (!origen.operativa()) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 3), "La billetera de origen esta " + origen.estado() + ".");
+            if (!SalidaDeDinero.puedeSacar(origen)) {
+                throw new ErrorDeNegocio(CodigoError.de(12, 3), SalidaDeDinero.NO_DISPONIBLE);
             }
 
             // AP-CU12-05: la politica de la cuenta manda.

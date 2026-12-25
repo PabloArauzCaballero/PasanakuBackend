@@ -62,6 +62,7 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 
 | Tema | De quien | Efecto |
 | --- | --- | --- |
+| `aportaya.cumplimiento.salidas_actualizadas` | `cumplimiento` | Habilita o detiene lo que sale de las billeteras de una persona (`salidas_de_persona`), por orden de `decididaEn`; lo que entra, entra. El rechazo es el común de una cuenta que no opera |
 | `aportaya.garantia.fondo_devuelto` | `garantia` | Registra en el mayor el `asiento` que propone el fondo (CU-24, D24), una sola vez por evento. Los eventos `respaldo_*` y `cobertura_empresarial_*` ya no existen: no tienen consumidor (H2.S1.M1) |
 | `aportaya.tarifas.comision_devuelta` | `tarifas` | Contra-asiento de la comisión devuelta (CU-33, regla 91.6.4) contra el asiento del devengo (origen `COMISION`, `origenId` = devengo): devolución de todo el devengo = reversa de CU-24 enlazada; parcial = inverso proporcional (HALF_EVEN, residuo a la línea mayor) y la que agota toma el remanente exacto. Una sola vez por evento, devoluciones del mismo devengo serializadas; no depende del orden de llegada (`ConsumoDeComisionDevuelta`, s6 2026-12-25). Misma bandera que el consumo de asientos |
 | `aportaya.identidad.usuario_registrado` | `identidad` | Abre la billetera `USUARIO` de la persona (BOB, `SIMPLIFICADA`, con la politica vigente): una sola vez por evento y por titular (`AperturaDeBilleteras`, carril Q) |
@@ -86,7 +87,7 @@ rechaza, no se inventa); saldo desde el LIBRO. Si falta una billetera (`AP-CU12-
 escribe nada y el evento NO se marca consumido: el reproceso lo aplica cuando la causa se resuelva. Si NO hay saldo (`AP-CU12-01`)
 el rechazo es DEFINITIVO: no se escribe en el libro ni en el mayor, el evento SE marca consumido y se publica
 `nucleo_financiero.aporte_no_aplicado` (pacto `contratos/pactos/aportes-nucleo-financiero.json`) para que `aportes` revierta el pago
-(`CU21CompensarAporte`, idempotente por pago). Canales distintos de `BILLETERA_MOVIL` no salen de una billetera: se marcan consumidos
+(`CU21CompensarAporte`, idempotente por pago). Igual si de esa billetera no sale dinero (`AP-CU12-03`, motivo `CUENTA_NO_DISPONIBLE`). Canales distintos de `BILLETERA_MOVIL` no salen de una billetera: se marcan consumidos
 y se avisa en el registro.
 
 ### Apertura de billeteras (carril Q)

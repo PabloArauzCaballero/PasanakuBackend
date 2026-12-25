@@ -61,6 +61,13 @@ public interface LibroDelTitular {
         }
     }
 
+    /** El libro rechazo, definitivamente, porque esa billetera no opera. No dice por que, y nadie lo deduce de aca. */
+    class CuentaNoDisponible extends RuntimeException {
+        public CuentaNoDisponible() {
+            super("la billetera no opera");
+        }
+    }
+
     /** El libro rechazo devolver mas que lo que queda del capital de esa orden en la custodia (R-BIL-39). */
     class SobreElCapital extends RuntimeException {
         public SobreElCapital() {

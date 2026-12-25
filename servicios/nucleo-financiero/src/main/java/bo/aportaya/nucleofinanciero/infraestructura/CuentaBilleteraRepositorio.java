@@ -276,7 +276,8 @@ public class CuentaBilleteraRepositorio {
                 libro.disponible(),
                 libro.retenido(),
                 fila.get("permite_saldo_negativo", Boolean.class),
-                fila.get("version", Integer.class));
+                fila.get("version", Integer.class),
+                SalidasDePersonaRepositorio.habilitadas(dsl, fila.get("usuario_id", UUID.class)));
     }
 
     public record Cuenta(
@@ -288,8 +289,8 @@ public class CuentaBilleteraRepositorio {
             Dinero disponible,
             Dinero retenido,
             boolean permiteNegativo,
-            int version) {
-
+            int version,
+            boolean salidasHabilitadas) {
         /** Solo una cuenta activa opera. El resto —cerrada, limitada— no. */
         public boolean operativa() {
             return "ACTIVA".equals(estado);

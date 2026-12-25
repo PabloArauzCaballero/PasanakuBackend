@@ -1,9 +1,10 @@
-> **AVANCE: 8 / 21 — 38,1 %.**
+> **AVANCE: 11 / 22 — 50,0 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e18-cribado-personas-20261225`
-- Peldaño de evidencia: H1 y el lado de cumplimiento de H2 en TESTED, contra dobles de `identidad` y `kyc`. El resto, sin empezar.
+- Peldaño de evidencia: H1 y el lado de cumplimiento de H2 en TESTED, contra dobles de `identidad` y `kyc`. El freno de salidas en `nucleo-financiero`, en TESTED con
+  Kafka y base reales; falta el recorrido con los dos servicios a la vez.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,40 +17,53 @@
 | H2.S1.M4 | Alarma ALR-08: suena, no se repite y se resuelve | `ensayo_alarmas.sh` | PASS, el mismo |
 | H2.S1.M7 | Sin documento comparable queda dicho en el cribado y no cuenta como limpia | `integrationTest --tests '*CribadoDePersonas*'` | PASS, el mismo |
 | H3.S1.M4 | Una persona descarta y otra distinta devuelve las salidas; confirmada, se abre un caso y nadie la libera | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` | PASS, `evidencia/H3.S1.txt` |
+| H3.S1.M1 | El aviso sale de `cumplimiento` y lo aplica `nucleo-financiero`, una vez y en orden; no lleva motivo | `contractTest` de los dos lados; `CU11SalidasDePersonaKafkaTest` | PASS, `evidencia/H3.S1.M2.txt` |
+| H3.S1.M2 | De esa billetera no sale dinero por ningún camino, lo que entra entra, y el rechazo es el de una cuenta que no opera | `:servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*'` | PASS, el mismo |
+| H3.S1.M9 | `inversiones` rechaza la orden en firme y no lo cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
 ## A medias
-### H3.S1.M1 — Evento del freno
-- Qué anda: `cumplimiento` lo publica en la misma transacción, solo cuando cambia, con los campos del pacto y sin el motivo.
-- Qué no anda: `nucleo-financiero` todavía no lo escucha.
-- Qué falta exactamente: el oyente, su mitad del pacto y aplicar el freno (H3.S1.M2).
-- Dónde quedó: `FrenoDeSalidas` y `contratos/pactos/cumplimiento-nucleo-financiero-salidas-actualizadas.json`; compila.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
-| H3, H4 | TODO | Nada: es lo siguiente, contra dobles declarados |
+| H3.S1.M3, M5 a M8 | TODO | Nada: es lo siguiente |
+| H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia
 - `evidencia/H1.S1.txt`
 - `evidencia/H2.S1.txt`
 - `evidencia/H3.S1.txt`
+- `evidencia/H3.S1.M2.txt`
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
 - El cribado de personas contra los servicios reales de `identidad` y `kyc`: hoy sus dobles están declarados en las pruebas y,
   sin adaptador, el servicio falla cerrado. Tampoco Kafka real en este aviso.
-- El freno, la resolución por dos personas y las pantallas.
+- Los dos servicios reales a la vez: el aviso de esta prueba se publica con la forma de su pacto (H3.S1.M6).
+- El turno retenido en `entregas`, el plazo de la cuota y las pantallas.
+- La carrera se probó con una transferencia; los demás caminos toman el mismo candado, sin prueba propia de carrera.
 - Las listas son un doble declarado, con datos sintéticos.
 
 ## Desvíos del plan
 - La comparación del documento se hace en `kyc` y no en cumplimiento (D6): se sumaron tres microtareas.
 - La normalización se mudó a `plataforma:comun-dominio`, porque la usan dos servicios.
 
+- Se sumó H3.S1.M9: `inversiones` leía este rechazo como caída del libro y habría abierto su cortacircuitos.
+- `AP-CU11-22` queda fuera de la tabla de CU-11 hasta que se integre el código 21, que viene por otra rama.
+
+## Dinero (regla 91)
+- El freno no mueve saldo ni genera asientos: las pruebas comparan el saldo del libro antes y después.
+- La cuota rechazada se compensa por el camino que ya existía (`aporte_no_aplicado`); no hay contra-asiento porque no hubo asiento.
+- Idempotencia: el mismo aviso dos veces se aplica una; el mismo pago repetido con su clave devuelve el comprobante original.
+- Redondeo: no aplica, no se calcula ningún importe.
+
 ## Riesgos residuales
+- Mientras el aviso viaja, una salida ya pedida puede completarse. Lo cubre la alarma por demora de la mensajería.
 - El umbral de parecido de nombres (0,9) es una propuesta: lo fija Cumplimiento.
 
 ## Decisiones y ambigüedades

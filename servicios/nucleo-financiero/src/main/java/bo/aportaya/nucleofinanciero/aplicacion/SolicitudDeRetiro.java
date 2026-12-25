@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SalidaDeDinero;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -174,6 +175,11 @@ public final class SolicitudDeRetiro {
             if (!veredicto.permitido()) {
                 retirosRechazados.increment();
                 throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
+            }
+
+            if (!SalidaDeDinero.puedeRetirar(cuenta)) {
+                retirosRechazados.increment();
+                throw new ErrorDeNegocio(CodigoError.de(11, 22), SalidaDeDinero.NO_DISPONIBLE);
             }
 
             resolucion.exigirAsentable(dsl, cuenta.id(), entrada.costo());

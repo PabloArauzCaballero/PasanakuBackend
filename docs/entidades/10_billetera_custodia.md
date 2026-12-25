@@ -644,6 +644,18 @@ costo sea un requisito cumplido y no una sorpresa.
 
 *Fuente: CU-12; `servicios/nucleo-financiero/.../QrInterno.java`.*
 
+### `SalidasDePersona` / `salidas_de_persona`
+
+**Qué es.** Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.
+
+**Para qué sirve (negocio).** Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra.
+
+**Por qué debe existir.** `nucleo-financiero` no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta.
+
+**A nivel de sistema.** Una fila por persona; sin fila, puede. Solo se aplica una decisión posterior a la guardada (`decidida_en`). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.
+
+*Fuente: CU-11, CU-12, CU-13; `servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java`.*
+
 ### `RespuestaIdempotente` / `respuesta_idempotente`
 
 **Qué es.** La respuesta guardada de una operación de dinero, indexada por usuario, operación y clave de idempotencia.
