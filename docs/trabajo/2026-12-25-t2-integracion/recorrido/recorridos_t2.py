@@ -563,7 +563,36 @@ def muertes_2():
     probar("registrar un cobro / erp", "erp", "erp.cobro_cuenta_por_cobrar", lambda: (f"/erp/cuentas-por-cobrar/{cc}/cobros", {"monto": "30.00", "formaCobro": "TRANSFERENCIA"}, str(uuid.uuid4())), op("tesoreria"))
     return f"{len(o)} resultados"
 
-F = {"m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+def r12():
+    """El corte de r5 con el arreglo de E3: tras el minuto, DOS reintentos a la vez con la misma clave. Una compra, una retencion, una unidad."""
+    suc = listo(); k, ev = pedido_de_compra(suc); a0, s0 = saldo("ana"), stock(); tok("ana"); t0 = time.time()
+    docker("pause", NF); h, r = en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))); time.sleep(1.5); docker("kill", PU); docker("unpause", NF); h.join(40); time.sleep(4); medio = cuentas_de(k); arriba(PU)
+    pasos = [f"{time.time() - t0:.0f} s: {comprar(suc, clave=k, ev=ev).estado}"]
+    while time.time() - t0 < 62: time.sleep(1)
+    dos = [en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))) for _ in range(2)]; [x[0].join(60) for x in dos]; pasos.append("dos a la vez a los 62 s: " + ", ".join(dicho(x[1]) for x in dos))
+    return una_sola("publicidad muere", k, ev, suc, a0, s0, dicho(r) + f" {medio}; " + "; ".join(pasos))
+def r13():
+    """Cancelar una compra y publicidad muere en el medio: vuelve el dinero y el stock una sola vez."""
+    suc = listo(); a0, s0 = saldo("ana"), stock(); i = ok(comprar(suc), "comprar")["compraId"]; k = str(uuid.uuid4()); ruta = f"/publicidad/compras/{i}/cancelacion"; t0 = time.time()
+    docker("pause", NF); h, r = en_hilo(lambda: intento(lambda: http("POST", ruta, tok("ana"), {}, idem=k))); time.sleep(1.5); docker("kill", PU); docker("unpause", NF); h.join(40); time.sleep(3); arriba(PU)
+    z = http("POST", ruta, tok("ana"), {}, idem=k); est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: v == "LIBERADA", 200); t = time.time() - t0; time.sleep(3); a1, s1 = saldo("ana"), stock()
+    d = f"al morir {dicho(r)}; reintento {z.estado} {z.get('codigo') or z.get('estado')}; compra {est} a los {t:.0f} s; saldo {a0} -> {a1}; stock {s0} -> {s1}"
+    if est != "LIBERADA" or a0 != a1 or s0 != s1: raise Corte(d)
+    return d
+def muertes_3():
+    """Nucleo muere al autorizar un reverso; tarifas muere al aceptar la cotizacion de un retiro."""
+    o = []; suc = listo(); s = E["socio"]["id"]; i = ok(comprar(suc), "comprar")["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]
+    ok(http("POST", f"/socios/{s}/ventas/{i}/entrega", tok("dueno"), {"codigo": cod}, idem=True), "entregar"); tx = c.esperar(f"SELECT coalesce(transaccion_pago_id::text,'') FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: bool(v), 40)
+    so = ok(http("POST", "/billetera/reversos", op("riesgo1"), {"transaccionOriginalId": tx, "tipo": "ERROR_OPERATIVO", "motivo": "Prueba de reversa con caida (sintetica)"}, idem=True), "solicitar reverso")["solicitudId"]
+    rev = lambda: int(c.uno(f"SELECT count(*) FROM nucleo_financiero.reverso_transaccion WHERE transaccion_original_id='{tx}'"))
+    for a in (("autorizar un reverso / nucleo", "nucleo-financiero", "nucleo_financiero.transaccion_billetera", lambda: (f"/billetera/reversos/{so}/autorizacion", None, str(uuid.uuid4())), op("riesgo2"), rev),
+              ("aceptar la cotizacion de un retiro / tarifas", "tarifas", "tarifas.cotizacion_comision", op_retirar, tok("ana"), lambda: int(c.uno("SELECT count(*) FROM nucleo_financiero.orden_retiro")))):
+        try: o.append(morir(*a))
+        except Exception as x: o.append(f"{a[0]}: NO SE PUDO PROBAR {type(x).__name__} {str(x)[:260]}")
+        print("   ", o[-1], flush=True)
+    return f"{len(o)} resultados"
+
+F = {"r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

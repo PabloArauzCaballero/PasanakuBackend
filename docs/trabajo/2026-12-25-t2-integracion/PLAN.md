@@ -33,7 +33,7 @@
 | H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
 | H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: 4616 pruebas, 2 fallas (E8 y E9) |
 | H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | HECHO |
-| H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: compila solo con un destrabe de T2; 2718 pruebas pasan y 4 fallan por juntar ramas (E2, E4, E5) |
+| H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: compila con todas las ramas sin destrabes; 2870 pruebas pasan y 1 falla (E8) |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | A MEDIAS: fallan bóveda y seguridad por índices y cifras citadas |
 
 ## H2 — Recorridos con servicios reales
@@ -47,9 +47,9 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Stack local arriba | todos los servicios sanos | `/actuator/health` de cada uno → UP | HECHO |
 | H2.S1.M2 | a · cargar saldo y su asiento | debe = haber | recorrido `a` | HECHO |
-| H2.S1.M3 | b · pagar por QR a un negocio | el negocio lo ve | recorrido `b` | A MEDIAS: anda con un parche de T2, abierto en E1 |
+| H2.S1.M3 | b · pagar por QR a un negocio | el negocio lo ve | recorrido `b` | HECHO |
 | H2.S1.M4 | c · retirar y su asiento | debe = haber | recorrido `c` | HECHO |
-| H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | A MEDIAS: anda; el KYC mínimo sigue en BASICO por un destrabe de T2 |
+| H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | HECHO |
 | H2.S1.M6 | e · publicar, comprar, chatear, entregar, cobrar | el negocio cobra una vez | recorrido `e` | HECHO |
 | H2.S1.M7 | f · ticket con operador | queda cerrado | recorrido `f` | HECHO |
 | H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | A MEDIAS: falta el enrolamiento de E12 |
@@ -68,6 +68,19 @@
 | H3.S1.M3 | Doble toque en pagar | un solo cobro | recorrido `r3` | HECHO |
 | H3.S1.M4 | Sesión vencida | 401 y sin efecto | recorrido `r4` | HECHO |
 | H3.S1.M5 | Latencia | tres caminos más lentos anotados | medición p50/p95 | HECHO |
+
+### H3.S2 — Vuelta 5: caídas en operaciones de dinero
+**CA:** Dado un servicio que muere a mitad de una operación de dinero, cuando vuelve y se repite el pedido, entonces el efecto ocurre una sola vez.
+**DoD:** cada caso ejecutado y su salida en `evidencia/muertes-por-operacion.txt`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Matar el servicio en cada operación de dinero | se sabe qué ve la persona en cada una | recorridos `m`, `m2`, `mt`, `mte`, `r5`, `r6`, `r8` | HECHO |
+| H3.S2.M2 | Kafka ausente al arrancar | los oyentes activos consumen al aparecer | `kafka-consumer-groups --describe` | HECHO |
+| H3.S2.M3 | Alarma de compras trabadas | dispara y se resuelve sola | log de `alarmas` | A MEDIAS: disparó y avisó; falta ver la resolución |
+| H3.S2.M4 | Rescate de inversiones | nadie cobra capital ajeno | recorrido `inv` | HECHO |
+| H3.S2.M5 | Reversa, recargo y reverso | saldos y mayor cuadran | recorridos `r10`, `r11` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
