@@ -89,7 +89,8 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("rechaza · sin declarar que no se tiene parte no se firma; declarado, cada firma queda registrada con su persona")
+    @DisplayName(
+            "rechaza · sin declarar que no se tiene parte no se firma; declarado, cada firma queda registrada con su persona")
     void declaracion() {
         rechazado("AP-CU11-24", () -> liberar.proponer(List.of(orden), false, beto));
         nadieFirmo();
@@ -118,10 +119,9 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
         deAna = Vinculo.NO_SE_SABE;
         for (ThrowingCallable intento : List.<ThrowingCallable>of(
                 () -> liberar.proponer(List.of(otra), true, ana), () -> liberar.autorizar(List.of(orden), true, ana))) {
-            assertThatThrownBy(intento)
-                    .isInstanceOfSatisfying(
-                            ServicioNoDisponible.class,
-                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-26"));
+            assertThatThrownBy(intento).isInstanceOfSatisfying(ServicioNoDisponible.class, e -> assertThat(
+                            e.codigo().valor())
+                    .isEqualTo("AP-CU11-26"));
         }
         assertThat(liberar.autorizar(List.of(orden), true, carla)).isOne();
     }
@@ -144,7 +144,8 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("reintento · repetir la autorizacion de una ya liberada no la deshace, aunque quien propuso hoy tenga parte")
+    @DisplayName(
+            "reintento · repetir la autorizacion de una ya liberada no la deshace, aunque quien propuso hoy tenga parte")
     void yaLiberada() {
         liberar.proponer(List.of(orden), true, ana);
         assertThat(liberar.autorizar(List.of(orden), true, beto)).isOne();

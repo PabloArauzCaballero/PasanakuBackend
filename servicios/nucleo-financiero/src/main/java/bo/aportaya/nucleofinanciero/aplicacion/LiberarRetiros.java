@@ -111,8 +111,7 @@ public class LiberarRetiros {
                     throw new ErrorDeNegocio(OTRA_PERSONA, "La segunda firma tiene que ser de otra persona.");
                 }
                 exigirQueNoLoPidio(f, ctx);
-                if (!f.retiro().liberado()
-                        && retiros.liberar(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
+                if (!f.retiro().liberado() && retiros.liberar(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
                     anotar(dsl, f, "LIBERACION", ctx);
                     nuevos++;
                 }
@@ -138,7 +137,8 @@ public class LiberarRetiros {
         filas.stream().flatMap(f -> f.negocio().stream()).distinct().forEach(negocio -> {
             if (tieneParte(negocio, persona)) {
                 throw new ErrorDeNegocio(
-                        OTRA_PERSONA, "Tenes o tuviste parte en uno de esos negocios: lo tiene que firmar otra persona.");
+                        OTRA_PERSONA,
+                        "Tenes o tuviste parte en uno de esos negocios: lo tiene que firmar otra persona.");
             }
         });
     }
@@ -209,8 +209,7 @@ public class LiberarRetiros {
         return bloqueados(ordenes, ctx, (dsl, filas) -> filas);
     }
 
-    private <T> T bloqueados(
-            List<UUID> ordenes, ContextoSesion ctx, BiFunction<DSLContext, List<Firmado>, T> hacer) {
+    private <T> T bloqueados(List<UUID> ordenes, ContextoSesion ctx, BiFunction<DSLContext, List<Firmado>, T> hacer) {
         return transaccion.execute(t -> datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(

@@ -57,12 +57,12 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
     private DespacharRetiros despacho(boolean negociosHabilitados, String desde) {
         var bandera = new BanderaDeRetirosDeSocio(negociosHabilitados, desde);
         return new DespacharRetiros(
-                        new Datos(dsl),
-                        transaccion.getTransactionManager(),
-                        new ColaDeRetirosRepositorio(),
-                        DespachoDeSocios.despacho(retiroCU, banco, frenos(), bandera),
-                        banco,
-                        bandera);
+                new Datos(dsl),
+                transaccion.getTransactionManager(),
+                new ColaDeRetirosRepositorio(),
+                DespachoDeSocios.despacho(retiroCU, banco, frenos(), bandera),
+                banco,
+                bandera);
     }
 
     private DesembolsoDePrueba prueba() {
@@ -235,8 +235,7 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
     @Test
     @DisplayName("rechaza · sin liberar no sale aunque se lo mande por fuera de la lista del despacho")
     void otroCamino() {
-        var directo = DespachoDeSocios.despacho(
-                retiroCU, banco, frenos(), new BanderaDeRetirosDeSocio(true, ""));
+        var directo = DespachoDeSocios.despacho(retiroCU, banco, frenos(), new BanderaDeRetirosDeSocio(true, ""));
 
         rechazado("AP-CU11-23", () -> directo.despachar(orden, sistema));
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
@@ -249,10 +248,11 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
         String manana = OffsetDateTime.now().plusDays(1).toString();
         assertThat(despacho(false, manana).acumulados(sistema)).isEmpty();
         var antes = despacho(true, manana).acumulados(sistema).orElseThrow();
-        var vieja = despacho(true, "2026-01-01T00:00:00-04:00")
-                .acumulados(sistema)
-                .orElseThrow();
-        assertThat(vieja.salenSolos()).as("una fecha vieja los manda sin firmas").isPositive();
+        var vieja =
+                despacho(true, "2026-01-01T00:00:00-04:00").acumulados(sistema).orElseThrow();
+        assertThat(vieja.salenSolos())
+                .as("una fecha vieja los manda sin firmas")
+                .isPositive();
         assertThat(vieja.esperanFirmas() + vieja.salenSolos()).isEqualTo(antes.esperanFirmas() + antes.salenSolos());
 
         retirar("10.00", UUID.randomUUID().toString());
