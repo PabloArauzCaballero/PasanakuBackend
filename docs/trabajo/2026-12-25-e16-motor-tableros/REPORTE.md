@@ -17,7 +17,7 @@
 | H1.S1.M5 | Un mes ya no se compara con un día | ídem | ídem |
 | H1.S1.M6 | La pantalla de reportes no promete un archivo | `visual-reportes.e2e.ts` | 12 de 12, capturas miradas |
 | H3.S1.M10 | Descarga en CSV que no ejecuta fórmulas (`-h3`, `00ed94ab0`) | `:plataforma:comun-documentos:check` y LibreOffice | 43 pruebas; 0 fórmulas en 16 combinaciones, el control da de 2 a 16 |
-| H3.S1.M11 | Descarga en PDF (`-h4`, `b6a801feb`) | ídem, y medición en la imagen de producción | 59 pruebas; `evidencia/h4-pdf.txt` |
+| H3.S1.M11 | Descarga en PDF (`-h4`, `3da62db0e`) | ídem, y medición en la imagen de producción | 65 pruebas; `evidencia/h4-pdf.txt` y `h4-csv-libreoffice.txt` |
 | H1.S2.M3 | Un día perdido vuelve solo, también en `kyc` (`-h5`, `39c8d65c7`) | `integrationTest` de `comun-mensajeria` | `evidencia/h5-recuperacion.txt` |
 | H1.S2.M10 | El reporte no delata un período oculto por la variación | `integrationTest` de `auditoria` | ídem |
 | H1.S2.M1 | ADR-098 con los diez puntos de R6 | lectura | escrito, en revisión |
@@ -29,7 +29,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
-| H1.S2.M2 y M4 a M9 | TODO | R6 habilitó el esquema, menos el ocultamiento, que espera su visto a la nueva versión del ADR |
+| H1.S2.M2 y M4 a M9 | TODO | Nada: R6 aprobó el ADR-098 completo. Es lo próximo |
 | H1.S3, H2 y el resto de H3 | TODO | Lo anterior |
 
 ## Evidencia

@@ -1,0 +1,22 @@
+Rama -h4, commit 3da62db0e. Siete formas de separar, configuracion es-BO:
+barra/control.fods           formulas=  8 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+barra/personas.fods          formulas=  0 []  numeros -1250.5: 0
+barra/sistemas.fods          formulas=  0 []  numeros -1250.5: 0
+coma/control.fods            formulas=  2 ['of:=1+1']  numeros -1250.5: 0
+coma/personas.fods           formulas=  0 []  numeros -1250.5: 0
+coma/sistemas.fods           formulas=  0 []  numeros -1250.5: 0
+dospuntos/control.fods       formulas=  8 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+dospuntos/personas.fods      formulas=  0 []  numeros -1250.5: 0
+dospuntos/sistemas.fods      formulas=  0 []  numeros -1250.5: 0
+espacio/control.fods         formulas= 10 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+espacio/personas.fods        formulas=  0 []  numeros -1250.5: 0
+espacio/sistemas.fods        formulas=  0 []  numeros -1250.5: 0
+puntoycoma/control.fods      formulas= 16 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;&quot;&quot;']  numeros -1250.5: 0
+puntoycoma/personas.fods     formulas=  0 []  numeros -1250.5: 52
+puntoycoma/sistemas.fods     formulas=  0 []  numeros -1250.5: 0
+tab/control.fods             formulas= 10 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+tab/personas.fods            formulas=  0 []  numeros -1250.5: 0
+tab/sistemas.fods            formulas=  0 []  numeros -1250.5: 0
+tresjuntos/control.fods      formulas=  2 ['of:=1+1']  numeros -1250.5: 0
+tresjuntos/personas.fods     formulas=  0 []  numeros -1250.5: 0
+tresjuntos/sistemas.fods     formulas=  0 []  numeros -1250.5: 0

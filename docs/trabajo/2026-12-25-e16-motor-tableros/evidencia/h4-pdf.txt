@@ -1,4 +1,4 @@
-Rama -h4, commit b6a801feb. :plataforma:comun-documentos:check y testBarrido -> 59 pruebas, 0 fallas
+Rama -h4, commit 3da62db0e. :plataforma:comun-documentos:check y testBarrido -> 65 pruebas, 0 fallas
 
 Con la imagen de produccion, 512 MB, solo lectura, /tmp en memoria:
 filas=3650 pag=98   heap 32 MB, 0,5 CPU  15,1 s
@@ -7,4 +7,5 @@ filas=9000          TOPE de 100 paginas, archivo de 0 bytes
 Antes de fijar el tope, con 1 CPU: 199 pag -> falla con 32 MB, entra en 48. 403 pag -> falla con 64 MB, entra en 96
 403 pag con 0,5 CPU y heap libre: 38,7 s, 386 MB residentes
 pdfinfo: Tagged yes, version 1.7. Paginas 1 y 3 miradas.
-OSV 2026-12-25: pdfbox, pdfbox-io, fontbox 3.0.8 y commons-logging 1.4.0 sin resultados (control: pdfbox 2.0.22 si los da)
+OSV 2026-12-25: pdfbox, pdfbox-io, fontbox 3.0.8 sin resultados (control: pdfbox 2.0.22 si los da)
+Con PDFMergerUtility agregado a mano, SoloGeneraTest falla. Las mediciones son de la version anterior (f8eea730f), sin repetir

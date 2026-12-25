@@ -93,7 +93,7 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 - Queda registrado quién la pidió, qué bajó y cuándo. El archivo vence. Eso lo guarda cada servicio; el módulo común
   devuelve cantidad de filas, bytes y huella.
 - **CSV.** Un texto no se ejecuta como fórmula, se abra con el separador que se abra. Probado en LibreOffice con coma,
-  punto y coma, tabulador y barra. Hay un formato para personas (`;` y coma decimal, como lee una planilla en español) y
+  punto y coma, tabulador, barra, espacio y dos puntos. Hay un formato para personas (`;` y coma decimal, como lee una planilla en español) y
   uno para sistemas.
 - **PDF.** Texto real y etiquetado para lectores de pantalla, encabezado y número en cada página, totales, y código de
   verificación con su QR.
@@ -107,8 +107,10 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 | OpenPDF | LGPL / MPL | Sirve, pero su licencia pide más cuidado y no aporta algo que falte |
 | Imprimir desde el navegador | — | Sin huella ni rastro, y cada navegador da otro archivo |
 
-- **Peso:** 3,8 MB en tres archivos, más `commons-logging`. OSV no lista vulnerabilidades en los cuatro (2026-12-25).
-- **Solo genera.** Nunca abre un PDF: una prueba lo impide, y ningún otro módulo puede compilar contra la librería. El
+- **Peso:** 3,8 MB en tres archivos. OSV no lista vulnerabilidades (2026-12-25). `commons-logging` se excluye: repite clases
+  de `spring-jcl`, que ya está en cada servicio.
+- **Solo genera.** Nunca abre un PDF: una prueba admite solo las clases que escriben, y ningún otro módulo puede compilar
+  contra la librería. El
   módulo va separado de `comun-archivos` para que los servicios que reciben archivos de la gente no la lleven.
 - **Fuente:** Liberation Sans, licencia SIL OFL 1.1, incluida en PDFBox y embebida. Un emoji sale como «?».
 - **Tope de 100 páginas**, unas 3.700 filas. Pasarlo es un error que ofrece partirlo por meses o el CSV completo,
