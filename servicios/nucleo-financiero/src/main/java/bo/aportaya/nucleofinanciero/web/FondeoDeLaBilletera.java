@@ -49,6 +49,9 @@ class FondeoDeLaBilletera {
     private final CuentaPropia cuentaPropia;
     private final OrdenesExistentes existentes;
     private final SegundoFactor segundoFactor;
+    private final org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro>
+            preparacion;
 
     private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro;
     private final jakarta.servlet.http.HttpServletRequest peticion;
@@ -61,6 +64,9 @@ class FondeoDeLaBilletera {
             CuentaPropia cuentaPropia,
             OrdenesExistentes existentes,
             SegundoFactor segundoFactor,
+            org.springframework.beans.factory.ObjectProvider<
+                            bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro>
+                    preparacion,
             bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
             jakarta.servlet.http.HttpServletRequest peticion) {
         this.consultarRetiro = consultarRetiro;
@@ -71,6 +77,7 @@ class FondeoDeLaBilletera {
         this.cuentaPropia = cuentaPropia;
         this.existentes = existentes;
         this.segundoFactor = segundoFactor;
+        this.preparacion = preparacion;
     }
 
     /** La billetera de la sesion en una moneda: el usuario sale del token, nunca de un parametro. */
@@ -155,13 +162,18 @@ class FondeoDeLaBilletera {
     @SuppressWarnings("deprecation")
     ResponseEntity<SalidaRetiro> retirar(UUID clave, EntradaRetiro cuerpo, ContextoSesion ctx) {
         var monto = MapeoDeBilletera.dinero(cuerpo.getMonto());
+        boolean yaPedido = existentes.retiro(cuerpo.getCuentaBilleteraId(), clave.toString(), ctx);
+        if (!yaPedido) {
+            // El reintento de una orden que ya existe devuelve su recibo aunque hoy no se pudiera pedir una nueva.
+            preparacion.getObject().exigir(cuerpo.getInstrumentoDestinoId(), monto.moneda(), ctx);
+        }
         var costo = cotizaciones.confirmar(
                 CotizarOperacion.Operacion.RETIRO,
                 cuerpo.getCuentaBilleteraId(),
                 monto,
                 clave.toString(),
                 Optional.ofNullable(cuerpo.getCotizacionId()),
-                existentes.retiro(cuerpo.getCuentaBilleteraId(), clave.toString(), ctx));
+                yaPedido);
 
         String evidencia = cuerpo.getEvidenciaMfa() != null ? cuerpo.getEvidenciaMfa() : cuerpo.getFactorMfa();
         var salida = cu11.solicitar(

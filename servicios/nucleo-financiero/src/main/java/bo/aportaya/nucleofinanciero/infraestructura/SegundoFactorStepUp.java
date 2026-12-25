@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -18,12 +18,9 @@ import org.springframework.stereotype.Component;
  * El segundo factor de VERDAD: valida el JWT de evidencia step-up que emite
  * {@code identidad} (H2.S2, `docs/auditoria-produccion/contratos/step-up-jwt.md`).
  *
- * <p>{@code @Profile("!local & !test")}: es el {@code SegundoFactor} de
- * {@code staging}/{@code production} — activo en TODO perfil salvo esos dos, donde
- * vive {@link SegundoFactorLocal} en su lugar. Sin esta exclusion, Spring encontraria
- * DOS beans {@code SegundoFactor} en local/test y {@code BilleteraController} no
- * sabria cual inyectar. Es lo que hace que {@code ArranqueProduccionTest} pase una vez
- * que este bean existe: en {@code production} es el UNICO candidato.
+ * <p>Es el {@code SegundoFactor} de TODO ambiente, tambien {@code local} (con el que corre TEST), salvo que un perfil de
+ * prueba encienda a proposito {@link SegundoFactorLocal} ({@link DobleDeSegundoFactor}). En {@code production} es el UNICO
+ * candidato, se pida lo que se pida ({@code ArranqueProduccionTest}).
  *
  * <p><b>Que valida, en orden</b> (denegar por omision ante cualquier duda —
  * invariante 9):
@@ -45,7 +42,7 @@ import org.springframework.stereotype.Component;
  * </ol>
  */
 @Component
-@Profile("!local & !test")
+@Conditional(DobleDeSegundoFactor.Apagado.class)
 public class SegundoFactorStepUp implements SegundoFactor {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(SegundoFactorStepUp.class);
