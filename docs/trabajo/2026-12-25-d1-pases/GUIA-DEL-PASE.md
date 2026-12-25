@@ -179,6 +179,7 @@ piezas() {
     git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
+  mira "devoluciones por QR apagadas (#1174)" servicios/nucleo-financiero/src/main/resources/application.yml 'REVERSO_DE_CUOTA_CON_QR_HABILITADO:false'
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "pago con saldo sin cadena, del otro lado (#1184)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/BilleteraController.java 'saldos\.soloLibro\('
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"

@@ -11,7 +11,7 @@ FILAS = '''
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (6732add15); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
-38 | E5 | R7; R5 y R1 ya aprobaron | última (d430fcbb1, contiene la 219); **frena** | R7, y T2 en ejecución. La función completa va después de TEST
+38 | E5 | R7; R5 y R1 ya aprobaron | última (d430fcbb1, contiene la 219), junto con #1174; **frena** | R7, y la segunda corrida de T2, sobre d430fcbb1. TEST no se abre sin esta rama (T2). La función completa va después
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15) y los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
 250 | E1, con E3 | R1 y R7 | última; **frena** | El arreglo, los vistos, y la consulta de E1 para contar antes del pase las compras que se van a resolver al desplegar
