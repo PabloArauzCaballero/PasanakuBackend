@@ -137,6 +137,10 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · E3 (CU-14, CU-139): cuando se reverso el pago. NULL en las de antes: no se registraba.
+    ("compra_a_aliado", "pago_revertido_en"),
+    # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
+    ("compra_a_aliado", "ultimo_error"),
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),

@@ -99,6 +99,33 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
     }
 
     @Test
+    @DisplayName(
+            "rechaza reabrir la compra cuyo saldo llegó tarde y ya se devolvió: no queda apartada con una retención cerrada")
+    void reabrirLaQueYaDevolvioSuSaldo() {
+        String clave = UUID.randomUUID().toString();
+        nucleo.evidencias.put("la-del-lento", new Ligada(oferta, clave, "120.00"));
+        nucleo.enElMedio = () -> {
+            nucleo.enElMedio = () -> {};
+            assertThatThrownBy(() -> comprarCon(clave, null))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-12"));
+        };
+        assertThatThrownBy(() -> comprarCon(clave, "la-del-lento")).isInstanceOf(ErrorDeNegocio.class);
+        assertThat(nucleo.liberaciones).as("el saldo del lento volvio").hasSize(1);
+
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        assertThatThrownBy(() -> comprarCon(clave, EVIDENCIA))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-13"));
+        assertThat(estadoPorClave(clave)).isEqualTo("RECHAZADA");
+        assertThat(stockReservado(oferta)).isZero();
+        assertThat(nucleo.liberaciones).as("y una sola vez").hasSize(1);
+        String otra = UUID.randomUUID().toString();
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, otra, "120.00"));
+        assertThat(comprarCon(otra, EVIDENCIA).estado())
+                .as("empezando de nuevo, compra")
+                .isEqualTo("RETENIDA");
+    }
+
+    @Test
     @DisplayName("rechaza reabrir la compra sin confirmar si la oferta se agotó: AP-CU139-03 y no toma stock")
     void reabrirAgotada() {
         String clave = UUID.randomUUID().toString();

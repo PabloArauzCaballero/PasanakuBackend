@@ -157,6 +157,33 @@ class CatalogoDeAliadosWebTest {
     }
 
     @Test
+    @DisplayName("400 AP-VAL-02: una ubicacion con mas de dos decimales; con dos (alrededor de 1 km), 200")
+    void ubicacionAproximada() throws Exception {
+        for (String[] punto : new String[][] {{"-16.495", "-68.13"}, {"-16.50", "-68.1301"}}) {
+            String cuerpo = mvc.perform(get("/publicidad/catalogo")
+                            .param("lat", punto[0])
+                            .param("lon", punto[1])
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value("AP-VAL-02"))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+            assertThat(cuerpo).as("no repite donde esta la persona").doesNotContain(punto[0], punto[1]);
+        }
+        verifyNoInteractions(cu140);
+
+        when(cu140.pagina(any(), any()))
+                .thenReturn(new CU138ConsultarCatalogoDeAliados.Pagina(
+                        List.of(), Optional.empty(), Optional.empty(), Optional.empty()));
+        mvc.perform(get("/publicidad/catalogo")
+                        .param("lat", "-16.50")
+                        .param("lon", "-68.13")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("200 y 404: el detalle de lo que esta a la venta, y 404 igual para lo que no")
     void detalle() throws Exception {
         when(catalogo.una(eq(PUBLICACION), any())).thenReturn(Optional.of(fila()));

@@ -76326,13 +76326,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o no esta aprobada",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -76421,13 +76415,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o no tiene un archivo propio",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o no tiene un archivo propio; o AP-CU147-08, el almacen no la entrego",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -78323,6 +78311,126 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarComprasTrabadas",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/compras/trabadas",
+    "operationId": "listarComprasTrabadas",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las compras con dinero apartado que alguien tiene que mirar",
+    "explicacionNegocio": "Para Tesoreria y Soporte (`BILLETERA_VER_TERCEROS`). Son las mismas que cuenta la alarma: entregas sin pagar y cancelaciones sin devolver desde hace mas de 10 minutos, pagos rechazados, compras sin respuesta y compras cerradas con su saldo sin devolver. De la mas antigua a la mas nueva. Sin datos de quien compro.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarComprasTrabadas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarComprasTrabadas",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeComprasTrabadas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de compras trabadas; vacia si no hay ninguna",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · limite o cursor invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_VER_TERCEROS",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -90138,6 +90246,13 @@
           "descripcion": "4.0.0 · hasta cuando se puede confirmar la entrega"
         },
         {
+          "nombre": "pagoRevertidoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso"
+        },
+        {
           "nombre": "sucursal",
           "tipo": [
             "string",
@@ -90165,6 +90280,7 @@
       "creadaEn": "2026-10-20T14:30:00Z",
       "entregadaEn": "2026-10-20T14:30:00Z",
       "venceEn": "2026-10-20T14:30:00Z",
+      "pagoRevertidoEn": "2026-10-20T14:30:00Z",
       "sucursal": "valor"
     },
     "decisiones": [
@@ -91287,13 +91403,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o es de otro socio",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o es de otro socio; o AP-CU147-08, el almacen no la entrego",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

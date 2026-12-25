@@ -130,7 +130,7 @@ export class VistaDeImportacion {
     const imp = this.importacion()
     if (!imp || this.enviando()) return
     this.enviando.set('confirmacion')
-    this.api.confirmarImportacion(imp.importacionId, this.clave.valor()).subscribe({
+    this.api.confirmarImportacion(imp.importacionId, this.clave.valor(`confirmar ${imp.importacionId}`)).subscribe({
       next: (r) => this.listo(r),
       error: (e: ErrorTraducido) => this.fallar(e, {}),
     })
@@ -140,7 +140,7 @@ export class VistaDeImportacion {
     const imp = this.importacion()
     if (!imp || this.enviando()) return
     this.enviando.set('descarte')
-    this.api.descartarImportacion(imp.importacionId, this.clave.valor()).subscribe({
+    this.api.descartarImportacion(imp.importacionId, this.clave.valor(`descartar ${imp.importacionId}`)).subscribe({
       next: () => {
         this.listo(null)
         this.aviso.set('Descartamos la importación. No se creó ningún producto.')

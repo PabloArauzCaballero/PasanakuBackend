@@ -6560,6 +6560,11 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_cancelandose
   ON publicidad.compra_a_aliado (cancelacion_pedida_en)
   WHERE estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL;
 
+-- Las cerradas sin cargo que se vuelven a mirar, por si nucleo aparto su saldo tarde (E3, CU-139).
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_por_revisar
+  ON publicidad.compra_a_aliado (proximo_intento_en)
+  WHERE estado = 'RECHAZADA' AND proximo_intento_en IS NOT NULL;
+
 -- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
 -- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
 -- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.

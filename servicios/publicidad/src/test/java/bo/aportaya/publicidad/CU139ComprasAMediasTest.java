@@ -33,12 +33,6 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
                 .get(0, String.class);
     }
 
-    private UUID idPorClave(String clave) {
-        return dslFixtura
-                .fetchOne("SELECT id FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave)
-                .get(0, UUID.class);
-    }
-
     @Test
     @DisplayName("compensa: una entrega que nunca se puede pagar no frena a las que siguen y espera cada vez más")
     void unaTrabadaNoFrenaALasDemas() {
@@ -268,9 +262,10 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
         var metricas = new SimpleMeterRegistry();
         new ReintentoDePagos(cu139, metricas).medir();
         assertThat(metricas.get("aportaya.publicidad.compras.trabadas").gauge().value())
-                .isEqualTo(
-                        contar(
-                                "SELECT count(*) FROM publicidad.compra_a_aliado WHERE estado = 'PAGO_FALLIDO' OR (intentos_de_cierre >= 3 AND estado IN ('PENDIENTE_RETENCION', 'RETENIDA', 'ENTREGA_CONFIRMADA'))"))
+                .isEqualTo(contar(
+                        "SELECT count(*) FROM publicidad.compra_a_aliado WHERE estado = 'PAGO_FALLIDO' OR (estado = 'ENTREGA_CONFIRMADA' AND COALESCE(entregada_en, actualizada_en) <= now() + make_interval(secs => ?) - interval '10 minutes') OR (estado = 'RETENIDA' AND cancelacion_pedida_en <= now() + make_interval(secs => ?) - interval '10 minutes') OR (estado = 'PENDIENTE_RETENCION' AND intentos_de_cierre >= 3)",
+                        (double) adelanto.toSeconds(),
+                        (double) adelanto.toSeconds()))
                 .isPositive();
         int pedidos = nucleo.clavesDePago.size();
         adelanto = Duration.ofHours(5);

@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 390,
+   "columnas": 392,
    "relaciones": 81,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -86655,7 +86655,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "la compra de una oferta de la tienda por una persona, con su estado (PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA, o LIBERADA / RECHAZADA / PAGO_FALLIDO), el precio fijado por el servidor y su moneda.\n\nPara qué sirve: orquesta la saga de CU-139 desde publicidad y atribuye cada pago al aliado que corresponde, cosa que el libro no hace (núcleo acredita una sola obligación con aliados por moneda). La plata no pasa por acá: cuenta_billetera_id, retencion_id y transaccion_pago_id son referencias lógicas a nucleo_financiero, sin clave foránea (regla 98.1.1).",
-    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez.\n\n- sucursal_socio_id: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).\n- entregada_en: cuándo se confirmó la entrega con el código.\n- entregada_por: qué usuario del negocio la confirmó."
+    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez.\n\n- sucursal_socio_id: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).\n- entregada_en: cuándo se confirmó la entrega con el código.\n- entregada_por: qué usuario del negocio la confirmó.\n- pago_revertido_en: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.\n- ultimo_error: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje."
    },
    "reglas": [
     "ck_compra_a_aliado_moneda",
@@ -86663,7 +86663,8 @@
     "ix_compra_a_aliado_pendientes",
     "ck_compra_a_aliado_cancelacion",
     "ck_compra_a_aliado_intentos",
-    "ix_compra_a_aliado_cancelandose"
+    "ix_compra_a_aliado_cancelandose",
+    "ix_compra_a_aliado_por_revisar"
    ],
    "columnas": [
     {
@@ -86887,6 +86888,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pago_revertido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_error",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -86985,7 +87006,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose, ix_compra_a_aliado_por_revisar.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

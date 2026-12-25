@@ -174,10 +174,14 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_por UU
 COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_por IS 'qué usuario del negocio la confirmó.';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS intentos_de_cierre INTEGER;
 COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS pago_revertido_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.compra_a_aliado.pago_revertido_en IS 'cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS 'la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS ultimo_error VARCHAR(20);
+COMMENT ON COLUMN publicidad.compra_a_aliado.ultimo_error IS 'con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje.';
 ALTER TABLE publicidad.cuenta_publicitaria ADD COLUMN IF NOT EXISTS mes_consumido CHAR(7);
 COMMENT ON COLUMN publicidad.cuenta_publicitaria.mes_consumido IS 'NULL';
 ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;

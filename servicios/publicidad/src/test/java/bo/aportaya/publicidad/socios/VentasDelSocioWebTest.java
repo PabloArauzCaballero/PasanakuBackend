@@ -51,7 +51,8 @@ class VentasDelSocioWebTest {
                 OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
                 null,
                 null,
-                null);
+                null,
+                OffsetDateTime.parse("2026-12-20T10:00:00Z"));
         when(ventas.listar(eq(SOCIO), isNull(), eq(20), isNull(), any()))
                 .thenReturn(new VentasDelSocio.Pagina(List.of(v), Optional.empty()));
         mvc.perform(get("/socios/" + SOCIO + "/ventas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
