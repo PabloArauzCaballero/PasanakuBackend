@@ -82,11 +82,15 @@ final class PendientesDeCompra {
         return fallo instanceof ErrorDeNegocio ? Optional.empty() : Optional.of("INESPERADO");
     }
 
+    private OffsetDateTime seLiberaSola(Compra c) {
+        return c.creadaEn().plusDays((long) diasDeRetencion + DIAS_DE_MARGEN);
+    }
+
     private boolean termino(Compra c, ContextoSesion sistema) {
         try {
             switch (c.estado()) {
-                case "PENDIENTE_RETENCION" ->
-                    cierre.averiguar(c, c.creadaEn().plusDays((long) diasDeRetencion + DIAS_DE_MARGEN), sistema);
+                case "PENDIENTE_RETENCION" -> cierre.averiguar(c, seLiberaSola(c), sistema);
+                case "RECHAZADA" -> cierre.revisarCerrada(c, seLiberaSola(c), sistema);
                 case "RETENIDA" -> cierre.terminarCancelacion(c, sistema);
                 default -> entrega.pagarSiCorresponde(c, sistema);
             }

@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 40 / 41 — 97,6 %.**
+> **AVANCE: 42 / 43 — 97,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -49,6 +49,8 @@
 | H7.S1.M3 | Solo recibe quien atiende las ventas de esa sucursal, de a 20 personas por evento | la misma | PASS |
 | H7.S1.M4 | Con el reverso antes que el pago no sale «cobraste»; el reverso repetido no avisa de nuevo | `integrationTest --tests '*PagoRevertido*'` | PASS; las dos en rojo antes del arreglo |
 | H7.S1.M5 | Pacto `publicidad-notificaciones-compra-actualizada` y esquema del evento | la prueba lee el pacto | PASS |
+| H6.S1.M7 | Una compra cerrada se vuelve a mirar a la hora y al día; el saldo que aparezca se devuelve con reintento y, si no sale en 10 minutos, cuenta como trabada (P2 de R1) | `integrationTest --tests '*SaldoDeCompraCerrada*' --tests '*ComprasTrabadas*'` | PASS; las cinco pruebas en rojo antes del arreglo |
+| H7.S1.M6 | El catálogo rechaza una ubicación con más de dos decimales, sin repetirla (condición 191) | `webTest --tests '*CatalogoDeAliadosWebTest*'` | PASS |
 
 ## A medias
 ### H6.S2.M1 — El corte con la consulta real de núcleo
@@ -69,6 +71,8 @@ cumplimiento 431 · 142 · 49 · 2 y notificaciones 291 · 63 · 183 · 2
 contratos de todos los servicios, comun-web y barrido general: en verde · identidad: no se repitió, la rama no la toca
 esquema: aplicar.sql dos veces, salida 0 y 0 · SIN DERIVA desde dev (77481 objetos) · prueba de humo: salida 0
 portal: typecheck y lint salida 0 · 162 passed (Vitest) · 62 passed (Playwright)
+
+después de H6.S1.M7: publicidad integrationTest 410 · webTest 207 · test 131 · contractTest 23 · testBarrido 2, fallos 0 · SIN DERIVA (77482 objetos)
 
 antes, sobre la unión con #977 (9f85a84bc):
 publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 
@@ -100,7 +104,7 @@ evento del mismo reverso conserva la primera fecha.
 - Los avisos estaban fuera de alcance; entraron como H7 a pedido de la orquestadora.
 
 ## Riesgos residuales y deuda
-- Si núcleo dice que no hay nada, la compra se cierra y recién después un pedido en vuelo aparta el saldo **y** su respuesta también se pierde, ese saldo vuelve solo a los 7 días. Hace falta que un pedido tarde más de 2 minutos en llegar.
+- Si un pedido viejo aparta el saldo más de un día después de cerrada la compra, nadie vuelve a mirar: ese saldo vuelve solo a los 7 días.
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
 - El esquema de los eventos no se regeneró entero: el extractor cambia otros 35 archivos, de otros servicios. Se agregó solo el de este evento.

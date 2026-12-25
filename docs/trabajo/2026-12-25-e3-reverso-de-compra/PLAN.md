@@ -112,6 +112,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H6.S1.M4 | Si núcleo no acepta la marca de la entrega, no se paga | ningún pedido de pago; queda PAGO_FALLIDO con su código | mismo comando → verde | HECHO |
 | H6.S1.M5 | Un 401 o 403 a la credencial de publicidad suma en su métrica | un rechazo de negocio no suma | `test --tests '*BilleteraPorHttp*'` → verde | HECHO |
 | H6.S1.M6 | Pacto de la consulta, lado consumidor | seis respuestas, incluido el 404 del gateway | `contractTest` → verde | HECHO |
+| H6.S1.M7 | Una compra cerrada no deja saldo apartado sin que nadie lo vea (P2 de R1) | se pregunta a la hora y al día; lo que aparezca se devuelve con reintento y cuenta como trabada mientras no salga | `integrationTest --tests '*SaldoDeCompraCerrada*'` → verde | HECHO |
 
 ### H6.S2 — Con núcleo real
 **CA:** ver H6. **DoD:** cortar núcleo con el saldo ya apartado, con los servicios reales. **Estado:** A MEDIAS
@@ -133,6 +134,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H7.S1.M3 | Solo a quien atiende esa sucursal | 21 personas dan 2 eventos; otra sucursal o vínculo revocado, nada | mismo comando → verde | HECHO |
 | H7.S1.M4 | Nadie recibe «cobraste» después de «se revirtió» | si el reverso llega antes que el pago, solo sale el reverso | `integrationTest --tests '*PagoRevertido*'` → verde | HECHO |
 | H7.S1.M5 | Pacto y esquema del evento | la prueba compara el evento con los campos del pacto | mismo comando → verde | HECHO |
+| H7.S1.M6 | Una prueba falla si el catálogo acepta una ubicación más precisa que 1 km (condición 191) | más de dos decimales da 400 y no repite la ubicación | `webTest --tests '*CatalogoDeAliadosWebTest*'` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
