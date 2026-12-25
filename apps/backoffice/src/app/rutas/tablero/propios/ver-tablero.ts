@@ -52,7 +52,7 @@ import { textosPropios } from './textos'
           </div>
           @if (b.propio) {
             @if (puedeCompartir()) {
-              <ap-compartir-tablero [tablero]="b" [(abierto)]="compartiendo" (guardado)="tablero.set($event)" />
+              <ap-compartir-tablero [tablero]="b" [(abierto)]="compartiendo" (guardado)="tablero.set($event)" (copiado)="ir('/tablero/mios/' + $event.id)" />
             }
             <ap-dialogo-de-confirmacion [titulo]="t.confirmarBorrar.titulo" [descripcion]="t.confirmarBorrar.descripcion" [textoDeConfirmar]="t.borrar" [destructivo]="true" [cargando]="ocupado()" [(abierto)]="borrando" (confirmar)="borrar(b)" />
           } @else if (puedeCompartir()) {

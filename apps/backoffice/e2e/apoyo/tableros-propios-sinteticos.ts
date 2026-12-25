@@ -25,6 +25,7 @@ const DISPONIBLES = {
   items: [
     ...['SALDO_CARGADO', 'APORTES_COBRADOS', 'COMISIONES_COBRADAS', 'RETIROS_PENDIENTES', 'SALDO_RETIRADO'].map((c) => disponible(c, 'FINANZAS', ['FINANCIERO'])),
     disponible('TASA_MORA', 'RIESGO', ['FINANCIERO']),
+    disponible('GRUPOS_NUEVOS', 'NEGOCIO', ['FINANCIERO', 'COMERCIAL']),
   ],
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { IndicadorDisponible, Tablero } from 'clientes/angular/auditoria'
 import type { Tarjeta } from '../dominio/indicadores'
-import { agregar, comoSeArmo, conForma, faltas, mover, noLosVe, nombreDe, quitar, TARJETAS_POR_TABLERO, type Borrador } from './armado'
+import { agregar, comoSeArmo, conForma, faltas, LARGO_DEL_NOMBRE, mover, noLosVe, nombreDe, quitar, soloParaEl, TARJETAS_POR_TABLERO, type Borrador } from './armado'
 
 const vacio: Borrador = { nombre: 'Lunes', granularidad: 'MES', tarjetas: [] }
 const con = (...codigos: string[]) => codigos.reduce(agregar, vacio)
@@ -53,5 +53,15 @@ describe('ver y compartir un tablero', () => {
     const disponibles = [{ codigo: 'GRUPOS_NUEVOS', familia: 'NEGOCIO', formula: 'x', areas: ['COMERCIAL'] }] as IndicadorDisponible[]
     expect(noLosVe('COMERCIAL', tablero, disponibles)).toEqual(['Tasa de mora'])
     expect(noLosVe('FINANCIERO', tablero, disponibles)).toEqual(['Tasa de mora', 'Grupos nuevos'])
+  })
+
+  it('la copia para un área: correcto, solo lo que ve; límite, el nombre entra sin partir un emoji; inválido, sin ninguna no hay copia', () => {
+    const disponibles = [{ codigo: 'GRUPOS_NUEVOS', familia: 'NEGOCIO', formula: 'x', areas: ['COMERCIAL'] }] as IndicadorDisponible[]
+    const mio = { ...tablero, nombre: 'Mis lunes', granularidad: 'MES' } as Tablero
+    expect(soloParaEl('COMERCIAL', mio, disponibles)).toEqual({ nombre: 'Mis lunes · Área comercial', granularidad: 'MES', tarjetas: [{ codigo: 'GRUPOS_NUEVOS', forma: 'BARRAS' }] })
+    const largo = soloParaEl('COMERCIAL', { ...mio, nombre: 'a'.repeat(42) + '📊📊' } as Tablero, disponibles)!
+    expect(largo.nombre).toBe('a'.repeat(42) + ' · Área comercial')
+    expect(largo.nombre.length).toBeLessThanOrEqual(LARGO_DEL_NOMBRE)
+    expect(soloParaEl('SISTEMAS', mio, disponibles)).toBeUndefined()
   })
 })

@@ -30,6 +30,7 @@ const DISPONIBLES = {
   items: [
     { codigo: 'SALDO_CARGADO', familia: 'FINANZAS', formula: 'Lo cargado', areas: ['FINANCIERO'] },
     { codigo: 'TASA_MORA', familia: 'RIESGO', formula: 'Lo no pagado', areas: ['FINANCIERO'] },
+    { codigo: 'GRUPOS_NUEVOS', familia: 'NEGOCIO', formula: 'Los creados', areas: ['FINANCIERO', 'COMERCIAL'] },
   ],
 }
 
@@ -160,7 +161,7 @@ describe('tableros propios · pantallas', () => {
     let el = await pintar()
     const area = (a: string) => el.querySelector<HTMLElement>(`[data-area=${a}]`)!
     expect(area('FINANCIERO').textContent).toContain('Ve todos los indicadores.')
-    expect(area('COMERCIAL').textContent).toContain('No ve: Saldo cargado, Tasa de mora.')
+    expect(area('COMERCIAL').textContent).toContain('No ve ninguno')
     expect(area('COMERCIAL').querySelector('input')!.disabled).toBe(true)
 
     area('FINANCIERO').querySelector('input')!.click()
@@ -168,6 +169,24 @@ describe('tableros propios · pantallas', () => {
     boton(el, 'Guardar').click()
     await pintar()
     expect(pedido('PUT', `${API}/tableros/${ID}/areas`).request.body).toEqual({ areas: ['FINANCIERO'], version: 4 })
+  })
+
+  it('correcto: a un área que no ve todo se le hace una copia sin esas tarjetas, sin compartirla sola', async () => {
+    const { pintar } = await abrir(`/tablero/mios/${ID}`)
+    const conTres = { ...TABLERO, tarjetas: [...TABLERO.tarjetas, { codigo: 'GRUPOS_NUEVOS', forma: 'BARRAS', sinPermiso: false }] }
+    pedido('GET', `${API}/tableros/${ID}`).flush(conTres)
+    await pintar()
+    pedido('GET', `${API}/disponibles`).flush(DISPONIBLES)
+    const el = await pintar()
+    expect(el.querySelector('[data-area=SISTEMAS]')!.textContent).toContain('No ve ninguno')
+    el.querySelector<HTMLElement>('[data-area=COMERCIAL] button')!.click()
+    await pintar()
+    const req = pedido('POST', `${API}/tableros`)
+    expect(req.request.body).toEqual({ nombre: 'Mis lunes · Área comercial', granularidad: 'MES', tarjetas: [{ codigo: 'GRUPOS_NUEVOS', forma: 'BARRAS' }] })
+    req.flush({ ...conTres, id: 'copia', ...req.request.body, version: 1 })
+    await pintar()
+    expect(TestBed.inject(Router).url).toBe('/tablero/mios/copia')
+    http.expectNone((r) => r.url.endsWith('/areas'))
   })
 
   it('límite: uno compartido se copia y no se cambia; hacerse cargo pide el permiso', async () => {

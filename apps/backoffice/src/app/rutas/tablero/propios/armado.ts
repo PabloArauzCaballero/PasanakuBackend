@@ -75,8 +75,27 @@ export function faltas(b: Borrador): { nombre?: string; tarjetas?: string } {
 
 /** Qué indicadores de este tablero NO ve cada área. Se muestra antes de compartir. */
 export function noLosVe(area: Area, tablero: Tablero, disponibles: readonly IndicadorDisponible[]): string[] {
-  const areasDe = new Map(disponibles.map((d) => [d.codigo, d.areas]))
-  return tablero.tarjetas.filter((t) => !areasDe.get(t.codigo)?.some((a) => a === area)).map((t) => nombreDe(t.codigo))
+  return tablero.tarjetas.filter((t) => !laVe(area, t.codigo, disponibles)).map((t) => nombreDe(t.codigo))
+}
+
+/** El mismo armado con lo que esa área sí ve, para compartirlo. Nada si no queda ninguna tarjeta. */
+export function soloParaEl(area: Area, tablero: Tablero, disponibles: readonly IndicadorDisponible[]): Borrador | undefined {
+  const b = borradorDe(tablero)
+  const tarjetas = b.tarjetas.filter((t) => laVe(area, t.codigo, disponibles))
+  if (tarjetas.length === 0) return undefined
+  const sufijo = ` · ${AREAS[area]}`
+  let nombre = ''
+  // De a letra entera: un emoji ocupa dos lugares y no se puede partir.
+  for (const letra of b.nombre) {
+    if (nombre.length + letra.length + sufijo.length > LARGO_DEL_NOMBRE) break
+    nombre += letra
+  }
+  return { ...b, nombre: nombre.trim() + sufijo, tarjetas }
+}
+
+/** Uno que ya no está entre los que puede ver quien comparte cuenta como que no: el servidor tampoco lo aceptaría. */
+function laVe(area: Area, codigo: string, disponibles: readonly IndicadorDisponible[]): boolean {
+  return disponibles.some((d) => d.codigo === codigo && d.areas.some((a) => a === area))
 }
 
 /** Las tarjetas en el orden y con la forma que se eligió. Lo que quien mira no puede ver queda en su lugar, sin valor. */

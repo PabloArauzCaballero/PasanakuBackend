@@ -5,7 +5,7 @@ import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { ErrorDeEnvio, type ErrorParaVista } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import type { Tablero } from 'clientes/angular/auditoria'
-import { AREAS, noLosVe, type Area } from './armado'
+import { AREAS, noLosVe, soloParaEl, type Area, type Borrador } from './armado'
 import { errorParaVista, recursoDisponibles, TablerosPropios } from '../dominio/tableros-propios'
 import { textosPropios } from './textos'
 
@@ -22,7 +22,10 @@ import { textosPropios } from './textos'
           @for (a of areas(); track a.area) {
             <li [attr.data-area]="a.area">
               <ap-casilla [marcada]="elegidas().has(a.area)" [deshabilitada]="a.noVe.length > 0 && !elegidas().has(a.area)" (marcadaChange)="marcar(a.area, $event)">{{ a.nombre }}</ap-casilla>
-              <p class="detalle">{{ a.noVe.length ? t.faltan(a.noVe) : t.todos }}</p>
+              <p class="detalle">{{ !a.noVe.length ? t.todos : a.copia ? t.faltan(a.noVe) : t.ninguno }}</p>
+              @if (a.noVe.length && a.copia; as copia) {
+                <ap-boton variante="fantasma" tamano="sm" icono="copiar" [deshabilitado]="guardando()" (pulsado)="copiarSinEsas(a.area, copia)">{{ t.copiar }}<span class="oculto">&nbsp;para {{ a.nombre }}</span></ap-boton>
+              }
             </li>
           }
         </ul>
@@ -35,6 +38,8 @@ import { textosPropios } from './textos'
   styles: `
     p { margin: 0 0 var(--s4); color: var(--text-2); }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+    .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); }
+    li { position: relative; display: grid; justify-items: start; gap: var(--s2); }
     .detalle { margin: 0; overflow-wrap: anywhere; }
   `,
 })
@@ -43,6 +48,9 @@ export class CompartirTablero {
   readonly tablero = input.required<Tablero>()
   readonly abierto = model(false)
   readonly guardado = output<Tablero>()
+  /** La copia que esa área sí ve entera: quien aloja la abre, y desde ahí se comparte. */
+  readonly copiado = output<Tablero>()
+  private readonly intento = crypto.randomUUID()
   private readonly remoto = inject(TablerosPropios)
   protected readonly disponibles = recursoDisponibles()
   /** Al cerrar sin guardar vuelve a lo que estaba. */
@@ -52,7 +60,7 @@ export class CompartirTablero {
   })
   protected readonly areas = computed(() => {
     const items = this.disponibles.hasValue() ? this.disponibles.value().items : []
-    return (Object.keys(AREAS) as Area[]).map((area) => ({ area, nombre: AREAS[area], noVe: noLosVe(area, this.tablero(), items) }))
+    return (Object.keys(AREAS) as Area[]).map((area) => ({ area, nombre: AREAS[area], noVe: noLosVe(area, this.tablero(), items), copia: soloParaEl(area, this.tablero(), items) }))
   })
   protected readonly guardando = signal(false)
   protected readonly error = signal<ErrorParaVista | null>(null)
@@ -66,12 +74,21 @@ export class CompartirTablero {
     })
   }
 
-  protected async guardar(): Promise<void> {
+  protected guardar(): Promise<void> {
+    return this.hacer(async () => this.guardado.emit(await this.remoto.compartir(this.tablero(), [...this.elegidas()])))
+  }
+
+  /** No comparte sola: primero se ve cómo quedó. */
+  protected copiarSinEsas(area: Area, copia: Borrador): Promise<void> {
+    return this.hacer(async () => this.copiado.emit(await this.remoto.crear(copia, `${this.intento}-${area}-${this.tablero().version}`)))
+  }
+
+  private async hacer(que: () => Promise<void>): Promise<void> {
     if (this.guardando()) return
     this.guardando.set(true)
     this.error.set(null)
     try {
-      this.guardado.emit(await this.remoto.compartir(this.tablero(), [...this.elegidas()]))
+      await que()
       this.abierto.set(false)
     } catch (e) {
       this.error.set(errorParaVista(e))

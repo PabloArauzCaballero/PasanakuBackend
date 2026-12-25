@@ -64,12 +64,18 @@ test('verlo con cada gráfico, y lo que no puede ver en su lugar y sin número',
 })
 
 test('compartir dice antes qué no ve cada área; uno ajeno se copia pero no se cambia', async ({ page }) => {
-  await servirTableros(page, [{ ...PROPIO, tarjetas: PROPIO.tarjetas.slice(0, 3) }, COMPARTIDO])
+  await servirTableros(page, [{ ...PROPIO, tarjetas: [...PROPIO.tarjetas.slice(0, 3), { codigo: 'GRUPOS_NUEVOS', forma: 'LINEA', sinPermiso: false }] }, COMPARTIDO])
   await abrir(page, `/tablero/mios/${PROPIO.id}`, 'TABLERO_COMPARTIR')
   await page.getByRole('button', { name: 'Compartir', exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'Área comercial' })).toBeDisabled()
   await expect(page.getByText(/No ve: Saldo cargado, Comisiones cobradas/).first()).toBeVisible()
   await todas(page, P, 'compartir')
+  // A la que no ve todo se le puede hacer una copia sin esas tarjetas.
+  await page.getByRole('button', { name: 'Hacer una copia sin estas tarjetas para Área comercial' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: `${PROPIO.nombre} · Área comercial` })).toBeVisible()
+  await expect(page.locator('[data-indicador]')).toHaveCount(1)
+  await navegarSinRecargar(page, `/tablero/mios/${PROPIO.id}`)
+  await page.getByRole('button', { name: 'Compartir', exact: true }).click()
   await page.getByText('Área financiera', { exact: true }).click()
   await page.getByRole('button', { name: 'Guardar', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Compartir el tablero' })).toBeHidden()
