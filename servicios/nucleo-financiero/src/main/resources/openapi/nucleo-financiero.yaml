@@ -59,11 +59,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.36.0
+  version: 3.34.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.34.0 (2026-12-25) · ADITIVO (condicion 194). `cerrarClaveDeBilletera` y `cerrarClaveDeRetiroDeSocio`: quien no recibio respuesta
+    pregunta con la misma `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Toda operacion con una clave cerrada
+    responde 409 AP-CU00-05, y ese rechazo es definitivo: se puede empezar de nuevo con otra clave.
 
     3.36.0 (2026-12-25) · ADITIVO. `consultarRetirosEnviadosDesde` (nueva, CUMPLIMIENTO_CASOS_DECIDIR): los retiros de un negocio que
     pudieron salir desde una hora, con la hora en que se mandaron al banco. Los de antes de guardarla la traen nula: no se sabe.
@@ -926,6 +930,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/{cuentaId}/claves/cierre:
+    post:
+      operationId: cerrarClaveDeBilletera       # CU-11 / CU-12 (3.34.0)
+      summary: Que paso con un retiro, una transferencia o un pago que no contesto
+      description: >-
+        `Idempotency-Key` es la del pedido original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se
+        pregunta recien pasados 60 segundos del ultimo envio, cuando no puede quedar ninguno en curso. No mueve plata. La clave de
+        otra persona contesta igual que una que no existe. Repetirla contesta lo mismo.
+      parameters:
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCierreDeClave' }
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-05.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: AP-CU11-16 · la billetera no existe o no es tuya
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2286,6 +2327,45 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billeteras-de-socio/{socioId}/retiros/claves/cierre:
+    post:
+      operationId: cerrarClaveDeRetiroDeSocio   # CU-149 (3.34.0)
+      summary: Que paso con un retiro del negocio que no contesto
+      description: >-
+        Como `cerrarClaveDeBilletera`, para el retiro del negocio. Mismo permiso que pedirlo: solo ADMIN. Funciona aunque los retiros
+        esten apagados. Un negocio sin billetera no pudo pedir ninguno: 422 AP-CU11-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-05.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No representa al socio (o no existe) }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billeteras-de-socio/{socioId}/retiros/enviados:
     get:
       operationId: consultarRetirosEnviadosDesde  # CU-149 (3.36.0)
@@ -3541,6 +3621,25 @@ components:
         destinoEnmascarado: { type: [string, 'null'], maxLength: 30 }
         solicitadoEn: { type: string, format: date-time }
         pagadoEn: { type: [string, 'null'], format: date-time }
+    EntradaCierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [operacion]
+      properties:
+        operacion: { type: string, enum: [RETIRO, TRANSFERENCIA, PAGO_QR] }
+    CierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [HECHA, CERRADA] }
+        operacionId: { type: [string, 'null'], format: uuid, description: El retiro o el comprobante; solo si HECHA }
+        estado:
+          type: [string, 'null']
+          description: >-
+            El del retiro (AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA) o el del movimiento (APLICADA, REVERSADA); solo si HECHA
+        monto: { $ref: '#/components/schemas/Dinero' }
+        hechaEn: { type: [string, 'null'], format: date-time }
     PaginaDeRetirosEnviados:
       type: object
       additionalProperties: false

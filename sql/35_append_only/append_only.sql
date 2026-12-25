@@ -58,6 +58,11 @@ CREATE TRIGGER tg_cierre_periodo_contable_append_only
   BEFORE UPDATE OR DELETE ON erp.cierre_periodo_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_clave_cerrada_append_only ON nucleo_financiero.clave_cerrada;
+CREATE TRIGGER tg_clave_cerrada_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.clave_cerrada
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_clic_anuncio_append_only ON publicidad.clic_anuncio;
 CREATE TRIGGER tg_clic_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.clic_anuncio

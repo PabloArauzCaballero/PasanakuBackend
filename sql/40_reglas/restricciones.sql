@@ -3916,6 +3916,70 @@ DROP POLICY IF EXISTS pol_reparto_del_cierre_pago ON reparto_del_cierre;
 CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
   FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
+-- R-BIL-58 · una clave cerrada no se usa: «no se hizo y ya no se va a hacer» es definitivo
+--
+-- Quien no recibio respuesta pregunta por su clave. Si la operacion no esta, se cierra, y el pedido demorado que llegue despues no
+-- entra. La carrera la decide el candado consultivo que toman las dos puntas (BloqueoDeIdempotencia); el disparador cubre
+-- cualquier camino que no lo tomara. Al reves tambien: no se cierra la clave de algo que ya existe.
+--
+-- Las funciones corren con los permisos de quien escribe, a proposito: la marca la ve cualquiera, y se cierra como sistema, que ve
+-- las operaciones. Con los del dueno de la tabla, uno que no fuera superusuario no veria nada y dejaria pasar.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_cerrada ON clave_cerrada (recurso, alcance, clave_idempotencia);
+ALTER TABLE clave_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_cerrada FORCE ROW LEVEL SECURITY;
+-- Se ve siempre: una marca que la sesion no viera seria una clave que se puede usar. No dice nada de nadie: dos identificadores.
+DROP POLICY IF EXISTS pol_clave_cerrada_lectura ON clave_cerrada;
+CREATE POLICY pol_clave_cerrada_lectura ON clave_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+DROP POLICY IF EXISTS pol_clave_cerrada_alta ON clave_cerrada;
+CREATE POLICY pol_clave_cerrada_alta ON clave_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_abierta() RETURNS trigger AS $$
+DECLARE v_alcance TEXT;
+BEGIN
+  IF TG_TABLE_NAME = 'orden_retiro' THEN
+    v_alcance := NEW.cuenta_billetera_id::text;
+  ELSE
+    v_alcance := COALESCE(NEW.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)::text || '|' || NEW.origen_tipo;
+  END IF;
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.clave_cerrada c
+              WHERE c.recurso = TG_TABLE_NAME AND c.alcance = v_alcance AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-58: esa clave se cerro, la operacion ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_orden_retiro_clave_abierta ON orden_retiro;
+CREATE TRIGGER tg_orden_retiro_clave_abierta
+  BEFORE INSERT ON orden_retiro
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+DROP TRIGGER IF EXISTS tg_transaccion_clave_abierta ON transaccion_billetera;
+CREATE TRIGGER tg_transaccion_clave_abierta
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar() RETURNS trigger AS $$
+DECLARE v_hecha BOOLEAN;
+BEGIN
+  IF NEW.recurso = 'orden_retiro' THEN
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.orden_retiro o
+                        WHERE o.cuenta_billetera_id = NEW.alcance::uuid AND o.clave_idempotencia = NEW.clave_idempotencia);
+  ELSE
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                        WHERE COALESCE(t.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)
+                                = split_part(NEW.alcance, '|', 1)::uuid
+                          AND t.origen_tipo = split_part(NEW.alcance, '|', 2) AND t.clave_idempotencia = NEW.clave_idempotencia);
+  END IF;
+  IF v_hecha THEN
+    RAISE EXCEPTION 'R-BIL-58: esa operacion ya se hizo, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_clave_cerrada_sin_usar ON clave_cerrada;
+CREATE TRIGGER tg_clave_cerrada_sin_usar
+  BEFORE INSERT ON clave_cerrada
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
+
 -- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --
 -- `devolucion_de_movimiento` es el unico lugar donde se anota que un movimiento volvio: por un reembolso (CU-19), por un reverso

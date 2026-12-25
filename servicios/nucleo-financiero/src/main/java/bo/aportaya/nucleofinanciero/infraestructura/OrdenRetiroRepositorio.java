@@ -112,7 +112,7 @@ public class OrdenRetiroRepositorio {
      * primero en vez del suyo.
      */
     public void bloquearIdempotencia(DSLContext dsl, UUID cuentaId, String clave) {
-        BloqueoDeIdempotencia.tomar(dsl, "orden_retiro", cuentaId.toString(), clave);
+        BloqueoDeIdempotencia.tomarAbierta(dsl, AlcanceDeClave.deRetiro(cuentaId, clave));
     }
 
     /** La orden bloqueada: dos despachos a la vez de la misma orden se turnan. */

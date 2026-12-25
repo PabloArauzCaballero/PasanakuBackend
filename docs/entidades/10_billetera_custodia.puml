@@ -872,6 +872,16 @@ entity "cierre_de_grupo" as cierregrupo {
   revisado_en : TIMESTAMPTZ
 }
 
+entity "clave_cerrada" as claveclosed {
+  * id : UUID <<PK>>
+  --
+  recurso : VARCHAR(30) <<CK>>
+  alcance : VARCHAR(80)
+  clave_idempotencia : VARCHAR(100)
+  cerrada_por : UUID <<polimorfica>>
+  cerrada_en : TIMESTAMPTZ
+}
+
 entity "devolucion_de_movimiento" as devmov {
   * id : UUID <<PK>>
   --

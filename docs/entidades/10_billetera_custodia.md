@@ -330,6 +330,20 @@ Sin guardarlo, esa plata quedaría en el grupo sin que nadie lo supiera.
 
 ---
 
+### `ClaveCerrada` / `clave_cerrada`
+
+**Qué es.** La constancia de que un pedido de retirar, transferir o pagar no se hizo y ya no se puede hacer.
+
+**Para qué sirve (negocio).** Quien no recibió respuesta pregunta y le contestan algo definitivo. Sin esto, «no se hizo» podía dejar de ser
+cierto un minuto después, cuando el pedido demorado llegaba, y la persona ya había pedido otro.
+
+**Por qué debe existir.** No alcanza con buscar y no encontrar: hay que impedir que aparezca después.
+
+**A nivel de sistema.** Una por clave (`R-BIL-58`). Se anota con el mismo candado que toma la operación, y un disparador impide que entre una
+operación con la clave cerrada. No guarda importes ni cuentas de destino. No se edita, no se borra ni se purga.
+
+---
+
 ### `DevolucionDeMovimiento` / `devolucion_de_movimiento`
 
 **Qué es.** La constancia de que la plata de un movimiento volvió, cuánto y por qué camino: un reembolso, un reverso del operador o la

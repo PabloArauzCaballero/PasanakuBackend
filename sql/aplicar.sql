@@ -255,6 +255,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
 \ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql
 \ir 10_tablas/10_billetera_custodia/cierre_de_grupo.sql
+\ir 10_tablas/10_billetera_custodia/clave_cerrada.sql
 \ir 10_tablas/10_billetera_custodia/devolucion_de_movimiento.sql
 \ir 10_tablas/10_billetera_custodia/transferencia_p2p.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_custodia.sql

@@ -442,6 +442,7 @@ VALORES = {
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("clave_cerrada", "recurso"): ["orden_retiro", "transaccion_billetera"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
     ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
