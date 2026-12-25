@@ -161,13 +161,11 @@ Medido desde la nube, no desde Bolivia: primer byte de los fronts entre 0,7 y 1,
 
 - Venden solo negocios verificados.
 - Pago por QR en el local: al instante. Compra en el marketplace: retenida hasta confirmar la entrega.
-- Pago por QR: pide siempre una segunda confirmación, sin importar el monto, exigida en el servidor.
+- Pago por QR, transferencia entre personas y compra en el marketplace: piden siempre una segunda confirmación, sin importar el monto, exigida en el servidor.
 - Proveedores externos: se saca el selector dev/test/prod y se conservan los demás datos.
 - Usuarios de prueba por correo: alias de una sola casilla, con la lista fuera del repositorio.
 
 Supuesto sin confirmar: la cuenta de retiro es la misma que la de cobro.
-
-Pendiente de decidir: segunda confirmación en transferencias sin QR y en compras del marketplace.
 
 ## No cubierto
 
