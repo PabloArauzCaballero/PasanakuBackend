@@ -120,7 +120,7 @@ SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre so
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
 ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '65': '#1073, falta la app',
-            '116': 'la de E13, #1175, aprobada; la de E7 (dc742fa6e), sin subir: espera el permiso del usuario',
+            '116': 'la de E13, #1175, aprobada; la de E7 (6294740e5, provisoria), sin subir: espera el permiso del usuario',
             '181': '#1160, #1169 y #1151 en `dev`, con los vistos de R4; falta la app de E2 `-h4`',
             '120': 'E7 (b9f1ae2f5), la revisa R4',
             '238': 'E15 en b09415008; revisan R7 y R1, y E4 repite',

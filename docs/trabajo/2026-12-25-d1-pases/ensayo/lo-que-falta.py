@@ -2,14 +2,14 @@
 import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
-116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 y revisan la de E7 | 9 (#1175) y última | E7 la juntó con la 216 y la 218 en dc742fa6e, sobre `dev` f1bf21630; en local, 42 de 42 con servicios reales; encima, un arreglo de pantalla (0d481c6e3). Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario
+116 | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta la de E7 | 9 (#1175) y última | E7, con la 216 y la 218 en 6294740e5 (provisoria, reemplaza a dc742fa6e): corren sus suites. Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
 181 | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app `-h4` de E2: espera el permiso del usuario
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
-216 | E7 | R4 y R2 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
-218 | E7 | R4 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
+216 | E7 | R4 y R2 | última | Dentro de 6294740e5 (E7), sin subir: espera el permiso del usuario
+218 | E7 | R4 | última | Dentro de 6294740e5 (E7), sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
@@ -21,7 +21,7 @@ FILAS = '''
 270 | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I)
 275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
 276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
-277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | No tengo el commit
+277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Según E7, es dc28cc37d (la de la 120), sin subir: espera el permiso del usuario. Falta confirmarlo, y que E3 pruebe contestar y bloquear
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63

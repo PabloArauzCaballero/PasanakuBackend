@@ -7,8 +7,8 @@ Pedido de la orquestadora, 25/12 23:24 UTC. Compara las 416 ramas de esta tanda 
 | Clase | Ramas |
 |---|---|
 | Olvido: terminado o casi, y nadie lo sumó ni lo anotó | 7 |
-| Para confirmar con su dueña | 12 |
-| A propósito, para después | 79 |
+| Para confirmar con su dueña | 10 |
+| A propósito, para después | 81 |
 | Reemplazado | 17 |
 
 **Lo clasifiqué yo**, cruzando condiciones, PR, reportes y mensajes. «A propósito» quiere decir que hay una condición o una decisión escrita, no que la dueña lo haya confirmado hoy.
@@ -44,8 +44,6 @@ La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI
 | Rama y commit | Qué hace | ¿La app o las webs ya dependen? | Por qué quedó afuera, y qué hacer |
 |---|---|---|---|
 | `e13-roles-segregacion-h32` 6dba41eb8 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Decidido: es la 276, de TEST |
-| `e13-roles-segregacion-h14` 6fa88d77b | Marketing crea las campañas y su jefatura las aprueba | No | Sin PR. E13 y E8 |
-| `e13-roles-segregacion-h25` 593a0fb7a | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | Sin PR. E13; puede ser parte de la 259 |
 | `e14-borrador-factura` 5bcc7f6cf | Lo escrito de una factura no se pierde al cerrar el formulario | No | Sin PR. E14 |
 | `e14-ficha-y-aviso` 2eb922517 | El aviso de un estado financiero dice si es provisorio; cuenta documentos revertidos a mano | No | Lo que falta son sobre todo esquemas de eventos. E14 |
 | `e11-libro-asientos-h22` d904f5795 | Los importes de Cumplimiento se leen con el formato común | No | Ocho líneas, sin PR. E11 |
@@ -60,6 +58,8 @@ La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI
 
 | Rama y commit | Qué hace | ¿La app o las webs ya dependen? | Por qué quedó afuera, y qué hacer |
 |---|---|---|---|
+| `e13-roles-segregacion-h14` 6fa88d77b | Marketing crea las campañas y su jefatura las aprueba | No | De la línea de producción (E13) |
+| `e13-roles-segregacion-h25` 593a0fb7a | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | De la línea de producción (E13) |
 | `e6-observabilidad-proveedores-h20` f99dec1c0 | Tres alarmas: almacén de archivos, documentos sin asiento, control del ERP (#1112) | No | No hace falta para TEST (E6, comparando reglas). La del almacén, ALR-30, va a producción; las otras dos las cubre la ALR-59, y falta confirmar un caso |
 | `e6-observabilidad-proveedores-h11` a2be7959c | El modelo A no se puede encender incompleto (#1044) | No | Fuera de TEST por decisión (F1). El modelo A está apagado |
 | `e6-observabilidad-proveedores-h13` 1ceb580fd | El banco devuelve una entrega ya confirmada (#1064) | No | 69 y 233 |

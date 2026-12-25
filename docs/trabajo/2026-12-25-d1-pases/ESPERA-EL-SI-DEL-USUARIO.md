@@ -13,9 +13,9 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 | 3 | E2 | 202 (dinero en la app) | 51a91b5e6 | por confirmar | Sin respuesta | Pagar la cuota, mirar 412 y 768, regenerar imágenes de referencia |
 | 4 | E2 | 245 | sin commit | por confirmar | Sin respuesta | Terminarla |
 | 5 | E2 | 225 (pantalla; no frena) | 0d7ca0e32 | por confirmar | Sin respuesta | El servidor de E11 (7bf800bba), con el visto de R7 |
-| 6 | E7 | 116, 216, 218 | dc742fa6e, y encima 0d481c6e3 | por confirmar | Sin respuesta | Vistos de R4, R6 y R2. Cambia el esquema: una tabla y tres columnas |
-| 7 | E7 | 120 | dc28cc37d | por confirmar | Sin respuesta | Visto de R4 |
-| 8 | E7, con E3 | 277 | sin commit | por confirmar | Sin respuesta | Saber si está escrita; R2 y T2 |
+| 6 | E7 | 216, 218, 116, billetera por sucursal y falso conflicto de versión | 6294740e5, **provisoria**: corren sus suites. Reemplaza a dc742fa6e, que ya no vale | `claude/e7-tren-alta-20261225` | **No**: 24 archivos, ninguno en Java ni en pantallas. Se hacen a mano los dos contratos, `prueba_humo.sql`, `TEST.md`, `capturas.e2e.ts`, el cliente Dart de publicidad y el JSON de roles; el resto se regenera | Terminar las suites; vistos de R4, R2 y R6. Cambia el esquema |
+| 7 | E7 | 120, y la 277 (falta confirmar que sea lo mismo) | dc28cc37d | `claude/e7-miembros-chat-20261225` | **No**: 5 archivos, todos generados o cifras | Vistos de R4 y R3. E7 probó ver los chats, no ver los ajenos y quitar a alguien; **contestar y bloquear, sin probar**: los prueba E3 |
+| 8 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
 | 9 | E8, con V1 | 63, 215, 224 | 045ff96ec | `-h5` | Sin respuesta | Visto de R2 |
 | 10 | E9 | 111, 127 | c82a92772 | por confirmar | Sin respuesta | Visto de R3 |
 | 11 | E10 | 202 (webs) y 249 (no frena) | ca1d5d9bb, 7b7183a54, 338e69ed6 | por confirmar | Sin respuesta | Mirar el ingreso con la clave incorrecta; visto de R6 |
@@ -26,5 +26,7 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 2. D1 comprueba que cada punta sea la de esta tabla y que una sin conflictos, en este orden.
 3. Las revisoras miran esa punta exacta.
 4. F1 o E15 las junta en una sola unión, y D1 repite la comparación de ramas antes del CI.
+
+E7 tiene además sus tres ramas ya unidas entre sí y con la 8+9 (1c25e8e20), con los conflictos resueltos, en su contenedor. Si E15 la quiere, la pasa a f3214a853 y también se sube con el sí.
 
 Sin las filas 1 y 2, «piezas del segundo factor» da FALTA y el pase no puede empezar.

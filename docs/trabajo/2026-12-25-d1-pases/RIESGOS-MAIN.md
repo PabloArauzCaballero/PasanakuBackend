@@ -250,3 +250,18 @@ Con una copia por servicio, Kong va directo y un servicio recreado vuelve a cont
 ## 24. El arreglo del pago con saldo
 
 Resuelto el 25/12: #1184 entró a `dev` (`95a738a15`), así que `dev` y `test` tienen el mismo arreglo. `piezas`, en la guía, lo sigue exigiendo de los dos lados.
+
+## 25. Quien audita no opera (condición 259, E13)
+
+Paso **obligatorio** del pase a producción, **antes de aplicar el esquema**, con el mismo usuario que lo aplica y con la salida guardada. Solo lee:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql
+```
+
+- [ ] El archivo trae `S5`. Está en f510c6af5 (`claude/e13-roles-segregacion-20261225-h34`); si la salida no la muestra, es la versión vieja y no sirve.
+- [ ] `S2` y `S5`, vacías. `S4` dice `t`.
+- [ ] Si alguien sale en `S5`, se le revoca uno de los dos roles desde el backoffice, con motivo, y se repite. Si no se corrige, un despliegue posterior puede frenarse.
+- [ ] La salida trae identificadores de personas: se guarda con los respaldos. En un documento público va enmascarada.
+
+En TEST, quien audita también tiene que ser una persona distinta de las que operan.

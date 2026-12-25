@@ -12,8 +12,8 @@ O | e5-soporte-20261225-h6 | Encuesta al cerrar un ticket y respuestas guardadas
 O | e15-contabilidad-extracto-20261225-h16 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Es la 272, de PRODUCCIÓN
 O | e17-acceso-personas-20261225-h2 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR. Es la 273, de PRODUCCIÓN
 C | e13-roles-segregacion-20261225-h32 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Decidido: es la 276, de TEST
-C | e13-roles-segregacion-20261225-h14 | Marketing crea las campañas y su jefatura las aprueba | No | Sin PR. E13 y E8
-C | e13-roles-segregacion-20261225-h25 | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | Sin PR. E13; puede ser parte de la 259
+P | e13-roles-segregacion-20261225-h14 | Marketing crea las campañas y su jefatura las aprueba | No | De la línea de producción (E13)
+P | e13-roles-segregacion-20261225-h25 | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | De la línea de producción (E13)
 C | e14-borrador-factura-20261225 | Lo escrito de una factura no se pierde al cerrar el formulario | No | Sin PR. E14
 C | e14-ficha-y-aviso-20261225 | El aviso de un estado financiero dice si es provisorio; cuenta documentos revertidos a mano | No | Lo que falta son sobre todo esquemas de eventos. E14
 C | e11-libro-asientos-20261225-h22 | Los importes de Cumplimiento se leen con el formato común | No | Ocho líneas, sin PR. E11
