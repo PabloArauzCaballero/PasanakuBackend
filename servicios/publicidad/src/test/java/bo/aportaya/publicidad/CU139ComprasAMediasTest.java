@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
+import bo.aportaya.publicidad.trabajos.ReintentoDePagos;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -242,6 +244,13 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
         Vista compra = trabada();
         cu139.retomar(500); // la de antes se prueba una vez, y nucleo la vuelve a negar
         assertThat(motivo(compra.compraId())).isEqualTo("PAGO_RECHAZADO");
+        var metricas = new SimpleMeterRegistry();
+        new ReintentoDePagos(cu139, metricas).medir();
+        assertThat(metricas.get("aportaya.publicidad.compras.trabadas").gauge().value())
+                .isEqualTo(
+                        contar(
+                                "SELECT count(*) FROM publicidad.compra_a_aliado WHERE estado = 'PAGO_FALLIDO' OR (intentos_de_cierre >= 3 AND estado IN ('PENDIENTE_RETENCION', 'RETENIDA', 'ENTREGA_CONFIRMADA'))"))
+                .isPositive();
         int pedidos = nucleo.clavesDePago.size();
         adelanto = Duration.ofHours(5);
         cu139.retomar(500);

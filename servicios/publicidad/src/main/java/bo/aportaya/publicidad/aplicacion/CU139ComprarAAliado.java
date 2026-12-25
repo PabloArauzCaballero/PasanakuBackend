@@ -164,6 +164,11 @@ public class CU139ComprarAAliado {
         return pendientes.correr(tope);
     }
 
+    /** Cuantas compras con plata apartada necesitan que las mire una persona. */
+    public int trabadas() {
+        return pendientes.trabadas();
+    }
+
     public Vista cancelar(UUID compraId, String clave, ContextoSesion ctx) {
         return vista(cierre.cancelar(compraId, clave, ctx), ctx);
     }

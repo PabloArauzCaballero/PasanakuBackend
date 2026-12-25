@@ -144,12 +144,13 @@
 | H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: probado contra un doble en los tres niveles; falta que E1 suba su código |
 | H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
+| H6.S1.M15 | Métrica de compras trabadas para la alarma de Operaciones | cuenta las que ya no se arreglan solas | `--tests '*ComprasAMedias*'` → verde | HECHO |
 
 ## H7 — Permisos por acción y sucursal, sobre el trabajo de E7
-**CA:** quien está limitado a una sucursal no ve ni confirma ventas de otra. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS (falta M6)
+**CA:** quien está limitado a una sucursal no ve ni confirma ventas de otra. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 ### H7.S1 — Integración
-**CA:** ver H7. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+**CA:** ver H7. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -158,17 +159,17 @@
 | H7.S1.M3 | Sucursales por permiso, con el tope del paquete | 404 la ajena, 403 abrir otra, 409 pasar el tope | `--tests '*CU168Sucursales*'` → verde | HECHO |
 | H7.S1.M4 | Productos y fotos por permiso puntual | ver, editar y publicar se piden por separado | `--tests '*CU147*' --tests '*CU144*'` → verde | HECHO |
 | H7.S1.M5 | El portal decide por permisos y abre `/acceso/invitacion` | un acceso a medida entra a lo suyo; sin permisos no abre nada | `yarn test` + `playwright test` → verde | HECHO |
-| H7.S1.M6 | Dividir el PR: servidor primero, portal después | dos PR, cada uno con su commit revisado | `gh api .../pulls` → dos abiertos | BLOQUEADO: DECISION_REQUIRED, esta sesión solo tiene permiso para subir a su rama; lo decide el usuario |
+| H7.S1.M6 | Dividir el PR: servidor primero, portal después | dos PR, cada uno con su commit revisado | `gh api .../pulls` → dos abiertos | DESCARTADO: la orquestadora decidió un PR único, con lo de E7 adentro |
 
 ## H5 — Cierre
-**CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+**CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 ### H5.S1 — Regresión y entrega
-**CA:** ver H5. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+**CA:** ver H5. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Regresión y gates | todo en verde | `./gradlew :servicios:publicidad:check` + verificadores → verde | A MEDIAS: suites y verificadores en verde; el barrido falla por 7 avisos en archivos de E7 |
+| H5.S1.M1 | Regresión y gates | todo en verde | `./gradlew :servicios:publicidad:check` + verificadores → verde | HECHO |
 | H5.S1.M2 | REPORTE.md y PR a `dev` | PR abierto, sin fusionar | `gh api .../pulls` → abierto | HECHO |
 
 ## Cambios al plan durante la ejecución

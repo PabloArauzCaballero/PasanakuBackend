@@ -39,6 +39,10 @@ public class EsperaDeReintentos {
         return espera.compareTo(tope) > 0 ? tope : espera;
     }
 
+    int avisarDesde() {
+        return avisarDesde;
+    }
+
     boolean hayQueAvisar(int fallidos) {
         return fallidos >= avisarDesde;
     }

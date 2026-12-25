@@ -18,13 +18,8 @@ import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
-import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
-import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio.Cuenta;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
-import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.web.SociosController;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,49 +58,6 @@ class ExpedienteDeSocioWebTest {
     @MockitoBean
     private CribarExpediente cribar;
 
-    static ExpedientesDeSocio.Vista vista() {
-        var ahora = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
-        return new ExpedientesDeSocio.Vista(
-                new Ficha(
-                        SOCIO,
-                        "Comercio de prueba",
-                        "1234567",
-                        "SEPREC-1",
-                        "Calle de prueba 1",
-                        "POSTULADO",
-                        null,
-                        UUID.randomUUID(),
-                        "BORRADOR",
-                        null,
-                        null,
-                        false,
-                        null,
-                        Sesiones.USUARIO,
-                        null,
-                        ahora,
-                        3,
-                        "Comercio",
-                        "contacto@ejemplo.bo",
-                        null),
-                List.of(),
-                Optional.of(Cuenta.leida("****4321", "PENDIENTE")),
-                List.of("DOCUMENTO_NIT", "CRIBADO"),
-                true,
-                true,
-                Optional.empty(),
-                List.of(new BeneficiarioFinal(
-                        UUID.randomUUID(),
-                        "Persona Duena",
-                        "1234567",
-                        BeneficiarioFinal.Criterio.PARTICIPACION,
-                        new java.math.BigDecimal("60.00"),
-                        false,
-                        null)),
-                "20",
-                Optional.empty(),
-                "DOCUMENTOS");
-    }
-
     @Test
     @DisplayName("abrir sin sesión: 401")
     void abrirSinSesion() throws Exception {
@@ -133,7 +85,7 @@ class ExpedienteDeSocioWebTest {
     @DisplayName(
             "abrir: 201 con el expediente BORRADOR, faltantes, versión, y la cuenta y el documento del beneficiario enmascarados")
     void abrirCreado() throws Exception {
-        when(cu143.abrir(any(), anyString(), any())).thenReturn(vista());
+        when(cu143.abrir(any(), anyString(), any())).thenReturn(VistaDeExpediente.vista());
         mvc.perform(post("/socios/expedientes")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES"))
                         .header("Idempotency-Key", UUID.randomUUID())
@@ -201,7 +153,11 @@ class ExpedienteDeSocioWebTest {
     void bandeja() throws Exception {
         var fila = new ExpedientesDeSocio.Fila(
                 new bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Resumen(
-                        SOCIO, "Comercio de prueba", "BORRADOR", vista().ficha().creadoEn(), UUID.randomUUID()),
+                        SOCIO,
+                        "Comercio de prueba",
+                        "BORRADOR",
+                        VistaDeExpediente.vista().ficha().creadoEn(),
+                        UUID.randomUUID()),
                 3);
         when(expedientes.listar(eq("BORRADOR"), eq(10), isNull(), any()))
                 .thenReturn(new ExpedientesDeSocio.Pagina(List.of(fila), Optional.of("c1")));
@@ -230,7 +186,7 @@ class ExpedienteDeSocioWebTest {
         UUID usuario = UUID.randomUUID();
         String cuerpo = "{\"usuarioId\":\"" + usuario + "\"}";
         when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), any()))
-                .thenReturn(vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU143-04", "sin kyc"))
                 .thenThrow(ErrorDeSocio.noDisponible("AP-CU143-08", "caido"));
         for (int i = 0; i < 3; i++) {
@@ -261,7 +217,7 @@ class ExpedienteDeSocioWebTest {
     @DisplayName("cribado: 200 con el resultado; sin representante 409 AP-CU143-05; sin sesión 401")
     void cribado() throws Exception {
         when(cribar.solicitar(eq(SOCIO), anyString(), any()))
-                .thenReturn(vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(new ErrorDeSocio(
                         409, "AP-CU143-05", "falta", java.util.Map.of("faltantes", List.of("REPRESENTANTE_LEGAL"))));
         mvc.perform(post("/socios/expedientes/" + SOCIO + "/cribado")
@@ -281,7 +237,7 @@ class ExpedienteDeSocioWebTest {
     @DisplayName("resolver: 200; quien abrió 403 AP-CU143-06; con faltantes 409 AP-CU143-05; decisión desconocida 400")
     void resolver() throws Exception {
         when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), any(), any()))
-                .thenReturn(vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU143-06"))
                 .thenThrow(new ErrorDeSocio(
                         409, "AP-CU143-05", "falta", java.util.Map.of("faltantes", List.of("CRIBADO"))));

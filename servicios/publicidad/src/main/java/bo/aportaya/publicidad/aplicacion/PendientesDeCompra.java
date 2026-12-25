@@ -41,9 +41,17 @@ final class PendientesDeCompra {
         this.diasDeRetencion = diasDeRetencion;
     }
 
-    int correr(int tope) {
-        var sistema = ContextoSesion.deSistema(
+    int trabadas() {
+        return cu.enTransaccion(sistema(), dsl -> compras.trabadas(dsl, espera.avisarDesde()));
+    }
+
+    private static ContextoSesion sistema() {
+        return ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+    }
+
+    int correr(int tope) {
+        var sistema = sistema();
         OffsetDateTime ahora = cu.ahora();
         int terminadas = 0;
         for (Compra c : cu.enTransaccion(

@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 41 / 45 — 91,1 %.** El CI de publicidad queda en rojo hasta que E7 corrija siete avisos del barrido en sus archivos.
+> **AVANCE: 43 / 46 — 93.5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -40,6 +40,8 @@
 | H6.S1.M14 | Las tres cuentas de demostración del portal tienen su rol | siembra en base nueva | PASS |
 | H7.S1.M1 a M4 | Permisos por acción y sucursal en ventas, entregas, sucursales, productos y fotos | `integrationTest` completo | PASS |
 | H7.S1.M5 | El portal decide por permisos | `yarn test`, `playwright test` | PASS |
+| H6.S1.M15 | Métrica `aportaya.publicidad.compras.trabadas` para la alarma de Operaciones | `--tests '*ComprasAMedias*'` | PASS |
+| H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
 ## A medias
@@ -50,25 +52,19 @@
 - Qué falta exactamente: que E1 suba su código, y una compra con los dos servicios levantados. **Núcleo se despliega antes que publicidad.**
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
-### H5.S1.M1 — Regresión y gates
-- Qué anda: las suites, la cobertura y los cinco verificadores de la bóveda.
-- Qué no anda: `testBarrido`. Quedan siete avisos en archivos de E7: un `100` escrito en `ConfiguracionDeSocios` y en
-  `BeneficiarioFinal`, y cinco archivos de 300 líneas o más.
-- Qué falta exactamente: que E7 los corrija en su rama, que entra primero, y volver a integrarla.
-- Dónde quedó: en la rama; compila. No los toqué para no chocar con sus cambios.
-
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H7.S1.M6 · dividir el PR | BLOQUEADO (`DECISION_REQUIRED`) | Esta sesión solo tiene permiso para subir a su rama. Lo decide el usuario |
+| H7.S1.M6 · dividir el PR | DESCARTADO | La orquestadora decidió un PR único, con lo de E7 adentro |
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
 ```text
 $ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
-integrationTest tests 331 fallos 0 omitidos 0
+BUILD SUCCESSFUL in 3m 33s
+integrationTest tests 332 fallos 0 omitidos 0
 test tests 124 fallos 0 omitidos 0
-testBarrido tests 2 fallos 2 omitidos 0     <- los siete avisos de E7
+testBarrido tests 2 fallos 0 omitidos 0
 webTest tests 178 fallos 0 omitidos 0
 verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
@@ -92,7 +88,7 @@ IDEMPOTENCIA | confirmarEntrega x2 misma clave -> PAGADA/PAGADA pagos en nucleo=
 
 Portal: `157 passed` (Vitest). Playwright: 59 de 60 en la pasada completa. Falló axe en tema claro, con los cajones recién
 abiertos: medía antes de que empezara la animación de entrada (con la vista quieta, 0 faltas en 4 mediciones). Se corrigió la
-espera, sin tocar la aserción, y las dos pruebas de axe pasaron 3 de 3; la suite completa no se repitió. Capturas de Ventas,
+espera, sin tocar la aserción, y las dos pruebas de axe pasaron 3 de 3; después la suite completa dio `60 passed`. Capturas de Ventas,
 Usuarios, Sucursales y Productos miradas de nuevo en 3 anchos y 2 temas. `80 passed` (chat-socios), sin cambios desde entonces.
 En una pasada anterior fallaron tres capturas porque Ventas desbordaba en tablet; se corrigió y se repitieron las afectadas (8 de 8).
 
@@ -143,6 +139,8 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 ## Desvíos del plan
 - Quitar fotos y guardados es una baja lógica, porque ningún servicio tiene permiso de borrar.
 - El aviso de miembros del chat salió de esta rama: el chat del portal sigue probado contra un doble.
+- Los siete avisos del barrido en archivos de E7 se corrigieron acá, por pedido de la orquestadora: se partieron archivos y las pruebas se movieron enteras.
+- Del commit 79c3c1b35 de E7 se tomaron dos arreglos (conteo de usuarios del paquete y resolución del expediente con el rol real); el resto ya estaba resuelto.
 - Se le quitó `VENTAS_ENTREGAR` a la plantilla ATENCION de E7: confirmaba, cobraba y recién después recibía 403.
 - Se corrigieron los bordes del chat en tema oscuro (`packages/chat-socios`), que salían blancos.
 - La demo usa ilustraciones propias en lugar de fotos de un tercero.
@@ -151,6 +149,8 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - **F8 · importante, fuera de alcance**: la entrega de anuncios falla con el rol real de base. Va en la tanda siguiente.
 - **F10 · de E5**: las fotos del chat no cargan en un entorno desplegado, porque su enlace apunta a una dirección interna.
 - El backoffice muestra la clave del objeto al moderar. Ya existe `GET /publicidad/piezas-creativas/{id}/contenido` para mostrar la foto.
+- La alarma sobre `aportaya.publicidad.compras.trabadas` todavía no está conectada: es de E6.
+- `docs/trabajo/2026-12-25-e7-kyp-proveedores/` viaja en esta rama sin su `REPORTE.md`, que tiene que escribir E7.
 - Una compra que nunca supo si su saldo se apartó conserva su unidad hasta 8 días. Cerrarla antes exige que núcleo deje consultar una retención por compra; hoy no existe esa operación.
 - Las rutas viejas de reseñas y sugerencias (CU-141, CU-142) dejan actuar a cualquier representante, sin mirar su permiso. Es del modelo de E7: se le informa.
 - WebP no se decodifica (Java no trae decodificador): solo se verifican sus medidas y su estructura.

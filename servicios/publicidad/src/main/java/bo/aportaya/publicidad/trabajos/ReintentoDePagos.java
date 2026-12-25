@@ -1,6 +1,9 @@
 package bo.aportaya.publicidad.trabajos;
 
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,9 +22,19 @@ public class ReintentoDePagos {
     private static final int POR_CORRIDA = 50;
 
     private final CU139ComprarAAliado compras;
+    private final AtomicInteger trabadas = new AtomicInteger();
 
-    public ReintentoDePagos(CU139ComprarAAliado compras) {
+    public ReintentoDePagos(CU139ComprarAAliado compras, MeterRegistry metricas) {
         this.compras = compras;
+        Gauge.builder("aportaya.publicidad.compras.trabadas", trabadas, AtomicInteger::get)
+                .description("Compras con plata apartada que ya no se arreglan solas: las tiene que mirar Operaciones")
+                .register(metricas);
+    }
+
+    /** Sin candado: cada replica mide lo mismo de la base, asi que ninguna queda informando un numero viejo. */
+    @Scheduled(fixedDelayString = "${aportaya.publicidad.entrega.reintento-intervalo}")
+    public void medir() {
+        trabadas.set(compras.trabadas());
     }
 
     @Scheduled(fixedDelayString = "${aportaya.publicidad.entrega.reintento-intervalo}")

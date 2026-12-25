@@ -34,6 +34,18 @@ public final class ComprasAMediasRepositorio {
                 .map(CompraAAliadoRepositorio::compra);
     }
 
+    /** Las que ya no se arreglan solas: un pago rechazado por regla, o demasiados intentos fallidos sin terminar. */
+    public int trabadas(DSLContext dsl, int intentos) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM publicidad.compra_a_aliado
+                         WHERE estado = 'PAGO_FALLIDO'
+                            OR (intentos_de_cierre >= ? AND estado IN ('PENDIENTE_RETENCION', 'RETENIDA', 'ENTREGA_CONFIRMADA'))
+                        """,
+                        intentos)
+                .get(0, Integer.class);
+    }
+
     public boolean postergar(DSLContext dsl, UUID compraId, int fallidos, OffsetDateTime proximo) {
         return dsl.execute(
                         """

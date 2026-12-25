@@ -109,7 +109,7 @@ class KypDelSocioWebTest {
             "editar el expediente: 200; versión vieja 409 AP-CU143-13; sin versión 400; portal 403; sin sesión 401")
     void editar() throws Exception {
         when(cargar.editar(eq(SOCIO), any(), eq(3), any()))
-                .thenReturn(ExpedienteDeSocioWebTest.vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.versionVieja("AP-CU143-13"));
         mvc.perform(operador(con(patch("/socios/expedientes/" + SOCIO), EDICION)))
                 .andExpect(status().isOk())
@@ -134,7 +134,7 @@ class KypDelSocioWebTest {
                                 && l.get(0).porcentaje().equals(new java.math.BigDecimal("60.00"))),
                         eq(3),
                         any()))
-                .thenReturn(ExpedienteDeSocioWebTest.vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(new ErrorDeSocio(422, "AP-CU143-14", "no cumple", java.util.Map.of()));
         String ruta = "/socios/expedientes/" + SOCIO + "/beneficiarios";
         mvc.perform(operador(con(put("/socios/expedientes/" + SOCIO + "/beneficiarios"), BENEFICIARIOS)))
@@ -152,7 +152,7 @@ class KypDelSocioWebTest {
     @DisplayName("enviar a revisión: 200; incompleto 409 con lo que falta; portal 403")
     void revision() throws Exception {
         when(cargar.enviarARevision(eq(SOCIO), anyInt(), any()))
-                .thenReturn(ExpedienteDeSocioWebTest.vista())
+                .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(new ErrorDeSocio(
                         409, "AP-CU143-05", "falta", java.util.Map.of("faltantes", List.of("DOCUMENTO_NIT"))));
         mvc.perform(operador(con(post("/socios/expedientes/" + SOCIO + "/revision"), "{\"version\":3}")))
