@@ -17,7 +17,7 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 | 7 | E7 | 120, y la 277 (falta confirmar que sea lo mismo) | dc28cc37d | `claude/e7-miembros-chat-20261225` | **No**: 5 archivos, todos generados o cifras | Vistos de R4 y R3. E7 probó ver los chats, no ver los ajenos y quitar a alguien; **contestar y bloquear, sin probar**: los prueba E3 |
 | 8 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
 | 9 | E8, con V1 | 63, 215, 224 | 045ff96ec | `-h5` | Sin respuesta | Visto de R2 |
-| 10 | E9 | 111, 127 | c82a92772 | por confirmar | Sin respuesta | Visto de R3 |
+| 10 | E9 | 111, 127 | c82a92772 | `claude/e9-motor-links-20261225-fotos` | **Sí**, solo el texto; E9 corre las pruebas de los seis módulos sobre esa unión | Esas pruebas y el visto de R3 |
 | 11 | E10 | 202 (webs) y 249 (no frena) | ca1d5d9bb, 7b7183a54, 338e69ed6 | por confirmar | Sin respuesta | Mirar el ingreso con la clave incorrecta; visto de R6 |
 
 ## El día del sí
