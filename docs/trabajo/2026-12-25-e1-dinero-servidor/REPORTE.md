@@ -54,6 +54,9 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | P0 | E1 | Con cualquier tarifa cargada, `nucleo-financiero` no podía leer la respuesta de `tarifas`: ni retiro ni pago | Ignora los campos que no usa. También va en #991 |
 | P0 | R1 | Otra cuenta podía cotizar antes por Bs 1 con la misma referencia y clave, y el retiro o el QR usaban ese precio | La cotización es de la cuenta que la pide (#991, integrado). Retirar 100,00 deja 97,00 y pagar 120,00 le deja 114,00 al negocio |
 | P1 | R1 | Dos toques al retirar: el segundo recibía un rechazo | Los dos reciben la misma orden; la confirmación se gasta una vez |
+| P2 | R1, E11 | Varios envíos juntos del primer retiro a una cuenta: cada tanto uno recibía un 409 de la base | Se turnan por cuenta. 250 cuentas nuevas con ocho envíos cada una: ninguna falla (`CU11MismaCuentaALaVez`; en rojo antes del arreglo) |
+| P2 | E1 | Si la cuenta ya era de otra persona, la base respondía un error en vez de un rechazo | Se rechaza con AP-CU11-04 y no se pisa |
+| Prueba | E1 | `CU17Listado` fallaba al azar cuando un UUID contenía «777» | Busca el importe, no los dígitos |
 | P1 | R1 | Una clave ya usada en una transferencia marcaba como usado el QR de otro | Se rechaza (AP-CU12-06) y el QR queda intacto |
 | P1 | R1 | El registro escribía importes junto al identificador de la persona | Solo identificadores |
 | P1 | T2 | Con varios toques al pagar, algunos leían «no se te cobró nada» aunque se cobró | Todos reciben el comprobante; ante la duda, no se afirma que no se cobró |
