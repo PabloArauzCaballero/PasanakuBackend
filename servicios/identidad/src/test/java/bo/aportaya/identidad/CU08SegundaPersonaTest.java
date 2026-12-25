@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
@@ -136,7 +135,7 @@ class CU08SegundaPersonaTest extends BaseDeDosPersonas {
                 .nombres("Sintetica")
                 .apellidos("Prueba")
                 .correo("alta." + UUID.randomUUID() + "@correo.example")
-                .telefono("+59175" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000))
+                .telefono(TelefonosDePrueba.unico())
                 .fechaNacimiento(LocalDate.of(1990, 1, 1))
                 .departamento("SISTEMAS")
                 .cargo("Analista de prueba")
