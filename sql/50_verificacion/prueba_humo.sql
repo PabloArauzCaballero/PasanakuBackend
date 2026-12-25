@@ -573,6 +573,14 @@ SELECT pg_temp.debe_fallar('R-CTB-16 el mismo comprobante escrito distinto', $q$
           'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', ' zz1')
 $q$);
 
+SELECT pg_temp.debe_fallar('R-CTB-04 pagar un centavo más que el saldo', $q$
+  INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
+  SELECT f.id, f.monto - erp.fn_ctb_saldado('FACTURA', f.id) + 0.01, 'BOB', now(),
+         'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', 'ZZ-2'
+    FROM factura_proveedor f WHERE f.id = 'aa000000-0000-0000-0000-000000000050'
+$q$);
+
 -- R-CTB-06 · no se cobra más de lo que se debe
 SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,

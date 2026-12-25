@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>**El saldo nunca queda negativo** (R-CTB-04). La factura se lee con {@code FOR
  * UPDATE}: sin bloquear, dos pagos simultaneos leen el mismo monto pagado y los dos
- * pasan. La base lo atraparia despues, pero para entonces el error ya salio del sistema
+ * pasan. La base tambien lo frena, bajo el mismo candado: por fuera del servicio saldria
  * como dos transferencias.
  */
 @Service
