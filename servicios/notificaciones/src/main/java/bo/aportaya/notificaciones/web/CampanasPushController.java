@@ -2,7 +2,7 @@ package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Campana;
+import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.web.generado.CampanasPushApi;
 import bo.aportaya.notificaciones.web.generado.modelo.CampanaPush;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaAprobacionDeCampana;

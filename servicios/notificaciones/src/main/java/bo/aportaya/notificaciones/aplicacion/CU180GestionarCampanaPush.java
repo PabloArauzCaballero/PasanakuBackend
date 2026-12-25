@@ -1,11 +1,11 @@
 package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.dominio.Canal;
+import bo.aportaya.notificaciones.dominio.campanas.Campana;
+import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Campana;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Contenido;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

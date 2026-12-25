@@ -3,11 +3,12 @@ package bo.aportaya.notificaciones.campanas;
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU181EnviarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
+import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
+import bo.aportaya.notificaciones.dominio.campanas.Campana;
+import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Campana;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Contenido;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.push.CanalesDePush;
@@ -24,6 +25,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
@@ -232,5 +234,18 @@ abstract class BaseDeCampanas {
     String motivoDe(UUID campana) {
         return (String) fixtura.fetchValue(
                 "SELECT motivo FROM notificaciones.destinatario_campana WHERE campana_id = ?", campana);
+    }
+
+    Optional<Integer> medida(UUID campana, String codigo) {
+        return medicion.resultados(campana, autora).stream()
+                .filter(m -> m.codigo().equals(codigo))
+                .map(Medida::valor)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    static ContextoSesion sesionDe(UUID persona) {
+        return ContextoSesion.de(
+                persona, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 }

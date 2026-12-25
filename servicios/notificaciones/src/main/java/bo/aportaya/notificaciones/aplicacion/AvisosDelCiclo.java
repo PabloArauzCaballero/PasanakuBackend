@@ -42,6 +42,8 @@ public class AvisosDelCiclo {
     static final String CONSUMIDOR_NO_APLICADO = "notificaciones.aporte_no_aplicado";
     /** Marca por pago en {@code evento_consumido} (id = pagoId): el cobro de ese pago ya se vio. */
     static final String MARCA_PAGO_VISTO = "notificaciones.pago_cobrado_visto";
+    /** Marca por pago (id = pagoId): ese pago ya se miro como posible conversion de una campana push. */
+    static final String MARCA_CONVERSION = "notificaciones.conversion_de_campana";
     /** El unico tipo de cobro con plantilla de «aporte registrado» (pacto aportes-notificaciones-aporte-cobrado). */
     static final String TIPO_AVISADO = "APORTE_PERIODICO";
 
@@ -56,16 +58,19 @@ public class AvisosDelCiclo {
     private final Consumidos consumidos;
     private final NotificacionRepositorio notificaciones;
     private final CU80DespacharNotificacion cu80;
+    private final CU182MedirCampanaPush campanas;
 
     public AvisosDelCiclo(
             Datos datos,
             NotificacionRepositorio notificaciones,
             CU80DespacharNotificacion cu80,
+            CU182MedirCampanaPush campanas,
             @Value("${aportaya.esquema}") String esquema) {
         this.datos = datos;
         this.consumidos = new Consumidos(esquema);
         this.notificaciones = notificaciones;
         this.cu80 = cu80;
+        this.campanas = campanas;
     }
 
     @Transactional
@@ -138,6 +143,14 @@ public class AvisosDelCiclo {
                 throw new AvisoTodaviaSinPreparar(aplicado.pagoId());
             }
             cu80.confirmarEn(dsl, claveDelHecho(aplicado.pagoId()), ctx);
+            // CU-182: la conversion se cuenta con el pago ya aplicado en el mayor, y una vez por pago aunque el hecho
+            // se
+            // re-emita con otro id. Sin aviso preparado no se sabe quien pago: no se cuenta, y no se inventa.
+            if (consumidos.registrar(dsl, aplicado.pagoId(), MARCA_CONVERSION)) {
+                notificaciones
+                        .usuarioDelHecho(dsl, claveDelHecho(aplicado.pagoId()))
+                        .ifPresent(usuario -> campanas.convertirAhora(dsl, usuario, "PAGAR_APORTE"));
+            }
             return Resultado.CONFIRMADO;
         });
     }

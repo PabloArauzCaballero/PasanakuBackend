@@ -1,0 +1,28 @@
+{
+ "productor": "identidad",
+ "consumidor": "notificaciones",
+ "topico": "aportaya.identidad.consentimiento_marketing_cambiado",
+ "tipo": "identidad.consentimiento_marketing_cambiado",
+ "version": 1,
+ "descripcion": "La persona acepto o retiro los avisos comerciales en un canal. Solo identificadores y la decision. Gana la mas nueva por ocurridoEn; con la misma hora, el retiro. PROPUESTO por notificaciones (ADR-086): identidad todavia no lo publica.",
+ "agregado": "consentimiento",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "usuarioId",
+  "canal",
+  "otorgado",
+  "versionTexto",
+  "ocurridoEn"
+ ],
+ "ejemplo": {
+  "usuarioId": "e8000000-0000-4000-8000-0000000000a1",
+  "canal": "PUSH",
+  "otorgado": true,
+  "versionTexto": "v1",
+  "ocurridoEn": "2026-12-25T15:00:00Z"
+ }
+}

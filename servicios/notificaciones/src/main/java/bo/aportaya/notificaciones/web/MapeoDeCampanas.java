@@ -1,10 +1,10 @@
 package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
+import bo.aportaya.notificaciones.dominio.campanas.Campana;
+import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Campana;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Contenido;
 import bo.aportaya.notificaciones.web.generado.modelo.CampanaPush;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaCampanaPush;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaEdicionDeCampana;

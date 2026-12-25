@@ -4,17 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush.ResultadoDePrueba;
-import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
 import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
+import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio.Contenido;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,21 +18,8 @@ import org.junit.jupiter.api.Test;
 /** CU-180 · armar, probar y aprobar; CU-182 · medir sin inventar. */
 class CU180YCU182CampanaPushTest extends BaseDeCampanas {
 
-    private Optional<Integer> medida(UUID campana, String codigo) {
-        return medicion.resultados(campana, autora).stream()
-                .filter(m -> m.codigo().equals(codigo))
-                .map(Medida::valor)
-                .findFirst()
-                .orElseThrow();
-    }
-
     private int convertir(UUID persona, java.time.OffsetDateTime cuando) {
         return this.<Integer>en(dsl -> medicion.convertir(dsl, persona, "PAGAR_APORTE", cuando));
-    }
-
-    private static ContextoSesion sesionDe(UUID persona) {
-        return ContextoSesion.de(
-                persona, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     @Test

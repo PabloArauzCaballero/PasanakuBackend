@@ -132,6 +132,10 @@ public class CU182MedirCampanaPush {
         return destinatarios.registrarConversion(dsl, usuarioId, objetivo, cuando.minus(VENTANA_DE_CONVERSION), cuando);
     }
 
+    public int convertirAhora(org.jooq.DSLContext dsl, UUID usuarioId, String objetivo) {
+        return convertir(dsl, usuarioId, objetivo, ahora());
+    }
+
     private static Medida medida(String codigo, String nombre, boolean medible, int valor, String definicion) {
         return new Medida(codigo, nombre, medible ? Optional.of(valor) : Optional.empty(), definicion);
     }

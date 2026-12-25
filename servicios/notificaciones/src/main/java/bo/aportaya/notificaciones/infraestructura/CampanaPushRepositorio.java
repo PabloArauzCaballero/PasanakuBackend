@@ -1,5 +1,7 @@
 package bo.aportaya.notificaciones.infraestructura;
 
+import bo.aportaya.notificaciones.dominio.campanas.Campana;
+import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
 import java.time.LocalTime;
@@ -21,27 +23,6 @@ public class CampanaPushRepositorio {
                    edicion, revisada_por, revisada_en, motivo_rechazo, preparada_en, finalizada_en
               FROM notificaciones.campana_push
             """;
-
-    public record Campana(
-            UUID id,
-            String nombre,
-            TextoDeCampana texto,
-            String publico,
-            String objetivo,
-            String estado,
-            Optional<OffsetDateTime> programadaPara,
-            UUID creadaPor,
-            OffsetDateTime creadaEn,
-            int edicion,
-            Optional<UUID> revisadaPor,
-            Optional<OffsetDateTime> revisadaEn,
-            Optional<String> motivoRechazo,
-            Optional<OffsetDateTime> preparadaEn,
-            Optional<OffsetDateTime> finalizadaEn) {}
-
-    /** Lo que escribe quien arma la campana. */
-    public record Contenido(
-            String nombre, TextoDeCampana texto, String publico, String objetivo, OffsetDateTime programadaPara) {}
 
     /** Vacio si esa clave ya creo una campana: el reintento la lee, no crea otra. */
     public Optional<UUID> crear(DSLContext dsl, Contenido c, UUID autor, UUID clave, OffsetDateTime ahora) {

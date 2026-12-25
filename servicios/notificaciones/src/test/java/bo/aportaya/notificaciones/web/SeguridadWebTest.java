@@ -48,4 +48,10 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos gestionarAvisosInternos;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush cu180GestionarCampanaPush;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush cu182MedirCampanaPush;
 }
