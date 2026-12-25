@@ -1,0 +1,78 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarMiMedidaDeCuenta",
+  "metodo": "get",
+  "ruta": "/identidad/medidas-cuenta/mia",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "hayMedida": true,
+        "expedienteId": "c5b5beb3-51d7-46e3-8462-c850178d3596",
+        "causal": "causal",
+        "motivo": "motivo",
+        "textos": [
+          {
+            "tipo": "HECHOS",
+            "texto": "texto",
+            "escritoEn": "2026-01-15T10:30:00Z",
+            "revision": "revision",
+            "observacion": "observacion"
+          }
+        ],
+        "estado": "estado",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "descargoPresentado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "hayMedida": false,
+        "expedienteId": "c5b5beb3-51d7-46e3-8462-c850178d3596",
+        "causal": "causal",
+        "motivo": "motivo",
+        "textos": [],
+        "estado": "estado",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "descargoPresentado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "hayMedida": true,
+        "expedienteId": "c5b5beb3-51d7-46e3-8462-c850178d3596",
+        "causal": "causal",
+        "motivo": "motivo",
+        "textos": [
+          {
+            "tipo": "HECHOS",
+            "texto": "texto",
+            "escritoEn": "2026-01-15T10:30:00Z",
+            "revision": "revision",
+            "observacion": "observacion"
+          }
+        ],
+        "estado": "estado",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "descargoPresentado": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU134-13",
+        "mensaje": "Sin texto para la persona",
+        "detalle": {},
+        "trazaId": "traza-consultarMiMedidaDeCuenta-rechazo"
+      }
+    }
+  }
+}
