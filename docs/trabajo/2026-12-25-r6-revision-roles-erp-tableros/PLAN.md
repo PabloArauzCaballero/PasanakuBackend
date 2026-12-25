@@ -62,6 +62,17 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M17 | E14, tres personas y cierre del mes en de9df1ef2 | Veredicto enviado | Ataques con `svc_erp` y dos sesiones → no aprobado, detalle reservado | HECHO |
 | H3.S1.M18 | E13, unión de dos partes en 727121b83 | Veredicto enviado | Ataques repetidos y 57 pruebas → aprobado | HECHO |
 | H3.S1.M19 | E13, alta y cambios con segunda persona en 576f65b6f | Veredicto enviado | Ataques con base real, dos sesiones y pantallas → aprobado, mejoras reservadas | HECHO |
+| H3.S1.M20 | E13, suite completa forzada de 576f65b6f | Aprobación retirada | `--rerun` y sonda → un hallazgo, detalle reservado | HECHO |
+| H3.S1.M21 | #1028, 48bc3410a | Veredicto enviado | Cuatro dueños de base → aprobado | HECHO |
+| H3.S1.M22 | #1031, bc770d705 | Veredicto enviado | Guion propio y contraejemplo → aprobado | HECHO |
+| H3.S1.M23 | #1029, 629b55b72 | Veredicto enviado | Dos sesiones de base, suites y pantallas → aprobado | HECHO |
+| H3.S1.M24 | E16, PDF y CSV en e453efed9 | Veredicto enviado | Descargas trabadas y LibreOffice → aprobado | HECHO |
+| H3.S1.M25 | E16, correcciones en 89e6b3720 | Veredicto enviado | Ataques al registro → no aprobado, detalle reservado | HECHO |
+| H3.S1.M26 | #1038, 8179b88fa | Veredicto enviado | Once servicios arrancados → aprobado | HECHO |
+| H3.S1.M27 | #1018, 5362aacbc | Veredicto enviado | Kong real → aprobado | HECHO |
+| H3.S1.M28 | E13, 4cdd55acf | Veredicto enviado | Prueba del guion y dirigidas → aprobado | HECHO |
+| H3.S1.M29 | E13, 9e6462d82 y 86f5a577f | Veredicto enviado | Suite forzada y ataques → en espera de una base nueva | HECHO |
+| H3.S1.M30 | E14, d28ad8ad3 | Veredicto enviado | Servidor, base y Kafka reales → no aprobado, detalle reservado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |

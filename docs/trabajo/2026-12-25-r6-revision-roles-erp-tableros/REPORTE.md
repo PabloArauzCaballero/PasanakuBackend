@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 26 — 88,5 %.**
+> **AVANCE: 34 / 37 — 91,9 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -26,6 +26,17 @@
 | H3.S1.M17 | Lote nuevo de E14 revisado en de9df1ef2 | `:servicios:erp:integrationTest` y dos sesiones de base | No aprobado; 160 pruebas suyas sin fallas; detalle enviado a su dueña |
 | H3.S1.M18 | Unión de E13 aprobada en 727121b83 | `contractTest` de `comun-pruebas` y dirigidas de identidad | 57 pruebas, 0 fallas |
 | H3.S1.M19 | E13 aprobada en 576f65b6f | Ataques con `svc_identidad`, dirigidas de identidad y Playwright | 14 pruebas suyas y 36 recorridos, 0 fallas; pantallas con backend simulado |
+| H3.S1.M20 | E13, suite completa forzada de 576f65b6f | Suite de identidad forzada | 1 falla intermitente; aprobación retirada; detalle enviado a su dueña |
+| H3.S1.M21 | #1028, 48bc3410a | `aplicar-esquema.sh` sobre PostgreSQL 16 desechable | Frena sin tocar la base; aprobado |
+| H3.S1.M22 | #1031, bc770d705 | `test_entradas_de_pruebas.py` y corridas posteriores | 94 tareas, 10 de 10 casos; aprobado con una mejora |
+| H3.S1.M23 | #1029, 629b55b72 | `:servicios:erp` y `:servicios:nucleo-financiero` | 943 pruebas en eb4fe3998 y 52 en la punta final, 0 fallas |
+| H3.S1.M24 | E16, PDF y CSV en e453efed9 | `:plataforma:comun-documentos:test` | 74 pruebas, 0 fallas |
+| H3.S1.M25 | E16, correcciones en 89e6b3720 | `:servicios:auditoria` y subida de esquema | 327 pruebas sin fallas; un hallazgo enviado a su dueña |
+| H3.S1.M26 | #1038, 8179b88fa | Arranque real con perfil de producción | Ninguno arranca sin su cuenta; aprobado |
+| H3.S1.M27 | #1018, 5362aacbc | 42 variantes de ruta y guardia propia | Ninguna llega al ERP; aprobado |
+| H3.S1.M28 | E13, 4cdd55acf | `probar_duenio_del_esquema.sh` y 24 dirigidas | 0 fallas; aprobado |
+| H3.S1.M29 | E13, 9e6462d82 y 86f5a577f | `:servicios:identidad` completa | 1.029 pruebas de identidad sin fallas; esperan integrar #993 |
+| H3.S1.M30 | E14, d28ad8ad3 | `:servicios:erp` y recorrido real en pantalla | 269 pruebas sin fallas; tres hallazgos enviados a su dueña |
 
 ## A medias
 ninguna
@@ -42,7 +53,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M19. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M30. La aprobación de M19 se retiró en M20. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
