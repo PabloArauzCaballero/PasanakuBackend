@@ -1,11 +1,11 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.dominio.ActoConfirmado;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -53,6 +53,7 @@ public class PagarCuotaConfirmada {
             Optional<ConfirmacionDePago.Presentada> confirmacion,
             boolean periodoAbierto,
             Optional<HechosDeGrupos.Rotulo> rotulo,
+            Optional<Instant> participaDesde,
             ContextoSesion ctx) {
         // Antes que la confirmacion: sin saldo no se gasta el segundo factor de la persona.
         saldos.exigirQueAlcance(clave, obligacionId, ctx);
@@ -60,7 +61,7 @@ public class PagarCuotaConfirmada {
         porConfirmar
                 .filter(p -> !p.esCero())
                 .ifPresent(p ->
-                        confirmaciones.exigir(ActoConfirmado.PAGO_CUOTA, obligacionId, p, clave, confirmacion, ctx));
+                        confirmaciones.exigirParaLaCuota(obligacionId, p, clave, confirmacion, participaDesde, ctx));
         return cobro.pagarConSaldo(clave, obligacionId, porConfirmar, periodoAbierto, rotulo, ctx);
     }
 

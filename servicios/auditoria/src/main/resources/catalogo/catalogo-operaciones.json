@@ -2185,19 +2185,19 @@
       {
         "codigo": "AP-CU21-13",
         "http": null,
-        "condicion": "CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "condicion": "CONFIRMACION_REQUERIDA · falta el segundo factor (4.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU21-14",
         "http": null,
-        "condicion": "CONFIRMACION_INVALIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "condicion": "CONFIRMACION_INVALIDA · el segundo factor no vale para esto (4.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU21-17",
         "http": null,
-        "condicion": "GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite",
+        "condicion": "GRUPO_POSTERIOR_A_LA_CLAVE · en la espera tras recuperar la clave, la cuota de un grupo al que entro despues (4.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -155,7 +155,7 @@ export const ErroresCU21 = {
 | `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Pagar la cuota con saldo, o encender el pago automático, sin el segundo factor. No se cobra nada |
 | `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) La confirmación venció, es de otra persona, de otro acto o de otra cuota, o cambió el pendiente. También la que es anterior al último cambio del pago automático |
 | `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
-| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
+| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) En las 24 horas después de recuperar la clave, la cuota es de un grupo al que la persona entró después, o no se puede saber. No se cobra nada |
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 
