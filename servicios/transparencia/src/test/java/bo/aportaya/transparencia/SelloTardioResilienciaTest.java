@@ -65,6 +65,31 @@ class SelloTardioResilienciaTest extends BaseDeSelloContraServiciosReales {
     }
 
     @Test
+    @DisplayName("el primer aviso de un grupo sale antes que su primer asiento: se espera, y pasada la espera se sella")
+    void primerAsientoDespuesDelAviso() {
+        UUID recien = fixtura.grupo();
+        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
+        asiento(recien, ahora.minusSeconds(1), "PAGO", "100.00");
+        assertThatThrownBy(() -> avisar(recien, ahora.minusSeconds(2)))
+                .as("puede faltar el resto de sus asientos")
+                .hasMessageContaining("no tiene hechos");
+        assertThat(sellado(recien)).isEmpty();
+
+        UUID grupo = fixtura.grupo();
+        OffsetDateTime cuando = AHORA.minusMinutes(1);
+        UUID a = asiento(grupo, cuando.plusNanos(86_000_000), "PAGO", "100.00");
+        UUID b = asiento(grupo, cuando.plusNanos(190_000_000), "PAGO", "100.00");
+        avisar(grupo, cuando);
+        assertThat(sellado(grupo)).containsExactly("2:" + a, "2:" + b);
+        assertThat(integra(grupo)).isTrue();
+
+        UUID vacio = fixtura.grupo();
+        assertThatThrownBy(() -> avisar(vacio, cuando))
+                .as("sin ningun asiento el nucleo no escribio lo suyo: a la cola, que alguien lo mire")
+                .hasMessageContaining("no tiene hechos");
+    }
+
+    @Test
     @DisplayName("un aviso con fecha futura sella hasta ahora y no tapa lo que ocurra despues")
     void futuro() {
         UUID grupo = fixtura.grupo();

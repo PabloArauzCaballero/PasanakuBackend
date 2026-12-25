@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 16 / 16 — 100 %.**
 
 # Reporte — Los grupos nuevos vuelven a sellar su historia (E10)
 
@@ -21,8 +21,9 @@
 | H1.S2.M6 | A mano se exige `asientoId`; un bloque sellado con el orden anterior verifica | web y PostgreSQL | PASS |
 | H2.S1.M1 | Los avisos que R2 vio caer en la cadena de #1048 son de este defecto: `AP-CU72-08`, 5 avisos × 7 intentos | 17 servicios y Kafka reales | [salida](./evidencia/cadena-1048.txt) |
 | H2.S1.M2 | Reprocesados: 3 sellos, 7 asientos una vez cada uno. Otra vez: 5 `DUPLICADO` y base idéntica | runbook | PASS |
-| H2.S1.M3 | Dos recorridos completos con este cambio: 11 de 11 avisos sellados, ninguno en la cola | `ciclo_central_recorrido.py` | PASS |
+| H2.S1.M3 | Dos recorridos completos con este cambio: 11 de 11 avisos sellados, ninguno en la cola. En otra corrida cayó uno: ver H2.S1.M5 | `ciclo_central_recorrido.py` | PASS |
 | H2.S1.M4 | El comando del procedimiento no arrancaba para ningún servicio; corregido | `docker compose run` | PASS |
+| H2.S1.M5 | Corregido un defecto de este mismo cambio: si el primer aviso de un grupo salía antes que su primer asiento (86 ms en la cadena real), terminaba en la cola. No se perdía nada: lo recogía el aviso siguiente | rojo y verde con el núcleo real, `SelloTardioResilienciaTest` | PASS |
 
 ## A medias
 ninguna

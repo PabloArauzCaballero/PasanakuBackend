@@ -105,14 +105,18 @@ public class CU72SellarAlRecaudarseElPeriodo {
             return new Salida(Resultado.YA_CUBIERTO, null);
         }
         // Un bloque no cubre lo que todavia no paso: con la fecha adelantada de un aviso, lo que ocurriera despues
-        // dentro de
-        // esa ventana se daria por sellado.
+        // dentro
+        // de esa ventana se daria por sellado.
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        boolean pasoLaEspera = !hasta.plus(esperaDeAsientos).isAfter(ahora);
+        // El primer aviso de un grupo puede salir antes que su primer asiento, y mirando solo hasta el aviso no
+        // apareceria nunca: pasada la espera, el primer bloque llega hasta ahora.
+        boolean primeroHastaAhora = ultimo.isEmpty() && pasoLaEspera && sello.empiezaDespuesDe(grupoId, hasta);
         var bloque = sello.sellarAlDia(
                 grupoId,
                 motivo,
                 ultimo,
-                hasta.isAfter(ahora) ? ahora : hasta,
+                primeroHastaAhora || hasta.isAfter(ahora) ? ahora : hasta,
                 () -> datos.conContexto(ctx, dsl -> cadenas.asientosSellados(dsl, grupoId)),
                 ctx);
         if (bloque.isPresent()) {
@@ -121,7 +125,7 @@ public class CU72SellarAlRecaudarseElPeriodo {
         // Nada nuevo. Si el aviso es de recien, su asiento puede estar en camino: se reintenta. Si no, otro aviso ya
         // sello
         // lo suyo (dos a la vez) y esto termino bien; lo que apareciera despues lo recoge el sello siguiente.
-        if (hasta.plus(esperaDeAsientos).isAfter(ahora)) {
+        if (!pasoLaEspera) {
             throw CU72SellarDesdeElMayor.sinHechos();
         }
         return new Salida(Resultado.YA_SELLADO, null);

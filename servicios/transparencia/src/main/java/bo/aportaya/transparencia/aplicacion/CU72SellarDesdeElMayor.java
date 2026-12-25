@@ -106,6 +106,14 @@ public class CU72SellarDesdeElMayor {
                 sello.sellarSinPisar(new EntradaBloque(grupoId, motivo, hechos, desde, tope, excepciones), ctx));
     }
 
+    /** Si el primer asiento del grupo no entra en una ventana que termina ahi. Falso si no tiene ninguno. */
+    boolean empiezaDespuesDe(UUID grupoId, OffsetDateTime hasta) {
+        return preguntar(puerto -> puerto.primero(grupoId))
+                .ocurridoEn()
+                .map(primero -> !hasta.truncatedTo(ChronoUnit.MICROS).isAfter(primero.truncatedTo(ChronoUnit.MICROS)))
+                .orElse(false);
+    }
+
     private static List<CU72SellarBloque.Hecho> sinSellar(List<CU72SellarBloque.Hecho> hechos, Set<String> sellados) {
         return hechos.stream()
                 .filter(h -> !sellados.contains(h.campos().getOrDefault("asientoId", "")))
