@@ -124,7 +124,8 @@ void main() {
   );
 
   for (final (estado, codigo) in const [
-    (503, 'AP-CU00-03'), // se venció el plazo y no se sabe cómo terminó
+    (503, 'AP-CU00-03'), // otro servicio no respondió
+    (503, 'AP-CU00-04'), // se venció el plazo y no se sabe cómo terminó
     (422, 'AP-CU999-99'), // uno que esta versión de la app no conoce
     (500, 'AP-INT-500'),
   ]) {
