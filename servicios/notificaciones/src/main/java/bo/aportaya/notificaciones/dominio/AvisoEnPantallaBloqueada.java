@@ -117,7 +117,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "El retiro del negocio no se completó",
                     "El dinero volvió al saldo del negocio.",
                     BANDEJA),
-            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
+            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá el detalle en la app.", BANDEJA),
             hecho(
                     "REPARTO_COMPLETA_BOLSA",
                     "Terminó tu pasanaku y hay novedades",
