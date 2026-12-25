@@ -49,6 +49,7 @@ comun-pruebas test BUILD SUCCESSFUL
 - Un obligatorio que espera lugar en el correo no salta al teléfono mientras tanto. En la app está desde el primer momento.
 
 ## Decisiones y ambigüedades
-- «Obligatorio» incluye todo aviso obligatorio del catálogo salvo ocho que solo confirman que algo salió bien (por ejemplo, «te
-  acreditamos la recarga»). «Te acreditamos tu turno» es uno de esos: queda en la app y el teléfono. A confirmar con la orquestadora.
+- «Obligatorio» incluye todo aviso obligatorio del catálogo salvo siete que solo confirman que algo salió bien (por ejemplo, «te
+  acreditamos la recarga»). «Te acreditamos tu turno» sí sale por correo, por decisión de la orquestadora: así se
+  nota rápido un cobro indebido.
 - Los 200 reservados son una estimación: hay que ajustarlos con el uso real.

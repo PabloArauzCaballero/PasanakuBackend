@@ -14,11 +14,13 @@ public enum PrioridadDelCorreo {
     /** Queda en la app y en el telefono. */
     SOLO_EN_LA_APP;
 
-    /** Obligatorios que solo confirman que algo salio bien: no compiten por el tope. Los demas obligatorios si salen. */
+    /**
+     * Obligatorios que solo confirman que algo salio bien: no compiten por el tope. Los demas obligatorios si salen, y
+     * tambien «te acreditamos tu turno»: es la plata mas grande que recibe y asi se nota rapido un cobro indebido.
+     */
     private static final Set<String> CONFIRMACIONES = Set.of(
             "APORTE_ACREDITADO",
             "COMISION_COBRADA",
-            "ENTREGA_ACREDITADA",
             "FACTURA_EMITIDA",
             "RECARGA_ACREDITADA",
             "RETIRO_EJECUTADO",
