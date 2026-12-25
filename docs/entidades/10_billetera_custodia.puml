@@ -646,6 +646,8 @@ entity "cuenta_billetera" as ctabill {
   moneda : CHAR(3)
   estado : VARCHAR(25) <<CK, IDX>>
   nivel_debida_diligencia : VARCHAR(15) <<CK>>
+  freno_version : BIGINT <<NULL>>
+  frenada_en : TIMESTAMPTZ <<NULL>>
   nivel_desde : TIMESTAMPTZ <<NULL>>
   saldo_disponible : DECIMAL(16,2)
   saldo_retenido : DECIMAL(16,2)
@@ -833,6 +835,10 @@ entity "orden_retiro" as oretiro {
   clave_idempotencia : VARCHAR(100)
   solicitada_en : TIMESTAMPTZ
   pagada_en : TIMESTAMPTZ <<NULL>>
+  liberacion_propuesta_por : UUID <<NULL>>
+  liberacion_propuesta_en : TIMESTAMPTZ <<NULL>>
+  liberada_por : UUID <<NULL>>
+  liberada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "reparto_del_cierre" as repcierre {

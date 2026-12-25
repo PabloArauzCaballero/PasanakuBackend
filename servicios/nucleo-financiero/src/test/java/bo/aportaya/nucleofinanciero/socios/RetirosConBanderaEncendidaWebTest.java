@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.socios;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -50,7 +51,7 @@ class RetirosConBanderaEncendidaWebTest {
     @DisplayName("bandera true: el retiro del ADMIN")
     void retiro() throws Exception {
         var monto = Dinero.de("300.00", Moneda.BOB);
-        when(retiros.solicitar(any(), any(), any(), any(), any()))
+        when(retiros.solicitar(any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(new CU149RetirarSaldoDelSocio.Solicitado(
                         new bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.SalidaRetiro(
                                 UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
@@ -70,6 +71,6 @@ class RetirosConBanderaEncendidaWebTest {
                 .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")));
 
         respuesta.andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value("AUTORIZADA"));
-        org.mockito.Mockito.verify(retiros).solicitar(any(), any(), any(), any(), any());
+        org.mockito.Mockito.verify(retiros).solicitar(any(), any(), any(), any(), anyBoolean(), any());
     }
 }

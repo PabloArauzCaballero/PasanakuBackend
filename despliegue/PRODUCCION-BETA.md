@@ -12,6 +12,7 @@ secretos se cargan en el gestor de secretos del despliegue, nunca en este archiv
 | 2 | `APORTES_PASARELA_MODO=simulada` | Con `real` y el interruptor apagado el arranque falla con `AP-CU99-07`. |
 | 3 | Perfil de producción (`PERFIL_SPRING=production`) | Sin perfil local/test los endpoints de simulación de pago no existen. |
 | 4 | `SOCIOS_RETIROS_HABILITADOS=false` y `SOCIOS_RETIROS_DICTAMEN_L11=false` | Guardia `GuardiaDeRetirosDeSocio`. |
+| 4b | Al encender los retiros de negocio: `SOCIOS_RETIROS_DESPACHO_DESDE` con la fecha y hora **del encendido**, no una anterior | Lo pedido antes espera dos firmas de Tesorería. Una fecha vieja lo manda sin firmas. Al arrancar, `nucleo-financiero` escribe «despacho encendido» con cuántos esperan y cuántos salen solos: el segundo tiene que ser 0. |
 | 5 | `APORTES_WEBHOOK_SECRETO` cargado desde el gestor (≥ 32 caracteres) | El servicio no arranca sin él. |
 | 6 | Límites del piloto vigentes: 10 grupos vivos, 100 personas (`PILOTO_MAX_GRUPOS`, `PILOTO_MAX_PERSONAS`) | Rechazo `AP-CU20-09` y `AP-CU01-14` (ver `docs/trabajo/2026-12-09-dec2-produccion-beta/evidencia/`). |
 | 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |

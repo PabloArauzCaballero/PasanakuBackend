@@ -120,7 +120,7 @@ class CU13RetencionDeRetiroTest extends BaseDeBilletera {
     void laBaseImpideCerrarFueraDeLaOrden() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m21-trigger");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
 
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE nucleo_financiero.retencion_saldo SET estado = 'LIBERADA' WHERE id = ?",
@@ -142,7 +142,7 @@ class CU13RetencionDeRetiroTest extends BaseDeBilletera {
     void laOrdenRechazadaLiberaSuRetencion() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m21-rechazo");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
 
         transaccion.execute(t -> retiroCU.rechazar(s.ordenRetiroId(), "PROVEEDOR_RECHAZO", e.ctx()));
 

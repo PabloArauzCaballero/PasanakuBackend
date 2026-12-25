@@ -94,6 +94,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 84: lo ultimo que publicidad dijo de la billetera de un negocio. Version NULL = todavia no se sabe, y
+    # entonces se pregunta; frenada_en NULL = puede sacar plata.
+    ("cuenta_billetera", "freno_version"),
+    ("cuenta_billetera", "frenada_en"),
+    # 2026-12-25 · condicion 133: el retiro de un negocio pedido antes de encender el despacho sale solo con dos firmas de
+    # Tesoreria. NULL = nadie lo libero.
+    ("orden_retiro", "liberacion_propuesta_por"),
+    ("orden_retiro", "liberacion_propuesta_en"),
+    ("orden_retiro", "liberada_por"),
+    ("orden_retiro", "liberada_en"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.

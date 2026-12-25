@@ -59,11 +59,19 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.23.0
+  version: 3.33.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.33.0 (2026-12-25) · ADITIVO (condiciones 175 y 181). `solicitarRetiroDeSocio`: repetir la clave de un retiro ya pedido lo devuelve
+    aunque despues haya cambiado la cuenta, el rol o la bandera. Si ya hay uno igual y reciente con otra clave, 422 AP-CU11-25 y no se
+    pide otro; si es otro, se repite con `esOtro: true` y la misma clave.
+
+    3.32.0 (2026-12-25) · ADITIVO (condiciones 133 y 188). Tesoreria ve los retiros que esperan (`listarRetirosPendientes`, ahora con
+    `liberacion`) y libera los de negocio acumulados con dos firmas: `proponerLiberacionDeRetiros` y
+    `autorizarLiberacionDeRetiros`. Ninguna es de quien lo pidio ni de alguien con parte en el negocio (AP-CU11-23, 24 y 26).
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
     `consultarDestinoDeTransferencia` responden AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22
@@ -980,7 +988,7 @@ paths:
         responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca.
         No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su
         asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un
-        retiro ya cerrado no cambia de final (AP-CU11-19).
+        retiro ya cerrado no cambia de final (AP-CU11-19). El de un negocio lo termina su ADMIN (AP-CU149-02 si no lo es).
       parameters:
         - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1688,6 +1696,74 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/retiros-pendientes/liberaciones:
+    post:
+      operationId: proponerLiberacionDeRetiros   # CU-149 (condicion 133)
+      summary: Primera firma para que salgan retiros de negocio acumulados
+      description: >-
+        Los de negocio pedidos antes de encender el despacho no salen solos. De a uno o en lote, todo o nada. Repetirla no
+        cambia nada. Todavia no los libera: falta otra persona. Exige TESORERIA_OPERAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeRetiros' }
+      responses:
+        '200':
+          description: Firmados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-23 RETIRO_NO_LIBERABLE: alguno no existe, ya salio o no necesita liberarse · AP-CU11-24 si quien firma lo pidio, o es o fue parte del negocio
+        '503':
+          description: >-
+            No se pudo comprobar si quien firma es parte del negocio (AP-CU11-26). No se firmo nada: repetir (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/retiros-pendientes/liberaciones/autorizacion:
+    post:
+      operationId: autorizarLiberacionDeRetiros   # CU-149 (condicion 133)
+      summary: Segunda firma, de otra persona
+      description: >-
+        No paga: los toma el despacho siguiente, con enfriamiento, encaje y freno. Todo o nada; repetirla no cambia nada. Exige
+        TESORERIA_OPERAR y ser otra persona que la que propuso.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeRetiros' }
+      responses:
+        '200':
+          description: Firmados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-23 RETIRO_NO_LIBERABLE (o falta la primera firma) · AP-CU11-24 MISMA_PERSONA: puso la primera firma, o lo pidio, o es o fue parte del negocio
+        '503':
+          description: >-
+            No se pudo comprobar si quien firma es parte del negocio (AP-CU11-26). No se firmo nada: repetir (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/reversos:
     get:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
@@ -1957,6 +2033,8 @@ paths:
   #   AP-CU149-03  CUENTA_DEL_NEGOCIO_NO_VERIFICADA · la cuenta no esta VERIFICADO
   #   AP-CU149-04  VERIFICA_QUIEN_REGISTRO      · cuatro ojos: quien registro la cuenta no la verifica
   #   AP-CU149-05  TITULAR_NO_ES_EL_SOCIO       · el titular declarado no coincide con la razon social y el NIT del socio
+  #   AP-CU149-06  CUENTA_EN_REVISION           · no sale plata; el mensaje no dice el motivo
+  #   AP-CU149-07  RETIRO_SIN_CONFIRMAR         · no se pudo comprobar la cuenta: no se movio nada, reintentable (503)
   #   registrarCuentaBancariaDeSocio por un usuario del socio exige step-up: AP-CU11-02 / AP-CU11-07 (H7 de R0 #620)
   # =====================================================================================================
 
@@ -2157,7 +2235,7 @@ paths:
               schema: { $ref: '#/components/schemas/RetiroDeSocio' }
         '404': { description: No representa al socio (o no existe) }
         '409':
-          description: AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA
+          description: AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA · AP-CU149-06 CUENTA_EN_REVISION
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2165,13 +2243,14 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-01 SALDO_INSUFICIENTE · AP-CU11-02 MFA_REQUERIDO · AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO
           # AP-CU11-07 MFA_INVALIDO · AP-CU11-13 clave de otra operacion
+          # AP-CU11-25 RETIRO_IGUAL_RECIENTE: no se pidio otro ni se gasto el codigo; si es otro, `esOtro: true` y la misma clave
         '403':
           description: Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
-          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE · AP-CU149-07 RETIRO_SIN_CONFIRMAR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2594,6 +2673,23 @@ components:
         cerradoPor: { type: string, format: uuid }
         cerradoEn: { type: string, format: date-time }
         reabiertoEn: { type: [string, 'null'], format: date-time }
+    EntradaLiberacionDeRetiros:
+      type: object
+      additionalProperties: false
+      required: [ordenIds, declaroNoTenerParte]
+      properties:
+        ordenIds: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+        declaroNoTenerParte:
+          type: boolean
+          description: >-
+            Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda
+            registrado con la firma.
+    SalidaLiberacionDeRetiros:
+      type: object
+      additionalProperties: false
+      required: [firmados]
+      properties:
+        firmados: { type: integer, minimum: 0, description: Los que cambiaron con esta firma }
     PaginaDeRetirosPendientes:
       type: object
       additionalProperties: false
@@ -2605,7 +2701,7 @@ components:
     RetiroPendiente:
       type: object
       additionalProperties: false
-      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando]
+      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando, liberacion]
       properties:
         ordenId: { type: string, format: uuid }
         de: { type: string, enum: [PERSONA, NEGOCIO] }
@@ -2613,6 +2709,7 @@ components:
         neto: { $ref: '#/components/schemas/Dinero' }
         solicitadoEn: { type: string, format: date-time }
         horasEsperando: { type: integer, format: int64, minimum: 0, description: Horas completas desde que se pidio }
+        liberacion: { type: string, enum: [NO_HACE_FALTA, FALTA_PROPONER, PROPUESTA, LIBERADA] }
         noAntesDe: { type: [string, 'null'], format: date-time }
     PaginaDeReversos:
       type: object
@@ -3323,6 +3420,11 @@ components:
         cuentaBancaria:
           description: Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio.
           oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ]
+        enRevision:
+          description: >-
+            Lo que hay en la billetera mientras la cuenta esta en revision: no se puede retirar y `disponible` va en 0.00. Nula
+            si no lo esta. No dice el motivo.
+          oneOf: [ { $ref: '#/components/schemas/Dinero' }, { type: 'null' } ]
         calculadoEn: { type: string, format: date-time }
     MovimientoDeSocio:
       type: object
@@ -3386,6 +3488,10 @@ components:
       properties:
         monto: { $ref: '#/components/schemas/Importe' }
         evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'JWT de step-up de identidad, de un solo uso' }
+        esOtro:
+          type: boolean
+          description: >-
+            Quien retira ya vio que hay un retiro igual y reciente (AP-CU11-25) y confirma que este es otro. Ausente, se avisa.
     RetiroDeSocio:
       type: object
       additionalProperties: false

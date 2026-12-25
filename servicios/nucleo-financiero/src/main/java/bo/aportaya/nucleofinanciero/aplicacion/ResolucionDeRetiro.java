@@ -75,7 +75,7 @@ final class ResolucionDeRetiro {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa orden no existe."));
 
             // H3.S1.M3: EN_PROCESO, no PENDIENTE — el pago solo se confirma DESPUES
-            // de que instruirPago mando la orden al proveedor.
+            // de que CU11InstruirRetiro dejo la orden en camino al banco.
             if (!ordenes.pasarA(dsl, ordenId, EstadoDeRetiro.EN_PROCESO.name(), "PAGADA", ahora)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(11, 9),
@@ -85,7 +85,7 @@ final class ResolucionDeRetiro {
 
             orden.retencionId().ifPresent(id -> retenciones.ejecutarDentroDe(dsl, id, ctx));
 
-            // H4.S2.M3: confirmarPago tambien lo llama ReconciliacionDeRetiros con un
+            // H4.S2.M3: confirmarPago lo llama el despacho con un
             // ContextoSesion.deSistema(...) — su usuarioId es un identificador de
             // PROCESO, no una fila real de identidad.usuario, asi que escribirlo en
             // iniciada_por (FK a identidad.usuario) violaria la restriccion. Mismo
