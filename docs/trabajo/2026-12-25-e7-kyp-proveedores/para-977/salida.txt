@@ -1,0 +1,20 @@
+$ npx playwright test e2e/socios --retries=0 --trace off --workers=1   (sobre bca126579 + el parche)
+  ✓   1 [chromium] › e2e/socios/alta-de-socio.e2e.ts:47:7 › socios — alta completa (backend simulado) › nuevo negocio → documentos → personas → cuenta y listas → decisión → paquet
+  ✓   2 [chromium] › e2e/socios/alta-de-socio.e2e.ts:179:7 › socios — alta completa (backend simulado) › inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuer
+  ✓   3 [chromium] › e2e/socios/alta-de-socio.e2e.ts:192:7 › socios — alta completa (backend simulado) › sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» y la navegación directa a l
+  ✓   4 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — movil × light (2.8s)
+  ✓   5 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — movil × light (863ms)
+  ✓   6 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — movil × dark (2.8s)
+  ✓   7 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — movil × dark (778ms)
+  ✓   8 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — tablet × light (2.7s)
+  ✓   9 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — tablet × light (793ms)
+  ✓  10 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — tablet × dark (2.7s)
+  ✓  11 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — tablet × dark (838ms)
+  ✓  12 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — escritorio × light (3.1s)
+  ✓  13 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — escritorio × light (925ms)
+  ✓  14 [chromium] › e2e/socios/visual-socios.e2e.ts:45:9 › socios visual — escritorio × dark (2.9s)
+  ✓  15 [chromium] › e2e/socios/visual-socios.e2e.ts:108:9 › socios visual error — escritorio × dark (803ms)
+  15 passed (1.6m)
+$ ng test --watch=false
+ Test Files  320 passed (320)
+      Tests  1963 passed (1963)
