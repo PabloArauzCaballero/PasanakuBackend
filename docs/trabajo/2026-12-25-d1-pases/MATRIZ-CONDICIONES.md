@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 84 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 87 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 86: 1 cerrada, 10 preparadas, 75 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 89: 1 cerrada, 10 preparadas, 78 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -65,7 +65,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
 | 55 | El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión | Abierta | El disparador ya está en `dev`; no lo probé | E14, E15 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
-| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6; sus tres sugerencias, en #1051, que además frena el despliegue antes de tocar nada si falta una cuenta | D1 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, en corrección por tres pruebas de arranque; sus tres sugerencias, en #1051, que además frena el despliegue antes de tocar nada si falta una cuenta | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, aprobado por R3; falta su CI). #1037 ya está en `dev`; faltan la app de E2 (transferir), la de E4 (comprar, #1033) y publicidad de E3 (#977). La guía para si falta alguna | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
@@ -95,6 +95,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 | 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. La guía ya lista las transferencias viejas, para Tesorería | E1 | TEST |
 | 84 | Un negocio frenado por Cumplimiento no puede sacar plata: queda retenida y se libera con el negocio | Abierta | No lo reproduje. Pide al menos dos personas de Cumplimiento cargadas | E1, E7 | Producción |
+| 85 | Los formularios de umbral de la UIF (CU-41 y CU-42) se generan solos con las operaciones reales, y una alarma avisa si falta uno | Abierta | No lo reproduje | E18 | Producción |
+| 86 | Todo evento con datos sensibles tiene un destinatario definido, y nada de UIF llega a la persona | Abierta | No lo reproduje | E18, E12 | Producción |
+| 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
 
 ## Fuera de la lista, y también frena
 
