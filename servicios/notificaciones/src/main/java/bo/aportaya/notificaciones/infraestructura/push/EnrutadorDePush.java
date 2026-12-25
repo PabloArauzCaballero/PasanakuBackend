@@ -1,10 +1,12 @@
 package bo.aportaya.notificaciones.infraestructura.push;
 
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
+import bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush.AvisoPush;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,8 +15,9 @@ import org.slf4j.LoggerFactory;
  * El adaptador de mensajeria de CU-83 con el canal PUSH conectado a {@link ProveedorDePush}; los demas canales siguen
  * por el adaptador que habia ({@code MensajeriaSimulada}). Es el {@code @Primary} que arma {@link ConfiguracionDePush}.
  *
- * <p>CU-83 no le pasa el texto renderizado al adaptador (solo destinatario, envio y clave): el push sale con un texto fijo
- * y sin datos de nadie (C4) y la app abre la bandeja. Brecha declarada en el REPORTE L2.
+ * <p>Cada push dice que paso y abre su pantalla: el hecho se lee por el envio ({@link HechoDelEnvio}) y su texto, fijo y
+ * sin datos de nadie (C4), sale de {@link AvisoEnPantallaBloqueada}. Un hecho sin texto seguro todavia —o que no se pudo
+ * leer— sale con el texto general de la configuracion y abre la bandeja: el aviso no se pierde por eso.
  *
  * <p>Resultados: entregado → aceptado; token invalido → se marca el canal y se informa {@code TOKEN_INVALIDO} (CU-83
  * reprograma hasta su tope y lo manda a cola muerta); no disponible → {@code PROVEEDOR_NO_DISPONIBLE} (reintento con
@@ -27,6 +30,7 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
     private final AdaptadorMensajeria otrosCanales;
     private final ProveedorDePush proveedor;
     private final CanalesDePush canales;
+    private final HechoDelEnvio hechos;
     private final String titulo;
     private final String cuerpo;
 
@@ -34,11 +38,13 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
             AdaptadorMensajeria otrosCanales,
             ProveedorDePush proveedor,
             CanalesDePush canales,
+            HechoDelEnvio hechos,
             String titulo,
             String cuerpo) {
         this.otrosCanales = otrosCanales;
         this.proveedor = proveedor;
         this.canales = canales;
+        this.hechos = hechos;
         this.titulo = titulo;
         this.cuerpo = cuerpo;
     }
@@ -49,8 +55,7 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
         if (canal != Canal.PUSH) {
             return otrosCanales.enviar(proveedorCodigo, canal, destinatario, envioId, claveIdempotencia);
         }
-        var aviso = new AvisoPush(titulo, cuerpo, Map.of("envioId", envioId.toString(), "ruta", "/conversaciones"));
-        var entrega = proveedor.entregar(destinatario, claveIdempotencia, aviso);
+        var entrega = proveedor.entregar(destinatario, claveIdempotencia, avisoDe(envioId));
         return switch (entrega.estado()) {
             case ENTREGADO -> new Resultado(true, entrega.idExterno(), null);
             case TOKEN_INVALIDO -> {
@@ -60,5 +65,25 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
             }
             case NO_DISPONIBLE -> new Resultado(false, null, "PROVEEDOR_NO_DISPONIBLE");
         };
+    }
+
+    private AvisoPush avisoDe(UUID envioId) {
+        var texto = hechoDe(envioId)
+                .flatMap(AvisoEnPantallaBloqueada::de)
+                .orElseGet(() -> new AvisoEnPantallaBloqueada(titulo, cuerpo, AvisoEnPantallaBloqueada.BANDEJA));
+        return new AvisoPush(
+                texto.titulo(), texto.cuerpo(), Map.of("envioId", envioId.toString(), "ruta", texto.ruta()));
+    }
+
+    private Optional<String> hechoDe(UUID envioId) {
+        try {
+            return hechos.tipoDe(envioId);
+        } catch (RuntimeException sinLectura) {
+            LOG.warn(
+                    "push {}: no se pudo leer el hecho ({}); sale con el texto general",
+                    envioId,
+                    sinLectura.getClass().getSimpleName());
+            return Optional.empty();
+        }
     }
 }
