@@ -212,8 +212,8 @@
    "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
   },
   "nucleo_financiero.cuenta_de_negocio_registrada": {
-   "duena": "E12 · notificaciones",
-   "que_falta": "SEGURIDAD. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
+   "duena": "E3 · publicidad",
+   "que_falta": "SEGURIDAD. Lo escucha publicidad y avisa por publicidad.cuenta_de_negocio_cambiada; entra con la rama de E3. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
   }
  },
  "oyentes_sin_emisor": {
