@@ -5,14 +5,13 @@ import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio.Firmado;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio;
-import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio.Vinculo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,8 +36,9 @@ public class LiberarRetiros {
 
     private static final CodigoError NO_SE_PUEDE = CodigoError.de(11, 23);
     private static final CodigoError OTRA_PERSONA = CodigoError.de(11, 24);
-    private static final CodigoError SIN_COMPROBAR = CodigoError.de(11, 26);
-    private static final int REINTENTAR_EN_SEGUNDOS = 30;
+
+    /** Para todas las preguntas de una firma juntas: la mitad de lo que dura un pedido. */
+    private static final Duration PREGUNTAR = Duration.ofSeconds(10);
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -71,14 +71,14 @@ public class LiberarRetiros {
      */
     public int proponer(List<UUID> ordenes, boolean sinParte, ContextoSesion ctx) {
         exigirDeclaracion(sinParte);
-        exigirAjena(ctx.usuarioId(), leer(ordenes, ctx));
+        exigirAjena(ctx.usuarioId(), leer(ordenes, ctx), new QuienTieneParte(vinculos, PREGUNTAR));
         return bloqueados(ordenes, ctx, (dsl, filas) -> {
             int nuevos = 0;
             for (Firmado f : filas) {
                 exigirQueNoLoPidio(f, ctx);
                 if (!f.retiro().liberacionPropuesta()
                         && retiros.proponer(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
-                    anotar(dsl, f, "PROPUESTA", ctx);
+                    anotar(dsl, f, "PROPUESTA", ctx.usuarioId(), ctx);
                     nuevos++;
                 }
             }
@@ -94,8 +94,9 @@ public class LiberarRetiros {
     public int autorizar(List<UUID> ordenes, boolean sinParte, ContextoSesion ctx) {
         exigirDeclaracion(sinParte);
         var antes = leer(ordenes, ctx);
-        exigirAjena(ctx.usuarioId(), antes);
-        exigirQueQuienPropusoSigaAjena(antes, ctx);
+        var parte = new QuienTieneParte(vinculos, PREGUNTAR);
+        exigirAjena(ctx.usuarioId(), antes, parte);
+        exigirQueQuienPropusoSigaAjena(antes, parte, ctx);
         Map<UUID, Optional<UUID>> comprobadas = new HashMap<>();
         antes.forEach(f -> comprobadas.put(f.retiro().ordenId(), f.propuestaPor()));
         return bloqueados(ordenes, ctx, (dsl, filas) -> {
@@ -112,7 +113,7 @@ public class LiberarRetiros {
                 }
                 exigirQueNoLoPidio(f, ctx);
                 if (!f.retiro().liberado() && retiros.liberar(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
-                    anotar(dsl, f, "LIBERACION", ctx);
+                    anotar(dsl, f, "LIBERACION", ctx.usuarioId(), ctx);
                     nuevos++;
                 }
             }
@@ -133,9 +134,9 @@ public class LiberarRetiros {
         }
     }
 
-    private void exigirAjena(UUID persona, List<Firmado> filas) {
+    private static void exigirAjena(UUID persona, List<Firmado> filas, QuienTieneParte parte) {
         filas.stream().flatMap(f -> f.negocio().stream()).distinct().forEach(negocio -> {
-            if (tieneParte(negocio, persona)) {
+            if (parte.en(negocio, persona)) {
                 throw new ErrorDeNegocio(
                         OTRA_PERSONA,
                         "Tenes o tuviste parte en uno de esos negocios: lo tiene que firmar otra persona.");
@@ -144,11 +145,11 @@ public class LiberarRetiros {
     }
 
     /** Si ya no lo es, su propuesta se retira y hay que hacerla de nuevo; si no, el retiro quedaria trabado. */
-    private void exigirQueQuienPropusoSigaAjena(List<Firmado> filas, ContextoSesion ctx) {
+    private void exigirQueQuienPropusoSigaAjena(List<Firmado> filas, QuienTieneParte parte, ContextoSesion ctx) {
         var conParte = filas.stream()
                 .filter(f -> !f.retiro().liberado() && f.negocio().isPresent())
                 .filter(f -> f.propuestaPor()
-                        .filter(quien -> tieneParte(f.negocio().get(), quien))
+                        .filter(quien -> parte.en(f.negocio().get(), quien))
                         .isPresent())
                 .toList();
         if (conParte.isEmpty()) {
@@ -156,29 +157,21 @@ public class LiberarRetiros {
         }
         transaccion.executeWithoutResult(t -> datos.conContexto(
                 ctx,
-                dsl -> Datos.comoSistema(dsl, () -> conParte.stream()
-                        .mapToInt(f -> retiros.retirarPropuesta(
-                                dsl, f.retiro().ordenId(), f.propuestaPor().orElseThrow()))
-                        .sum())));
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    conParte.forEach(f -> retirar(dsl, f, ctx));
+                    return null;
+                })));
         throw new ErrorDeNegocio(
                 NO_SE_PUEDE,
                 "Quien propuso alguno de esos retiros tiene parte en el negocio: la propuesta se retiro y hay que hacerla de nuevo.");
     }
 
-    private boolean tieneParte(UUID negocio, UUID persona) {
-        Vinculo vinculo;
-        try {
-            vinculo = vinculos.entre(negocio, persona);
-        } catch (RuntimeException sinRespuesta) {
-            vinculo = Vinculo.NO_SE_SABE;
+    /** Deja dicho que la primera firma se borro y por que: si no, el rastro terminaria en una propuesta que la orden ya no tiene. */
+    private void retirar(DSLContext dsl, Firmado f, ContextoSesion ctx) {
+        UUID propuso = f.propuestaPor().orElseThrow();
+        if (retiros.retirarPropuesta(dsl, f.retiro().ordenId(), propuso) == 1) {
+            anotar(dsl, f, "RETIRADA_POR_TENER_PARTE", propuso, ctx);
         }
-        if (vinculo == Vinculo.NO_SE_SABE) {
-            throw new ServicioNoDisponible(
-                    SIN_COMPROBAR,
-                    "No pudimos comprobar quien puede firmar. No se firmo nada: volve a intentar en un momento.",
-                    REINTENTAR_EN_SEGUNDOS);
-        }
-        return vinculo == Vinculo.PARTE;
     }
 
     private static void exigirDeclaracion(boolean sinParte) {
@@ -188,14 +181,14 @@ public class LiberarRetiros {
     }
 
     /** La firma y su declaracion, en la misma transaccion. Sin importe ni negocio: la orden los identifica. */
-    private void anotar(DSLContext dsl, Firmado f, String firma, ContextoSesion ctx) {
+    private void anotar(DSLContext dsl, Firmado f, String firma, UUID persona, ContextoSesion ctx) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
                         "nucleo_financiero.liberacion_firmada",
                         "orden_retiro",
                         f.retiro().ordenId(),
-                        Map.of("firma", firma, "firmadaPor", ctx.usuarioId().toString(), "declaraSinParte", "true"),
+                        Map.of("firma", firma, "firmadaPor", persona.toString(), "declaraSinParte", "true"),
                         UUID.fromString(ctx.traza().id())));
     }
 

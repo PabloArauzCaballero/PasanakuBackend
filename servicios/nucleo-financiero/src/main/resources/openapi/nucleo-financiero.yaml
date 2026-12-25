@@ -2714,7 +2714,7 @@ components:
       additionalProperties: false
       required: [ordenIds, declaroNoTenerParte]
       properties:
-        ordenIds: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+        ordenIds: { type: array, minItems: 1, maxItems: 20, items: { type: string, format: uuid } }
         declaroNoTenerParte:
           type: boolean
           description: >-

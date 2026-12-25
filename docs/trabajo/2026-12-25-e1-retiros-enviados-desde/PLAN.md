@@ -19,7 +19,7 @@
 7. El rastro va a `comun.bitacora_evento` (`ACCESO_DATOS`, como los cribados): quién, qué negocio, desde cuándo y cuántos vio. Ni el motivo ni la cuenta de destino aparecen en ningún lado.
 
 ## Alcance
-- IN: la columna, su escritura y la lectura (contrato 3.36.0).
+- IN: la columna, su escritura y la lectura (contrato 3.36.0); y los dos P3 de R1 sobre las firmas, para no mover una punta que está revisando.
 - OUT: la pantalla, de E7.
 - Ambigüedades: ninguna. Permiso, margen y forma los confirmó E7; F1 dio el número.
 
@@ -33,6 +33,7 @@
 | H1.S1.M1 | La hora de envío | Ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | TODO |
 | H1.S1.M2 | El esquema | Se aplica dos veces sobre base nueva y sobre la de la rama anterior, sin tocar filas | `base.sh` y verificación de deriva | TODO |
 | H1.S1.M3 | La lectura | Los de después, los sin hora y los que a esa hora seguían en curso; sin permiso, 403; deja rastro | `*CU149RetirosEnviados*` | TODO |
+| H1.S1.M5 | Los dos P3 de R1 en #1125 | Una propuesta retirada queda en el rastro; lo que se pregunta para una firma tiene un tope de 10 segundos y el lote, de 20 retiros | `*QuienTieneParte*`, `*CU149FirmaConVinculo*` | TODO |
 | H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | TODO |
 
 ## Riesgos y bloqueos previstos
