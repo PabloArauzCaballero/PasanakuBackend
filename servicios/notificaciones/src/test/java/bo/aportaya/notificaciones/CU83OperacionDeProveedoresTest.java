@@ -7,13 +7,16 @@ import bo.aportaya.notificaciones.aplicacion.AdaptadoresConectados;
 import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores;
 import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores.Fila;
 import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores.Operacion;
+import bo.aportaya.notificaciones.aplicacion.MedicionDeProveedores;
 import bo.aportaya.notificaciones.dominio.AdaptadorEnUso;
 import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.EncendidoPor;
 import bo.aportaya.notificaciones.infraestructura.CambioDeProveedorRepositorio;
 import bo.aportaya.notificaciones.infraestructura.MetricasDeProveedores;
+import bo.aportaya.notificaciones.trabajos.MedicionPeriodicaDeMensajeria;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
@@ -174,5 +177,23 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
                 Reloj.delSistema(),
                 transaccion.getTransactionManager(),
                 tableros);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: el medidor de cola muerta no publica un 0 al arrancar; aparece recién con la primera medición")
+    void colaMuertaSinMedirNoEsCero() {
+        var metricas = new SimpleMeterRegistry();
+        var medidor = new MedicionPeriodicaDeMensajeria(
+                new Datos(dsl),
+                new CambioDeProveedorRepositorio(),
+                new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado")),
+                metricas);
+        assertThat(metricas.find("aportaya.notificaciones.cola_muerta").gauge()).isNull();
+
+        transaccion.executeWithoutResult(t -> medidor.medir());
+
+        assertThat(metricas.get("aportaya.notificaciones.cola_muerta").gauge().value())
+                .isEqualTo(contar("SELECT count(*) FROM notificaciones.cola_muerta WHERE reprocesado_en IS NULL"));
     }
 }

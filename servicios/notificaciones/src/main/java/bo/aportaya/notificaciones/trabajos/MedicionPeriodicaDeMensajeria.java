@@ -26,14 +26,16 @@ public class MedicionPeriodicaDeMensajeria {
     private final Datos datos;
     private final CambioDeProveedorRepositorio repo;
     private final MedicionDeProveedores medicion;
-    private final AtomicInteger colaMuerta = new AtomicInteger();
+    private final MeterRegistry metricas;
+    /** Vacio hasta la primera medicion: publicar un 0 al arrancar diria «no hay ninguno» sin haber mirado. */
+    private volatile AtomicInteger colaMuerta;
 
     public MedicionPeriodicaDeMensajeria(
             Datos datos, CambioDeProveedorRepositorio repo, MedicionDeProveedores medicion, MeterRegistry metricas) {
         this.datos = datos;
         this.repo = repo;
         this.medicion = medicion;
-        metricas.gauge("aportaya.notificaciones.cola_muerta", colaMuerta);
+        this.metricas = metricas;
     }
 
     @Scheduled(fixedDelayString = "${aportaya.mensajeria.medicion.intervalo:PT1M}")
@@ -43,12 +45,20 @@ public class MedicionPeriodicaDeMensajeria {
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         try {
             datos.conContexto(sistema, dsl -> {
-                colaMuerta.set(repo.enColaMuerta(dsl));
+                publicar(repo.enColaMuerta(dsl));
                 repo.proveedores(dsl).forEach(p -> medicion.preparar(p.codigo(), p.canales()));
                 return null;
             });
         } catch (RuntimeException sinBase) {
             LOG.warn("No se pudo medir la mensajeria en esta vuelta", sinBase);
+        }
+    }
+
+    private void publicar(int cuantos) {
+        if (colaMuerta == null) {
+            colaMuerta = metricas.gauge("aportaya.notificaciones.cola_muerta", new AtomicInteger(cuantos));
+        } else {
+            colaMuerta.set(cuantos);
         }
     }
 }
