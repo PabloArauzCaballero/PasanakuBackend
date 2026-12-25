@@ -102,6 +102,8 @@
 | H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
 | H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
 | H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | A MEDIAS: arreglado y probado en un commit local; falta subirlo en el PR de anuncios |
+| H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | TODO |
+| H3.S1.M7 | Corregir una factura con un documento inverso (patrón `nota_credito_debito` de `tarifas`), nunca editándola | la factura original no cambia; repetir la corrección no duplica | `integrationTest --tests '*CorreccionDeFactura*'` | BLOQUEADO: DECISION_REQUIRED, falta definir quién la aprueba y qué se corrige después de cobrada (orquestadora) |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)
