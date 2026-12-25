@@ -55,6 +55,7 @@ normas: [BCB RD 079/2022, UIF art. 52 inc. i, encaje 100%]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 3a | Webhook repetido (misma `clave_idempotencia`) | Se responde 200 sin efecto: **no se acredita dos veces** (`R-BIL-06`) |
+| 3a' | La pasarela avisa que se pagó | Se le pregunta al banco por esa orden en el momento; el aviso no acredita nada por sí solo |
 | 3b | Firma inválida | Se descarta y se registra el intento; alerta de seguridad |
 | 3c | La orden expiró | `estado='EXPIRADA'`. Si la persona igual pagó, se acredita con la fecha y los topes de ese día; lo que no se pueda acreditar queda para Tesorería ([[CU-174 Resolver una recarga sin acreditar]]) |
 | 4a | Falla a mitad de la escritura | La transacción entera revierte: no existe saldo sin contrapartida |
@@ -376,6 +377,14 @@ Entonces se acredita: la persona pagó, aunque tarde
 Dada una orden ya expirada que el banco cobró
 Cuando tesorería fuerza la consulta
 Entonces se acredita una sola vez y no queda ninguna discrepancia
+
+Dado un aviso firmado de la pasarela por una recarga que el banco confirma
+Cuando llega una o más veces, aunque la orden haya vencido hace días
+Entonces se acredita una sola vez, por lo que dice el banco y no por lo que dice el aviso
+
+Dado un aviso firmado de una recarga que el banco todavía no confirma
+Cuando llega
+Entonces no se acredita nada y se le pide a la pasarela que insista
 
 Dado un cobro que pasa el límite de recarga del periodo
 Cuando corre la consulta

@@ -54340,6 +54340,92 @@
     }
   },
   {
+    "id": "nucleo-financiero-recibirAvisoDeRecarga",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/avisos-de-recarga/{proveedorCodigo}",
+    "operationId": "recibirAvisoDeRecarga",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "La pasarela avisa que se pago una recarga",
+    "explicacionNegocio": "Ruta PUBLICA: la pasarela no tiene una sesion nuestra. Se autentica con HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` y una ventana de 5 minutos, igual que `recibirWebhookPasarela` de aportes.\nEl aviso NO acredita nada: hace que se le pregunte al banco por esa orden en el momento. Lo que se acredita es lo que contesta el banco, una sola vez. Repetirlo no repite nada.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `recibirAvisoDeRecarga`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `recibirAvisoDeRecarga`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `recibirAvisoDeRecarga`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `recibirAvisoDeRecarga`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Recibido: no queda nada por preguntar de esa orden",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Firma, hora o proveedor que no valen. Un solo motivo por fuera",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El banco todavia no confirma esa orden. Reintentar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-pagarRecargaDePrueba",
     "servicio": "nucleo-financiero",
     "metodo": "POST",

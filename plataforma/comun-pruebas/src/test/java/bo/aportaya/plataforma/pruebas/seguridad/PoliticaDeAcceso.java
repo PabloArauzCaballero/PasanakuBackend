@@ -42,9 +42,15 @@ final class PoliticaDeAcceso {
             Map.entry(
                     "recibirWebhookPasarela",
                     new ControlCompensatorio(
-                            "servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/VerificadorDeFirmaWebhook.java",
+                            "plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/VerificadorDeFirmaWebhook.java",
                             "HmacSHA256",
                             "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
+            Map.entry(
+                    "recibirAvisoDeRecarga",
+                    new ControlCompensatorio(
+                            "servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/AvisoDePagoDeRecarga.java",
+                            "VerificadorDeFirmaWebhook.firmaValida",
+                            "la pasarela no tiene JWT nuestro; la firma HMAC y la ventana de 5 minutos son la autenticacion")),
             Map.entry(
                     "recibirAvisoDelProveedorDeDesembolso",
                     new ControlCompensatorio(

@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AvisoDePagoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
@@ -53,6 +54,7 @@ import org.springframework.test.web.servlet.MockMvc;
             MovimientosDeLaBilletera.class,
             QrDeLaBilletera.class,
             CU174ResolverRecargaSinAcreditar.class,
+            AvisoDePagoDeRecarga.class,
             ConsultarMisRetiros.class,
             ConsultarRetiro.class,
             ConsultarRecarga.class,
@@ -82,6 +84,9 @@ class RecargasSinAcreditarWebTest {
 
     @Autowired
     private CU174ResolverRecargaSinAcreditar cu174;
+
+    @Autowired
+    private AvisoDePagoDeRecarga avisos;
 
     private static ResolucionDeRecarga propuesta() {
         return new ResolucionDeRecarga(
@@ -183,5 +188,31 @@ class RecargasSinAcreditarWebTest {
                         .with(Sesiones.enSesion(BETO, UUID.randomUUID(), "TESORERIA", PERMISO)))
                 .andExpect(status().isNoContent());
         verify(cu174).aprobar(eq(PROPUESTA), any());
+    }
+
+    @Test
+    @DisplayName(
+            "el aviso de la pasarela entra sin sesión: 401 si no es auténtico, 503 si hay que insistir, 204 si ya está")
+    void avisoDeLaPasarela() throws Exception {
+        when(avisos.recibir(eq("PASARELA"), eq("cuerpo"), any(), any()))
+                .thenReturn(
+                        AvisoDePagoDeRecarga.Resultado.NO_AUTENTICO,
+                        AvisoDePagoDeRecarga.Resultado.REINTENTAR,
+                        AvisoDePagoDeRecarga.Resultado.RECIBIDO);
+
+        mvc.perform(post("/billetera/avisos-de-recarga/{proveedorCodigo}", "PASARELA")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .header("X-Firma", "0".repeat(64))
+                        .header("X-Timestamp", "1")
+                        .content("cuerpo"))
+                .andExpect(status().isUnauthorized());
+        for (int esperado : List.of(503, 204)) {
+            mvc.perform(post("/billetera/avisos-de-recarga/{proveedorCodigo}", "PASARELA")
+                            .contentType(MediaType.TEXT_PLAIN)
+                            .header("X-Firma", "0".repeat(64))
+                            .header("X-Timestamp", "1")
+                            .content("cuerpo"))
+                    .andExpect(status().is(esperado));
+        }
     }
 }

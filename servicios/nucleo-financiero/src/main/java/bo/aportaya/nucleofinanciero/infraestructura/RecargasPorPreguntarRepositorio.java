@@ -70,4 +70,13 @@ public class RecargasPorPreguntarRepositorio {
                         antesDe)
                 .map(f -> f.get("id", UUID.class));
     }
+
+    /** Todavia puede llegar un pago de esa orden y nadie lo registro. {@code false} tambien si la orden no existe. */
+    public boolean sigueEsperando(DSLContext dsl, UUID ordenId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(ORDENES)
+                .where(DSL.field("id", UUID.class).eq(ordenId))
+                .and(DSL.field("estado", String.class).in("PENDIENTE", "EXPIRADA"))
+                .and(SIN_COBRO_REGISTRADO));
+    }
 }

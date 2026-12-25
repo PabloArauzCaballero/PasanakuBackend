@@ -1,4 +1,4 @@
-package bo.aportaya.aportes.dominio;
+package bo.aportaya.plataforma.dominio;
 
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;

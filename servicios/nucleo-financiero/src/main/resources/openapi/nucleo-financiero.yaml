@@ -50,10 +50,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.13.0
+  version: 3.14.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.14.0 (2026-12-25) · CU-10, compatible: `recibirAvisoDeRecarga`, el aviso firmado de la pasarela.
 
 
     3.13.0 (2026-12-25) · CU-174, compatible: `listarRecargasSinAcreditar`, `proponerResolucionDeRecarga`,
@@ -545,6 +548,39 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU174-01 · AP-CU174-02 · AP-CU174-03
+
+  /billetera/avisos-de-recarga/{proveedorCodigo}:
+    post:
+      operationId: recibirAvisoDeRecarga         # CU-10
+      summary: La pasarela avisa que se pago una recarga
+      description: >-
+        Ruta PUBLICA: la pasarela no tiene una sesion nuestra. Se autentica con HMAC-SHA256 sobre `X-Timestamp + "." + cuerpo CRUDO`
+        y una ventana de 5 minutos, igual que `recibirWebhookPasarela` de aportes.
+
+        El aviso NO acredita nada: hace que se le pregunte al banco por esa orden en el momento. Lo que se acredita es lo que
+        contesta el banco, una sola vez. Repetirlo no repite nada.
+      parameters:
+        - name: proveedorCodigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 30 }
+        - name: X-Firma
+          in: header
+          required: true
+          schema: { type: string, minLength: 64, maxLength: 64 }
+        - name: X-Timestamp
+          in: header
+          required: true
+          schema: { type: string, pattern: '^\d{1,15}$' }
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        '204': { description: 'Recibido: no queda nada por preguntar de esa orden' }
+        '401': { description: 'Firma, hora o proveedor que no valen. Un solo motivo por fuera' }
+        '503': { description: El banco todavia no confirma esa orden. Reintentar }
 
   /recargas-de-prueba/{ordenId}/pago:
     post:

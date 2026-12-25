@@ -1642,6 +1642,14 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: nucleo-financiero--publico--recibiravisoderecarga
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/billetera/avisos\-de\-recarga/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
 - name: organizador
   protocol: http
   host: organizador.upstream

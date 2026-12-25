@@ -48,6 +48,10 @@ aportaya:
     vigencia-de-la-orden: PT30M
     # Cuanto tiempo, y cada cuanto, se le sigue preguntando al banco por una recarga vencida. 72 horas es PROVISORIO: depende de
     # cuanto tarde en confirmar la pasarela que se elija.
+    # El aviso firmado de la pasarela. El secreto llega por RECARGA_AVISOS_SECRETO y no lleva valor en este archivo (regla 90.3.4):
+    # ausente, la ruta rechaza todo; con menos de 32 caracteres, el servicio no arranca.
+    avisos:
+      proveedor: ${RECARGA_AVISOS_PROVEEDOR:}
     vencidas:
       plazo: ${RECARGA_VENCIDAS_PLAZO:PT72H}
       cada: ${RECARGA_VENCIDAS_CADA:PT15M}
