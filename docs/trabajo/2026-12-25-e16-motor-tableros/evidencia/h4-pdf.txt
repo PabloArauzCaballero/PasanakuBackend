@@ -1,4 +1,4 @@
-Rama -h4, commit f8eea730f. :plataforma:comun-documentos:check y testBarrido -> 58 pruebas, 0 fallas
+Rama -h4, commit b6a801feb. :plataforma:comun-documentos:check y testBarrido -> 59 pruebas, 0 fallas
 
 Con la imagen de produccion, 512 MB, solo lectura, /tmp en memoria:
 filas=3650 pag=98   heap 32 MB, 0,5 CPU  15,1 s

@@ -55,7 +55,7 @@ al servidor, días cerrados). Hoy varios cuentan operaciones: cambiarlos sube su
 
 **A quién se le oculta** (provisorio, falta que lo confirme el usuario; configurable). Tesorería, Contabilidad y Auditoría
 ven los importes del día cerrado aunque haya una sola persona detrás: ya ven cada movimiento en el libro, y ocultarles el
-total no protege a nadie. Las demás áreas no reciben importes diarios: solo del mes cerrado, con el mínimo.
+total no protege a nadie. Dirección queda afuera hasta que responda el usuario. Las demás áreas no reciben importes diarios: solo del mes cerrado, con el mínimo.
 
 **Dónde se decide.** Una sola vez, en `auditoria`, al guardar el valor, para cada uno de esos dos públicos. Pantalla,
 serie, descarga, reporte y aviso leen esa decisión. Ninguna salida decide por su cuenta.
@@ -111,7 +111,8 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 - **Solo genera.** Nunca abre un PDF: una prueba lo impide, y ningún otro módulo puede compilar contra la librería. El
   módulo va separado de `comun-archivos` para que los servicios que reciben archivos de la gente no la lleven.
 - **Fuente:** Liberation Sans, licencia SIL OFL 1.1, incluida en PDFBox y embebida. Un emoji sale como «?».
-- **Tope de 100 páginas**, unas 3.700 filas. Pasarlo es un error que ofrece el CSV, nunca un documento cortado. Medido con
+- **Tope de 100 páginas**, unas 3.700 filas. Pasarlo es un error que ofrece partirlo por meses o el CSV completo,
+  nunca un documento cortado ni un saldo final de un listado incompleto. Medido con
   la imagen de producción:
 
 | Páginas | Memoria mínima que alcanzó | Tiempo con media CPU |
@@ -120,7 +121,8 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 | 199 | 48 MB | no medido |
 | 403 | 96 MB | 39 s |
 
-- Por el tiempo, un documento largo se genera en segundo plano y no dentro del pedido. Tres a la vez entran en 64 MB.
+- Por el tiempo, un documento largo se genera en segundo plano y no dentro del pedido. Hasta dos a la vez por servicio: el
+  tercero se rechaza en el acto para que se reintente.
 
 ## Qué pasa cuando algo falla
 

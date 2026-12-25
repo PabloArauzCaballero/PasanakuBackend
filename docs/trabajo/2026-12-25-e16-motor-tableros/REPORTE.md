@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 10 / 38 — 26,3 %.**
+> **AVANCE: 12 / 38 — 31,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
 - Ramas: `claude/e16-motor-tableros-20261225` (documentos) y `-h2` (código, commit `a3e3e6940`, sin PR)
@@ -17,7 +17,9 @@
 | H1.S1.M5 | Un mes ya no se compara con un día | ídem | ídem |
 | H1.S1.M6 | La pantalla de reportes no promete un archivo | `visual-reportes.e2e.ts` | 12 de 12, capturas miradas |
 | H3.S1.M10 | Descarga en CSV que no ejecuta fórmulas (`-h3`, `00ed94ab0`) | `:plataforma:comun-documentos:check` y LibreOffice | 43 pruebas; 0 fórmulas en 16 combinaciones, el control da de 2 a 16 |
-| H3.S1.M11 | Descarga en PDF (`-h4`, `f8eea730f`) | ídem, y medición en la imagen de producción | 58 pruebas; `evidencia/h4-pdf.txt` |
+| H3.S1.M11 | Descarga en PDF (`-h4`, `b6a801feb`) | ídem, y medición en la imagen de producción | 59 pruebas; `evidencia/h4-pdf.txt` |
+| H1.S2.M3 | Un día perdido vuelve solo, también en `kyc` (`-h5`, `39c8d65c7`) | `integrationTest` de `comun-mensajeria` | `evidencia/h5-recuperacion.txt` |
+| H1.S2.M10 | El reporte no delata un período oculto por la variación | `integrationTest` de `auditoria` | ídem |
 | H1.S2.M1 | ADR-098 con los diez puntos de R6 | lectura | escrito, en revisión |
 
 ## A medias
@@ -27,7 +29,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
-| H1.S2.M2 a M9 | TODO | R6 habilitó el esquema, menos el ocultamiento, que espera su visto a la nueva versión del ADR |
+| H1.S2.M2 y M4 a M9 | TODO | R6 habilitó el esquema, menos el ocultamiento, que espera su visto a la nueva versión del ADR |
 | H1.S3, H2 y el resto de H3 | TODO | Lo anterior |
 
 ## Evidencia
@@ -46,7 +48,7 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 - Se sumaron cinco microtareas por hallazgos y por pedidos de la orquestadora y de R6.
 
 ## Riesgos residuales
-- En `-h2`, el reporte mostraría la variación guardada aunque el período anterior esté oculto. Nadie escribe hoy esa columna (H1.S2.M10).
+- Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
 - **Un día oculto todavía se puede deducir** restando los otros días al total del mes. Se cierra en H1.S2.M8.
 - Varios mínimos cuentan operaciones y no personas. Mismo cierre.
 - `AUDITORIA_LEER` sigue abriendo todas las áreas hasta H1.S1.M4.
