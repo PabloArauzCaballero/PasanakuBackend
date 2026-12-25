@@ -23,6 +23,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /**
@@ -73,6 +74,31 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU13-05"));
         verify(liberacionDeInversion).liberar(eq(RETENCION), any());
+    }
+
+    @Test
+    @DisplayName(
+            "cierre de retención · 401 sin sesión; 403 a la persona, a otro servicio y al backoffice; no se cierra nada")
+    void cerrarRetencionSinPermiso() throws Exception {
+        String libera = "{\"desenlace\":\"LIBERADA\"}";
+        mvc.perform(post("/billetera/retenciones/{id}/cierre", RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(libera))
+                .andExpect(status().isUnauthorized());
+        for (var sesion : List.of(
+                Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER"),
+                Sesiones.como("SERVICIO_PUBLICIDAD"),
+                Sesiones.como("BACKOFFICE", "TESORERIA"),
+                Sesiones.sinPermisos())) {
+            mvc.perform(post("/billetera/retenciones/{id}/cierre", RETENCION)
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(libera)
+                            .with(sesion))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(liberacionDeInversion);
     }
 
     @Test
