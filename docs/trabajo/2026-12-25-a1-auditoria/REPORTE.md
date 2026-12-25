@@ -91,7 +91,15 @@ El detalle de cada uno (qué se observó, con qué datos y qué control falta) s
 | P3 | Error genérico ante importe cero o dato inválido | E1 |
 | P2 | Entrega retenida por falta de cuenta de cobro: la **pantalla** "Cobrar mi turno" (app) y el backoffice (entregas pendientes + antigüedad) SÍ están bien resueltos; lo que falta es un **aviso proactivo** que dispare cuando el pozo queda retenido por cuenta faltante/no verificada (el catálogo de avisos no lo tiene; la entrega espera en silencio). | notificaciones + entregas |
 
+| Nota de contrato (no es bug hoy) | Desembolso al banco: el outbox es at-least-once, así que `entregas.desembolso_ordenado` puede entregarse dos veces. En la implementación ACTUAL no hay doble pedido (banco simulado poll-based e idempotente; la orden se persiste ENVIADA_A_PROVEEDOR atómica con el evento ANTES de cualquier contacto). Un futuro adaptador REAL debe mandar clave de idempotencia estable al banco (el evento ya trae `ordenId`/`intentoId`) o consultar antes de re-pedir. | dueño del servicio de entregas |
+
 Ninguno de estos hallazgos implicó pérdida de dinero, descuadre del mayor ni billetera de persona en negativo: el cuadre final quedó en 0 y 0.
+
+## Preparación de la pasada final (pedido de la orquestadora, este ciclo)
+- **Reparto del resto de la matriz:** [REPARTO-RESTO.md](./REPARTO-RESTO.md) — 4 lotes limpios por dominio (~215/215/235/240 min), mayor daño primero, ST una por lote + ST5→T2, G4→Dinero/T2; 26 flujos (P2=12, P3=14).
+- **Contrato de los guiones de Dinero:** [GUIONES-PASADA-FINAL.md](./GUIONES-PASADA-FINAL.md) — harness común (un comando, base viva con prefijo propio, 3 escenarios, PASA/NO PASA, cuadre antes/después; base nueva una sola vez en la corrida final), mapeo por flujo D1–D13 con dueña (A1/T2) y reutilización. Coordinación con T2 iniciada.
+- **Pregunta P1 del banco (doble pedido si se pierde la respuesta):** resuelta por lectura de código — ver la nota de contrato en Hallazgos. No es P1 hoy; es requisito del adaptador real.
+- **Guiones nuevos de A1:** D8 (mora/recargo) con la superficie localizada (`RecargoDeMora` CU-21, job de mora al abrir, días de gracia, tope, descargo) = DISCOVERED; D5/D8/D9/D11/D12/D13 pendientes de escribir (D12 con alcance recortado: solo probar que está cerrado y lo existente se ve). D2/D3/D6/D7/G4 los coordina T2.
 
 ## Evidencia
 ```text
