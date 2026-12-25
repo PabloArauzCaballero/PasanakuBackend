@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/tono.dart';
 import '../tokens/tokens.dart';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:flutter/material.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 
 import 'dominio/filtros_de_la_tienda.dart';
 import 'textos_de_filtros.dart';
@@ -64,7 +65,7 @@ class _BuscadorDeLaTiendaState extends State<BuscadorDeLaTienda> {
     etiquetaSemantica: TextosDeFiltros.buscar,
     ejemplo: TextosDeFiltros.buscar,
     controlador: _controlador,
-    icono: Icons.search,
+    icono: IconosDeMarca.buscar,
     accionDeTeclado: TextInputAction.search,
     onSubmitted: _ya,
     sufijo: ListenableBuilder(
@@ -73,7 +74,7 @@ class _BuscadorDeLaTiendaState extends State<BuscadorDeLaTienda> {
           ? const SizedBox.shrink()
           : IconButton(
               tooltip: TextosDeFiltros.borrarBusqueda,
-              icon: const Icon(Icons.close),
+              icon: const Icon(IconosDeMarca.cerrar),
               onPressed: _controlador.clear,
             ),
     ),

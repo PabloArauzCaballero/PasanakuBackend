@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 
@@ -90,7 +92,7 @@ class CabeceraDeSeccion extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Espacio.s2),
               child: BotonDeCabecera(
-                icono: Icons.arrow_back,
+                icono: IconosDeMarca.volver,
                 etiqueta: 'Volver',
                 onTap: alVolver ?? () => Navigator.of(context).maybePop(),
               ),

@@ -68,7 +68,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
                       Padding(
                         padding: const EdgeInsets.only(right: Espacio.s3),
                         child: BotonDeCabecera(
-                          icono: Icons.arrow_back,
+                          icono: IconosDeMarca.volver,
                           etiqueta: 'Volver',
                           onTap:
                               alVolver ??

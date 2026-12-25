@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'atomos/contorno_de_control.dart';
 import 'tokens/tokens.dart';
 
 /// Los tres botones de Material, con el mismo alto de toque y la forma de píldora del
@@ -61,7 +62,7 @@ CheckboxThemeData casillaDesde(Tokens t) => CheckboxThemeData(
     (e) => e.contains(WidgetState.selected) ? t.brand : Colors.transparent,
   ),
   checkColor: WidgetStatePropertyAll(t.sobreVerdeSolido),
-  side: BorderSide(color: t.fieldBorder, width: Borde.desfase),
+  side: BorderSide(color: t.contornoDeControl, width: Borde.desfase),
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(Radios.sm / 2),
   ),
@@ -69,7 +70,7 @@ CheckboxThemeData casillaDesde(Tokens t) => CheckboxThemeData(
 
 RadioThemeData radioDesde(Tokens t) => RadioThemeData(
   fillColor: WidgetStateProperty.resolveWith(
-    (e) => e.contains(WidgetState.selected) ? t.brand : t.fieldBorder,
+    (e) => e.contains(WidgetState.selected) ? t.brand : t.contornoDeControl,
   ),
 );
 
@@ -81,7 +82,7 @@ SwitchThemeData interruptorDesde(Tokens t) => SwitchThemeData(
     (e) => e.contains(WidgetState.selected) ? t.brand : t.surface2,
   ),
   trackOutlineColor: WidgetStateProperty.resolveWith(
-    (e) => e.contains(WidgetState.selected) ? t.brand : t.fieldBorder,
+    (e) => e.contains(WidgetState.selected) ? t.brand : t.contornoDeControl,
   ),
 );
 

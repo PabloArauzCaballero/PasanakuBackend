@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -31,7 +32,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.tap(find.byIcon(IconosDeMarca.fecha));
     await tester.pumpAndSettle();
   }
 

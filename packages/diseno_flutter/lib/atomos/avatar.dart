@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
+import 'contorno_de_control.dart';
 import 'tono.dart';
 
 /// Grosor del anillo de estado y del borde que separa avatares apilados (no hay token propio).
@@ -50,7 +51,7 @@ class Avatar extends StatelessWidget {
     // El anillo se dibuja hacia adentro: el avatar mide siempre `tamano`.
     final hueco = anillo == null ? 0.0 : Espacio.s1 / 2;
     final interior = tamano - 2 * (grosor + hueco);
-    final cara = CircleAvatar(
+    final circulo = CircleAvatar(
       radius: interior / 2,
       backgroundColor: t.surface2,
       foregroundColor: t.text,
@@ -67,6 +68,18 @@ class Avatar extends StatelessWidget {
           fontSize: tamano * 0.4,
         ),
       ),
+    );
+    // Contorno propio, también sobre la foto: un logo blanco en una tarjeta blanca se perdía.
+    final cara = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: t.contornoDeControl.withValues(alpha: 0.5),
+          width: Borde.fino,
+        ),
+      ),
+      child: circulo,
     );
     return Semantics(
       label: descripcionDeEstado == null

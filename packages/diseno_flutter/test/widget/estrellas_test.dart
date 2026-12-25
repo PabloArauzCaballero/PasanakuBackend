@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/estrellas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,8 +44,8 @@ void main() {
       );
       expect(find.text('4,3'), findsOneWidget);
       expect(find.text('(12 reseñas)'), findsOneWidget);
-      expect(find.byIcon(Icons.star), findsNWidgets(4));
-      expect(find.byIcon(Icons.star_half), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.estrellaLlena), findsNWidgets(4));
+      expect(find.byIcon(IconosDeMarca.estrellaMedia), findsOneWidget);
       expect(
         t.getSemantics(find.byType(Estrellas)),
         matchesSemantics(label: 'Calificación 4,3 de 5, 12 reseñas'),
@@ -60,7 +61,7 @@ void main() {
         conTema(const Estrellas(promedio: '5.0', cantidad: 1, compacta: true)),
       );
       expect(find.text('(1 reseña)'), findsOneWidget);
-      expect(find.byIcon(Icons.star), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.estrellaLlena), findsOneWidget);
     },
   );
 
@@ -70,7 +71,7 @@ void main() {
       pantallaChica(t);
       await t.pumpWidget(conTema(const Estrellas(promedio: null, cantidad: 0)));
       expect(find.text('Sin reseñas todavía'), findsOneWidget);
-      expect(find.byIcon(Icons.star), findsNothing);
+      expect(find.byIcon(IconosDeMarca.estrellaLlena), findsNothing);
     },
   );
 
@@ -107,7 +108,7 @@ void main() {
     await t.tap(find.byTooltip('4 de 5'));
     await t.pump();
     expect(valor, 4);
-    expect(find.byIcon(Icons.star), findsNWidgets(4));
+    expect(find.byIcon(IconosDeMarca.estrellaLlena), findsNWidgets(4));
     await expectLater(t, meetsGuideline(androidTapTargetGuideline));
     await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
     asa.dispose();
@@ -122,7 +123,7 @@ void main() {
     );
     await t.tap(find.byTooltip('5 de 5'));
     await t.pump();
-    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    expect(find.byIcon(IconosDeMarca.estrellaLlena), findsNWidgets(2));
   });
 
   testWidgets('entrada inválido: el error se ve debajo y es región viva', (
@@ -143,7 +144,7 @@ void main() {
       find.text('Elegí de 1 a 5 estrellas para el producto.'),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.falloDeCarga), findsOneWidget);
   });
 
   testWidgets('contraste: claro y oscuro', (t) async {

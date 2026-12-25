@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../atomos/avatar.dart';
 import '../../atomos/hundido_al_tocar.dart';
 import '../../tokens/tokens.dart';
@@ -138,13 +140,10 @@ class _Lateral extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (bloqueada) Icon(Icons.block, size: Espacio.s4, color: t.text3),
+            if (bloqueada)
+              Icon(IconosDeMarca.rechazado, size: Espacio.s4, color: t.text3),
             if (silenciada)
-              Icon(
-                Icons.notifications_off_outlined,
-                size: Espacio.s4,
-                color: t.text3,
-              ),
+              Icon(IconosDeMarca.silenciado, size: Espacio.s4, color: t.text3),
             if (noLeidos > 0) ...[
               const SizedBox(width: Espacio.s1),
               DecoratedBox(

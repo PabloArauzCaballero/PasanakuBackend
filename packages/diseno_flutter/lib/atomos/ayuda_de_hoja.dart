@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 
 /// La linea de ayuda de la hoja de seleccion: un icono y el texto, sin accion.
@@ -18,7 +20,7 @@ class AyudaDeHoja extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: t.text3),
+          Icon(IconosDeMarca.estadoInfo, size: 16, color: t.text3),
           const SizedBox(width: Espacio.s2),
           Expanded(
             child: Text(texto, style: Tipo.ayuda.copyWith(color: t.text2)),

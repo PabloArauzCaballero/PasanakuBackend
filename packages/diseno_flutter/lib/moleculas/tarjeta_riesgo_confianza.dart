@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/numero_que_sube.dart';
 import '../atomos/progreso.dart';
 import '../atomos/tono.dart';

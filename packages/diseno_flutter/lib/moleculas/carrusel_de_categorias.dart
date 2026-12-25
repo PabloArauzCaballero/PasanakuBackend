@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/hundido_al_tocar.dart';
+import '../atomos/icono_de_categoria.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
@@ -20,8 +21,9 @@ typedef CategoriaDelCarrusel = ({
 /// - Cada categoría es un botón con su nombre y el estado «seleccionada» anunciado; la
 ///   elegida se marca con borde grueso, un tilde y el nombre en negrita: no solo con color.
 /// - Tocar la elegida la quita (`onSeleccionar(null)`): vuelve a «todas».
-/// - El ícono 3D viene del paquete; si el archivo no está (o no se puede leer), se dibuja
-///   el ícono plano de la tienda en su lugar, del mismo tamaño (no empuja nada).
+/// - El ícono 3D viene del paquete; si el archivo no está (o no se puede leer), se dibuja el
+///   ícono plano **de esa categoría** (`iconoDeCategoria`), del mismo tamaño: no empuja nada
+///   y dos categorías no se ven iguales.
 class CarruselDeCategorias extends StatelessWidget {
   const CarruselDeCategorias({
     super.key,
@@ -108,7 +110,10 @@ class _BotonDeCategoria extends StatelessWidget {
           borderRadius: BorderRadius.circular(Radios.lg),
           child: ExcludeSemantics(
             child: SizedBox(
-              width: CarruselDeCategorias.anchoDelBoton,
+              // Crece con la letra: a 2× «Tecnología» se partía en «Tecnolo-gía».
+              width:
+                  CarruselDeCategorias.anchoDelBoton *
+                  MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: Espacio.s1),
                 child: Column(
@@ -118,10 +123,10 @@ class _BotonDeCategoria extends StatelessWidget {
                       curve: Movimiento.llega,
                       padding: const EdgeInsets.all(Espacio.s2),
                       decoration: BoxDecoration(
-                        color: elegida ? t.brandBg : t.surface2,
+                        color: elegida ? t.brandBg : t.surface,
                         borderRadius: BorderRadius.circular(Radios.lg),
                         border: Border.all(
-                          color: elegida ? t.verdeSolido : t.border,
+                          color: elegida ? t.verdeSolido : t.fieldBorder,
                           width: elegida ? Borde.foco : Borde.fino,
                         ),
                       ),
@@ -143,8 +148,8 @@ class _BotonDeCategoria extends StatelessWidget {
                               width: lado,
                               height: lado,
                               child: Icon(
-                                IconosDeMarca.tienda,
-                                color: elegida ? t.brandTexto : t.text2,
+                                iconoDeCategoria(categoria.codigo),
+                                color: t.brandTexto,
                                 size: Espacio.s6,
                               ),
                             ),

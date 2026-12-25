@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -148,4 +149,45 @@ abstract final class IconosDeMarca {
   static const IconData mejorar = LucideIcons.sparkles;
   static const IconData subir = LucideIcons.arrowUp;
   static const IconData bajar = LucideIcons.arrowDown;
+
+  // Controles
+  static const IconData buscar = LucideIcons.search;
+  static const IconData agregar = LucideIcons.plus;
+  static const IconData quitar = LucideIcons.minus;
+  static const IconData borrarTecla = LucideIcons.delete;
+  static const IconData desplegar = LucideIcons.chevronsUpDown;
+  static const IconData anterior = LucideIcons.chevronLeft;
+  static const IconData guardar = LucideIcons.bookmark;
+  static const IconData guardado = LucideIcons.bookmarkCheck;
+  static const IconData abrirAfuera = LucideIcons.externalLink;
+  static const IconData cumpleanos = LucideIcons.cake;
+  static const IconData diferencia = LucideIcons.diff;
+
+  // Conversaciones
+  static const IconData mandar = LucideIcons.sendHorizontal;
+  static const IconData microfono = LucideIcons.mic;
+  static const IconData pausar = LucideIcons.pause;
+  static const IconData escuchar = LucideIcons.play;
+  static const IconData entregado = LucideIcons.checkCheck;
+  static const IconData silenciado = LucideIcons.bellOff;
+
+  // Avisos y reputación
+  static const IconData avisoNuevo = LucideIcons.bellRing;
+  static const IconData ofertas = LucideIcons.badgePercent;
+  static const IconData novedades = LucideIcons.megaphone;
+  static const IconData escudo = LucideIcons.shield;
+  static const IconData escudoEnRevision = LucideIcons.shieldAlert;
+  static const IconData personaProtegida = LucideIcons.userLock;
+  static const IconData racha = LucideIcons.flame;
+  static const IconData trofeo = LucideIcons.trophy;
+  static const IconData juego = LucideIcons.dices;
+  static const IconData historial = LucideIcons.history;
+  static const IconData ciclo = LucideIcons.repeat2;
+  static const IconData turnos = LucideIcons.galleryHorizontalEnd;
+
+  // Una calificación necesita la estrella LLENA y Lucide solo dibuja contornos: son los
+  // únicos íconos de Material de la app. Se usan juntas, nunca al lado de [estrella].
+  static const IconData estrellaLlena = Icons.star;
+  static const IconData estrellaMedia = Icons.star_half;
+  static const IconData estrellaVacia = Icons.star_border;
 }

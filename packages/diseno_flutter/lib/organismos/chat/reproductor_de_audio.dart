@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../atomos/boton_icono.dart';
 import '../../tokens/tokens.dart';
 
@@ -34,7 +36,7 @@ class ReproductorDeAudio extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         BotonIcono(
-          icono: reproduciendo ? Icons.pause : Icons.play_arrow,
+          icono: reproduciendo ? IconosDeMarca.pausar : IconosDeMarca.escuchar,
           etiqueta: etiqueta,
           onPressed: cargando ? null : onAlternar,
         ),
