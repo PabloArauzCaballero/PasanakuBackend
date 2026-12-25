@@ -7,12 +7,14 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -23,6 +25,9 @@ import org.springframework.web.client.RestClient;
 public class FrenoPorHttp implements FrenoDeSocios {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(FrenoPorHttp.class);
+
+    /** Publicidad todavia no lo puede confirmar para ese negocio. Un 503 sin este codigo es una caida. */
+    private static final Pattern SIN_CONFIRMAR = Pattern.compile("\"codigo\"\\s*:\\s*\"AP-CU143-08\"");
 
     private final RestClient rest;
     private final CredencialDeServicio credencial;
@@ -46,11 +51,20 @@ public class FrenoPorHttp implements FrenoDeSocios {
         if (token.isEmpty()) {
             return noSePudoSaber(socioId, new IllegalStateException("sin credencial de servicio hacia publicidad"));
         }
-        var cuerpo = rest.get()
-                .uri("/socios/interno/{socioId}/freno", socioId)
-                .header("Authorization", "Bearer " + token.get())
-                .retrieve()
-                .body(Cuerpo.class);
+        Cuerpo cuerpo;
+        try {
+            cuerpo = rest.get()
+                    .uri("/socios/interno/{socioId}/freno", socioId)
+                    .header("Authorization", "Bearer " + token.get())
+                    .retrieve()
+                    .body(Cuerpo.class);
+        } catch (HttpServerErrorException.ServiceUnavailable todavia) {
+            if (!SIN_CONFIRMAR.matcher(todavia.getResponseBodyAsString()).find()) {
+                throw todavia;
+            }
+            // Contesto, y habla de este negocio: no sale, pero no abre el circuito, que dejaria sin salir tambien a los demas.
+            return noSePudoSaber(socioId, todavia);
+        }
         if (cuerpo == null
                 || !socioId.equals(cuerpo.socioId())
                 || cuerpo.frenado() == null

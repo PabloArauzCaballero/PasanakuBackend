@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 9 — 44 %.** Lo marcado SIN CORRER está escrito y todavía no se probó.
+> **AVANCE: 4 / 10 — 40 %.** Lo marcado SIN CORRER está escrito y todavía no se probó.
 
 # Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
 
@@ -16,6 +16,7 @@
 | H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | SIN CORRER |
 | H1.S1.M8 | Quien es o fue parte del negocio en los últimos doce meses no firma (AP-CU11-24). Si no se puede comprobar, 503 AP-CU11-26. Si quien propuso se sumó después, su propuesta se retira y se hace de nuevo. Quien firma declara que no tiene parte, y cada firma queda en `evento_dominio` con su persona | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | SIN CORRER |
 | H1.S1.M9 | El freno se mira antes de cada envío al banco, también al reintentar | `*CU149NegocioFrenado*` | SIN CORRER |
+| H1.S1.M10 | Si publicidad contesta que todavía no puede confirmar un negocio, ese no sale y los demás sí: no cuenta como caída | `*FrenoPorHttp*` | SIN CORRER |
 | H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | SIN CORRER |
 
 ## A medias
