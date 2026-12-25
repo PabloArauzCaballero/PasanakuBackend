@@ -10,6 +10,7 @@
 --   ABIERTA_VIEJA    abierta hace mas de un dia (falta la cuenta de cobro, una medida, el turno, o el barrido apagado)
 --   FALTA_RECAUDO    hace mas de un dia que espera que aportes complete el periodo
 --   ABIERTA          normal: en curso hace menos de un dia
+-- orden_viva = t impide emitir otra; no quiere decir que el pago siga en camino (DEVUELTA_POR_BANCO tambien cuenta): mirar ordenes.
 -- row_security = off hace FALLAR la consulta si el rol no ve todas las filas, en vez de contar de menos en silencio.
 \set ON_ERROR_STOP on
 BEGIN TRANSACTION READ ONLY;
@@ -37,7 +38,9 @@ SELECT s.clave_negocio AS periodo_id, s.datos ->> 'grupoId' AS grupo_id, s.estad
        coalesce(e.estado, 'sin entrega') AS entrega,
        EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                 WHERE o.entrega_id = e.id
-                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')) AS orden_viva
+                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')) AS orden_viva,
+       coalesce((SELECT string_agg(o.estado, ', ' ORDER BY o.creada_en) FROM entregas.orden_desembolso o
+                  WHERE o.entrega_id = e.id), 'sin orden') AS ordenes
   FROM entregas.estado_saga s
   LEFT JOIN entregas.entrega_fondo e ON e.periodo_id::text = s.clave_negocio
  WHERE s.tipo_saga = 'entrega-automatica' AND s.estado <> 'COMPLETADA'
