@@ -15,13 +15,13 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Un porcentaje imposible no entra
-**CA:** Dado un porcentaje fuera de 0 a 1, cuando se guarda, entonces la base lo rechaza. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un porcentaje fuera de 0 a 1, cuando se guarda, entonces la base lo rechaza. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** lo sembrado sigue entrando. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** lo sembrado sigue entrando. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El `CHECK` | 30, 1.0001 y negativos no entran en las tres tablas; 0.0035 sí | `*CU30Rechazos*` | TODO |
-| H1.S1.M2 | La unidad escrita | El comentario dice FRACCIÓN o PORCENTAJE con un ejemplo | `grep FRACCIÓN sql/60_semillas/24-metadata-comentarios.sql` | TODO |
-| H1.S1.M3 | Valor ilegible en un seeder | Falla y lo nombra | `verificar_porcentajes.py --self-test` | TODO |
-| H1.S1.M4 | Esquema y semillas sobre una base limpia, dos veces, y regresión | Aplican sin error; 0 fallas | `aplicar.sql`, `*tarifas*`, `testBarrido` | TODO |
+| H1.S1.M1 | El `CHECK` | 30, 1.0001 y negativos no entran en las tres tablas; 0.0035 sí | `*CU30Rechazos*` | HECHO |
+| H1.S1.M2 | La unidad escrita | El comentario dice FRACCIÓN o PORCENTAJE con un ejemplo | `grep FRACCIÓN sql/60_semillas/24-metadata-comentarios.sql` | HECHO |
+| H1.S1.M3 | Valor ilegible en un seeder | Falla y lo nombra | `verificar_porcentajes.py --self-test` | HECHO |
+| H1.S1.M4 | Esquema y semillas sobre una base limpia, dos veces, y regresión | Aplican sin error; 0 fallas | `aplicar.sql`, `*tarifas*`, `testBarrido` | HECHO |
