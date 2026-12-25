@@ -47,7 +47,7 @@ class CU149CerrarClaveTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("correcto · hecho, dice cual y cuanto; sin hacer, se cierra y el que llega tarde se rechaza para siempre")
+    @DisplayName("reintento · hecho, dice cual y cuanto; sin hacer, se cierra y el que llega tarde se rechaza para siempre")
     void hechoYCerrado() {
         assertThat(cerrar()).isInstanceOf(Cerrada.class);
         assertThatThrownBy(() -> retirar("300.00", clave)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {

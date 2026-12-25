@@ -66,6 +66,7 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 | 2b | Antifraude decide `RECHAZAR` | Se libera la retención y se registra el motivo; el usuario puede reclamar ([[CU-52 Atender un reclamo en plazo]]) |
 | 6a | El proveedor falla o rechaza | Se libera la retención (`estado='LIBERADA'`) y el saldo vuelve a disponible. **Nunca queda dinero en el limbo** |
 | 6b | Timeout sin respuesta | Se consulta estado por idempotencia; sin confirmación, la retención vence por `expira_en` y se libera |
+| 6c | Quien pidió no recibió respuesta y pregunta con la misma clave (condición 194) | Si el retiro existe, se le dice cómo está. Si no, la clave se cierra: el pedido demorado que llegue después se rechaza con 409 `AP-CU00-05`, no se retiene nada y no se gasta su código. Mientras se está procesando, 409 `AP-CU00-02`. Lo mismo para transferir y pagar por QR |
 | 3a | Instrumento agregado hoy | `bloqueado_hasta` impide el retiro: enfriamiento anti-toma de cuenta |
 | — | Existe [[bloqueo_saldo]] parcial | Solo se puede retirar el excedente no bloqueado |
 
@@ -173,7 +174,7 @@ export const ErroresCU11 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-07` · `R-BIL-08` · `R-BIL-09` ·
-`R-BIL-11` · `R-BIL-19` · `R-BIL-20` · `R-LIM-01` · `R-AUD-01` ·
+`R-BIL-11` · `R-BIL-19` · `R-BIL-20` · `R-BIL-58` · `R-LIM-01` · `R-AUD-01` ·
 `R-AUD-03` · `R-UIF-02`
 
 ## Evidencia que deja

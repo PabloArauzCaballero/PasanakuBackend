@@ -165,6 +165,24 @@ base. Hoy la usa solo `POST /publicidad/compras`, con un minuto: veinte veces el
 que aguantar dos ejecuciones **simultáneas** con un solo efecto, y tener la prueba que lo demuestre
 (`CompraPorHttpRealRepositorioTest`). Las no declaradas siguen en 24 horas.
 
+## Enmienda 2026-12-25 · una clave se puede cerrar (condición 194)
+
+**Problema.** Quien no recibe respuesta solo puede repetir. Buscar y no encontrar no alcanza para decir «no se hizo»: el pedido
+demorado puede llegar después.
+
+**Decisión.** Preguntar con la misma clave la cierra. Se toma el mismo candado que toma la operación: si existe, se dice cómo está; si no,
+se anota la clave (`clave_cerrada`, R-BIL-58) y desde ahí no se usa. Las marcas no se purgan.
+
+| Código | Qué quiere decir | ¿Se suelta la clave? |
+| --- | --- | --- |
+| `409 AP-CU00-02` | El mismo pedido se está procesando ahora | No: se espera y se repite |
+| `503 AP-CU00-03` | Otro servicio no contestó | No |
+| `503 AP-CU00-04` | Se venció el plazo y no se sabe cómo terminó | No: se repite con la misma |
+| `409 AP-CU00-05` | La clave se cerró: no se hizo y ya no se va a hacer | **Sí.** Es el único definitivo |
+
+No pasa por el filtro de idempotencia persistida, que en `nucleo-financiero` y `aportes` está apagado: si se prendiera, esta operación usa la
+clave de otra a propósito y habría que dejarla afuera.
+
 ## Cómo se verifica
 
 - [x] `IdempotenciaRetomableRepositorioTest` y `OperacionesRetomablesExistenTest` — la enmienda de operaciones retomables.

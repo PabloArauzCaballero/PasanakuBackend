@@ -56,7 +56,7 @@ class CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("correcto · un retiro hecho dice cual es, cuanto y como esta; rechazado, tambien: la plata volvio")
+    @DisplayName("reintento · un retiro hecho dice cual es, cuanto y como esta; rechazado, tambien: la plata volvio")
     void hecho() {
         var hecho = retirar(clave);
         String orden = hecho.json().path("ordenRetiroId").asText();
@@ -93,7 +93,7 @@ class CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("correcto · la transferencia y el pago por QR, igual; cerrar la de un retiro no cierra la de una transferencia")
+    @DisplayName("reintento · la transferencia y el pago por QR, igual; cerrar la de un retiro no cierra la de una transferencia")
     void transferencia() {
         UUID hecha = UUID.randomUUID();
         var enviada = transferir("40.00", hecha, evidencia(destino(), "40.00", hecha, UUID.randomUUID()));
@@ -116,7 +116,7 @@ class CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("limite · si se esta procesando ahora no espera ni cierra: 409 para preguntar de nuevo")
+    @DisplayName("concurrencia · si se esta procesando ahora no espera ni cierra: 409 para preguntar de nuevo")
     void enCurso() throws Exception {
         try (Connection otra = bo.aportaya.plataforma.pruebas.BaseDePrueba.conexion()) {
             otra.setAutoCommit(false);

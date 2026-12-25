@@ -9,10 +9,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.nucleofinanciero.dominio.CierreDeClave;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CerrarClaveDeRetiro;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.web.BilleterasDeSocioController;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -42,7 +44,8 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             CU148ConsultarBilleteraDeSocio.class,
             CU149CuentaDelNegocioDeSocio.class,
-            CU149RetirarSaldoDelSocio.class
+            CU149RetirarSaldoDelSocio.class,
+            CerrarClaveDeRetiro.class
         })
 class RetirosDeSocioWebTest {
 
@@ -53,6 +56,9 @@ class RetirosDeSocioWebTest {
 
     @Autowired
     private CU149RetirarSaldoDelSocio retiros;
+
+    @Autowired
+    private CerrarClaveDeRetiro cierres;
 
     private static final String RETIRO = "{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"},"
             + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}";
@@ -112,6 +118,40 @@ class RetirosDeSocioWebTest {
         mvc.perform(pedido)
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU11-02"));
+    }
+
+    @Test
+    @DisplayName(
+            "CU-149 · cerrar la clave: HECHA con su importe, CERRADA sin nada mas; VENTAS 403 AP-CU149-02; de otro negocio 404; sin permiso 403")
+    void cerrarClaveDeRetiroDeSocio() throws Exception {
+        when(cierres.cerrar(eq(SOCIO), any(), any()))
+                .thenReturn(new CierreDeClave.Hecha(
+                        UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
+                        "PAGADA",
+                        Dinero.de("300.00", Moneda.BOB),
+                        java.time.OffsetDateTime.parse("2026-12-05T10:15:30Z")))
+                .thenReturn(new CierreDeClave.Cerrada())
+                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(149, 2), "rol"))
+                .thenThrow(new ErrorDeSocio(HttpStatus.NOT_FOUND, CodigoError.de(148, 3), "no representa"));
+        var pedido = post("/billeteras-de-socio/{id}/retiros/claves/cierre", SOCIO)
+                .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000014")
+                .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
+
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultado").value("HECHA"))
+                .andExpect(jsonPath("$.estado").value("PAGADA"))
+                .andExpect(jsonPath("$.monto.monto").value("300.00"));
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultado").value("CERRADA"))
+                .andExpect(jsonPath("$.monto").doesNotExist());
+        mvc.perform(pedido).andExpect(status().isForbidden()).andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros/claves/cierre", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000014")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
     }
 
     @Test
