@@ -486,6 +486,8 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
+| R-BIL-40 | Una retención de compra con un reclamo de entrega abierto solo se cierra resolviendo ese reclamo, en la misma escritura; el reclamo no se cambia ni se quita | El dinero en disputa no vence solo ni vuelve por otra vía | [[CU-13 Retener y liberar saldo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -881,6 +883,117 @@ CREATE UNIQUE INDEX uq_cuenta_custodia_inversion_moneda
 CREATE UNIQUE INDEX uq_cuenta_obligacion_aliados_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
+
+-- R-BIL-39 · el rescate de una inversion sale del capital de ESA inversion
+--
+-- La custodia es una sola cuenta por moneda (R-BIL-25): su saldo es de todos los que invirtieron. Comparar el rescate
+-- contra ese total deja que la ganancia de una persona, que el aliado todavia no entrego, se pague con el capital de otra.
+-- La orden de inversion es el `origen_id` de la transaccion INVERSION.
+--
+-- Un reverso (CU-14) NO cambia el estado del original: agrega otra transaccion y su fila en `reverso_transaccion`. Por eso se
+-- sigue esa cadena: cada reverso deshace el efecto de lo que reversa, y reversar un reverso lo vuelve a poner. Reversar una
+-- inversion ya rescatada se rechaza (se pagaria dos veces) y reversar un rescate devuelve ese capital a la orden.
+--
+-- El candado consultivo es por orden: rescates y reversos simultaneos se turnan y cada uno ve lo que hizo el otro.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_capital_en_custodia(p_orden UUID, p_moneda TEXT) RETURNS NUMERIC AS $$
+  WITH RECURSIVE efecto AS (
+    SELECT t.id, CASE WHEN t.tipo = 'INVERSION' THEN t.monto_total ELSE -t.monto_total END AS monto
+      FROM nucleo_financiero.transaccion_billetera t
+     WHERE t.estado = 'APLICADA' AND t.moneda = p_moneda
+       AND ((t.tipo = 'INVERSION' AND t.origen_id = p_orden)
+         OR (t.tipo = 'RESCATE_INVERSION' AND t.orden_inversion_id = p_orden))
+    UNION ALL
+    SELECT r.transaccion_reverso_id, -e.monto
+      FROM efecto e
+      JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_original_id = e.id
+     WHERE r.transaccion_reverso_id IS NOT NULL AND r.estado <> 'RECHAZADO'
+  )
+  SELECT COALESCE(SUM(monto), 0) FROM efecto
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- La orden de inversion de una transaccion, aunque sea el reverso (de un reverso...) de una inversion o de un rescate.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_orden_de_inversion(p_transaccion UUID) RETURNS UUID AS $$
+  WITH RECURSIVE origen AS (
+    SELECT p_transaccion AS id
+    UNION
+    SELECT r.transaccion_original_id
+      FROM origen o JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_reverso_id = o.id
+  )
+  SELECT CASE WHEN t.tipo = 'INVERSION' THEN t.origen_id ELSE t.orden_inversion_id END
+    FROM origen o JOIN nucleo_financiero.transaccion_billetera t ON t.id = o.id
+   WHERE t.tipo IN ('INVERSION', 'RESCATE_INVERSION')
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_exigir_capital_propio(p_orden UUID, p_moneda TEXT) RETURNS void AS $$
+DECLARE
+  v_queda NUMERIC;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_inversion:' || p_orden::text, 0));
+  v_queda := nucleo_financiero.fn_bil_capital_en_custodia(p_orden, p_moneda);
+  IF v_queda < 0 THEN
+    RAISE EXCEPTION 'R-BIL-39: la orden de inversion % devolveria % mas que su capital', p_orden, -v_queda;
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := CASE WHEN NEW.tipo = 'INVERSION' THEN NEW.origen_id ELSE NEW.orden_inversion_id END;
+  IF v_orden IS NULL THEN
+    -- Los rescates anteriores a esta regla no dicen su orden: se pueden reversar, no crear.
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-BIL-39: el rescate % no dice de que orden de inversion sale', NEW.id;
+    END IF;
+    RETURN NULL;
+  END IF;
+  PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, NEW.moneda);
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_transaccion_rescate_dentro_del_capital
+  AFTER INSERT OR UPDATE OF estado ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo IN ('INVERSION', 'RESCATE_INVERSION'))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := nucleo_financiero.fn_bil_orden_de_inversion(NEW.transaccion_original_id);
+  IF v_orden IS NOT NULL THEN
+    PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, t.moneda)
+       FROM nucleo_financiero.transaccion_billetera t WHERE t.id = NEW.transaccion_original_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_reverso_dentro_del_capital
+  AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
+
+-- R-BIL-40 · la plata de una compra en reclamo no se mueve hasta que se resuelve
+--
+-- Abierto = `reclamo_id` con `reclamo_resuelto_en` nulo, y la retencion sigue VIGENTE. Cerrarla exige resolver en el mismo
+-- UPDATE: un vencimiento, una cancelacion o un script que no sepan del reclamo chocan aca en vez de llevarse la plata.
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_reclamo CHECK (
+      (reclamo_id IS NULL AND reclamo_resuelto_en IS NULL)
+      OR (reclamo_id IS NOT NULL AND motivo = 'COMPRA_A_ALIADO'
+          AND (estado = 'VIGENTE') = (reclamo_resuelto_en IS NULL))
+  );
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-BIL-40: el reclamo de la retencion % no se cambia ni se quita', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_retencion_reclamo_inmutable
+  BEFORE UPDATE OF reclamo_id, reclamo_resuelto_en ON retencion_saldo
+  FOR EACH ROW WHEN (
+      (OLD.reclamo_id IS NOT NULL AND NEW.reclamo_id IS DISTINCT FROM OLD.reclamo_id)
+      OR (OLD.reclamo_resuelto_en IS NOT NULL AND NEW.reclamo_resuelto_en IS DISTINCT FROM OLD.reclamo_resuelto_en))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable();
 
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo

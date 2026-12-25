@@ -140,6 +140,11 @@ public class RetencionRepositorio {
                         .set(DSL.field("estado", String.class), nuevoEstado)
                         .set(DSL.field("liberada_por", UUID.class), liberadaPor.orElse(null))
                         .set(DSL.field("liberada_en", OffsetDateTime.class), ahora)
+                        // R-BIL-40: pagar al negocio (la entrega con codigo) cierra el reclamo abierto en la misma
+                        // escritura.
+                        .set(
+                                DSL.field("reclamo_resuelto_en", OffsetDateTime.class),
+                                DSL.when(DSL.field("reclamo_id").isNotNull(), DSL.val(ahora)))
                         .where(DSL.field("id", UUID.class).eq(retencionId))
                         .and(DSL.field("estado").eq("VIGENTE"))
                         // CORR-C H5 (revision F1): una retencion con la entrega ya confirmada solo se EJECUTA. Ni el
@@ -148,6 +153,7 @@ public class RetencionRepositorio {
                                 "LIBERADA".equals(nuevoEstado)
                                         ? DSL.field("ejecucion_pendiente", Boolean.class)
                                                 .isFalse()
+                                                .and(DSL.field("reclamo_id").isNull())
                                         : DSL.noCondition())
                         // CORR-C H5 (revision F1-bis): una retencion de compra a un aliado la cierra SOLO su flujo
                         // dueno (pagarAlAliado, liberarRetencionDeCompra o el vencimiento), nunca el titular por
@@ -210,6 +216,7 @@ public class RetencionRepositorio {
                 .and(DSL.field("expira_en").isNotNull())
                 .and(DSL.field("expira_en", OffsetDateTime.class).lt(ahora))
                 .and(DSL.field("ejecucion_pendiente", Boolean.class).isFalse())
+                .and(DSL.field("reclamo_id").isNull()) // en reclamo no vence: decide soporte (R-BIL-40)
                 // F1.L4.M21: la retencion de un retiro no vence por politica; la cierra su orden (R-BIL-38).
                 .and(DSL.field("referencia_tipo", String.class).isDistinctFrom(REFERENCIA_DE_RETIRO))
                 .returning(

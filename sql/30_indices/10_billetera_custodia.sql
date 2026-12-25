@@ -40,6 +40,9 @@ CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_grupo_id
 CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_origen_id
   ON nucleo_financiero.transaccion_billetera (origen_id);
 
+CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_orden_inversion_id
+  ON nucleo_financiero.transaccion_billetera (orden_inversion_id);
+
 CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_ocurrida_en
   ON nucleo_financiero.transaccion_billetera (ocurrida_en);
 
@@ -66,6 +69,17 @@ CREATE INDEX IF NOT EXISTS ix_retencion_saldo_expira_en
 
 CREATE INDEX IF NOT EXISTS ix_retencion_saldo_socio_comercial_id
   ON nucleo_financiero.retencion_saldo (socio_comercial_id);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_retencion_saldo_reclamo_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_retencion_saldo_reclamo_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_retencion_saldo_reclamo_id
+  ON nucleo_financiero.retencion_saldo (reclamo_id);
 
 CREATE INDEX IF NOT EXISTS ix_reverso_transaccion_transaccion_original_id
   ON nucleo_financiero.reverso_transaccion (transaccion_original_id);

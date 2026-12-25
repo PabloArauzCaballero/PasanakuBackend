@@ -1,5 +1,7 @@
 package bo.aportaya.inversiones;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import bo.aportaya.inversiones.aplicacion.AplicadorDeInstrucciones;
 import bo.aportaya.inversiones.aplicacion.CU120Catalogo;
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
@@ -30,6 +32,8 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.util.UUID;
@@ -133,8 +137,7 @@ public abstract class BaseDeInversiones {
                 aliado,
                 outbox,
                 RELOJ);
-        cu121 = new CU121OrdenarInversion(
-                datos, tx, catalogo, ordenes, instrucciones, libro, cu122, guardia, outbox, RELOJ);
+        cu121 = ordenarCon(true);
         cu123 = new CU123Posiciones(datos, tx, posiciones, catalogo, comprobantes, aliado, RELOJ, 3);
         cu123Devengo = new CU123Devengo(datos, tx, posiciones, catalogo, RELOJ);
         cu126 = new CU126DistribuirIntereses(datos, tx, distribuciones, posiciones, cu123, outbox);
@@ -179,6 +182,22 @@ public abstract class BaseDeInversiones {
                 modelo.sintetico()));
         cu120.sincronizar(ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
+    }
+
+    /** CU-121 con el interruptor de inversiones nuevas prendido o apagado. */
+    protected CU121OrdenarInversion ordenarCon(boolean habilitadas) {
+        return new CU121OrdenarInversion(
+                datos,
+                tx,
+                catalogo,
+                ordenes,
+                instrucciones,
+                libro,
+                cu122,
+                new GuardiaDeProduccion(false, "simulado"),
+                new Outbox("inversiones"),
+                RELOJ,
+                habilitadas);
     }
 
     protected ContextoSesion contextoDe(UUID quien) {
@@ -258,5 +277,21 @@ public abstract class BaseDeInversiones {
             raiz = raiz.getCause();
         }
         return String.valueOf(raiz.getMessage());
+    }
+
+    /** El rendimiento liquidado que sigue sin acreditarse porque no consta que el aliado lo haya entregado. */
+    protected BigDecimal rendimientoPendiente(UUID rescateId) {
+        var fila = dslFixtura.fetchOne(
+                "select monto, estado, ultimo_error from inversiones.instruccion_libro where tipo = 'RENDIR' and origen_id = ?",
+                rescateId);
+        assertThat(fila.get(1, String.class)).isEqualTo("PENDIENTE");
+        assertThat(fila.get(2, String.class)).isEqualTo("RENDIMIENTO_NO_RECIBIDO");
+        return fila.get(0, BigDecimal.class);
+    }
+
+    protected BigDecimal rendimientoPendienteDe(UUID posicionId) {
+        return rendimientoPendiente(dslFixtura
+                .fetchOne("select id from inversiones.rescate_inversion where posicion_inversion_id = ?", posicionId)
+                .get(0, UUID.class));
     }
 }

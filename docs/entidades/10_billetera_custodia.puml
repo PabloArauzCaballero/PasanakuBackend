@@ -683,6 +683,7 @@ entity "transaccion_billetera" as txbill {
   # iniciada_por : UUID <<FK, NULL>>
   origen_tipo : VARCHAR(30) <<CK>>
   origen_id : UUID <<IDX, polimorfica>>
+  orden_inversion_id : UUID <<NULL, IDX, polimorfica>>
   canal : VARCHAR(15) <<CK>>
   ip_origen : INET <<NULL>>
   clave_idempotencia : VARCHAR(100)
@@ -720,6 +721,8 @@ entity "retencion_saldo" as reten {
   expira_en : TIMESTAMPTZ <<NULL, IDX>>
   ejecucion_pendiente : BOOLEAN
   socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
+  reclamo_id : UUID <<NULL, UQ, polimorfica>>
+  reclamo_resuelto_en : TIMESTAMPTZ <<NULL>>
   creada_en : TIMESTAMPTZ
   liberada_en : TIMESTAMPTZ <<NULL>>
 }

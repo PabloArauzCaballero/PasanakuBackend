@@ -1,9 +1,14 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13ReclamoDeCompra;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13ReclamoDeCompra.AFavorDe;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReclamoDeCompra;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaResolucionDeReclamo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoAlAliado;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReclamoDeCompra;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -23,6 +28,7 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
 
     private SesionDeLaPeticion sesionDeCompras;
     private ObjectProvider<CU13PagarAlAliado> pagoAlAliado;
+    private ObjectProvider<CU13ReclamoDeCompra> reclamos;
 
     /**
      * Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. Por
@@ -30,7 +36,11 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
      * arranque completo ({@code ArranqueTest}) prueba que el caso de uso existe.
      */
     @Autowired
-    void conPagoAlAliado(SesionDeLaPeticion sesion, ObjectProvider<CU13PagarAlAliado> pagoAlAliado) {
+    void conPagoAlAliado(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<CU13PagarAlAliado> pagoAlAliado,
+            ObjectProvider<CU13ReclamoDeCompra> reclamos) {
+        this.reclamos = reclamos;
         this.sesionDeCompras = sesion;
         this.pagoAlAliado = pagoAlAliado;
     }
@@ -65,5 +75,38 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
                 .retencionId(salida.retencionId())
                 .montoAlAliado(MapeoDeBilletera.dinero(salida.montoAlAliado()))
                 .comision(MapeoDeBilletera.dinero(salida.comision())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<SalidaReclamoDeCompra> congelarRetencionDeCompra(
+            UUID retencionId, UUID idempotencyKey, EntradaReclamoDeCompra cuerpo) {
+        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
+        return ResponseEntity.ok(salida(reclamos.getObject()
+                .congelar(retencionId, cuerpo.getReclamoId(), IdentidadDeServicio.como(sesionDeCompras, SERVICIO))));
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<SalidaReclamoDeCompra> resolverReclamoDeCompra(
+            UUID retencionId, UUID idempotencyKey, EntradaResolucionDeReclamo cuerpo) {
+        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
+        return ResponseEntity.ok(salida(reclamos.getObject()
+                .resolver(
+                        retencionId,
+                        cuerpo.getReclamoId(),
+                        AFavorDe.valueOf(cuerpo.getaFavorDe().getValue()),
+                        idempotencyKey.toString(),
+                        IdentidadDeServicio.como(sesionDeCompras, SERVICIO))));
+    }
+
+    private static SalidaReclamoDeCompra salida(CU13ReclamoDeCompra.SalidaReclamo r) {
+        var salida = new SalidaReclamoDeCompra().retencionId(r.retencionId()).reclamoId(r.reclamoId());
+        if (r.aFavorDe() != null) {
+            salida.aFavorDe(SalidaReclamoDeCompra.AFavorDeEnum.fromValue(
+                            r.aFavorDe().name()))
+                    .resueltoEn(r.resueltoEn());
+        }
+        return salida;
     }
 }

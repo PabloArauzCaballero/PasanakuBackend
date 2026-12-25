@@ -246,7 +246,7 @@ public class CU13PagarAlAliado {
         return Dinero.de(precio.monto().subtract(c), precio.moneda());
     }
 
-    private Retencion deCompra(DSLContext dsl, UUID retencionId) {
+    Retencion deCompra(DSLContext dsl, UUID retencionId) {
         Retencion retencion = retenciones
                 .ver(dsl, retencionId)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 3), "Esa retencion no existe."));

@@ -790,6 +790,8 @@ ALTER TABLE nucleo_financiero.regla_antifraude ALTER COLUMN aprobada_por DROP NO
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN reclamo_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN reclamo_resuelto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN referencia_tipo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN socio_comercial_id DROP NOT NULL;
@@ -809,6 +811,7 @@ ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN grupo_id DROP N
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN hash_anterior DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN iniciada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN ip_origen DROP NOT NULL;
+ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN orden_inversion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN sesion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN obligacion_id DROP NOT NULL;
