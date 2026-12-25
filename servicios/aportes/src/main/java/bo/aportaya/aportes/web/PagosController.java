@@ -253,7 +253,7 @@ public class PagosController implements PagosApi {
 
     /** Quien lo pidio es un participante: entra por la alternativa y solo retira el suyo. */
     @Override
-    @Permiso(AUTORIZA)
+    @Permiso("REVERSO_AUTORIZAR")
     @PermisoAlternativo("BILLETERA_OPERAR")
     public ResponseEntity<Void> rechazarReembolso(UUID reembolsoId, EntradaRechazo cuerpo) {
         Traza.marcarCasoDeUso("CU-19", reembolsoId.toString());

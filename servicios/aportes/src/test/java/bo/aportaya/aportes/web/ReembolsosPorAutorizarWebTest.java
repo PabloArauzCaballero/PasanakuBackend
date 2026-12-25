@@ -76,33 +76,35 @@ class ReembolsosPorAutorizarWebTest {
     @Test
     @DisplayName("rechazo: 204 con el permiso; sin token 401, sin permiso 403, motivo corto o campo de mas 400")
     void rechazo() throws Exception {
-        var ruta = "/pagos/reembolsos/00000000-0000-4000-8000-0000000000aa/rechazo";
+        var id = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
         var bien = "{\"motivo\":\"No corresponde: estaba bien cobrado.\"}";
         var conPermiso =
                 Sesiones.enSesion(Sesiones.USUARIO, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
-        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(bien))
+        mvc.perform(post("/pagos/reembolsos/{id}/rechazo", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(post(ruta)
+        mvc.perform(post("/pagos/reembolsos/{id}/rechazo", id)
                         .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(bien))
                 .andExpect(status().isForbidden());
         for (String mal : new String[] {"{\"motivo\":\"no va\"}", bien.replace("}", ",\"autorizadaPor\":\"x\"}")}) {
-            mvc.perform(post(ruta)
+            mvc.perform(post("/pagos/reembolsos/{id}/rechazo", id)
                             .with(conPermiso)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(mal))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(rechazar);
-        mvc.perform(post(ruta)
+        mvc.perform(post("/pagos/reembolsos/{id}/rechazo", id)
                         .with(conPermiso)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(bien))
                 .andExpect(status().isNoContent());
         verify(rechazar).rechazar(any(), any(), eq(true), any());
         // Un participante entra a retirar el suyo, y el caso de uso se entera de que no es del cargo.
-        mvc.perform(post(ruta)
+        mvc.perform(post("/pagos/reembolsos/{id}/rechazo", id)
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(bien))
