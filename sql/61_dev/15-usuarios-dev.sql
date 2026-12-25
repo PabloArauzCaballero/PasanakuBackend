@@ -6,7 +6,7 @@ BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO usuario (codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
       ('USR000090', 'Pablo', 'Arauz Caballero', '+59171000090', 'a2020115468@estudiantes.upsa.edu.bo', '1998-06-15', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', now() - interval '30 days'),
-      ('USR000091', 'Pablo', 'Arauz Caballero (plataforma)', '+59171000091', 'pabliarca@gmail.com', '1998-06-15', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', now() - interval '30 days')
+      ('USR000091', 'Pablo', 'Arauz Caballero (plataforma)', '+59171000091', 'operador.dev@example.com', '1998-06-15', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', now() - interval '30 days')
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -51,7 +51,7 @@ BEGIN
     INSERT INTO canal_vinculado (usuario_id, tipo, identificador, verificado, verificado_en, opt_in_en, rebotes_consecutivos, estado) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000090'), 'CORREO', 'a2020115468@estudiantes.upsa.edu.bo', TRUE, now() - interval '30 days', now() - interval '30 days', 0, 'ACTIVO'),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000090'), 'IN_APP', 'USR000090', TRUE, now() - interval '30 days', now() - interval '30 days', 0, 'ACTIVO'),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000091'), 'CORREO', 'pabliarca@gmail.com', TRUE, now() - interval '30 days', now() - interval '30 days', 0, 'ACTIVO'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000091'), 'CORREO', 'operador.dev@example.com', TRUE, now() - interval '30 days', now() - interval '30 days', 0, 'ACTIVO'),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000091'), 'IN_APP', 'USR000091', TRUE, now() - interval '30 days', now() - interval '30 days', 0, 'ACTIVO')
     ON CONFLICT (identificador, tipo) DO NOTHING;
   END IF;

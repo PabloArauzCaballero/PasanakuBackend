@@ -36,7 +36,7 @@
           "nombres": "Pablo",
           "apellidos": "Arauz Caballero (plataforma)",
           "telefono_e164": "+59171000091",
-          "correo": "pabliarca@gmail.com",
+          "correo": "operador.dev@example.com",
           "fecha_nacimiento": "1998-06-15",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
@@ -225,7 +225,7 @@
             "codigo_publico": "USR000091"
           },
           "tipo": "CORREO",
-          "identificador": "pabliarca@gmail.com",
+          "identificador": "operador.dev@example.com",
           "verificado": true,
           "verificado_en": {
             "$sql": "now() - interval '30 days'"
