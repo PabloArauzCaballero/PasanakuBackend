@@ -27,9 +27,6 @@ public record Extracto(
         Dinero totalCreditos,
         Dinero saldoFinal) {
 
-    /** Mas de un año no entra en un documento que alguien vaya a leer. */
-    public static final int MAXIMO_DE_DIAS = 366;
-
     /** Un movimiento como esta en el libro. */
     public record Asentado(
             UUID transaccionId,
