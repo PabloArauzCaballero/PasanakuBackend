@@ -231,6 +231,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/ticket_soporte.sql
 \ir 10_tablas/09_auditoria_reportes/incidente_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/disponibilidad_servicio_dia.sql
+\ir 10_tablas/09_auditoria_reportes/grupo_error_cliente.sql
+\ir 10_tablas/09_auditoria_reportes/sesion_error_cliente.sql
 \ir 10_tablas/09_auditoria_reportes/despliegue_registrado.sql
 \ir 10_tablas/09_auditoria_reportes/respaldo_registrado.sql
 --    módulo 10 — Billetera, Custodia y Dinero Electrónico

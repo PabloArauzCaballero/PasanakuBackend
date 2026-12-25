@@ -37,6 +37,20 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     testImplementation(libs.spring.boot.jdbc)  // las pruebas de CU cablean la transaccion a mano
+    // El Kafka de las pruebas (SelloDesdeLaColaMuertaResilienciaTest) la necesita para arrancar; igual que notificaciones.
+    testRuntimeOnly("commons-codec:commons-codec")
+}
+
+// SelloContraElMayorRealResilienciaTest levanta los dos duenos de los hechos como procesos: un doble escondio que el
+// mayor rechazaba la primera ventana de todo grupo nuevo. Van como jar, no como dependencia: un servicio no ve las
+// clases de otro (regla 98.1).
+tasks.named<Test>("integrationTest") {
+    for (dueno in listOf("nucleo-financiero", "aportes")) {
+        dependsOn(":servicios:$dueno:bootJar")
+        val jar = rootProject.layout.projectDirectory.file("servicios/$dueno/build/libs/$dueno-1.0.0.jar")
+        inputs.file(jar)
+        systemProperty("jar.$dueno", jar.asFile.path)
+    }
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

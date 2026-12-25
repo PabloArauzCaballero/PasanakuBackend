@@ -456,6 +456,40 @@ package "Datos Personales y Soporte" {
     --
     + sumarMinuto(estado, minuto)
   }
+
+  class GrupoErrorCliente {
+    - id: UUID
+    - huella: String
+    - superficie: String <<APP_ANDROID | APP_IOS | APP_WEB | BACKOFFICE | SITIO>>
+    - tipo: String
+    - codigo: String
+    - pantalla: String
+    - muestra: String
+    - estado: String <<NUEVO | EN_CURSO | RESUELTO | REAPARECIO>>
+    - veces: Long
+    - primeraVezEn: DateTime
+    - ultimaVezEn: DateTime
+    - ultimaVersion: String
+    - versionesVistas: JSON
+    - resueltoEn: DateTime
+    - version: Integer
+    --
+    + sumar(ocurrencia)
+    + cambiarEstado(desde, hacia, nota)
+  }
+
+  class SesionErrorCliente {
+    - id: UUID
+    - grupoErrorClienteId: UUID
+    - sesionId: UUID
+    - versionApp: String
+    - plataforma: String
+    - correlacion: String
+    - veces: Long
+    - ultimaVezEn: DateTime
+    --
+    + sumar(veces)
+  }
 }
 
 ' ---------- Relaciones ----------
@@ -870,6 +904,39 @@ entity "disponibilidad_servicio_dia" as dispdia {
   ultima_interrupcion_en : TIMESTAMPTZ <<NULL>>
   ultimo_minuto_en : TIMESTAMPTZ
 }
+
+entity "grupo_error_cliente" as gruperr {
+  * id : UUID <<PK>>
+  --
+  huella : CHAR(64) <<UQ>>
+  superficie : VARCHAR(12) <<CK>>
+  tipo : VARCHAR(80)
+  codigo : VARCHAR(20) <<NULL>>
+  pantalla : VARCHAR(120)
+  muestra : TEXT
+  estado : VARCHAR(12) <<CK, IDX>>
+  veces : BIGINT <<CK: >= 0>>
+  primera_vez_en : TIMESTAMPTZ
+  ultima_vez_en : TIMESTAMPTZ <<IDX>>
+  ultima_version : VARCHAR(40)
+  versiones_vistas : JSONB <<NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER
+}
+
+entity "sesion_error_cliente" as seserr {
+  * id : UUID <<PK>>
+  --
+  # grupo_error_cliente_id : UUID <<FK>>
+  sesion_id : UUID <<UQ+grupo_error_cliente_id+version_app>>
+  version_app : VARCHAR(40)
+  plataforma : VARCHAR(40)
+  correlacion : VARCHAR(36) <<NULL>>
+  veces : BIGINT <<CK: >= 0>>
+  ultima_vez_en : TIMESTAMPTZ <<IDX>>
+}
+
+gruperr ||--o{ seserr
 
 entity "despliegue_registrado" as despreg {
   * id : UUID <<PK>>

@@ -455,7 +455,15 @@ RUTAS_SENSIBLES = {
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
-    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
+    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
+                          "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
+}
+
+# Tope propio por IP de una operacion publica, ademas del de RUTAS_SENSIBLES. CU-189: con 10 por segundo una sola IP
+# agotaba el total de la replica (600 por minuto) y los grupos nuevos (200 por hora), y el registro quedaba ciego para
+# todos. Con estos hacen falta 15 IP a la vez para lo primero y dos para lo segundo.
+LIMITES_POR_IP = {
+    "registrarErrorDeCliente": {"minute": 40, "hour": 120},
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su

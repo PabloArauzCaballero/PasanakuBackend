@@ -70,6 +70,9 @@ ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN nota_revision DROP NOT N
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN politica_retencion_id DROP NOT NULL;
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN responsable DROP NOT NULL;
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN codigo DROP NOT NULL;
+ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN versiones_vistas DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN acciones_correctivas DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN causa_raiz DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN resuelto_en DROP NOT NULL;
@@ -82,6 +85,7 @@ ALTER TABLE auditoria.proceso_anonimizacion ALTER COLUMN solicitud_id DROP NOT N
 ALTER TABLE auditoria.programacion_reporte ALTER COLUMN ultima_ejecucion_en DROP NOT NULL;
 ALTER TABLE auditoria.revision_columna ALTER COLUMN confianza DROP NOT NULL;
 ALTER TABLE auditoria.revision_columna ALTER COLUMN motivo DROP NOT NULL;
+ALTER TABLE auditoria.sesion_error_cliente ALTER COLUMN correlacion DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN atendida_en DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN atendida_por DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN respuesta DROP NOT NULL;

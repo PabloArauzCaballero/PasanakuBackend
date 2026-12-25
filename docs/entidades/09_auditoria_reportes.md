@@ -596,6 +596,31 @@ Sin historia no hay disponibilidad que mostrar, y un incidente operativo no se p
 contrastar con lo que se midió. Se guarda un renglón por día y no cada medición: alcanza
 para la ventana y no exige borrar filas.
 
+### `GrupoErrorCliente` / `grupo_error_cliente`
+
+**Qué es.** Un mismo error de la app, el sitio o el backoffice, agrupado por `huella`: superficie, `tipo` (la
+clase del error), `codigo` de la API si lo hay y `pantalla` con los identificadores quitados. `veces` cuenta
+cuántas ocurrió y `muestra` guarda los últimos pasos del código, nunca el mensaje del error.
+
+**Para qué sirve (negocio).** Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en
+qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve desde una
+versión que no lo había mandado pasa solo a `REAPARECIO`.
+
+**Por qué debe existir.** Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien
+reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090).
+
+### `SesionErrorCliente` / `sesion_error_cliente`
+
+**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el
+cliente inventa en cada arranque; no es la sesión de identidad. La `correlacion` sí lleva al pedido en los registros del
+servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.
+
+**Para qué sirve (negocio).** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola
+persona reintentando. `correlacion` lleva al pedido del servidor que falló.
+
+**Por qué debe existir.** Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra
+pasado el plazo de conservación; el total del grupo queda.
+
 ---
 
 ### `DespliegueRegistrado` / `despliegue_registrado`

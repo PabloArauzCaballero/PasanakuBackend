@@ -1,0 +1,61 @@
+{
+  "consumidor": "transparencia",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE. Consumidor: ConteoDeHechosPorHttp (transparencia), usado por ControlDeAsientosSinSellar. Productor: contarHechosPorGrupo en nucleo-financiero.yaml. Pruebas: ConteoDeHechosPorHttpTest, PrimerHechoPactoWebTest, HechosDelGrupoRepositorioTest y, con los procesos reales, ControlDeAsientosSinSellarResilienciaTest.",
+  "descripcion": "Cuantos hechos sellables tiene cada grupo antes de una fecha, sin importes ni personas. Por grupoId ascendente y de a paginas: menos de `limite` grupos es la ultima.",
+  "identidades": {
+    "SERVICIO_TRANSPARENCIA": "Authorization: Bearer <credencial de servicio de transparencia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-grupos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/hechos/conteo-por-grupo",
+        "consulta": {
+          "antesDe": "2026-12-01T00:00:00Z",
+          "limite": "500"
+        },
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupos": [
+            {
+              "grupoId": "f7200000-0000-4000-8000-000000000001",
+              "hechos": 3
+            },
+            {
+              "grupoId": "f7200000-0000-4000-8000-000000000002",
+              "hechos": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/hechos/conteo-por-grupo",
+        "consulta": {
+          "antesDe": "2026-12-01T00:00:00Z"
+        },
+        "identidad": "SERVICIO_ERP",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

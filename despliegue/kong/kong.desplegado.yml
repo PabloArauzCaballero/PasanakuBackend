@@ -181,6 +181,34 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: auditoria--plataforma-errores-de-cliente
+    paths:
+    - ~/api/v1(?<camino>/plataforma/errores\-de\-cliente(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: auditoria--plataforma-respaldos-registros
     paths:
     - ~/api/v1(?<camino>/plataforma/respaldos/registros(?:/.*)?)$
@@ -238,6 +266,28 @@ services:
     - name: rate-limiting
       config:
         second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: auditoria--publico--registrarerrordecliente
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/plataforma/errores\-de\-cliente)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        minute: 40
+        hour: 120
         policy: redis
         limit_by: ip
         fault_tolerant: false

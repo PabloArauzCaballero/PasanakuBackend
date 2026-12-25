@@ -36,7 +36,7 @@ from pathlib import Path
 
 import yaml
 
-from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+from modelo import LIMITES_POR_IP, PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
 
 RAIZ = Path(__file__).resolve().parent.parent
 SERVICIOS = RAIZ / "servicios"
@@ -352,11 +352,12 @@ def _bajo_sensible(servicio: str, camino: str) -> bool:
     return any(camino == s or camino.startswith(s + "/") for s in RUTAS_SENSIBLES.get(servicio, []))
 
 
-def _limite_sensible() -> dict:
+def _limite_sensible(propio: dict | None = None) -> dict:
     return {
         "name": "rate-limiting",
         "config": {
             "second": LIMITE_SENSIBLE_POR_SEGUNDO,
+            **(propio or {}),
             "policy": "redis",
             "limit_by": "ip",
             "fault_tolerant": False,
@@ -511,7 +512,7 @@ def configuracion(entorno: str) -> dict:
                 "strip_path": False,
                 "preserve_host": False,
                 "regex_priority": PRIORIDAD_PUBLICA,
-                "plugins": [_limite_sensible()] if _bajo_sensible(servicio, camino) else [],
+                "plugins": [_limite_sensible(LIMITES_POR_IP.get(operacion))] if _bajo_sensible(servicio, camino) else [],
             })
         for camino in RUTAS_EN_VIVO.get(servicio, []):
             routes.append({

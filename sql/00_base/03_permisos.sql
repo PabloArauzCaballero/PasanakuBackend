@@ -259,6 +259,8 @@ REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-
 REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- ErroresDeClienteRepositorio.olvidarSesiones (CU-189): detalle técnico con plazo de conservación; el total queda en grupo_error_cliente.
+GRANT DELETE ON auditoria.sesion_error_cliente TO svc_auditoria;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

@@ -47,6 +47,12 @@ normas: [Transparencia, integridad de la evidencia, ISO 27001 A.5.33]
 | 2a | El período tiene excepciones de conciliación abiertas | **No se sella**: primero se resuelve. Un bloque con datos provisorios miente con firma |
 | 3a | El bloque anterior no existe o su hash no coincide | Se detiene el sellado y se abre [[incidente_operativo]]: la cadena está rota y eso es grave |
 | — | Se corrige un hecho ya sellado | El bloque no se reescribe: la corrección entra al bloque siguiente como movimiento compensatorio, y ambos quedan visibles |
+| 1a | Es el primer bloque del grupo | Arranca en el primer asiento que el mayor tiene de ese grupo |
+| 1b | La ventana pasa los 366 días que aceptan el mayor y aportes | Se lee en tramos contiguos y se sella un solo bloque |
+| 1c | Un asiento aparece en el mayor después de sellada su ventana | Entra en el bloque siguiente, con su fecha verdadera, y queda un aviso en el registro del servidor |
+| 1e | Un asiento queda sin sellar porque su grupo ya no recibe avisos | El control diario lo cuenta y avisa a operaciones |
+| 1d | El aviso trae una fecha futura | Se sella hasta el momento actual |
+| — | Dos avisos del mismo grupo a la vez | Uno sella; el otro se rechaza, se reintenta y sigue desde donde quedó la cadena |
 | — | Sellado concurrente del mismo grupo | `UNIQUE (grupo_id, numero_bloque)` lo impide (`R-REP-04`) |
 
 ## Postcondiciones
@@ -76,6 +82,15 @@ export const ErroresCU72 = {
   PERIODO_CON_EXCEPCIONES: 'AP-CU72-01',
   CADENA_ROTA:             'AP-CU72-02',
   BLOQUE_DUPLICADO:        'AP-CU72-03',
+  HECHOS_RECHAZADOS:       'AP-CU72-04',
+  HECHOS_SIN_RESPUESTA:    'AP-CU72-05',
+  SIN_HECHOS:              'AP-CU72-06',
+  SOLO_SERVICIO_NUCLEO:    'AP-CU72-07',   // lo responde nucleo-financiero
+  PERIODO_NUCLEO:          'AP-CU72-08',   // lo responde nucleo-financiero
+  SOLO_SERVICIO_APORTES:   'AP-CU72-09',   // lo responde aportes
+  PERIODO_APORTES:         'AP-CU72-10',   // lo responde aportes
+  PERIODO_FUTURO:          'AP-CU72-11',
+  HECHO_SIN_ASIENTO:       'AP-CU72-12',
 } as const
 ```
 
@@ -83,7 +98,16 @@ export const ErroresCU72 = {
 | --- | --- |
 | `PERIODO_CON_EXCEPCIONES` | Quedan excepciones de conciliación abiertas: un bloque con datos provisorios miente con firma |
 | `CADENA_ROTA` | El `hash_bloque` del anterior no coincide con lo encadenado. **Detiene el sellado y abre incidente** |
-| `BLOQUE_DUPLICADO` | Ya existe ese `numero_bloque` para el grupo (`R-REP-04`) |
+| `BLOQUE_DUPLICADO` | Ya existe ese `numero_bloque` para el grupo (`R-REP-04`), o parte de la ventana del mayor ya está sellada |
+| `HECHOS_SIN_RESPUESTA` | El mayor o aportes no contestaron: 503, se reintenta |
+| `SIN_HECHOS` | El mayor no tiene asientos en esa ventana |
+| `SOLO_SERVICIO_NUCLEO` | Pide los hechos alguien que no es `SERVICIO_TRANSPARENCIA` |
+| `PERIODO_NUCLEO` | Período invertido o de más de 366 días |
+| `SOLO_SERVICIO_APORTES` | Pide las excepciones alguien que no es `SERVICIO_TRANSPARENCIA` |
+| `PERIODO_APORTES` | Período invertido o de más de 366 días |
+| `PERIODO_FUTURO` | Se quiere sellar a mano hasta una fecha que todavía no llegó |
+| `HECHO_SIN_ASIENTO` | A mano, un hecho `PAGO`, `ENTREGA` o `COBERTURA` sin su `asientoId` |
+| `HECHOS_RECHAZADOS` | El mayor o aportes rechazaron el pedido: 422, no se reintenta |
 
 ## Descomposición atómica
 

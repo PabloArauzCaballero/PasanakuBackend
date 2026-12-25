@@ -31,6 +31,7 @@
 | H1.S1.M4 | Sitio público: un año solo a lo que lleva huella, y huella para las fuentes | `robots.txt` y páginas se revalidan; código y fuentes no | `evidencia/h1-sitio.txt` | HECHO |
 | H1.S1.M5 | Pestaña abierta durante un despliegue: recarga una sola vez en la sección pedida | Navegar tras el despliegue abre la versión nueva | `probar-despliegue.mjs` → `evidencia/h1-despliegue.txt` | HECHO |
 | H1.S1.M6 | Medir el después del backoffice | Tabla antes/después | `medir-carga.mjs` | HECHO |
+| H1.S1.M7 | Observación P2 de R3 en #984: sin conexión, abrir una sección avisa y ofrece reintentar | No se cae en la página de error del navegador | Chromium sin conexión → `evidencia/h2-clientes-web.txt` | HECHO |
 | H1.S2.M1 | App web: sacar las fuentes que nadie usa (2,3 MB comprimidos) | El primer cuadro es idéntico y no se bajan | build real + comparación de capturas | TODO |
 | H1.S2.M2 | App web: brotli precompilado y huella para assets y arranque | Segunda visita con un solo pedido propio | build real + medición | TODO |
 
@@ -40,29 +41,35 @@
 ## H2 — Los errores de los clientes llegan (PR 2)
 **CA:** Dado un error en la app, la web o el backoffice, cuando ocurre, entonces queda registrado con pantalla, versión, plataforma y `correlationId`, sin datos personales, y la app sigue igual aunque el registro falle.
 **DoD:** suite de `auditoria` con `svc_auditoria`; pruebas de cada cliente; ADR-090 y CU-189.
-**Estado:** TODO
+**Estado:** HECHO en local, sin subir
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR-090 y CU-189, con el estándar investigado | Están y pasa el verificador de la bóveda | `scripts/verificar_boveda.py` | TODO |
-| H2.S1.M2 | Tablas de grupo y ocurrencia, permisos y retención | El esquema aplica en limpio y dos veces | `aplicar.sql` + `prueba_humo.sql` | TODO |
-| H2.S1.M3 | Contrato de recepción con lista blanca y tope de tamaño | Un campo de más da 400 y uno grande 413 | pruebas web | TODO |
-| H2.S1.M4 | Limpieza en el servidor: correos, números largos, tokens, importes, URL con datos | Ninguno sobrevive en la base | prueba con casos hostiles | TODO |
-| H2.S1.M5 | Agrupado por huella y tope de frecuencia | 1.000 iguales = 1 grupo, y la tabla no crece sin límite | prueba concurrente | TODO |
-| H2.S2.M1 | Captura en backoffice y sitio | Un error provocado llega; con el servidor caído la pantalla sigue | Vitest + Chromium | TODO |
-| H2.S2.M2 | Captura en la app | Ídem en Flutter | `flutter test` | TODO |
-| H2.S2.M3 | Métricas de errores para el tablero de E6 | Nombres y etiquetas entregados por mensaje | `curl` a métricas | TODO |
+| H2.S1.M1 | ADR-090 y CU-189, con el estándar investigado | Están y pasa el verificador de la bóveda | `scripts/verificar_boveda.py` | HECHO |
+| H2.S1.M2 | Tablas de grupo y ocurrencia, permisos y retención | El esquema aplica en limpio y dos veces | `aplicar.sql` + `prueba_humo.sql` | HECHO |
+| H2.S1.M3 | Contrato de recepción con lista blanca y tope de tamaño | Un campo de más da 400 y uno grande 413 | pruebas web | HECHO |
+| H2.S1.M4 | Limpieza en el servidor: correos, números largos, tokens, importes, URL con datos | Ninguno sobrevive en la base | prueba con casos hostiles | HECHO |
+| H2.S1.M5 | Agrupado por huella y tope de frecuencia | 1.000 iguales = 1 grupo, y la tabla no crece sin límite | prueba concurrente | HECHO |
+| H2.S2.M1 | Captura en backoffice y sitio | Un error provocado llega; con el servidor caído la pantalla sigue | Vitest + Chromium | HECHO |
+| H2.S2.M2 | Captura en la app | Ídem en Flutter | `flutter test` | HECHO |
+| H2.S2.M3 | Métricas de errores para el tablero de E6 | Nombres y etiquetas entregados por mensaje | `curl` a métricas | HECHO |
 
 ## H3 — Errores agrupados en el backoffice (PR 3)
 **CA:** Dado un operador con permiso, cuando abre Sistemas › Errores, entonces ve cada grupo con veces, sesiones, versiones y estado, y puede cambiar el estado; un error resuelto que vuelve en una versión posterior figura como reapareció.
 **DoD:** suite, matriz de permisos, capturas en tres anchos y dos temas miradas. CU-190.
-**Estado:** TODO
+**Estado:** HECHO en local, sin subir
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Lectura paginada, ficha y cambio de estado con rastro | Sin permiso 403; dos a la vez: uno 409 | suite de `auditoria` | TODO |
-| H3.S1.M2 | Reapareció | Resuelto + ocurrencia nueva posterior = `REAPARECIO` | prueba | TODO |
-| H3.S1.M3 | Pantalla con sus cuatro estados | Carga, datos, vacío y error | Vitest + axe + capturas | TODO |
+| H3.S1.M1 | Lectura paginada, ficha y cambio de estado con rastro | Sin permiso 403; dos a la vez: uno 409 | suite de `auditoria` | HECHO |
+| H3.S1.M2 | Reapareció | Resuelto + ocurrencia nueva posterior = `REAPARECIO` | prueba | HECHO |
+| H3.S1.M3 | Pantalla con sus cuatro estados | Carga, datos, vacío y error | Vitest + axe + capturas | HECHO |
+
+### H3.S2 — Lo que pidió R3 al aprobar #995
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Un solo emisor no deja ciego el registro, y lo descartado se ve | Tope por IP menor que el total; aviso en pantalla | gateway y suites | HECHO |
+| H3.S2.M2 | «Reapareció» no depende del detalle por sesión | Con el detalle lleno o borrado, una versión conocida no reabre | `CU189Test` | HECHO |
 
 ## H4 — Bandeja única de pendientes (PR 4)
 **CA:** Dado un mensaje fallido o una cola trabada, cuando un operador con permiso lo reprocesa con un motivo, entonces se procesa una vez, queda quién y por qué, y repetirlo no duplica el efecto.

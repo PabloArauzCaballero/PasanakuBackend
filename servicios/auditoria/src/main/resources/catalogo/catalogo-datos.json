@@ -35,10 +35,10 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 22,
-   "tablasDeNegocio": 18,
-   "columnas": 230,
-   "relaciones": 15,
+   "tablas": 24,
+   "tablasDeNegocio": 20,
+   "columnas": 253,
+   "relaciones": 16,
    "appendOnly": 3,
    "conDatosPersonales": 0,
    "servicio": "auditoria"
@@ -7465,6 +7465,208 @@
    ]
   },
   {
+   "tabla": "grupo_error_cliente",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un mismo error de la app, el sitio o el backoffice, agrupado por huella: superficie, tipo (la clase del error), codigo de la API si lo hay y pantalla con los identificadores quitados. veces cuenta cuántas ocurrió y muestra guarda los últimos pasos del código, nunca el mensaje del error.",
+    "negocio": "Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en qué estado está (NUEVO, EN_CURSO, RESUELTO, REAPARECIO). Un error resuelto que vuelve desde una versión que no lo había mandado pasa solo a REAPARECIO.",
+    "porQue": "Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa huella en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "superficie",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa superficie en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pantalla",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa pantalla en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "muestra",
+     "tipo": "TEXT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa muestra en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "TEXT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "veces",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa veces en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "primera_vez_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de primera vez en grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_vez_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultima vez en grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_version",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ultima version en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "versiones_vistas",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa versiones vistas en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelto en grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "grupo_error_cliente_id",
+      "tabla": "sesion_error_cliente",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_sesion_error_cliente_grupo_error_cliente_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian sesion_error_cliente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-189",
+     "titulo": "Registrar un error de la app o de las webs",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-190",
+     "titulo": "Atender los errores de la app y de las webs",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "incidente_operativo",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -8876,6 +9078,134 @@
        "operationId": "revisarColumna"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "sesion_error_cliente",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad. La correlacion sí lleva al pedido en los registros del servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.",
+    "negocio": "Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola persona reintentando. correlacion lleva al pedido del servidor que falló.",
+    "porQue": "Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra pasado el plazo de conservación; el total del grupo queda."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_error_cliente_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "grupo_error_cliente",
+     "negocio": "Referencia por clave foránea a la entidad grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a grupo_error_cliente.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "sesion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de sesion en sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_app",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa version app en el modelo de sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "plataforma",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa plataforma en el modelo de sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlacion",
+     "tipo": "VARCHAR(36)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa correlacion en el modelo de sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(36), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "veces",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa veces en el modelo de sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_vez_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultima vez en sesion_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "grupo_error_cliente_id",
+      "tabla": "grupo_error_cliente",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_sesion_error_cliente_grupo_error_cliente_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo_error_cliente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-189",
+     "titulo": "Registrar un error de la app o de las webs",
+     "endpoints": []
     }
    ]
   },
@@ -12088,23 +12418,8 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-194",
-     "titulo": "Activar el primer autenticador desde el ingreso",
-     "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-195",
-     "titulo": "Usar y regenerar códigos de respaldo",
-     "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-196",
-     "titulo": "Recuperar el autenticador sin abrir un atajo",
-     "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-197",
-     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "casoDeUso": "CU-190",
+     "titulo": "Atender los errores de la app y de las webs",
      "endpoints": []
     }
    ]

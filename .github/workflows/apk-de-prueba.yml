@@ -125,6 +125,7 @@ jobs:
         run: |
           flutter build apk --release \
             --build-number=${{ github.run_number }} \
+            --dart-define=VERSION_APP=0.1.0+${{ github.run_number }} \
             --dart-define=API=${{ env.API_TEST }} \
             --dart-define=HOSTS_PERMITIDOS=${{ env.HOST_TEST }} \
             --dart-define=PAGOS_DE_PRUEBA=true
