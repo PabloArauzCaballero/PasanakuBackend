@@ -1631,7 +1631,7 @@
     "operationId": "consultarMiPagoAutomatico",
     "modulo": "aportes",
     "cu": null,
-    "proposito": "Si el pago automatico de la cuota esta encendido en una participacion propia",
+    "proposito": "Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)",
     "explicacionNegocio": "Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`). La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
@@ -1748,8 +1748,8 @@
     "operationId": "fijarMiPagoAutomatico",
     "modulo": "aportes",
     "cu": null,
-    "proposito": "Encender o apagar el pago automatico de la cuota con el saldo de la billetera",
-    "explicacionNegocio": "Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
+    "proposito": "Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
+    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `fijarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -55544,8 +55544,8 @@
     "operationId": "cerrarRetencion",
     "modulo": "nucleo-financiero",
     "cu": null,
-    "proposito": "Libera o ejecuta una retencion",
-    "explicacionNegocio": "[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana. Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento). F1.L4.M21: tampoco se cierra por aca la retencion de un retiro (`referencia_tipo = ORDEN_RETIRO`): responde AP-CU13-05 y el saldo sigue retenido; la cierra su orden (RECHAZADA la libera, PAGADA la ejecuta) y la base lo impone (R-BIL-38).",
+    "proposito": "Libera lo apartado para una orden de inversion que no se hizo",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (`SERVICIO_INVERSIONES`; una sesion de usuario final recibe 403 aunque tenga `BILLETERA_OPERAR`): mientras el aliado contesta, esa plata puede cobrarse, y solo `inversiones` sabe si la orden murio. Solo retenciones `INVERSION_VOLUNTARIA` de una `ORDEN_INVERSION`, y solo `LIBERADA`: otra retencion u otro desenlace responden AP-CU13-05 y sigue retenida. Las demas las cierra quien las puso (la orden de autoridad, la compra, el retiro). Repetir una liberacion ya hecha responde 200 sin devolver dos veces. Si se cobro o vencio, AP-CU13-03.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarRetencion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -60777,6 +60777,131 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "AP-CU24-09 ASIENTO_NO_ENCONTRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarRetirosPendientes",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/retiros-pendientes",
+    "operationId": "listarRetirosPendientes",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los retiros sin terminar, del que mas espera al mas nuevo",
+    "explicacionNegocio": "Para Tesoreria: de personas y de negocios, AUTORIZADA (todavia no se mando) o EN_PROCESO (el banco lo tiene), con las horas desde que se pidio. Sin nombres, cuentas ni destino: el detalle es `consultarRetiro`. `noAntesDe` es el fin del enfriamiento de la cuenta de destino. Cursor (solicitadoEn, id) ascendente. Exige AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarRetirosPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRetirosPendientes",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRetirosPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no espera ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
