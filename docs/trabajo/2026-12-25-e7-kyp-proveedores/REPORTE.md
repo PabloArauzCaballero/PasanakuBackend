@@ -1,4 +1,6 @@
-> **AVANCE: 32 / 36 — 88.9 %.** El alta todavía no termina con una persona verificada de verdad: falta una decisión (D10).
+> **AVANCE: 33 / 36 — 91.7 %.**
+
+Describe toda la rama de E7, no solo lo que entró en #977.
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
@@ -17,7 +19,7 @@
 | H3.S4 | Suben documentos y se registra la cuenta bancaria | recorrido, pasos 2 y 5 | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
 | H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **126 de 126 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **130 de 130 PASS** |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
 ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token deja de entrar), sin sesión (401), escalar los
@@ -37,7 +39,6 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H5.S3.M7 | BLOQUEADO (`DECISION_REQUIRED`) | El usuario define el nivel de identidad del representante (D10) |
 | H5.S3.M8 | TODO | Que se fusione el PR de T1 con `verificar_rol_real.py` |
 
 ## Evidencia
@@ -64,7 +65,6 @@ Este trabajo no genera asientos ni cambia importes: no toca `nucleo-financiero` 
 ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 
 ## No cubierto
-- El alta con una persona verificada por kyc: el recorrido usa una cuenta sintética que ya trae el nivel INTERMEDIO (D10).
 - Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
 - Kafka real para el aviso de miembros del chat: publicador y consumidor se probaron cada uno contra PostgreSQL.
@@ -85,6 +85,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## Riesgos residuales
 - `ap-casilla` (de `packages/ui`) dibuja un guion y no un tilde al marcarse, y en una lista de permisos puede leerse como
   «parcial». Es un componente compartido: queda anotado, no se cambió.
+- **En TEST ningún alta termina todavía**: el control en listas no tiene una fuente real configurada y falla cerrado (503). El
+  compose lo deja así a propósito (`CRIBADO_DOBLE_DISPONIBLE=false`); falta contratar o habilitar una fuente.
 - Sin `SOCIOS_CUENTAS_PIMIENTA` cargada en TEST, la cuenta bancaria vuelve a responder 503 (`despliegue/TEST.md`).
 
 ## Decisiones y ambigüedades
@@ -96,7 +98,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D4 | Teléfono y nacimiento de una cuenta nueva | Los declara quien invita | Usuario / legal |
 | D5 | Umbral de 20 % y nivel de KYC exigido | Configuración | Cumplimiento |
 | D6 | «Quien carga no aprueba» | Nadie que haya cargado algo del expediente | Usuario |
-| D10 | Nivel de identidad del representante | INTERMEDIO, como antes; kyc solo otorga BASICO | Usuario |
+| D10 | Nivel de identidad del representante | **Decidido**: BASICO (documento, cinco fotos y revisión humana), declarado en la configuración | Usuario, trasladado por la orquestadora |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

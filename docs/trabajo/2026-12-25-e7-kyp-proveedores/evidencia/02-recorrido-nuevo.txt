@@ -1,4 +1,10 @@
 
+### Una persona verificada de verdad por kyc
+PASS  0 un expediente para probar el representante -> 201 
+PASS  0 sin verificar todavia no puede representar -> 409 AP-CU143-04
+PASS  0 cumplimiento aprueba su identidad -> 200 
+PASS  0 kyc le otorgo BASICO 
+
 ### Alta completa de un negocio
 PASS  1 abrir el expediente -> 201 
 PASS  1 NIT repetido -> 409 AP-CU143-01
@@ -28,7 +34,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_564481
+PASS  7 crear un paquete -> 201 E7_9904998
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -137,4 +143,4 @@ PASS  13 administradora en A, no en B -> 403 AP-CU145-03
 PASS  13 revocarla de B -> 200 
 PASS  13 sigue en A con la misma sesion -> 200 
 
-126 de 126 PASS · fallas: ninguna
+130 de 130 PASS · fallas: ninguna

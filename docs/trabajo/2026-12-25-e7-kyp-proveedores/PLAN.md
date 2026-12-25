@@ -59,7 +59,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | D3 | Orden credenciales/catálogo: el pedido del 2026-12-05 exigía catálogo antes | Manda el pedido nuevo: alcanza con aprobado + paquete | Usuario |
 | D4 | Datos para una cuenta nueva (L3-A7) | Los declara quien invita (teléfono y fecha de nacimiento), como GU-17 con los operadores; solo si el correo no tiene cuenta | Usuario / legal |
 | D5 | Umbral 20 % y si alcanza el nivel de KYC exigido | Configuración | Cumplimiento |
-| D10 | Nivel de identidad del representante: ¿alcanza BASICO o hay que construir cómo se obtiene INTERMEDIO? | Se exige INTERMEDIO, como antes; hoy nadie lo otorga y el alta no termina con una persona real | Usuario |
+| D10 | Nivel de identidad del representante: ¿alcanza BASICO o hay que construir cómo se obtiene INTERMEDIO? | **Decidido** (2026-12-25, trasladado por la orquestadora): BASICO, declarado en la configuración | Usuario |
 | D6 | «Quien carga no aprueba» | No aprueba nadie que haya cargado **algo** del expediente, no solo quien lo abrió | Usuario |
 
 ## H1 — Reproducción real
@@ -158,12 +158,10 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H5.S3.M4 | Cambiar la cuenta bancaria, aparte de retirar | Quien solo retira no la cambia | `CU145InvitacionesSimultaneasTest` | HECHO |
 | H5.S3.M5 | CU-165 → CU-175 | Sin número repetido | `verificar_boveda.py` | HECHO |
 | H5.S3.M6 | Unión sobre `3b9c6bf41` | El esquema aplica sobre vacía, `dev` y #977 | `migra` ×3 | HECHO |
-| H5.S3.M7 | Que el alta termine con una persona verificada de verdad | El representante cumple el nivel | decisión D10 | BLOQUEADO |
+| H5.S3.M7 | Que el alta termine con una persona verificada de verdad | El representante cumple el nivel | recorrido 0 a 3 | HECHO |
 | H5.S3.M8 | Pruebas con rol real según `verificar_rol_real.py` de T1 | El verificador pasa | cuando se fusione su PR | TODO |
 
-`BLOQUEADO` de M7: kyc solo otorga BASICO y se exige INTERMEDIO. Es una decisión de negocio (`DECISION_REQUIRED`, D10),
-elevada al usuario por la orquestadora. El contrato se ejercitó en los tres niveles: correcto (INTERMEDIO), límite (el mínimo
-justo) e inválido (BASICO → 409 `AP-CU143-04`).
+M7 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

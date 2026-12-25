@@ -23,7 +23,8 @@ TMP = pathlib.Path(sys.argv[1])
 VERBOSO = "-v" in sys.argv
 c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
 c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
-                "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD")}
+                "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD"),
+                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO")}
 CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
 fallas, total = [], 0
 
@@ -59,6 +60,20 @@ def cierto(que, ok, dato=""):
 prep = c.preparar()
 tok = {a: c.ingresar(t, prep["clave"], prep["huella"], s, a)[0] for a, (t, s) in prep["ops"].items()}
 CARGA, APRUEBA = tok["carga"], tok["aprueba"]
+
+
+def persona_verificada():
+    """Una persona que se registra, manda documento y fotos, y a la que cumplimiento aprueba: sin tocar su nivel a mano."""
+    t, s = prep["ops"]["cumplimiento"]
+    c.CTX["tok_cum"], _ = c.ingresar(t, prep["clave"], prep["huella"], s, "cumplimiento")
+    p = c.alta(prep, "representante legal")
+    ruta = f"/socios/expedientes/{SONDA}"
+    antes = c.http("GET", ruta, CARGA)["version"]
+    ver("0 sin verificar todavia no puede representar", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": antes, "correo": p["correo"]}, idem=True), 409, "AP-CU143-04")
+    c.subir_fotos(p)
+    ver("0 cumplimiento aprueba su identidad", c.aprobar(p), 200)
+    cierto("0 kyc le otorgo BASICO", c.uno(f"SELECT nivel_kyc || '/' || estado FROM identidad.usuario WHERE id='{p['uid']}'") == "BASICO/ACTIVO")
+    return p
 
 
 def persona_de(usuario_id):
@@ -103,7 +118,7 @@ def alta(nombre, n):
     cierto("2 repetir la subida con la misma clave no guarda otro", d1 == c.uno(f"SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id='{sid}'") == "3")
     ver("2 un ejecutable con nombre de PDF", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "OTRO"}, ("d.pdf", b"MZ\x90\x00 ejecutable", "application/pdf"))), 422, "AP-CU143-03")
     ver("3 representante: nadie con ese correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": f"nadie{n}@ejemplo.invalid"}, idem=True), 404)
-    correo_rep = c.uno("SELECT correo FROM identidad.usuario WHERE codigo_publico='SINT-SOC-ADM'")
+    correo_rep = REPRESENTANTE["correo"]
     ver("3 representante por su correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": correo_rep}, idem=True), 200)
     v = c.http("GET", ruta, CARGA)["version"]
     bf = lambda pct, doc: {"nombre": f"Persona Sintetica {doc}", "documento": doc, "criterio": "PARTICIPACION", "porcentaje": pct, "expuestoPoliticamente": False}
@@ -129,6 +144,10 @@ def alta(nombre, n):
 
 GENERAL = "e7000000-0000-4000-8000-000000000001"
 n = uuid.uuid4().int % 10**7
+print("\n### Una persona verificada de verdad por kyc")
+sonda = ver("0 un expediente para probar el representante", c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": f"Negocio Sonda {n}", "nit": str(2 * 10**8 + n), "matriculaSeprec": f"SON-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"s{n}@ejemplo.invalid"}, idem=True), 201)
+SONDA = sonda["socioId"]
+REPRESENTANTE = persona_verificada()
 print("\n### Alta completa de un negocio")
 A = alta("Negocio Sintetico A", n)
 print("\n### Paquete con topes")
