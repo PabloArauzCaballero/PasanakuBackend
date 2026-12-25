@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS conversaciones.ticket_atencion (
   pausado_desde                      TIMESTAMPTZ,
   resuelto_en                        TIMESTAMPTZ,
   cerrado_en                         TIMESTAMPTZ,
+  cuenta_suspendida                  BOOLEAN DEFAULT FALSE NOT NULL,
   CONSTRAINT pk_ticket_atencion PRIMARY KEY (id),
   CONSTRAINT ck_ticket_atencion_categoria CHECK (categoria IN ('ACCESO', 'BILLETERA', 'CUENTA', 'GRUPO', 'OTRO', 'PAGOS', 'SEGURIDAD', 'TIENDA')),
   CONSTRAINT ck_ticket_atencion_prioridad CHECK (prioridad IN ('ALTA', 'BAJA', 'MEDIA', 'URGENTE')),

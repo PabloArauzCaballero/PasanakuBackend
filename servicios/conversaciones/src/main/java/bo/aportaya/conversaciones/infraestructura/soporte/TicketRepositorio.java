@@ -52,6 +52,15 @@ public class TicketRepositorio {
                 TICKET_ATENCION, TICKET_ATENCION.PERSONA_ID.eq(persona).and(TICKET_ATENCION.ESTADO.ne("CERRADO")));
     }
 
+    /** Cuando se abrieron los de la persona desde un momento, del mas viejo al mas nuevo. */
+    public List<OffsetDateTime> abiertosDesde(DSLContext dsl, UUID persona, OffsetDateTime desde) {
+        return dsl.select(TICKET_ATENCION.ABIERTO_EN)
+                .from(TICKET_ATENCION)
+                .where(TICKET_ATENCION.PERSONA_ID.eq(persona).and(TICKET_ATENCION.ABIERTO_EN.gt(desde)))
+                .orderBy(TICKET_ATENCION.ABIERTO_EN)
+                .fetch(TICKET_ATENCION.ABIERTO_EN);
+    }
+
     public boolean existeCodigo(DSLContext dsl, String codigo) {
         return dsl.fetchExists(TICKET_ATENCION, TICKET_ATENCION.CODIGO.eq(codigo));
     }
@@ -159,6 +168,14 @@ public class TicketRepositorio {
         dsl.update(TICKET_ATENCION)
                 .set(campo, DSL.greatest(campo, DSL.least(DSL.val(hasta), TICKET_ATENCION.ULTIMA_SECUENCIA)))
                 .where(TICKET_ATENCION.ID.eq(ticket))
+                .execute();
+    }
+
+    /** La persona paso por su caso: con la cuenta suspendida o ya no. */
+    public void anotarCuenta(DSLContext dsl, UUID ticket, boolean suspendida) {
+        dsl.update(TICKET_ATENCION)
+                .set(TICKET_ATENCION.CUENTA_SUSPENDIDA, suspendida)
+                .where(TICKET_ATENCION.ID.eq(ticket).and(TICKET_ATENCION.CUENTA_SUSPENDIDA.ne(suspendida)))
                 .execute();
     }
 

@@ -14337,6 +14337,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -14383,6 +14390,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -15319,6 +15327,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -15365,6 +15380,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -15615,6 +15631,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -15662,6 +15685,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -15918,6 +15942,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -15965,6 +15996,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -16215,6 +16247,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -16262,6 +16301,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },

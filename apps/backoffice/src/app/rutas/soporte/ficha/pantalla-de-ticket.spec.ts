@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { boton, esperar, texto } from '../../publicidad/publicidad.apoyo'
 import { BETO, contestarFicha, evento, mensaje, mio, nota, T, ticket } from '../soporte.apoyo'
+import { textosDeSoporte } from '../textos'
 import { abrir, contestarRefresco, escribir } from './ficha.apoyo'
 
 describe('PantallaDeTicket · CU-161', () => {
@@ -94,5 +95,39 @@ describe('PantallaDeTicket · CU-161', () => {
     expect(t).toContain('Pasó de «Resuelto» a «Cerrado»')
     expect(t).toContain('El sistema')
     expect(t).toContain('Abrir la ficha de la persona')
+  })
+
+  it('cuenta suspendida: avisa que no se hable del motivo y ofrece un texto que no se manda solo ni borra lo escrito', async () => {
+    const { http, f } = await abrir()
+    contestarFicha(http, mio({ cuentaSuspendida: true }))
+    await esperar(f)
+    expect(texto(f)).toContain('Esta persona tiene la cuenta suspendida.')
+    expect(await axe(f.nativeElement)).toHaveNoViolations()
+
+    const area = await escribir(f, 'Tu respuesta a la persona', 'Hola, te leo.')
+    boton(f.nativeElement, 'Usar este texto')!.click()
+    await esperar(f)
+    expect(area.value).toBe(`Hola, te leo.\n\n${textosDeSoporte.suspendida.paraLaPersona}`)
+    boton(f.nativeElement, 'Usar este texto')!.click()
+    await esperar(f)
+    expect(area.value.split('no puedo darte detalles')).toHaveLength(2)
+    http.expectNone((r) => r.method === 'POST' && r.url === `${T}/mensajes`)
+  })
+
+  it('cuenta suspendida, límite: sin el ticket a su nombre ve el aviso pero no el botón; sin suspensión no hay aviso', async () => {
+    const { http, f } = await abrir()
+    contestarFicha(http, ticket({ cuentaSuspendida: true }))
+    await esperar(f)
+    expect(texto(f)).toContain('Esta persona tiene la cuenta suspendida.')
+    expect(boton(f.nativeElement, 'Usar este texto')).toBeUndefined()
+    boton(f.nativeElement, 'Tomar ticket')!.click()
+    await esperar(f)
+    http.expectOne(`${T}/toma`).flush(mio())
+    await contestarRefresco(http, f, mio())
+    expect(texto(f)).not.toContain('cuenta suspendida')
+  })
+
+  it('el texto para la persona no nombra ningún motivo ni a otra área', () => {
+    expect(textosDeSoporte.suspendida.paraLaPersona).not.toMatch(/cumplimiento|seguridad|fraude|investiga|autoridad|motivo|lavado|descargo/i)
   })
 })

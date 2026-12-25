@@ -56,6 +56,12 @@ for (const v of VIEWPORTS) {
       await page.getByRole('button', { name: 'Guardar nota' }).click()
       await expect(page.getByRole('region', { name: 'Notas internas' }).getByText('El QR venció')).toBeVisible()
       await foto('5-atendiendo')
+      e.tickets.find((x) => x.ticketId === T1)!['cuentaSuspendida'] = true
+      escribeLaPersona(e, '¿Por qué me suspendieron?')
+      await page.getByRole('button', { name: 'Usar este texto' }).click()
+      await expect(page.getByLabel('Tu respuesta a la persona')).toHaveValue(/no puedo darte detalles/)
+      await foto('5b-suspendida')
+      await page.getByLabel('Tu respuesta a la persona').fill('')
       await page.getByRole('button', { name: 'Reasignar' }).click()
       await page.getByRole('dialog').getByRole('button', { name: 'Reasignar' }).click()
       await expect(page.getByRole('dialog').getByText('Elegí a quién se lo pasás.')).toBeVisible()

@@ -43,6 +43,7 @@ public class CU160PedirAyuda {
     private final AvanceDelTicket avance;
     private final ArmadoDeTickets vistas;
     private final ParametrosDeSoporte parametros;
+    private final SoporteConCuentaSuspendida suspension;
 
     public CU160PedirAyuda(
             TransaccionDelChat tx,
@@ -52,7 +53,8 @@ public class CU160PedirAyuda {
             PlazosDelTicket plazos,
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
-            ParametrosDeSoporte parametros) {
+            ParametrosDeSoporte parametros,
+            SoporteConCuentaSuspendida suspension) {
         this.tx = tx;
         this.tickets = tickets;
         this.hilo = hilo;
@@ -61,6 +63,7 @@ public class CU160PedirAyuda {
         this.avance = avance;
         this.vistas = vistas;
         this.parametros = parametros;
+        this.suspension = suspension;
     }
 
     public VistaTicket abrir(Pedido pedido, ContextoSesion ctx) {
@@ -80,6 +83,7 @@ public class CU160PedirAyuda {
             if (tickets.sinCerrar(dsl, persona) >= parametros.maxTicketsAbiertos()) {
                 throw ErroresDeSoporte.demasiadosAbiertos();
             }
+            suspension.exigirCasoDelDia(dsl, persona, ahora);
             hilo.serializar(dsl, persona);
             if (hilo.porIdCliente(dsl, persona, pedido.idCliente()).isPresent()) {
                 throw ErroresDeSoporte.idClienteYaUsado();
@@ -105,6 +109,7 @@ public class CU160PedirAyuda {
             t.setLeidoSoporte(0L);
             t.setAbiertoEn(ahora);
             t.setUltimoMovimientoEn(ahora);
+            suspension.anotar(t);
             plazos.fijar(t, ahora);
             t.store();
             hilo.agregar(dsl, t.getId(), 1L, persona, ArmadoDeTickets.PERSONA, pedido.idCliente(), descripcion, ahora);

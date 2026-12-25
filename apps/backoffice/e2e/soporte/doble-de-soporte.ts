@@ -2,7 +2,7 @@ import type { Page, Route, WebSocketRoute } from '@playwright/test'
 
 /**
  * **BACKEND SIMULADO, DECLARADO** (regla 65 y 80.3.10). Doble CON ESTADO de `/conversaciones/soporte/atencion` y del canal
- * `aportaya.chat.v1`, con la forma de `conversaciones.yaml` 0.2.0 y datos SINTÉTICOS. Prueba la interfaz y el cliente generado;
+ * `aportaya.chat.v1`, con la forma de `conversaciones.yaml` 0.3.0 y datos SINTÉTICOS. Prueba la interfaz y el cliente generado;
  * el servicio real se prueba en `servicios/conversaciones` (CU161AtenderTest, AtencionPermisoWebTest).
  */
 const YO = { operadorId: '00000000-0000-4000-8000-0000000000e1', alias: 'Ana', soyYo: true }
@@ -16,7 +16,7 @@ type Operador = typeof YO
 type Ticket = Record<string, unknown> & { ticketId: string; estado: string; prioridad: string; version: number; ultimaSecuencia: number; operador?: Operador; asignadoAMi: boolean; vencido: boolean; proximoVencimientoEn?: string }
 const ticket = (ticketId: string, asunto: string, p: Partial<Ticket>): Ticket => ({
   ticketId, codigo: `SOP-ABCD234${ticketId.slice(-1)}`, personaId: '00000000-0000-4000-8000-0000000000f1', categoria: 'PAGOS', asunto, prioridad: 'MEDIA', estado: 'ABIERTO', asignadoAMi: false,
-  ultimaSecuencia: 1, version: 1, noLeidos: 1, abiertoEn: dentroDe(-3), ultimoMovimientoEn: dentroDe(-1), vencePrimeraRespuestaEn: dentroDe(2), venceResolucionEn: dentroDe(40), proximoVencimientoEn: dentroDe(2), vencido: false, ...p,
+  ultimaSecuencia: 1, version: 1, noLeidos: 1, abiertoEn: dentroDe(-3), ultimoMovimientoEn: dentroDe(-1), vencePrimeraRespuestaEn: dentroDe(2), venceResolucionEn: dentroDe(40), proximoVencimientoEn: dentroDe(2), vencido: false, cuentaSuspendida: false, ...p,
 })
 const mensaje = (secuencia: number, lado: 'PERSONA' | 'SOPORTE', texto: string, ticketId = T1) => ({ mensajeId: `00000000-0000-4000-8000-00000000b${ticketId.slice(-1)}${String(secuencia).padStart(2, '0')}`, ticketId, secuencia, lado, esMio: lado === 'SOPORTE', texto, enviadoEn: dentroDe(-1) })
 

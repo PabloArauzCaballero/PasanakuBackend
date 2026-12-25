@@ -55,6 +55,11 @@ public final class ErroresDelChat {
             this.reintentarEn = reintentarEn;
         }
 
+        public LimiteDeEnvio(CodigoError codigo, String mensaje, Duration reintentarEn) {
+            super(codigo, mensaje);
+            this.reintentarEn = reintentarEn;
+        }
+
         public Duration reintentarEn() {
             return reintentarEn;
         }

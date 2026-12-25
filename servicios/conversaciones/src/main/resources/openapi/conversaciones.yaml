@@ -76,6 +76,8 @@
 #   AP-CU160-06  ADJUNTO_NO_DISPONIBLE       · ya se uso, es de otro ticket o de otra persona (409)
 #   AP-CU160-07  ALMACEN_NO_DISPONIBLE       · el almacen de archivos no respondio (503)
 #   AP-CU160-08  ID_CLIENTE_YA_USADO         · el idCliente ya nombra algo en otro ticket (422)
+#   AP-CU160-11  CASOS_DEL_DIA               · con la cuenta suspendida, llego al maximo de casos en 24 horas (429, Retry-After)
+#   AP-SEG-02    CUENTA_SUSPENDIDA           · con la cuenta suspendida, la operacion no esta en su lista o esta apagada (403)
 #
 # CU-161 · Atender los tickets de soporte (ADR-075). Toda ruta /conversaciones/soporte/atencion exige
 # TICKET_ATENDER; un ticket que abrio el propio operador responde 404.
@@ -86,10 +88,17 @@
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
+
+
+    0.3.0 (2026-12-25) · CUENTA SUSPENDIDA (CU-134, CU-160), aditivo y detras de un interruptor. Con la cuenta suspendida se puede
+    consultar el horario, abrir, listar, ver, leer, contestar, marcar leido, ver una foto y pedir el boleto de soporte. Lo demas
+    responde 403 AP-SEG-02; si es `listarMisTickets` la que lo responde, el soporte esta apagado para esas cuentas. Hay un maximo
+    de casos en 24 horas (429 AP-CU160-11); contestar no cuenta. `TicketEnAtencion` suma `cuentaSuspendida`, solo para quien
+    atiende: la persona no la recibe, y el motivo no viaja.
 
 
     0.1.0 (2026-12-05) · MARKETPLACE OLA 3, primer contrato (orquestadora). Las operaciones existen y
@@ -1722,7 +1731,7 @@ components:
     TicketEnAtencion:
       type: object
       additionalProperties: false
-      required: [ticketId, codigo, personaId, categoria, asunto, prioridad, estado, asignadoAMi, ultimaSecuencia, version, noLeidos, abiertoEn, ultimoMovimientoEn, vencePrimeraRespuestaEn, venceResolucionEn, vencido]
+      required: [ticketId, codigo, personaId, categoria, asunto, prioridad, estado, asignadoAMi, ultimaSecuencia, version, noLeidos, abiertoEn, ultimoMovimientoEn, vencePrimeraRespuestaEn, venceResolucionEn, vencido, cuentaSuspendida]
       properties:
         ticketId: { type: string, format: uuid }
         codigo: { type: string, maxLength: 12 }
@@ -1744,6 +1753,7 @@ components:
         venceResolucionEn: { type: string, format: date-time }
         proximoVencimientoEn: { type: string, format: date-time, description: Ausente en pausa, resuelto o cerrado }
         vencido: { type: boolean }
+        cuentaSuspendida: { type: boolean, description: La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo }
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
     PaginaDeBandeja:

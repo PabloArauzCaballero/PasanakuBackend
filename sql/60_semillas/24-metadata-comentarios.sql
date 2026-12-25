@@ -5801,6 +5801,7 @@ COMMENT ON COLUMN conversaciones.ticket_atencion.proximo_vencimiento_en IS '[NEG
 COMMENT ON COLUMN conversaciones.ticket_atencion.pausado_desde IS '[NEGOCIO] Atributo que representa pausado desde en el modelo de `ticket_atencion`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.ticket_atencion.resuelto_en IS '[NEGOCIO] Marca temporal o fecha de resuelto en `ticket_atencion`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
 COMMENT ON COLUMN conversaciones.ticket_atencion.cerrado_en IS '[NEGOCIO] Marca temporal o fecha de cerrado en `ticket_atencion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.ticket_atencion.cuenta_suspendida IS '[NEGOCIO] Atributo que representa cuenta suspendida en el modelo de `ticket_atencion`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON TABLE conversaciones.mensaje_ticket IS '[NEGOCIO] Lo que se dijeron la persona y soporte.. Conversar sin perder ni repetir mensajes. [SISTEMA] Esquema `conversaciones`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `conversaciones`.';
 COMMENT ON COLUMN conversaciones.mensaje_ticket.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN conversaciones.mensaje_ticket.ticket_atencion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `ticket_atencion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `ticket_atencion`, con índice B-tree.';

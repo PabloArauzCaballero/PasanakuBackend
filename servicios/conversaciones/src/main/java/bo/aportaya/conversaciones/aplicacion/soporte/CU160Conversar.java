@@ -40,6 +40,7 @@ public class CU160Conversar {
     private final AvanceDelTicket avance;
     private final ArmadoDeTickets vistas;
     private final RastroDeLecturas rastro;
+    private final SoporteConCuentaSuspendida suspension;
 
     public CU160Conversar(
             TransaccionDelChat tx,
@@ -49,7 +50,8 @@ public class CU160Conversar {
             PlazosDelTicket plazos,
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
-            RastroDeLecturas rastro) {
+            RastroDeLecturas rastro,
+            SoporteConCuentaSuspendida suspension) {
         this.tx = tx;
         this.tickets = tickets;
         this.hilo = hilo;
@@ -58,6 +60,7 @@ public class CU160Conversar {
         this.avance = avance;
         this.vistas = vistas;
         this.rastro = rastro;
+        this.suspension = suspension;
     }
 
     public VistaMensaje escribir(
@@ -127,6 +130,9 @@ public class CU160Conversar {
         tx.ejecutar(ctx, dsl -> {
             exigir(dsl, ticketId, lado, ctx.usuarioId(), false);
             tickets.leer(dsl, ticketId, lado.name(), hasta);
+            if (lado == Lado.PERSONA) {
+                tickets.anotarCuenta(dsl, ticketId, suspension.suspendida());
+            }
             return null;
         });
     }
@@ -181,6 +187,7 @@ public class CU160Conversar {
         if (lado != Lado.PERSONA) {
             return;
         }
+        suspension.anotar(t);
         if ("ESPERANDO_PERSONA".equals(t.getEstado())) {
             t.setEstado("EN_ATENCION");
             plazos.reanudar(t, ahora);

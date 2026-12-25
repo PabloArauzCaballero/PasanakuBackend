@@ -17,6 +17,7 @@ import { equipoDeSoporte } from '../dominio/equipo'
 import { fichaDeTicket } from '../dominio/ficha'
 import { TEXTO_MAXIMO, traducir, type Prioridad } from '../dominio/cu161-tickets'
 import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '../textos'
+import { AvisoDeSuspension } from './aviso-de-suspension'
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
 import { HiloDelTicket } from './hilo-del-ticket'
 import { PanelInterno } from './panel-interno'
@@ -31,7 +32,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',
@@ -65,6 +66,7 @@ export class PantallaDeTicket {
   })
   /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
   protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
+  protected readonly respuesta = signal('')
   protected readonly responder = (texto: string, idCliente: string) => this.ficha.responder(texto, idCliente)
   protected readonly anotar = (texto: string, idCliente: string) => this.ficha.anotar(texto, idCliente)
   protected readonly ejecutar = (acto: Acto, d: DatosDelActo): Promise<unknown> => {
@@ -94,6 +96,11 @@ export class PantallaDeTicket {
     this.avisos.iniciar()
     const reloj = setInterval(() => this.ahora.set(Date.now()), MINUTO)
     inject(DestroyRef).onDestroy(() => clearInterval(reloj))
+  }
+
+  /** Lo pone en la respuesta, sin mandarlo y sin borrar lo que ya estaba escrito. */
+  protected usarTexto(texto: string): void {
+    this.respuesta.update((r) => (r.includes(texto) ? r : [r.trimEnd(), texto].filter(Boolean).join('\n\n')))
   }
 
   protected readonly retomar = () => this.ficha.cambiarEstado('EN_ATENCION')

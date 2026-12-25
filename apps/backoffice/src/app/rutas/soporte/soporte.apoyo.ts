@@ -3,7 +3,7 @@ import { configurar as base, GW } from '../publicidad/publicidad.apoyo'
 import { FABRICA_DE_SOCKET, PROGRAMADOR, type SocketMinimo } from './dominio/avisos-de-soporte'
 import type { Evento, Mensaje, Nota, Ticket } from './dominio/cu161-tickets'
 
-/** Datos SINTÉTICOS con la forma exacta de `conversaciones.yaml` 0.2.0. El backend es un doble declarado (regla 65). */
+/** Datos SINTÉTICOS con la forma exacta de `conversaciones.yaml` 0.3.0. El backend es un doble declarado (regla 65). */
 export const ID = '00000000-0000-4000-8000-0000000000a1'
 export const A = `${GW}/conversaciones/soporte/atencion`
 export const T = `${A}/tickets/${ID}`
@@ -14,7 +14,7 @@ export const ticket = (p: Partial<Record<keyof Ticket, unknown>> = {}): Ticket =
   ({
     ticketId: ID, codigo: 'SOP-ABCD2345', personaId: '00000000-0000-4000-8000-0000000000f1', categoria: 'PAGOS', asunto: 'No veo mi pago', prioridad: 'ALTA', estado: 'ABIERTO',
     asignadoAMi: false, ultimaSecuencia: 1, version: 1, noLeidos: 1, abiertoEn: '2026-12-21T13:00:00Z', ultimoMovimientoEn: '2026-12-21T13:00:00Z',
-    vencePrimeraRespuestaEn: '2099-01-01T13:00:00Z', venceResolucionEn: '2099-01-02T13:00:00Z', proximoVencimientoEn: '2099-01-01T13:00:00Z', vencido: false, ...p,
+    vencePrimeraRespuestaEn: '2099-01-01T13:00:00Z', venceResolucionEn: '2099-01-02T13:00:00Z', proximoVencimientoEn: '2099-01-01T13:00:00Z', vencido: false, cuentaSuspendida: false, ...p,
   }) as Ticket
 export const mio = (p: Partial<Record<keyof Ticket, unknown>> = {}) => ticket({ estado: 'EN_ATENCION', asignadoAMi: true, operador: YO, version: 2, ...p })
 export const mensaje = (secuencia: number, lado: 'PERSONA' | 'SOPORTE', texto: string): Mensaje =>

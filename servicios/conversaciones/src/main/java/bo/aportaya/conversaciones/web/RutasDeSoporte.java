@@ -21,6 +21,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
 import bo.aportaya.conversaciones.web.soporte.RespuestasDelTicket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
@@ -39,6 +40,12 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
     private ObjectProvider<CU160PedirAyuda> pedir;
     private RespuestasDelTicket hilo;
 
+    /**
+     * CU-134 (D-6): con la cuenta suspendida se piden, se leen y se contestan los casos propios. Subir fotos y cerrar el caso quedan
+     * afuera. El boleto es de soporte y no sirve para el chat del marketplace.
+     */
+    private static final String SUSPENDIDA = "aportaya.conversaciones.cuenta-suspendida.pedir-soporte";
+
     @Autowired
     void conSoporte(
             ObjectProvider<CU160PedirAyuda> pedir,
@@ -52,6 +59,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<AtencionDeSoporte> consultarAtencion() {
         Traza.marcarCasoDeUso("CU-160", "horario");
         return ResponseEntity.ok(MapeoDeSoporte.atencion(pedir.getObject().atencion()));
@@ -59,6 +67,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<Ticket> abrirTicket(EntradaTicket e) {
         Traza.marcarCasoDeUso("CU-160", "abrir");
         var r = e.getReferencia();
@@ -77,6 +86,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<PaginaDeTickets> listarMisTickets(Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-160", "mis-tickets");
         return ResponseEntity.ok(MapeoDeSoporte.tickets(pedir.getObject().listar(limite, cursor, sesion().actual())));
@@ -84,6 +94,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<Ticket> verMiTicket(UUID ticketId) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
         return ResponseEntity.ok(MapeoDeSoporte.ticket(pedir.getObject().ver(ticketId, sesion().actual())));
@@ -98,6 +109,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<MensajeDeTicket> escribirEnMiTicket(UUID ticketId, EntradaMensajeDeTicket e) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
         return hilo.escribir(ticketId, Lado.PERSONA, e);
@@ -105,6 +117,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<PaginaDeMensajesDeTicket> listarMensajesDeMiTicket(
             UUID ticketId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
@@ -120,6 +133,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<Resource> verAdjuntoDeMiTicket(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
         return hilo.verAdjunto(ticketId, adjuntoId, Lado.PERSONA);
@@ -127,6 +141,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<Void> marcarLeidoMiTicket(UUID ticketId, EntradaLectura e) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
         return hilo.leer(ticketId, Lado.PERSONA, e);
@@ -134,6 +149,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = SUSPENDIDA)
     public ResponseEntity<BoletoDeTiempoReal> emitirBoletoDeSoporte() {
         Traza.marcarCasoDeUso("CU-160", "boleto");
         return hilo.boleto(AmbitoDeBoleto.SOPORTE_PERSONA);

@@ -324,6 +324,7 @@ package "Soporte (ADR-075)" {
     - pausadoDesde: Instant
     - resueltoEn: Instant
     - cerradoEn: Instant
+    - cuentaSuspendida: boolean
     + tomar(operador)
     + reasignar(operador, motivo)
     + resolver(mensaje)
@@ -607,6 +608,7 @@ entity "ticket_atencion" as ticket {
   pausado_desde : TIMESTAMPTZ <<NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL, IDX>>
   cerrado_en : TIMESTAMPTZ <<NULL>>
+  cuenta_suspendida : BOOLEAN
 }
 
 entity "mensaje_ticket" as msjticket {

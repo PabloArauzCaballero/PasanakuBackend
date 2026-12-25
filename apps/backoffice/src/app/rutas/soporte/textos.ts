@@ -99,6 +99,14 @@ export const textosDeSoporte = {
     sinConexion: 'Sin conexión en vivo. Reintentamos solos; mientras, podés actualizar.',
     reconectar: 'Actualizar',
   },
+  suspendida: {
+    titulo: 'Esta persona tiene la cuenta suspendida.',
+    aviso: 'No le digas el motivo ni si interviene otra área. Si pregunta, mandale esto, que sirve para cualquier suspensión:',
+    usar: 'Usar este texto',
+    /** Lo lee la persona. No habla del motivo ni promete un detalle: hay suspensiones que la app tampoco le explica. */
+    paraLaPersona:
+      'Tu cuenta está suspendida y por este medio no puedo darte detalles. Lo que se puede consultar sobre eso está en la app. Si necesitás ayuda con otra cosa, contame y lo vemos.',
+  },
   notas: {
     titulo: 'Notas internas',
     aviso: 'Solo las ve el equipo. La persona nunca las recibe.',

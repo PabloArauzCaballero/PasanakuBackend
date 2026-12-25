@@ -20,6 +20,7 @@ public record ParametrosDeSoporte(
         Map<String, Plazos> sla,
         Map<String, String> prioridadPorCategoria,
         int maxTicketsAbiertos,
+        int casosPorDiaConCuentaSuspendida,
         int mensajesPorMinuto,
         int adjuntosPorMinuto,
         Duration cierreAutomatico,
@@ -39,6 +40,7 @@ public record ParametrosDeSoporte(
                         && prioridadPorCategoria.keySet().equals(CATEGORIAS)
                         && PRIORIDADES.containsAll(prioridadPorCategoria.values()),
                 "prioridad-por-categoria: una prioridad valida por categoria");
+        exigir(casosPorDiaConCuentaSuspendida > 0, "casos-por-dia-con-cuenta-suspendida");
         exigir(maxTicketsAbiertos > 0 && mensajesPorMinuto > 0 && adjuntosPorMinuto > 0, "topes mayores a cero");
         exigir(cierreAutomatico != null && operadorActivo != null, "cierre-automatico y operador-activo");
     }

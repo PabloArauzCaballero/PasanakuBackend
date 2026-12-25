@@ -40,7 +40,8 @@ public final class VistasDeSoporte {
             OffsetDateTime primeraRespuestaEn,
             OffsetDateTime venceResolucionEn,
             OffsetDateTime proximoVencimientoEn,
-            boolean vencido) {}
+            boolean vencido,
+            boolean cuentaSuspendida) {}
 
     public record VistaAdjunto(UUID id, String tipoDetectado, long bytes) {}
 

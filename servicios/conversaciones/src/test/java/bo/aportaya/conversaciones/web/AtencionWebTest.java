@@ -92,7 +92,7 @@ class AtencionWebTest {
 
     static VistaEnAtencion ficha() {
         return new VistaEnAtencion(
-                ticket(false), OP, "ALTA", new VistaOperador(OP, "Ana", true), 3, EN, null, EN, EN, true);
+                ticket(false), OP, "ALTA", new VistaOperador(OP, "Ana", true), 3, EN, null, EN, EN, true, true);
     }
 
     @Test

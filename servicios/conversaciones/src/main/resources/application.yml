@@ -63,6 +63,9 @@ aportaya:
       max-reanudar: 200
       max-eventos-por-reanudacion: 500
       feed-retencion-dias: 30
+    # CU-134 · con la cuenta suspendida se puede pedir ayuda a soporte. Provisorio: lo confirma el usuario.
+    cuenta-suspendida:
+      pedir-soporte: ${CUENTA_SUSPENDIDA_PIDE_SOPORTE:false}
     # ADR-075 · soporte. VALORES DE PRUEBA: el horario y los tiempos los define el negocio (pendiente de Pablo). La app
     # no promete una hora: muestra este horario y dice que es el tiempo de atencion.
     soporte:
@@ -84,6 +87,7 @@ aportaya:
         CUENTA: MEDIA
         OTRO: BAJA
       max-tickets-abiertos: 5
+      casos-por-dia-con-cuenta-suspendida: 3  # en 24 horas; sin suspension no se aplica
       mensajes-por-minuto: 20
       adjuntos-por-minuto: 6
       cierre-automatico: P7D                  # RESUELTO sin respuesta de la persona

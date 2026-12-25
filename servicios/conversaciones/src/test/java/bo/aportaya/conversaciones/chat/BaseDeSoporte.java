@@ -14,6 +14,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.MantenimientoDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.ParametrosDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.ParametrosDeSoporte.Plazos;
 import bo.aportaya.conversaciones.aplicacion.soporte.PlazosDelTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.SoporteConCuentaSuspendida;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaMensaje;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.DifusionDeSoporte;
 import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
@@ -48,6 +49,9 @@ abstract class BaseDeSoporte extends BaseDelChat {
     CU161Bandeja bandeja;
     AdjuntosDelTicket fotos;
     MantenimientoDeSoporte mantenimiento;
+    /** Doble de la sesion: si quien escribe tiene la cuenta suspendida. */
+    boolean suspendida;
+
     final List<DifusionDeSoporte.Novedad> avisos = new CopyOnWriteArrayList<>();
 
     @BeforeEach
@@ -71,8 +75,11 @@ abstract class BaseDeSoporte extends BaseDelChat {
         var fabrica = new StaticListableBeanFactory();
         fabrica.addBean("difusion", (DifusionDeSoporte) avisos::add);
         var avance = new AvanceDelTicket(historial, fabrica.getBeanProvider(DifusionDeSoporte.class));
-        pedir = new CU160PedirAyuda(tx, tickets, hilo, limites, plazos, avance, vistas, p);
-        conversar = new CU160Conversar(tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas());
+        suspendida = false;
+        var suspension = new SoporteConCuentaSuspendida(() -> suspendida, tickets, p);
+        pedir = new CU160PedirAyuda(tx, tickets, hilo, limites, plazos, avance, vistas, p, suspension);
+        conversar = new CU160Conversar(
+                tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas(), suspension);
         atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p);
         bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p, new RastroDeLecturas());
         fotos = new AdjuntosDelTicket(
@@ -115,6 +122,7 @@ abstract class BaseDeSoporte extends BaseDelChat {
                         "OTRO",
                         "BAJA"),
                 3,
+                2,
                 5,
                 2,
                 Duration.ofDays(7),

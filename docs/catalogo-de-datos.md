@@ -2028,6 +2028,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `pausado_desde` | TIMESTAMPTZ | Atributo que representa pausado desde en el modelo de `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `ticket_atencion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `cuenta_suspendida` | BOOLEAN | Atributo que representa cuenta suspendida en el modelo de `ticket_atencion`. | BOOLEAN, obligatoria. | NINGUNA |
 
 ## Esquema `cumplimiento`
 

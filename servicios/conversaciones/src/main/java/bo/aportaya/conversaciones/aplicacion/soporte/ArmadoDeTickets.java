@@ -71,7 +71,8 @@ public class ArmadoDeTickets {
                         t.getVenceResolucionEn(),
                         t.getProximoVencimientoEn(),
                         t.getProximoVencimientoEn() != null
-                                && t.getProximoVencimientoEn().isBefore(ahora)))
+                                && t.getProximoVencimientoEn().isBefore(ahora),
+                        t.getCuentaSuspendida()))
                 .toList();
     }
 

@@ -26,6 +26,7 @@
       <ap-vencimiento [ticket]="k" [ahora]="ahora()" />
     </div>
 
+    @if (k.cuentaSuspendida) { <ap-aviso-de-suspension [puedeResponder]="!impedimento()" (usar)="usarTexto($event)" /> }
     @if (fallo(); as f) { <ap-alerta tono="error" role="alert">{{ f }}</ap-alerta> }
     @if (avisos.estado() === 'reintentando') {
       <ap-alerta tono="aviso">{{ t.sinConexion }} <ap-boton accion tamano="sm" (pulsado)="ficha.refrescar()">{{ t.reconectar }}</ap-boton></ap-alerta>
@@ -38,7 +39,7 @@
           <ap-hilo-del-ticket [mensajes]="ficha.mensajes()" [hayAnteriores]="ficha.hayAnteriores()" [cargandoAnteriores]="ocupado() === 'anteriores'" (anteriores)="hacer('anteriores', ficha.anteriores)" (verFoto)="verFoto($event)" />
           <div class="responder">
             @if (impedimento()) { <p class="suave">{{ impedimento() }}</p> }
-            @else { <ap-redactor-de-soporte [etiqueta]="t.responder" [ayuda]="t.ayudaResponder" [textoDelBoton]="t.enviar" falta="Escribí tu respuesta." [maximo]="maximo" [enviar]="responder" /> }
+            @else { <ap-redactor-de-soporte [etiqueta]="t.responder" [ayuda]="t.ayudaResponder" [textoDelBoton]="t.enviar" falta="Escribí tu respuesta." [maximo]="maximo" [enviar]="responder" [(texto)]="respuesta" /> }
           </div>
         </ap-tarjeta>
       </div>
