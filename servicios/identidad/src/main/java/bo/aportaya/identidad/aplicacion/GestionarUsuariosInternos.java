@@ -80,7 +80,7 @@ public class GestionarUsuariosInternos {
         String motivo = motivoExigido(entrada.getMotivo());
         reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa(), ActoDeGobierno.CREAR_USUARIO_INTERNO, null);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
+        FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
         return datos.conContexto(ctx, dsl -> {
             UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora);
             registrar(
@@ -145,7 +145,7 @@ public class GestionarUsuariosInternos {
             }
 
             if (completaFecha) {
-                FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
+                FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
                 if (!repositorio.completarFechaDeNacimiento(dsl, id, entrada.getFechaNacimiento())) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(8, 15), "Esa persona ya tiene su fecha de nacimiento: no se reescribe.");

@@ -652,6 +652,8 @@ components:
         nombreCompleto: { type: string }
         telefono:      { type: string, description: 'Telefono E.164 de la persona para localizar el expediente en el backoffice.' }
         correo:        { type: string, description: 'Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo.' }
+        fechaNacimiento: { type: string, format: date, description: 'La que declaro la persona, para compararla con el documento. Ausente si no consta.' }
+        edad:           { type: integer, description: 'Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura.' }
         documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
         estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
         iniciadaEn:     { type: string, format: date-time }
