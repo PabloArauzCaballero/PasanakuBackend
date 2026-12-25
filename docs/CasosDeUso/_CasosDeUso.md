@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 139
+total_casos: 140
 fecha: 2026-08-14
 ---
 
@@ -232,6 +232,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-148 Consultar las ventas y la billetera del socio]] | Saldo por socio desde el mayor | Socio comercial | Regla 91.1.5 · ADR-065 |
 | [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
 | [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
+| [[CU-185 Crear y administrar un enlace corto con su QR]] | Enlace corto con QR, destino editable, pausa y vencimiento; lo de afuera de la lista lo aprueba otra persona | Operador de publicidad · Aprobador · Público | OWASP redirecciones · RFC 9110 |
 
 ### Conversaciones del marketplace
 

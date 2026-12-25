@@ -210,6 +210,9 @@ DE_DESARROLLO = {
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
+    # CU-185 (ADR-088): el dominio de los enlaces esta sin decidir. Vacias = sin QR, y todo destino lo aprueba otra persona.
+    "ENLACES_URL_BASE": "",
+    "ENLACES_DOMINIOS_PERMITIDOS": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -566,6 +569,8 @@ DE_ENTORNO = {
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    "ENLACES_URL_BASE": "${ENLACES_URL_BASE:-}",
+    "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

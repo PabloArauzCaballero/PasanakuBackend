@@ -7,13 +7,14 @@ import { alcanza, PERMISOS_POR_SECCION } from './secciones'
 const CATALOGO = leerCatalogoDeRoles(readFileSync(join(process.cwd(), '../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8'))
 const { tokenDe } = CATALOGO
 
-const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:sistemas', 'ver:contabilidad', 'ver:publicidad', 'ver:configuracion'] as const
+const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:sistemas', 'ver:contabilidad', 'ver:publicidad', 'ver:enlaces', 'ver:configuracion'] as const
 const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4))
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
 const ESPERADO: Record<string, string[]> = {
+  // CU-185: los enlaces los manejan comercial y también quien administra; aprobar lo propio lo impide el servidor.
   // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
-  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
+  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'enlaces', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
   // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
@@ -27,10 +28,10 @@ const ESPERADO: Record<string, string[]> = {
   // CU-134 (2026-11-25): soporte busca participantes y abre su ficha justificada (PARTICIPANTES_LEER), que vive en Cumplimiento.
   SOPORTE: ['operacion', 'cumplimiento'],
   PUNTO_RECLAMO: ['operacion'],
-  OPERADOR_PUBLICIDAD: ['publicidad'],
+  OPERADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
   // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
-  APROBADOR_PUBLICIDAD: ['publicidad'],
+  APROBADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
   MODERADOR_CONTENIDO: ['publicidad'],
   // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`, TABLERO_COMERCIAL_VER). Desde CU-132
   // (2026-11-23) TARIFARIO_ADMINISTRAR —que COMERCIAL ya tenía por CU-36— propone y aprueba parámetros financieros
@@ -45,7 +46,7 @@ const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'publicidad', 'configuracion'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'publicidad', 'enlaces', 'configuracion'],
   RISK_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],

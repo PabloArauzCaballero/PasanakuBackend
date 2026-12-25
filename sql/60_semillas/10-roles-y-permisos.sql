@@ -84,6 +84,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('ENTREGA_EJECUTAR', 'Ejecutar una entrega de fondo', 'entrega_fondo', 'EJECUTAR', TRUE, 'CRITICO', TRUE),
   ('GRUPO_ADMINISTRAR', 'Administrar un grupo', 'grupo', 'ADMINISTRAR', FALSE, 'MEDIO', FALSE),
   ('GRUPO_CREAR', 'Crear un grupo de pasanaku', 'grupo', 'CREAR', FALSE, 'BAJO', FALSE),
+  ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('PUBLICIDAD_ADMINISTRAR', 'Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('PUBLICIDAD_ANUNCIANTES', 'Dar de alta y verificar anunciantes y socios comerciales', 'anunciante', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('PUBLICIDAD_APROBAR_CAMPANA', 'Aprobar o rechazar una campaña publicitaria', 'campana_publicitaria', 'APROBAR', TRUE, 'ALTO', TRUE),
@@ -426,7 +428,13 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'DISPUTA_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PUNTO_OPERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'APROBADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

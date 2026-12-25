@@ -184,6 +184,10 @@ $q$);
 SELECT CASE WHEN count(*) = 70
             THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
+-- 70 → 71 al sellar publicidad.historial_enlace (CU-185, 2026-12-25).
+SELECT CASE WHEN count(*) = 71
+            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
