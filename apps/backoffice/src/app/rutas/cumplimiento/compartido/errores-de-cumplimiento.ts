@@ -38,6 +38,12 @@ export const MENSAJES_DE_CUMPLIMIENTO: Readonly<Record<string, string>> = {
   'AP-CU56-03': 'Ese proceso crítico no tiene plan de continuidad.',
   'AP-CU56-04': FILTRO_INVALIDO,
   'AP-CU94-07': FILTRO_INVALIDO,
+  'AP-CU143-10': 'Esta coincidencia ya la decidió otra persona. Volvé a la lista.',
+  'AP-CU143-11': 'Esto ya no tiene nada que decidir. Volvé a la lista.',
+  'AP-CU143-13': 'Primero hay que decidir que es otra persona. Actualizá la página.',
+  'AP-CU143-14': 'Tiene que hacerlo otra persona de Cumplimiento: vos ya firmaste el paso anterior.',
+  'AP-CU143-15': 'No hay nada que decidir ahora: actualizá el control.',
+  'AP-CU143-16': FILTRO_INVALIDO,
 }
 
 /** Lo que la vista muestra: el error ya traducido por el interceptor, con el texto propio si el código es de acá. */

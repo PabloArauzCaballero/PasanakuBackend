@@ -88,6 +88,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Caso de cumplimiento · AportaYa',
   },
   {
+    // CU-06: `listarCribadosDePersonas` y `verCribadoDePersona`. `full` por el mismo motivo que `casos`.
+    path: 'cribados',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('cribados')],
+    loadComponent: () => import('./cribados/bandeja-de-cribados').then((m) => m.BandejaDeCribados),
+    title: 'Coincidencias con listas · AportaYa',
+  },
+  {
+    path: 'cribados/:cribadoId',
+    canMatch: [guardiaDe('cribados')],
+    loadComponent: () => import('./cribados/pantalla-de-cribado').then((m) => m.PantallaDeCribado),
+    title: 'Coincidencia con listas · AportaYa',
+  },
+  {
     // CU-17: los mismos códigos que `listarBloqueosPorAutoridad` (nucleo-financiero.yaml); levantar exige además
     // `BLOQUEO_AUTORIDAD_LEVANTAR`, y eso lo decide la bandeja por fila y el servidor por petición.
     path: 'bloqueos',

@@ -9,6 +9,8 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   // P-25 (B-59): la cuenta destino la decide un operador con el mismo permiso de la cola de identidad.
   { ruta: '/cumplimiento/cuentas-destino', texto: 'Cuentas destino', codigos: ['VERIFICACION_RESOLVER'] },
   { ruta: '/cumplimiento/alertas', texto: 'Alertas', codigos: ['CUMPLIMIENTO_ALERTAS'] },
+  // CU-06: ver el cribado pide su permiso; decidir pide además CRIBADO_RESOLVER, y lo mira la pantalla.
+  { ruta: '/cumplimiento/cribados', texto: 'Coincidencias con listas', codigos: ['CRIBADO_VER'] },
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.
   { ruta: '/cumplimiento/descargos', texto: 'Descargos', codigos: ['INCUMPLIMIENTO_RESOLVER'] },

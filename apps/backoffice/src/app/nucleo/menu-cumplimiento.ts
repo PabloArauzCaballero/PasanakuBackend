@@ -23,7 +23,12 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       icono: 'verificado',
       grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco')],
     },
-    cum('alertas', 'Alertas de monitoreo', 'alerta'),
+    {
+      ruta: '/cumplimiento/alertas',
+      texto: 'Alertas y coincidencias',
+      icono: 'alerta',
+      grupo: [cum('alertas', 'Alertas de monitoreo', 'alerta'), cum('cribados', 'Coincidencias con listas', 'persona')],
+    },
     cum('casos', 'Casos de investigación', 'carpeta'),
     {
       // P-12: los descargos se agrupan con los bloqueos (dos decisiones con consecuencias sobre personas) para no pasar
