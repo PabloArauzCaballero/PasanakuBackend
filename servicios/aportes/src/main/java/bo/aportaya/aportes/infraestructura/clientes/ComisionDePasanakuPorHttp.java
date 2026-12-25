@@ -4,6 +4,7 @@ import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -14,9 +15,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -38,6 +42,8 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
 
     /** La cotizacion queda referida al periodo de la cuota (ENUM del contrato de `tarifas`). */
     static final String REFERENCIA_TIPO = "PERIODO";
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(ComisionDePasanakuPorHttp.class);
 
     private final ClienteConCircuito tarifas;
     private final String codigoTarifario;
@@ -77,11 +83,32 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
         cuerpo.put("grupoId", pedido.grupoId());
         String idempotencia = claveParaTarifas(pedido.clave());
         try {
-            return tarifas.pedir("/comisiones/cotizaciones", cuerpo, idempotencia, Respuesta.class)
+            return pedir(cuerpo, idempotencia)
                     .filter(r -> r.esDe(pedido.cuota()))
                     .flatMap(r -> r.aCotizacion(pedido.cuota().moneda()));
+        } catch (CotizacionEnProceso otroPedido) {
+            throw otroPedido;
         } catch (RuntimeException noSePudo) {
             // 5xx o cuerpo ilegible: no se sabe, y quien pregunta no emite (denegar por omision).
+            return Optional.empty();
+        }
+    }
+
+    /** Como {@link ClienteConCircuito#pedir}, pero el 409 no se confunde con un no: es otro pedido igual, sin terminar. */
+    private Optional<Respuesta> pedir(Map<String, Object> cuerpo, String idempotencia) {
+        try {
+            return Optional.ofNullable(tarifas.ejecutar(rest -> rest.post()
+                    .uri("/comisiones/cotizaciones")
+                    .headers(ClienteDeServicio::propagarElToken)
+                    .header("Idempotency-Key", idempotencia)
+                    .body(cuerpo)
+                    .retrieve()
+                    .body(Respuesta.class)));
+        } catch (HttpClientErrorException.Conflict otroPedido) {
+            throw new CotizacionEnProceso();
+        } catch (HttpClientErrorException dijoQueNo) {
+            // Solo el estado: ni el cuerpo ni lo que se pidio (regla 90.2.1).
+            BITACORA.warn("tarifas no cotizo la comision: {}", dijoQueNo.getStatusCode());
             return Optional.empty();
         }
     }

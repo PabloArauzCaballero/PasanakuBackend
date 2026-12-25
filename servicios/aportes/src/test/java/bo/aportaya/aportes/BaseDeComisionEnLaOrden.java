@@ -38,7 +38,7 @@ abstract class BaseDeComisionEnLaOrden extends BaseDeAportes {
 
     protected CU21EmitirOrdenDeCobro emisor(ComisionDoble comision) {
         return new CU21EmitirOrdenDeCobro(
-                new Datos(dsl), ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), comision);
+                new Datos(dsl), gestor, ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), comision);
     }
 
     protected Entrada entrada(UUID obligacion, UUID proveedor, UUID pagador, String cuota, String ref, String clave) {
@@ -46,7 +46,7 @@ abstract class BaseDeComisionEnLaOrden extends BaseDeAportes {
     }
 
     protected Orden emitir(ComisionDoble comision, Entrada e, UUID pagador) {
-        return transaccion.execute(t -> emisor(comision).emitir(e, contextoDe(pagador)));
+        return emisor(comision).emitir(e, contextoDe(pagador));
     }
 
     protected Resultado webhook(String evento, String ref, String monto, Instant ahora) {

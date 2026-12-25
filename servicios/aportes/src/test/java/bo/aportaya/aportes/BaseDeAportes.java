@@ -41,6 +41,7 @@ abstract class BaseDeAportes {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static DataSourceTransactionManager gestor;
     protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeAportes fixtura;
     protected static Consumidos consumidos;
@@ -61,7 +62,8 @@ abstract class BaseDeAportes {
         DataSource dueno = ComoElServicio.dueno();
         dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
         transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        gestor = new DataSourceTransactionManager(fuente);
+        transaccion = new TransactionTemplate(gestor);
         fixtura = new FixturaDeAportes(dslFixtura);
         consumidos = new Consumidos("aportes");
 

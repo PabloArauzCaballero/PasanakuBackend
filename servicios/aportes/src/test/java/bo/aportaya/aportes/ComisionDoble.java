@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Doble DECLARADO de `tarifas` (regla 65): cumple el contrato de {@link ComisionDePasanaku} sin ser el servicio real. El
@@ -64,6 +65,9 @@ final class ComisionDoble implements ComisionDePasanaku {
 
     @Override
     public synchronized Optional<Cotizacion> cotizar(Pedido pedido) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new AssertionError("A tarifas se le pregunta sin ninguna transaccion abierta (invariante 6)");
+        }
         pedidos.add(pedido);
         if (!disponible) {
             return Optional.empty();

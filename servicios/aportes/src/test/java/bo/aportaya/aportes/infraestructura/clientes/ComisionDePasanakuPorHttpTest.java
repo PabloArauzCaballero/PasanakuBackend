@@ -2,7 +2,9 @@ package bo.aportaya.aportes.infraestructura.clientes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -104,6 +106,18 @@ class ComisionDePasanakuPorHttpTest extends BaseDeComisionPorHttp {
         }
         try (var tarifas = new TarifasDeEnsayo().responde(404, "{}")) {
             assertThat(contra(tarifas).cotizar(pedido("500.00", Moneda.BOB))).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("LIMITE · un 409 no es un no: tarifas esta cotizando el mismo pedido, y se avisa para volver a mirar")
+    void otroPedidoEnProceso() {
+        try (var tarifas = new TarifasDeEnsayo().responde(409, "{\"codigo\":\"AP-CU00-02\"}")) {
+            var adaptador = contra(tarifas);
+            assertThatThrownBy(() -> adaptador.cotizar(pedido("500.00", Moneda.BOB)))
+                    .isInstanceOf(ComisionDePasanaku.CotizacionEnProceso.class);
+            assertThat(adaptador.estadoDelCircuito())
+                    .isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED);
         }
     }
 

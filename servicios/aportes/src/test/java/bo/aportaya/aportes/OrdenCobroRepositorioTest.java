@@ -41,6 +41,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
     private CU21EmitirOrdenDeCobro emisor(Instant ahora) {
         return new CU21EmitirOrdenDeCobro(
                 new Datos(dsl),
+                gestor,
                 ordenes,
                 Reloj.fijo(ahora),
                 new bo.aportaya.aportes.infraestructura.ObligacionRepositorio(),
@@ -68,8 +69,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         var ob = fixtura.obligacion(usuario, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
 
-        var o = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-1", "k-1"), ctx(usuario)));
+        var o = emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-1", "k-1"), ctx(usuario));
 
         assertThat(o.estado()).isEqualTo("GENERADA");
         assertThat(o.monto()).isEqualByComparingTo("500.00");
@@ -83,10 +83,8 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         var ob = fixtura.obligacion(usuario, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
 
-        var a = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-2", "k-2"), ctx(usuario)));
-        var b = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-2b", "k-2"), ctx(usuario)));
+        var a = emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-2", "k-2"), ctx(usuario));
+        var b = emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-2b", "k-2"), ctx(usuario));
 
         assertThat(b.id()).isEqualTo(a.id());
         assertThat(dslFixtura.fetchCount(
@@ -103,15 +101,13 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
         var vence = T0.plus(VIGENCIA);
 
-        var o1 = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-3", "k-3"), ctx(usuario)));
+        var o1 = emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-3", "k-3"), ctx(usuario));
         assertThat(pagar(o1.id(), vence.minusNanos(1_000))).isTrue();
         assertThat(ordenes.porReferencia(dsl, "ref-oc-3").orElseThrow().estado())
                 .isEqualTo("PAGADA");
 
         var ob2 = fixtura.obligacion(usuario, "100.00", 11);
-        var o2 = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob2.id(), prov, "100.00", "ref-oc-4", "k-4"), ctx(usuario)));
+        var o2 = emisor(T0).emitir(entrada(ob2.id(), prov, "100.00", "ref-oc-4", "k-4"), ctx(usuario));
         assertThat(pagar(o2.id(), vence)).isFalse();
         assertThat(ordenes.porReferencia(dsl, "ref-oc-4").orElseThrow().estado())
                 .isEqualTo("GENERADA");
@@ -124,8 +120,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         UUID usuario = fixtura.usuario();
         var ob = fixtura.obligacion(usuario, "100.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var o = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-5", "k-5"), ctx(usuario)));
+        var o = emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-5", "k-5"), ctx(usuario));
 
         var tarde = T0.plus(VIGENCIA).plusSeconds(1);
         assertThat(pagar(o.id(), tarde)).isFalse();
@@ -141,13 +136,11 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         UUID usuario = fixtura.usuario();
         var ob = fixtura.obligacion(usuario, "100.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var o = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-6", "k-6"), ctx(usuario)));
+        var o = emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-6", "k-6"), ctx(usuario));
         assertThat(pagar(o.id(), T0)).isTrue();
         assertThat(pagar(o.id(), T0)).isFalse();
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> emisor(T0).emitir(entrada(ob.id(), prov, "999.00", "ref-oc-6", "k-6"), ctx(usuario))))
+        assertThatThrownBy(() -> emisor(T0).emitir(entrada(ob.id(), prov, "999.00", "ref-oc-6", "k-6"), ctx(usuario)))
                 .isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() ->
                         new Entrada(ob.id(), prov, Dinero.de("1.00", Moneda.BOB), "r", "k", Duration.ZERO, usuario))

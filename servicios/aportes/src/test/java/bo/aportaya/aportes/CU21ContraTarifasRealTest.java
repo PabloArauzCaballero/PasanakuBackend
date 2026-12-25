@@ -63,7 +63,7 @@ class CU21ContraTarifasRealTest extends BaseDeComisionEnLaOrden {
                 TarifasReal.tarifario(dslFixtura, "APORTE_ACREDITADO", "0.025"),
                 ConfiguracionDeCircuito.porOmision());
         cu = new CU21EmitirOrdenDeCobro(
-                new Datos(dsl), ordenes, Reloj.delSistema(), new ObligacionRepositorio(), comision);
+                new Datos(dsl), gestor, ordenes, Reloj.delSistema(), new ObligacionRepositorio(), comision);
         pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         obligacion = ob.id();
@@ -74,7 +74,7 @@ class CU21ContraTarifasRealTest extends BaseDeComisionEnLaOrden {
     }
 
     private Orden emitir(Entrada e) {
-        return transaccion.execute(t -> cu.emitir(e, contextoDe(pagador)));
+        return cu.emitir(e, contextoDe(pagador));
     }
 
     @Test

@@ -64,8 +64,9 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         pagador = usuario;
         var ctx = ContextoSesion.de(
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        transaccion.execute(t -> new CU21EmitirOrdenDeCobro(
+        new CU21EmitirOrdenDeCobro(
                         new Datos(dsl),
+                        gestor,
                         ordenes,
                         Reloj.fijo(T0),
                         new bo.aportaya.aportes.infraestructura.ObligacionRepositorio(),
@@ -73,7 +74,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                 .emitir(
                         new CU21EmitirOrdenDeCobro.Entrada(
                                 ob.id(), prov, Dinero.de(monto, Moneda.BOB), ref, "k-" + ref, VIGENCIA, usuario),
-                        ctx));
+                        ctx);
     }
 
     private Resultado enviar(String evento, String ref, String monto, String moneda, Instant ahora, long ts) {

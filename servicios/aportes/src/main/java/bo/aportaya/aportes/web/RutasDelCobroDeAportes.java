@@ -60,6 +60,11 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
             throw new ConstraintViolationException("El pago con saldo no lleva campos.", Set.of());
         }
         var ctx = sesion.actual();
+        // Primero la clave: repetir un pago propio no depende de que grupos ni nucleo esten de pie (condicion 182).
+        var repetido = cu21.yaPagadoPor(idempotencyKey.toString(), obligacionId, ctx);
+        if (repetido.isPresent()) {
+            return respuesta(repetido.get());
+        }
         var admisible = admisible(obligacionId);
         saldos.getObject().exigirQueAlcance(idempotencyKey.toString(), obligacionId, ctx);
         return respuesta(conSaldo.pagarConSaldo(

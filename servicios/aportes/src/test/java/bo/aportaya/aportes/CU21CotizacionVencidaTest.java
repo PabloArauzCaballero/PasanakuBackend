@@ -1,10 +1,12 @@
 package bo.aportaya.aportes;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro;
 import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -42,29 +44,33 @@ class CU21CotizacionVencidaTest extends BaseDeComisionEnLaOrden {
                     comision,
                     ahora.get().plus(Duration.ofMinutes(15)).atOffset(ZoneOffset.UTC));
         }));
-        var cu = new CU21EmitirOrdenDeCobro(new Datos(dsl), ordenes, reloj, new ObligacionRepositorio(), tarifas);
+        var falla = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var queFalla = new OrdenCobroRepositorio() {
+            @Override
+            public void bloquearClave(org.jooq.DSLContext d, UUID obligacionId, String clave) {
+                if (falla.get()) {
+                    throw new IllegalStateException("la base se corto antes de guardar la orden (doble)");
+                }
+                super.bloquearClave(d, obligacionId, clave);
+            }
+        };
+        var cu = new CU21EmitirOrdenDeCobro(
+                new Datos(dsl), gestor, queFalla, reloj, new ObligacionRepositorio(), tarifas);
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
         var pedido = entrada(ob.id(), prov, pagador, "500.00", "ref-v-1", "k-v-1");
-        // Tarifas cotizo y despues algo fallo: la transaccion de la orden se deshizo.
-        transaccion.execute(t -> {
-            cu.emitir(pedido, contextoDe(pagador));
-            t.setRollbackOnly();
-            return null;
-        });
+        // Tarifas cotizo y despues algo fallo: la orden no se guardo.
+        assertThatThrownBy(() -> cu.emitir(pedido, contextoDe(pagador))).hasMessageContaining("la base se corto");
         assertThat(guardadas).hasSize(1);
 
         // Enseguida, la misma cotizacion; pasados 20 minutos, vencida, se pide otra y la orden sale.
         ahora.set(ahora.get().plusSeconds(5));
-        transaccion.execute(t -> {
-            cu.emitir(pedido, contextoDe(pagador));
-            t.setRollbackOnly();
-            return null;
-        });
+        assertThatThrownBy(() -> cu.emitir(pedido, contextoDe(pagador))).hasMessageContaining("la base se corto");
         assertThat(guardadas).hasSize(1);
+        falla.set(false);
         ahora.set(ahora.get().plus(Duration.ofMinutes(20)));
-        var orden = transaccion.execute(t -> cu.emitir(pedido, contextoDe(pagador)));
+        var orden = cu.emitir(pedido, contextoDe(pagador));
 
         assertThat(orden.montoComision()).isEqualByComparingTo("12.50");
         assertThat(guardadas).hasSize(2);

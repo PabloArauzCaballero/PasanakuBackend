@@ -1,0 +1,13 @@
+$ gradlew :servicios:aportes: check webTest integrationTest contractTest testBarrido · corredor, pruebas, fallos
+aportes 0
+aportes contractTest 6 fallos 0 salteadas 0 2026-12-25T20:58:53.979Z
+aportes integrationTest 423 fallos 0 salteadas 0 2026-12-25T21:01:20.813Z
+aportes test 133 fallos 0 salteadas 0 2026-12-25T21:01:40.664Z
+aportes testBarrido 4 fallos 0 salteadas 0 2026-12-25T21:02:04.227Z
+aportes webTest 154 fallos 0 salteadas 0 2026-12-25T21:02:00.947Z
+
+$ controles rotos a propósito (cada uno tiene que dar rojo)
+sin mirar la clave antes: 2 lineas en rojo
+sin mirar de quien es: 2 lineas en rojo
+cotizar con transaccion: 14 lineas en rojo
+sin reintentar el 409: 3 lineas en rojo

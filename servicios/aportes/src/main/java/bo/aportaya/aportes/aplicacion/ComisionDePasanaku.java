@@ -19,8 +19,21 @@ import java.util.UUID;
  */
 public interface ComisionDePasanaku {
 
-    /** {@code empty} si tarifas no contesto, no tiene concepto o devolvio un cuerpo que no cuadra: quien pregunta no emite. */
+    /**
+     * {@code empty} si tarifas no contesto, no tiene concepto o devolvio un cuerpo que no cuadra: quien pregunta no emite.
+     *
+     * @throws CotizacionEnProceso si otro pedido con la misma clave todavia no termino
+     */
     Optional<Cotizacion> cotizar(Pedido pedido);
+
+    /** `tarifas` esta atendiendo otro pedido con esta misma clave (409): en un momento va a estar. */
+    class CotizacionEnProceso extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        public CotizacionEnProceso() {
+            super("Esa cotizacion se esta calculando en otro pedido", null, false, false);
+        }
+    }
 
     /**
      * @param periodoId el periodo de la cuota (la cotizacion queda referida a el)

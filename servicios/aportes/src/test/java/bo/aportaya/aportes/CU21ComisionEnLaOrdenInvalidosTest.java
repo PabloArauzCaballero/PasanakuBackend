@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela.Resultado;
 import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro;
+import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
 import bo.aportaya.plataforma.datos.Datos;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -75,6 +77,40 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
                 .isEqualTo(1);
     }
 
+    @Test
+    @DisplayName(
+            "reintento · límite: si tarifas esta cotizando el otro toque, se espera y se devuelve la orden del primero; si nunca termina, AP-CU21-12")
+    void otroToqueCotizando() {
+        UUID pagador = fixtura.usuario();
+        var ob = fixtura.obligacion(pagador, "500.00", 10);
+        UUID prov = fixtura.proveedor("QR_TEST", false, 1);
+        var pedido = entrada(ob.id(), prov, pagador, "500.00", "ref-c-20", "k-c-20");
+        var tarifas = ComisionDoble.conPorcentaje("2.50", T0);
+        var preguntas = new AtomicInteger();
+        ComisionDePasanaku ocupada = p -> {
+            if (preguntas.incrementAndGet() == 2) {
+                emitir(tarifas, pedido, pagador); // el primer toque termina mientras este espera
+            }
+            throw new ComisionDePasanaku.CotizacionEnProceso();
+        };
+
+        var orden = new CU21EmitirOrdenDeCobro(
+                        new Datos(dsl), gestor, ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), ocupada)
+                .emitir(pedido, contextoDe(pagador));
+
+        assertThat(orden.monto()).isEqualByComparingTo("512.50");
+        assertThat(preguntas).as("la tercera vez ya encuentra la orden").hasValue(2);
+        assertThat(tarifas.pedidos).hasSize(1);
+
+        var otro = entrada(ob.id(), prov, pagador, "500.00", "ref-c-21", "k-c-21");
+        preguntas.set(100);
+        assertThatThrownBy(() -> new CU21EmitirOrdenDeCobro(
+                                new Datos(dsl), gestor, ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), ocupada)
+                        .emitir(otro, contextoDe(pagador)))
+                .hasMessageContaining("intentalo de nuevo");
+        assertThat(preguntas).as("no insiste para siempre").hasValue(105);
+    }
+
     // ----------------------------------------------------------------- invalido
 
     @Test
@@ -118,9 +154,14 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
                         T0.plus(VIGENCIA).atOffset(java.time.ZoneOffset.UTC)));
             }
         };
-        assertThatThrownBy(() -> transaccion.execute(t -> new CU21EmitirOrdenDeCobro(
-                                new Datos(dsl), ordenes, Reloj.fijo(T0), new ObligacionRepositorio(), enOtraMoneda)
-                        .emitir(entrada(ob.id(), prov, pagador, "500.00", "ref-c-11", "k-c-11"), contextoDe(pagador))))
+        assertThatThrownBy(() -> new CU21EmitirOrdenDeCobro(
+                                new Datos(dsl),
+                                gestor,
+                                ordenes,
+                                Reloj.fijo(T0),
+                                new ObligacionRepositorio(),
+                                enOtraMoneda)
+                        .emitir(entrada(ob.id(), prov, pagador, "500.00", "ref-c-11", "k-c-11"), contextoDe(pagador)))
                 .hasMessageContaining("otra moneda");
         assertThat(contar("SELECT count(*)::int FROM aportes.orden_cobro WHERE obligacion_id = ?", ob.id()))
                 .isZero();

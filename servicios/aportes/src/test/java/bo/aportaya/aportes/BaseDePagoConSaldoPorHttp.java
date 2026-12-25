@@ -104,7 +104,7 @@ abstract class BaseDePagoConSaldoPorHttp extends BaseDeAportes {
     protected MockMvc mvc;
 
     @MockitoBean
-    private HechosDeGrupos grupos;
+    protected HechosDeGrupos grupos;
 
     protected UUID persona;
     protected UUID obligacion;

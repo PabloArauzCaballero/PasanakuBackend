@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.aplicacion.ComisionDePasanaku.CotizacionEnProceso;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
@@ -13,9 +14,14 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * H3.S1.M1 · Emite la orden de cobro de una obligación, con vencimiento y clave de idempotencia.
@@ -36,8 +42,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU21EmitirOrdenDeCobro {
 
     private static final Duration TRAMO_DE_COTIZACION = Duration.ofMinutes(10);
+    /** Cuanto se espera a otro toque que esta cotizando: en total, menos de tres segundos. */
+    private static final int INTENTOS = 5;
+
+    private static final Duration PRIMERA_ESPERA = Duration.ofMillis(100);
 
     private final Datos datos;
+    private final TransactionTemplate transaccion;
     private final OrdenCobroRepositorio ordenes;
     private final Reloj reloj;
     private final ObligacionRepositorio obligaciones;
@@ -46,11 +57,13 @@ public class CU21EmitirOrdenDeCobro {
 
     public CU21EmitirOrdenDeCobro(
             Datos datos,
+            PlatformTransactionManager transacciones,
             OrdenCobroRepositorio ordenes,
             Reloj reloj,
             ObligacionRepositorio obligaciones,
             ComisionDePasanaku comision) {
         this.datos = datos;
+        this.transaccion = new TransactionTemplate(transacciones);
         this.ordenes = ordenes;
         this.reloj = reloj;
         this.obligaciones = obligaciones;
@@ -85,72 +98,120 @@ public class CU21EmitirOrdenDeCobro {
         }
     }
 
-    @Transactional
+    /**
+     * Tres pasos: mirar, cotizar, guardar. A `tarifas` se le pregunta FUERA de toda transaccion (invariante 6): si tarda, no
+     * hay candado ni conexion esperandola. Si dos toques cotizan a la vez, `tarifas` atiende a uno y al otro le dice que
+     * espere: el que espera vuelve a mirar, y encuentra la orden del primero.
+     */
     public Orden emitir(Entrada e, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> {
+        for (int intento = 1; ; intento++) {
             var emitida = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-            // Un reintento con la misma clave devuelve la orden ya emitida: no vuelve a cotizar (el precio es el que la
-            // persona ya vio) ni depende de que `tarifas` este de pie.
-            // El candado evita que dos toques simultaneos coticen a la vez: tarifas rechaza al segundo (409, en
-            // proceso).
-            ordenes.bloquearClave(dsl, e.obligacionId(), e.claveIdempotencia());
-            var previa = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia());
-            if (previa.isPresent()) {
-                return verificarMismaCuota(previa.get(), e);
+            Antes antes = Objects.requireNonNull(
+                    transaccion.execute(t -> datos.conContexto(ctx, dsl -> mirar(dsl, e, emitida))));
+            if (antes.previa().isPresent()) {
+                return verificarMismaCuota(antes.previa().get(), e);
             }
-
-            var obligacion = obligaciones
-                    .ver(dsl, e.obligacionId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
-            if (enProceso.hayEn(dsl, obligacion.id())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(21, 18),
-                        "Ya hay un pago de esta cuota en proceso. Espera a que se confirme antes de pagarla por QR.");
+            try {
+                var cotizacion = cotizacionUtil(comision.cotizar(antes.pedido()), e, emitida);
+                return transaccion.execute(t -> datos.conContexto(ctx, dsl -> guardar(dsl, e, cotizacion, emitida)));
+            } catch (CotizacionEnProceso otroToque) {
+                if (intento == INTENTOS || !esperar(intento)) {
+                    throw sinComision();
+                }
             }
-            var cotizacion = comision.cotizar(new ComisionDePasanaku.Pedido(
-                            obligacion.periodoId(), obligacion.grupoId(), e.monto(), claveDeLaCotizacion(e, emitida)))
-                    .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(21, 12),
-                            "No pudimos calcular la comision de Pasanaku: intentalo de nuevo."));
-            if (cotizacion.total().moneda() != e.monto().moneda()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(21, 12), "La comision llego en otra moneda que la cuota: no se emite la orden.");
-            }
-            // La orden no vive mas que la cotizacion: pagar con una comision vencida seria cobrar un precio que la
-            // persona
-            // ya no vio. Una cotizacion que ya vencio al emitir no sirve.
-            OffsetDateTime vence = emitida.plus(e.vigencia());
-            if (cotizacion.validaHasta().isBefore(vence)) {
-                vence = cotizacion.validaHasta();
-            }
-            if (!vence.isAfter(emitida)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(21, 12), "La cotizacion de la comision ya vencio: no se emite la orden.");
-            }
-            Dinero total = e.monto().mas(cotizacion.total());
-
-            boolean nueva = ordenes.insertarSiNueva(
-                    dsl,
-                    UUID.randomUUID(),
-                    e.obligacionId(),
-                    e.proveedorId(),
-                    total.monto(),
-                    total.moneda().name(),
-                    e.referenciaUnica(),
-                    emitida,
-                    vence,
-                    e.claveIdempotencia(),
-                    e.usuarioPagadorId(),
-                    cotizacion.total().monto(),
-                    cotizacion.cotizacionId());
-            Orden orden = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia())
-                    .orElseThrow(() -> new IllegalStateException("La orden no quedó registrada."));
-            // Una carrera: otra emision con la misma clave gano el insert entre el SELECT y el INSERT. Es la misma
-            // orden.
-            return nueva ? orden : verificarMismaCuota(orden, e);
-        });
+        }
     }
+
+    /** Un reintento con la misma clave devuelve la orden ya emitida, sin cotizar: el precio es el que la persona ya vio. */
+    private Antes mirar(DSLContext dsl, Entrada e, OffsetDateTime emitida) {
+        var previa = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia());
+        if (previa.isPresent()) {
+            return new Antes(previa, null);
+        }
+        var obligacion = obligaciones
+                .ver(dsl, e.obligacionId())
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
+        exigirSinPagoEnProceso(dsl, e);
+        return new Antes(
+                previa,
+                new ComisionDePasanaku.Pedido(
+                        obligacion.periodoId(), obligacion.grupoId(), e.monto(), claveDeLaCotizacion(e, emitida)));
+    }
+
+    /** Lo que se miro antes de cotizar se vuelve a mirar, ahora con el candado: mientras tanto pudo cambiar. */
+    private Orden guardar(DSLContext dsl, Entrada e, ComisionDePasanaku.Cotizacion cotizacion, OffsetDateTime emitida) {
+        ordenes.bloquearClave(dsl, e.obligacionId(), e.claveIdempotencia());
+        var previa = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia());
+        if (previa.isPresent()) {
+            return verificarMismaCuota(previa.get(), e);
+        }
+        exigirSinPagoEnProceso(dsl, e);
+        Dinero total = e.monto().mas(cotizacion.total());
+        ordenes.insertarSiNueva(
+                dsl,
+                UUID.randomUUID(),
+                e.obligacionId(),
+                e.proveedorId(),
+                total.monto(),
+                total.moneda().name(),
+                e.referenciaUnica(),
+                emitida,
+                venceEn(e, cotizacion, emitida),
+                e.claveIdempotencia(),
+                e.usuarioPagadorId(),
+                cotizacion.total().monto(),
+                cotizacion.cotizacionId());
+        return ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia())
+                .map(orden -> verificarMismaCuota(orden, e))
+                .orElseThrow(() -> new IllegalStateException("La orden no quedó registrada."));
+    }
+
+    private void exigirSinPagoEnProceso(DSLContext dsl, Entrada e) {
+        if (enProceso.hayEn(dsl, e.obligacionId())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 18),
+                    "Ya hay un pago de esta cuota en proceso. Espera a que se confirme antes de pagarla por QR.");
+        }
+    }
+
+    private static ComisionDePasanaku.Cotizacion cotizacionUtil(
+            Optional<ComisionDePasanaku.Cotizacion> cotizada, Entrada e, OffsetDateTime emitida) {
+        var cotizacion = cotizada.orElseThrow(CU21EmitirOrdenDeCobro::sinComision);
+        if (cotizacion.total().moneda() != e.monto().moneda()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 12), "La comision llego en otra moneda que la cuota: no se emite la orden.");
+        }
+        if (!venceEn(e, cotizacion, emitida).isAfter(emitida)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 12), "La cotizacion de la comision ya vencio: no se emite la orden.");
+        }
+        return cotizacion;
+    }
+
+    /** La orden no vive mas que la cotizacion: pagarla vencida seria cobrar un precio que la persona ya no vio. */
+    private static OffsetDateTime venceEn(Entrada e, ComisionDePasanaku.Cotizacion cotizacion, OffsetDateTime emitida) {
+        OffsetDateTime vence = emitida.plus(e.vigencia());
+        return cotizacion.validaHasta().isBefore(vence) ? cotizacion.validaHasta() : vence;
+    }
+
+    /** Se duplica en cada intento, con un poco de azar para que dos toques no vuelvan juntos. */
+    private static boolean esperar(int intento) {
+        long base = PRIMERA_ESPERA.toMillis() << (intento - 1);
+        try {
+            Thread.sleep(base + ThreadLocalRandom.current().nextLong(base));
+            return true;
+        } catch (InterruptedException cortado) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    private static ErrorDeNegocio sinComision() {
+        return new ErrorDeNegocio(
+                CodigoError.de(21, 12), "No pudimos calcular la comision de Pasanaku: intentalo de nuevo.");
+    }
+
+    private record Antes(Optional<Orden> previa, ComisionDePasanaku.Pedido pedido) {}
 
     /**
      * Estable para los reintentos de la misma emision, pero no para siempre: si la cotizacion quedo guardada y la orden no

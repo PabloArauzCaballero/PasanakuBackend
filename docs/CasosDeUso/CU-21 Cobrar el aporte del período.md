@@ -146,7 +146,7 @@ export const ErroresCU21 = {
 | `PERIODO_CERRADO` | El período ya se liquidó, o no está abierto al generar las obligaciones |
 | `RECAUDO_INCONSISTENTE` | El período no tiene obligaciones, o mezcla monedas, al medir el recaudo |
 | `OBLIGACION_AJENA` | La obligación no es de quien paga |
-| `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega |
+| `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega. Repetir un pago propio con su misma clave no le pregunta: devuelve el original |
 | `PERIODO_NO_CONFIRMADO` | `grupos` no confirma el período o sus cupos al generar las obligaciones |
 | `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
@@ -239,6 +239,10 @@ Entonces se registra un pago de Bs 100 por BILLETERA_MOVIL con la referencia del
 Dada una obligación de Bs 100 con Bs 30 ya pagados
 Cuando el participante paga la cuota con saldo
 Entonces se registra un pago de Bs 70 y la obligación queda PAGADO
+
+Dada una cuota ya pagada con saldo
+Cuando la persona repite el pago con grupos y nucleo caídos
+Entonces recibe el mismo pago y no se cobra otra vez
 
 Dadas dos obligaciones con la misma clave de idempotencia
 Cuando se acredita cada pago

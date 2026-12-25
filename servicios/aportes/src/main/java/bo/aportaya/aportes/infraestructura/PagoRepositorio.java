@@ -75,6 +75,13 @@ public class PagoRepositorio {
                 .fetchOne(DSL.field("id", UUID.class)));
     }
 
+    /** ¿Ese pago lo hizo esta persona? */
+    public boolean loRegistro(DSLContext dsl, UUID obligacionId, String clave, UUID usuarioId) {
+        String suyo =
+                "SELECT 1 FROM aportes.pago WHERE obligacion_id = ? AND clave_idempotencia = ? AND registrado_por = ?";
+        return dsl.fetchOptional(suyo, obligacionId, clave, usuarioId).isPresent();
+    }
+
     /**
      * El pago que la pasarela dice haber confirmado, por la referencia que ella asigno (la guarda {@code CU21CobrarAporte}).
      *
