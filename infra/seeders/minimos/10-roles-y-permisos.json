@@ -1294,6 +1294,42 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "ORGANIZADOR_SANCION_APLICAR",
+          "descripcion": "Aplicar una sanción a un organizador; quien la recibe puede apelar (CU-93)",
+          "recurso": "sancion_organizador",
+          "accion": "APLICAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "ORGANIZADOR_APELACION_RESOLVER",
+          "descripcion": "Resolver la apelación de una sanción a un organizador (CU-93)",
+          "recurso": "apelacion_sancion_org",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "AUTOMATIZACION_REGLA_DEFINIR",
+          "descripcion": "Definir una regla que dispara tareas automáticas; no la pone en marcha (CU-95)",
+          "recurso": "regla_automatizacion",
+          "accion": "DEFINIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "AUTOMATIZACION_REGLA_ACTIVAR",
+          "descripcion": "Poner en marcha una regla de tareas automáticas ya definida (CU-95)",
+          "recurso": "regla_automatizacion",
+          "accion": "ACTIVAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4374,6 +4410,46 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ORGANIZADOR_SANCION_APLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ORGANIZADOR_APELACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUTOMATIZACION_REGLA_DEFINIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUTOMATIZACION_REGLA_ACTIVAR"
           }
         }
       ]
