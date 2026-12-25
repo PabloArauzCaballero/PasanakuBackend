@@ -69,6 +69,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "No se descontó nada. Mirá el motivo en la app.",
                     MI_ESTADO),
             hecho(
+                    "APORTE_REVERTIDO",
+                    "Hay un cambio en tu aporte",
+                    "Mirá qué pasó y cómo seguir en la app.",
+                    MI_ESTADO),
+            hecho(
                     "TRANSFERENCIA_RECIBIDA",
                     "Novedades en tu billetera",
                     "Mirá el detalle en tus movimientos.",
@@ -113,6 +118,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("COMPRA_ENTREGADA", "Entrega confirmada", "¿No la recibiste? Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_CANCELADA", "Cancelaste una compra", "Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_DEVUELTA", "Novedades de tu compra", "Mirá qué pasó en la app.", BANDEJA),
+            hecho("COMPRA_REEMBOLSADA", "Hay un cambio en una compra", "Mirá qué pasó en la app.", BANDEJA),
+            hecho("VENTA_REVERTIDA", "Hay un cambio en una venta", "Mirá el detalle en la app.", BANDEJA),
             hecho("VENTA_NUEVA", "Tenés una venta por entregar", "Mirá el detalle en la app.", BANDEJA),
             hecho("VENTA_COBRADA", "Novedades de una venta", "Mirá el saldo del negocio en la app.", BANDEJA),
             hecho(

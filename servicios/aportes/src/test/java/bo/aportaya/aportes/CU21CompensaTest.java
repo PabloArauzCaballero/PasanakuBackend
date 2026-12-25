@@ -49,7 +49,9 @@ class CU21CompensaTest extends BaseDeCompensacion {
     void diceQuienPago() throws Exception {
         Caso c = pagado("500.00", 10);
         compensar(aviso(c));
-        assertThat(cargaCompensada(c.obligacion()).path("usuarioId").asText())
+        assertThat(cargaDelPacto("aporte_compensado", c.obligacion())
+                        .path("usuarioId")
+                        .asText())
                 .isEqualTo(c.usuario().toString());
 
         // Como el trabajo diario: paga el sistema y el pago no guarda persona.
@@ -59,23 +61,10 @@ class CU21CompensaTest extends BaseDeCompensacion {
                 new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
         Caso automatico = new Caso(null, cuota, pagar(cuota, sistema, "500.00").pagoId(), sistema);
         compensar(aviso(automatico));
-        assertThat(cargaCompensada(automatico.obligacion()).path("usuarioId").asText())
+        assertThat(cargaDelPacto("aporte_compensado", automatico.obligacion())
+                        .path("usuarioId")
+                        .asText())
                 .isEmpty();
-    }
-
-    private com.fasterxml.jackson.databind.JsonNode cargaCompensada(UUID obligacion) throws Exception {
-        var json = new com.fasterxml.jackson.databind.ObjectMapper();
-        var carga = json.readTree(dslFixtura
-                .fetchOne(
-                        "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_compensado' AND agregado_id = ?",
-                        obligacion)
-                .get(0, String.class));
-        var raiz = java.nio.file.Path.of("").toAbsolutePath().resolve("../..").normalize();
-        var pacto = json.readTree(java.nio.file.Files.readString(
-                raiz.resolve("contratos/pactos/aportes-notificaciones-aporte-compensado.json")));
-        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
-                .fieldNames());
-        return carga;
     }
 
     @Test

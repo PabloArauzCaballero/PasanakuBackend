@@ -36,6 +36,7 @@ final class LecturaDeMovimientos {
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
     static final String CUENTA_DEL_NEGOCIO = "aportaya.publicidad.cuenta_de_negocio_cambiada";
     static final String APORTE_COMPENSADO = "aportaya.aportes.aporte_compensado";
+    static final String APORTE_REVERTIDO = "aportaya.aportes.aporte_revertido";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -71,6 +72,7 @@ final class LecturaDeMovimientos {
                         yield alNegocio;
                     }
                     case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
+                    case APORTE_REVERTIDO -> deDinero("APORTE_REVERTIDO", "usuarioId", "pagoId", cuerpo, agregado);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
@@ -90,7 +92,7 @@ final class LecturaDeMovimientos {
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
             case CUENTA_DEL_NEGOCIO -> evento;
-            case APORTE_COMPENSADO -> uuid(cuerpo, "pagoId");
+            case APORTE_COMPENSADO, APORTE_REVERTIDO -> uuid(cuerpo, "pagoId");
             default -> UUID.fromString(registro.key());
         };
     }
@@ -152,6 +154,10 @@ final class LecturaDeMovimientos {
             }
             case "PAGO_ACREDITADO" -> alNegocio(avisos, "VENTA_COBRADA", negocio, variables);
             case "PAGO_RECHAZADO" -> alNegocio(avisos, "VENTA_PAGO_EN_REVISION", negocio, variables);
+            case "PAGO_REVERTIDO" -> {
+                avisos.add(new Aviso("COMPRA_REEMBOLSADA", comprador, variables));
+                alNegocio(avisos, "VENTA_REVERTIDA", negocio, variables);
+            }
             default -> {}
         }
         return avisos;

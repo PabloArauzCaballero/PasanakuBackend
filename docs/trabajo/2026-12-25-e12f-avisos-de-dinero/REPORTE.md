@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 19 — 94,7 %.**
+> **AVANCE: 20 / 21 — 95,2 %.**
 
 # Reporte — La persona se entera cuando su plata se mueve (E12 · 6)
 
@@ -18,8 +18,10 @@
 | H1.S2.M8 | El retiro del saldo de un negocio tiene textos propios y nunca dice «tu billetera» | `CU149RetiroDelSocioTest`, `AvisosDeMovimientosRepositorioTest` | PASS |
 | H1.S2.M9 | Un aporte que no quedó por falta de saldo se avisa a quien pagó | `CU21CompensaTest`, `AvisosDeMovimientosRepositorioTest` | PASS |
 | H1.S2.M10 | Cada persona se entera de sus turnos al definirse el orden de cobro | `LecturaDeMovimientosTest`, `AvisosDeMovimientosRepositorioTest` | PASS |
+| H1.S2.M11 | Un aporte revertido se avisa a quien lo había pagado: el dinero volvió y la cuota quedó sin pagar | `CU14ReversaDeAporteTest`, `AvisosDeMovimientosRepositorioTest` | PASS |
+| H2.S1.M6 | El pago revertido de una compra ya entregada avisa a quien compró y al negocio | `AvisosDeMovimientosRepositorioTest` | PASS contra el doble |
 | H2.S1.M5 | Cada persona del negocio se entera de una cuenta de cobro nueva, también si se registra otra vez | las mismas | PASS contra un doble declarado |
-| H2.S1.M1–M3 | Los seis pasos de una compra y el pago por QR en el local, según lo acordado con E3 | las mismas | PASS contra dobles declarados |
+| H2.S1.M1–M3 | Los pasos de una compra y el pago por QR en el local, según lo acordado con E3 | las mismas | PASS contra dobles declarados |
 | H3.S1.M1–M2 | Regresión, controles y CU-80 al día | ver Evidencia | PASS |
 
 ## A medias
@@ -33,14 +35,14 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 447 0 0 0
+notificaciones 450 0 0 0
 nucleo-financiero 1100 0 0 0
-aportes 633 0 0 0
+aportes 634 0 0 0
 entregas 472 0 0 0   (corrida anterior: no cambió desde entonces)
 comun-pruebas check: BUILD SUCCESSFUL
 
-semilla 1 rc=0 55|172|186
-semilla 2 rc=0 55|172|186
+semilla 1 rc=0 58|181|195
+semilla 2 rc=0 58|181|195
 ```
 - **Seguridad (regla 90.6).** Amenaza: alguien con la clave retira o registra una cuenta y la persona no se entera; o un aviso
   muestra plata a quien mira el teléfono. Control: avisos obligatorios de categoría seguridad, correo antes que teléfono para
@@ -61,7 +63,7 @@ semilla 2 rc=0 55|172|186
 - E3 mejoró el contrato: sin importes, con seis hechos en vez de cuatro.
 - Se agregó el pago por QR en el local.
 
-- Se agregaron cuatro microtareas: el defecto que encontró R3 (H1.S2.M8), dos hallazgos de T1 (M9 y M10) y H2.S1.M5.
+- Se agregaron seis microtareas: el defecto que encontró R3 (H1.S2.M8), dos hallazgos de T1 (M9 y M10), el aporte revertido (M11) y dos hechos acordados con E3 (H2.S1.M5 y M6).
 
 ## Riesgos residuales
 - **El pago automático no guarda de quién es**, así que su aporte fallido no se puede avisar. Además publica como persona el
@@ -73,7 +75,7 @@ semilla 2 rc=0 55|172|186
 - El extractor de esquemas deja ver otros archivos atrasados de otros servicios. No se tocaron.
 
 ## Decisiones y ambigüedades
-- `aportes.aporte_revertido` sigue sin aviso: el código lo deja como decisión de Pablo. Recomendación: avisar siempre.
+- `aportes.aporte_revertido` avisa siempre: lo aprobó la orquestadora. **Que el recargo espere ese aviso sigue siendo decisión de Pablo.**
 - El turno usa `grupos.turnos_asignados`, que sí se emite. El oyente de `grupos.sorteo_revelado` nunca recibe nada.
 - **24 horas de antigüedad máxima es un valor provisorio**, a confirmar con el usuario.
 - En la pantalla bloqueada un aviso de seguridad atrasado no dice la fecha: el texto es fijo. La fecha está en la app y en el correo.

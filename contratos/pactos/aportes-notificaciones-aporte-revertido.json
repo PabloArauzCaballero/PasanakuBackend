@@ -1,0 +1,43 @@
+{
+ "productor": "aportes",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-14: la billetera reverso un aporte y la cuota volvio a deberse. notificaciones avisa APORTE_REVERTIDO. Productor: CU14RevertirAporte.",
+ "topico": "aportaya.aportes.aporte_revertido",
+ "tipo": "aportes.aporte_revertido",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "pagoId": "uuid del pago revertido",
+  "obligacionId": "uuid",
+  "monto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)",
+  "estadoDeLaObligacion": "PENDIENTE | PAGADO_PARCIAL | EN_MORA",
+  "usuarioId": "uuid de quien pago; vacio en el pago automatico (aditivo)",
+  "transaccionOriginalId": "uuid de la transaccion reversada"
+ },
+ "consumidorExige": [
+  "pagoId",
+  "monto",
+  "moneda",
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "pagoId": "ea000000-0000-4000-8000-000000000081",
+  "obligacionId": "ea000000-0000-4000-8000-000000000082",
+  "monto": "500.00",
+  "moneda": "BOB",
+  "estadoDeLaObligacion": "PENDIENTE",
+  "usuarioId": "ea000000-0000-4000-8000-000000000083",
+  "transaccionOriginalId": "ea000000-0000-4000-8000-000000000084"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima queda en la app y no sale al telefono ni al correo",
+  "sin quien pago no se avisa a nadie: no se adivina"
+ ]
+}

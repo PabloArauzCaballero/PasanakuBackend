@@ -41,6 +41,19 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
     }
 
     @Test
+    @DisplayName("la reversa dice QUIEN habia pagado, como exige el pacto con notificaciones")
+    void diceQuienPago() throws Exception {
+        Caso c = pagado("500.00", 10);
+
+        revertir(reverso(c.obligacion(), "500.00"));
+
+        assertThat(cargaDelPacto("aporte_revertido", c.obligacion())
+                        .path("usuarioId")
+                        .asText())
+                .isEqualTo(c.usuario().toString());
+    }
+
+    @Test
     @DisplayName(
             "limite · el MISMO evento dos veces revierte UNA vez (DUPLICADO), sin dejar la cuota con menos de cero")
     void eventoRepetido() {

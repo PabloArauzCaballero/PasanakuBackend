@@ -256,7 +256,7 @@ Cuando notificaciones lo consume
 Entonces el aviso sale con los importes en cero y su moneda
 
 # Avisos de movimientos (E12, 2026-12-25): recarga, transferencia recibida, retiro pedido, enviado y fallido, cuenta de retiro
-# nueva (de la persona o del negocio), aporte que no quedó, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.
+# nueva (de la persona o del negocio), aporte que no quedó o se revirtió, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.
 Dado un retiro pedido, enviado o fallido
 Cuando notificaciones lo consume a cualquier hora
 Entonces quien lo pidió tiene un solo aviso, con el importe dentro de la app y sin él en la pantalla bloqueada

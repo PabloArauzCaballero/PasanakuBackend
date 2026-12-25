@@ -37,6 +37,7 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.publicidad.venta_en_local",
                 "aportaya.publicidad.cuenta_de_negocio_cambiada",
                 "aportaya.aportes.aporte_compensado",
+                "aportaya.aportes.aporte_revertido",
                 "aportaya.grupos.turnos_asignados"
             },
             groupId = "${spring.application.name}-avisos-de-movimientos")

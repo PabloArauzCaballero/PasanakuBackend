@@ -46,6 +46,7 @@
 | H1.S2.M8 | El retiro del saldo de un negocio tiene sus propios textos (revisión de R3) | nunca dice «tu billetera» | `CU149RetiroDelSocioTest`, `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H1.S2.M9 | Aporte que no quedó por falta de saldo (hallazgo de T1) | avisa a quien pagó | `CU21CompensaTest`, `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H1.S2.M10 | Turno que le tocó a cada uno (hallazgo de T1: nadie emite `grupos.sorteo_revelado`) | un aviso por persona | `LecturaDeMovimientosTest` → verde | HECHO |
+| H1.S2.M11 | Aporte revertido: la cuota vuelve a deberse (lo aprobó la orquestadora) | avisa a quien había pagado | `CU14ReversaDeAporteTest`, `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 
 ## H2 — Avisos de compras
 **CA:** Dada una compra que cambia de estado, entonces quien compró y el negocio se enteran. **DoD:** pruebas del consumidor contra el pacto. **Estado:** A MEDIAS (falta H2.S1.M4)
@@ -57,6 +58,7 @@
 | H2.S1.M2 | Consumidor y plantillas | los seis hechos de E3 | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H2.S1.M3 | Pago por QR en el local (`publicidad.venta_en_local`) | avisa al negocio | `LecturaDeMovimientosTest` → verde | HECHO |
 | H2.S1.M5 | Cuenta de cobro del negocio cambiada (`publicidad.cuenta_de_negocio_cambiada`) | avisa a cada persona del negocio, y otra vez si se registra de nuevo | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
+| H2.S1.M6 | Pago revertido de una compra ya entregada (séptimo hecho, pedido por E3) | avisa a quien compró y al negocio | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H2.S1.M4 | Lo mismo contra los eventos reales de `publicidad` | los pactos definitivos pasan | pruebas de pacto → verde | TODO |
 
 ## H3 — Cierre
@@ -70,7 +72,7 @@
 
 ## Simulación de lo que falta (regla 65)
 SIMULACION-65: aceptado|limite|invalido, sobre los tres eventos de `publicidad`, contra dobles declarados en
-`servicios/notificaciones/src/test/resources/pactos-en-camino/`. **Aceptado:** los seis hechos y el pago en el local.
+`servicios/notificaciones/src/test/resources/pactos-en-camino/`. **Aceptado:** los siete hechos y el pago en el local.
 **Límite:** un negocio sin destinatarios, un hecho desconocido, una venta que llega tarde. **Inválido:** más destinatarios que el pacto.
 
 ## Riesgos y bloqueos previstos

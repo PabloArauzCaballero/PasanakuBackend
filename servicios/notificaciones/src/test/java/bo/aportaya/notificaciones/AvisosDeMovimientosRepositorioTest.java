@@ -119,6 +119,22 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
                 .isEqualTo(Resultado.SIN_DESTINATARIO);
     }
 
+    @Test
+    @DisplayName("un aporte revertido se avisa a quien pago: el dinero volvio y la cuota quedo sin pagar")
+    void aporteRevertido() {
+        UUID persona = fixtura.usuario();
+        String cuerpo = aporte(persona);
+
+        llega("aportes.aporte_revertido", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
+        llega("aportes.aporte_revertido", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
+
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Se revirtió tu aporte |")
+                .contains("400.00 BOB", "volvió a tu saldo", "sin pagar");
+    }
+
     private static String aporte(UUID persona) {
         return "{\"pagoId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"400.00\",\"moneda\":\"BOB\",\"motivo\":\"SALDO_INSUFICIENTE\"}"
                 .formatted(UUID.randomUUID(), persona);
@@ -200,6 +216,7 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         "VENCIDA, Te devolvimos una compra, Se anuló una venta",
         "PAGO_ACREDITADO, , Cobraste una venta",
         "PAGO_RECHAZADO, , Estamos revisando un pago",
+        "PAGO_REVERTIDO, Te devolvimos el dinero de una compra, Se revirtió el pago de una venta",
         "UN_HECHO_NUEVO, , "
     })
     @DisplayName("cada paso de una compra avisa a quien le toca (contra el doble del pacto de publicidad)")

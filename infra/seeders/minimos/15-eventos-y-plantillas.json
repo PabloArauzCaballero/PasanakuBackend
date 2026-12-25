@@ -179,6 +179,45 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "APORTE_REVERTIDO",
+          "descripcion": "Se reversó un aporte y la cuota vuelve a deberse",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_REEMBOLSADA",
+          "descripcion": "Se reversó el pago de una compra ya entregada",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_REVERTIDA",
+          "descripcion": "Se reversó el pago de una venta ya entregada",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -2963,6 +3002,123 @@
           },
           "canal": "CORREO",
           "descripcion": "Ya está el orden de tu pasanaku",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_REVERTIDO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_REVERTIDO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se revirtió tu aporte",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_REVERTIDO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_REVERTIDO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se revirtió tu aporte",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_REVERTIDO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_REVERTIDO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se revirtió tu aporte",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_REEMBOLSADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_REEMBOLSADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos el dinero de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_REEMBOLSADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_REEMBOLSADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos el dinero de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_REEMBOLSADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_REEMBOLSADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos el dinero de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_REVERTIDA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_REVERTIDA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se revirtió el pago de una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_REVERTIDA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_REVERTIDA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se revirtió el pago de una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_REVERTIDA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_REVERTIDA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se revirtió el pago de una venta",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -6998,6 +7154,171 @@
           "cuerpo": "{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_REVERTIDO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió tu aporte",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_REVERTIDO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió tu aporte",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_REVERTIDO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió tu aporte",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_REEMBOLSADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos el dinero de una compra",
+          "cuerpo": "{{fecha}} · Te devolvimos el dinero de una compra. Miralo en tus movimientos. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_REEMBOLSADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos el dinero de una compra",
+          "cuerpo": "{{fecha}} · Te devolvimos el dinero de una compra. Miralo en tus movimientos. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_REEMBOLSADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos el dinero de una compra",
+          "cuerpo": "{{fecha}} · Te devolvimos el dinero de una compra. Miralo en tus movimientos. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_REVERTIDA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió el pago de una venta",
+          "cuerpo": "{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_REVERTIDA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió el pago de una venta",
+          "cuerpo": "{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_REVERTIDA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se revirtió el pago de una venta",
+          "cuerpo": "{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
             "comprobante": "string",
             "fecha": "string"
           },

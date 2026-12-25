@@ -94,7 +94,8 @@ class LecturaDeMovimientosTest {
         "nucleo-financiero-notificaciones-retiro-pagado, usuarioId",
         "nucleo-financiero-notificaciones-retiro-rechazado, usuarioId",
         "entregas-notificaciones-cuenta-destino-registrada, usuarioId",
-        "aportes-notificaciones-aporte-compensado, usuarioId"
+        "aportes-notificaciones-aporte-compensado, usuarioId",
+        "aportes-notificaciones-aporte-revertido, usuarioId"
     })
     @DisplayName("pacto · consumidor: el ejemplo avisa a su titular con plantillas que se pueden escribir")
     void pactoDeDinero(String nombre, String titular) throws IOException {
