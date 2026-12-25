@@ -382,6 +382,36 @@ ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_t
 ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
 ```
 
+## «Simular» en la app web (E2, 2026-12-25)
+
+**Por qué.** El APK de prueba ya se compila con `PAGOS_DE_PRUEBA=true` (`.github/workflows/apk-de-prueba.yml`); la app web
+no lo pasaba, así que en el navegador no había forma de cargar saldo de prueba. El Dockerfile ahora acepta el argumento, y
+**va apagado por omisión**: sin él, ni el texto «Simular carga» ni la ruta quedan en el paquete.
+
+**Qué hay que cambiar en el host.** El guion que construye la imagen, `/opt/aportaya/bin/construir-movil-web.sh`, **no está en
+este repositorio**: el cambio no llega solo con el despliegue. A su `docker build` hay que agregarle el argumento:
+
+```bash
+docker build -f apps/movil/docker/Dockerfile.movil-web \
+  --build-arg PAGOS_DE_PRUEBA=true \
+  -t aportaya/movil-web:test .
+```
+
+Solo acepta `true` o `false`; otro valor corta la construcción. Con `true` contra el host de producción la app no arranca
+(`validarGateway`, `apps/movil/lib/dominio/configuracion.dart`).
+
+**Cómo comprobarlo**, sin entrar a la app (la respuesta esperada con el argumento es 1 o más; sin él, 0):
+
+```bash
+js=$(curl -s https://<app web>/flutter_bootstrap.js | grep -o 'main\.dart\.[0-9a-f]*\.js' | head -1)
+curl -s "https://<app web>/$js" | grep -c 'Simular carga'
+```
+
+**Lo que además tiene que simular el servidor.** La app muestra el botón; el que decide es `nucleo-financiero`, que fuera de un
+ambiente de prueba responde 404: el QR de carga de prueba (`aportaya.recarga.qr.modo=prueba`), el desembolso del retiro y el
+negocio de prueba (`RETIRO_DESEMBOLSO_MODO=prueba` y `QR_NEGOCIO_DE_PRUEBA_SOCIO`, del contrato 2.2.0). Si falta uno, la app lo
+dice («Este servidor no simula…») y no cambia nada.
+
 ## El corpus de identidad
 
 TEST se usa además para juntar un corpus de verificación de identidad: por cada persona
