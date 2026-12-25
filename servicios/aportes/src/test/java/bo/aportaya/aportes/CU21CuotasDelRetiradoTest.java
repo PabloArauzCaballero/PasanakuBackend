@@ -12,8 +12,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-65 · lo que pasa en {@code aportes} con las cuotas de quien se retira, sobre PostgreSQL y con {@code svc_aportes}. */
-class CU65CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
+/** CU-21 y CU-65 · lo que pasa en {@code aportes} con las cuotas de quien se retira, sobre PostgreSQL y con {@code svc_aportes}. */
+class CU21CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
 
     @Test
     @DisplayName(

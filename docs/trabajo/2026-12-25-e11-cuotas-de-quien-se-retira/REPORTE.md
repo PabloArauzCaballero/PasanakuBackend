@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Se anulan las que vencen desde el día del retiro; las vencidas antes se siguen debiendo; ninguna anulada entra en mora | `integrationTest --tests '*CU65CuotasDelRetirado*'` | PASS, 4/0 |
+| H1.S1.M1 | Se anulan las que vencen desde el día del retiro; las vencidas antes se siguen debiendo; ninguna anulada entra en mora | `integrationTest --tests '*CU21CuotasDelRetirado*'` | PASS, 4/0 |
 | H1.S1.M2 | Con una parte pagada, la cuota queda en lo que se pagó y esa plata sigue en el recaudo | ídem | PASS |
 | H1.S1.M3 | Si solo faltaba esa cuota, sale un único aviso de período recaudado | ídem | PASS |
 | H1.S1.M4 | Si la apertura del período se procesa después del retiro, la cuota nace anulada | ídem | PASS |

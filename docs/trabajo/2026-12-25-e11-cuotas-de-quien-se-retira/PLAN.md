@@ -19,7 +19,7 @@
 **CA:** repetido o desordenado, el resultado es el mismo. **DoD:** `*CU65*` de `aportes`. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Anular las que vencen desde el día del retiro; las vencidas quedan | Sin mora en las anuladas | `*CU65CuotasDelRetirado*` | TODO |
+| H1.S1.M1 | Anular las que vencen desde el día del retiro; las vencidas quedan | Sin mora en las anuladas | `*CU21CuotasDelRetirado*` | TODO |
 | H1.S1.M2 | Con una parte pagada, la cuota queda en lo que se pagó | La plata sigue en el recaudo | ídem | TODO |
 | H1.S1.M3 | Si solo faltaba esa cuota, el período queda recaudado | Un solo aviso | ídem | TODO |
 | H1.S1.M4 | La apertura que llega después no le crea deuda a quien se fue | La cuota nace anulada | ídem | TODO |
