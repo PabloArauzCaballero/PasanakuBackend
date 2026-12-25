@@ -1,0 +1,47 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "verPoliticaDeCampanas",
+  "metodo": "get",
+  "ruta": "/campanas-push/politica",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "04:24",
+        "descansoHasta": "04:24",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "00:00",
+        "descansoHasta": "00:00",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "04:24",
+        "descansoHasta": "04:24",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU82-01",
+        "mensaje": "Firma invalida",
+        "detalle": {},
+        "trazaId": "traza-verPoliticaDeCampanas-rechazo"
+      }
+    }
+  }
+}
