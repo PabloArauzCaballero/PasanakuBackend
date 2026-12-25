@@ -86,6 +86,7 @@ export const ErroresCU65 = {
   PARTICIPANTE_NO_ACTIVO:  'AP-CU65-01',
   POSICION_DEUDORA_SIN_PLAN:'AP-CU65-02',
   RETIRO_RECHAZADO_POR_GRUPO:'AP-CU65-03',
+  TURNO_EN_CURSO:          'AP-CU65-04',
 } as const
 ```
 
@@ -94,6 +95,12 @@ export const ErroresCU65 = {
 | `PARTICIPANTE_NO_ACTIVO` | Ya está retirado, expulsado o el cupo cambió de manos |
 | `POSICION_DEUDORA_SIN_PLAN` | Cobró su turno y quiere irse sin plan de pago ni garantía |
 | `RETIRO_RECHAZADO_POR_GRUPO` | El acuerdo requerido por el reglamento fue rechazado |
+| `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
+
+**Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
+`LIQUIDADO`. Un grupo arrancó cuando alguno de sus períodos abrió; el nombre de su estado no alcanza, porque iniciar lo deja
+`CONFORMADO`. A quien ya cobró se le cuentan también las cuotas de los períodos que todavía no abrieron. El período de un turno
+cuyo dueño se retiró cierra sin entrega al pasar su fecha (**supuesto, a confirmar con el usuario**), y el grupo puede terminar.
 
 ## Descomposición atómica
 
@@ -141,6 +148,18 @@ Entonces se rechaza con AP-CU65-02 y su estado no cambia
 Dado un participante que ya cobró su turno y no debe nada
 Cuando solicita el retiro
 Entonces se retira al instante, sin esperar el cierre
+
+Dado quien ya cobró en un grupo a mitad de ciclo
+Cuando pide su retiro
+Entonces se rechaza con lo que le falta aportar, contando los períodos que todavía no abrieron
+
+Dado quien se retira a mitad de ciclo sin haber cobrado
+Cuando pasa la fecha de su turno
+Entonces el período cierra sin entrega, el grupo termina y recién ahí se anuncia lo suyo
+
+Dado un grupo de tres con sus tres entregas confirmadas
+Cuando corre el cierre
+Entonces los turnos quedan COBRADO, los períodos LIQUIDADO y el grupo termina una sola vez
 
 Dado un grupo que todavía no arrancó
 Cuando un participante se retira

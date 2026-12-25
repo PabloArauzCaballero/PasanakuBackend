@@ -119,6 +119,9 @@ aportaya:
       # Enciende el consumidor de Kafka de organizador.habilitacion_revocada (apagado hasta que operaciones confirme la
       # configuracion del consumidor). Independiente de `automatica`.
       consumo-habilitado: ${SUSTITUCION_CONSUMO_HABILITADO:false}
+    turnos-entregados:
+      # entregas.turno_entregado: el turno queda COBRADO y el periodo LIQUIDADO. ENCENDIDO: sin el, ningun grupo termina.
+      consumo-habilitado: ${TURNOS_ENTREGADOS_CONSUMO_HABILITADO:true}
     apertura:
       # tarifas.tarifa_congelada: el grupo BORRADOR pasa a ABIERTO_A_INSCRIPCION (CU-20). ENCENDIDO por omision: es el
       # camino normal de la creacion; apagado, ningun grupo nuevo puede recibir invitados (carril P, H1). Supuesto A1:

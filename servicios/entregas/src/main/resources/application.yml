@@ -96,6 +96,12 @@ aportaya:
     # Lo fija operaciones; este valor solo permite arrancar y probar.
     sla: PT24H
   entregas:
+    # Avisa a grupos de las entregas anteriores a `entregas.turno_entregado`. APAGADO: encenderlo termina grupos ya
+    # entregados y dispara lo que escucha su cierre. Ver CompletadoDeTurnosEntregados.
+    completar-turnos:
+      habilitado: ${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:false}
+      tanda: 50
+      intervalo: PT1M
     libro:
       timeout: PT3S
       # Identidad de SERVICIO con que se le paga al vendedor de un turno (nucleo-financiero acepta `pago-a-tercero`

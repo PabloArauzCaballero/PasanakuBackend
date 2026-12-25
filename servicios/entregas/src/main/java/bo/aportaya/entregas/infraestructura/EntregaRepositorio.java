@@ -229,6 +229,27 @@ public class EntregaRepositorio {
         return id;
     }
 
+    /**
+     * Las entregas ya hechas de las que nunca salio el aviso {@code tipo}, de la mas vieja a la mas nueva, bloqueadas: otra
+     * replica toma las siguientes.
+     */
+    public List<Entrega> entregadasSinAviso(DSLContext dsl, String tipo, int limite) {
+        var e = DSL.table(DSL.name("entregas", "entrega_fondo"));
+        return dsl.select(campos())
+                .from(e)
+                .where(DSL.field("estado", String.class).eq("ENTREGADA"))
+                .and(DSL.notExists(DSL.selectOne()
+                        .from(DSL.table(DSL.name("entregas", "evento_dominio")).as("ev"))
+                        .where(DSL.field("ev.agregado_id", UUID.class)
+                                .eq(DSL.field(DSL.name("entregas", "entrega_fondo", "id"), UUID.class)))
+                        .and(DSL.field("ev.tipo", String.class).eq(tipo))))
+                .orderBy(DSL.field("fecha_entrega"), DSL.field(DSL.name("entregas", "entrega_fondo", "id")))
+                .limit(limite)
+                .forUpdate()
+                .skipLocked()
+                .fetch(this::aEntrega);
+    }
+
     private List<org.jooq.Field<?>> campos() {
         return List.of(
                 DSL.field("id", UUID.class),

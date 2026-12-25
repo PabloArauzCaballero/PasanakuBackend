@@ -95,6 +95,8 @@ final class AcreditacionDePago {
                                                                 orden.monto().moneda()))
                                                 .comoCarga()),
                         UUID.fromString(ctx.traza().id())));
+        TurnoEntregado.emitir(
+                dsl, outbox, entrega, ahora, UUID.fromString(ctx.traza().id()));
 
         return new SalidaIntento(orden.id(), "ACREDITADA", numero, null, true);
     }
