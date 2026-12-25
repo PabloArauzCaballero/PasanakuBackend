@@ -70,6 +70,8 @@ export const textosTablero = {
       negativo: { titulo: 'En negativo', explicacion: 'Salió de esta cuenta más de lo que tenía. No paga lo que se debe en otra.' },
       cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que tendría que haber.' },
     },
+    sinPermiso: 'No lo podés ver',
+    sinPermisoExplicacion: 'Es de otra área. Quien administra los accesos puede darte el permiso.',
     suprimido: 'Oculto por privacidad',
     ocultoPor: {
       POCAS_PERSONAS: (minimo?: number) =>

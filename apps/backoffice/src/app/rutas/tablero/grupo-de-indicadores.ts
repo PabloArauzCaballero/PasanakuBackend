@@ -34,8 +34,15 @@ import { textosTablero } from './textos'
                 @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
                 @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
                 @if (k.evolucion?.desde) { <p class="casos">{{ t.datosDesde(k.evolucion!.desde!) }}</p> }
-                @if (seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
+                @if (k.forma !== 'CIFRA' && seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [forma]="FORMA[k.forma ?? 'LINEA']" [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
                 @if (lista(k); as l) { <a class="lista" [routerLink]="l.ruta">{{ t.verLista(l.texto) }}</a> }
+              }
+              @case ('sinPermiso') {
+                <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
+                  <p class="rotulo"><ap-icono nombre="candado" tamano="s4" />{{ k.nombre }}</p>
+                  <ap-chip-estado tono="neutro">{{ t.sinPermiso }}</ap-chip-estado>
+                  <p class="explicacion">{{ t.sinPermisoExplicacion }}</p>
+                </div>
               }
               @case ('suprimido') {
                 <div class="sin-valor" role="group" [attr.aria-label]="conMoneda(k)">
@@ -80,6 +87,7 @@ export class GrupoDeIndicadores {
   private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
   protected readonly TONO = { falta: 'error', sobra: 'aviso', negativo: 'error', cuadra: 'ok' } as const
+  protected readonly FORMA = { CIFRA: 'linea', LINEA: 'linea', BARRAS: 'barras', TABLA: 'tabla' } as const
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
 
   /** Solo si esta sesión puede abrirla: ver el número no da permiso para ver el detalle. */

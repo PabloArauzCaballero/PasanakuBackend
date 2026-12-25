@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http'
 import { inject, type Signal } from '@angular/core'
-import type { Indicador, SalidaTablero } from 'clientes/angular/auditoria'
+import type { FormaDeTarjeta, Indicador, SalidaTablero } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { EMBUDO, type Esperado } from './catalogo-de-tableros'
 import { diferencia, variacion } from './con-signo'
@@ -46,7 +46,9 @@ export type Tarjeta = {
   codigo: string
   nombre: string
   grupo: string
-  estado: 'valor' | 'suprimido' | 'sinDatos'
+  estado: 'valor' | 'suprimido' | 'sinDatos' | 'sinPermiso'
+  /** Cómo la eligió quien armó el tablero. Sin elegir, la cifra con su línea. */
+  forma?: `${FormaDeTarjeta}`
   valor?: string
   /** Código ISO de la moneda cuando el indicador es dinero (la unidad es la moneda). */
   moneda?: string

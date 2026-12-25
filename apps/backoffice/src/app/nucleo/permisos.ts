@@ -20,6 +20,14 @@ export function requierePermiso(permiso: string): CanMatchFn {
   }
 }
 
+/** Como `requierePermiso`, para una pantalla que abre con cualquiera de varios. */
+export function requiereAlguno(...permisos: string[]): CanMatchFn {
+  return () => {
+    const sesion = inject(Sesion)
+    return permisos.some((p) => sesion.puede(p)) || inject(Router).parseUrl('/tablero')
+  }
+}
+
 /**
  * `canMatch` del shell: espera a que `Sesion` termine de resolver (`AuthBootstrap` corre
  * antes de esto por `provideAppInitializer`, pero un reintento manual desde la pantalla de

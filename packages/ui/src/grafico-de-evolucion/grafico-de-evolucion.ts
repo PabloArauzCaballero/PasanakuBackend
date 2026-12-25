@@ -12,6 +12,9 @@ export type PuntoDeEvolucion = {
   corte?: boolean
 }
 
+/** Cómo se dibuja. En las tres, la tabla trae lo mismo. */
+export type FormaDeEvolucion = 'linea' | 'barras' | 'tabla'
+
 type Ubicado = { x: number; y: number; i: number }
 
 const ANCHO = 100
@@ -26,6 +29,7 @@ const ALTO = 40
   selector: 'ap-grafico-de-evolucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (forma() !== 'tabla') {
     <div
       class="lienzo"
       role="slider"
@@ -42,16 +46,23 @@ const ALTO = 40
     >
       <svg [attr.viewBox]="caja" preserveAspectRatio="none" aria-hidden="true">
         <line class="base" x1="0" [attr.x2]="ancho" [attr.y1]="cero()" [attr.y2]="cero()" />
-        <line class="guia" [attr.x1]="xDe(elegido())" [attr.x2]="xDe(elegido())" y1="0" [attr.y2]="alto" />
-        @for (t of tramos(); track $index) { <polyline [attr.points]="t" /> }
+        @if (forma() === 'barras') {
+          @for (b of barras(); track b.i) { <rect [class.elegida]="b.i === elegido()" [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.ancho" [attr.height]="b.alto" /> }
+        } @else {
+          <line class="guia" [attr.x1]="xDe(elegido())" [attr.x2]="xDe(elegido())" y1="0" [attr.y2]="alto" />
+          @for (t of tramos(); track $index) { <polyline [attr.points]="t" /> }
+        }
       </svg>
+      @if (forma() === 'linea') {
       @for (p of sueltos(); track p.i) { <span class="punto" [style.left.%]="p.x" [style.top.%]="p.y" aria-hidden="true"></span> }
       @if (marcado(); as m) { <span class="punto elegido" [style.left.%]="m.x" [style.top.%]="m.y" aria-hidden="true"></span> }
+      }
     </div>
     <p class="extremos" aria-hidden="true"><span>{{ puntos()[0]?.periodo }}</span><span>{{ puntos().at(-1)?.periodo }}</span></p>
     <p class="lectura" aria-hidden="true">{{ lectura() }}</p>
-    @if (hayCorte()) { <p class="nota">La línea se corta donde cambió la fórmula: lo anterior y lo posterior no se comparan.</p> }
-    <details>
+    @if (hayCorte()) { <p class="nota">{{ forma() === 'barras' ? 'La fórmula cambió en el camino: la tabla dice dónde' : 'La línea se corta donde cambió la fórmula' }}: lo anterior y lo posterior no se comparan.</p> }
+    }
+    <details [open]="forma() === 'tabla'">
       <summary>Ver en tabla<span class="oculto"> la evolución de {{ etiqueta() }}</span></summary>
       <table>
         <caption class="oculto">Evolución de {{ etiqueta() }}</caption>
@@ -71,6 +82,8 @@ const ALTO = 40
     svg { display: block; width: 100%; height: 100%; overflow: visible; }
     line, polyline { fill: none; vector-effect: non-scaling-stroke; }
     polyline { stroke: var(--verde-solido); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    rect { fill: var(--verde-solido); opacity: .55; }
+    rect.elegida { opacity: 1; }
     .base { stroke: var(--border); stroke-width: 1; }
     .guia { stroke: var(--text-3); stroke-width: 1; }
     .punto { position: absolute; width: var(--s2); height: var(--s2); transform: translate(-50%, -50%); border-radius: 50%; background: var(--verde-solido); pointer-events: none; }
@@ -92,6 +105,8 @@ export class GraficoDeEvolucion {
   readonly etiqueta = input.required<string>()
   /** Del más viejo al más nuevo, con los huecos incluidos. */
   readonly puntos = input.required<readonly PuntoDeEvolucion[]>()
+
+  readonly forma = input<FormaDeEvolucion>('linea')
 
   protected readonly ancho = ANCHO
   protected readonly alto = ALTO
@@ -130,12 +145,18 @@ export class GraficoDeEvolucion {
   protected readonly tramos = computed(() => this.partes().filter((t) => t.length > 1).map((t) => t.map((p) => `${p.x},${p.y}`).join(' ')))
   /** Un valor entre dos huecos no tiene línea que lo muestre. */
   protected readonly sueltos = computed(() => this.partes().filter((t) => t.length === 1).map(([p]) => this.enPorcentaje(p!)))
+  /** Desde el cero, para arriba o para abajo. Un período sin dato no tiene barra. */
+  protected readonly barras = computed(() => {
+    const ancho = (ANCHO / this.puntos().length) * 0.7
+    return this.partes().flat().map((p) => ({ i: p.i, x: p.x - ancho / 2, ancho, y: Math.min(p.y, this.cero()), alto: Math.max(Math.abs(p.y - this.cero()), 0.5) }))
+  })
   protected readonly marcado = computed(() => {
     const p = this.partes().flat().find((u) => u.i === this.elegido())
     return p && this.enPorcentaje(p)
   })
 
   protected xDe(i: number): number {
+    if (this.forma() === 'barras') return ((i + 0.5) / this.puntos().length) * ANCHO
     const saltos = this.puntos().length - 1
     return saltos > 0 ? (i / saltos) * ANCHO : ANCHO / 2
   }

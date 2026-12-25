@@ -16,6 +16,7 @@ import {
   type SalidaTablero,
   type Tarjeta,
 } from './dominio/indicadores'
+import { CampoDePeriodo } from './campo-de-periodo'
 import { GrupoDeIndicadores } from './grupo-de-indicadores'
 import { TablaEndpointsDelDia } from './tabla-endpoints-del-dia'
 import { textosTablero } from './textos'
@@ -34,27 +35,14 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
 @Component({
   selector: 'ap-tablero-por-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, EstadoDePantalla, GrupoDeIndicadores, Icono, SelectorSegmentado, TablaEndpointsDelDia],
+  imports: [CabeceraDePagina, CampoDePeriodo, EstadoDePantalla, GrupoDeIndicadores, Icono, SelectorSegmentado, TablaEndpointsDelDia],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [titulo]="encabezado().titulo" [descripcion]="encabezado().proposito" eyebrow="Tableros" />
 
       <form class="periodo" (submit)="$event.preventDefault()">
         <ap-selector-segmentado [etiqueta]="t.granularidad" [segmentos]="t.segmentos" [(elegido)]="granularidad" />
-        <div class="campo">
-          <label for="tablero-periodo">{{ t.campo[granularidadElegida()] }}</label>
-          @switch (granularidadElegida()) {
-            @case ('dia') {
-              <input id="tablero-periodo" type="date" [value]="periodo()" [max]="maximo()" (change)="elegir($any($event.target).value)" />
-            }
-            @case ('mes') {
-              <input id="tablero-periodo" type="month" [value]="periodo()" [max]="maximo()" (change)="elegir($any($event.target).value)" />
-            }
-            @case ('anio') {
-              <input id="tablero-periodo" type="number" inputmode="numeric" [value]="periodo()" [max]="maximo()" (change)="elegir($any($event.target).value)" />
-            }
-          }
-        </div>
+        <ap-campo-de-periodo [granularidad]="granularidadElegida()" [valor]="periodo()" [maximo]="maximo()" (elegido)="elegir($event)" />
       </form>
       @if (enCurso()) { <p role="status" class="aviso">{{ t.enCurso }}</p> }
 
@@ -98,9 +86,6 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
     h1, h2 { margin: 0; }
     h2 { font-size: 1.15em; }
     .periodo { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4); }
-    .campo { display: grid; gap: var(--s1); font-weight: 600; color: var(--text-2); }
-    .campo input { min-height: var(--area-tactil); padding: 0 var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; }
-    .campo input:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .aviso, .explicacion { margin: 0; color: var(--text-2); }
     .bloque { display: grid; gap: var(--s3); }
     /* Lo proyectado en ap-estado-de-pantalla no hereda el gap de .pantalla: sin esto «Latencia» quedaba pegado a la grilla de arriba. */
@@ -160,7 +145,6 @@ export class TableroPorRol {
   })
 
   protected elegir(valor: string): void {
-    if (!valor) return
     this.elegido.update((actual) => ({ ...actual, [this.granularidadElegida()]: valor }))
   }
 }

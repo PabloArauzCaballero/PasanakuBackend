@@ -8,10 +8,11 @@ import { ExplicadorDeVista } from '../../nucleo/explicador-de-vista'
 import { Sesion } from '../../nucleo/sesion'
 import { BANDEJAS, lectorDeBandejas, traducirError, type DefinicionDeBandeja } from './dominio/bandejas'
 import { TarjetaDeBandeja, type EstadoDeTarjeta } from './tarjeta-de-bandeja'
+import { PERMISOS_DE_TABLERO } from './propios/permisos-de-tablero'
 import { textosTablero } from './textos'
 
 /** `roles`: además del permiso, la ruta exige uno de estos roles (la guardia `soloRolesDeSistemas`, que no se exporta). */
-type Acceso = { ruta: string; texto: string; permiso: string; descripcion: string; icono: NombreDeIcono; roles?: readonly string[] }
+type Acceso = { ruta: string; texto: string; permiso: string | readonly string[]; descripcion: string; icono: NombreDeIcono; roles?: readonly string[] }
 
 /**
  * H1.S4.M1 (B2) · El punto de entrada tras iniciar sesión, en tres bloques:
@@ -109,6 +110,7 @@ export class Tablero {
   protected readonly consultando = computed(() => Object.values(this.estados()).some((e) => e?.tipo === 'cargando'))
 
   protected readonly accesos: Acceso[] = [
+    { ruta: 'tablero/mios', texto: 'Mis tableros', permiso: PERMISOS_DE_TABLERO, descripcion: 'Los que armaste y los que comparte tu área.', icono: 'grafico' },
     { ruta: 'tablero/financiero', texto: 'Tablero financiero', permiso: 'TABLERO_FINANCIERO_VER', descripcion: 'Dinero entrante y saliente, mora, fondo y turnos.', icono: 'moneda' },
     { ruta: 'tablero/sistemas', texto: 'Tablero de sistemas', permiso: 'TABLERO_SISTEMAS_VER', descripcion: 'Tráfico, errores, latencia y endpoints del día.', icono: 'servidor' },
     { ruta: 'tablero/catalogo-de-datos', texto: 'Catálogo de datos', permiso: 'TABLERO_SISTEMAS_VER', descripcion: 'Cada tabla con por qué existe, su servicio y sus relaciones.', icono: 'baseDeDatos' },
@@ -127,7 +129,7 @@ export class Tablero {
 
   /** Un acceso que la ruta rechazaría (rebote silencioso a otra sección) no se ofrece: sería un botón que «no funciona». */
   protected visible(a: Acceso): boolean {
-    return this.sesion.puede(a.permiso) && (!a.roles || a.roles.includes(this.sesion.rol() ?? ''))
+    return [a.permiso].flat().some((p) => this.sesion.puede(p)) && (!a.roles || a.roles.includes(this.sesion.rol() ?? ''))
   }
 
   constructor() {

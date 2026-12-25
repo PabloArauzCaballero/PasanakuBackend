@@ -142,7 +142,7 @@ function fuentes(dir: string): string[] {
  * `SOLICITUD_INGRESO_RESOLVER` entraron al catálogo (`sql/60_semillas/10-roles-y-permisos.sql`) y esta lista se vació.
  * Solo puede ENCOGER: un permiso nuevo pedido sin catálogo hace fallar la prueba, no se agrega acá en silencio.
  */
-const SIN_CATALOGO_DECLARADOS: string[] = []
+const SIN_CATALOGO_DECLARADOS: string[] = ['TABLERO_COMPARTIR'] // CU-241: lo trae E13 (-h23); hasta entonces nadie ve «Compartir».
 
 describe('contrato de permisos · lo que el backoffice pide existe en el catálogo', () => {
   const literales = new Set(

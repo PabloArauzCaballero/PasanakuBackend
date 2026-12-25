@@ -1,14 +1,15 @@
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { GraficoDeEvolucion, type PuntoDeEvolucion } from './grafico-de-evolucion'
+import { GraficoDeEvolucion, type FormaDeEvolucion, type PuntoDeEvolucion } from './grafico-de-evolucion'
 
 const p = (periodo: string, valor?: string, corte?: boolean): PuntoDeEvolucion => ({ periodo, valor, texto: valor ? `Bs ${valor}` : 'Sin datos', corte })
 
-function montar(puntos: PuntoDeEvolucion[]) {
+function montar(puntos: PuntoDeEvolucion[], forma: FormaDeEvolucion = 'linea') {
   const fixture = TestBed.createComponent(GraficoDeEvolucion)
   fixture.componentRef.setInput('etiqueta', 'Saldo cargado')
   fixture.componentRef.setInput('puntos', puntos)
+  fixture.componentRef.setInput('forma', forma)
   fixture.detectChanges()
   const raiz = fixture.nativeElement as HTMLElement
   const control = raiz.querySelector<HTMLElement>('[role="slider"]')!
@@ -47,6 +48,24 @@ describe('ap-grafico-de-evolucion', () => {
     const { raiz } = montar([p('enero', '-10'), p('febrero', '30')])
 
     expect(raiz.querySelector('.base')!.getAttribute('y1')).toBe('30')
+  })
+
+  it('barras: salen del cero para arriba y para abajo, un hueco no tiene barra y el teclado las recorre', () => {
+    const { raiz, pulsar } = montar([p('enero', '-10'), p('febrero'), p('marzo', '30')], 'barras')
+    const barras = () => [...raiz.querySelectorAll('rect')]
+
+    expect(barras().map((b) => [b.getAttribute('y'), b.getAttribute('height')])).toEqual([['30', '10'], ['0', '30']])
+    expect(raiz.querySelectorAll('polyline, .punto')).toHaveLength(0)
+    pulsar('Home')
+    expect(barras().map((b) => b.classList.contains('elegida'))).toEqual([true, false])
+    expect(raiz.querySelectorAll('tbody tr')).toHaveLength(3)
+  })
+
+  it('tabla: viene abierta y sin dibujo', () => {
+    const { raiz } = montar([p('enero', '10'), p('febrero', '20')], 'tabla')
+
+    expect(raiz.querySelector('svg, [role="slider"]')).toBeNull()
+    expect(raiz.querySelector('details')!.open).toBe(true)
   })
 
   it('teclado: abre en el último, las flechas recorren y no se salen de los extremos', () => {
