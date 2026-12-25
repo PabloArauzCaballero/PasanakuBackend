@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 32
 
-Generado el 25/12, 23:43 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 23:44 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -13,7 +13,6 @@ Generado el 25/12, 23:43 UTC, mirado contra GitHub ese día, con las correccione
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
-| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5, R1 y R7 ya aprobaron | última (d430fcbb1, contiene la 219 y #1174); **frena** | T2 en ejecución sobre d430fcbb1. TEST no se abre sin esta rama. La función completa va después |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
 | 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, con E3 | R1 y R7 | última (6e968e9c7); **frena** | La regresión y los vistos. Las consultas y la comprobación ya están en la guía |
@@ -22,7 +21,8 @@ Generado el 25/12, 23:43 UTC, mirado contra GitHub ese día, con las correccione
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
 | 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 y E11 | por definir | por confirmar | **Urgente:** ejecutar una transferencia entre personas y decir qué asiento deja. Sin asiento, frena TEST |
-| 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación cuando F1 pase la punta armada; es condición del pase |
+| 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase |
+| 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`) |
@@ -38,5 +38,7 @@ Generado el 25/12, 23:43 UTC, mirado contra GitHub ese día, con las correccione
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
+
+**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, y la 269 y la 276 si no llegaron antes. Nada más sin número de la orquestadora.
 
 **Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.

@@ -6,8 +6,8 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
-| 2. Aprobada, esperando CI y fusión | 33 |
-| 3. Todavía sin aprobar | 33: 25 en revisión, 2 en trabajo y 6 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 34 |
+| 3. Todavía sin aprobar | 32: 25 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **146** |
 
@@ -95,6 +95,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **36** · Alarma por operación sin asiento (dentro de la 8)
+- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (dentro de la 8)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (dentro de la 8)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1175 en 6fff11535: R4 y R6; dentro de la 9)
@@ -127,7 +128,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (E5 en d430fcbb1: R5, R1 y R7 aprobaron; falta T2 en ejecución)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (la de E13, #1175, aprobada; la de E7 (dc742fa6e), sin subir: espera el permiso del usuario)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160, #1169 y #1151 en `dev`, con los vistos de R4; falta la app de E2 `-h4`)
@@ -151,6 +151,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **269** · Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad (E11, desde la -h15 (dfd552f66); revisan R1 y R2)
 - **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15 y E11: ejecutar y decir qué asiento queda)
 - **275** · Comparación de todas las ramas contra lo que entra, repetida sobre la última unión (D1; falta sobre la última unión armada)
+- **276** · Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida (E13, desde la -h32; revisan R5 y R4)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
@@ -164,7 +165,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **224** · Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde (va con la 215)
-- **276** · Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida
 
 ## 4. Se cierran en el servidor o en la pasada final
 

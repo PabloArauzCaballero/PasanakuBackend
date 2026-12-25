@@ -11,7 +11,6 @@ FILAS = '''
 216 | E7 | R4 y R2 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
-38 | E5 | R5, R1 y R7 ya aprobaron | última (d430fcbb1, contiene la 219 y #1174); **frena** | T2 en ejecución sobre d430fcbb1. TEST no se abre sin esta rama. La función completa va después
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
 250 | E1, con E3 | R1 y R7 | última (6e968e9c7); **frena** | La regresión y los vistos. Las consultas y la comprobación ya están en la guía
@@ -20,7 +19,8 @@ FILAS = '''
 262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta
 269 | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66)
 270 | E15 y E11 | por definir | por confirmar | **Urgente:** ejecutar una transferencia entre personas y decir qué asiento deja. Sin asiento, frena TEST
-275 | D1 | orquestadora | última | Repetir la comparación cuando F1 pase la punta armada; es condición del pase
+275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
+276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
@@ -42,5 +42,5 @@ assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
 o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
-o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
+o += ['', '**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, y la 269 y la 276 si no llegaron antes. Nada más sin número de la orquestadora.', '', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))

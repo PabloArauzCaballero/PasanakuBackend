@@ -43,7 +43,7 @@ La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI
 
 | Rama y commit | Qué hace | ¿La app o las webs ya dependen? | Por qué quedó afuera, y qué hacer |
 |---|---|---|---|
-| `e13-roles-segregacion-h32` 6dba41eb8 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Hecha a la vez que #1175, que no la trae entera. Que E13 diga si va con TEST |
+| `e13-roles-segregacion-h32` 6dba41eb8 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Decidido: es la 276, de TEST |
 | `e13-roles-segregacion-h14` 6fa88d77b | Marketing crea las campañas y su jefatura las aprueba | No | Sin PR. E13 y E8 |
 | `e13-roles-segregacion-h25` 593a0fb7a | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | Sin PR. E13; puede ser parte de la 259 |
 | `e14-borrador-factura` 5bcc7f6cf | Lo escrito de una factura no se pierde al cerrar el formulario | No | Sin PR. E14 |

@@ -11,7 +11,7 @@ O | e15-contabilidad-extracto-20261225-h5 | Lo mismo, integrado por E15 (R-CTB-1
 O | e5-soporte-20261225-h6 | Encuesta al cerrar un ticket y respuestas guardadas del equipo | No | Lo pidió A1 a las 05:12. Es la 271, después de TEST
 O | e15-contabilidad-extracto-20261225-h16 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Es la 272, de PRODUCCIÓN
 O | e17-acceso-personas-20261225-h2 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR. Es la 273, de PRODUCCIÓN
-C | e13-roles-segregacion-20261225-h32 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Hecha a la vez que #1175, que no la trae entera. Que E13 diga si va con TEST
+C | e13-roles-segregacion-20261225-h32 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Decidido: es la 276, de TEST
 C | e13-roles-segregacion-20261225-h14 | Marketing crea las campañas y su jefatura las aprueba | No | Sin PR. E13 y E8
 C | e13-roles-segregacion-20261225-h25 | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | Sin PR. E13; puede ser parte de la 259
 C | e14-borrador-factura-20261225 | Lo escrito de una factura no se pierde al cerrar el formulario | No | Sin PR. E14
