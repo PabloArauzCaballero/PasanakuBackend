@@ -180,9 +180,10 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
-SELECT CASE WHEN count(*) = 69
-            THEN 'OK    · R-AUD-01 las 69 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 69 tablas selladas' END
+-- 69 → 72 al sellar mensaje_ticket, nota_ticket y evento_ticket (ADR-075, 2026-12-25).
+SELECT CASE WHEN count(*) = 72
+            THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

@@ -424,6 +424,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/17_conversaciones/denuncia_mensaje.sql
 \ir 10_tablas/17_conversaciones/evento_conversacion.sql
 \ir 10_tablas/17_conversaciones/boleto_tiempo_real.sql
+\ir 10_tablas/17_conversaciones/ticket_atencion.sql
+\ir 10_tablas/17_conversaciones/mensaje_ticket.sql
+\ir 10_tablas/17_conversaciones/nota_ticket.sql
+\ir 10_tablas/17_conversaciones/evento_ticket.sql
+\ir 10_tablas/17_conversaciones/adjunto_ticket.sql
+\ir 10_tablas/17_conversaciones/operador_soporte.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)
 \ir 15_infra/mensajeria.sql
