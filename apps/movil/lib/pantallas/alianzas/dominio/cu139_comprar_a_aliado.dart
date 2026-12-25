@@ -88,7 +88,9 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         return;
       }
       _confirmada = (clave: clave, evidencia: evidencia);
-      await enDuda.guardar(publicacionId, (clave: clave, contenido: contenido));
+      Future<void> anotar() =>
+          enDuda.guardar(publicacionId, (clave: clave, contenido: contenido));
+      await anotar();
       final entrada = EntradaCompra(
         publicacionId: publicacionId,
         cuentaBilleteraId: cuenta.cuentaId,
@@ -102,7 +104,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         ...entrada.toJson(),
         'sucursalId': ?sucursalId,
         'evidenciaMfa': evidencia,
-      });
+      }, alInsistir: anotar);
       // Mientras se procesa, la clave se conserva: comprar de nuevo retoma esta misma compra.
       if (compra.estado != SalidaCompraEstadoEnum.PENDIENTE_RETENCION) {
         claves.cerrar(formulario);

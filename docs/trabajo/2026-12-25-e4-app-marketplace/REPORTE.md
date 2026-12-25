@@ -1,4 +1,4 @@
-> **AVANCE: 38 / 38 — 100,0 %.**
+> **AVANCE: 39 / 39 — 100,0 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -31,6 +31,7 @@
 | H6.S1.M12 | Comprar exige la segunda confirmación por omisión, también en Coolify | `CU13CompraConfirmadaTest` (sin confirmar: `AP-CU13-12`) y `test_generar_compose.py` | PASS |
 | H6.S1.M13 | La barra del audio avanza mientras suena y el archivo temporal se borra aunque se salga antes | `reproductor_test` | PASS, contra un doble del reproductor |
 | H6.S1.M14 | Si el servidor todavía procesa la compra, la app lo dice, espera y reintenta sola con la misma clave | `retomar_compra_test` | PASS, contra un doble |
+| H6.S1.M15 | Mientras el último intento de una compra puede estar en camino, la app no ofrece hacer otra (antes contaba desde el primero y podía terminar en dos compras) | `compra_en_duda_test` | PASS (32); las 3 pruebas nuevas fallan sin el arreglo. `evidencia/ultimo-intento.txt` |
 
 ## A medias
 Ninguna.

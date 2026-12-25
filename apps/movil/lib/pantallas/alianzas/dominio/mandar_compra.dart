@@ -27,12 +27,13 @@ final terminandoLaCompraProvider = NotifierProvider<TerminandoLaCompra, bool>(
 );
 
 /// Manda la compra y, si está en proceso, insiste con la MISMA clave y el mismo pedido. Con otra
-/// clave se apartaría el saldo dos veces.
+/// clave se apartaría el saldo dos veces. [alInsistir] corre antes de cada nuevo intento.
 Future<SalidaCompra> mandarCompra(
   Ref ref,
   String clave,
-  Map<String, Object?> pedido,
-) async {
+  Map<String, Object?> pedido, {
+  required Future<void> Function() alInsistir,
+}) async {
   final dio = ref.read(dioProvider);
   final espera = ref.read(esperaDeLaCompraProvider);
   final terminando = ref.read(terminandoLaCompraProvider.notifier);
@@ -50,6 +51,7 @@ Future<SalidaCompra> mandarCompra(
         terminando.poner(true);
         await Future<void>.delayed(espera);
         if (!ref.mounted) rethrow;
+        await alInsistir();
       }
     }
   } finally {

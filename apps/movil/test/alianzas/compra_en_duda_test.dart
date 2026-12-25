@@ -39,7 +39,9 @@ void main() {
     Object? fallaElDesafio,
     bool aunqueHayaOtra = false,
     List<Object?>? errores,
+    Duration pasoDelReloj = Duration.zero,
   }) async {
+    var intentos = 0;
     final d = dioSimulado();
     d.adaptador.onGet(
       '/billetera/cuentas/propia',
@@ -61,6 +63,7 @@ void main() {
     String? clave;
     responderSegun(d.dio, '/publicidad/compras', metodo: 'POST', (o) {
       clave = o.headers['Idempotency-Key'] as String;
+      intentos++;
       return estado == 201
           ? (
               201,
@@ -82,7 +85,9 @@ void main() {
         dioProvider.overrideWithValue(d.dio),
         sesionProvider.overrideWithValue(sesion),
         esperaDeLaCompraProvider.overrideWithValue(Duration.zero),
-        relojDeSesionProvider.overrideWithValue(() => ahora.add(despues)),
+        relojDeSesionProvider.overrideWithValue(
+          () => ahora.add(despues + pasoDelReloj * intentos),
+        ),
       ],
     );
     c.listen(comprarAAliadoProvider, (_, _) {}, onError: (_, _) {});
@@ -184,6 +189,77 @@ void main() {
       isNot(primera),
     );
   });
+
+  ComprasEnDuda dudasA(AlmacenEnMemoria almacen, Duration despues) =>
+      ComprasEnDuda(almacen, () async => 'persona-1', () => ahora.add(despues));
+
+  test(
+    'límite: lo que puede estar viajando se cuenta desde el último intento, no desde el primero',
+    () async {
+      final almacen = AlmacenEnMemoria();
+      const dosMinutos = Duration(minutes: 2);
+      await comprar(almacen, estado: 503);
+      expect(await dudasA(almacen, dosMinutos).recienMandada(idDe(1)), isFalse);
+
+      await comprar(almacen, estado: 503, despues: dosMinutos);
+      expect(
+        await dudasA(
+          almacen,
+          const Duration(seconds: 179),
+        ).recienMandada(idDe(1)),
+        isTrue,
+        reason: 'el segundo pedido salió hace 59 segundos',
+      );
+      expect(
+        await dudasA(
+          almacen,
+          const Duration(seconds: 180),
+        ).recienMandada(idDe(1)),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'límite: insistir sola mientras se procesa también cuenta como un intento nuevo',
+    () async {
+      final almacen = AlmacenEnMemoria();
+      await comprar(
+        almacen,
+        estado: 409,
+        codigo: 'AP-CU00-02',
+        pasoDelReloj: const Duration(seconds: 5),
+      );
+      // El primero salió hace 80 segundos; el último, hace unos pocos.
+      expect(
+        await dudasA(
+          almacen,
+          const Duration(seconds: 80),
+        ).recienMandada(idDe(1)),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'inválido: sin la hora del último intento se supone en camino',
+    () async {
+      final almacen = AlmacenEnMemoria();
+      await almacen.guardar(
+        'compra.en-duda.${idDe(1)}',
+        jsonEncode({
+          'clave': 'c',
+          'contenido': 'x',
+          'persona': 'persona-1',
+          'desde': ahora.toIso8601String(),
+        }),
+      );
+      expect(
+        await dudasA(almacen, const Duration(days: 1)).recienMandada(idDe(1)),
+        isTrue,
+      );
+    },
+  );
 
   test('inválido: la duda de otra persona no se usa', () async {
     final almacen = AlmacenEnMemoria();

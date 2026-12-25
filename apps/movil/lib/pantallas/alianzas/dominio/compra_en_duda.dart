@@ -50,8 +50,10 @@ class ComprasEnDuda {
     try {
       final persona = await _persona();
       if (persona == null) return;
-      // Reintentar la misma no la renueva: los días se cuentan desde que se mandó.
-      final desde = await _desde(publicacionId, compra.clave) ?? _ahora();
+      // Reintentar la misma no la renueva: los días se cuentan desde la primera vez. Lo que puede
+      // estar viajando se cuenta desde la última.
+      final ahora = _ahora();
+      final desde = await _hora(publicacionId, compra.clave, 'desde') ?? ahora;
       await _almacen.guardar(
         _llave(publicacionId),
         jsonEncode({
@@ -59,6 +61,7 @@ class ComprasEnDuda {
           'contenido': compra.contenido,
           'persona': persona,
           'desde': desde.toUtc().toIso8601String(),
+          'enviada': ahora.toUtc().toIso8601String(),
         }),
       );
     } catch (_) {
@@ -66,19 +69,23 @@ class ComprasEnDuda {
     }
   }
 
-  Future<DateTime?> _desde(String publicacionId, String clave) async {
+  Future<DateTime?> _hora(
+    String publicacionId,
+    String clave,
+    String cual,
+  ) async {
     if ((await leer(publicacionId))?.clave != clave) return null;
     final crudo = await _almacen.leer(_llave(publicacionId));
-    return DateTime.parse((jsonDecode(crudo!) as Map)['desde'] as String);
+    return DateTime.tryParse('${(jsonDecode(crudo!) as Map)[cual]}');
   }
 
-  /// Si se mandó hace tan poco que el pedido todavía puede estar viajando.
+  /// Si el último intento salió hace tan poco que todavía puede estar viajando. Sin saber cuándo, sí.
   Future<bool> recienMandada(String publicacionId) async {
     final compra = await leer(publicacionId);
     if (compra == null) return false;
-    final desde = await _desde(publicacionId, compra.clave);
-    return desde == null ||
-        _ahora().difference(desde) < margenDeUnPedidoEnCamino;
+    final enviada = await _hora(publicacionId, compra.clave, 'enviada');
+    return enviada == null ||
+        _ahora().difference(enviada) < margenDeUnPedidoEnCamino;
   }
 
   Future<void> borrar(String publicacionId) async {
