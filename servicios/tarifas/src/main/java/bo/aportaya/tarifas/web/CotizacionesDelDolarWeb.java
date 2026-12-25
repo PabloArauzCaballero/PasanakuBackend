@@ -61,7 +61,7 @@ class CotizacionesDelDolarWeb {
                 new BigDecimal(cuerpo.getBolivianosPorDolar()),
                 cuerpo.getFuenteNombre(),
                 cuerpo.getFuenteUrl());
-        return contrato(cargar.pedir(pedido, clave, ctx), ctx.usuarioId());
+        return contrato(cargar.solicitar(pedido, clave, ctx), ctx.usuarioId());
     }
 
     bo.aportaya.tarifas.web.generado.modelo.CotizacionManual autorizar(UUID id) {

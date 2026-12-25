@@ -1,0 +1,1 @@
+Esquema y semillas aplicados dos veces en una base vacia: 1349 filas las dos veces. Humo 173 de 173. Todos los scripts/verificar_*.py en 0.

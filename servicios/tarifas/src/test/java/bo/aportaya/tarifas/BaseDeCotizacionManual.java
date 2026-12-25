@@ -50,7 +50,7 @@ abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
     }
 
     protected CotizacionManual pedir(LocalDate fecha, String valor, UUID clave, ContextoSesion quien) {
-        return comoServicio(() -> cotizaciones.pedir(
+        return comoServicio(() -> cotizaciones.solicitar(
                 new Pedido(fecha, new BigDecimal(valor), "Banco Central, boletin impreso", FUENTE), clave, quien));
     }
 

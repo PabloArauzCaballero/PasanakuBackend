@@ -1,0 +1,71 @@
+<div class="pantalla">
+  <ap-cabecera-de-pagina [titulo]="t.titulo" [descripcion]="t.proposito" />
+  <div aria-live="polite">@if (aviso()) { <ap-alerta tono="ok">{{ aviso() }}</ap-alerta> }</div>
+  @if (errorAlResolver()) { <ap-alerta tono="error" role="alert">{{ errorAlResolver() }}</ap-alerta> }
+
+  @if (error(); as e) {
+    <ap-estado-de-error [mensaje]="e.mensaje" [trazaId]="e.trazaId" (reintentar)="recargar()" />
+  } @else if (datos(); as d) {
+    <section class="tarjeta" aria-labelledby="oficial-titulo">
+      <ap-cabecera-de-seccion idTitulo="oficial-titulo" [titulo]="t.oficial">
+        @if (!abierto()) { <ap-boton acciones [variante]="vencida() ? 'primario' : 'secundario'" (pulsado)="abrirFormulario()">{{ t.pedir }}</ap-boton> }
+      </ap-cabecera-de-seccion>
+      @if (d.oficial; as o) {
+        <p class="cifra">{{ legible(o.bolivianosPorDolar) }} <span>{{ t.porDolar }}</span></p>
+        <p class="detalle">{{ t.delBanco }} · {{ t.deFecha }} <ap-fecha [iso]="o.fecha" [conHora]="false" /> · {{ t.sirveHasta }} <ap-fecha [iso]="o.sirveHasta" [conHora]="false" /></p>
+      } @else { <p class="detalle">{{ t.sinOficial }}</p> }
+      @if (vencida()) { <ap-alerta tono="aviso">@if (d.oficial) { {{ t.vencida }} } {{ t.consecuencia }}</ap-alerta> }
+    </section>
+
+    @if (abierto()) {
+      <section class="tarjeta" aria-labelledby="pedido-titulo">
+        <ap-cabecera-de-seccion idTitulo="pedido-titulo" [titulo]="t.formulario" [descripcion]="t.ayudaFormulario" />
+        @if (errorAlPedir()) { <ap-alerta tono="error" role="alert">{{ errorAlPedir() }}</ap-alerta> }
+        <form novalidate (submit)="$event.preventDefault(); pedir()">
+          <div class="campos">
+            <ap-campo tipo="date" [etiqueta]="t.campos.fecha" [valor]="pedido().fecha" (valorChange)="editar('fecha', $event)" [error]="errores().fecha" [deshabilitado]="enviando()" />
+            <ap-campo modoDeEntrada="decimal" [etiqueta]="t.campos.valor" [ayuda]="t.ayudas.valor" [valor]="pedido().bolivianosPorDolar" (valorChange)="editar('bolivianosPorDolar', $event)" [error]="errores().bolivianosPorDolar" [deshabilitado]="enviando()" />
+            <ap-campo [etiqueta]="t.campos.fuente" [ayuda]="t.ayudas.fuente" [valor]="pedido().fuenteNombre" (valorChange)="editar('fuenteNombre', $event)" [error]="errores().fuenteNombre" [deshabilitado]="enviando()" />
+            <ap-campo modoDeEntrada="url" [etiqueta]="t.campos.enlace" [ayuda]="t.ayudas.enlace" [valor]="pedido().fuenteUrl" (valorChange)="editar('fuenteUrl', $event)" [error]="errores().fuenteUrl" [deshabilitado]="enviando()" />
+          </div>
+          <div class="acciones">
+            <ap-boton variante="primario" tipo="submit" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton>
+            <ap-boton [deshabilitado]="enviando()" (pulsado)="abierto.set(false)">{{ t.cancelar }}</ap-boton>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="tarjeta" aria-labelledby="cargadas-titulo">
+      <ap-cabecera-de-seccion idTitulo="cargadas-titulo" [titulo]="t.cargadas" />
+      <ul class="lista">
+        @for (c of d.cargadas; track c.id) {
+          <li>
+            <div class="que">
+              <p class="cifra chica">{{ legible(c.bolivianosPorDolar) }} <span>{{ t.porDolar }}</span></p>
+              <p class="detalle">{{ t.deFecha }} <ap-fecha [iso]="c.fecha" [conHora]="false" /> · <a [href]="c.fuenteUrl" target="_blank" rel="noopener noreferrer">{{ c.fuenteNombre }}</a></p>
+              <p class="detalle">{{ c.laPediVos ? t.laPediste : t.pidioOtra }} @if (c.resueltaEn) { {{ t.resuelta }} <ap-fecha [iso]="c.resueltaEn" /> }</p>
+              @if (c.motivoRechazo) { <p class="motivo">«{{ c.motivoRechazo }}»</p> }
+            </div>
+            <div class="estado">
+              <ap-chip-estado [tono]="TONOS[c.estado]">{{ t.estados[c.estado] }}</ap-chip-estado>
+              @if (c.estado === 'PEDIDA' && !c.laPediVos) {
+                <div class="acciones">
+                  <ap-boton variante="primario" tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(c, 'autorizar')">{{ t.autorizar }}</ap-boton>
+                  <ap-boton tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(c, 'rechazar')">{{ t.rechazar }}</ap-boton>
+                </div>
+              }
+            </div>
+          </li>
+        } @empty { <li class="sola"><ap-estado-vacio [titulo]="t.vacio" [explicacion]="t.vacioAyuda" /></li> }
+      </ul>
+    </section>
+  } @else { <ap-esqueleto [lineas]="6" [etiqueta]="t.cargando" /> }
+</div>
+
+@if (elegida(); as c) {
+  <ap-dialogo-de-confirmacion [titulo]="t.autorizarTitulo" [descripcion]="t.autorizarDescripcion(legible(c.bolivianosPorDolar), c.fuenteNombre)" [textoDeConfirmar]="t.autorizar" [cargando]="enviando()" [(abierto)]="autorizando" (confirmar)="autorizar(c)" />
+  <ap-dialogo [titulo]="t.rechazoTitulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enviando()" [confirmarDeshabilitado]="enviando()" [(abierto)]="rechazando" (confirmar)="rechazar(c)">
+    <ap-area-de-texto [etiqueta]="t.motivo" [ayuda]="t.motivoAyuda" [maximo]="500" [error]="errorDeMotivo()" [deshabilitado]="enviando()" [(valor)]="motivo" />
+  </ap-dialogo>
+}

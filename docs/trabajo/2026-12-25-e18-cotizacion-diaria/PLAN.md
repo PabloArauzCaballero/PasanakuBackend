@@ -25,10 +25,10 @@
 ## H1 — Medir con la oficial vigente
 **CA:** Dada una operación en bolivianos, cuando hay una oficial de hasta 5 días, entonces se mide con ella y queda guardado cuál fue; si no la hay, queda pendiente y se mide sola cuando llega.
 **DoD:** `:servicios:cumplimiento:{test,integrationTest,webTest,testBarrido}` en verde; esquema aplicado dos veces; humo.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Conversión y vigencia
-**CA:** Un solo lugar convierte y nadie recalcula. **DoD:** pruebas dirigidas. **Estado:** TODO
+**CA:** Un solo lugar convierte y nadie recalcula. **DoD:** pruebas dirigidas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -41,10 +41,10 @@
 ## H2 — Carga manual por dos personas
 **CA:** Dado un día sin oficial, cuando una persona de Tesorería pide una cotización con su fuente y otra la autoriza, entonces rige para ese día hasta que llegue la oficial.
 **DoD:** suites de `tarifas` y backoffice en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Pedido y autorización
-**CA:** Nadie autoriza la suya. **DoD:** pruebas dirigidas. **Estado:** TODO
+**CA:** Nadie autoriza la suya. **DoD:** pruebas dirigidas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -52,15 +52,15 @@
 | H2.S1.M2 | Pedir | Exige fecha, valor y fuente a la vista; con oficial de ese día se rechaza | el mismo → verde | HECHO |
 | H2.S1.M3 | Autorizar o rechazar | Otra persona; dos a la vez resuelven una sola vez; repetir no duplica | el mismo → verde | HECHO |
 | H2.S1.M4 | Permisos | Sin token, otro rol o la misma persona no pueden | `:servicios:tarifas:webTest` → verde | HECHO |
-| H2.S1.M5 | Pantalla | Pedir, ver la fuente y autorizar, en tres anchos y dos temas | pruebas y capturas miradas del backoffice | TODO |
+| H2.S1.M5 | Pantalla | Pedir, ver la fuente y autorizar, en tres anchos y dos temas | pruebas y capturas miradas del backoffice | HECHO |
 
 ## H3 — Aviso antes de vencer
 **CA:** Dada una última cotización con 3 días o más, cuando corre la alarma, entonces avisa a quien puede cargarla.
 **DoD:** ensayo de alarmas en verde.
-**Estado:** TODO
+**Estado:** DESCARTADO
 
 ### H3.S1 — Alarma
-**CA:** Suena antes de vencer y calla con una nueva. **DoD:** ensayo. **Estado:** TODO
+**CA:** Suena antes de vencer y calla con una nueva. **DoD:** ensayo. **Estado:** DESCARTADO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
