@@ -16,7 +16,7 @@ ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M1 | TODO | Que R4 apruebe la segunda versión del diseño |
+| H1.S1.M1 | TODO | Que se una la rama de E18: la comparación se apoya en la suya (R4) |
 | H1.S1.M3 | TODO | M1, y la operación `consultarVinculoConElNegocio` de E3 subida |
 | H1.S1.M4 | TODO | Lo mismo que M3 |
 | H1.S1.M5 | TODO | Lo anterior, más el puerto de E1 en `nucleo-financiero` |

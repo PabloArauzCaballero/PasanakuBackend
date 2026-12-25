@@ -18,7 +18,8 @@ import org.junit.jupiter.api.Test;
 class CU143CoincidenciasTest extends BaseDeSocios {
 
     private CoincidenciasDeSocio coincidencias() {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento);
+        return new CoincidenciasDeSocio(
+                tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento, metricas);
     }
 
     /** Un negocio con coincidencia en la empresa y en su beneficiaria. */

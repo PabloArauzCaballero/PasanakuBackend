@@ -28,7 +28,8 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
             new ConsumidorDeCribadosLiberadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
 
     private CoincidenciasDeSocio coincidencias() {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento);
+        return new CoincidenciasDeSocio(
+                tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento, metricas);
     }
 
     private void aviso(UUID socio, UUID cribado, String resultado, UUID quien) {

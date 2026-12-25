@@ -71,11 +71,6 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     static final ControlesEnListasRepositorio controlesRepo = new ControlesEnListasRepositorio();
     static final bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio frenoRepo =
             new bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio(new Outbox("publicidad"));
-    /** Lo que contesta cumplimiento si se le pregunta por el freno, ahora. */
-    static volatile bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta diceCumplimiento =
-            bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta.LIBRE;
-
-    static final bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento enCumplimiento = socio -> diceCumplimiento;
     static final PartesDelNegocioRepositorio partesRepo = new PartesDelNegocioRepositorio();
     static final PaquetesDeSocioRepositorio paquetesRepo = new PaquetesDeSocioRepositorio();
     static final UUID GENERAL = UUID.fromString("e7000000-0000-4000-8000-000000000001");

@@ -232,6 +232,7 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 | H5.S8.M12 | El freno se confirma con cumplimiento antes de cada salida de plata de un negocio (condición 196) | «Libre» se contesta solo si cumplimiento lo dice en el momento; si no, 503 y el retiro espera | `CU143FrenoParaElDineroTest`, `FrenoEnCumplimientoPorHttpTest`, `CU143DecidirCoincidenciaTest`, `CribadosDecisionWebTest` y ensayo real | HECHO |
 | H5.S8.M13 | Cumplimiento ve en el caso qué retiros salieron después de la hora de confirmación (pedido de la orquestadora) | Con un retiro que se cruzó, figura con su hora; sin ninguno, lo dice | specs, prueba contra el contrato de E1 y capturas | TODO |
 | H5.S8.M14 | Cumplimiento libera una sola devolución de un negocio frenado, por otra persona que la que confirmó (provisorio, lo confirma Cumplimiento) | Sale esa devolución y el negocio sigue frenado | pruebas de cumplimiento y recorrido con lo de E5 | TODO |
+| H5.S8.M15 | Si el aviso de freno se pierde, queda a la vista (P3 de R4) | Se cuenta y se registra cada vez que cumplimiento dice frenado y acá figura libre | `CU143FrenoParaElDineroTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

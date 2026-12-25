@@ -1,4 +1,4 @@
-> **AVANCE: 74 / 77 — 96,1 %.**
+> **AVANCE: 75 / 78 — 96,2 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -45,6 +45,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S8.M10 | Cumplimiento recibe un aviso (ALR-50) cuando un negocio queda «por aclarar»; solo cuenta, sin nombre ni motivo | `ensayo_alarmas.sh`, `AlarmasContratoTest` | PASS: suena, no se repite y se apaga al liberarlo |
 | H5.S8.M11 | «Por aclarar» con cumplimiento, publicidad, PostgreSQL y Kafka reales; frena en 1,4 s, y si publicidad se cae después de la confirmación, al volver | `recorrido/recorrido_por_aclarar.py` | PASS, 30 de 30 · `evidencia/recorrido-por-aclarar.txt` |
 | H5.S8.M12 | Antes de cada salida de plata de un negocio, publicidad confirma el freno con cumplimiento; si no puede, el retiro espera y sale solo después | suites de publicidad y cumplimiento, y ensayo real | PASS · `evidencia/freno-antes-de-cada-salida.txt` |
+| H5.S8.M15 | Un freno que cumplimiento tiene y acá no se aplicó se cuenta (`aportaya.publicidad.freno.sin.aplicar`) y se registra con el id del negocio | `CU143FrenoParaElDineroTest` | PASS |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -134,6 +135,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
 - **Requisito para encender los retiros de negocios:** nucleo-financiero tiene que tratar el 503 `AP-CU143-08` como «esperar» y no como una
   caída; si no, varios seguidos hacen esperar también a los negocios libres. Avisado a E1.
+- **Falta la alarma sobre `aportaya.publicidad.freno.sin.aplicar`:** la medida existe, pero todavía nadie recibe un aviso si se repite por minutos. Va con las
+  alarmas reservadas de E6.
 - **Sin cumplimiento no salen retiros de negocios.** Es lo buscado. Un retiro que se cruza en el mismo instante con la
   confirmación puede salir: hasta 0,15 s en el ensayo. Todavía no lo ve nadie en el caso; lo va a ver Cumplimiento (H5.S8.M13).
   **Un retiro que ya se mandó al banco no se frena con esto.**

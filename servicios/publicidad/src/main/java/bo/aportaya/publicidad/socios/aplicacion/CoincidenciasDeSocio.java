@@ -8,9 +8,13 @@ import bo.aportaya.publicidad.socios.dominio.Freno;
 import bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento;
 import bo.aportaya.publicidad.socios.infraestructura.CoincidenciasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,23 +24,30 @@ import org.springframework.stereotype.Service;
 @Service
 public class CoincidenciasDeSocio {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(CoincidenciasDeSocio.class);
+
     private final TransaccionDeSocios tx;
     private final CoincidenciasRepositorio coincidencias;
     private final PartesDelNegocio partes;
     private final FrenoDelNegocio freno;
     private final FrenoEnCumplimiento cumplimiento;
+    private final Counter sinAplicar;
 
     public CoincidenciasDeSocio(
             TransaccionDeSocios tx,
             CoincidenciasRepositorio coincidencias,
             PartesDelNegocio partes,
             FrenoDelNegocio freno,
-            FrenoEnCumplimiento cumplimiento) {
+            FrenoEnCumplimiento cumplimiento,
+            MeterRegistry metricas) {
         this.tx = tx;
         this.coincidencias = coincidencias;
         this.partes = partes;
         this.freno = freno;
         this.cumplimiento = cumplimiento;
+        this.sinAplicar = Counter.builder("aportaya.publicidad.freno.sin.aplicar")
+                .description("Veces que cumplimiento dijo frenado y aca figuraba libre")
+                .register(metricas);
     }
 
     public record Pagina(List<CoincidenciaDeSocio> items, Optional<String> proximoCursor) {}
@@ -80,7 +91,13 @@ public class CoincidenciasDeSocio {
      */
     public Freno freno(UUID socioId, ContextoSesion ctx) {
         Freno sabido = tx.comoSistema(ctx, dsl -> freno.estado(dsl, socioId)).orElseThrow(ErrorDeSocio::noEncontrado);
-        if (!sabido.frenado() && cumplimiento.de(socioId) != FrenoEnCumplimiento.Respuesta.LIBRE) {
+        var ahora = sabido.frenado() ? FrenoEnCumplimiento.Respuesta.FRENADO : cumplimiento.de(socioId);
+        if (!sabido.frenado() && ahora != FrenoEnCumplimiento.Respuesta.LIBRE) {
+            if (ahora == FrenoEnCumplimiento.Respuesta.FRENADO) {
+                // Dura segundos mientras llega el aviso. Si se repite, el aviso se perdio: alguien tiene que mirarlo.
+                sinAplicar.increment();
+                BITACORA.warn("negocio {} frenado en cumplimiento y todavia sin aplicar aca", socioId);
+            }
             throw ErrorDeSocio.noDisponible(
                     "AP-CU143-08", "Todavia no se puede confirmar: volve a preguntar en unos segundos.");
         }

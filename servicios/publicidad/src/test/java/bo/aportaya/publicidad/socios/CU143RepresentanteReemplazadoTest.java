@@ -30,8 +30,8 @@ class CU143RepresentanteReemplazadoTest extends BaseDeSocios {
         designar(socio, anterior, sesionDe(operador));
         designar(socio, actual, sesionDe(operador));
 
-        var coincidencias =
-                new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento);
+        var coincidencias = new CoincidenciasDeSocio(
+                tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento, metricas);
         assertThat(contar(
                         "SELECT count(*) FROM publicidad.representante_legal_anterior WHERE socio_comercial_id = ?",
                         socio))

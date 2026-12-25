@@ -9,6 +9,14 @@ import org.jooq.DSLContext;
 /** Las filas, los archivos y las sesiones SINTETICAS de las pruebas de socios; {@code fixtura} entra como duena de la base. */
 abstract class FixturaDeSocios {
 
+    /** Lo que contesta cumplimiento si se le pregunta por el freno, ahora. */
+    static volatile bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta diceCumplimiento =
+            bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta.LIBRE;
+
+    static final bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento enCumplimiento = socio -> diceCumplimiento;
+    static final io.micrometer.core.instrument.MeterRegistry metricas =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+
     static final AtomicLong SECUENCIA = new AtomicLong(System.nanoTime() % 1_000_000_000L);
 
     static DSLContext fixtura;

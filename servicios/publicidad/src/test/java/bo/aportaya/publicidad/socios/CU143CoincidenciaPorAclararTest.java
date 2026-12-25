@@ -82,7 +82,7 @@ class CU143CoincidenciaPorAclararTest extends BaseDeSocios {
     }
 
     private List<CoincidenciaDeSocio> bandeja(UUID quien) {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento)
+        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento, metricas)
                 .listar(true, 50, null, sesionDe(quien)).items().stream()
                         .filter(c -> c.cribadoId().equals(cribado))
                         .toList();

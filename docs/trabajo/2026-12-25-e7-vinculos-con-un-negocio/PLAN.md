@@ -17,16 +17,14 @@
 ## Diseño (segunda versión, con lo que pidió R4)
 1. **Una sola operación.** Los consumidores siguen llamando a `consultarVinculoConElNegocio` y no cambian nada. Por dentro suma: lo de E3; lo que ya sabe
    `PartesDelNegocio`; y la comparación por documento.
-2. **La comparación la hace `kyc`.** Operación interna `compararDocumento`: `POST /usuarios/{usuarioId}/documento/comparacion`, solo para el servicio de
-   `publicidad`. Contesta `COINCIDE`, `NO_COINCIDE`, `SIN_DOCUMENTO` o `NO_SE_PUDO_COMPARAR`, sin decir cuál. Usa la pimienta que `kyc` ya tiene.
-   - **Altas nuevas:** una segunda huella, normalizada (mayúsculas; sin espacios, puntos ni guiones), que se calcula en el alta, el único momento en que se conoce el número.
-   - **Filas viejas:** se prueba un conjunto fijo de formas de cada documento declarado: como está, mayúsculas, minúsculas, sin separadores, con y sin complemento.
-     Si ninguna coincide, `NO_SE_PUDO_COMPARAR`. **Nunca `NO_COINCIDE`:** pudo escribirse de otra manera.
-   - Se compara con **todos** los documentos de la persona: también los vencidos, rechazados y anteriores.
-   - Sin mirar tipo ni país. No se usa `documentoParaCotejar`, que descarta letras y no sirve para pasaportes.
+2. **La comparación la hace `kyc`, con lo que ya escribió E18** (`claude/e18-cribado-personas-20261225`): `DocumentoNormalizado`, sus huellas calculadas en el alta y
+   su comparación, que distingue `IGUAL`, `MISMO_NUMERO`, `DISTINTO` y «sin comparar». Misma normalización y misma huella: ni otra clave ni otra columna.
+   - Operación interna `compararDocumento`: `POST /usuarios/{usuarioId}/documento/comparacion`, solo para el servicio de `publicidad`, sin decir cuál coincidió.
+   - `IGUAL` y `MISMO_NUMERO` son un posible vínculo. «Sin comparar» **nunca** es «no vinculado»: sigue por el nombre.
+   - Se compara con **todos** los documentos de la persona: también los vencidos, rechazados y anteriores. Sin mirar tipo ni país.
 3. **Los documentos declarados viajan en el cuerpo**, nunca en la URL, un registro ni el mensaje de un error de validación. `kyc` no los guarda. De a 20 por pedido;
    si hay más, varios pedidos. Si uno falla, 503: la lista no se recorta.
-4. **El nombre se compara siempre que el documento no dé `COINCIDE`**, igual que hoy: igual sin resolver es vinculado; parecido abre un caso. Un documento con un
+4. **El nombre se compara siempre que el documento no coincida**, igual que hoy: igual sin resolver es vinculado; parecido abre un caso. Un documento con un
    dígito cambiado y el mismo nombre no firma.
 5. **Representantes reemplazados:** cada cambio deja una fila que no se borra, escrita por la base. Los reemplazados antes de este cambio y antes de su primer control
    no se pueden recuperar.
@@ -53,7 +51,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `kyc` compara el documento de una persona contra una lista, con huella normalizada en las altas nuevas | «1234567-1a», «1.234.567» y «1234567-1A»; fila vieja sin coincidencia → no se pudo comparar; otro servicio 403 | `:servicios:kyc:check`, `:servicios:identidad:check` y sus `integrationTest` | TODO |
+| H1.S1.M1 | `kyc` compara el documento de una persona contra una lista, sobre lo de E18 | «1234567-1a», «1.234.567» y «1234567-1A»; fila sin comparar → no es «no vinculado»; otro servicio 403 | `:servicios:kyc:check`, `:servicios:identidad:check` y sus `integrationTest` | TODO |
 | H1.S1.M2 | Cada representante legal reemplazado queda registrado y no se borra | El reemplazado antes del primer control figura | `CU143RepresentanteReemplazadoTest` | HECHO |
 | H1.S1.M3 | La operación de E3 suma dueños y representantes, por documento y por nombre | Dueño reemplazado → vinculado; un dígito cambiado y mismo nombre → no firma; más de 20 declarados; `kyc` congelado → 503 a tiempo | `:servicios:publicidad:integrationTest` | TODO |
 | H1.S1.M4 | Rastro de cada consulta, sin nombres ni documentos | Una fila por consulta | `:servicios:publicidad:integrationTest` | TODO |
@@ -62,5 +60,6 @@
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
+| La rama de E18 todavía no está unida | M1 no puede empezar | Coordinar con E18 y F1 |
 | La operación de E3 todavía no está subida | No hay dónde sumar | Se empieza por M1 y M2, que no dependen de ella |
 | Un documento declarado con un error de tipeo no coincide | Pasa por la comparación de nombre | El nombre sigue abriendo un caso |

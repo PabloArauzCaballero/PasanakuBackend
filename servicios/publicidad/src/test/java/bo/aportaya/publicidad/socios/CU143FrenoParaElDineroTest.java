@@ -78,8 +78,12 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
         }
     }
 
+    private static double sinAplicar() {
+        return metricas.get("aportaya.publicidad.freno.sin.aplicar").counter().count();
+    }
+
     private bo.aportaya.publicidad.socios.dominio.Freno freno(UUID negocio) {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento)
+        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento, metricas)
                 .freno(negocio, sesionDe(usuario()));
     }
 
@@ -118,6 +122,8 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
             "rechaza contestar «libre» si cumplimiento dice otra cosa o no contesta (503 AP-CU143-08); frenado no necesita preguntar")
     void libreSoloSiCumplimientoLoDice() {
         try {
+            freno(socio);
+            double antes = sinAplicar();
             for (Respuesta r : List.of(Respuesta.FRENADO, Respuesta.SIN_SABER)) {
                 diceCumplimiento = r;
                 assertThatThrownBy(() -> freno(socio)).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
@@ -126,6 +132,9 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
                     assertThat(e.getMessage()).doesNotContainPattern("(?i)cumplimiento|lista|coincidencia|fren");
                 });
             }
+            assertThat(sinAplicar() - antes)
+                    .as("cuenta el aviso que falta, no la falta de respuesta")
+                    .isEqualTo(1);
             UUID confirmada = resolver("CONFIRMADA");
             assertThat(freno(socio).frenado()).isTrue();
             liberar(UUID.randomUUID(), confirmada);
