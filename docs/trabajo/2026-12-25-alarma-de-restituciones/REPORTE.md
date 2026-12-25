@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Cuenta solo lo que espera más de 24 horas | [conteo en PostgreSQL](./evidencia/conteo.txt), con `rol_alarmas` | PASS |
-| H1.S1.M2 | Regla ALR-19 y su procedimiento | `AlarmasContratoTest`, `test_avisos.py` | PASS |
+| H1.S1.M2 | Regla ALR-19 y su procedimiento | [`AlarmasContratoTest`](./evidencia/contratos.txt), `test_avisos.py` | PASS |
 
 ## A medias
 ninguna
@@ -30,7 +30,7 @@ ninguna
 - El evaluador completo avisando por ALR-19: usa el mismo camino que las demás alarmas, ya probado con ellas.
 
 ## Desvíos del plan
-ninguno
+- El primer commit de la rama se subió con `AlarmasContratoTest` en rojo: faltaba anotar la alarma nueva en la lista esperada. Se corrigió en el siguiente.
 
 ## Riesgos residuales
 - Mientras no exista una operación que cierre la restitución, la alarma queda encendida. Los recordatorios son espaciados y tienen tope.

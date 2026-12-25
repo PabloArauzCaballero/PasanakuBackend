@@ -56,7 +56,8 @@ class AlarmasContratoTest {
             "control_del_sello_detenido",
             "aviso_de_seguridad_sin_salir",
             "sin_superusuario",
-            "compras_a_medio_pedir");
+            "compras_a_medio_pedir",
+            "restituciones_pendientes");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -88,8 +89,7 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "estan las diez alarmas: las cuatro del plan (caja, atraso, cola detenida, conciliacion) y las seis de E6 por metricas")
+    @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
     void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
