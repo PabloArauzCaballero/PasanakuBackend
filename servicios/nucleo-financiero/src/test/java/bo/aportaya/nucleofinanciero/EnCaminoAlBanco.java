@@ -11,7 +11,10 @@ public final class EnCaminoAlBanco {
     private EnCaminoAlBanco() {}
 
     public static boolean dejar(DSLContext dsl, UUID ordenId) {
-        return new OrdenRetiroRepositorio().enviarAlProveedor(dsl, ordenId);
+        if (!new OrdenRetiroRepositorio().enviarAlProveedor(dsl, ordenId)) {
+            throw new IllegalStateException("la orden no quedo en camino: no existe, ya termino o esta conexion no la ve");
+        }
+        return true;
     }
 
     /** Lo que quedo escrito de esa orden: su estado y cuantas veces salio la plata en el libro. */
