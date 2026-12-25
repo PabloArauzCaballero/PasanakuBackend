@@ -16,9 +16,9 @@ FILAS = '''
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
-58 | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra
+58 | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
-210 | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor
+210 | T1 | R4; R2 ya aprobó la app | no está en la 9 (222cefc12); lo pregunté (#1179) | R4 en el servidor
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
 214 | E16 | R6 y R4 | última | Los vistos sobre 17fee4237
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
@@ -39,7 +39,7 @@ F = [[c.strip() for c in l.split(' | ')] for l in FILAS]; assert all(len(f) == 5
 c = (D / 'CONDICIONES-TEST.md').read_text(); s = c[c.index('## 3. '):c.index('## 4. ')]
 tex = dict(re.findall(r'^- \*\*([\dAB-]+)\*\* · (.*?)(?: \([^()]*(?:\([^()]*\)[^()]*)*\))?$', s, re.M))
 assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len(F) == len(tex)
-o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', 'Mirado contra GitHub el 25/12, 22:20 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
+o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', 'Mirado contra GitHub el 25/12, 22:30 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
 o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con el visto de R6 y el de R5 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre. #1019 no entra: `dev` ya lo resuelve de otra forma (F1). Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.', '', '**Sin definir:** la 230 (garantía comprueba el vencimiento antes de abrir un caso). E16 dice si es de TEST.']
