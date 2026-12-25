@@ -36,16 +36,20 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
 
     static final Duration VENTANA = Duration.ofHours(24);
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000158");
+    private static final String[] EN_COMUN =
+            RepartoDeCorreos.EN_COMUN.stream().map(Parte::name).toArray(String[]::new);
     private static final Set<String> APROBADAS = Set.of("ACTIVO", "SUSPENDIDO");
     private static final Logger LOG = LoggerFactory.getLogger(CupoDeCorreosEnBase.class);
 
     private static final String USO =
             """
-            SELECT count(*)::int, min(reservado_en),
+            SELECT count(*)::int, NULL::timestamptz,
                    (count(*) FILTER (WHERE parte = ?))::int, min(reservado_en) FILTER (WHERE parte = ?),
                    (count(*) FILTER (WHERE parte = ? AND usuario_id = ?::uuid))::int,
                    min(reservado_en) FILTER (WHERE parte = ? AND usuario_id = ?::uuid),
-                   (count(*) FILTER (WHERE huella_de_red = ?))::int, min(reservado_en) FILTER (WHERE huella_de_red = ?)
+                   (count(*) FILTER (WHERE huella_de_red = ?))::int, min(reservado_en) FILTER (WHERE huella_de_red = ?),
+                   (count(*) FILTER (WHERE parte = ANY (?)))::int, min(reservado_en) FILTER (WHERE parte = ANY (?)),
+                   (count(*) FILTER (WHERE negocio_id = ?::uuid))::int, min(reservado_en) FILTER (WHERE negocio_id = ?::uuid)
               FROM identidad.envio_de_correo
              WHERE reservado_en > ?::timestamptz AND devuelto_en IS NULL
             """;
@@ -80,6 +84,10 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
      * del commit. {@code usuarioId} e {@code ip} pueden faltar.
      */
     public Lugar pedir(DSLContext dsl, Parte parte, UUID usuarioId, String ip) {
+        return pedir(dsl, parte, usuarioId, ip, null);
+    }
+
+    private Lugar pedir(DSLContext dsl, Parte parte, UUID usuarioId, String ip, UUID negocioId) {
         return Datos.comoSistema(dsl, () -> {
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('cupo-de-correos-de-identidad', 0))");
             OffsetDateTime ahora = ahora();
@@ -94,23 +102,29 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
                     usuarioId,
                     red,
                     red,
+                    EN_COMUN,
+                    EN_COMUN,
+                    negocioId,
+                    negocioId,
                     ahora.minus(VENTANA));
             var rechazo = reparto.rechazo(
                     parte,
-                    new RepartoDeCorreos.Uso(cuantos(uso, 0), cuantos(uso, 2), cuantos(uso, 4), cuantos(uso, 6)));
+                    new RepartoDeCorreos.Uso(
+                            cuantos(uso, 8), cuantos(uso, 2), cuantos(uso, 4), cuantos(uso, 6), cuantos(uso, 10)));
             if (rechazo.isPresent()) {
                 return Lugar.lleno(rechazo.get(), seLibera(uso, rechazo.get()));
             }
             UUID reserva = ids.nuevo();
             dsl.execute(
                     """
-                    INSERT INTO identidad.envio_de_correo (id, parte, usuario_id, huella_de_red, reservado_en)
-                    VALUES (?, ?, ?, ?, ?::timestamptz)
+                    INSERT INTO identidad.envio_de_correo (id, parte, usuario_id, huella_de_red, negocio_id, reservado_en)
+                    VALUES (?, ?, ?, ?, ?, ?::timestamptz)
                     """,
                     reserva,
                     parte.name(),
                     usuarioId,
                     red,
+                    negocioId,
                     ahora);
             avisarSiHaceFalta(parte, cuantos(uso, 0) + 1, cuantos(uso, 2) + 1);
             return Lugar.reservado(reserva);
@@ -140,6 +154,27 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
     @Override
     public Lugar paraInvitar(UUID usuarioId) {
         return enPropia(dsl -> pedir(dsl, Parte.INTERNO, usuarioId, null));
+    }
+
+    @Override
+    public Lugar paraInvitarDeSocio(UUID usuarioId, UUID negocioId) {
+        return enPropia(dsl -> pedir(
+                dsl,
+                Parte.SOCIO,
+                usuarioId,
+                null,
+                negocioId != null ? negocioId : Datos.comoSistema(dsl, () -> ultimoNegocioDe(dsl, usuarioId))));
+    }
+
+    private static UUID ultimoNegocioDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT negocio_id FROM identidad.envio_de_correo
+                         WHERE usuario_id = ? AND negocio_id IS NOT NULL ORDER BY reservado_en DESC LIMIT 1
+                        """,
+                        usuarioId)
+                .map(f -> f.get(0, UUID.class))
+                .orElse(null);
     }
 
     @Override
@@ -181,10 +216,11 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
     private OffsetDateTime seLibera(Record uso, Motivo motivo) {
         int columna =
                 switch (motivo) {
-                    case TOTAL -> 1;
                     case PARTE -> 3;
                     case PERSONA -> 5;
                     case RED -> 7;
+                    case COMUN -> 9;
+                    case NEGOCIO -> 11;
                 };
         return uso.get(columna, OffsetDateTime.class).plus(VENTANA);
     }

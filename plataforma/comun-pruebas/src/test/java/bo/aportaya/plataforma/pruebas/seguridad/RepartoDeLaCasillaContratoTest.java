@@ -35,6 +35,8 @@ class RepartoDeLaCasillaContratoTest {
             "correo_identidad_ingreso",
             "IDENTIDAD_CORREO_DINERO",
             "correo_identidad_dinero",
+            "IDENTIDAD_CORREO_SOCIO",
+            "correo_identidad_socio",
             "IDENTIDAD_CORREO_INTERNO",
             "correo_identidad_interno");
 

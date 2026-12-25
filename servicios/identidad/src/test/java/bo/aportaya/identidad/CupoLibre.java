@@ -22,6 +22,11 @@ public final class CupoLibre implements CupoDeCorreos {
     }
 
     @Override
+    public Lugar paraInvitarDeSocio(UUID usuarioId, UUID negocioId) {
+        return Lugar.reservado(UUID.randomUUID());
+    }
+
+    @Override
     public void devolver(UUID reserva, RuntimeException fallo) {
         // Nada que devolver.
     }

@@ -25,7 +25,11 @@ class ConfiguracionDelCupoDeCorreos {
             // Al pedir el codigo del alta todavia no hay cuenta: ahi cuentan el correo y la red.
             partes.put(parte, new Tope(total, parte == Parte.ALTA ? total : numero(entorno, nombre + ".por-persona")));
         }
-        return new RepartoDeCorreos(partes, numero(entorno, "alta.por-red"), numero(entorno, "aviso-por-ciento"));
+        return new RepartoDeCorreos(
+                partes,
+                numero(entorno, "alta.por-red"),
+                numero(entorno, "socio.por-negocio"),
+                numero(entorno, "aviso-por-ciento"));
     }
 
     private static int numero(Environment entorno, String nombre) {
