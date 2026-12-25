@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
-/** CU-103 · Lo que un pago tiene que cumplir contra su factura, ya bloqueada. La base repite cada control. */
+/** CU-103 · Lo que un pago tiene que cumplir contra su factura, ya bloqueada. La base los repite: aca se explican, alla se cumplen. */
 final class ControlesDelPago {
 
     private ControlesDelPago() {}

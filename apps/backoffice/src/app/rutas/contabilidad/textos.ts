@@ -130,7 +130,7 @@ export const textosContabilidad = {
     formas: { TRANSFERENCIA: 'Transferencia', CHEQUE: 'Cheque', EFECTIVO: 'Efectivo', QR: 'QR', TARJETA: 'Tarjeta' } as Record<string, string>,
     explicacion: {
       FACTURA: 'La factura no se borra: deja de contar cuando otra persona lo confirme. Mientras tanto no se aprueba ni se paga.',
-      PAGO: 'El pago no se borra: deja de contar cuando otra persona lo confirme. Mientras tanto la factura sigue como pagada.',
+      PAGO: 'El pago no se borra: deja de contar cuando otra persona lo confirme. Mientras tanto la factura sigue como pagada. El número de su comprobante todavía no se puede volver a usar.',
       CUENTA_POR_COBRAR: 'La cuenta no se borra: deja de contar cuando otra persona lo confirme. Mientras tanto no se cobra.',
       COBRO: 'El cobro no se borra: deja de contar cuando otra persona lo confirme y la cuenta vuelve a deberlo. Mientras tanto sigue como cobrado.',
     } as const,

@@ -22,9 +22,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
-    /** Un cobro anulado sigue en la tabla y deja de contar (R-CTB-18). */
-    private static final org.jooq.Condition VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('COBRO', id)");
-
     /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-30), no una lectura previa. */
     public Optional<UUID> abrir(
             DSLContext dsl,
@@ -110,11 +107,9 @@ public class CobranzasRepositorio {
         if (cuenta == null) {
             return Optional.empty();
         }
-        BigDecimal cobrado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
-                        .as("cobrado"))
-                .from(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
-                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id).and(VIGENTE))
-                .fetchOne(f -> f.get("cobrado", BigDecimal.class));
+        // La misma suma con que la base frena un cobro de mas (R-CTB-06).
+        BigDecimal cobrado = dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?)", id)
+                .get(0, BigDecimal.class);
 
         return Optional.of(new Cuenta(
                 cuenta.get("id", UUID.class),

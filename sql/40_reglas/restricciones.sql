@@ -6004,6 +6004,55 @@ CREATE TRIGGER tg_cobro_sin_anulacion
   BEFORE INSERT ON cobro_cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
 
+-- R-CTB-04 y R-CTB-06 · no se paga ni se cobra más que el saldo
+-- Lo pagado o cobrado: lo que un documento de antes traía anotado en su fila, más sus movimientos sin anular.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_saldado(p_tipo TEXT, p_id UUID) RETURNS NUMERIC AS $$
+  SELECT CASE p_tipo
+    WHEN 'FACTURA' THEN (SELECT f.monto_pagado FROM erp.factura_proveedor f WHERE f.id = p_id)
+                        + (SELECT coalesce(sum(p.monto), 0) FROM erp.pago_a_proveedor p
+                            WHERE p.factura_proveedor_id = p_id AND NOT erp.fn_ctb_anulado('PAGO', p.id))
+    ELSE (SELECT c.monto_cobrado FROM erp.cuenta_por_cobrar c WHERE c.id = p_id)
+         + (SELECT coalesce(sum(k.monto), 0) FROM erp.cobro_cuenta_por_cobrar k
+             WHERE k.cuenta_por_cobrar_id = p_id AND NOT erp.fn_ctb_anulado('COBRO', k.id)) END
+$$ LANGUAGE sql STABLE;
+
+-- Se suma después de tomar el candado del documento: dos movimientos a la vez se evalúan uno detrás de otro. El nombre de los
+-- disparadores los deja últimos: antes se rechaza por quién paga, la moneda, la forma de pago o la anulación.
+CREATE OR REPLACE FUNCTION fn_ctb_hasta_el_saldo() RETURNS trigger AS $$
+DECLARE
+  v_tipo TEXT := CASE TG_TABLE_NAME WHEN 'pago_a_proveedor' THEN 'FACTURA' ELSE 'CUENTA_POR_COBRAR' END;
+  v_id UUID := (to_jsonb(NEW)->>CASE v_tipo WHEN 'FACTURA' THEN 'factura_proveedor_id' ELSE 'cuenta_por_cobrar_id' END)::uuid;
+  v_monto NUMERIC;
+  v_moneda CHAR(3);
+  v_saldado NUMERIC;
+BEGIN
+  PERFORM fn_ctb_candado_del_documento(v_tipo, v_id);
+  IF v_tipo = 'FACTURA' THEN
+    SELECT monto, moneda INTO v_monto, v_moneda FROM factura_proveedor WHERE id = v_id;
+  ELSE
+    SELECT monto, moneda INTO v_monto, v_moneda FROM cuenta_por_cobrar WHERE id = v_id;
+    IF NEW.moneda IS DISTINCT FROM v_moneda THEN
+      RAISE EXCEPTION 'R-CTB-06: la cuenta % es en % y el cobro en %', v_id, v_moneda, NEW.moneda;
+    END IF;
+  END IF;
+  v_saldado := erp.fn_ctb_saldado(v_tipo, v_id);
+  IF v_saldado + NEW.monto > v_monto THEN
+    RAISE EXCEPTION '%: % de % supera su saldo', CASE v_tipo WHEN 'FACTURA' THEN 'R-CTB-04' ELSE 'R-CTB-06' END,
+      CASE v_tipo WHEN 'FACTURA' THEN 'el pago' ELSE 'el cobro' END, v_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pago_proveedor_tope ON pago_a_proveedor;
+CREATE TRIGGER tg_pago_proveedor_tope
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_hasta_el_saldo();
+
+DROP TRIGGER IF EXISTS tg_cobro_tope ON cobro_cuenta_por_cobrar;
+CREATE TRIGGER tg_cobro_tope
+  BEFORE INSERT ON cobro_cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_hasta_el_saldo();
+
 CREATE OR REPLACE FUNCTION fn_ctb_correccion_de_factura() RETURNS trigger AS $$
 BEGIN
   IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
