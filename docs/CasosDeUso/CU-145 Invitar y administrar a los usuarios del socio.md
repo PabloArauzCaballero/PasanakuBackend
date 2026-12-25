@@ -158,8 +158,9 @@ export const ErroresCU145 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-32` (tope de usuarios) · `R-PUB-33` (un permiso y una
-sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
+`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de acceso sube la versión que se difunde) · `R-PUB-32`
+(tope de usuarios) · `R-PUB-33` (un permiso y una sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por
+usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
 
 ## Evidencia que deja
 
@@ -204,6 +205,10 @@ Entonces puede exactamente lo que le dieron y lo demás es 403
 Dada una persona que trabaja en dos negocios
 Cuando la revocan de uno
 Entonces conserva el otro, con los permisos que tenía en ese
+
+Dado un vínculo que cambió de rol y después se revocó
+Cuando corre la difusión, aunque corra dos veces
+Entonces sale un solo aviso con el estado vigente y su versión
 ```
 
 ## Ver también

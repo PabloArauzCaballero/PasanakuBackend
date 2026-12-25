@@ -30,7 +30,7 @@ public enum RolDelSocio {
             PermisoDelSocio.ANALITICA_VER,
             PermisoDelSocio.PERFIL_VER)),
     ATENCION(EnumSet.of(
-            PermisoDelSocio.VENTAS_ENTREGAR,
+            PermisoDelSocio.SUCURSALES_VER,
             PermisoDelSocio.RESENAS_VER,
             PermisoDelSocio.RESENAS_RESPONDER,
             PermisoDelSocio.SUGERENCIAS_VER,
@@ -50,7 +50,7 @@ public enum RolDelSocio {
 
     /**
      * Los permisos de la plantilla (E7). Equivalen a lo que cada rol podia ANTES de los permisos por accion: nadie perdio
-     * acceso al migrar. Por eso ATENCION conserva VENTAS_ENTREGAR (CU-139 dejaba confirmar a cualquier representante).
+     * acceso al migrar. ATENCION no confirma entregas: libera dinero (CU-167).
      */
     public Set<PermisoDelSocio> permisos() {
         return permisos;

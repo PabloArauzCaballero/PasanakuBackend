@@ -3,14 +3,17 @@ package bo.aportaya.publicidad.aplicacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Respuesta;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,23 +35,83 @@ final class EntregaDeCompra {
     private final CU139ComprarAAliado cu;
     private final CompraAAliadoRepositorio compras;
     private final BilleteraDeCompras billetera;
+    private final CU167EntregarConCodigo codigos;
 
-    EntregaDeCompra(CU139ComprarAAliado cu, CompraAAliadoRepositorio compras, BilleteraDeCompras billetera) {
+    EntregaDeCompra(
+            CU139ComprarAAliado cu,
+            CompraAAliadoRepositorio compras,
+            BilleteraDeCompras billetera,
+            CU167EntregarConCodigo codigos) {
         this.cu = cu;
+        this.codigos = codigos;
         this.compras = compras;
         this.billetera = billetera;
     }
 
-    Compra confirmar(UUID compraId, String clave, ContextoSesion ctx) {
-        Compra compra = cu.enTransaccion(ctx, dsl -> {
-            Compra c = visibleParaElAliado(dsl, compraId, ctx);
-            exigirOperacion(dsl, c, ENTREGA, clave);
-            if ("RETENIDA".equals(c.estado())) {
-                compras.cerrar(
-                        dsl, c.id(), List.of("RETENIDA"), "ENTREGA_CONFIRMADA", Optional.empty(), false, cu.ahora());
+    CU167EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
+        return cu.enTransaccion(ctx, dsl -> {
+            Compra c = compras.bloqueada(dsl, compraId)
+                    .filter(x -> x.compradaPor().equals(ctx.usuarioId()))
+                    .orElseThrow(CU139ComprarAAliado::noEncontrada);
+            return codigos.emitir(dsl, c, cu.ahora());
+        });
+    }
+
+    /** Ver {@link CU139ComprarAAliado#retomarPagos}. */
+    int retomarPagos(Duration antiguedad, int tope) {
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        int pagadas = 0;
+        for (Compra c : cu.enTransaccion(
+                sistema, dsl -> compras.entregadasSinPagar(dsl, cu.ahora().minus(antiguedad), tope))) {
+            try {
+                pagarSiCorresponde(c, sistema);
+                pagadas++;
+            } catch (CU139ComprarAAliado.BilleteraNoDisponible caida) {
+                BITACORA.warn("pagos de entregas: la billetera no responde; se reintenta en la proxima corrida");
+                break;
+            } catch (ErrorDeNegocio definitivo) {
+                BITACORA.warn(
+                        "compra {}: el pago no se pudo retomar ({})",
+                        c.id(),
+                        definitivo.codigo().valor());
             }
+        }
+        return pagadas;
+    }
+
+    /** Quien puede confirmar ESTA compra; lanza si no. */
+    interface Autorizacion {
+        void exigir(DSLContext dsl, Compra compra);
+    }
+
+    /**
+     * Con la compra bloqueada: autoriza, usa el codigo (CU-167) y pasa a ENTREGA_CONFIRMADA en la misma transaccion. Un
+     * codigo rechazado tambien confirma la transaccion, para que el intento quede contado; el error sale despues. Si la
+     * entrega YA estaba confirmada, el codigo no se vuelve a pedir: solo falta terminar el pago.
+     */
+    Compra confirmar(UUID compraId, String codigo, String clave, ContextoSesion ctx, Autorizacion autorizacion) {
+        AtomicReference<ErrorDeNegocio> rechazo = new AtomicReference<>();
+        Compra compra = cu.enTransaccion(ctx, dsl -> {
+            Compra c = compras.bloqueada(dsl, compraId).orElseThrow(CU139ComprarAAliado::noEncontrada);
+            autorizacion.exigir(dsl, c);
+            exigirClaveLibre(dsl, c, ENTREGA, clave);
+            if ("RETENIDA".equals(c.estado())) {
+                var motivo = codigos.usar(dsl, c.id(), codigo, cu.ahora());
+                if (motivo.isPresent()) {
+                    rechazo.set(motivo.get());
+                    return c;
+                }
+                if (!compras.confirmarEntrega(dsl, c.id(), ctx.usuarioId(), cu.ahora())) {
+                    throw new IllegalStateException("la compra cambio estando bloqueada");
+                }
+            }
+            exigirOperacion(dsl, c, ENTREGA, clave);
             return compras.ver(dsl, c.id()).orElseThrow();
         });
+        if (rechazo.get() != null) {
+            throw rechazo.get();
+        }
         return pagarSiCorresponde(compra, ctx);
     }
 
@@ -167,11 +230,14 @@ final class EntregaDeCompra {
                 .orElse(false);
     }
 
-    private Compra visibleParaElAliado(DSLContext dsl, UUID compraId, ContextoSesion ctx) {
-        // BOLA: si no la representa, 404 igual que si no existiera (no se cuenta que existe).
-        return compras.ver(dsl, compraId)
-                .filter(c -> compras.representa(dsl, ctx.usuarioId(), c.socioId()))
-                .orElseThrow(CU139ComprarAAliado::noEncontrada);
+    /** La clave no puede ser de otra operacion. No la registra: un codigo mal escrito se corrige con la misma clave. */
+    private void exigirClaveLibre(DSLContext dsl, Compra c, String tipo, String clave) {
+        compras.operacion(dsl, clave)
+                .filter(previa ->
+                        !previa.compraId().equals(c.id()) || !previa.tipo().equals(tipo))
+                .ifPresent(ajena -> {
+                    throw CU139ComprarAAliado.otraOperacion();
+                });
     }
 
     private void exigirOperacion(DSLContext dsl, Compra c, String tipo, String clave) {

@@ -15,6 +15,7 @@ import bo.aportaya.publicidad.dominio.CursorDelCatalogo;
 import bo.aportaya.publicidad.dominio.OrdenDelCatalogo;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -34,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * buscando (R-PUB-04, R-PUB-07, R-PUB-09). El repositorio del catalogo esta VIGILADO: cuenta las consultas, para
  * probar que un filtro invalido se rechaza antes de abrir la consulta. Datos SINTETICOS.
  */
-class CU140RechazosTest extends BaseDePublicidad {
+class CU140RechazosTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -63,6 +64,7 @@ class CU140RechazosTest extends BaseDePublicidad {
                 vigilado,
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
         tiendaFixtura.categoria("ALMACEN", "Almacén y abarrotes", 10, true);

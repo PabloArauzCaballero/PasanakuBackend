@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -29,6 +30,7 @@ public class CU165PaquetesDeSocio {
     private final RolesDelSocio roles;
     private final PaquetesDeSocioRepositorio paquetes;
     private final BitacoraDelSocio bitacora;
+    private final DifusionDeMiembrosRepositorio difusion;
     private final Reloj reloj;
 
     public CU165PaquetesDeSocio(
@@ -36,11 +38,13 @@ public class CU165PaquetesDeSocio {
             RolesDelSocio roles,
             PaquetesDeSocioRepositorio paquetes,
             BitacoraDelSocio bitacora,
+            DifusionDeMiembrosRepositorio difusion,
             Reloj reloj) {
         this.tx = tx;
         this.roles = roles;
         this.paquetes = paquetes;
         this.bitacora = bitacora;
+        this.difusion = difusion;
         this.reloj = reloj;
     }
 
@@ -79,9 +83,12 @@ public class CU165PaquetesDeSocio {
 
     public PaqueteDeSocio editar(PaqueteDeSocio pedido, ContextoSesion ctx) {
         return tx.en(ctx, dsl -> {
-            paquetes.porId(dsl, pedido.id()).orElseThrow(ErrorDeSocio::noEncontrado);
+            PaqueteDeSocio antes = paquetes.porId(dsl, pedido.id()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (paquetes.editar(dsl, pedido, ctx.usuarioId(), ahora()) != 1) {
                 throw ErrorDeSocio.versionVieja("AP-CU165-02");
+            }
+            if (antes.incluyeChat() != pedido.incluyeChat()) {
+                difusion.redifundirPaquete(dsl, pedido.id());
             }
             categorias(dsl, pedido);
             bitacora.anotar(
@@ -130,6 +137,9 @@ public class CU165PaquetesDeSocio {
                 return vigente.get(); // ya lo tiene: nada cambia
             }
             paquetes.asignar(dsl, socioId, paqueteId, motivo, clave, ctx.usuarioId(), ahora());
+            if (vigente.isEmpty() || vigente.get().paquete().incluyeChat() != p.incluyeChat()) {
+                difusion.redifundir(dsl, socioId);
+            }
             bitacora.anotar(
                     dsl,
                     "socio_comercial",

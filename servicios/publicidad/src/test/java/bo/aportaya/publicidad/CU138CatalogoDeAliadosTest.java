@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDel
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -31,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * <p>MKT Ola 1 (contrato 1.3.0): el catalogo sin filtros sigue siendo el de 1.1.0, y ademas trae la misma fila que
  * CU-140 (categoria y calificacion) y un {@code proximoCursor} con el que se sigue paginando por CU-140.
  */
-class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
+class CU138CatalogoDeAliadosTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 4, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -45,7 +46,11 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
     @BeforeEach
     void preparar() {
         catalogo = new CU138ConsultarCatalogoDeAliados(
-                new Datos(dsl), new CatalogoDeAliadosRepositorio(), Reloj.fijo(AHORA.toInstant()));
+                new Datos(dsl),
+                new CatalogoDeAliadosRepositorio(),
+                new GuardadosRepositorio(),
+                new bo.aportaya.publicidad.infraestructura.ImagenesDeLaTiendaRepositorio(),
+                Reloj.fijo(AHORA.toInstant()));
         socio = fixtura.socio("ACTIVO");
         pieza = fixtura.piezaAprobada(anuncianteDe(socio, "ACTIVO"));
         tienda = new CU140ExplorarLaTienda(
@@ -53,6 +58,7 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
                 new CatalogoDeAliadosRepositorio(),
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
     }
@@ -189,7 +195,11 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
         assertThat(ids(deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(5))))
                 .isEmpty();
         var deCu140 = deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(4));
-        assertThat(deCu140.items()).containsExactly(fila);
+        // Las fotos vienen solo en el detalle (contrato 3.0.0); todo lo demas es la misma fila.
+        assertThat(deCu140.items())
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("fotos")
+                .containsExactly(fila);
+        assertThat(fila.fotos()).hasSize(1);
 
         var perfil = transaccion
                 .execute(e -> tienda.perfil(s, contextoDe(UUID.randomUUID())))

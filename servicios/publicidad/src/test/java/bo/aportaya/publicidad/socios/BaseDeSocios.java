@@ -5,7 +5,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.publicidad.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
@@ -36,6 +36,7 @@ import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositori
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
+import bo.aportaya.publicidad.socios.infraestructura.SucursalesDeLaTienda;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
@@ -49,7 +50,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -86,45 +86,22 @@ abstract class BaseDeSocios {
     CargarExpediente cargar;
     CribarExpediente cribar;
     CU165PaquetesDeSocio cu165;
-    /** DOBLE de las sucursales (las modela otro lote): sucursal → negocio. */
-    final java.util.Map<UUID, UUID> sucursales = new java.util.HashMap<>();
-
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
     CU150AnaliticaDelSocio cu150;
     DoblesDeSocios.Accesos accesos;
 
-    /**
-     * El producto corre con el rol REAL del servicio (permisos y politicas de fila incluidos) y solo la fixtura con el
-     * superusuario. Con todo como superusuario, la ficha con representante pasaba aca y era un 500 en el stack (E7, C13).
-     */
-    private static DataSource comoElServicio(String url, String usuario, String clave) {
-        return new DriverManagerDataSource(url, usuario, clave) {
-            @Override
-            public java.sql.Connection getConnection() throws java.sql.SQLException {
-                var conexion = super.getConnection();
-                try (var s = conexion.createStatement()) {
-                    s.execute("SET ROLE svc_publicidad");
-                }
-                return conexion;
-            }
-        };
-    }
-
     @BeforeAll
     static void armarBase() {
-        var c = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
-        DataSource delServicio = comoElServicio(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        dsl = DSL.using(new TransactionAwareDataSourceProxy(delServicio), SQLDialect.POSTGRES);
-        transacciones = new DataSourceTransactionManager(delServicio);
+        DataSource fuente = ComoElServicio.servicio();
+        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+        transacciones = new DataSourceTransactionManager(fuente);
         datos = new Datos(dsl);
         tx = new TransaccionDeSocios(datos, transacciones);
         config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
                 "INTERMEDIO",
-                "",
                 new java.math.BigDecimal("20"));
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
@@ -158,7 +135,13 @@ abstract class BaseDeSocios {
         cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
                 tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
-        cu165 = new CU165PaquetesDeSocio(tx, roles, paquetesRepo, new BitacoraDelSocio(), Reloj.delSistema());
+        cu165 = new CU165PaquetesDeSocio(
+                tx,
+                roles,
+                paquetesRepo,
+                new BitacoraDelSocio(),
+                new bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio(),
+                Reloj.delSistema());
         cu143 = new CU143AltaDeSocioConKyb(
                 tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
@@ -171,9 +154,7 @@ abstract class BaseDeSocios {
                 new LimitesDelPaquete(paquetesRepo),
                 new BitacoraDelSocio(),
                 Reloj.delSistema());
-        SucursalesDelSocio delNegocio = (d, socio, pedidas) -> pedidas.stream()
-                .filter(s -> socio.equals(sucursales.get(s)))
-                .collect(java.util.stream.Collectors.toSet());
+        SucursalesDelSocio delNegocio = new SucursalesDeLaTienda();
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
@@ -232,7 +213,10 @@ abstract class BaseDeSocios {
     }
 
     static byte[] png() {
-        return new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D};
+        // Un PNG de 1x1 completo: la carga lo recorre para quitarle los metadatos y rechaza uno cortado.
+        return java.util.Base64.getDecoder()
+                .decode(
+                        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
     }
 
     static byte[] ejecutable() {
@@ -352,6 +336,40 @@ abstract class BaseDeSocios {
     }
 
     /** Un usuario sintetico con un vinculo ACTIVO y ese rol en el socio. */
+    /** Una sucursal ACTIVA (fixtura SINTETICA) de ese negocio. */
+    static UUID sucursal(UUID socio) {
+        UUID id = UUID.randomUUID();
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.sucursal_socio (id, socio_comercial_id, nombre, direccion, ciudad, latitud, longitud, horario, estado, clave_idempotencia, actualizada_en)
+                VALUES (?, ?, ?, 'Calle', 'La Paz', 0, 0, '[]', 'ACTIVA', ?, now())
+                """,
+                id,
+                socio,
+                "Local " + SECUENCIA.incrementAndGet(),
+                id.toString());
+        return id;
+    }
+
+    /** Limita a esas sucursales a un usuario ya vinculado (fixtura). */
+    static UUID limitado(UUID socio, String rol, UUID... sucursales) {
+        UUID u = vinculado(socio, rol);
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET alcance_sucursales = 'ELEGIDAS' WHERE usuario_id = ?",
+                u);
+        for (UUID s : sucursales) {
+            fixtura.execute(
+                    """
+                    INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_socio_id, otorgado_por, otorgado_en)
+                    SELECT id, ?, ?, now() FROM publicidad.representante_socio_comercial WHERE usuario_id = ?
+                    """,
+                    s,
+                    u,
+                    u);
+        }
+        return u;
+    }
+
     static UUID vinculado(UUID socio, String rol) {
         UUID u = usuario();
         fixtura.execute(

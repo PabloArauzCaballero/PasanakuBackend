@@ -92,6 +92,15 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # sucursales, y ninguna se confirmo con codigo.
+    ("compra_a_aliado", "sucursal_socio_id"),
+    ("compra_a_aliado", "entregada_en"),
+    ("compra_a_aliado", "entregada_por"),
+    # 2026-12-25 · E3 (CU-145, R-PUB-22): la version de cada vinculo y hasta cual se aviso. NULL en los de antes = 0 y sin
+    # avisar: el primer barrido los difunde a todos.
+    ("representante_socio_comercial", "version"),
+    ("representante_socio_comercial", "version_difundida"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

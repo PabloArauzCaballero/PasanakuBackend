@@ -185,14 +185,14 @@ public class CU145UsuariosDelSocio {
     }
 
     public List<MiSocio> misSocios(ContextoSesion ctx) {
-        return tx.en(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
+        return tx.comoSistema(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
     }
 
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
     public record Representacion(UUID socioId, UUID usuarioId, String rol, String estadoSocio) {}
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
-        return tx.en(ctx, dsl -> {
+        return tx.comoSistema(ctx, dsl -> {
             VinculoDelSocio v = usuarios.deUsuario(dsl, socioId, usuarioId)
                     .filter(x -> x.activo() && x.acceso() != null)
                     .orElseThrow(ErrorDeSocio::noEncontrado);

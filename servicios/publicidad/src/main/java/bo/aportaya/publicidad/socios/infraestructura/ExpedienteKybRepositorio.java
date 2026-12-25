@@ -5,6 +5,7 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Resumen;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,7 +115,15 @@ public class ExpedienteKybRepositorio {
                          WHERE socio_comercial_id = ?::uuid ORDER BY creado_en, id
                         """,
                         socioId)
-                .map(ExpedienteKybRepositorio::documento);
+                .map(f -> new Documento(
+                        f.get("id", UUID.class),
+                        f.get("tipo", String.class),
+                        f.get("clave_objeto", String.class),
+                        f.get("tipo_contenido", String.class),
+                        f.get("tamano_bytes", Integer.class),
+                        f.get("huella_sha256", String.class).trim(),
+                        f.get("estado", String.class),
+                        f.get("creado_en", OffsetDateTime.class)));
     }
 
     /**
@@ -257,8 +266,7 @@ public class ExpedienteKybRepositorio {
                  WHERE NOT EXISTS (SELECT 1 FROM publicidad.anunciante WHERE socio_comercial_id = ?::uuid)
                 ON CONFLICT (id) DO NOTHING
                 """,
-                UUID.nameUUIDFromBytes(
-                        ("anunciante-del-socio:" + socioId).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                UUID.nameUUIDFromBytes(("anunciante-del-socio:" + socioId).getBytes(StandardCharsets.UTF_8)),
                 socioId,
                 razonSocial,
                 ahora,
@@ -287,17 +295,5 @@ public class ExpedienteKybRepositorio {
                 f.get("rubro", String.class),
                 f.get("email_contacto", String.class),
                 f.get("telefono_contacto", String.class));
-    }
-
-    private static Documento documento(Record f) {
-        return new Documento(
-                f.get("id", UUID.class),
-                f.get("tipo", String.class),
-                f.get("clave_objeto", String.class),
-                f.get("tipo_contenido", String.class),
-                f.get("tamano_bytes", Integer.class),
-                f.get("huella_sha256", String.class).trim(),
-                f.get("estado", String.class),
-                f.get("creado_en", OffsetDateTime.class));
     }
 }

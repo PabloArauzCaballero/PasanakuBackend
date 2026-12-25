@@ -51,15 +51,15 @@ public class UsuariosDelSocioRepositorio {
             """
             UPDATE publicidad.sucursal_usuario_socio SET revocado_por = ?::uuid, revocado_en = ?::timestamptz
              WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
-               AND NOT (sucursal_id::text = ANY (string_to_array(?, ',')))
+               AND NOT (sucursal_socio_id::text = ANY (string_to_array(?, ',')))
             """;
     private static final String DAR_SUCURSALES =
             """
             INSERT INTO publicidad.sucursal_usuario_socio
-                (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en)
+                (representante_socio_comercial_id, sucursal_socio_id, otorgado_por, otorgado_en)
             SELECT ?::uuid, v::uuid, ?::uuid, ?::timestamptz FROM unnest(string_to_array(?, ',')) v
              WHERE NOT EXISTS (SELECT 1 FROM publicidad.sucursal_usuario_socio x
-                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.sucursal_id = v::uuid
+                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.sucursal_socio_id = v::uuid
                                   AND x.revocado_en IS NULL)
             """;
 
@@ -215,7 +215,9 @@ public class UsuariosDelSocioRepositorio {
     private static void fijar(
             DSLContext dsl, String quitar, String dar, UUID vinculo, String valores, UUID quien, OffsetDateTime ahora) {
         dsl.execute(quitar, quien, ahora, vinculo, valores);
-        dsl.execute(dar, vinculo, quien, ahora, valores, vinculo);
+        // Como sistema: la base mira de que negocio es el vinculo (R-PUB-33) y su politica de fila se lo oculta al
+        // servicio.
+        Datos.comoSistema(dsl, () -> dsl.execute(dar, vinculo, quien, ahora, valores, vinculo));
     }
 
     public boolean otrosVinculosActivos(DSLContext dsl, UUID usuarioId) {

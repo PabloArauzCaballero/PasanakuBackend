@@ -78,9 +78,10 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion, creada_en) VALUES
-      ('5a5d0000-0000-4000-8000-000000000091', '5a5d0000-0000-4000-8000-0000000000b1', 'Taza de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/socio-taza.png', 'IMAGEN', 'APROBADA', now()),
-      ('5a5d0000-0000-4000-8000-000000000092', '5a5d0000-0000-4000-8000-0000000000b1', 'Jarra de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'socios/sin-imagen', 'IMAGEN', 'PENDIENTE', now())
-    ON CONFLICT (id) DO NOTHING;
+      ('5a5d0000-0000-4000-8000-000000000091', '5a5d0000-0000-4000-8000-0000000000b1', 'Taza de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/hogar', 'IMAGEN', 'APROBADA', now()),
+      ('5a5d0000-0000-4000-8000-000000000092', '5a5d0000-0000-4000-8000-0000000000b1', 'Jarra de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/hogar', 'IMAGEN', 'PENDIENTE', now())
+    ON CONFLICT (id) DO UPDATE SET url_recurso = EXCLUDED.url_recurso
+      WHERE pieza_creativa.url_recurso IS DISTINCT FROM EXCLUDED.url_recurso;
   END IF;
 END $siembra$;
 
@@ -96,6 +97,16 @@ BEGIN
     INSERT INTO publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, categoria_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, stock_total, creada_en) VALUES
       ('5a5d0000-0000-4000-8000-000000000081', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000091', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '45.00', 'BOB', 3, now() - interval '1 day', NULL, 'PUBLICADA', 20, now()),
       ('5a5d0000-0000-4000-8000-000000000082', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000092', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '60.50', 'BOB', 5, now(), NULL, 'BORRADOR', NULL, now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · la sucursal del negocio de demostración del portal (CU-168).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO sucursal_socio (id, socio_comercial_id, nombre, direccion, ciudad, referencia, latitud, longitud, horario, estado, clave_idempotencia, creada_en, actualizada_en) VALUES
+      ('5a5d0000-0000-4000-8000-000000000201', '5a5d0000-0000-4000-8000-0000000000a1', 'Sopocachi', 'Calle de demostración 505', 'La Paz', NULL, '-16.510850', '-68.129410', '[{"dia":1,"abre":"08:30","cierra":"12:30"},{"dia":2,"abre":"08:30","cierra":"12:30"},{"dia":3,"abre":"08:30","cierra":"12:30"},{"dia":4,"abre":"08:30","cierra":"12:30"},{"dia":5,"abre":"08:30","cierra":"12:30"},{"dia":1,"abre":"14:30","cierra":"18:30"},{"dia":2,"abre":"14:30","cierra":"18:30"},{"dia":3,"abre":"14:30","cierra":"18:30"},{"dia":4,"abre":"14:30","cierra":"18:30"},{"dia":5,"abre":"14:30","cierra":"18:30"},{"dia":6,"abre":"09:00","cierra":"13:00"}]'::jsonb, 'ACTIVA', 'demo-sucursal-5a5d0000-01', now(), now())
     ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;

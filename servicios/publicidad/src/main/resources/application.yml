@@ -51,6 +51,20 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
+    # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
+    tienda:
+      sucursales-por-negocio: 100
+      guardados-por-persona: 500
+    # CU-167: el codigo de un solo uso con el que quien compro autoriza la entrega.
+    entrega:
+      # Secreto con el que se protege la huella del codigo (regla 90.2.9), de 32 caracteres o mas. Vacio = sin codigos: no se
+      # emiten ni se confirman entregas (503, falla cerrado). Sin valor por omision (regla 90.3.4): el compose lo carga siempre.
+      pepper: ${PUBLICIDAD_ENTREGA_PEPPER}
+      vigencia: PT10M               # tope de NIST SP 800-63B-4 para un secreto corto entregado por otro medio
+      intentos: 5
+      # Pagos de entregas confirmadas con nucleo caido: cada cuanto se miran y desde que antiguedad.
+      reintento-intervalo: PT1M
+      reintento-antiguedad: PT1M
     # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
     # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
     # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la
@@ -70,6 +84,8 @@ aportaya:
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   socios:
+    # CU-145: cada cuanto se avisa quien representa a cada negocio (ADR-070 tolera 60 s de desfase en el chat).
+    difusion-de-miembros-intervalo: PT5S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.
@@ -86,9 +102,6 @@ aportaya:
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT3S
       timeout-lectura: PT30S        # lectura y escritura de un objeto
-    productos:
-      # CU-147 (L1-B5): base desde la que se sirve una imagen de producto; vacia = imagenUrl null (no hay ruta todavia).
-      url-imagenes: ${SOCIOS_URL_IMAGENES:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

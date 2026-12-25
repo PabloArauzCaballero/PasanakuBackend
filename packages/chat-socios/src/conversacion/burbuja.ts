@@ -85,7 +85,7 @@ import { SelectorDeReacciones } from './selector-de-reacciones'
     :host { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); max-width: min(100%, calc(var(--s7) * 8)); }
     :host(.mia) { align-self: flex-end; align-items: flex-end; }
     :host(.sistema) { align-self: center; align-items: center; }
-    .globo { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s3); border: var(--borde-fino) solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); color: var(--text); min-width: 0; }
+    .globo { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface-2); color: var(--text); min-width: 0; }
     :host(.mia) .globo { background: var(--brand-bg); border-color: var(--brand-bg); color: var(--text); }
     :host(.sistema) .globo { background: transparent; border-style: dashed; }
     p { margin: 0; }

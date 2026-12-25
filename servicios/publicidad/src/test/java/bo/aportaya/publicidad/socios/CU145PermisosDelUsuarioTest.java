@@ -168,12 +168,9 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
         UUID socio = socioActivoConProducto();
         UUID otro = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
-        UUID centro = UUID.randomUUID();
-        UUID norte = UUID.randomUUID();
-        UUID ajena = UUID.randomUUID();
-        sucursales.put(centro, socio);
-        sucursales.put(norte, socio);
-        sucursales.put(ajena, otro);
+        UUID centro = sucursal(socio);
+        UUID norte = sucursal(socio);
+        UUID ajena = sucursal(otro);
         rechaza(422, "AP-CU145-14", () -> invitar(socio, admin, en("VENTAS", ajena)));
         rechaza(400, "AP-VAL-01", () -> invitar(socio, admin, en("ADMIN", centro)));
         rechaza(
@@ -240,7 +237,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
                 (quien, permiso) -> hilos.submit(() -> {
                     largada.await();
                     try {
-                        cambios.editar(socio, rep, aMedida(permiso), 0, portal(quien), false);
+                        cambios.editar(socio, rep, aMedida(permiso), 1, portal(quien), false);
                         return permiso.name();
                     } catch (ErrorDeSocio e) {
                         return e.codigo();
@@ -263,8 +260,8 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
                 .as("queda entero lo de quien ganó, no una mezcla")
                 .isEqualTo(gano);
         assertThat(uno("SELECT version FROM publicidad.representante_socio_comercial WHERE id = ?", rep))
-                .isEqualTo("1");
-        System.out.println("CONCURRENCIA | dos ediciones sobre la version 0 -> " + salidas);
+                .isEqualTo("2");
+        System.out.println("CONCURRENCIA | dos ediciones sobre la version 1 -> " + salidas);
     }
 
     @Test
@@ -275,8 +272,8 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
         UUID admin = vinculado(socio, "ADMIN");
         UUID rep =
                 vinculo(socio, aMedidaEn(socio, admin, PermisoDelSocio.PRODUCTOS_EDITAR, PermisoDelSocio.RESENAS_VER));
-        var v = cambios.editar(socio, rep, aMedida(PermisoDelSocio.RESENAS_VER), 0, portal(admin), false);
-        assertThat(v.vinculo().version()).isEqualTo(1);
+        var v = cambios.editar(socio, rep, aMedida(PermisoDelSocio.RESENAS_VER), 1, portal(admin), false);
+        assertThat(v.vinculo().version()).isEqualTo(2);
         assertThat(contar(
                         """
                         SELECT count(*) FROM publicidad.permiso_usuario_socio
@@ -292,10 +289,10 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
                         admin))
                 .isEqualTo(2);
         // Guardar lo mismo no cambia la version ni deja otra fila.
-        assertThat(cambios.editar(socio, rep, aMedida(PermisoDelSocio.RESENAS_VER), 1, portal(admin), false)
+        assertThat(cambios.editar(socio, rep, aMedida(PermisoDelSocio.RESENAS_VER), 2, portal(admin), false)
                         .vinculo()
                         .version())
-                .isEqualTo(1);
+                .isEqualTo(2);
     }
 
     @Test

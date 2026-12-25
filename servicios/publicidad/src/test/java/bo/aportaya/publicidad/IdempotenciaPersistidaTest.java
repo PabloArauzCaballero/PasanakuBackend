@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
  */
 @Import(ControladorDobladoDeIdempotencia.ConfiguracionDelDoble.class)
 @org.springframework.test.context.TestPropertySource(
-        properties = {"PUBLICIDAD_SERVICIO_CLAVE=", "ARCHIVOS_CLAVE=prueba"})
+        properties = {"PUBLICIDAD_SERVICIO_CLAVE=", "ARCHIVOS_CLAVE=prueba", "PUBLICIDAD_ENTREGA_PEPPER="})
 class IdempotenciaPersistidaTest extends PruebaDeIdempotenciaPersistida {
 
     @Override

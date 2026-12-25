@@ -1,7 +1,8 @@
 import { expect, type Page, type Route } from '@playwright/test'
+import { carpetasSinteticas, conversacionesSinteticas, mensajesSinteticos } from '../../../../packages/chat-socios/src/doble/datos-sinteticos'
 import { NO_IMPLEMENTADO } from '../../pruebas/doble/comunes'
 import { billetera, movimientos, retiros } from '../../pruebas/doble/nucleo'
-import { analitica, categorias, conRol, misSocios, perfil, productos, resenas, sugerencias, usuarios, ventas } from '../../pruebas/doble/publicidad'
+import { analitica, categorias, conRol, fotos, misSocios, perfil, productos, resenas, sucursales, sugerencias, usuarios, ventas } from '../../pruebas/doble/publicidad'
 
 /**
  * El doble declarado del E2E «backend simulado» (regla 65). Fija, sobre el simulado de los contratos, las lecturas de
@@ -18,6 +19,12 @@ const LECTURAS: { nombre: string; ruta: RegExp; datos: unknown; vacio: unknown; 
   { nombre: 'analitica', ruta: new RegExp(`/socios/${SOCIO}/analitica$`), datos: analitica.ok, vacio: analitica.vacio, extremo: analitica.conHuecos },
   { nombre: 'productos', ruta: new RegExp(`/socios/${SOCIO}/productos$`), datos: productos.ok, vacio: productos.vacio, extremo: productos.tituloLargo },
   { nombre: 'ventas', ruta: new RegExp(`/socios/${SOCIO}/ventas$`), datos: ventas.ok, vacio: ventas.vacio, extremo: ventas.tituloLargo },
+  { nombre: 'sucursales', ruta: new RegExp(`/socios/${SOCIO}/sucursales$`), datos: sucursales.ok, vacio: sucursales.vacio },
+  { nombre: 'fotos', ruta: new RegExp(`/socios/${SOCIO}/productos/[^/]+/fotos$`), datos: fotos.ok, vacio: fotos.ok, extremo: fotos.llena },
+  { nombre: 'chats', ruta: new RegExp(`/conversaciones/socios/${SOCIO}/bandeja$`), datos: { elementos: conversacionesSinteticas() }, vacio: { elementos: [] } },
+  { nombre: 'carpetas', ruta: new RegExp(`/conversaciones/socios/${SOCIO}/carpetas$`), datos: carpetasSinteticas(), vacio: [] },
+  { nombre: 'mensajes', ruta: /\/conversaciones\/[^/]+\/mensajes$/, datos: { elementos: mensajesSinteticos(conversacionesSinteticas(1)[0]!.conversacionId) }, vacio: { elementos: [] } },
+  { nombre: 'conversacion', ruta: /\/conversaciones\/[0-9a-f-]{36}$/, datos: conversacionesSinteticas(1)[0], vacio: conversacionesSinteticas(1)[0] },
   { nombre: 'resenas', ruta: new RegExp(`/socios/${SOCIO}/resenas$`), datos: resenas.ok, vacio: resenas.vacio },
   { nombre: 'sugerencias', ruta: new RegExp(`/socios/${SOCIO}/sugerencias$`), datos: sugerencias.ok, vacio: sugerencias.vacio },
   { nombre: 'perfil', ruta: new RegExp(`/socios/${SOCIO}/perfil$`), datos: perfil.ok, vacio: perfil.ok },
@@ -27,6 +34,9 @@ const LECTURAS: { nombre: string; ruta: RegExp; datos: unknown; vacio: unknown; 
   { nombre: 'billetera', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}$`), datos: billetera.ok, vacio: billetera.cero },
   { nombre: 'categorias', ruta: /\/publicidad\/categorias$/, datos: categorias.ok, vacio: categorias.ok },
 ]
+
+/** Un píxel PNG sintético: alcanza para que la miniatura cargue sin error de red. */
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 export const json = (route: Route, cuerpo: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(cuerpo) })
 
@@ -67,11 +77,17 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
   const { rol = 'ADMIN', nivel = 'datos' } = opciones
   const vigia = new Vigia(page)
   if (nivel === 'error') vigia.esperar(501)
+  // El canal en vivo del chat (ADR-071): boleto de un uso, socket y «listo». No reenvía nada: es el doble.
+  await page.routeWebSocket(/\/conversaciones\/tiempo-real$/, (ws) => ws.onMessage((m) => String(m).includes('autenticar') && ws.send(JSON.stringify({ tipo: 'listo', usuarioId: 'sintetico', servidor: 'aportaya.chat.v1' }))))
   await page.route('**/api/v1/**', async (route) => {
     const req = route.request()
     const ruta = new URL(req.url()).pathname
     if (req.method() === 'POST' && ruta.endsWith('/sesion/refrescar')) return json(route, { acceso: 'token-e2e-sintetico', rol: 'SOCIO', permisos: ['PORTAL_SOCIO'] })
     if (req.method() === 'GET' && ruta.endsWith('/socios/mios')) return json(route, opciones.dosSocios ? misSocios.dos : conRol(rol))
+    if (req.method() === 'POST' && ruta.endsWith('/conversaciones/tiempo-real/boletos')) return json(route, { boleto: 'b'.repeat(43), venceEn: '2030-01-01T00:00:00Z', ruta: '/api/v1/conversaciones/tiempo-real', subprotocolo: 'aportaya.chat.v1' }, 201)
+    if (req.method() === 'POST' && ruta.endsWith('/lectura')) return json(route, { hastaSecuencia: 7 })
+    if (req.method() === 'GET' && /\/fotos\/[^/]+\/contenido$/.test(ruta)) return route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
+    if (req.method() === 'GET' && /\/adjuntos\/[^/]+$/.test(ruta)) return json(route, { url: `data:image/png;base64,${PIXEL.toString('base64')}` })
     const lectura = req.method() === 'GET' ? LECTURAS.find((l) => l.ruta.test(ruta)) : undefined
     if (!lectura) return route.fallback()
     // Las cuentas, el perfil y las categorías no tienen «vacío» propio: en ese nivel se sirven con datos.

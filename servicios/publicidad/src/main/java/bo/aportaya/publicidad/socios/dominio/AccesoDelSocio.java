@@ -57,14 +57,4 @@ public record AccesoDelSocio(
     public boolean esOperador() {
         return rol == RolDelSocio.OPERADOR;
     }
-
-    /**
-     * Compatibilidad con las operaciones de productos que todavia no piden su permiso puntual: exige los tres, para que
-     * un usuario a medida nunca pueda por aca mas de lo que le dieron.
-     */
-    public boolean gestionaProductos() {
-        return puede(PermisoDelSocio.PRODUCTOS_VER)
-                && puede(PermisoDelSocio.PRODUCTOS_EDITAR)
-                && puede(PermisoDelSocio.PRODUCTOS_PUBLICAR);
-    }
 }

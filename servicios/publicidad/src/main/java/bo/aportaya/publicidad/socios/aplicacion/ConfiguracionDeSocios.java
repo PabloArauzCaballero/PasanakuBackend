@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Los parametros del lote L1 que son POLITICA, no constantes (invariante 10): que documentos son obligatorios en el
- * expediente KYB (A2-1, a confirmar con legal), que nivel de KYC cuenta como «aprobado» para el representante (L1-A1) y
- * desde donde se sirven las imagenes de producto (L1-B5). Falla al arrancar si un valor no es valido.
+ * expediente KYB (A2-1, a confirmar con legal) y que nivel de KYC cuenta como «aprobado» para el representante (L1-A1).
+ * Falla al arrancar si un valor no es valido.
  */
 @Component
 public class ConfiguracionDeSocios {
@@ -19,13 +19,11 @@ public class ConfiguracionDeSocios {
 
     private final List<String> documentosObligatorios;
     private final String nivelKycMinimo;
-    private final String urlImagenes;
     private final BigDecimal umbralDeParticipacion;
 
     public ConfiguracionDeSocios(
             @Value("${aportaya.socios.kyb.documentos-obligatorios}") List<String> documentosObligatorios,
             @Value("${aportaya.socios.kyb.nivel-kyc-minimo}") String nivelKycMinimo,
-            @Value("${aportaya.socios.productos.url-imagenes:}") String urlImagenes,
             @Value("${aportaya.socios.kyb.umbral-participacion}") BigDecimal umbralDeParticipacion) {
         if (umbralDeParticipacion.signum() <= 0 || umbralDeParticipacion.compareTo(new BigDecimal("100")) > 0) {
             throw new IllegalStateException("aportaya.socios.kyb.umbral-participacion: va de 0 a 100");
@@ -43,7 +41,6 @@ public class ConfiguracionDeSocios {
         this.documentosObligatorios =
                 documentosObligatorios.stream().map(String::trim).toList();
         this.nivelKycMinimo = nivelKycMinimo;
-        this.urlImagenes = urlImagenes == null ? "" : urlImagenes.trim();
     }
 
     public List<String> documentosObligatorios() {
@@ -59,10 +56,5 @@ public class ConfiguracionDeSocios {
     /** Desde que porcentaje un socio de la empresa es beneficiario final (D.S. 4904, art. 17: 20). */
     public BigDecimal umbralDeParticipacion() {
         return umbralDeParticipacion;
-    }
-
-    /** Base desde la que se sirve una imagen de producto; vacia = no hay URL publica (imagenUrl null). */
-    public String urlImagenes() {
-        return urlImagenes;
     }
 }

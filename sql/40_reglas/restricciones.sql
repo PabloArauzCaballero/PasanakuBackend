@@ -2238,7 +2238,9 @@ DECLARE
       'orden_retiro','orden_recarga',
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
-      'solicitud_organizador'];
+      'solicitud_organizador',
+      -- E3 (CU-169): los guardados de la tienda son de quien los guarda y de nadie mas.
+      'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
   -- NO puede escribirlas: editar su propio `organizador` seria subirse los limites, y
@@ -2259,7 +2261,12 @@ DECLARE
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
-                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
+                                      'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
+                                      -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
+                                      -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
+                                      -- sigue siendo del sistema, despues de que el caso de uso autorizo.
+                                      'compra_a_aliado','representante_socio_comercial'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2297,6 +2304,9 @@ BEGIN
            || 'SELECT 1 FROM identidad.alcance_invitacion a JOIN identidad.usuario u '
            || 'ON u.telefono_e164=a.telefono_destino WHERE a.token_id=token_verificacion.id '
            || 'AND u.id=fn_seg_usuario_actual()))';
+    ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
+      -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
+      cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN
@@ -4797,6 +4807,149 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
+-- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_ubicacion;
+ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_horario;
+ALTER TABLE publicidad.sucursal_socio
+  ADD CONSTRAINT ck_sucursal_socio_ubicacion CHECK (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180),
+  ADD CONSTRAINT ck_sucursal_socio_horario CHECK (jsonb_typeof(horario) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sucursal_socio_nombre
+  ON publicidad.sucursal_socio (socio_comercial_id, publicidad.normalizar_busqueda(nombre));
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_socio_ubicacion
+  ON publicidad.sucursal_socio (latitud, longitud)
+  WHERE estado = 'ACTIVA';
+
+-- R-PUB-17 · distancia en metros sobre la esfera (haversine, radio medio IUGG 6 371 008,8 m). Entera: el cursor de la
+-- tienda la compara por igualdad. `least(1, ...)` evita que el redondeo pase de 1 en puntos opuestos.
+CREATE OR REPLACE FUNCTION publicidad.distancia_metros(
+  lat1 NUMERIC, lon1 NUMERIC, lat2 NUMERIC, lon2 NUMERIC) RETURNS INTEGER AS $$
+  SELECT round(2 * 6371008.8 * asin(sqrt(least(1,
+           power(sin(radians((lat2 - lat1)::float8) / 2), 2)
+           + cos(radians(lat1::float8)) * cos(radians(lat2::float8))
+             * power(sin(radians((lon2 - lon1)::float8) / 2), 2)))))::integer
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_compra_sucursal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.sucursal_socio_id IS DISTINCT FROM OLD.sucursal_socio_id THEN
+      RAISE EXCEPTION 'R-PUB-17: la compra % no cambia de sucursal', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.sucursal_socio_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.sucursal_socio s
+        WHERE s.id = NEW.sucursal_socio_id AND s.socio_comercial_id = NEW.socio_comercial_id
+          AND s.estado = 'ACTIVA') THEN
+    RAISE EXCEPTION 'R-PUB-17: la sucursal % no entrega esta compra', NEW.sucursal_socio_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_compra_a_aliado_sucursal ON publicidad.compra_a_aliado;
+CREATE TRIGGER tg_compra_a_aliado_sucursal
+  BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
+
+-- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
+-- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
+-- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.
+ALTER TABLE publicidad.publicacion_imagen DROP CONSTRAINT IF EXISTS ck_publicacion_imagen_orden;
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT ck_publicacion_imagen_orden CHECK (orden BETWEEN 1 AND 9);
+
+ALTER TABLE publicidad.publicacion_imagen DROP CONSTRAINT IF EXISTS uq_publicacion_imagen_orden;
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT uq_publicacion_imagen_orden
+  EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
+  DEFERRABLE INITIALLY DEFERRED;
+
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-169). Quitarlo es una baja logica; guardar de nuevo la revive.
+ALTER TABLE publicidad.publicacion_guardada DROP CONSTRAINT IF EXISTS uq_publicacion_guardada_persona;
+ALTER TABLE publicidad.publicacion_guardada
+  ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
+  ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
+
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
+ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_vigencia;
+ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_cierre;
+ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_hash;
+ALTER TABLE publicidad.codigo_de_entrega
+  ADD CONSTRAINT ck_codigo_de_entrega_vigencia CHECK (vence_en > emitido_en),
+  ADD CONSTRAINT ck_codigo_de_entrega_cierre CHECK (usado_en IS NULL OR anulado_en IS NULL),
+  ADD CONSTRAINT ck_codigo_de_entrega_hash CHECK (codigo_hash ~ '^[0-9a-f]{64}$');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_codigo_de_entrega_vigente
+  ON publicidad.codigo_de_entrega (compra_a_aliado_id)
+  WHERE usado_en IS NULL AND anulado_en IS NULL;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_codigo_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.usado_en IS NOT NULL OR OLD.anulado_en IS NOT NULL
+     OR NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.codigo_hash IS DISTINCT FROM OLD.codigo_hash
+     OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en
+     OR NEW.intentos < OLD.intentos THEN
+    RAISE EXCEPTION 'R-PUB-20: el codigo % ya se cerro o no admite ese cambio', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_codigo_de_entrega_terminal ON publicidad.codigo_de_entrega;
+CREATE TRIGGER tg_codigo_de_entrega_terminal
+  BEFORE UPDATE ON publicidad.codigo_de_entrega
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
+
+-- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
+-- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado
+        OR NEW.alcance_sucursales IS DISTINCT FROM OLD.alcance_sucursales
+        OR coalesce(NEW.version, 0) = coalesce(OLD.version, 0) + 1 THEN
+    -- E7: cambiar solo los permisos o las sucursales tambien la sube; lo pide quien edita, y siempre es de a uno.
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
+
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
+-- trigger mira la TRANSICION.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
+     AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
+          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+    RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_compra_a_aliado_entrega_con_codigo ON publicidad.compra_a_aliado;
+CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
+  BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+
 -- R-PUB-30 · quien cargo no aprueba (E7, CU-143): R-PUB-12 solo miraba a quien ABRIO el expediente; quien subio los
 -- documentos o designo al representante podia aprobarlo. Y un beneficiario final con el cribado sin limpiar no deja aprobar.
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba() RETURNS trigger AS $$
@@ -4949,6 +5102,24 @@ CREATE TRIGGER tg_representante_socio_en_paquete
   BEFORE INSERT OR UPDATE OF estado, rol ON publicidad.representante_socio_comercial
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_usuario_en_paquete();
 
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+BEGIN
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NOT NULL AND v.max_sucursales IS NOT NULL
+     AND (SELECT count(*) FROM publicidad.sucursal_socio s
+           WHERE s.socio_comercial_id = NEW.socio_comercial_id AND s.id <> NEW.id) >= v.max_sucursales THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % admite % sucursales', v.codigo, v.max_sucursales USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sucursal_socio_en_paquete ON publicidad.sucursal_socio;
+CREATE TRIGGER tg_sucursal_socio_en_paquete
+  BEFORE INSERT ON publicidad.sucursal_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_en_paquete();
+
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_en_paquete() RETURNS trigger AS $$
 DECLARE
   v publicidad.paquete_socio;
@@ -4992,13 +5163,29 @@ CREATE TRIGGER tg_campana_publicitaria_en_paquete
 CREATE UNIQUE INDEX IF NOT EXISTS uq_permiso_usuario_socio_vigente
   ON publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso) WHERE revocado_en IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sucursal_usuario_socio_vigente
-  ON publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id) WHERE revocado_en IS NULL;
+  ON publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_socio_id) WHERE revocado_en IS NULL;
 ALTER TABLE publicidad.permiso_usuario_socio DROP CONSTRAINT IF EXISTS ck_permiso_usuario_socio_revocacion;
 ALTER TABLE publicidad.permiso_usuario_socio
   ADD CONSTRAINT ck_permiso_usuario_socio_revocacion CHECK ((revocado_en IS NULL) = (revocado_por IS NULL));
 ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS ck_sucursal_usuario_socio_revocacion;
 ALTER TABLE publicidad.sucursal_usuario_socio
   ADD CONSTRAINT ck_sucursal_usuario_socio_revocacion CHECK ((revocado_en IS NULL) = (revocado_por IS NULL));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM publicidad.sucursal_socio s
+      JOIN publicidad.representante_socio_comercial r ON r.socio_comercial_id = s.socio_comercial_id
+     WHERE s.id = NEW.sucursal_socio_id AND r.id = NEW.representante_socio_comercial_id) THEN
+    RAISE EXCEPTION 'R-PUB-33: la sucursal no es del negocio de ese usuario' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sucursal_usuario_socio_mismo_negocio ON publicidad.sucursal_usuario_socio;
+CREATE TRIGGER tg_sucursal_usuario_socio_mismo_negocio
+  BEFORE INSERT OR UPDATE OF sucursal_socio_id, representante_socio_comercial_id ON publicidad.sucursal_usuario_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio();
 
 -- R-PUB-34 · beneficiario final (E7, D.S. 4904 art. 17): por participacion lleva porcentaje; los vigentes no pasan de 100.
 ALTER TABLE publicidad.beneficiario_final_socio DROP CONSTRAINT IF EXISTS ck_beneficiario_final_socio_porcentaje;

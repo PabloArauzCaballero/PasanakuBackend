@@ -286,8 +286,11 @@ package "Creatividad y moderacion" {
     - motivoCierre: String
     - creadaEn: DateTime
     - actualizadaEn: DateTime
+    - sucursalSocioId: UUID <<NULL = se coordina con el negocio>>
+    - entregadaEn: DateTime
+    - entregadaPor: UUID
     --
-    + confirmarEntrega()
+    + confirmarEntrega(codigo)
     + liberar(motivo)
   }
 
@@ -356,7 +359,8 @@ package "Creatividad y moderacion" {
     - alcanceSucursales: String <<TODAS | ELEGIDAS>>
     - registradoPor: UUID
     - creadoEn: DateTime
-    - version: Integer
+    - version: Long
+    - versionDifundida: Long
   }
 
   class PermisoUsuarioSocio {
@@ -479,6 +483,53 @@ package "Creatividad y moderacion" {
     - peso: Integer <<1..3>>
     - activo: Boolean
     - creadoEn: DateTime
+  }
+
+  class SucursalSocio <<AR>> {
+    - id: UUID
+    - socioComercialId: UUID
+    - nombre: String
+    - direccion: String
+    - ciudad: String
+    - referencia: String
+    - latitud: Decimal <<WGS 84>>
+    - longitud: Decimal <<WGS 84>>
+    - horario: Json <<lista de {dia, abre, cierra}>>
+    - estado: String <<ACTIVA | INACTIVA>>
+    - claveIdempotencia: String
+    - creadaEn: DateTime
+    - actualizadaEn: DateTime
+  }
+
+  class PublicacionImagen {
+    - id: UUID
+    - publicacionComercialId: UUID
+    - piezaCreativaId: UUID
+    - orden: Integer
+    - textoAlternativo: String
+    - creadaEn: DateTime
+    - quitadaEn: DateTime
+  }
+
+  class PublicacionGuardada {
+    - id: UUID
+    - usuarioId: UUID
+    - publicacionComercialId: UUID
+    - guardadaEn: DateTime
+    - quitadaEn: DateTime
+  }
+
+  class CodigoDeEntrega {
+    - id: UUID
+    - compraAAliadoId: UUID
+    - codigoHash: String <<HMAC-SHA-256, nunca el codigo>>
+    - emitidoEn: DateTime
+    - venceEn: DateTime
+    - intentos: Integer
+    - usadoEn: DateTime
+    - anuladoEn: DateTime
+    --
+    + verificar(codigo)
   }
 
   class CompraAAliadoOperacion {
@@ -781,6 +832,58 @@ entity "compra_a_aliado" as compali {
   motivo_cierre : VARCHAR(40) <<NULL>>
   creada_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
+  # sucursal_socio_id : UUID <<FK, IDX, NULL>>
+  entregada_en : TIMESTAMPTZ <<NULL>>
+  # entregada_por : UUID <<FK, NULL>>
+}
+
+entity "sucursal_socio" as sucsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  nombre : VARCHAR(80)
+  direccion : VARCHAR(250)
+  ciudad : VARCHAR(60)
+  referencia : VARCHAR(200) <<NULL>>
+  latitud : DECIMAL(8,6)
+  longitud : DECIMAL(9,6)
+  horario : JSONB
+  estado : VARCHAR(10) <<CK, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creada_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+entity "publicacion_imagen" as pubima {
+  * id : UUID <<PK>>
+  --
+  # publicacion_comercial_id : UUID <<FK, IDX>>
+  # pieza_creativa_id : UUID <<FK, UQ>>
+  orden : SMALLINT
+  texto_alternativo : VARCHAR(160) <<NULL>>
+  creada_en : TIMESTAMPTZ
+  quitada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "publicacion_guardada" as pubgua {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  # publicacion_comercial_id : UUID <<FK, IDX>>
+  guardada_en : TIMESTAMPTZ
+  quitada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "codigo_de_entrega" as codent {
+  * id : UUID <<PK>>
+  --
+  # compra_a_aliado_id : UUID <<FK, IDX>>
+  codigo_hash : VARCHAR(64)
+  emitido_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
+  intentos : SMALLINT <<CK: >= 0>>
+  usado_en : TIMESTAMPTZ <<NULL>>
+  anulado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "representante_socio_comercial" as repsoc {
@@ -793,7 +896,8 @@ entity "representante_socio_comercial" as repsoc {
   alcance_sucursales : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
-  version : INTEGER <<NULL>>
+  version : BIGINT <<NULL>>
+  version_difundida : BIGINT <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -811,7 +915,7 @@ entity "sucursal_usuario_socio" as sucusu {
   * id : UUID <<PK>>
   --
   # representante_socio_comercial_id : UUID <<FK, IDX>>
-  sucursal_id : UUID <<polimorfica, IDX>>
+  # sucursal_socio_id : UUID <<FK, IDX>>
   # otorgado_por : UUID <<FK>>
   otorgado_en : TIMESTAMPTZ
   # revocado_por : UUID <<FK, NULL>>
@@ -1128,7 +1232,14 @@ paqsoc ||--o{ paqcat : "admite"
 catcom ||--o{ paqcat : "se vende en"
 repsoc ||--o{ perusu : "puede"
 repsoc ||--o{ sucusu : "trabaja en"
+sucsoc ||--o{ sucusu : "tiene asignado a"
 sociocom ||--o{ impcat : "carga"
+sociocom ||--o{ sucsoc : "atiende en"
+sucsoc ||--o{ compali : "se retira en"
+pubcom ||--o{ pubima : "se muestra con"
+piezacre ||--o| pubima : "es la foto de"
+pubcom ||--o{ pubgua : "se guarda en"
+compali ||--o{ codent : "se entrega con"
 impcat ||--|{ filimp : "contiene"
 pubcom |o--o{ filimp : "nace de"
 
@@ -1200,8 +1311,8 @@ end note
 
 note bottom of sucusu
   E7: las sucursales de un usuario con alcance ELEGIDAS.
-  sucursal_id es referencia por valor hasta que exista la
-  tabla de sucursales.
+  La base exige que la sucursal sea del mismo negocio que
+  el usuario (R-PUB-33).
 end note
 
 note bottom of benfin
@@ -1237,6 +1348,19 @@ note bottom of impcat
   vista previa. Cada fila guarda sus errores por
   celda; nada se crea hasta confirmar. CONFIRMADA y
   DESCARTADA son terminales (R-PUB-14).
+end note
+
+note bottom of codent
+  E3 (CU-167): un solo codigo vigente por compra, de un
+  uso, 10 minutos, 5 intentos. Se guarda su HMAC con
+  pepper, nunca el codigo (regla 90.2.9). Sin un codigo
+  USADO la compra no pasa a ENTREGA_CONFIRMADA (R-PUB-21).
+end note
+
+note bottom of pubima
+  E3 (CU-147): cada foto adicional es su propia pieza
+  creativa, con su moderacion (R-PUB-04). La portada
+  sigue siendo publicacion_comercial.pieza_creativa_id.
 end note
 
 note bottom of termsen

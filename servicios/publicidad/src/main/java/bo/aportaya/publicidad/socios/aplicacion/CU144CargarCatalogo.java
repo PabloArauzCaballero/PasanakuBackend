@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Cabecera;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Vista;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.dominio.VistaPreviaDeCatalogo;
@@ -237,11 +238,7 @@ public class CU144CargarCatalogo {
     // ------------------------------------------------------------------ apoyo
 
     private AccesoDelSocio gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
-        AccesoDelSocio rol = roles.resolver(dsl, socioId, ctx, operadorAdmitido);
-        if (!rol.gestionaProductos()) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU147-04");
-        }
-        return rol;
+        return roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, "AP-CU147-04");
     }
 
     private Vista mismaClave(Cabecera previa, UUID socioId, ContextoSesion ctx) {
