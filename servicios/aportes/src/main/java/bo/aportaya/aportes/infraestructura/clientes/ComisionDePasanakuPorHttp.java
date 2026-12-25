@@ -6,7 +6,9 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -69,13 +71,14 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
         cuerpo.put("referenciaId", pedido.periodoId());
         cuerpo.put(
                 "montoBase",
-                Map.of(
-                        "monto", pedido.cuota().monto().toPlainString(),
-                        "moneda", pedido.cuota().moneda().name()));
+                new Importe(
+                        pedido.cuota().monto().toPlainString(),
+                        pedido.cuota().moneda().name()));
         cuerpo.put("grupoId", pedido.grupoId());
-        String idempotencia = pedido.clave();
+        String idempotencia = claveParaTarifas(pedido.clave());
         try {
             return tarifas.pedir("/comisiones/cotizaciones", cuerpo, idempotencia, Respuesta.class)
+                    .filter(r -> r.esDe(pedido.cuota()))
                     .flatMap(r -> r.aCotizacion(pedido.cuota().moneda()));
         } catch (RuntimeException noSePudo) {
             // 5xx o cuerpo ilegible: no se sabe, y quien pregunta no emite (denegar por omision).
@@ -83,7 +86,18 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
         }
     }
 
+    /**
+     * El contrato de {@code tarifas} exige un UUID en {@code Idempotency-Key} y responde 400 (AP-VAL-02) a cualquier otra
+     * cosa: con la clave en texto no se podia emitir ninguna orden. El UUID nace del MISMO texto (v3, RFC 9562 §5.3), asi
+     * que el reintento manda la misma clave y recibe la misma cotizacion.
+     */
+    static String claveParaTarifas(String clave) {
+        return UUID.nameUUIDFromBytes(clave.getBytes(StandardCharsets.UTF_8)).toString();
+    }
+
+    /** En orden fijo: {@code tarifas} resume los bytes del cuerpo, y con otro orden un reintento recibe 409. */
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonPropertyOrder({"monto", "moneda"})
     private record Importe(String monto, String moneda) {
         Dinero aDinero() {
             return Dinero.de(new BigDecimal(monto), Moneda.valueOf(moneda));
@@ -92,7 +106,17 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(
-            UUID cotizacionId, Importe montoComision, Importe montoImpuesto, Importe montoTotal, String validaHasta) {
+            UUID cotizacionId,
+            Importe montoBase,
+            Importe montoComision,
+            Importe montoImpuesto,
+            Importe montoTotal,
+            String validaHasta) {
+
+        /** La comision de otro importe no es la de esta cuota. Un `tarifas` anterior a 5.3.0 no informa la base. */
+        boolean esDe(Dinero cuota) {
+            return montoBase == null || montoBase.aDinero().equals(cuota);
+        }
 
         /** Vacio ante cualquier campo que el contrato exige y no vino, o una moneda distinta de la de la cuota. */
         Optional<Cotizacion> aCotizacion(Moneda monedaDeLaCuota) {

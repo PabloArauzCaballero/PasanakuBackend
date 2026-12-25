@@ -1,0 +1,29 @@
+$ python3 scripts/verificar_rol_real.py --self-test   (con los casos nuevos y la expresion anterior)
+PASS correcto: probada con rol real, aunque la variable se llame distinto
+PASS limite: probada solo como dueno no cuenta, aunque un comentario nombre el rol
+PASS invalido: sin ninguna prueba
+PASS conexion propia detectada
+PASS correcto: la prueba arma el caso de uso en un metodo, y el controlador delega
+PASS invalido: el mismo patron probado como dueno no cuenta
+FAIL correcto: el controlador pasa el metodo por referencia (`cu1::pausar`)
+PASS invalido: por referencia y sin prueba tampoco cuenta
+FAIL sin tope, todo hueco falla
+PASS igual al tope no falla
+salida 1
+
+$ python3 scripts/verificar_rol_real.py --self-test   (con el arreglo)
+PASS correcto: probada con rol real, aunque la variable se llame distinto
+PASS limite: probada solo como dueno no cuenta, aunque un comentario nombre el rol
+PASS invalido: sin ninguna prueba
+PASS conexion propia detectada
+PASS correcto: la prueba arma el caso de uso en un metodo, y el controlador delega
+PASS invalido: el mismo patron probado como dueno no cuenta
+PASS correcto: el controlador pasa el metodo por referencia (`cu1::pausar`)
+PASS invalido: por referencia y sin prueba tampoco cuenta
+PASS sin tope, todo hueco falla
+PASS igual al tope no falla
+salida 0
+
+$ python3 scripts/verificar_rol_real.py
+TOTAL operaciones=548 con_rol_real=374 huecos=174
+salida 0
