@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** CU-193 · un detalle que una planilla podria ejecutar sale como texto; uno comun sale igual. */
@@ -53,6 +54,15 @@ class CsvDelLibroTest {
             })
     void neutraliza(String glosa) {
         assertThat(detalle(glosa)).isEqualTo("'" + glosa);
+    }
+
+    @ParameterizedTest
+    @DisplayName("rechaza · la formula escondida despues de un separador: quien abre el archivo elige cual es")
+    @CsvSource(
+            delimiter = '~',
+            value = {"pago;=1+1~pago;'=1+1", "pago, @x~pago, '@x", "a|+1~a|'+1", "=1;=2~'=1;'=2", "a; b-c~a; b-c"})
+    void neutralizaAdentro(String glosa, String esperado) {
+        assertThat(detalle(glosa)).isEqualTo(esperado);
     }
 
     @ParameterizedTest
