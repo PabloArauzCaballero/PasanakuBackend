@@ -24,6 +24,11 @@ Orquestadora: session_017i5ctAPMoR9XYA3eHbvrwZ. El inventario y las decisiones d
 
 Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y se sigue contra un doble.
 
+## Contratos compartidos
+
+- `publicidad.yaml`: E7 publica la 3.0.0 y E3 la 4.0.0, encima. E7 se fusiona primero.
+- E3 usa CU-167 a 170 y E7 CU-175 a 179; se renombran también sus códigos de error.
+
 ## Trabajo
 
 1. `PLAN.md` antes de código y `REPORTE.md` al cerrar, en `docs/trabajo/2026-12-25-<slug>/`. Cada fila cerrada se sube en el momento, con su evidencia: de ahí sale el porcentaje que ve el usuario.
@@ -36,7 +41,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 
 ## Para que sea rápido
 
-1. **PR chico y pronto.** Si una parte ya sirve sola, está probada y no rompe nada, va en su propio PR. No se espera a tener todo.
+1. **PR chico y pronto.** Si una parte ya sirve sola, está probada y no rompe nada, va en su propio PR. No se espera a tener todo. Cada PR adicional usa su propia rama: la rama de la sesión con el sufijo `-h2`, `-h3`, etc. (por ejemplo `claude/e10-errores-latencia-20261225-h2`), partiendo de `dev`, o de la parte anterior si depende de ella. El `PLAN.md` al día va siempre en la rama sin sufijo.
 2. **El CI es compartido y es el cuello de botella.** Todo se prueba en el contenedor antes; se sube en grupo y no commit por commit una vez abierto el PR.
 3. Un bloqueo de más de diez minutos se avisa y se sigue con otra fila.
 
