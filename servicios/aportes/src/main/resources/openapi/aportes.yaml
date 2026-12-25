@@ -1524,7 +1524,7 @@ components:
         reembolsoId: { type: string, format: uuid }
         pagoId:      { type: string, format: uuid }
         canal:       { type: string, maxLength: 30, description: Por donde se pago la cuota }
-        monto:       { $ref: '#/components/schemas/Importe' }
+        monto:       { $ref: '#/components/schemas/Dinero' }
         motivo:      { type: string, maxLength: 30 }
         aprobadoEn:  { type: string, format: date-time }
     WebhookRecibido:
