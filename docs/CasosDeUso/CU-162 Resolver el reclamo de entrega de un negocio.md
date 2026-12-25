@@ -96,7 +96,7 @@ export const ErroresCU162 = {
 
 ## Restricciones aplicables
 
-`R-TKT-04` · `R-TKT-05`
+`R-TKT-05`
 
 ## Evidencia que deja
 

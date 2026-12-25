@@ -157,7 +157,7 @@ class CU162ReclamoDeEntregaTest extends BaseDeSoporte {
 
     @Test
     @DisplayName(
-            "concurrencia: Dado un reclamo en revisión · Cuando dos pedidos lo resuelven distinto a la vez · Entonces"
+            "Dado un reclamo en revisión · Cuando dos pedidos lo resuelven distinto a la vez · Entonces"
                     + " vale uno solo y sale un solo evento")
     void dosResoluciones() throws Exception {
         UUID t = tomado();
