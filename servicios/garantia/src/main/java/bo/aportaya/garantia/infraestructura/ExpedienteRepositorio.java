@@ -231,11 +231,14 @@ public class ExpedienteRepositorio {
                 == 1;
     }
 
-    /** Cuantos expedientes previos tiene el usuario: define la reincidencia. */
+    /** Cuantos expedientes previos tiene el usuario, sin los anulados por error nuestro: define la reincidencia. */
     public int expedientesPreviosDe(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchCount(
                 DSL.table(DSL.name("garantia", "registro_incumplimiento")),
-                DSL.field("usuario_id", UUID.class).eq(usuarioId));
+                DSL.field("usuario_id", UUID.class)
+                        .eq(usuarioId)
+                        .and("id NOT IN (SELECT h.registro_id FROM garantia.historial_estado_incumplimiento h"
+                                + " WHERE h.estado_nuevo = 'ANULADO_POR_ERROR')"));
     }
 
     List<org.jooq.Field<?>> campos() {

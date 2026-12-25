@@ -199,4 +199,37 @@ abstract class BaseDeGarantia {
                     : java.util.Optional.of(usuarioEsperadoDe(participanteId));
         }
     }
+
+    /** La apertura automatica (R19-02) sobre los datos que se le den: el dueno o el rol del servicio. */
+    protected static bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente aperturaDelExpediente(
+            Datos datos) {
+        var repositorio = new ExpedienteRepositorio();
+        var outbox = new Outbox("garantia");
+        return new bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente(
+                datos,
+                new CU25DeclararIncumplimiento(datos, repositorio, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO),
+                repositorio,
+                outbox,
+                Reloj.delSistema());
+    }
+
+    /** Doble de aportes: la cuota del aviso se sigue debiendo tal cual. */
+    protected static bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora sigueDebiendo(
+            bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora c) {
+        return id -> deuda(c, c.montoPendiente().toString(), c.diasMora());
+    }
+
+    protected static bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Resultado deuda(
+            bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora c, String saldo, int dias) {
+        return bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Resultado.de(
+                new bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Lectura(
+                        c.obligacionId(),
+                        c.grupoId(),
+                        c.periodoId(),
+                        c.cupoId(),
+                        c.participanteId(),
+                        bo.aportaya.plataforma.dominio.Dinero.de(
+                                saldo, c.montoPendiente().moneda()),
+                        dias));
+    }
 }

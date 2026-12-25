@@ -1,0 +1,15 @@
+[0] generar_ddl.py
+[0] generar_semillas.py
+[0] catalogo_de_datos.py --escribir
+[0] catalogo_de_servicios.py --escribir
+[0] generar_compose.py --coolify
+[0] verificar_boveda.py
+[0] verificar_seguridad.py
+[0] verificar_criterios.py
+[0] verificar_carriles.py
+[0] verificar_matriz_negativa.py
+[0] verificar_narrativas.py
+[0] verificar_contratos_limites.py
+[0] inventario_endpoints.py --check
+[0] validar_flujos.py
+[0] verificar_rol_real.py
