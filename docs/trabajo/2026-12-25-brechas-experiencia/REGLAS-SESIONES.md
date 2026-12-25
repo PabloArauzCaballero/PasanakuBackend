@@ -330,7 +330,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 182 | PRODUCCIÓN | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas; una sola pieza común | E6 y dueñas de cada servicio |
 | 183 | TEST | Los mensajes de error entre servicios usan un texto propio y fijo, también en los registros | E6 |
 | 184 | PRODUCCIÓN | Un reclamo con devolución se cierra solo con la devolución de ese reclamo ya autorizada (provisional) | E5 |
-| 185 | TEST | Interruptor propio en el servidor para disolución y reemplazo, apagado por defecto | E12 |
+| 185 | TEST | Interruptores propios en el servidor para disolución y reemplazo, y para traspaso de cupo, apagados por defecto | E12 |
+| 186 | PRODUCCIÓN | Versión mínima de la app y aviso claro de actualizar | E2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
