@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS tarifas.cotizacion_comision (
   mostrada_al_usuario_en             TIMESTAMPTZ,
   aceptada_en                        TIMESTAMPTZ,
   clave_idempotencia                 VARCHAR(100) NOT NULL,
+  cotizada_por                       UUID,
+  huella_pedido                      CHAR(64),
   CONSTRAINT pk_cotizacion_comision PRIMARY KEY (id),
   CONSTRAINT ck_cotizacion_comision_referencia_tipo CHECK (referencia_tipo IN ('ENTREGA_FONDO', 'ORDEN_RECARGA', 'ORDEN_RETIRO', 'PAGO', 'PERIODO', 'TRANSACCION_BILLETERA'))
 );

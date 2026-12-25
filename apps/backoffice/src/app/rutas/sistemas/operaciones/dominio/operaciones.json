@@ -74962,7 +74962,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Calcular y guardar la comision de una operacion",
-    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07).",
+    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07). La pide quien opera su billetera (`BILLETERA_OPERAR`) o el servicio `publicidad` (`SERVICIO_PUBLICIDAD`), y ese servicio solo para el hecho `COMPRA_A_ALIADO`.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `cotizarComision`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -75045,6 +75045,13 @@
           "descripcion": "Campo cotizacionId de la operación"
         },
         {
+          "nombre": "montoBase",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoBase de la operación"
+        },
+        {
           "nombre": "montoComision",
           "tipo": "Dinero",
           "requerido": true,
@@ -75101,6 +75108,10 @@
     },
     "payloadRespuesta": {
       "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoBase": {
+        "monto": {},
+        "moneda": {}
+      },
       "montoComision": {
         "monto": {},
         "moneda": {}
@@ -75125,6 +75136,18 @@
         "http": 200,
         "condicion": "Cotizacion con su desglose y su vigencia",
         "siguiente": "devengar-comision"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 la misma peticion esta en proceso (reintentar con la misma clave) · AP-CU00-01 o AP-CU30-07 la clave ya identifica otro pedido de esta cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
