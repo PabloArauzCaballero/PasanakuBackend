@@ -185,7 +185,8 @@ class AlarmasContratoTest {
                         faltas.add(r.get("id") + "." + clave + ": parametro :" + p.group(1) + " sin declarar");
                     }
                 }
-                Matcher t = TABLA.matcher(sql);
+                // Lo que va entre comillas es un valor (el tipo de un evento), no una tabla.
+                Matcher t = TABLA.matcher(sql.replaceAll("'[^']*'", "''"));
                 while (t.find()) {
                     String referencia = t.group(1) + "." + t.group(2);
                     if (esEsquemaDeServicio(t.group(1)) && !tablas.contains(referencia)) {
