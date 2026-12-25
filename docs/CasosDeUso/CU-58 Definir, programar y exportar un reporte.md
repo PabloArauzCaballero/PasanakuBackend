@@ -218,7 +218,7 @@ Entonces se lista sin parámetros y el catálogo no falla
 
 Dado un indicador con menos casos que su mínimo
 Cuando se corre el reporte de indicadores sembrado
-Entonces el valor y la variación salen vacíos y dice por qué
+Entonces el valor sale vacío y dice por qué
 ```
 
 ## Ver también

@@ -71,6 +71,18 @@ public record PeriodoDeTablero(String codigo, Periodo rango) {
         return List.copyOf(cerrados);
     }
 
+    /** Lo que cerro en los ultimos {@code dias} dias, del mas viejo al mas nuevo: cada dia, y el mes y el año si cerraron. */
+    public static List<PeriodoDeTablero> cerradosEnLosUltimos(int dias, LocalDate hoy) {
+        if (dias < 1) {
+            throw new ErrorDeDominio("La ventana es de al menos un dia.");
+        }
+        var cerrados = new ArrayList<PeriodoDeTablero>();
+        for (int atras = dias - 1; atras >= 0; atras--) {
+            cerrados.addAll(cerradosAl(hoy.minusDays(atras)));
+        }
+        return List.copyOf(cerrados);
+    }
+
     /**
      * El relleno: los ultimos {@code dias} dias cerrados, los ultimos {@code meses} meses cerrados y los años cerrados
      * que esos meses tocan. Recalcular un periodo ya guardado no lo pisa, asi que el relleno es idempotente.

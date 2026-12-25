@@ -122,7 +122,7 @@ class CU58SemillasTest extends BaseDeAuditoria {
 
     @Test
     @DisplayName(
-            "Dado un indicador con menos casos que su mínimo · Cuando se corre el reporte de indicadores sembrado · Entonces el valor y la variación salen vacíos y dice por qué")
+            "Dado un indicador con menos casos que su mínimo · Cuando se corre el reporte de indicadores sembrado · Entonces el valor sale vacío y dice por qué")
     void elReporteDeIndicadoresNoSacaLoQueLaPantallaOculta() throws IOException {
         sembrar();
         UUID definicion = fixtura.definicion("REPORTE_OCULTO_49", "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
