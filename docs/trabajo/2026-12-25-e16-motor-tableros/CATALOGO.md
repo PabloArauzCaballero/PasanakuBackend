@@ -4,8 +4,8 @@
 Estado: **igual** (ya existe) · **v2** (existe y cambia de fórmula: sube la versión) · **nuevo** · **espera** (depende de otra sesión).
 
 Reglas para todos: el dinero sale del mayor, por moneda y sin convertir. Los importes que no son del mayor
-(deuda, facturas, presupuesto) lo dicen en su nombre. Sin dato se muestra el motivo. Un desglose con menos de 5 casos
-se oculta, y también el siguiente más chico si el oculto se pudiera deducir restando.
+(deuda, facturas, presupuesto) lo dicen en su nombre. Sin dato se muestra el motivo. Un desglose con menos de 5
+**personas distintas** se oculta, y también el siguiente más chico si el oculto se pudiera deducir restando (ADR-098).
 
 ## Finanzas y tesorería — dueño: Tesorería
 
@@ -32,13 +32,13 @@ se oculta, y también el siguiente más chico si el oculto se pudiera deducir re
 
 | Código | Fórmula en palabras | Fuente | Estado |
 |---|---|---|---|
-| COMISIONES_COBRADAS | Haber menos debe de las cuentas 4.1 | mayor | v2: el texto pasa a decir lo que se calcula |
+| COMISIONES_COBRADAS | Haber menos debe de las cuentas 4.1.01 y 4.1.02 | mayor | v2: el texto pasa a decir lo que se calcula; incompleto hasta el arreglo de E15 |
 | INGRESOS_PUBLICIDAD | Haber menos debe de las cuentas 4.2 | mayor | nuevo, espera a E8 |
 | INGRESOS_TOTALES | Haber menos debe de las cuentas 4 | mayor | nuevo |
-| GASTOS_TOTALES | Debe menos haber de las cuentas 5 | mayor | nuevo |
-| RESULTADO | Ingresos menos gastos; no se publica si falta uno | mayor | nuevo |
+| GASTOS_TOTALES | Debe menos haber de las cuentas 5 | mayor | nuevo; no definitivo hasta que el ERP asiente |
+| RESULTADO | Ingresos menos gastos; no se publica si falta uno | mayor | nuevo; no definitivo hasta que el ERP asiente |
 | SALDO_SIN_IDENTIFICAR | Saldo de la cuenta 2.1.04 al cierre | mayor | nuevo |
-| OPERACIONES_SIN_ASIENTO | Operaciones aplicadas que no dejaron asiento (se espera 0) | nucleo-financiero | nuevo, con E15 |
+| OPERACIONES_SIN_ASIENTO | La misma cuenta de «movimientos por revisar» de E11; las que no tienen regla contable, aparte | nucleo-financiero | nuevo, con E11 y E15 |
 | CIERRES_CUADRADOS | Días cerrados que cuadraron, sobre días del período | nucleo-financiero | nuevo |
 | POR_COBRAR_VENCIDO | Facturas a clientes vencidas sin cobrar (auxiliar) | erp | nuevo, con E14 |
 | POR_PAGAR_VENCIDO | Facturas de proveedores vencidas sin pagar (auxiliar) | erp | nuevo, con E14 |
@@ -62,7 +62,7 @@ se oculta, y también el siguiente más chico si el oculto se pudiera deducir re
 | ALERTAS_ABIERTAS | Alertas de monitoreo sin cerrar al cierre, por severidad | cumplimiento | nuevo |
 | CASOS_FUERA_DE_PLAZO | Casos abiertos con el plazo vencido | cumplimiento | nuevo |
 | COINCIDENCIAS_SIN_REVISAR | Coincidencias en listas pendientes | cumplimiento | nuevo |
-| REPORTES_EN_PLAZO | Reportes al regulador enviados a tiempo, sobre los que vencían | cumplimiento | nuevo |
+| REPORTES_EN_PLAZO | Reportes al regulador enviados a tiempo, sobre los que vencían, sin contar los de operación sospechosa | cumplimiento | nuevo |
 | REQUERIMIENTOS_VENCIDOS | Pedidos de autoridad sin responder fuera de plazo | cumplimiento | nuevo |
 | CAPACITACIONES_APROBADAS | Capacitaciones aprobadas en el período | cumplimiento | nuevo |
 

@@ -1,7 +1,7 @@
 # Plan — Motor de tableros del negocio (E16)
 
 - Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-10-16-tableros-por-rol`
-- Rama: `claude/e16-motor-tableros-20261225` · ADR-098 · CU: números a pedir a la orquestadora · Revisa: R6
+- Rama: `claude/e16-motor-tableros-20261225` · ADR-098 · CU-240 a 243 · Revisa: R6
 - Resultado observable: cada cargo entra al backoffice, ve los números de su área con su evolución, arma su propio tablero sin ayuda de sistemas, lo comparte con un cargo y lo baja en CSV o PDF.
 - Kill-test: una persona de Soporte obtiene un importe de Tesorería por la API, por un tablero compartido o por un reporte; o el valor de un día no coincide con la consulta directa al mayor.
 - Hechos: [INVENTARIO.md](./INVENTARIO.md) · Indicadores: [CATALOGO.md](./CATALOGO.md)
@@ -10,11 +10,13 @@
 1. **Sin servicio nuevo.** Se amplía CU-98 en `auditoria`: guarda el catálogo, las fotos, los tableros, las metas y los avisos.
 2. **Cada servicio calcula lo suyo** y lo publica por outbox. Ninguno lee la base de otro. El dinero lo calcula solo `nucleo-financiero`, desde el mayor.
 3. **Foto diaria:** el trabajo publica cada día los últimos 7 días cerrados. Repetir no duplica; si un valor cambió, se guarda como corrección con su fecha y la anterior queda.
-4. **Valor en vivo:** cada servicio publica el período en curso cada 15 minutos; se guarda aparte, marcado «en curso» y con su hora.
+4. **Valor en vivo:** solo cantidades de toda la plataforma en temas no sensibles, cada 15 minutos, aparte y con su hora. Los importes salen con el día cerrado (R6: restar dos fotos descubre una operación).
 5. **Sin dato:** se publica el motivo por un tema nuevo, para no romper a quien ya consume el actual. Un día sin foto es un hueco en el gráfico.
 6. **Moneda:** es parte de la identidad del valor. Una cifra por moneda, nunca sumadas.
 7. **Permiso:** área por cargo, comprobada en el servidor al leer el indicador. Compartir un tablero no da permiso: quien no puede ver un indicador recibe «sin permiso» en esa tarjeta.
 8. **Gráficos:** componentes propios en `packages/ui` sobre SVG (línea, barras, cifra, tabla), sin librería nueva. Cada uno con su tabla equivalente.
+
+9. **Privacidad:** el mínimo cuenta personas distintas y el ocultamiento se decide una vez, al guardar. Detalle en el ADR-098.
 
 ## Alcance
 - IN: `auditoria` (CU-98 y lo nuevo), los calculadores de cada servicio, `comun-mensajeria` y `comun-dominio` en lo de indicadores, `rutas/tablero`, componentes de gráfico, semillas 19 y 23.
@@ -49,24 +51,28 @@
 **Estado:** TODO
 
 ### H1.S1 — Corregir lo que hoy muestra de más o mal
-**CA:** nadie ve un valor que debía ir oculto. **DoD:** pruebas que fallan sin el arreglo. **Estado:** TODO
+**CA:** nadie ve un valor que debía ir oculto. **DoD:** pruebas que fallan sin el arreglo. **Estado:** TODO (falta M4, que espera a E13)
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reporte de indicadores con mínimo de casos y área (C1) | Un valor con 3 casos no sale en el archivo | `:servicios:auditoria:test --tests '*CU58*'` | TODO |
-| H1.S1.M2 | Mínimo por punto de la serie y sin la cantidad exacta (C2, C3) | El punto con 3 casos sale oculto | `:servicios:auditoria:test --tests '*CU98*'` | TODO |
-| H1.S1.M3 | Serie y variación por versión (C4) | Con dos versiones no hay variación y el corte se marca | mismo comando | TODO |
-| H1.S1.M4 | Áreas por cargo (C5, C6), con los permisos de E13 | Contabilidad no recibe Sistemas; Dirección recibe todo | prueba web de autorización negativa | TODO |
+| H1.S1.M1 | Reporte de indicadores con mínimo de casos (C1); el área va en M4 | Un valor con 3 casos no sale en la consulta | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` → `evidencia/h1-s1-verde.txt` | HECHO |
+| H1.S1.M2 | Mínimo por punto de la serie y sin la cantidad exacta (C2, C3) | El punto con 3 casos no sale | `:servicios:auditoria:integrationTest --tests '*CU98*'` | HECHO |
+| H1.S1.M3 | Serie y variación por versión (C4) | Con dos versiones no hay variación y cada punto dice la suya | mismo comando | HECHO |
+| H1.S1.M4 | Áreas por cargo (C5, C6), cuando los permisos de E13 estén en `dev` | Contabilidad no recibe Sistemas; Dirección recibe todo; nadie pierde el tablero que usa | prueba web de autorización negativa | TODO |
+| H1.S1.M5 | Un mes no se compara con un día (C16) | La serie trae una sola granularidad y la variación usa el período inmediato | `:servicios:auditoria:integrationTest --tests '*CU98*'` | HECHO |
+| H1.S1.M6 | La pantalla de reportes no promete un archivo (C17) | No ofrece formato y lo dice | `visual-reportes.e2e.ts` y pruebas de la pantalla | HECHO |
 
 ### H1.S2 — Foto, corrección, motivo y valor en vivo
 **CA:** un día perdido aparece al día siguiente. **DoD:** pruebas de integración. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | ADR-098 | Explica por qué no hay servicio ni librería nueva | archivo en `docs/Arquitectura` | TODO |
+| H1.S2.M1 | ADR-098, con los diez puntos de R6 | Está escrito y responde a cada punto | archivo en `docs/Arquitectura` | HECHO |
 | H1.S2.M2 | Esquema: moneda, corrección, motivo, valor en curso | Verificación de deriva en verde | `scripts/generar_ddl.py` y deriva | TODO |
 | H1.S2.M3 | Recuperar los últimos 7 días (incluye `kyc`) | Con el trabajo apagado 3 días, las fotos reconstruibles vuelven | `:plataforma:comun-mensajeria:test` | TODO |
 | H1.S2.M4 | Motivo de sin dato | La API dice el motivo y nunca 0 | prueba de contrato en los dos lados | TODO |
 | H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | prueba de integración | TODO |
-| H1.S2.M6 | Valor en curso cada 15 minutos | Sale marcado y con su hora | prueba de integración | TODO |
+| H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
+| H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto | prueba de integración | TODO |
+| H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
 | H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor | prueba con Kafka real | TODO |
 
 ### H1.S3 — Indicadores y pantalla de Finanzas
@@ -105,9 +111,10 @@
 | H3.S1.M3 | Cumplimiento y Soporte | Ningún dato de reportes reservados | pruebas de `cumplimiento` | TODO |
 | H3.S1.M4 | Operaciones | Coincide con la consulta directa | pruebas de `kyc` y `notificaciones` | TODO |
 | H3.S1.M5 | Marketing | Coincide con la medición de E8 | pruebas de `publicidad` | TODO |
-| H3.S1.M6 | Comercial, con la retención corregida (C7) | Se publica cuando pasaron los 60 días | pruebas de `grupos` | TODO |
+| H3.S1.M6 | Comercial | Coincide con la consulta directa | pruebas de `grupos` | TODO |
 | H3.S1.M7 | Sistemas y Dirección | Dirección ve de todas las áreas | prueba web | TODO |
 | H3.S1.M8 | Descarga en CSV y PDF | Lo oculto en pantalla sale oculto | prueba del archivo | TODO |
+| H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración, con la pieza que se acuerde con E15 | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,6 +1,7 @@
 # Inventario — tableros, indicadores y fórmulas que ya existen (E16)
 
-Base: `origin/dev` en `d3d7f9ca5`. Todo está **leído en el código, sin ejecutar** (peldaño `DISCOVERED`).
+Base: `origin/dev` en `d3d7f9ca5`. Leído en el código, salvo C2, C3, C4 y C16, que se
+**reprodujeron** contra PostgreSQL (`evidencia/h1-s1-rojo.txt`), y la consulta de C1.
 
 ## 1. Qué hay
 
@@ -28,7 +29,7 @@ No hace falta un servicio nuevo.
 
 | # | Qué pasa | Dónde | Efecto |
 |---|---|---|---|
-| C1 | **El reporte «Indicadores de plataforma» saca el valor crudo**, sin el mínimo de casos ni el filtro por área | `19-reportes-y-retencion.json`, `consulta_base` | Lo que la pantalla oculta se baja en un archivo |
+| C1 | **El reporte «Indicadores de plataforma» saca el valor crudo**, sin el mínimo de casos ni el filtro por área | `19-reportes-y-retencion.json`, `consulta_base` | Fuga latente: hoy CU-58 no genera el archivo (C17), pero saldría el día que lo genere |
 | C2 | **La serie no aplica el mínimo de casos en cada punto**: solo mira el período pedido | `IndicadorRepositorio.serieDe` | Se ven valores viejos que debían ir ocultos |
 | C3 | Con el valor oculto se devuelve igual la cantidad exacta de casos | `CU98PublicarTablero.publicar` | Dice «son 3» |
 | C4 | **La serie y la variación mezclan versiones de la definición** | `serieDe`, `anteriorA` no miran la versión | Un cambio de fórmula parece una mejora |
@@ -43,6 +44,8 @@ No hace falta un servicio nuevo.
 | C13 | «Recaudado» sale de pagos en `cierre_diario` y del mayor en los tableros | esquema, regla 91.1.5 | Dos fuentes para el mismo dinero |
 | C14 | Hay dos tablas de tickets: `auditoria.ticket_soporte` y `conversaciones.ticket_atencion` (rama de E5) | esquema | Soporte puede contarse dos veces |
 | C15 | En `dev` no encontré quién registre el asiento de un **retiro**; el indicador lo busca en el mayor | `CU11RetirarSaldo`, `ResolucionDeRetiro` | «Saldo retirado» queda sin dato hasta que entre lo de E1 (`AsientoEspejoDeSalida`) |
+| C16 | **Un mes se compara con un día**: los períodos se comparan como texto y «2026-10-31» es menor que «2026-11» | `IndicadorRepositorio.serieDe` | La variación del mes sale mal y la serie mezcla días y meses |
+| C17 | CU-58 registra la exportación pero no genera ni entrega ningún archivo; la pantalla ofrecía el formato y prometía «archivos cifrados» | `CU58EjecutarReporte`, `formulario-de-ejecucion.ts` | Nadie puede bajar un reporte |
 
 ## 3. Lo que falta
 

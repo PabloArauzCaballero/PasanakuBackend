@@ -1,0 +1,10 @@
+CU58SemillasTest 4 mal 1
+  - Dado un indicador con menos casos que su mínimo · Cuando se corre el reporte de indicadores sembrado · Entonces el valor, la meta  => java.lang.AssertionError: Expecting actual: "REPORTE_OCULTO_49|reporte oculto 49|91.0000|PORCENTAJE|90.0000||2026-12-25T05:26:51.718390Z" not to contain: ["91", "90.0"] but found: ["91", "90.0"]
+CU98SerieHonestaTest 6 mal 6
+  - Dado un período recalculado con la fórmula nueva · Cuando se pide la serie · Entonces sale un solo punto de ese período, el de la  => org.opentest4j.AssertionFailedError: Expecting actual: [(4.0000, "v2"), (8.0000, "v1")] to contain exactly (and in same order): [(4.0000, "v2")] but some elements were not expected: [(8.0000, "v1")]
+  - Dado un cambio de fórmula · Cuando se publica el primer período con la nueva · Entonces no hay variación contra la vieja y cada pu => java.lang.AssertionError: Expecting an empty Optional but was containing value: -40.00
+  - Dado un período anterior sin foto · Cuando se publica el actual · Entonces no hay variación: el valor de dos períodos atrás no es  => java.lang.AssertionError: Expecting an empty Optional but was containing value: 50.00
+  - Dado un indicador oculto · Cuando se publica · Entonces tampoco se dice cuántos casos eran => java.lang.AssertionError: Expecting an empty Optional but was containing value: 3
+  - Dado un mes anterior por debajo del mínimo · Cuando se publica el mes actual · Entonces ese punto no sale en la serie ni se deja d => org.opentest4j.AssertionFailedError: Expecting actual: ["2050-01", "2050-02"] to contain exactly (and in same order): ["2050-01"] but some elements were not expected: ["2050-02"]
+  - Dado un indicador con foto diaria y mensual · Cuando se publica el mes · Entonces la serie trae meses y la variación compara contr => org.opentest4j.AssertionFailedError: Expecting actual: ["2052-01", "2052-01-31"] to contain exactly (and in same order): ["2052-01"] but some elements were not expected: ["2052-01-31"]
+integrationTest TOTAL 21 mal 7

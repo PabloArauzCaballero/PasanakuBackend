@@ -1,0 +1,11 @@
+Rama claude/e16-motor-tableros-20261225-h2, commit a3e3e6940 (2026-12-25)
+
+Completas, antes de sumar las 2 pruebas de rol real:
+  :plataforma:comun-dominio:test 112 · :servicios:auditoria: test 92, webTest 101, integrationTest 120 -> 425, 0 fallas
+Dirigidas, con svc_auditoria: integrationTest CU98, CUIndicadoresRolReal, CU58Semillas -> 0 fallas
+check de auditoria y comun-dominio, testBarrido -> BUILD SUCCESSFUL
+verificar_boveda, verificar_criterios, verificar_seguridad, matriz_negativa, contratos_limites, inventario_endpoints,
+validar_flujos, pruebas_web, generar_gateway --verificar -> salida 0
+Semilla 19 sobre una base con la version vieja: 1a corrida INSERT 0 1, 2a INSERT 0 0, 10 definiciones
+Backoffice: tipos 0 · lint limpio · 130 pruebas de configuracion y explicaciones · 4 de accesibilidad
+Visual: e2e/visual-reportes.e2e.ts 12 de 12, tres anchos y dos temas, capturas miradas
