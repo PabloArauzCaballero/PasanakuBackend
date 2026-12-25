@@ -43,6 +43,7 @@ public final class SolicitudDeRetiro {
     private final MonitoreoDeRetiros monitoreo;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final CupoDeRetiro cupo = new CupoDeRetiro();
     private final Counter retirosSolicitados;
     private final Counter retirosAutorizados;
     private final Counter retirosRechazados;
@@ -124,7 +125,7 @@ public final class SolicitudDeRetiro {
                         retirosRechazados.increment();
                         throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
                     }
-                    return retenerYOrdenar(dsl, cuenta, entrada, destino.bloqueadoHasta(), ctx, ahora);
+                    return retenerYOrdenar(dsl, cuenta, entrada, destino.bloqueadoHasta(), ctx);
                 }));
     }
 
@@ -178,7 +179,7 @@ public final class SolicitudDeRetiro {
 
             resolucion.exigirAsentable(dsl, cuenta.id(), entrada.costo());
 
-            return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx, ahora);
+            return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx);
         });
     }
 
@@ -188,9 +189,14 @@ public final class SolicitudDeRetiro {
             CuentaBilleteraRepositorio.Cuenta cuenta,
             CU11RetirarSaldo.EntradaRetiro entrada,
             Optional<OffsetDateTime> enfriamientoHasta,
-            ContextoSesion ctx,
-            OffsetDateTime ahora) {
-        limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
+            ContextoSesion ctx) {
+        // Con la cuenta ya bloqueada, y el mismo instante para comparar y para anotar: quien espero el bloqueo no se
+        // compara
+        // contra el dia en que empezo a esperar.
+        OffsetDateTime momento = reloj.ahora().atOffset(ZoneOffset.UTC);
+        cupo.anotar(dsl, cuenta, momento, momento);
+        limites.exigirDentroDe(
+                dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx, momento.toInstant());
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 
@@ -232,7 +238,8 @@ public final class SolicitudDeRetiro {
                 entrada.claveIdempotencia(),
                 estadoInicial.name(),
                 entrada.cotizacionId(),
-                ahora);
+                momento);
+        cupo.anotar(dsl, cuenta, momento, momento);
 
         outbox.emitir(
                 dsl,
@@ -242,8 +249,11 @@ public final class SolicitudDeRetiro {
                         ordenId,
                         Map.of(
                                 "cuentaBilleteraId", cuenta.id().toString(),
+                                "usuarioId", ctx.usuarioId().toString(),
+                                "titularTipo", cuenta.titularTipo(),
                                 "monto", entrada.monto().toString(),
-                                "neto", neto.toString()),
+                                "neto", neto.toString(),
+                                "moneda", entrada.monto().moneda().name()),
                         UUID.fromString(ctx.traza().id())));
 
         retirosSolicitados.increment();

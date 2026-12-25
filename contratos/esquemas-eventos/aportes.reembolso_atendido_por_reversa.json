@@ -24,6 +24,9 @@
     },
     "solicitadoPor": {
       "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
     }
   },
   "required": [

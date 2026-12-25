@@ -2,22 +2,15 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes.Resultado;
-import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
-import bo.aportaya.nucleofinanciero.dominio.Partida;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.jooq.Record;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * B-47 · contra-asiento del reverso en los bordes: dolares, restitucion y reverso de un reverso. Ayudantes en {@link BaseDeContraAsiento}.
+ * B-47 · contra-asiento del reverso en los bordes: dolares y restitucion. Ayudantes en {@link BaseDeContraAsiento}.
  */
 class CU14ContraAsientoBordesTest extends BaseDeContraAsiento {
 
@@ -92,82 +85,5 @@ class CU14ContraAsientoBordesTest extends BaseDeContraAsiento {
                         ap.transaccion()))
                 .isZero();
         assertThat(saldoDelLibro(ap.aporte().billeteraDelGrupo())).isEqualByComparingTo("0.00");
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un reverso ya ejecutado que no es de una cuota · Cuando se reversa el reverso · Entonces el mayor y la billetera vuelven al efecto de la operación original")
-    void reversoDeUnReverso() {
-        Aplicado ap = ajusteAplicado("150.00");
-        var primero = autorizar(
-                solicitar(ap.transaccion(), "b47-rr1-" + UUID.randomUUID(), operador(fixtura.usuario())),
-                fixtura.usuario());
-        UUID contra1 = contraAsientosDe(ap.asiento()).get(0);
-
-        var segundo = autorizar(
-                solicitar(primero.transaccionReversoId(), "b47-rr2-" + UUID.randomUUID(), operador(fixtura.usuario())),
-                fixtura.usuario());
-
-        // El reverso del reverso tiene su propio contra-asiento: el inverso del primer contra-asiento.
-        List<UUID> contra2 = contraAsientosDe(contra1);
-        assertThat(contra2).hasSize(1);
-        assertThat(lineasDe(contra2.get(0))).containsExactlyElementsOf(lineasDe(ap.asiento()));
-        assertThat((UUID) dsl.fetchOne(
-                                "SELECT asiento_contable_id FROM nucleo_financiero.transaccion_billetera WHERE id = ?",
-                                segundo.transaccionReversoId())
-                        .get(0))
-                .isEqualTo(contra2.get(0));
-        // Neto de las tres: el efecto del aporte original, en billetera y en el mayor.
-        assertThat(saldoDelLibro(ap.aporte().billetera())).isEqualByComparingTo("850.00");
-        assertThat(saldoDelLibro(ap.aporte().billeteraDelGrupo())).isEqualByComparingTo("150.00");
-        Record c = cuadre(ap.transaccion(), primero.transaccionReversoId(), segundo.transaccionReversoId());
-        assertThat(c.get("mayor_debe", BigDecimal.class))
-                .isEqualByComparingTo(c.get("billetera_movida", BigDecimal.class));
-    }
-
-    /** Un ajuste entre las dos billeteras de {@code aporteAplicado}, con su asiento: un movimiento sin cuota detras. */
-    private Aplicado ajusteAplicado(String monto) {
-        Aplicado cuota = aporteAplicado("1.00");
-        autorizar(
-                solicitar(cuota.transaccion(), "b47-rr0-" + UUID.randomUUID(), operador(fixtura.usuario())),
-                fixtura.usuario());
-        var codigos = lineasDe(cuota.asiento()).stream()
-                .collect(java.util.stream.Collectors.toMap(
-                        l -> l.split("\\|")[1].equals("0.00") ? "haber" : "debe", l -> l.split("\\|")[0]));
-        var bob = bo.aportaya.plataforma.dominio.Moneda.BOB;
-        var importe = bo.aportaya.plataforma.dominio.Dinero.de(monto, bob);
-        UUID id = UUID.randomUUID();
-        var ctx = operador(fixtura.usuario());
-        return transaccion.execute(t -> new bo.aportaya.plataforma.datos.Datos(dsl).conContexto(ctx, d -> {
-            var asiento = mayorCU()
-                    .ejecutar(
-                            d,
-                            new EntradaAsiento(
-                                    OrigenAsiento.AJUSTE,
-                                    id,
-                                    List.of(
-                                            new Partida(codigos.get("debe"), importe.monto(), BigDecimal.ZERO, bob),
-                                            new Partida(codigos.get("haber"), BigDecimal.ZERO, importe.monto(), bob)),
-                                    "Ajuste sintetico",
-                                    Optional.empty()),
-                            ctx)
-                    .asientoId();
-            libroReal.registrarVinculada(
-                    d,
-                    id,
-                    "AJUSTE_OPERATIVO",
-                    "AJUSTE",
-                    UUID.randomUUID(),
-                    "API",
-                    importe,
-                    "ajuste:" + id,
-                    Optional.empty(),
-                    List.of(
-                            Pata.debito(cuota.aporte().billetera(), importe, "Ajuste"),
-                            Pata.credito(cuota.aporte().billeteraDelGrupo(), importe, "Ajuste")),
-                    new Vinculos(Optional.empty(), Optional.of(asiento)),
-                    java.time.OffsetDateTime.now());
-            return new Aplicado(cuota.aporte(), id, asiento);
-        }));
     }
 }

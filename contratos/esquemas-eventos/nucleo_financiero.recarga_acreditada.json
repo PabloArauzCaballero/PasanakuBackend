@@ -18,6 +18,9 @@
     },
     "transaccionId": {
       "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
     }
   },
   "required": [
@@ -25,7 +28,8 @@
     "cuentaBilleteraId",
     "moneda",
     "monto",
-    "transaccionId"
+    "transaccionId",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

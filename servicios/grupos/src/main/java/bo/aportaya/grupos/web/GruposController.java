@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -180,15 +181,8 @@ public class GruposController extends RutasAOtrosServicios {
 
         var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
         var pagos = pagosParaIrse(participanteId);
-        var salida = cu65.solicitar(
-                MapeoDeGrupos.entradaDeRetiro(
-                                participanteId,
-                                cuerpo.getMotivo(),
-                                java.util.Optional.ofNullable(cuerpo.getMontoQueVio()),
-                                pagos,
-                                aportesLeidosEn)
-                        .conClave(idempotencyKey),
-                ctx);
+        var pedido = MapeoDeGrupos.pedidoDeRetiro(participanteId, cuerpo, idempotencyKey, pagos, aportesLeidosEn);
+        var salida = cu65.solicitar(pedido, ctx);
 
         return MapeoDeGrupos.retirado(
                 salida.solicitudId(), salida.posicion().tipo().name());
@@ -258,8 +252,13 @@ public class GruposController extends RutasAOtrosServicios {
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
+    /**
+     * CU-134 (D-6, D-10): aportes la pregunta con la sesion de quien paga; sin esta apertura una cuenta suspendida no podia
+     * pagar su cuota y caia en mora. Solo dice si el participante es de quien pregunta y si el periodo admite pago.
+     */
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
     public ResponseEntity<AdmisibilidadDePago> consultarAdmisibilidadDePago(UUID participanteId, UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
         var a = consultas.admisibilidadDePago(participanteId, periodoId, sesion.actual());

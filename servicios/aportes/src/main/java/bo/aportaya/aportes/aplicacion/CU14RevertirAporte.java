@@ -13,13 +13,11 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -94,6 +92,7 @@ public class CU14RevertirAporte {
     public record Salida(Resultado resultado, Optional<UUID> pagoId, Optional<String> estadoDeLaObligacion) {}
 
     private final Datos datos;
+    private final PagoRepositorio pagos;
     private final ReversaDePagoRepositorio reversas;
     private final ObligacionRepositorio obligaciones;
     private final Consumidos consumidos;
@@ -115,6 +114,7 @@ public class CU14RevertirAporte {
             MoraDeCuotasVencidas mora,
             Reloj reloj) {
         this.datos = datos;
+        this.pagos = pagos;
         this.reversas = reversas;
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
@@ -187,7 +187,7 @@ public class CU14RevertirAporte {
             var deshechos = reembolsos.deshacerAprobados(
                     dsl, obligacion.get(), pagoId.get(), CierreDeReembolsos.ATENDIDO_POR_LA_REVERSA, e.correlationId());
             cerrados.addAll(deshechos);
-            CierreDeReembolsos.avisar(dsl, outbox, obligacion.get(), cerrados, e.correlationId());
+            reembolsos.avisar(dsl, outbox, obligacion.get(), cerrados, e.correlationId());
 
             var o = deshechos.isEmpty()
                     ? obligacion.get()
@@ -225,25 +225,8 @@ public class CU14RevertirAporte {
                             .formatted(o.id(), e.transaccionOriginalId()),
                     "Reversa CU-14 de la billetera (P-22)",
                     ahora);
-            // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a
-            // deberse.
-            // Que alguien avise a la persona o que el recargo espere ese aviso es DECISION_REQUIRED (Pablo); hoy no hay
-            // consumidor.
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "aportes.aporte_revertido",
-                            "obligacion_aporte",
-                            o.id(),
-                            Map.of(
-                                    "pagoId", pagoId.get().toString(),
-                                    "obligacionId", o.id().toString(),
-                                    "transaccionOriginalId",
-                                            e.transaccionOriginalId().toString(),
-                                    "monto", e.monto().toString(),
-                                    "moneda", e.monto().moneda().name(),
-                                    "estadoDeLaObligacion", estadoNuevo),
-                            e.correlationId()));
+            // R8-25 · en la MISMA transaccion. Si el recargo espera ese aviso sigue siendo DECISION_REQUIRED (Pablo).
+            outbox.emitir(dsl, AvisoDeAporteRevertido.de(dsl, pagos, reversas, e, pagoId.get(), o.id(), estadoNuevo));
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });
     }

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS aportes.historial_estado_reembolso (
   estado_nuevo                       VARCHAR(15) NOT NULL,
   ejecutado_por                      UUID,
   fecha_hora                         TIMESTAMPTZ NOT NULL,
+  motivo                             VARCHAR(300),
   CONSTRAINT pk_historial_estado_reembolso PRIMARY KEY (id)
 );
 

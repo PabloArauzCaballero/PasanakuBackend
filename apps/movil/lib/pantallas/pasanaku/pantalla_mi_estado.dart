@@ -16,6 +16,8 @@ import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
+import 'expediente/acceso_a_los_expedientes.dart';
+import 'expediente/dominio/mis_expedientes.dart';
 import 'textos.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -81,6 +83,7 @@ class PantallaMiEstado extends ConsumerWidget {
               alRefrescar: () async {
                 ref.invalidate(estadoDelParticipanteProvider(participanteId));
                 ref.invalidate(restriccionVigenteProvider(usuarioId));
+                ref.invalidate(misExpedientesProvider);
                 _volverAPedirLaCuota(ref);
                 await Future.wait<void>([
                   ref
@@ -97,13 +100,13 @@ class PantallaMiEstado extends ConsumerWidget {
                 ]);
               },
               padding: const EdgeInsets.all(Espacio.s4),
-              // Un solo hijo: la pantalla es corta y el contenido se construye entero, como
-              // cuando era un `SingleChildScrollView` (la lectura del lector de pantalla y las
-              // pruebas ven todo sin tener que desplazarse).
+              // Un solo hijo: la pantalla es corta y se construye entera, así el lector de
+              // pantalla y las pruebas ven todo sin desplazarse.
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const AccesoALosExpedientes(),
                     MarcaDeTutorial(
                       id: 'pasanaku.mi-estado',
                       hijo: EstadoDePantalla<EstadoDelParticipante>(

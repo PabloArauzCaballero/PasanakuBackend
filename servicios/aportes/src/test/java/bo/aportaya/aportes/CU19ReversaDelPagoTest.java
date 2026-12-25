@@ -68,6 +68,10 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
                 .isEqualByComparingTo(pagosVigentes(c.obligacion()));
         assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
         for (UUID reembolso : cerrados) {
+            assertThat(contar(
+                            "SELECT count(*)::int FROM aportes.historial_estado_reembolso WHERE reembolso_id = ? AND estado_nuevo = 'RECHAZADO' AND motivo IN ('Atendido por el reverso de la cuota', 'Esa plata ya se devolvio por otra via')",
+                            reembolso))
+                    .isEqualTo(1);
             assertThat(estadoDelReembolso(reembolso)).isEqualTo("RECHAZADO");
         }
     }
@@ -88,6 +92,12 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         quedoDevueltaUnaVez(c, uno, otro);
         assertThat(eventos(AVISO, uno)).isEqualTo(1);
         assertThat(eventos(AVISO, otro)).isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ? AND payload->>'usuarioId' = ?",
+                        AVISO,
+                        uno,
+                        c.usuario().toString()))
+                .isEqualTo(1);
         assertThat(contar(
                         "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'reembolso' AND entidad_id = ? AND motivo = 'ATENDIDO_POR_LA_REVERSA'",
                         uno))
@@ -163,7 +173,6 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         assertThat(estadoDelPago(segundo)).isEqualTo("ACREDITADO");
         assertThat(estadoDelReembolso(delSegundo)).isEqualTo("SOLICITADO");
         assertThat(pagadoDe(cuota.id())).isEqualByComparingTo("250.00");
-        // El mismo pago en otro aviso: ya no esta en pie, y no se toca el que queda.
         assertThat(revertir(reversoDelPago(primero, cuota.id(), "250.00")).resultado())
                 .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
         assertThat(estadoDelPago(segundo)).isEqualTo("ACREDITADO");

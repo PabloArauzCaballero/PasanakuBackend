@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Condicion 178 · {@code aportes} no sabe volver atras un reverso: el libro no lo deshace a medias. */
+/** Condicion 178 · R-BIL-53: ningun reverso se deshace, y el rechazo dice que hacer segun lo que era y si sigue en pie. */
 class CU14ReversoDeUnReversoTest extends BaseDeReparto {
 
     private UUID pedir(UUID transaccion) {
@@ -81,17 +81,22 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                         reverso,
                         fixtura.usuario())))
                 .hasMessageContaining("R-BIL-53");
+        assertThat(org.assertj.core.api.Assertions.catchThrowable(() -> dslFixtura.execute(
+                        "UPDATE nucleo_financiero.reverso_transaccion SET transaccion_original_id = ? WHERE transaccion_reverso_id = ?",
+                        reverso,
+                        reverso)))
+                .hasMessageContaining("R-BIL-53");
         assertThat(loMovido(quien)).isEqualTo(antes);
     }
 
     @Test
     @DisplayName(
-            "Dado el reverso de una cuota, o el de su reembolso · Cuando se pide o se autoriza deshacerlo · Entonces se rechaza con AP-CU14-01, dice qué hacer y no se mueve nada")
+            "Dado el reverso de cualquier operación · Cuando se pide o se autoriza deshacerlo · Entonces se rechaza con AP-CU14-01, dice qué hacer y no se mueve nada")
     void noSeDeshace() {
         var quien = aporte("1000.00");
         var cuota = cobrado(quien, "100.00");
         procesar(cuota);
-        seRechaza(quien, reversar(transaccion("aporte-cobrado:" + cuota.pagoId())), "registra la cuota de nuevo");
+        seRechaza(quien, reversar(transaccion("aporte-cobrado:" + cuota.pagoId())), "pagar la cuota de nuevo");
 
         var otra = cobrado(quien, "100.00");
         procesar(otra);
@@ -101,5 +106,70 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                 quien,
                 reversar(transaccion("reembolso-ejecutado:" + reembolso.reembolsoId())),
                 "pedi el reembolso de nuevo");
+    }
+
+    @Test
+    @DisplayName("rechaza · deshacer el reverso de cada tipo de movimiento que admite la base, y dice que hacer")
+    void deCadaTipo() {
+        String definicion = (String) dslFixtura.fetchValue(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'ck_transaccion_billetera_tipo'");
+        var tipos = java.util.regex.Pattern.compile("'([A-Z0-9_]+)'")
+                .matcher(definicion)
+                .results()
+                .map(m -> m.group(1))
+                .filter(t -> !"REVERSO".equals(t))
+                .toList();
+        assertThat(tipos)
+                .contains("RECARGA", "RETIRO", "TRANSFERENCIA_P2P", "COMPRA_A_ALIADO", "ENTREGA_DE_FONDO", "INVERSION");
+
+        for (String tipo : tipos) {
+            conCadena(tipo, 1, reverso -> assertThat(catchThrowableOfType(ErrorDeNegocio.class, () -> pedir(reverso)))
+                    .as(tipo)
+                    .hasMessageContaining("Un reverso no se deshace: registra la operacion de nuevo"));
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · un reverso ya deshecho antes de la regla: la operacion sigue en pie y el texto no manda a repetirla")
+    void unoYaDeshecho() {
+        conCadena("APORTE_A_GRUPO", 2, reverso -> assertThat(
+                        catchThrowableOfType(ErrorDeNegocio.class, () -> pedir(reverso)))
+                .hasMessageContaining("la operacion original esta vigente")
+                .hasMessageContaining("Operaciones"));
+    }
+
+    /** Una operacion de ese tipo con {@code reversos} encadenados, como la dejo una version anterior. Se borra al terminar. */
+    private void conCadena(String tipo, int reversos, java.util.function.Consumer<UUID> con) {
+        var ids = new java.util.ArrayList<UUID>();
+        try {
+            dslFixtura.transaction(x -> {
+                var t = org.jooq.impl.DSL.using(x);
+                t.execute("SET LOCAL session_replication_role = replica");
+                for (int i = 0; i <= reversos; i++) {
+                    UUID id = UUID.randomUUID();
+                    t.execute(
+                            """
+                            INSERT INTO nucleo_financiero.transaccion_billetera
+                                (id, tipo, origen_tipo, origen_id, canal, monto_total, moneda, estado, clave_idempotencia, hash_registro)
+                            VALUES (?, ?, 'AJUSTE', ?, 'API', 100, 'BOB', 'APLICADA', ?, 'sintetico')
+                            """,
+                            id,
+                            i == 0 ? tipo : "REVERSO",
+                            i == 0 ? UUID.randomUUID() : ids.get(i - 1),
+                            "cadena-" + id);
+                    ids.add(id);
+                }
+            });
+            con.accept(ids.get(reversos));
+        } finally {
+            dslFixtura.transaction(x -> {
+                var t = org.jooq.impl.DSL.using(x);
+                t.execute("SET LOCAL session_replication_role = replica");
+                for (UUID id : ids) {
+                    t.execute("DELETE FROM nucleo_financiero.transaccion_billetera WHERE id = ?", id);
+                }
+            });
+        }
     }
 }

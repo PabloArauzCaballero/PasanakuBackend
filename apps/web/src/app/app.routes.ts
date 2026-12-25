@@ -58,9 +58,9 @@ const seoSeguridad: MetaDeRuta = {
 
 const seoTarifas: MetaDeRuta = {
   titulo: 'Tarifas y comisiones',
-  descripcion: 'Cotizá cuánto cobra AportaYa por una operación, con impuestos incluidos, antes de hacerla. El tarifario está sujeto a preaviso cuando sube (CU-34).',
+  descripcion: 'Dónde ves lo que cuesta cada operación en AportaYa: al cargar o retirar saldo, antes de confirmar. Todo aumento se avisa con anticipación.',
   jsonLd: [
-    paginaWeb({ titulo: 'Tarifas y comisiones', descripcion: 'Cotizador de comisiones de AportaYa.', ruta: '/tarifas' }),
+    paginaWeb({ titulo: 'Tarifas y comisiones', descripcion: 'Dónde ves lo que cuesta cada operación en AportaYa.', ruta: '/tarifas' }),
     migaDePan([INICIO, { nombre: 'Tarifas', ruta: '/tarifas' }]),
   ],
 }

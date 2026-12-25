@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -104,28 +105,24 @@ final class CierreDeReembolsos {
     }
 
     /** Uno por reembolso, para avisarle a quien lo esperaba que la plata volvio por la reversa. */
-    static void avisar(DSLContext dsl, Outbox outbox, Obligacion cuota, List<Reembolso> cerrados, UUID correlacion) {
+    void avisar(DSLContext dsl, Outbox outbox, Obligacion cuota, List<Reembolso> cerrados, UUID correlacion) {
         for (var r : cerrados) {
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            AVISO,
-                            "reembolso",
-                            r.id(),
-                            Map.of(
-                                    "reembolsoId", r.id().toString(),
-                                    "pagoId", r.pagoId().toString(),
-                                    "obligacionId", cuota.id().toString(),
-                                    "grupoId", cuota.grupoId().toString(),
-                                    "participanteId", cuota.participanteId().toString(),
-                                    "solicitadoPor", r.solicitadoPor().toString(),
-                                    "motivo", ATENDIDO_POR_LA_REVERSA),
-                            correlacion));
+            Map<String, Object> carga = new LinkedHashMap<>();
+            carga.put("reembolsoId", r.id().toString());
+            carga.put("pagoId", r.pagoId().toString());
+            carga.put("obligacionId", cuota.id().toString());
+            carga.put("grupoId", cuota.grupoId().toString());
+            carga.put("participanteId", cuota.participanteId().toString());
+            carga.put("solicitadoPor", r.solicitadoPor().toString());
+            carga.put("motivo", ATENDIDO_POR_LA_REVERSA);
+            // A quien avisarle. Ausente: no se sabe quien pago, y no se adivina.
+            pagos.quienPago(dsl, r.pagoId()).ifPresent(id -> carga.put("usuarioId", id.toString()));
+            outbox.emitir(dsl, new EventoDominio(AVISO, "reembolso", r.id(), carga, correlacion));
         }
     }
 
     private boolean rechazar(DSLContext dsl, UUID reembolsoId, String desde, String motivo, UUID correlacion) {
-        if (!cierres.rechazar(dsl, reembolsoId, desde, ahora())) {
+        if (!cierres.rechazar(dsl, reembolsoId, desde, enPalabras(motivo), ahora())) {
             return false;
         }
         auditoria.registrar(
@@ -141,6 +138,17 @@ final class CierreDeReembolsos {
                 motivo,
                 ahora());
         return true;
+    }
+
+    /** Lo que lee quien mira el reembolso. El codigo queda en la bitacora. */
+    static String enPalabras(String motivo) {
+        return switch (motivo) {
+            case ATENDIDO_POR_LA_REVERSA -> "Atendido por el reverso de la cuota";
+            case "APORTE_YA_DEVUELTO" -> "Esa plata ya se devolvio por otra via";
+            case "REEMBOLSO_REVERSADO" -> "Se reverso el reembolso";
+            case "SALDO_INSUFICIENTE" -> "El pago no llego a debitarse";
+            default -> "Se cerro sin devolver nada";
+        };
     }
 
     private OffsetDateTime ahora() {

@@ -21,6 +21,9 @@ import java.util.regex.Pattern;
  * <p>Desde 2.7.0 la misma forma sirve a los otros actos de una persona que mueven plata: PAGO_QR, TRANSFERENCIA y COMPRA. En
  * ellos {@code destinoId} es el {@code destinoDeConfirmacion} que entrega nucleo-financiero. El nombre de la clase se conserva.
  *
+ * <p>Desde 2.9.0, CUENTA_DESTINO: la persona dice en que cuenta cobra. No mueve plata (monto 0.00); los cinco campos los arma y
+ * los verifica {@code entregas}.
+ *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos
  * lados: {@code retiro-v1|cuenta|destino|monto|moneda|clave}, SHA-256 en hexadecimal minuscula. El importe viaja como cadena
  * decimal exacta con dos decimales (regla 91.1.1): nunca float.
@@ -36,14 +39,23 @@ public record LigaduraDeRetiro(
             "RETIRO", "retiro-v1",
             "PAGO_QR", "pago-qr-v1",
             "TRANSFERENCIA", "transferencia-v1",
-            "COMPRA", "compra-v1");
+            "COMPRA", "compra-v1",
+            "CUENTA_DESTINO", "cuenta-destino-v1");
 
-    /** Los propositos de una persona que mueven plata y se ligan a cuenta, destino, monto, moneda y clave. */
+    /** Los propositos de una persona que mueven plata, o deciden adonde va, y se ligan a cuenta, destino, monto, moneda y clave. */
     public static final Set<String> PROPOSITOS = VERSION_POR_PROPOSITO.keySet();
 
     /** Nacieron ligados: sin ligadura no se abren. Solo RETIRO conserva la convivencia con la evidencia v1. */
     public static boolean obligatoriaPara(String proposito) {
         return PROPOSITOS.contains(proposito) && !"RETIRO".equals(proposito);
+    }
+
+    /**
+     * A que servicio va dirigida la evidencia: al que ejecuta el acto. La cuenta donde se cobra es de {@code entregas}; lo demas, el
+     * que diga la configuracion (nucleo-financiero).
+     */
+    public static String audienciaDe(String proposito, String deLosDemas) {
+        return "CUENTA_DESTINO".equals(proposito) ? "aportaya-entregas" : deLosDemas;
     }
 
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");

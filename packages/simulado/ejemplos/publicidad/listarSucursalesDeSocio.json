@@ -1,0 +1,126 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarSucursalesDeSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}/sucursales",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sucursalId": "5e7a0000-0000-4000-8000-000000000201",
+            "nombre": "Centro",
+            "direccion": "Calle de prueba 123, entre Uno y Dos",
+            "ciudad": "La Paz",
+            "referencia": "Puerta verde, frente a la plaza",
+            "latitud": "-16.495545",
+            "longitud": "-68.133623",
+            "horario": [
+              {
+                "dia": 1,
+                "abre": "08:30",
+                "cierra": "12:30"
+              },
+              {
+                "dia": 1,
+                "abre": "14:30",
+                "cierra": "18:30"
+              },
+              {
+                "dia": 2,
+                "abre": "08:30",
+                "cierra": "12:30"
+              },
+              {
+                "dia": 2,
+                "abre": "14:30",
+                "cierra": "18:30"
+              },
+              {
+                "dia": 3,
+                "abre": "08:30",
+                "cierra": "12:30"
+              },
+              {
+                "dia": 3,
+                "abre": "14:30",
+                "cierra": "18:30"
+              },
+              {
+                "dia": 4,
+                "abre": "08:30",
+                "cierra": "12:30"
+              },
+              {
+                "dia": 4,
+                "abre": "14:30",
+                "cierra": "18:30"
+              },
+              {
+                "dia": 5,
+                "abre": "08:30",
+                "cierra": "12:30"
+              },
+              {
+                "dia": 5,
+                "abre": "14:30",
+                "cierra": "18:30"
+              },
+              {
+                "dia": 6,
+                "abre": "09:00",
+                "cierra": "13:00"
+              }
+            ],
+            "estado": "ACTIVA"
+          },
+          {
+            "sucursalId": "5e7a0000-0000-4000-8000-000000000202",
+            "nombre": "Zona Sur",
+            "direccion": "Avenida de prueba 456",
+            "ciudad": "La Paz",
+            "referencia": null,
+            "latitud": "-16.541230",
+            "longitud": "-68.077910",
+            "horario": [],
+            "estado": "ACTIVA"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sucursalId": "5e7a0000-0000-4000-8000-000000000202",
+            "nombre": "Zona Sur",
+            "direccion": "Avenida de prueba 456",
+            "ciudad": "La Paz",
+            "referencia": null,
+            "latitud": "-16.541230",
+            "longitud": "-68.077910",
+            "horario": [],
+            "estado": "ACTIVA"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU168-01",
+        "mensaje": "Rol insuficiente",
+        "detalle": {},
+        "trazaId": "traza-listarSucursalesDeSocio-rechazo"
+      }
+    }
+  }
+}

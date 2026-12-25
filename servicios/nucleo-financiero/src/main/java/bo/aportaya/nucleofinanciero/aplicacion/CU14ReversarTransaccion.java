@@ -179,7 +179,7 @@ public class CU14ReversarTransaccion {
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }
-        ReversoDeUnaCuota.exigirQueNoLoSea(dsl, reversos, original);
+        ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
         return original;
     }
 

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
+import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -59,6 +60,9 @@ class CuentasBancariasControllerWebTest {
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
+    private CuentaDestinoConfirmada confirmadas;
+
+    @MockitoBean
     private TitularDeLaBilletera titular;
 
     /** P-25: el controlador lo inyecta; aca no se ejercita (ver {@code VerificacionPorOperadorWebTest}). */
@@ -87,7 +91,7 @@ class CuentasBancariasControllerWebTest {
         @DisplayName("CU-18 · 201 con el número ENMASCARADO, y el número en claro no vuelve")
         void caminoFeliz() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
-            when(cu18.registrar(any(), any()))
+            when(confirmadas.registrar(any(), any(), any()))
                     .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true));
 
             String cuerpo = registrar(CUERPO)
@@ -110,7 +114,7 @@ class CuentasBancariasControllerWebTest {
         void elMdcNoLlevaDatosDeLaPersona() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
             var visto = new java.util.concurrent.atomic.AtomicReference<java.util.Map<String, String>>();
-            when(cu18.registrar(any(), any())).thenAnswer(invocacion -> {
+            when(confirmadas.registrar(any(), any(), any())).thenAnswer(invocacion -> {
                 visto.set(org.slf4j.MDC.getCopyOfContextMap());
                 return new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true);
             });
@@ -131,7 +135,7 @@ class CuentasBancariasControllerWebTest {
         @DisplayName("CU-18 · 200 cuando la cuenta ya estaba registrada: reintentar no duplica")
         void reintento() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
-            when(cu18.registrar(any(), any()))
+            when(confirmadas.registrar(any(), any(), any()))
                     .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", false));
 
             registrar(CUERPO)
@@ -153,7 +157,7 @@ class CuentasBancariasControllerWebTest {
 
             // La comprobacion es una llamada de red y va ANTES de la transaccion
             // (invariante 6). Que el caso de uso no se haya tocado es lo que lo prueba.
-            verify(cu18, never()).registrar(any(), any());
+            verify(confirmadas, never()).registrar(any(), any(), any());
             // Y el error tampoco puede contar el numero ni el documento del titular.
             org.assertj.core.api.Assertions.assertThat(cuerpo)
                     .doesNotContain(EN_CLARO)
@@ -164,13 +168,13 @@ class CuentasBancariasControllerWebTest {
         @DisplayName("CU-18 · el nombre y el documento llegan al caso de uso tal como se comprobaron")
         void loQueLlegaAlCasoDeUso() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
-            when(cu18.registrar(any(), any()))
+            when(confirmadas.registrar(any(), any(), any()))
                     .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true));
 
             registrar(CUERPO).andExpect(status().isCreated());
 
             var capturada = ArgumentCaptor.forClass(CU18RegistrarCuentaDestino.EntradaRegistro.class);
-            verify(cu18).registrar(capturada.capture(), any());
+            verify(confirmadas).registrar(capturada.capture(), any(), any());
             var entrada = capturada.getValue();
 
             org.assertj.core.api.Assertions.assertThat(entrada.tipoCuenta()).isEqualTo("AHORRO");
@@ -183,7 +187,7 @@ class CuentasBancariasControllerWebTest {
         @DisplayName("CU-18 · 400: un tipo de cuenta que el contrato no enumera")
         void tipoDeCuentaFueraDelContrato() throws Exception {
             registrar(CUERPO.replace("AHORRO", "COLCHON")).andExpect(status().isBadRequest());
-            verifyNoInteractions(cu18);
+            verifyNoInteractions(confirmadas);
             verifyNoInteractions(titular);
         }
 
@@ -191,7 +195,7 @@ class CuentasBancariasControllerWebTest {
         @DisplayName("CU-18 · 400: un número de cuenta más corto que el mínimo del contrato")
         void numeroDemasiadoCorto() throws Exception {
             registrar(CUERPO.replace(EN_CLARO, "123")).andExpect(status().isBadRequest());
-            verifyNoInteractions(cu18);
+            verifyNoInteractions(confirmadas);
         }
 
         @Test
@@ -199,7 +203,7 @@ class CuentasBancariasControllerWebTest {
         void rechazaElCifradoDelCliente() throws Exception {
             registrar(CUERPO.replace("\"numeroCuenta\":", "\"numeroCifrado\":\"enc:v1:otro-numero\",\"numeroCuenta\":"))
                     .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu18);
+            verifyNoInteractions(confirmadas);
             verifyNoInteractions(titular);
         }
     }
@@ -263,13 +267,13 @@ class CuentasBancariasControllerWebTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"metodo\":\"DECLARACION_TITULAR\"}"))
                     .andExpect(status().isBadRequest());
-            org.mockito.Mockito.verifyNoInteractions(cu18);
+            org.mockito.Mockito.verifyNoInteractions(confirmadas);
         }
 
         @Test
         @DisplayName("CU-18 · designar principal contesta si quedó designada, y nada más")
         void designarPrincipal() throws Exception {
-            when(cu18.designarPrincipal(any(), any())).thenReturn(true);
+            when(confirmadas.designarPrincipal(any(), any(), any())).thenReturn(true);
 
             mvc.perform(post("/cuentas-bancarias/{id}/principal", CUENTA)
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))

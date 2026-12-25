@@ -55,13 +55,13 @@ public class CierreDeAportesRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
-    /** Pasa a {@code RECHAZADO} por el sistema, si sigue en {@code desde}. {@code false} si ya habia cambiado. */
-    public boolean rechazar(DSLContext dsl, UUID reembolsoId, String desde, OffsetDateTime ahora) {
+    /** Pasa a {@code RECHAZADO} por el sistema y dice por que, si sigue en {@code desde}. {@code false} si ya habia cambiado. */
+    public boolean rechazar(DSLContext dsl, UUID reembolsoId, String desde, String motivo, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         INSERT INTO aportes.historial_estado_reembolso
-                            (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
-                        SELECT gen_random_uuid(), r.id, ?, 'RECHAZADO', NULL, ?::timestamptz
+                            (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora, motivo)
+                        SELECT gen_random_uuid(), r.id, ?, 'RECHAZADO', NULL, ?::timestamptz, ?
                           FROM aportes.reembolso r
                          WHERE r.id = ?
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
@@ -71,6 +71,7 @@ public class CierreDeAportesRepositorio {
                         """,
                         desde,
                         ahora,
+                        motivo,
                         reembolsoId,
                         desde)
                 == 1;

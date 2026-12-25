@@ -37,9 +37,22 @@ class TextosDeVerificacion {
   // Lo mismo que pide el paso del carnet y el de actividad, sin un tiempo que no
   // está medido (2026-10-29).
   static const requeridaDetalle =
-      'Para mover plata y entrar a un pasanaku necesitamos confirmar que sos vos. '
-      'Tené a mano tu carnet: le sacás foto de los dos lados, te sacás unas fotos '
-      'de la cara y nos contás a qué te dedicás.';
+      'Para mover plata y entrar a un pasanaku necesitamos confirmar que sos vos.';
+  // Qué quería hacer: la pantalla se abrió por eso y tiene que decirlo.
+  static const paraCargar = 'Para cargar saldo';
+  static const paraPagar = 'Para pagar con QR';
+  static const paraRetirar = 'Para retirar tu saldo';
+  static const paraTransferir = 'Para transferir';
+  static const paraTuCuenta = 'Para registrar tu cuenta';
+  static const teFalta = 'Te falta';
+  static const pasosDeVerificacion = [
+    'Fotos de tu carnet, de los dos lados',
+    'Fotos de tu cara',
+    'Contarnos a qué te dedicás',
+  ];
+  static const completarLoQueFalta = 'Completar lo que falta';
+  static const requeridaIncompletaDetalle =
+      'Recibimos tu carnet, pero para revisarlo nos falta algo de tu parte.';
   static const requeridaVerificar = 'Verificar mi identidad';
   static const requeridaAhoraNo = 'Ahora no';
   static const requeridaEnRevisionDetalle =

@@ -60,6 +60,14 @@ public class ReversaDePagoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
+    /** Con que se pago: solo lo pagado con saldo vuelve al saldo cuando se reversa. */
+    public String canalDe(DSLContext dsl, UUID pagoId) {
+        return dsl.select(DSL.field("canal", String.class))
+                .from(DSL.table(DSL.name("aportes", "pago")))
+                .where(DSL.field("id", UUID.class).eq(pagoId))
+                .fetchSingle(0, String.class);
+    }
+
     /** Si ese pago tiene un reembolso aprobado que sigue en pie. Uno pedido no cuenta: no devolvio nada. */
     public boolean conReembolsoAprobado(DSLContext dsl, UUID pagoId) {
         // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
