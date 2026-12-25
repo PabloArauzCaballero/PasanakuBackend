@@ -72,7 +72,7 @@ class CU24MatrizContableTest extends BaseDeMatrizContable {
     }
 
     @Test
-    @DisplayName("todo asiento que propone otro servicio entra al mayor con el plan y la configuracion reales")
+    @DisplayName("cuadre: todo asiento que propone otro servicio entra al mayor con el plan y la configuracion reales")
     void losHechosDeOtrosServicios() throws IOException {
         var consumo = consumoCon(configuracionReal());
         List<String> rechazados = new ArrayList<>();

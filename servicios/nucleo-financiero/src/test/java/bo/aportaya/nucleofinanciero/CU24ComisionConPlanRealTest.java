@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
 
     @Test
-    @DisplayName("la comision devengada dos veces asienta una, y devuelta entera deja en cero cada cuenta")
+    @DisplayName("evento duplicado: la comision devengada dos veces asienta una, y devuelta entera deja en cero cada cuenta")
     void idempotenciaYReversa() throws IOException {
         var consumo = consumoCon(configuracionReal());
         var devolucion = new ConsumoDeComisionDevuelta(
@@ -76,7 +76,7 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
 
     @ParameterizedTest(name = "devuelta en {0}: el tablero suma {1}")
     @CsvSource({"11.30, 0.00", "5.65+5.65, 0.00", "5.65, 5.00"})
-    @DisplayName("la comision devuelta sale del tablero, se devuelva de una vez o en partes")
+    @DisplayName("cuadre: la comision devuelta sale del tablero, se devuelva de una vez o en partes")
     void elTableroRestaLoDevuelto(String partes, String esperado) throws IOException {
         var consumo = consumoCon(configuracionReal());
         var devolucion = new ConsumoDeComisionDevuelta(
@@ -117,7 +117,7 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
     }
 
     @Test
-    @DisplayName("el mismo devengo republicado con otro id de evento no asienta dos veces, ni despues de devolverlo")
+    @DisplayName("evento duplicado: el mismo devengo republicado con otro id de evento no asienta dos veces, ni despues de devolverlo")
     void republicado() throws IOException {
         var consumo = consumoCon(configuracionReal());
         transaccion.executeWithoutResult(t -> {
@@ -136,13 +136,13 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"4", "1.2", "9.9.99"})
-    @DisplayName("un titulo que no es la madre de la cuenta mapeada se rechaza: no se corrige en silencio")
+    @DisplayName("rechaza: un titulo que no es la madre de la cuenta mapeada se rechaza: no se corrige en silencio")
     void tituloAjeno(String codigo) throws IOException {
         rechaza(consumoCon(configuracionReal()), codigo);
     }
 
     @Test
-    @DisplayName("un titulo sin mapeo se rechaza con AP-CU24-02, sin asiento ni marca de consumido")
+    @DisplayName("rechaza: un titulo sin mapeo se rechaza con AP-CU24-02, sin asiento ni marca de consumido")
     void tituloSinMapeo() {
         rechaza(consumoCon((logica, moneda) -> Optional.empty()), "4.1");
     }
