@@ -4194,6 +4194,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-22 | El saldo contable avanza con cada movimiento y nadie más lo escribe; todos los días se compara con el mayor, y una diferencia frena el cierre | NIIF · integridad del cierre | [[CU-24 Registrar el asiento contable de una operación]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4430,6 +4431,21 @@ ALTER TABLE linea_plantilla_asiento
 -- procesos insertando el movimiento de la MISMA cuenta, los dos dentro de este
 -- `FOR UPDATE`. Con `FOR NO KEY UPDATE` el `UPDATE` no tiene que subir de nivel, se
 -- bloquea una sola vez, y la segunda transacción simplemente espera su turno.
+--
+-- Cada movimiento suma lo suyo (R-CTB-22) en vez de volver a sumar la cuenta entera: con un millón de líneas eran 400 ms
+-- por asiento, con la cuenta bloqueada, y ahora menos de 2. Lo que se pierde es que un saldo mal puesto se corregía solo en
+-- el movimiento siguiente; por eso nadie más lo escribe, y todos los días se lo compara con el mayor.
+CREATE OR REPLACE FUNCTION fn_ctb_saldos_distintos()
+RETURNS TABLE (cuenta_id UUID, guardado NUMERIC, segun_el_mayor NUMERIC) AS $$
+  -- Una sola sentencia, una sola foto: un asiento en curso no se ve ni en el saldo ni en sus líneas.
+  SELECT c.id, c.saldo, CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+    FROM cuenta_contable c
+    LEFT JOIN (SELECT x.cuenta_id, SUM(x.debe - x.haber) AS neto FROM movimiento_contable x GROUP BY x.cuenta_id) m
+      ON m.cuenta_id = c.id
+   WHERE c.saldo <> CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+$$ LANGUAGE sql STABLE;
+
+-- La reparación, cuenta por cuenta y con el dueño de la base. La usa el ensayo de restauración; ningún servicio puede.
 CREATE OR REPLACE FUNCTION fn_ctb_recalcular_saldo(p_cuenta UUID) RETURNS VOID AS $$
 DECLARE v_saldo NUMERIC(16,2); v_naturaleza TEXT;
 BEGIN
@@ -4444,16 +4460,61 @@ BEGIN
 
   UPDATE cuenta_contable SET saldo = v_saldo WHERE id = p_cuenta;
 END $$ LANGUAGE plpgsql;
+REVOKE ALL ON FUNCTION fn_ctb_recalcular_saldo(UUID) FROM PUBLIC;
 
+-- Antes de encender la suma por movimiento, una sola vez: con el mayor quieto, todo saldo tiene que ser el del mayor. Si uno
+-- no lo es, el esquema no se aplica: la suma arrastraría esa diferencia para siempre. Contabilidad mira por qué
+-- (SELECT * FROM fn_ctb_saldos_distintos()) y recién entonces se recalcula esa cuenta.
+DO $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'fn_ctb_sincronizar_saldo' AND prosrc LIKE '%fn_ctb_recalcular_saldo%') THEN
+    LOCK TABLE movimiento_contable IN SHARE ROW EXCLUSIVE MODE;
+    SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+    IF v_distintos > 0 THEN
+      RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de aplicar', v_distintos;
+    END IF;
+  END IF;
+END $$;
+
+-- El UPDATE bloquea la fila y suma sobre lo último confirmado: dos asientos a la vez no se pisan. El orden entre cuentas lo
+-- pone CU-24, que las bloquea todas por id antes de escribir.
 CREATE OR REPLACE FUNCTION fn_ctb_sincronizar_saldo() RETURNS trigger AS $$
 BEGIN
-  PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id);
+  UPDATE cuenta_contable
+     SET saldo = saldo + CASE WHEN naturaleza = 'DEUDORA' THEN NEW.debe - NEW.haber ELSE NEW.haber - NEW.debe END
+   WHERE id = NEW.cuenta_id;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
+
+-- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+  IF v_distintos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de cerrar', v_distintos;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_cierre_saldos_del_mayor
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_con_saldos_del_mayor();
+
+-- Lo que lee la alarma: cuántas cuentas difieren y cuándo corrió el control por última vez. Sin filas, nunca corrió. No dice
+-- qué cuentas ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_saldos_contables()
+RETURNS TABLE (cuantos INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT c.cuentas_distintas, c.corrido_en
+    FROM nucleo_financiero.control_saldo_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --
@@ -5580,7 +5641,7 @@ SELECT n.nspname || '.' || c.relname FROM pg_class c
                   AND NOT a.attisdropped)
    AND NOT c.relrowsecurity;
 
--- 12) R-CTB-09 · saldo contable en caché que no coincide con el mayor
+-- 12) R-CTB-09 · R-CTB-22 · saldo contable en caché que no coincide con el mayor
 --     El equivalente contable de la consulta 2: el saldo es caché, el libro es la
 --     verdad, y si difieren gana el libro y hay que explicar por qué.
 SELECT c.id, c.codigo, c.saldo AS cacheado, COALESCE(l.derivado, 0) AS derivado

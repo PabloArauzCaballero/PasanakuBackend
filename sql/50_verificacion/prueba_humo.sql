@@ -181,9 +181,10 @@ $q$);
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
-SELECT CASE WHEN count(*) = 70
-            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
+-- 70 → 71 al sellar nucleo_financiero.control_saldo_contable (R-CTB-22, 2026-12-25).
+SELECT CASE WHEN count(*) = 71
+            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -451,6 +452,35 @@ SELECT pg_temp.debe_pasar('R-CTB-02 movimiento sobre cuenta de movimiento acepta
   INSERT INTO movimiento_contable (asiento_id, cuenta_id, debe, haber, descripcion)
   VALUES ('aa000000-0000-0000-0000-000000000020',
           'cc000000-0000-0000-0000-00000000000d', 100, 0, 'movimiento valido')
+$q$);
+
+-- R-CTB-22 · el saldo avanza con el movimiento, nadie más lo escribe y una diferencia frena el cierre
+SELECT CASE WHEN (SELECT saldo FROM cuenta_contable WHERE id = 'cc000000-0000-0000-0000-00000000000d') = 100
+             AND NOT EXISTS (SELECT 1 FROM fn_ctb_saldos_distintos())
+            THEN 'OK    · R-CTB-22 el movimiento sumó lo suyo y todo saldo es el del mayor'
+            ELSE 'FALLA · R-CTB-22 hay un saldo distinto del mayor' END;
+SELECT CASE WHEN has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'nombre', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'INSERT')
+             AND NOT has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_recalcular_saldo(uuid)', 'EXECUTE')
+            THEN 'OK    · R-CTB-22 el servicio no puede escribir el saldo contable'
+            ELSE 'FALLA · R-CTB-22 el servicio puede escribir el saldo contable' END;
+SELECT pg_temp.debe_pasar('R-CTB-22 con una diferencia no se cierra el mes', $q$
+  DO $d$
+  DECLARE v_error TEXT := '';
+  BEGIN
+    BEGIN
+      UPDATE cuenta_contable SET saldo = saldo + 1 WHERE id = 'cc000000-0000-0000-0000-00000000000d';
+      UPDATE periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid()
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+      UPDATE periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+    EXCEPTION WHEN OTHERS THEN v_error := SQLERRM;
+    END;
+    IF v_error NOT LIKE 'R-CTB-22:%' THEN
+      RAISE EXCEPTION 'no lo frenó R-CTB-22 sino: %', v_error;
+    END IF;
+  END $d$
 $q$);
 
 -- R-CTB-02 · una cuenta no es su propio padre

@@ -21385,6 +21385,12 @@
         "http": null,
         "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-12",
+        "http": null,
+        "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -21820,6 +21826,12 @@
         "codigo": "AP-CU100-11",
         "http": null,
         "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-12",
+        "http": null,
+        "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

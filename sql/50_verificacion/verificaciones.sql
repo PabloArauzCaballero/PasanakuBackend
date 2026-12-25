@@ -97,7 +97,7 @@ SELECT n.nspname || '.' || c.relname FROM pg_class c
                   AND NOT a.attisdropped)
    AND NOT c.relrowsecurity;
 
--- 12) R-CTB-09 · saldo contable en caché que no coincide con el mayor
+-- 12) R-CTB-09 · R-CTB-22 · saldo contable en caché que no coincide con el mayor
 --     El equivalente contable de la consulta 2: el saldo es caché, el libro es la
 --     verdad, y si difieren gana el libro y hay que explicar por qué.
 SELECT c.id, c.codigo, c.saldo AS cacheado, COALESCE(l.derivado, 0) AS derivado

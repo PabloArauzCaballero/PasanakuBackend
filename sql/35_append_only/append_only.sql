@@ -83,6 +83,11 @@ CREATE TRIGGER tg_consentimiento_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_control_saldo_contable_append_only ON nucleo_financiero.control_saldo_contable;
+CREATE TRIGGER tg_control_saldo_contable_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.control_saldo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;
 CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio

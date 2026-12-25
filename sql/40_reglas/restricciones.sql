@@ -4450,6 +4450,21 @@ ALTER TABLE linea_plantilla_asiento
 -- procesos insertando el movimiento de la MISMA cuenta, los dos dentro de este
 -- `FOR UPDATE`. Con `FOR NO KEY UPDATE` el `UPDATE` no tiene que subir de nivel, se
 -- bloquea una sola vez, y la segunda transacción simplemente espera su turno.
+--
+-- Cada movimiento suma lo suyo (R-CTB-22) en vez de volver a sumar la cuenta entera: con un millón de líneas eran 400 ms
+-- por asiento, con la cuenta bloqueada, y ahora menos de 2. Lo que se pierde es que un saldo mal puesto se corregía solo en
+-- el movimiento siguiente; por eso nadie más lo escribe, y todos los días se lo compara con el mayor.
+CREATE OR REPLACE FUNCTION fn_ctb_saldos_distintos()
+RETURNS TABLE (cuenta_id UUID, guardado NUMERIC, segun_el_mayor NUMERIC) AS $$
+  -- Una sola sentencia, una sola foto: un asiento en curso no se ve ni en el saldo ni en sus líneas.
+  SELECT c.id, c.saldo, CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+    FROM cuenta_contable c
+    LEFT JOIN (SELECT x.cuenta_id, SUM(x.debe - x.haber) AS neto FROM movimiento_contable x GROUP BY x.cuenta_id) m
+      ON m.cuenta_id = c.id
+   WHERE c.saldo <> CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+$$ LANGUAGE sql STABLE;
+
+-- La reparación, cuenta por cuenta y con el dueño de la base. La usa el ensayo de restauración; ningún servicio puede.
 CREATE OR REPLACE FUNCTION fn_ctb_recalcular_saldo(p_cuenta UUID) RETURNS VOID AS $$
 DECLARE v_saldo NUMERIC(16,2); v_naturaleza TEXT;
 BEGIN
@@ -4464,10 +4479,30 @@ BEGIN
 
   UPDATE cuenta_contable SET saldo = v_saldo WHERE id = p_cuenta;
 END $$ LANGUAGE plpgsql;
+REVOKE ALL ON FUNCTION fn_ctb_recalcular_saldo(UUID) FROM PUBLIC;
 
+-- Antes de encender la suma por movimiento, una sola vez: con el mayor quieto, todo saldo tiene que ser el del mayor. Si uno
+-- no lo es, el esquema no se aplica: la suma arrastraría esa diferencia para siempre. Contabilidad mira por qué
+-- (SELECT * FROM fn_ctb_saldos_distintos()) y recién entonces se recalcula esa cuenta.
+DO $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'fn_ctb_sincronizar_saldo' AND prosrc LIKE '%fn_ctb_recalcular_saldo%') THEN
+    LOCK TABLE movimiento_contable IN SHARE ROW EXCLUSIVE MODE;
+    SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+    IF v_distintos > 0 THEN
+      RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de aplicar', v_distintos;
+    END IF;
+  END IF;
+END $$;
+
+-- El UPDATE bloquea la fila y suma sobre lo último confirmado: dos asientos a la vez no se pisan. El orden entre cuentas lo
+-- pone CU-24, que las bloquea todas por id antes de escribir.
 CREATE OR REPLACE FUNCTION fn_ctb_sincronizar_saldo() RETURNS trigger AS $$
 BEGIN
-  PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id);
+  UPDATE cuenta_contable
+     SET saldo = saldo + CASE WHEN naturaleza = 'DEUDORA' THEN NEW.debe - NEW.haber ELSE NEW.haber - NEW.debe END
+   WHERE id = NEW.cuenta_id;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
 
@@ -4475,6 +4510,32 @@ DROP TRIGGER IF EXISTS tg_movimiento_contable_sincroniza_saldo ON movimiento_con
 CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
+
+-- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+  IF v_distintos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de cerrar', v_distintos;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_cierre_saldos_del_mayor ON periodo_contable;
+CREATE TRIGGER tg_periodo_cierre_saldos_del_mayor
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_con_saldos_del_mayor();
+
+-- Lo que lee la alarma: cuántas cuentas difieren y cuándo corrió el control por última vez. Sin filas, nunca corrió. No dice
+-- qué cuentas ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_saldos_contables()
+RETURNS TABLE (cuantos INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT c.cuentas_distintas, c.corrido_en
+    FROM nucleo_financiero.control_saldo_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --

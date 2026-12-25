@@ -8588,6 +8588,26 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 | `cantidad_acumulada` | INTEGER | Atributo que representa cantidad acumulada en el modelo de `consumo_limite`. | INTEGER, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `control_saldo_contable`
+
+**Qué es.** La constancia de cada comparación entre el saldo guardado de las cuentas contables y la suma del mayor: cuándo corrió, cuántas cuentas miró y cuántas no coinciden.
+
+**Para qué sirve.** El saldo de `cuenta_contable` avanza con cada movimiento para no volver a sumar el libro entero. Este control prueba, todos los días, que ese atajo sigue diciendo lo mismo que el mayor. Una diferencia avisa y frena el cierre de mes (R-CTB-22).
+
+**Por qué existe.** Sin constancia no se distingue «todo coincide» de «el control dejó de correr».
+
+**Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `corrido_en` | TIMESTAMPTZ | Marca temporal o fecha de corrido en `control_saldo_contable`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `cuentas_revisadas` | INTEGER | Atributo que representa cuentas revisadas en el modelo de `control_saldo_contable`. | INTEGER, obligatoria. | NINGUNA |
+| `cuentas_distintas` | INTEGER | Atributo que representa cuentas distintas en el modelo de `control_saldo_contable`. | INTEGER, obligatoria. | NINGUNA |
+| `detalle` | JSONB | Atributo que representa detalle en el modelo de `control_saldo_contable`. | JSONB, obligatoria. | NINGUNA |
+
 ### `cuenta_billetera`
 
 **Qué es.** El contenedor de saldo. Una por titular y moneda.

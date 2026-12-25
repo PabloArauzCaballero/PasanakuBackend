@@ -86,7 +86,7 @@ ESQUEMA = {
 # misma transaccion ACID. Si estas cuatro tablas quedaran en "aportes", el cuadre
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
-    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario",
+    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -542,6 +542,8 @@ APPEND_ONLY = {
     "reverso_sin_recargo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
+    # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
+    "control_saldo_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
