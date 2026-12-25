@@ -1,9 +1,9 @@
 $ yarn workspace @aportaya/backoffice test:front
-     × ninguna pantalla deja el vacío mudo 21ms
- Test Files  1 failed | 266 passed (267)
-      Tests  1 failed | 1847 passed (1848)
-(la falla: dos vacíos del control sin explicación; corregida después, falta repetir la corrida)
+ Test Files  267 passed (267)
+      Tests  1848 passed (1848)
+(primera corrida: 1847 de 1848; faltaba explicar dos vacíos del control, corregido antes de esta)
 
 $ test:a11y
  Test Files  53 passed (53)
       Tests  111 passed (111)
+(anterior al arreglo de los dos vacíos)

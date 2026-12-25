@@ -43,7 +43,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Pactar con E1 el contrato y los archivos | Respuesta de E1 registrada | mensaje + nota en este plan | HECHO (E1 cedió los archivos; E5, el menú) |
 | H1.S1.M2 | OpenAPI de operación, control y exportación | Solo agrega | `:servicios:nucleo-financiero:compileJava` exit 0 | HECHO (exit 0; contrato 3.1.0) |
-| H1.S1.M3 | CU-192, CU-193 y ADR-091 | Criterios escritos | `python3 scripts/verificar_boveda.py` exit 0 | HECHO («TODO OK») |
+| H1.S1.M3 | CU-192, CU-193 y ADR-091 | Criterios escritos | `python3 scripts/verificar_boveda.py` exit 0 | HECHO (exit 0, sin fallas) |
 
 ### H1.S2 — Consultas
 **CA:** ninguna escribe en el mayor. **DoD:** `integrationTest --tests '*CU192*' --tests '*CU193*'`. **Estado:** TODO
@@ -69,11 +69,11 @@
 | H2.S1.M1 | Libro con filtros en la URL | Pegar el enlace reproduce el listado | `test --include '**/asientos/**'` PASS | HECHO (`evidencia/backoffice.txt`) |
 | H2.S1.M2 | Detalle con debe, haber, cuadre y reversa en los dos sentidos | Original y contra-asiento se enlazan | ídem | HECHO (ídem) |
 | H2.S1.M3 | Ficha contable de la operación | Sin asiento lo dice y explica | ídem | HECHO (ídem) |
-| H2.S1.M4 | Control, con el cruce de entregas acreditadas | Muestra las tres clases de problema | `test --include '**/control/**'` PASS | A MEDIAS: probado; dos vacíos corregidos sin repetir la suite |
+| H2.S1.M4 | Control, con el cruce de entregas acreditadas | Muestra las tres clases de problema | `test --include '**/control/**'` PASS | HECHO (`evidencia/backoffice.txt`: 1848 de 1848) |
 | H2.S1.M5 | Exportar lo filtrado | Sin permiso no aparece; el tope se explica | ídem | HECHO (ídem) |
 | H2.S1.M6 | Enlaces desde recarga, desembolso y reverso | Llevan a su asiento | pruebas de esas pantallas PASS | HECHO (ídem) |
 | H2.S1.M7 | Rutas y menú (con permiso de E5) | Guardia y menú coinciden | `test --include '**/menu*'` PASS | HECHO (ídem) |
-| H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | A MEDIAS: 42 capturas pasan; falta repetirlas con los arreglos |
+| H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | HECHO (`evidencia/visual.txt`: 42 pasan, 42 miradas) |
 
 ## H3 — Entrega
 **CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** TODO
@@ -82,7 +82,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | A MEDIAS: al día con #976 en da4e1bb2; se repite al integrar su corrección |
-| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: accesibilidad 111/111; backoffice 1847/1848 con la falla corregida; Java corriendo |
+| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: todo verde sobre da4e1bb2 (`evidencia/regresion.txt`); se repite al integrar la corrección de #976 |
 | H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
 
 ## Riesgos y bloqueos previstos

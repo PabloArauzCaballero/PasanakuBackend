@@ -24,8 +24,6 @@ import org.springframework.http.ResponseEntity;
 /** CU-192 · de la operacion a su asiento y el control de lo que falta. Solo lectura; por setter, como las demas rutas. */
 abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
 
-    private static final int LIMITE = 25;
-
     private SesionDeLaPeticion sesionDelControl;
     private ObjectProvider<CU192ControlarElLibro> control;
     private ObjectProvider<ConsultarLibroDeAsientos> libroDelControl;
@@ -89,7 +87,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
                 periodo,
                 Optional.ofNullable(situacion).map(SituacionContable::valueOf),
                 Optional.ofNullable(antesDeSecuencia),
-                limite == null ? LIMITE : limite,
+                limite,
                 OrigenDeLaPeticion.ip(),
                 sesionDelControl.actual())));
     }
@@ -106,7 +104,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
                 .queNoCuadran(
                         periodo,
                         Optional.ofNullable(antesDeNumero),
-                        limite == null ? LIMITE : limite,
+                        limite,
                         OrigenDeLaPeticion.ip(),
                         sesionDelControl.actual())));
     }

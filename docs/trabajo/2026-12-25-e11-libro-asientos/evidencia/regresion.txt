@@ -1,0 +1,15 @@
+Sobre la rama con #976 en da4e1bb2.
+
+Regresión completa de nucleo-financiero
+  test 158 fallos 0 · webTest 188 fallos 0 · contractTest 16 fallos 0 · integrationTest 823 fallos 0 · salteadas 0
+  testBarrido 4 fallos 1: sin-umbral-literal
+    CU193ExportarElLibro.java:29  static final int TOPE = 5000;
+    RutasDelControlContable.java:27  private static final int LIMITE = 25;
+
+Arreglo: el tope pasa a application.yml (aportaya.contabilidad.exportacion.maximo-de-asientos) y el 25 sale del contrato.
+
+Después del arreglo
+$ gradlew :servicios:nucleo-financiero:testBarrido webTest integrationTest --tests '*CU192*' '*CU193*' '*LibroDeAsientos*'
+  BUILD SUCCESSFUL in 1m 7s
+  testBarrido 4 fallos 0 · webTest 188 fallos 0 · integrationTest 27 fallos 0 · salteadas 0
+Las 823 de integración no se repitieron después del arreglo.

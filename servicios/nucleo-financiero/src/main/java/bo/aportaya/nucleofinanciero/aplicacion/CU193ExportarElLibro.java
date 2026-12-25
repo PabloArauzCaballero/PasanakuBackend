@@ -15,6 +15,7 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,14 +26,23 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU193ExportarElLibro {
 
-    /** Mas que esto no es una consulta. No se recorta: un archivo incompleto que parece completo es peor que ninguno. */
-    static final int TOPE = 5000;
-
     private final Datos datos;
     private final LibroDeAsientosRepositorio libro;
     private final ConsultarLibroDeAsientos consulta;
 
-    public CU193ExportarElLibro(Datos datos, LibroDeAsientosRepositorio libro, ConsultarLibroDeAsientos consulta) {
+    /** Mas que esto no es una consulta. No se recorta: un archivo incompleto que parece completo es peor que ninguno. */
+    private final int tope;
+
+    public CU193ExportarElLibro(
+            Datos datos,
+            LibroDeAsientosRepositorio libro,
+            ConsultarLibroDeAsientos consulta,
+            @Value("${aportaya.contabilidad.exportacion.maximo-de-asientos}") int tope) {
+        if (tope < 1) {
+            throw new IllegalStateException(
+                    "aportaya.contabilidad.exportacion.maximo-de-asientos debe ser mayor que cero");
+        }
+        this.tope = tope;
         this.datos = datos;
         this.libro = libro;
         this.consulta = consulta;
@@ -42,12 +52,12 @@ public class CU193ExportarElLibro {
     public Archivo exportar(Consulta q, String ip, ContextoSesion ctx) {
         var filtro = q.filtro(false);
         return datos.conContexto(ctx, dsl -> {
-            var asientos = libro.asientos(dsl, filtro, TOPE + 1);
-            if (asientos.size() > TOPE) {
+            var asientos = libro.asientos(dsl, filtro, tope + 1);
+            if (asientos.size() > tope) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(193, 1),
-                        "El filtro trae mas de " + TOPE + " asientos. Acota las fechas o la cuenta y volve a exportar.",
-                        Map.of("tope", TOPE));
+                        "El filtro trae mas de " + tope + " asientos. Acota las fechas o la cuenta y volve a exportar.",
+                        Map.of("tope", tope));
             }
             var completos = consulta.completar(
                     dsl, asientos, new Rastro("Libro de asientos: exportacion (CU-193)", true), ip, ctx);
