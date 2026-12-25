@@ -43,3 +43,13 @@ PASS FrenoDeSalidasRepositorioTest · quien recarga su documento con la cuenta a
 PASS FrenoDeSalidasRepositorioTest · confirmada: queda frenada aunque fuera a revisar, se abre un caso y nadie la libera
 PASS FrenoDeSalidasRepositorioTest · con dos frenos, liberar uno no devuelve las salidas
 spotlessCheck y testBarrido de los dos servicios y el global: BUILD SUCCESSFUL
+
+--- Tercera tanda: turno retenido en entregas (H3.S1.M3) ---
+entregas: test 85 (fallas 0, salteadas 0) · integrationTest 269 (fallas 0, salteadas 0) · webTest 117 (fallas 0, salteadas 0) · contractTest 8 (fallas 0, salteadas 0)
+PASS TurnoRetenidoRepositorioTest · evento duplicado se aplica una vez, y uno anterior que llega tarde no pisa al nuevo
+PASS TurnoRetenidoRepositorioTest · aunque se levante la espera entre mirar y emitir, la emision lo vuelve a comprobar, con el texto de una medida
+PASS TurnoRetenidoRepositorioTest · el turno queda retenido y visible, como con una medida; al levantarse sale una sola orden por el neto
+PASS TurnoRetenidoRepositorioTest · la orden que ya esta en el proveedor no se toca
+PASS SalidasDePersonaPactoContratoTest · correcto: el ejemplo del pacto se lee tal cual
+PASS SalidasDePersonaPactoContratoTest · invalido: sin un campo exigido, con una fecha ilegible o con «false» como texto se rechaza
+spotlessCheck y testBarrido de entregas y el global: BUILD SUCCESSFUL

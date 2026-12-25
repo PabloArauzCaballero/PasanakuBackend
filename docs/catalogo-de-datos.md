@@ -3861,6 +3861,26 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `motivo_anulacion` | VARCHAR(300) | Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. | VARCHAR(300), opcional. | NINGUNA |
 | `cancelacion_proveedor_ref` | VARCHAR(80) | Atributo que representa cancelacion proveedor ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional. | NINGUNA |
 
+### `pagos_a_persona`
+
+**Qué es.** Si a una persona se le puede ordenar un pago, según el último aviso recibido.
+
+**Para qué sirve.** Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante.
+
+**Por qué existe.** `entregas` decide si paga en su propia transacción y no puede depender de que otro servicio responda en ese momento.
+
+**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
+
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única. | NINGUNA |
+| `habilitados` | BOOLEAN | Atributo que representa habilitados en el modelo de `pagos_a_persona`. | BOOLEAN, obligatoria. | NINGUNA |
+| `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `pagos_a_persona`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `pedido_refondeo`
 
 **Qué es.** Cada pedido de refondeo de una entrega (`POST /entregas/{id}/refondeo`) con la `Idempotency-Key` que lo identifica y quién lo pidió.

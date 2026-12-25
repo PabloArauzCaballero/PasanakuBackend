@@ -36,6 +36,7 @@
 | D13 | Una decisión de descarte vale para el mismo registro de lista sin cambios y los mismos datos de la persona. Vence a los 12 meses o si sube su nivel de riesgo, y se anota cada vez que se aplica. Una confirmada nunca se libera sola | Orquestadora, provisoria |
 | D14 | La cuota del grupo también se frena y su plazo se detiene; de `aportes` y `garantia` se ocupa E4 con un evento neutro (condición 142) | Orquestadora |
 | D15 | Lo que ya está en el proveedor y las compras ya confirmadas se completan: son compromisos anteriores. Un retiro autorizado que no salió espera con su importe apartado | E18 |
+| D17 | En `entregas` la espera usa el estado, el código y el texto de la retención que ya existía: quien opera ve la entrega retenida y no la causa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
@@ -91,7 +92,7 @@
 | H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | HECHO |
 | H3.S1.M2 | Salidas frenadas en `nucleo-financiero` | Retiro, transferencia, pago, compra, inversión y cuota no salen; el texto y el código son los comunes; lo que entra, entra | `integrationTest --tests '*SalidasFrenadas*'` → verde | HECHO |
 | H3.S1.M9 | Inversiones ante una billetera que no opera | La orden termina rechazada, no se reintenta y no cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` → verde | HECHO |
-| H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | TODO |
+| H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | HECHO |
 | H3.S1.M4 | Dos personas | Quien descartó no puede liberar; la base también lo comprueba (R-UIF-22) | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` → verde | HECHO |
 | H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | TODO |

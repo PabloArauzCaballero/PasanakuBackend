@@ -134,6 +134,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/04_entregas_fondo/pedido_refondeo.sql
 \ir 10_tablas/04_entregas_fondo/turno_del_grupo.sql
 \ir 10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
+\ir 10_tablas/04_entregas_fondo/pagos_a_persona.sql
 --    módulo 05 — Notificaciones y Comunicaciones
 \ir 10_tablas/05_notificaciones/evento_notificable.sql
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql

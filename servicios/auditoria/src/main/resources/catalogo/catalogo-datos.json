@@ -88,9 +88,9 @@
   {
    "nombre": "entregas",
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
-   "tablas": 20,
-   "tablasDeNegocio": 15,
-   "columnas": 211,
+   "tablas": 21,
+   "tablasDeNegocio": 16,
+   "columnas": 216,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -30670,6 +30670,112 @@
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-28",
+     "titulo": "Emitir la orden de desembolso y ejecutar el intento",
+     "endpoints": [
+      {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/desembolsos",
+       "operationId": "listarDesembolsos"
+      },
+      {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/desembolsos/estado-de-las-firmas",
+       "operationId": "consultarEstadoDeLasFirmas"
+      },
+      {
+       "servicio": "entregas",
+       "metodo": "POST",
+       "ruta": "/desembolsos/{ordenId}/anulacion",
+       "operationId": "anularOrdenDesembolso"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "pagos_a_persona",
+   "esquema": "entregas",
+   "tipo": "NEGOCIO",
+   "modulo": "04",
+   "nombreModulo": "Entregas de Fondo",
+   "servicio": "entregas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Si a una persona se le puede ordenar un pago, según el último aviso recibido.",
+    "negocio": "Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante.",
+    "porQue": "entregas decide si paga en su propia transacción y no puede depender de que otro servicio responda en ese momento."
+   },
+   "notaDeSistema": "Una fila por persona; sin fila, se puede. Solo se aplica una decisión posterior a la guardada (decidida_en). Emitir la orden y aplicar el cambio toman el mismo candado por persona. El rechazo es el de cualquier entrega retenida (AP-CU28-08), sin decir la causa. La orden que ya está en el proveedor sigue su curso.\n\n*Fuente: CU-28; servicios/entregas/.../PagosAPersonaRepositorio.java.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "habilitados",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa habilitados en el modelo de pagos_a_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "decidida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de decidida en pagos_a_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre esta entidad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
     "secretos": 0,
     "derivados": 0
    },

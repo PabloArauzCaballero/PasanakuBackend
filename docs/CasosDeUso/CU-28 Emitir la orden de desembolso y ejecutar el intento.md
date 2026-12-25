@@ -84,6 +84,7 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 | — | Cambio de proveedor a mitad de camino | Se cierra la orden y se emite una nueva; **nunca se reasigna una orden viva a otro proveedor** |
 | — | Desembolso a cuenta en otra moneda | Se aplica el [[tipo_cambio]] del día, se guarda cuál se usó, y la diferencia de cambio va a su propia cuenta contable |
 | — | El beneficiario tiene una medida vigente sobre su cuenta (CU-134, D-11) | No se emite la orden (`ENTREGA_RETENIDA_POR_MEDIDA`); la entrega sigue AUTORIZADA y su saldo retenido. La consulta a identidad se hace fuera de la transacción y, si no responde, se retiene |
+| — | Al beneficiario no se le puede ordenar un pago por ahora ([[pagos_a_persona]]) | Igual que la fila anterior, con el mismo código y texto: desde esta operación no se distingue la causa. Se paga una sola vez cuando se levanta |
 
 - **Cuenta destino que deja de estar apta con la orden en vuelo (R10-18, `R-DES-07`).** Antes de acreditar o de
   reintentar se vuelve a mirar la cuenta: si ya no está apta, la orden queda `RETENIDA` (no se acredita ni se

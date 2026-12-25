@@ -1,9 +1,9 @@
 {
   "productor": "cumplimiento",
-  "consumidor": "nucleo-financiero",
+  "consumidor": "nucleo-financiero, entregas",
   "version": 1,
-  "estado": "VIGENTE. Productor: FrenoDeSalidas, por outbox. Consumidor: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka. Las dos mitades se prueban en FrenoDeSalidasRepositorioTest (cumplimiento) y SalidasDePersonaPactoContratoTest (nucleo-financiero).",
-  "descripcion": "Si una persona puede sacar dinero de su billetera. Dice de quien es y si o no; nunca el motivo (deber de reserva). Lo que entra a la billetera no cambia.",
+  "estado": "VIGENTE. Productor: FrenoDeSalidas, por outbox. Consumidores: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka, en nucleo-financiero y en entregas. Las dos mitades se prueban en FrenoDeSalidasRepositorioTest (cumplimiento) y SalidasDePersonaPactoContratoTest (nucleo-financiero y entregas).",
+  "descripcion": "Si una persona puede sacar dinero de su billetera. Dice de quien es y si o no; nunca el motivo (deber de reserva). Lo que entra a la billetera no cambia. En entregas, el pozo que le toca espera.",
   "topico": "aportaya.cumplimiento.salidas_actualizadas",
   "tipo": "cumplimiento.salidas_actualizadas",
   "agregado": "salidas_de_persona",

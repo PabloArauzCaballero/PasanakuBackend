@@ -1485,6 +1485,12 @@ COMMENT ON COLUMN entregas.verificacion_cuenta_destino.jti IS '[NEGOCIO] Atribut
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `verificacion_cuenta_destino`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.bloqueada_hasta IS '[NEGOCIO] Atributo que representa bloqueada hasta en el modelo de `verificacion_cuenta_destino`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE entregas.pagos_a_persona IS '[NEGOCIO] Si a una persona se le puede ordenar un pago, según el último aviso recibido.. Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
+COMMENT ON COLUMN entregas.pagos_a_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN entregas.pagos_a_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN entregas.pagos_a_persona.habilitados IS '[NEGOCIO] Atributo que representa habilitados en el modelo de `pagos_a_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `pagos_a_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 05 — NOTIFICACIONES Y COMUNICACIONES

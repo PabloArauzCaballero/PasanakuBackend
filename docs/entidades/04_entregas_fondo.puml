@@ -671,6 +671,21 @@ entrega ||--o{ ordendes : "desembolsa via"
 entrega ||--|| confirm : "espera"
 entrega ||--o{ incid : "registra"
 entrega ||--o{ histent : "transiciona"
+entity "pagos_a_persona" as pagospersona {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<UQ>>
+  habilitados : BOOLEAN
+  decidida_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+note bottom of pagospersona
+  Si a una persona se le puede ordenar un pago. Sin fila, se
+  puede. Mientras no, el pozo que le toca espera con su dinero
+  reservado. No dice por que no, y nadie que opere la ve.
+end note
+
 entrega }o--o| ctabco : "abona en"
 regla ||--o{ valid : "instancia"
 ordendes ||--|{ intdes : "intenta"

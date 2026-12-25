@@ -5,6 +5,7 @@ import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
+import bo.aportaya.entregas.infraestructura.PagosAPersonaRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -113,8 +114,10 @@ final class CondicionesDeEmision {
                     "Esa cuenta esta en su ventana de enfriamiento hasta " + cuenta.bloqueadaHasta() + ".");
         }
         // AP-CU28-08 · CU-134 (D-11): con medida vigente la entrega sigue AUTORIZADA y retenida hasta que se
-        // levante. La consulta a identidad la hizo quien orquesta, fuera de esta transaccion.
-        if (entrada.retenidaPorMedida()) {
+        // levante. La consulta a identidad la hizo quien orquesta, fuera de esta transaccion. Condicion 125: lo mismo,
+        // con
+        // el mismo codigo y texto, si la persona no tiene salidas; desde aca no se distingue cual es.
+        if (entrada.retenidaPorMedida() || !PagosAPersonaRepositorio.habilitados(dsl, beneficiario.get())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(28, 8),
                     "La entrega queda retenida: hay una medida vigente sobre la cuenta del beneficiario,"

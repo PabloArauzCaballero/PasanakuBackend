@@ -469,3 +469,15 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 **A nivel de sistema.** `monto` mayor que cero, con `moneda`. La retención la crea y la libera `nucleo-financiero` (CU-13, liberación de mercado). `clave_idempotencia` para que reintentar una oferta no retenga dos veces.
 
 *Fuente: CU-64 y CU-13 (PR #346); `sql/10_tablas/04_entregas_fondo/puja_subasta.sql`.*
+
+### `PagosAPersona` / `pagos_a_persona`
+
+**Qué es.** Si a una persona se le puede ordenar un pago, según el último aviso recibido.
+
+**Para qué sirve (negocio).** Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante.
+
+**Por qué debe existir.** `entregas` decide si paga en su propia transacción y no puede depender de que otro servicio responda en ese momento.
+
+**A nivel de sistema.** Una fila por persona; sin fila, se puede. Solo se aplica una decisión posterior a la guardada (`decidida_en`). Emitir la orden y aplicar el cambio toman el mismo candado por persona. El rechazo es el de cualquier entrega retenida (`AP-CU28-08`), sin decir la causa. La orden que ya está en el proveedor sigue su curso.
+
+*Fuente: CU-28; `servicios/entregas/.../PagosAPersonaRepositorio.java`.*
