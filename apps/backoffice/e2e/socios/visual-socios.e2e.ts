@@ -33,7 +33,8 @@ async function foto(page: Page, nombre: string, v: (typeof VIEWPORTS)[number], t
   const desborde = await page.evaluate(() => {
     const raiz = document.documentElement
     if (raiz.scrollWidth <= raiz.clientWidth) return []
-    return [...document.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > raiz.clientWidth + 1).slice(0, 5).map((e) => `${e.tagName.toLowerCase()}.${e.className}`)
+    const culpables = [...document.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > raiz.clientWidth + 1).slice(0, 5).map((e) => `${e.tagName.toLowerCase()}.${e.className}`)
+    return culpables.length ? culpables : [`${raiz.scrollWidth - raiz.clientWidth} px sin un elemento que lo explique`]
   })
   expect(desborde, `${nombre}: la página no se desborda a lo ancho`).toEqual([])
   await page.evaluate(() => window.scrollTo(0, 0)) // la barra fija sale arriba y no en el medio de la captura
