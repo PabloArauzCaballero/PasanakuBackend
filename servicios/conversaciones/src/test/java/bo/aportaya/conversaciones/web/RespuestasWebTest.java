@@ -17,6 +17,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas.Borrador;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaOperador;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaRespuesta;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaVersion;
 import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -29,6 +30,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** La encuesta (CU-160) y las respuestas guardadas (CU-161) por HTTP: contrato y matriz negativa. */
 @PruebaWeb(ConversacionesController.class)
@@ -47,6 +49,10 @@ class RespuestasWebTest {
 
     @MockitoBean
     private CU161RespuestasGuardadas guardadas;
+
+    private static RequestPostProcessor jefatura() {
+        return Sesiones.como("OPERADOR", "RESPUESTA_SOPORTE_EDITAR");
+    }
 
     private static MockHttpServletRequestBuilder poner(String ruta, String cuerpo) {
         return put(ruta).contentType(MediaType.APPLICATION_JSON).content(cuerpo);
@@ -78,8 +84,7 @@ class RespuestasWebTest {
         for (String cuerpo : List.of(
                 "{\"titulo\":\"ab\",\"texto\":\"x\",\"version\":0}",
                 "{\"titulo\":\"Pago\",\"texto\":\"x\",\"version\":0,\"activa\":false}")) {
-            mvc.perform(poner(RESPUESTAS + "/" + T, cuerpo).with(AtencionWebTest.operador()))
-                    .andExpect(status().is4xxClientError());
+            mvc.perform(poner(RESPUESTAS + "/" + T, cuerpo).with(jefatura())).andExpect(status().is4xxClientError());
         }
         verifyNoInteractions(calificar, guardadas);
     }
@@ -102,16 +107,24 @@ class RespuestasWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.elementos[0].categoria").value("PAGOS"))
                 .andExpect(jsonPath("$.elementos[0].actualizadaPor.alias").value("Ana"));
-        mvc.perform(poner(RESPUESTAS + "/" + T, BORRADOR).with(AtencionWebTest.operador()))
+        mvc.perform(poner(RESPUESTAS + "/" + T, BORRADOR).with(jefatura()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1));
-        mvc.perform(delete(RESPUESTAS + "/" + T).with(AtencionWebTest.operador()))
-                .andExpect(status().isNoContent());
+        mvc.perform(delete(RESPUESTAS + "/" + T).with(jefatura())).andExpect(status().isNoContent());
         verify(guardadas).archivar(eq(T), any());
+        when(guardadas.versiones(eq(T), eq(3L), eq(20), any()))
+                .thenReturn(new CU161RespuestasGuardadas.PaginaDeVersiones(
+                        List.of(new VistaVersion(2, "Pago", "Antes", null, true, vista.autor(), AtencionWebTest.EN)),
+                        false));
+        mvc.perform(get(RESPUESTAS + "/" + T + "/versiones?antesDeVersion=3").with(jefatura()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[0].texto").value("Antes"))
+                .andExpect(jsonPath("$.elementos[0].autor.alias").value("Ana"));
     }
 
     @Test
-    @DisplayName("sin sesion 401; la persona no ve ni toca las respuestas del equipo, y el operador no califica: 403")
+    @DisplayName(
+            "sin sesion 401; quien atiende usa las respuestas pero no las cambia, la persona no las ve y el operador no califica: 403")
     void permisos() throws Exception {
         var delEquipo = List.<MockHttpServletRequestBuilder>of(
                 get(RESPUESTAS), poner(RESPUESTAS + "/" + T, BORRADOR), delete(RESPUESTAS + "/" + T));
@@ -128,6 +141,13 @@ class RespuestasWebTest {
                             .content(BORRADOR))
                     .andExpect(status().isForbidden());
             mvc.perform(delete(RESPUESTAS + "/" + T).with(quien)).andExpect(status().isForbidden());
+        }
+        String versiones = "/conversaciones/soporte/atencion/respuestas/" + T + "/versiones";
+        mvc.perform(get("/conversaciones/soporte/atencion/respuestas/" + T + "/versiones"))
+                .andExpect(status().isUnauthorized());
+        for (var pedido : List.<MockHttpServletRequestBuilder>of(
+                poner(RESPUESTAS + "/" + T, BORRADOR), delete(RESPUESTAS + "/" + T), get(versiones))) {
+            mvc.perform(pedido.with(AtencionWebTest.operador())).andExpect(status().isForbidden());
         }
         mvc.perform(poner(ENCUESTA, "{\"puntaje\":5}").with(AtencionWebTest.operador()))
                 .andExpect(status().isForbidden());

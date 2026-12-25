@@ -2321,7 +2321,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen.
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `uq_respuesta_guardada_titulo_activa`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `version_respuesta_guardada`. Reglas nombradas: `uq_respuesta_guardada_titulo_activa`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2390,6 +2390,28 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `ticket_atencion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `cuenta_suspendida` | BOOLEAN | Atributo que representa cuenta suspendida en el modelo de `ticket_atencion`. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `version_respuesta_guardada`
+
+**Qué es.** Cómo quedó una respuesta guardada después de cada cambio, y quién lo hizo.
+
+**Para qué sirve.** Saber qué texto usaba el equipo en una fecha y quién lo cambió.
+
+**Por qué existe.** Es texto que sale a nombre de la empresa: sin historial no se puede explicar por qué se dijo algo.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `respuesta_guardada`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `respuesta_guardada_id` | UUID | Referencia por clave foránea a la entidad `respuesta_guardada`. | UUID, obligatoria, referencia a `respuesta_guardada`, restricción única. | NINGUNA |
+| `version` | BIGINT | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | BIGINT, obligatoria. | NINGUNA |
+| `titulo` | VARCHAR(80) | Atributo que representa titulo en el modelo de `version_respuesta_guardada`. | VARCHAR(80), obligatoria. | NINGUNA |
+| `texto` | VARCHAR(4000) | Atributo que representa texto en el modelo de `version_respuesta_guardada`. | VARCHAR(4000), obligatoria. | NINGUNA |
+| `categoria` | VARCHAR(20) | Atributo que representa categoria en el modelo de `version_respuesta_guardada`. | VARCHAR(20), opcional. | NINGUNA |
+| `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
+| `autor_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `ocurrido_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrido en `version_respuesta_guardada`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ## Esquema `cumplimiento`
 

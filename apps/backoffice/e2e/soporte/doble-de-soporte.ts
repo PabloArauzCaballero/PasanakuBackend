@@ -110,6 +110,11 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
       return json(route, 200, { elementos })
     }
     if (clave === 'GET /respuestas') return json(route, 200, { elementos: e.respuestas })
+    if (clave === 'GET /respuestas/:id/versiones') {
+      const r = e.respuestas.find((x) => ruta.includes(x.respuestaId))!
+      const v = (version: number, texto: string, autor: Operador, horas: number) => ({ version, titulo: r.titulo, categoria: r.categoria, texto, activa: true, autor, ocurridoEn: dentroDe(horas) })
+      return json(route, 200, { elementos: [v(2, r.texto, BETO, -50), v(1, 'Un pago por QR puede tardar en verse.', YO, -90)], hayMas: false })
+    }
     if (clave === 'PUT /respuestas/:id') {
       const b = req.postDataJSON() as { titulo: string; texto: string; categoria?: string; version: number }
       const r = { ...guardada('c9', b.titulo, b.categoria, b.texto, YO), respuestaId: ruta.split('/').at(-1)!, version: b.version + 1 }

@@ -19,7 +19,7 @@ class CU161RespuestasGuardadasTest extends BaseDeSoporte {
 
     @BeforeEach
     void sinRespuestas() {
-        dslFixtura.execute("DELETE FROM conversaciones.respuesta_guardada");
+        dslFixtura.execute("TRUNCATE conversaciones.respuesta_guardada CASCADE");
         ana = usuario();
         beto = usuario();
     }
@@ -66,6 +66,33 @@ class CU161RespuestasGuardadasTest extends BaseDeSoporte {
         CU160PedirAyudaTest.rechaza(
                 () -> guardadas.guardar(UUID.randomUUID(), new Borrador("Titulo", "   ", null, 0), como(ana)),
                 "AP-CU160-02");
+    }
+
+    @Test
+    @DisplayName("Dada una respuesta guardada que se cambió y se archivó · Cuando la jefatura pide sus versiones"
+            + " · Entonces ve cada texto con quien lo escribió, y ningún reintento agrega otra")
+    void versiones() {
+        UUID id = UUID.randomUUID();
+        guardadas.guardar(id, borrador("Pago demorado", 0), como(ana));
+        guardadas.guardar(id, borrador("Pago demorado", 0), como(ana));
+        guardadas.guardar(id, new Borrador("Pago demorado", "Texto de Beto", null, 1), como(beto));
+        guardadas.archivar(id, como(ana));
+        guardadas.archivar(id, como(ana));
+
+        var todas = guardadas.versiones(id, null, 20, como(ana));
+        assertThat(todas.hayMas()).isFalse();
+        assertThat(todas.elementos())
+                .extracting(v -> v.version() + " " + v.texto() + " " + v.activa() + " "
+                        + v.autor().soyYo())
+                .containsExactly(
+                        "3 Texto de Beto false true",
+                        "2 Texto de Beto true false",
+                        "1 Tu pago tarda hasta un dia habil. true true");
+        var primera = guardadas.versiones(id, null, 2, como(ana));
+        assertThat(primera.hayMas()).isTrue();
+        assertThat(guardadas.versiones(id, 2L, 2, como(ana)).elementos()).hasSize(1);
+        assertThatThrownBy(() -> guardadas.versiones(UUID.randomUUID(), null, 2, como(ana)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
     }
 
     @Test

@@ -56,6 +56,16 @@ public final class VistasDeSoporte {
             String resolucion,
             OffsetDateTime terminadoEn) {}
 
+    /** Como quedo una respuesta guardada tras un cambio. {@code activa} falsa: esa version la archivo. */
+    public record VistaVersion(
+            long version,
+            String titulo,
+            String texto,
+            String categoria,
+            boolean activa,
+            VistaOperador autor,
+            OffsetDateTime ocurridoEn) {}
+
     public record VistaOperador(UUID id, String alias, boolean soyYo) {}
 
     /** {@code comun}: lo mismo que ve la persona; el resto es solo del backoffice. */

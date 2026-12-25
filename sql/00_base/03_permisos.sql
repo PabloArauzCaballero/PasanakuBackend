@@ -308,6 +308,7 @@ REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON conversaciones.version_respuesta_guardada FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 
 -- R-CTB-22 · ningun servicio escribe el plan de cuentas: el saldo lo suma el trigger, con el dueño. Queda UPDATE sobre

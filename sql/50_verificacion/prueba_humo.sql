@@ -201,9 +201,10 @@ $q$);
 -- 90 → 91 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
 -- 91 → 92 al sellar aportes.corrida_pago_automatico (ALR-62, 2026-12-27).
 -- 92 → 93 al sellar conversaciones.encuesta_ticket (R-TKT-06).
-SELECT CASE WHEN count(*) = 93
-            THEN 'OK    · R-AUD-01 las 93 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 93 tablas selladas' END
+-- 93 → 94 al sellar conversaciones.version_respuesta_guardada.
+SELECT CASE WHEN count(*) = 94
+            THEN 'OK    · R-AUD-01 las 94 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 94 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

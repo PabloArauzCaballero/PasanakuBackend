@@ -1,7 +1,7 @@
 /** CU-161 · Los textos de las respuestas guardadas. */
 export const textosDeRespuestas = {
   titulo: 'Respuestas guardadas',
-  proposito: 'Los textos que el equipo repite, en un solo lugar. Los usa y los cambia cualquiera que atienda tickets.',
+  proposito: 'Los textos que el equipo repite, en un solo lugar. Los usa cualquiera que atienda tickets; los cambia la jefatura de soporte.',
   nueva: 'Nueva respuesta',
   cambiar: 'Cambiar la respuesta',
   guardar: 'Guardar',
@@ -18,6 +18,14 @@ export const textosDeRespuestas = {
   descripcionArchivar: 'El equipo deja de verla. Los mensajes que ya se enviaron no cambian.',
   noCargo: 'No pudimos traer las respuestas guardadas.',
   cargando: 'Cargando las respuestas guardadas',
+  explicacionVacioLectura: 'La jefatura de soporte las crea. Cuando haya alguna, la vas a tener a mano al responder un ticket.',
+  cambiosDe: (titulo: string) => `Cambios de «${titulo}»`,
+  verCambios: 'Ver cambios',
+  cargandoCambios: 'Cargando los cambios',
+  masCambios: 'Ver cambios anteriores',
+  creo: 'La creó',
+  cambioAnterior: 'La cambió',
+  archivo: 'La archivó',
   vacio: 'Todavía no hay respuestas guardadas.',
   explicacionVacio: 'Guardá la primera con algo que contestás seguido: va a estar a mano al responder un ticket.',
   buscar: 'Buscar por título o texto',
@@ -28,6 +36,6 @@ export const textosDeRespuestas = {
   elegir: 'Elegir una respuesta',
   ponerEnBorrador: 'Ponerla en el borrador',
   reintentar: 'Volver a intentar',
-  sinNinguna: 'Todavía no hay respuestas guardadas. Se crean en Soporte › Respuestas guardadas.',
+  sinNinguna: 'Todavía no hay respuestas guardadas. Las crea la jefatura de soporte.',
   noEntra: 'Esa respuesta no entra junto con lo que ya escribiste. Acortá el borrador y volvé a elegirla.',
 } as const

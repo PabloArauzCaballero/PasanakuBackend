@@ -1,8 +1,10 @@
 package bo.aportaya.conversaciones.infraestructura.soporte;
 
 import static bo.aportaya.conversaciones.generado.Tables.RESPUESTA_GUARDADA;
+import static bo.aportaya.conversaciones.generado.Tables.VERSION_RESPUESTA_GUARDADA;
 
 import bo.aportaya.conversaciones.generado.tables.records.RespuestaGuardadaRecord;
+import bo.aportaya.conversaciones.generado.tables.records.VersionRespuestaGuardadaRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +35,31 @@ public class RespuestaGuardadaRepositorio {
         return dsl.selectFrom(RESPUESTA_GUARDADA)
                 .where(RESPUESTA_GUARDADA.ACTIVA.isTrue())
                 .orderBy(DSL.lower(RESPUESTA_GUARDADA.TITULO), RESPUESTA_GUARDADA.ID)
+                .fetch();
+    }
+
+    /** Cada cambio deja su fila, en la misma transaccion: quien, cuando y como quedo. */
+    public void guardar(DSLContext dsl, RespuestaGuardadaRecord r) {
+        r.store();
+        dsl.insertInto(VERSION_RESPUESTA_GUARDADA)
+                .set(VERSION_RESPUESTA_GUARDADA.ID, UUID.randomUUID())
+                .set(VERSION_RESPUESTA_GUARDADA.RESPUESTA_GUARDADA_ID, r.getId())
+                .set(VERSION_RESPUESTA_GUARDADA.VERSION, r.getVersion())
+                .set(VERSION_RESPUESTA_GUARDADA.TITULO, r.getTitulo())
+                .set(VERSION_RESPUESTA_GUARDADA.TEXTO, r.getTexto())
+                .set(VERSION_RESPUESTA_GUARDADA.CATEGORIA, r.getCategoria())
+                .set(VERSION_RESPUESTA_GUARDADA.ACTIVA, r.getActiva())
+                .set(VERSION_RESPUESTA_GUARDADA.AUTOR_ID, r.getActualizadaPor())
+                .set(VERSION_RESPUESTA_GUARDADA.OCURRIDO_EN, r.getActualizadaEn())
+                .execute();
+    }
+
+    public List<VersionRespuestaGuardadaRecord> versiones(DSLContext dsl, UUID id, Long antesDe, int limite) {
+        var c = VERSION_RESPUESTA_GUARDADA.RESPUESTA_GUARDADA_ID.eq(id);
+        return dsl.selectFrom(VERSION_RESPUESTA_GUARDADA)
+                .where(antesDe == null ? c : c.and(VERSION_RESPUESTA_GUARDADA.VERSION.lt(antesDe)))
+                .orderBy(VERSION_RESPUESTA_GUARDADA.VERSION.desc())
+                .limit(limite)
                 .fetch();
     }
 

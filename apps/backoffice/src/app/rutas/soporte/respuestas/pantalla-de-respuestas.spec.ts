@@ -9,8 +9,9 @@ import { PantallaDeRespuestas } from './pantalla-de-respuestas'
 const LISTA = `${A}/respuestas`
 type F = ComponentFixture<PantallaDeRespuestas>
 
-async function abrir(elementos: unknown[] | null = [respuesta()]): Promise<{ http: HttpTestingController; f: F }> {
-  const http = configurar()
+const JEFATURA = ['TICKET_ATENDER', 'RESPUESTA_SOPORTE_EDITAR']
+async function abrir(elementos: unknown[] | null = [respuesta()], permisos = JEFATURA): Promise<{ http: HttpTestingController; f: F }> {
+  const http = configurar(permisos)
   const f = TestBed.createComponent(PantallaDeRespuestas)
   await esperar(f)
   if (elementos) await lista(http, f, elementos)
@@ -90,5 +91,40 @@ describe('Respuestas guardadas (CU-161)', () => {
     boton(document.querySelector('ap-estado-de-error')!, 'Volver a intentar')!.click()
     await lista(http, f, [respuesta()])
     expect(texto(f)).toContain('Pago demorado')
+  })
+
+  it('quien atiende las ve y las busca, pero no puede crear, cambiar ni archivar', async () => {
+    const { f } = await abrir([respuesta()], ['TICKET_ATENDER'])
+    expect(texto(f)).toContain('Tu pago tarda hasta un día hábil.')
+    for (const b of ['Nueva respuesta', 'Editar', 'Archivar', 'Ver cambios']) expect(texto(f)).not.toContain(b)
+  })
+
+  it('quien atiende y no hay ninguna: dice quién las crea, sin ofrecerle crearla', async () => {
+    const { f } = await abrir([], ['TICKET_ATENDER'])
+    expect(texto(f)).toContain('La jefatura de soporte las crea.')
+    expect(texto(f)).not.toContain('Nueva respuesta')
+  })
+
+  it('la jefatura ve quién cambió qué, y pide lo anterior desde la última versión vista', async () => {
+    const { http, f } = await abrir()
+    boton(document.querySelector('li')!, 'Ver cambios')!.click()
+    await esperar(f)
+    const v = (version: number, p = {}) => ({ version, titulo: 'Pago demorado', texto: `Texto ${version}`, activa: true, autor: { operadorId: 'x', alias: 'Beto', soyYo: false }, ocurridoEn: '2026-12-20T13:00:00Z', ...p })
+    const pedido = () => http.expectOne((r) => r.url.endsWith('/versiones'))
+    const primero = pedido()
+    expect(primero.request.params.has('antesDeVersion')).toBe(false)
+    primero.flush({ elementos: [v(3, { activa: false }), v(2)], hayMas: true })
+    await esperar(f)
+    const cajon = document.querySelector('ap-cambios-de-respuesta')!
+    expect(cajon.textContent).toContain('La archivó Beto')
+    expect(cajon.textContent).toContain('Texto 2')
+    boton(cajon, 'Ver cambios anteriores')!.click()
+    await esperar(f)
+    const segundo = pedido()
+    expect(segundo.request.params.get('antesDeVersion')).toBe('2')
+    segundo.flush({ elementos: [v(1)], hayMas: false })
+    await esperar(f)
+    expect(cajon.textContent).toContain('La creó Beto')
+    expect(boton(cajon, 'Ver cambios anteriores')).toBeFalsy()
   })
 })

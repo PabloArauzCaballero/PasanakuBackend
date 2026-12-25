@@ -2,8 +2,10 @@ package bo.aportaya.conversaciones.aplicacion.soporte;
 
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaRespuesta;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaVersion;
 import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.generado.tables.records.RespuestaGuardadaRecord;
+import bo.aportaya.conversaciones.generado.tables.records.VersionRespuestaGuardadaRecord;
 import bo.aportaya.conversaciones.infraestructura.soporte.OperadorRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.RespuestaGuardadaRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -14,14 +16,16 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-161 · los textos que el equipo reutiliza. Son de todos: los cambia cualquiera con TICKET_ATENDER y queda quien fue
- * el ultimo. Nunca salen solos hacia la persona: el operador los copia a su borrador.
+ * CU-161 · los textos que el equipo reutiliza. Los usa quien atiende; los cambia solo la jefatura de soporte, porque salen
+ * a nombre de la empresa, y cada cambio queda con su autor. Nunca se envian solos: el operador los copia a su borrador.
  */
 @Service
 public class CU161RespuestasGuardadas {
 
     /** {@code version}: la que el operador estaba viendo; 0 al crear. */
     public record Borrador(String titulo, String texto, String categoria, long version) {}
+
+    public record PaginaDeVersiones(List<VistaVersion> elementos, boolean hayMas) {}
 
     private final TransaccionDelChat tx;
     private final RespuestaGuardadaRepositorio respuestas;
@@ -79,7 +83,7 @@ public class CU161RespuestasGuardadas {
             r.setVersion(b.version() + 1);
             r.setActualizadaPor(ctx.usuarioId());
             r.setActualizadaEn(ahora);
-            r.store();
+            respuestas.guardar(dsl, r);
             return vistas(dsl, List.of(r), ctx.usuarioId()).getFirst();
         });
     }
@@ -93,9 +97,37 @@ public class CU161RespuestasGuardadas {
                 r.setVersion(r.getVersion() + 1);
                 r.setActualizadaPor(ctx.usuarioId());
                 r.setActualizadaEn(tx.ahora());
-                r.store();
+                respuestas.guardar(dsl, r);
             }
             return null;
+        });
+    }
+
+    /** Lo ultimo primero. Trae una de mas para saber si queda otra pagina. */
+    public PaginaDeVersiones versiones(UUID id, Long antesDe, int limite, ContextoSesion ctx) {
+        return tx.ejecutar(ctx, dsl -> {
+            if (respuestas.porId(dsl, id).isEmpty()) {
+                throw ErroresDeSoporte.noEncontrado();
+            }
+            var filas = respuestas.versiones(dsl, id, antesDe, limite + 1);
+            var pagina = filas.stream().limit(limite).toList();
+            var alias = operadores.alias(
+                    dsl,
+                    pagina.stream()
+                            .map(VersionRespuestaGuardadaRecord::getAutorId)
+                            .distinct()
+                            .toList());
+            var vistas = pagina.stream()
+                    .map(v -> new VistaVersion(
+                            v.getVersion(),
+                            v.getTitulo(),
+                            v.getTexto(),
+                            v.getCategoria(),
+                            v.getActiva(),
+                            ArmadoDeTickets.operador(v.getAutorId(), alias, ctx.usuarioId()),
+                            v.getOcurridoEn()))
+                    .toList();
+            return new PaginaDeVersiones(vistas, filas.size() > limite);
         });
     }
 
