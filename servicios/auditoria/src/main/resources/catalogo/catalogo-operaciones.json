@@ -53480,6 +53480,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo gratuita de la operación"
+        },
+        {
+          "nombre": "salidasDisponibles",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al cotizar una RECARGA: si hoy puede salir dinero de esa billetera. En false, lo que se cargue entra y queda guardado. Es el mismo valor sea cual sea la causa."
         }
       ]
     },
@@ -53514,7 +53521,8 @@
         "moneda": {}
       },
       "validaHasta": "2026-10-20T14:30:00Z",
-      "gratuita": true
+      "gratuita": true,
+      "salidasDisponibles": true
     },
     "decisiones": [
       {

@@ -1,0 +1,22 @@
+$ ./gradlew :servicios:nucleo-financiero:{test,integrationTest,webTest,contractTest}
+nucleo-financiero: test 172, integrationTest 955, webTest 188, contractTest 21 · 0 fallas
+
+InversionConSalidasFrenadasRepositorioTest
+  PASS la ya apartada se completa una vez, la nueva se rechaza, y lo rescatado entra
+  ASIENTO | inversion ya apartada, con las salidas frenadas
+  ASIENTO |   1 DEBITO USUARIO 300.00 BOB
+  ASIENTO |   2 CREDITO CUSTODIA_INVERSION 300.00 BOB
+  ASIENTO |   SUMA debitos=300.00 creditos=300.00
+  Repetida con la misma clave: misma transaccion. Saldo del libro: 1000.00 -> 700.00 -> 1000.00 tras el rescate.
+
+SalidasFrenadasRepositorioTest
+  PASS antes de cargar se sabe si se puede sacar, igual para un control que para una cuenta limitada
+
+$ flutter analyze: No issues found!
+$ bash apps/movil/scripts/test_front.sh   (Flutter 3.44.8)
+04:52 +2067: All tests passed!
+  PASS antes de cargar se avisa si no se puede sacar (false) / (true)
+  PASS esRechazoDefinitivo: AP-CU11-22 y AP-CU13-20
+
+Capturas de la recarga a 360, 412 y 768, en claro y oscuro: miradas. Van como adjunto del PR.
+Espera por una fuente caida: el control la muestra con su antiguedad (H3.S2.M5) y suena ALR-08 (H2.S1.M4).

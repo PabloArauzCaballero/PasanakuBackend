@@ -136,6 +136,8 @@ export const ErroresCU10 = {
 
 - **App:** *Cargar saldo*: monto, medio y QR a pantalla completa con la cuenta regresiva.
 - **Backoffice:** Monitor de recargas por proveedor, con tasa de acreditación y tiempo medio.
+- **App, antes de cargar:** si de esa billetera hoy no puede salir dinero (`salidasDisponibles` en false), lo dice con un texto único, sin la
+  causa. Cargar sigue siendo decisión de la persona.
 
 ## Restricciones aplicables
 

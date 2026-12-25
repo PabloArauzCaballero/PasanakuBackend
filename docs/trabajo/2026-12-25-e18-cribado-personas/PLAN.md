@@ -41,6 +41,8 @@
 | D19 | El control de alta rige hasta el primer cribado hecho por una identidad aprobada, aunque un recorrido la haya alcanzado antes. Quien ya tenía cuenta antes de este cambio pasa por él una vez, la próxima que verifique su identidad | E18 |
 | D22 | Las aprobaciones anteriores a encender el control no frenan a nadie: a esas personas las alcanza el recorrido, que empieza solo contando. Pasar a aplicar no vuelve atrás; lo proponen y aprueban dos personas (R-UIF-25) | E18 |
 | D23 | «Comparte grupo» es estar o haber estado en uno; postularse o estar invitado no cuenta, para que nadie pueda apartar a un oficial creando el vínculo. «Comparte negocio» es representarlo o haberlo representado | E18, a confirmar con Cumplimiento |
+| D24 | Una inversión con el importe ya apartado se completa, como una compra confirmada: va a la custodia propia y el rescate vuelve a la misma billetera. Una nueva se rechaza | E18, a confirmar con Cumplimiento |
+| D25 | Antes de cargar, la app dice si hoy no puede salir dinero de esa billetera. Es el mismo aviso para cualquier causa, y solo lo ve quien cotiza una recarga propia | E18, a revisar por R4 |
 | D20 | No entra a `dev` sin las rutas de identidad y kyc. En producción no se enciende sin una causa común funcionando ni sin el plazo detenido (condición 142) | Orquestadora |
 | D21 | A quien está cribado se le contesta que ese cribado no existe: decirle que no puede ya le avisa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
@@ -116,9 +118,9 @@
 | H3.S2.M3 | Quien comparte grupo o negocio | Tampoco ve, resuelve ni libera; lo impide la base | `integrationTest --tests '*CasoPropio*'` → verde | HECHO |
 | H3.S2.M4 | Interruptor | Nace apagado; no enciende sin listas, identidad y kyc, y dice cuál falta; apagado en producción, alarma visible | pruebas de las dos posiciones y `ensayo_alarmas.sh` → verde | HECHO |
 | H3.S2.M5 | Quien ya opera | El primer recorrido solo cuenta; se aplica por tandas con el visto de dos personas; una aprobación anterior no frena | `integrationTest --tests '*PrimerRecorrido*'` → verde | HECHO |
-| H3.S2.M6 | Espera por una fuente caída | Antigüedad visible para Cumplimiento y alarma; la persona nueva lo sabe antes de cargar dinero, sin motivo | pruebas del módulo → verde | TODO |
-| H3.S2.M7 | Inversión con el importe ya apartado | Decidido, escrito y probado | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
-| H3.S2.M8 | La app conoce los rechazos nuevos | AP-CU11-22 y AP-CU13-20 son definitivos y no piden reintentar | pruebas de `apps/movil` → verde | TODO |
+| H3.S2.M6 | Espera por una fuente caída | Antigüedad visible para Cumplimiento y alarma; la persona nueva lo sabe antes de cargar dinero, sin motivo | pruebas del módulo → verde | HECHO |
+| H3.S2.M7 | Inversión con el importe ya apartado | Decidido, escrito y probado | `integrationTest --tests '*SalidasFrenadas*'` → verde | HECHO |
+| H3.S2.M8 | La app conoce los rechazos nuevos | AP-CU11-22 y AP-CU13-20 son definitivos y no piden reintentar | pruebas de `apps/movil` → verde | HECHO |
 | H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H3.S2.M11 | Un caso propio no deja hueco | Los conteos y la numeración que ve esa persona no delatan que falta uno; el caso queda asignado a otra y visible para el Oficial, y si es el Oficial, para su reemplazo o Dirección | prueba del listado con y sin caso propio → verde | HECHO |
 | H3.S2.M10 | Causa común | La 107 y la medida de CU-134 usan el mismo rechazo; ni el perfil ni los tiempos los distinguen | prueba de R4 sobre las tres causas | TODO |

@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 33 — 69,7 %.**
+> **AVANCE: 26 / 33 — 78,8 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -32,6 +32,9 @@
 | H3.S2.M9 | Las altas y el recorrido de la lista, a la vez y sobre las mismas personas, no se traban | `*PrimerRecorrido*` (concurrencia) | PASS, el mismo |
 | H3.S2.M3 | Quien comparte grupo o negocio con la persona no ve, no resuelve ni libera; lo impide la base (R-UIF-26) | `*CasoPropio*`, `*CU06FrenoRechazos*` | PASS, `evidencia/H3.S2.M3-M11.txt` |
 | H3.S2.M11 | Lo suyo no deja hueco: conteos, listados y casos son los mismos que antes de que existiera; el caso queda a nombre de otra persona | `*CasoPropio*` | PASS, el mismo |
+| H3.S2.M6 | La espera por una fuente caída se ve con su antigüedad y suena `ALR-08`; la persona sabe antes de cargar que hoy no puede sacar, sin la causa | `*SalidasFrenadas*`, `test_front.sh` de la app, capturas miradas | PASS, `evidencia/H3.S2.M6-M7-M8.txt` |
+| H3.S2.M7 | Una inversión ya apartada se completa una vez, la nueva se rechaza y lo rescatado entra | `*InversionConSalidasFrenadas*` | PASS, el mismo |
+| H3.S2.M8 | La app trata `AP-CU11-22` y `AP-CU13-20` como definitivos y no pide reintentar | `test_front.sh` (2067 pruebas) | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -43,7 +46,6 @@ ninguna
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S1.M5 | TODO | Nada: es lo siguiente |
-| H3.S2.M6 a M8 | TODO | Nada: es lo siguiente |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
@@ -58,6 +60,7 @@ ninguna
 - `evidencia/H4.S1.M2.txt`
 - `evidencia/H3.S2.M4-M5-M9.txt`
 - `evidencia/H3.S2.M3-M11.txt`
+- `evidencia/H3.S2.M6-M7-M8.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
@@ -103,6 +106,7 @@ ninguna
   de uso y queda informado a la orquestadora.
 
 ## Decisiones y ambigüedades
+- Completar la inversión ya apartada (D24). A confirmar con Cumplimiento.
 - Qué es compartir grupo o negocio (D23). A confirmar con Cumplimiento.
 - Reportes generados antes del control de registros fuera de reporte: decide la fecha. Antes de activarlo hay que contar cuántos hay.
 - A Cumplimiento: si un reporte rechazado u observado sigue contando sus registros como informados.

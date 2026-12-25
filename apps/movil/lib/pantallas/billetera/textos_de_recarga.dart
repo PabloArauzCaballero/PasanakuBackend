@@ -5,6 +5,9 @@ abstract final class TextosDeRecarga {
   static const comision = 'Comisión';
   static const impuesto = 'Impuesto';
   static const sinCosto = 'Esta recarga no tiene costo.';
+  static const sinSalidas = 'Por ahora no podés sacar dinero de esta billetera';
+  static const sinSalidasDetalle =
+      'Si cargás, tu dinero queda guardado acá. Si lo necesitás pronto, escribile a soporte antes de cargar.';
   static const venceEn = 'El QR vence en';
   static const qrVencido = 'Este QR venció.';
   static const qrVencidoDetalle =

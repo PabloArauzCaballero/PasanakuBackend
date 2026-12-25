@@ -25,6 +25,8 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU11-10',
   'AP-CU11-11',
   'AP-CU11-12',
+  // De esa billetera no sale dinero por ahora: no se hizo nada y repetir no lo cambia.
+  'AP-CU11-22', 'AP-CU13-20',
   'AP-CU24-02',
   // Transferir y pagar por QR.
   'AP-CU12-01', 'AP-CU12-02', 'AP-CU12-03', 'AP-CU12-04', 'AP-CU12-05',

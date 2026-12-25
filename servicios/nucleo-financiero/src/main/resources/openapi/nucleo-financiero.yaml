@@ -53,10 +53,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.6.0
+  version: 3.7.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.7.0 (2026-12-25) · ADITIVO. `SalidaCotizacionOperacion` suma `salidasDisponibles` en la cotizacion de una RECARGA: si de esa
+    billetera hoy puede salir dinero, para que la persona lo sepa ANTES de cargar. Es uno solo para cualquier causa y no la dice.
+    Codigos AP-CU11-22 y AP-CU13-20. ORDEN DE DESPLIEGUE: nucleo-financiero y app.
 
 
     3.6.0 (2026-12-25) · ADITIVO. Nuevas lecturas de SOLO servicio `listarOperacionesConfirmadas`,
@@ -2378,6 +2383,11 @@ components:
           $ref: '#/components/schemas/Dinero'
         validaHasta: { type: string, format: date-time }
         gratuita: { type: boolean }
+        salidasDisponibles:
+          type: boolean
+          description: >-
+            Solo al cotizar una RECARGA: si hoy puede salir dinero de esa billetera. En false, lo que se cargue entra y queda
+            guardado. Es el mismo valor sea cual sea la causa.
     SalidaRetiro:
       type: object
       additionalProperties: false

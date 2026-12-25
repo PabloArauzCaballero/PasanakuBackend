@@ -108,6 +108,9 @@ class FondeoDeLaBilletera {
         respuesta.setNeto(MapeoDeBilletera.dinero(vista.neto()));
         vista.validaHasta().ifPresent(respuesta::setValidaHasta);
         respuesta.setGratuita(vista.gratuita());
+        if (cuerpo.getOperacion() == EntradaCotizacionOperacion.OperacionEnum.RECARGA) {
+            respuesta.setSalidasDisponibles(cuentaPropia.puedeSacar(cuerpo.getCuentaBilleteraId(), ctx));
+        }
         return ResponseEntity.ok(respuesta);
     }
 

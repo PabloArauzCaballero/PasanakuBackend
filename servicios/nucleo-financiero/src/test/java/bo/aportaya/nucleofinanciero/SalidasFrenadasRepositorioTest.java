@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
+import bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
@@ -133,5 +135,21 @@ class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
                         .codigo()
                         .valor())
                 .isEqualTo("AP-CU12-03");
+    }
+
+    @Test
+    @DisplayName("antes de cargar se sabe si se puede sacar, igual para un control que para una cuenta limitada")
+    void antesDeCargar() {
+        var propia = new CuentaPropia(new Datos(dsl), new CuentaBilleteraRepositorio());
+        java.util.function.BooleanSupplier puede =
+                () -> comoServicio(() -> propia.puedeSacar(a.billetera(), contextoDe(a.usuario())));
+        assertThat(puede.getAsBoolean()).isTrue();
+        aplicar(a.usuario(), false, AYER);
+        assertThat(puede.getAsBoolean()).isFalse();
+        aplicar(a.usuario(), true, AYER.plusHours(1));
+        assertThat(puede.getAsBoolean()).isTrue();
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'LIMITADA' WHERE id = ?", a.billetera());
+        assertThat(puede.getAsBoolean()).isFalse();
     }
 }

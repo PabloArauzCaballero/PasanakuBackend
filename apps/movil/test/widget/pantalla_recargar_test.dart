@@ -95,6 +95,42 @@ void main() {
     },
   );
 
+  for (final (disponibles, avisos) in [(false, 1), (true, 0)]) {
+    testWidgets(
+      'antes de cargar se avisa si no se puede sacar ($disponibles)',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          '/billetera/cotizaciones',
+          (s) => s.reply(200, {
+            ...ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo']
+                as Map<String, dynamic>,
+            'salidasDisponibles': disponibles,
+          }),
+        );
+        await tester.pumpWidget(
+          conApp(const PantallaRecargar(cuentaId: cuenta), dio: dio),
+        );
+        await tester.pump();
+        await teclearMonto(tester, '150,00');
+        await tester.pump();
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+        );
+        await asentar(tester);
+        expect(
+          find.text(
+            'Por ahora no podés sacar dinero de esta billetera',
+            skipOffstage: false,
+          ),
+          findsNWidgets(avisos),
+        );
+        // Cargar sigue siendo su decisión.
+        expect(find.widgetWithText(FilledButton, 'Recargar'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets(
     'con QR en la orden, la pantalla muestra el QR en vez del reloj de arena',
     (tester) async {
