@@ -159,6 +159,20 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 
+## H7 — El comercio reclama una entrega sin código (agregado el 2026-12-25)
+**CA:** Dada una compra con un reclamo, cuando la abro, entonces veo en qué está, hasta cuándo puedo contar qué pasó y que mi plata
+sigue apartada; y puedo responder una vez.
+**DoD:** pruebas dirigidas, capturas miradas y recorrido con el servidor. **Estado:** A MEDIAS. Va en un tercer PR, detrás del de E3.
+
+### H7.S1 — Lo que ve quien compró
+**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS. Se trabaja contra un doble de la forma acordada con E3, en tres niveles
+(regla 65): correcto, límite e inválido.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Aviso, «No la recibí» y estados del reclamo | Sin cancelar ni promesa de devolución mientras hay reclamo | `flutter test test/alianzas/reclamo_test.dart` | HECHO |
+| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | TODO |
+
 ## Ambigüedades registradas
 | # | Pregunta | Supuesto | A quién |
 |---|---|---|---|

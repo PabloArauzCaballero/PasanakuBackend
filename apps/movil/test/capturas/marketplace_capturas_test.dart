@@ -82,6 +82,11 @@ Dio _doble({String escena = ''}) {
     venceEn: '2027-01-01T15:00:00Z',
     imagenUrl: _foto('almacen'),
     sucursal: sucursal(1),
+    reclamo: switch (escena) {
+      'reclamo' => reclamo(),
+      'reclamo-revision' => reclamo(miRespuestaEn: '2026-12-03T15:00:00Z'),
+      _ => null,
+    },
   );
   void get(
     String ruta,
@@ -375,6 +380,19 @@ void main() {
     ('guardados', '/alianzas/tienda/guardados', '', null),
     ('mis-compras', '/alianzas/tienda/mis-compras', '', null),
     ('mi-compra', '/alianzas/tienda/mis-compras/${idDe(0x901)}', '', null),
+    ('reclamo', '/alianzas/tienda/mis-compras/${idDe(0x901)}', 'reclamo', null),
+    (
+      'reclamo-revision',
+      '/alianzas/tienda/mis-compras/${idDe(0x901)}',
+      'reclamo-revision',
+      null,
+    ),
+    (
+      'reclamo-hoja',
+      '/alianzas/tienda/mis-compras/${idDe(0x901)}',
+      'reclamo',
+      (t) => tocar(t, 'reclamo-responder'),
+    ),
     (
       'codigo',
       '/alianzas/tienda/mis-compras/${idDe(0x901)}',
