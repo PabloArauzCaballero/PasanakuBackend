@@ -2306,7 +2306,7 @@
             }
           ]
         },
-        "description": "## Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto\n\nLo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarAdmisibilidadDePago` |\n| **Ruta** | `GET /api/v1/grupos/obligaciones/admisibilidad` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto\n\nLo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarAdmisibilidadDePago` |\n| **Ruta** | `GET /api/v1/grupos/obligaciones/admisibilidad` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2512,7 +2512,7 @@
           ],
           "variable": []
         },
-        "description": "## Los grupos en los que participo\n\nLo que la app necesita para abrir sus pantallas (estado de aporte, retiro): el identificador de MI participacion en cada grupo. Solo lo propio, nunca el de otros.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarMisParticipaciones` |\n| **Ruta** | `GET /api/v1/grupos/participaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los grupos en los que participo\n\nLo que la app necesita para abrir sus pantallas (estado de aporte, retiro): el identificador de MI participacion en cada grupo. Solo lo propio, nunca el de otros.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarMisParticipaciones` |\n| **Ruta** | `GET /api/v1/grupos/participaciones` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

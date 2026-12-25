@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 class CuentaSuspendidaListaCerradaTest {
 
     @Test
-    @DisplayName("limite: la lista de lo que puede hacer una cuenta suspendida es exactamente esta")
+    @DisplayName(
+            "limite: la lista de lo que puede hacer una cuenta suspendida es exactamente esta, cada una con su interruptor")
     void listaCerrada() throws ClassNotFoundException {
         // Con el perfil de pruebas: asi se ven tambien los controladores que solo existen ahi.
         var entorno = new StandardEnvironment();
@@ -37,11 +38,13 @@ class CuentaSuspendidaListaCerradaTest {
                     .isFalse();
             Arrays.stream(clase.getMethods())
                     .filter(m -> m.isAnnotationPresent(PermitidoEnRestriccion.class))
-                    .forEach(m -> abiertas.add(m.getName()));
+                    .forEach(m -> abiertas.add(m.getName() + " "
+                            + m.getAnnotation(PermitidoEnRestriccion.class).interruptor()));
         }
 
         assertThat(abiertas)
                 .containsExactlyInAnyOrder(
-                        "consultarAdmisibilidadDePago", "consultarDetalleDelGrupo", "listarMisParticipaciones");
+                        "consultarAdmisibilidadDePago ",
+                        "listarMisParticipaciones aportaya.cuenta-suspendida.ver-cuotas");
     }
 }

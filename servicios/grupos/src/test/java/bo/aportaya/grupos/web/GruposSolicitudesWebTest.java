@@ -232,10 +232,11 @@ class GruposSolicitudesWebTest {
     }
 
     @Test
-    @DisplayName("CU-134 · suspendida: ve sus participaciones; no decide solicitudes (AP-SEG-02)")
+    @DisplayName("CU-134 · suspendida: sin el interruptor no ve sus participaciones, y nunca sus limites (AP-SEG-02)")
     void suspendida() throws Exception {
         mvc.perform(get("/grupos/participaciones").with(Sesiones.restringida("PARTICIPANTE")))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
         mvc.perform(get("/grupos/mis-limites").with(Sesiones.restringida("PARTICIPANTE")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));

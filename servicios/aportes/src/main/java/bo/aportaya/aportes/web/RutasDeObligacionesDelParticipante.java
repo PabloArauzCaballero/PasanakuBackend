@@ -41,7 +41,8 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
      */
     @Override
     @Permiso("BILLETERA_VER")
-    @PermitidoEnRestriccion // CU-134: ve lo que debe para pagarlo
+    @PermitidoEnRestriccion(
+            interruptor = "aportaya.cuenta-suspendida.ver-cuotas") // CU-134: ve lo que debe para pagarlo
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante> consultarMiObligacion(
             UUID obligacionId) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
@@ -55,7 +56,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
     /** B-39 · las abiertas de una participacion propia, paginadas por (vencimiento, id). Ajena: 404. */
     @Override
     @Permiso("BILLETERA_VER")
-    @PermitidoEnRestriccion // CU-134: idem
+    @PermitidoEnRestriccion(interruptor = "aportaya.cuenta-suspendida.ver-cuotas") // CU-134: idem
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones> listarMisObligacionesAbiertas(
             UUID participanteId, Integer limite, java.time.LocalDate despuesDe, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());

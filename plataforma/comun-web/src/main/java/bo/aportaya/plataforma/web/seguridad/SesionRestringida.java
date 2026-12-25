@@ -1,5 +1,7 @@
 package bo.aportaya.plataforma.web.seguridad;
 
+import bo.aportaya.plataforma.web.errores.ErrorApi;
+import bo.aportaya.plataforma.web.traza.Traza;
 import org.springframework.security.access.AccessDeniedException;
 
 /**
@@ -14,11 +16,19 @@ public class SesionRestringida extends AccessDeniedException {
     public static final String CODIGO = "AP-SEG-02";
 
     public static final String MENSAJE =
-            "Tu cuenta está suspendida. Por ahora podés ver tu suspensión, pagar tu cuota y hacer un reclamo.";
+            "Tu cuenta está suspendida y esto no está disponible. En la app ves lo que sí podés hacer.";
 
     private static final long serialVersionUID = 1L;
 
     public SesionRestringida(String detalle) {
         super(detalle);
+    }
+
+    /** Lo que se le contesta a quien no puede pasar: con la cuenta suspendida se le dice, y si no, el 403 de siempre. */
+    public static ErrorApi errorDe(AccessDeniedException e) {
+        boolean suspendida = e instanceof SesionRestringida;
+        String codigo = suspendida ? CODIGO : "AP-SEG-01";
+        String mensaje = suspendida ? MENSAJE : "No tenes acceso a este recurso.";
+        return ErrorApi.de(codigo, mensaje, Traza.actual());
     }
 }

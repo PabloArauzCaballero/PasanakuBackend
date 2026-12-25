@@ -30,11 +30,11 @@ aportaya:
   # simulada y todo adaptador real se niega (AP-CU99-07). despliegue/PRODUCCION-BETA.md
   dinero-real:
     habilitado: ${DINERO_REAL_HABILITADO:}
-  # CU-134 (D-6): por donde paga su cuota una cuenta suspendida. Los dos por separado, hasta que el usuario lo confirme. Con saldo ya
-  # estaba previsto; por QR no se abre solo. Ver sus cuotas y sus grupos no depende de esto.
+  # CU-134 (D-6, A-4): una cuenta suspendida paga su cuota con saldo; por QR, no. Ver que cuota debe esta apagado hasta que el
+  # usuario lo decida.
   cuenta-suspendida:
+    ver-cuotas: ${CUENTA_SUSPENDIDA_VE_SUS_CUOTAS:false}
     pagar-con-saldo: ${CUENTA_SUSPENDIDA_PAGA_CON_SALDO:true}
-    pagar-por-qr: ${CUENTA_SUSPENDIDA_PAGA_POR_QR:false}
   aportes:
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}

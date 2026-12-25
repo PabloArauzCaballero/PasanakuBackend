@@ -19,7 +19,6 @@ import bo.aportaya.aportes.web.generado.modelo.RecaudoDiario;
 import bo.aportaya.aportes.web.generado.modelo.RecaudoDiarioPorMoneda;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
-import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -88,7 +87,6 @@ public class AportesController extends RutasDelPagoAutomatico {
      */
     @Override
     @Permiso("BILLETERA_VER")
-    @PermitidoEnRestriccion // CU-134: la app lo pide para mostrar lo que debe
     public ResponseEntity<EstadoDelParticipante> consultarEstadoDelParticipante(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
 

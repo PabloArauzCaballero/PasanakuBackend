@@ -61,7 +61,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermitidoEnRestriccion // CU-134: de aca llega a su cuota
+    @PermitidoEnRestriccion(interruptor = "aportaya.cuenta-suspendida.ver-cuotas") // CU-134: de aca llega a su cuota
     public ResponseEntity<java.util.List<Participacion>> listarMisParticipaciones() {
         Traza.marcarCasoDeUso("CU-68", sesion.actual().usuarioId().toString());
         var lista = consultas.participacionesDe(sesion.actual()).stream()

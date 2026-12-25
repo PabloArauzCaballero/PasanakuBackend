@@ -35,4 +35,5 @@
 | H1.S1.M3 | `identidad` | El desafío se abre solo para PAGO_CUOTA | `*CuentaSuspendida*` | HECHO |
 | H1.S1.M4 | Lo que mueve plata sigue cerrado | Retirar, transferir, comprar, pagar QR y recargar dan 403 AP-SEG-02 | `*CuentaSuspendida*` | HECHO |
 | H1.S1.M5 | Regresión de los cuatro | 0 fallas | los cinco corredores | HECHO |
+| H1.S1.M7 | Interruptor propio para ver cuotas y grupos, apagado y solo las tres lecturas que hacen falta (pedido de la orquestadora) | Apagado, las tres dan AP-SEG-02 | `*CuentaSuspendida*` | HECHO |
 | H1.S1.M6 | Interruptores separados: pagar con saldo y pagar por QR (pedido de la orquestadora) | Cada uno abre solo lo suyo; si falta, queda cerrado | `*GuardiaDeRestriccion*` | HECHO |
