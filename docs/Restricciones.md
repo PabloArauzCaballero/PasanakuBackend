@@ -4293,6 +4293,8 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-53 | Cada hecho de un documento se informa al libro una sola vez | Regla 91.1.4 (idempotencia) · integridad del libro | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-23 | Cada hecho del ERP entra una vez, completo, y tiene un solo asiento | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
+| R-CTB-24 | La plata de la empresa y la de la gente no se mezclan en un asiento | Ley 393 · custodia separada | [[CU-24 Registrar el asiento contable de una operación]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4356,6 +4358,68 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
+
+-- R-CTB-23 · cada hecho del ERP entra una vez, completo, y tiene un solo asiento
+--
+-- Kafka entrega al menos una vez y el ERP puede volver a avisar lo que faltó, con otro evento. Lo que identifica al hecho es
+-- su documento. El contra-asiento no compite con el original: uno por asiento ya lo sostiene R-AUD-15.
+ALTER TABLE hecho_contable_recibido DROP CONSTRAINT IF EXISTS ck_hecho_contable_origen;
+ALTER TABLE hecho_contable_recibido DROP CONSTRAINT IF EXISTS ck_hecho_contable_completo;
+ALTER TABLE hecho_contable_recibido
+  ADD CONSTRAINT ck_hecho_contable_origen CHECK (
+       (hecho = 'FACTURA_APROBADA' AND origen_tipo = 'FACTURA_PROVEEDOR')
+    OR (hecho = 'PAGO_REGISTRADO'  AND origen_tipo = 'PAGO_PROVEEDOR')
+    OR (hecho = 'CUENTA_ABIERTA'   AND origen_tipo = 'CUENTA_POR_COBRAR')
+    OR (hecho = 'COBRO_REGISTRADO' AND origen_tipo = 'COBRO_ERP')),
+  ADD CONSTRAINT ck_hecho_contable_completo CHECK (
+       (anulacion_id IS NOT NULL AND moneda IS NULL AND conceptos IS NULL)
+    OR (anulacion_id IS NULL AND moneda IS NOT NULL AND conceptos IS NOT NULL
+        AND jsonb_typeof(conceptos) = 'object' AND conceptos ? 'TOTAL'));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_contable_original
+  ON hecho_contable_recibido (origen_tipo, origen_id) WHERE anulacion_id IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_contable_anulado
+  ON hecho_contable_recibido (origen_tipo, origen_id) WHERE anulacion_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_documento_erp
+  ON asiento_contable (origen_tipo, origen_id)
+  WHERE asiento_reversa_id IS NULL
+    AND origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP');
+
+-- Lo que lee la alarma: cuántos hechos esperan su asiento y desde cuándo. No dice cuáles ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_hechos_contables_en_espera()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(h.recibido_en)
+    FROM nucleo_financiero.hecho_contable_recibido h
+   WHERE NOT EXISTS (
+         SELECT 1 FROM nucleo_financiero.asiento_contable a
+          WHERE a.origen_tipo = h.origen_tipo AND a.origen_id = h.origen_id
+            AND (a.asiento_reversa_id IS NOT NULL) = (h.anulacion_id IS NOT NULL))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_hechos_contables_en_espera() FROM PUBLIC;
+
+-- R-CTB-24 · la plata de la empresa y la de la gente no se mezclan en un asiento
+--
+-- De la gente: la custodia (1.1.01), los bancos recaudadores (1.1.02), el efectivo en puntos de atención (1.1.03) y lo que se
+-- les debe a usuarios y grupos (2.1). De la empresa: sus bancos (1.1.04) y todo documento del ERP. Un asiento que toca los dos
+-- lados sería plata de la gente pagando un gasto de la empresa, o al revés. Pasar una comisión ya ganada al banco propio
+-- también cae acá: Contabilidad tiene que definir antes cómo se aprueba. Se mira al COMMIT, con las líneas ya escritas.
+CREATE OR REPLACE FUNCTION fn_ctb_masas_separadas() RETURNS trigger AS $$
+DECLARE v_de_la_gente BOOLEAN; v_de_la_empresa BOOLEAN;
+BEGIN
+  SELECT COALESCE(bool_or(c.codigo ~ '^(1\.1\.0[123]|2\.1)(\.|$)'), FALSE), COALESCE(bool_or(c.codigo ~ '^1\.1\.04(\.|$)'), FALSE)
+    INTO v_de_la_gente, v_de_la_empresa
+    FROM movimiento_contable m JOIN cuenta_contable c ON c.id = m.cuenta_id
+   WHERE m.asiento_id = NEW.id;
+  IF v_de_la_gente AND (v_de_la_empresa
+       OR NEW.origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP')) THEN
+    RAISE EXCEPTION 'R-CTB-24: el asiento % mezcla plata de la empresa con plata de la gente', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_asiento_masas_separadas
+  AFTER INSERT ON asiento_contable
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_masas_separadas();
 
 -- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
 --

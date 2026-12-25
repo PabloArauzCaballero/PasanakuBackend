@@ -631,6 +631,25 @@ línea no puede cuadrar.
 
 ---
 
+### `HechoContableRecibido` / `hecho_contable_recibido`
+
+**Qué es.** Cada aviso del ERP que tiene que llegar al libro, tal como llegó: una factura
+aprobada, un pago a proveedor, una cuenta por cobrar, un cobro, o la anulación de uno de
+ellos.
+
+**Para qué sirve (negocio).** Que ningún gasto ni ingreso se pierda por no poder asentarse
+el día que llegó: falta la cuenta del plan, el mes no está abierto, o la anulación se
+adelantó al original. Queda en espera, a la vista, y se reintenta solo.
+
+**Por qué debe existir.** Un aviso rechazado terminaba en la cola de mensajes muertos, que
+nadie de Contabilidad mira.
+
+**A nivel de sistema.** No se edita ni se borra. No guarda un estado: está en espera
+mientras el libro no tenga su asiento, o su contra-asiento si es una anulación. Un hecho
+entra una vez y se asienta una vez (R-CTB-23).
+
+---
+
 ### `CierreDiario` / `cierre_diario`
 
 **Qué es.** El corte del día: cuánto se recaudó, cuánto se concilió, cuánto quedó

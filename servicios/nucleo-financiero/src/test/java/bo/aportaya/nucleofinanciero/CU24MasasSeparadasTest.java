@@ -1,0 +1,67 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.nucleofinanciero.dominio.HechoDelErp.Tipo;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** R-CTB-24 y lo que la base no deja escribir de un hecho del ERP (R-CTB-23). */
+class CU24MasasSeparadasTest extends BaseDeHechosDelErp {
+
+    @Test
+    @DisplayName(
+            "rechaza R-CTB-24: ni un documento del ERP toca la custodia ni el banco propio se mezcla con plata de la gente")
+    void masasSeparadas() {
+        mes(1, "ABIERTO");
+        UUID custodia = delPlan("1.1.01", "ACTIVO", "DEUDORA");
+        UUID usuarios = delPlan("2.1.01", "PASIVO", "ACREEDORA");
+        UUID propio = delPlan("1.1.04", "ACTIVO", "DEUDORA");
+
+        logicas.put("BANCO_PROPIO", "1.1.01");
+        UUID pago = UUID.randomUUID();
+        recibir(hecho(Tipo.PAGO_REGISTRADO, pago, enero(2), "9.00", null));
+        assertThatThrownBy(() -> asentar(Tipo.PAGO_REGISTRADO, pago))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
+
+        assertThatThrownBy(() -> asientoCuadrado(propio, custodia, "1.00", "mezcla"))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
+        assertThatThrownBy(() -> asientoCuadrado(usuarios, propio, "1.00", "mezcla"))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
+
+        asientoCuadrado(custodia, usuarios, "1.00", "la gente carga su billetera");
+        asientoCuadrado(propio, ingreso, "1.00", "la empresa cobra");
+        assertThat(asientosDe(pago)).isEmpty();
+    }
+
+    /** El codigo real, que es lo que mira la regla: otra prueba pudo haberla creado. */
+    private UUID delPlan(String codigo, String tipo, String naturaleza) {
+        var existente = dsl.fetchOne("SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", codigo);
+        return existente == null ? fixtura.cuentaDeMovimiento(codigo, tipo, naturaleza) : existente.get(0, UUID.class);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza R-CTB-23: la base no admite un hecho a medias ni con otro origen, y nadie lo edita ni lo borra")
+    void completoEInmutable() {
+        UUID id = UUID.randomUUID();
+        String alta =
+                "INSERT INTO nucleo_financiero.hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id) VALUES ('PAGO_REGISTRADO', ?, ?, current_date, 'BOB', ?::jsonb, gen_random_uuid(), gen_random_uuid())";
+        assertThat(rechazaLaBase(alta, "FACTURA_PROVEEDOR", id, "{\"TOTAL\":\"1.00\"}"))
+                .contains("ck_hecho_contable_origen");
+        assertThat(rechazaLaBase(alta, "PAGO_PROVEEDOR", id, "{}")).contains("ck_hecho_contable_completo");
+        assertThat(rechazaLaBase(alta, "PAGO_PROVEEDOR", id, null)).contains("ck_hecho_contable_completo");
+
+        recibir(hecho(Tipo.PAGO_REGISTRADO, id, enero(2), "1.00", null));
+        for (String sql : List.of(
+                "UPDATE nucleo_financiero.hecho_contable_recibido SET fecha = current_date",
+                "DELETE FROM nucleo_financiero.hecho_contable_recibido")) {
+            assertThatThrownBy(
+                            () -> enSuTransaccion.execute(e -> datos.conContexto(comoSistema(), d -> d.execute(sql))))
+                    .satisfies(e -> assertThat(raizDe(e)).contains("permission denied"));
+        }
+    }
+}

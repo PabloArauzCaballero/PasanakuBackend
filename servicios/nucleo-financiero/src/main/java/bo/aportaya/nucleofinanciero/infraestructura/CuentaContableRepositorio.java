@@ -38,6 +38,17 @@ public class CuentaContableRepositorio {
                 .fetchOptional(CUENTA_CONTABLE.CODIGO);
     }
 
+    /** El codigo de una cuenta de gasto elegida en el ERP; vacio si no es de egreso, de movimiento y de esa moneda. */
+    public Optional<String> gastoDeMovimiento(DSLContext dsl, UUID id, String moneda) {
+        return dsl.select(CUENTA_CONTABLE.CODIGO)
+                .from(CUENTA_CONTABLE)
+                .where(CUENTA_CONTABLE.ID.eq(id))
+                .and(CUENTA_CONTABLE.TIPO.eq("EGRESO"))
+                .and(CUENTA_CONTABLE.ES_CUENTA_DE_MOVIMIENTO.isTrue())
+                .and(CUENTA_CONTABLE.MONEDA.eq(moneda))
+                .fetchOptional(CUENTA_CONTABLE.CODIGO);
+    }
+
     /**
      * Toma todas las cuentas de un asiento antes de su primera linea y siempre en el mismo orden. El motor recalcula el saldo
      * de cada cuenta al insertar la linea (R-CTB-09): sin esto, un asiento de personas a grupos y otro de grupos a personas se

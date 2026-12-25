@@ -766,6 +766,13 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN entregado_en 
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN transaccion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN anulacion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN centro_costo_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN conceptos DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN cuenta_gasto_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN documento_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN documento_tipo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.hecho_contable_recibido ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN bloqueado_hasta DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN metodo_verificacion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN socio_comercial_id DROP NOT NULL;

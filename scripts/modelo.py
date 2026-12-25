@@ -87,6 +87,7 @@ ESQUEMA = {
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
     "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario",
+    "hecho_contable_recibido",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -542,6 +543,8 @@ APPEND_ONLY = {
     "reverso_sin_recargo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
+    # R-CTB-23 · lo que el ERP aviso, como llego: su estado se deduce del libro, no se escribe.
+    "hecho_contable_recibido",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
@@ -634,6 +637,9 @@ CK_AMPLIADOS = {
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
     # R-CTB-52: y una cuenta por cobrar.
     "reconfirmacion_de_autor": ["documento_tipo"],
+    # 2026-12-25 · R-CTB-23: los documentos del ERP que faltaban como origen de un asiento: PAGO_PROVEEDOR, CUENTA_POR_COBRAR y
+    # COBRO_ERP (COBRO_CXC es de garantia, el pago de una deuda). Sin esta entrada la base ya aplicada los rechaza.
+    "asiento_contable": ["origen_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],
