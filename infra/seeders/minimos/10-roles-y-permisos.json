@@ -1143,6 +1143,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER",
+          "descripcion": "Leer el motivo y el fundamento de una medida sobre una cuenta; sin él se ve que la medida existe, su causal y sus plazos (CU-134)",
+          "recurso": "expediente_medida_cuenta",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "PARTICIPANTES_MEDIDA_PROPONER",
           "descripcion": "Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134)",
           "recurso": "expediente_medida_cuenta",
@@ -3203,6 +3212,96 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FRAUD_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_MEDIDA_MOTIVO_LEER"
           }
         },
         {

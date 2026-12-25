@@ -120,7 +120,7 @@ abstract class RutasDeParticipantes implements IdentidadApi {
                         .telefonoEnmascarado(f.telefonoEnmascarado())
                         .correoEnmascarado(f.correoEnmascarado())
                         .medidas(f.medidas().stream()
-                                .map(m -> resumen(m, f.resumen().estado()))
+                                .map(m -> segunQuienMira(resumen(m, f.resumen().estado()), ctx))
                                 .toList())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -163,7 +163,7 @@ abstract class RutasDeParticipantes implements IdentidadApi {
     public ResponseEntity<ExpedienteDeMedida> consultarExpedienteDeMedida(UUID expedienteId) {
         ContextoSesion ctx = sesion.actual();
         return medidas.consultar(expedienteId, ctx, OrigenDeLaPeticion.ip())
-                .map(v -> ResponseEntity.ok(expediente(v)))
+                .map(v -> ResponseEntity.ok(segunQuienMira(expediente(v), ctx)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -224,6 +224,19 @@ abstract class RutasDeParticipantes implements IdentidadApi {
                 .usuarioId(usuarioId)
                 .retenerEntrega(expediente.isPresent())
                 .expedienteId(expediente.orElse(null)));
+    }
+
+    /**
+     * Quien atiende en el mostrador ve que hay una medida, su causal, su etapa y sus plazos. Lo que se escribio de la
+     * persona (motivo y fundamento) lo ven ella misma y quienes analizan o deciden el caso.
+     */
+    private ExpedienteDeMedida segunQuienMira(ExpedienteDeMedida e, ContextoSesion ctx) {
+        if (e.getUsuarioId().equals(ctx.usuarioId())
+                || sesion.permisos().contains("PARTICIPANTES_MEDIDA_MOTIVO_LEER")) {
+            return e;
+        }
+        e.getLineaDeTiempo().forEach(h -> h.setMotivo(null));
+        return e.motivo(null).fundamentoDecision(null);
     }
 
     private String ip() {

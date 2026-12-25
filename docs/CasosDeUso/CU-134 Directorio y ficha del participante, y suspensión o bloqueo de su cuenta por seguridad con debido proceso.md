@@ -216,6 +216,7 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
 | :-: | --- | --- |
 | 1a | El operador busca sin justificación o con menos de 10 caracteres | Se rechaza con `JUSTIFICACION_INSUFICIENTE`; no se ejecuta la búsqueda |
 | 2a | No se puede escribir el registro de lectura | No se muestra la ficha: sin rastro no hay lectura (`R-SEG-02`) |
+| 2c | Quien mira atiende en el mostrador (sin `PARTICIPANTES_MEDIDA_MOTIVO_LEER`) | Ve que hay una medida, su causal, su etapa y sus plazos; no el motivo ni el fundamento. Abrir la ficha deja rastro igual, y revelar un dato sigue pidiendo justificación y segundo factor |
 | 2b | El operador abre su propia ficha de participante | Se rechaza con `ACTUA_SOBRE_SI_MISMO`; su cuenta la ve en la app |
 | 3a | Revela un dato sin segundo factor reciente | Se rechaza con `SEGUNDO_FACTOR_REQUERIDO` (`R-SEG-12`) |
 | 6a | Se intenta suspender por mora, por orden de autoridad o por sospecha LGI/FT | Se rechaza con `CAUSAL_FUERA_DE_CATALOGO` y se indica el caso que corresponde, sin mencionar cumplimiento al operador de soporte |

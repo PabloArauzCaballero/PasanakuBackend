@@ -2033,6 +2033,9 @@ paths:
       tags: [Participantes]
       operationId: consultarExpedienteDeMedida
       summary: Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)
+      description: >-
+        `motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo al titular y a quien tiene
+        PARTICIPANTES_MEDIDA_MOTIVO_LEER. Los demas operadores ven la medida, su causal, su etapa y sus plazos.
       parameters:
         - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:

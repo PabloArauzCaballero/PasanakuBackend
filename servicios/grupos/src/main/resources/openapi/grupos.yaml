@@ -1074,7 +1074,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-08 SOLICITUD_NO_ENCONTRADA
           # AP-CU68-09 SOLICITUD_YA_RESUELTA · AP-CU68-10 MOTIVO_REQUERIDO
-          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa u organiza
+          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa, organiza o pidio entrar
           # Al ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (el puntaje pudo bajar desde que se pidio)
 

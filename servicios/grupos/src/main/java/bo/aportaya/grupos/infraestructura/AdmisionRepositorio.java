@@ -45,10 +45,22 @@ public class AdmisionRepositorio {
                 != null;
     }
 
-    /** ¿Participa u organiza este grupo, hoy o esperando firmar? Quien resuelve por la plataforma no puede ser parte. */
+    /**
+     * ¿Participa u organiza este grupo, o pidió entrar y espera respuesta? Quien resuelve por la plataforma no puede ser
+     * parte, ni competir por el mismo cupo con la solicitud que resuelve.
+     */
     public static boolean perteneceAlGrupo(DSLContext dsl, UUID grupo, UUID usuario) {
         return dsl.fetchOne(
-                        "SELECT 1 FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO') LIMIT 1",
+                        """
+                        SELECT 1 FROM grupos.participante
+                         WHERE grupo_id=? AND usuario_id=? AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO')
+                        UNION ALL
+                        SELECT 1 FROM grupos.solicitud_ingreso
+                         WHERE grupo_id=? AND usuario_id=? AND estado='PENDIENTE'
+                        LIMIT 1
+                        """,
+                        grupo,
+                        usuario,
                         grupo,
                         usuario)
                 != null;

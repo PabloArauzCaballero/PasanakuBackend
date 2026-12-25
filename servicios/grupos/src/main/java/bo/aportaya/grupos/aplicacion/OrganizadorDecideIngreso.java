@@ -216,7 +216,8 @@ final class OrganizadorDecideIngreso {
     static void exigirAjenoAlGrupo(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         if (AdmisionRepositorio.perteneceAlGrupo(dsl, grupoId, usuarioId)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(68, 17), "Participás en este grupo: tiene que resolverla otra persona.");
+                    CodigoError.de(68, 17),
+                    "Participás en este grupo o pediste entrar: tiene que resolverla otra persona.");
         }
     }
 

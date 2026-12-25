@@ -42268,7 +42268,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
-    "explicacionNegocio": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
+    "explicacionNegocio": "`motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo al titular y a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. Los demas operadores ven la medida, su causal, su etapa y sus plazos.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarExpedienteDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

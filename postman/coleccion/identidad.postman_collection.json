@@ -5531,7 +5531,7 @@
             }
           ]
         },
-        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\n`motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo al titular y a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. Los demas operadores ven la medida, su causal, su etapa y sus plazos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

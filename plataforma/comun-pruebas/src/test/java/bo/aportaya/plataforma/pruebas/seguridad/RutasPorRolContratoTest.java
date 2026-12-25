@@ -217,6 +217,8 @@ class RutasPorRolContratoTest {
         try (Stream<Path> todos = Files.walk(raiz.resolve("servicios"))) {
             return todos.filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> p.toString().contains("/src/main/java/"))
+                    // El formateador deja copias de las fuentes en build/.
+                    .filter(p -> !p.toString().contains("/build/"))
                     .sorted()
                     .toList();
         } catch (IOException e) {
