@@ -7,23 +7,23 @@
 ## Alcance
 - IN: `CobranzaController.consultarRestriccion`, su contrato y sus pruebas.
 - OUT: la admisión en `grupos`, que ya pregunta por la persona de la sesión; la app.
-- Ambigüedades registradas: la orquestadora pidió evaluar si quien organiza necesita el dato. Nadie lo consume hoy; supuesto: no se expone. A confirmar con la orquestadora.
+- Ambigüedades registradas: la orquestadora pidió evaluar si quien organiza necesita el dato. Nadie lo consume hoy; supuesto: no se expone. Confirmado por la orquestadora (2026-12-25).
 
 ## H1 — Solo lo propio
 **CA:** Dada cualquier identidad, cuando pregunta por otra persona, entonces recibe 403 y no se lee nada.
 **DoD:** suites de `garantia` y el contrato de `grupos` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor
 **CA:** la persona ve lo suyo; el resto, la misma negativa.
 **DoD:** la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Control por objeto | 403 con cualquier rol o permiso si no es uno mismo | `CobranzaControllerWebTest` → PASS | TODO |
-| H1.S1.M2 | La admisión no cambia | El pacto de `grupos` sigue igual | `RestriccionVigenteProductorContratoTest` y `HechosRestriccionGarantiaContratoTest` → PASS | TODO |
-| H1.S1.M3 | Contrato y generados | 403 documentado, sin diferencias al regenerar | `scripts/regenerar.sh` → 0 | TODO |
+| H1.S1.M1 | Control por objeto | 403 con cualquier rol o permiso si no es uno mismo | `CobranzaControllerWebTest` → PASS | HECHO |
+| H1.S1.M2 | La admisión no cambia | El pacto de `grupos` sigue igual | `RestriccionVigenteProductorContratoTest` y `HechosRestriccionGarantiaContratoTest` → PASS | HECHO |
+| H1.S1.M3 | Contrato y generados | 403 documentado, sin diferencias al regenerar | `scripts/regenerar.sh` → 0 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
