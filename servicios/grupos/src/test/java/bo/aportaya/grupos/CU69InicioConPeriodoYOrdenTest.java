@@ -36,7 +36,8 @@ class CU69InicioConPeriodoYOrdenTest extends BaseDeCU137 {
         iniciarConRolReal(grupo, UUID.randomUUID());
 
         // nice-mayer · R8-01: el periodo 1 abierto y su evento, uno solo.
-        UUID uno = dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
+        UUID uno = dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
                 .get(0, UUID.class);
         assertThat(contar("SELECT count(*) FROM grupos.periodo WHERE id = ? AND estado = 'ABIERTO'", uno))
                 .isEqualTo(1);

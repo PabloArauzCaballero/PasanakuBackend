@@ -22,7 +22,7 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     private static final String TIPO = "grupos.turnos_asignados";
 
     private List<Record> turnosPublicados(UUID grupo) {
-        return dsl.fetch(
+        return dslFixtura.fetch(
                 """
                 SELECT (t ->> 'turnoId')::uuid AS turno, (t ->> 'numero')::int AS numero,
                        (t ->> 'periodoId')::uuid AS periodo, (t ->> 'cupoId')::uuid AS cupo,
@@ -37,12 +37,13 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     private UUID usuarioDe(UUID participante) {
-        return (UUID) dsl.fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
+        return (UUID) dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
                 .get(0);
     }
 
     private Record turnoDelCupo(UUID cupo) {
-        return dsl.fetchOne("SELECT id, orden_asignado, periodo_id FROM grupos.turno WHERE cupo_id = ?", cupo);
+        return dslFixtura.fetchOne("SELECT id, orden_asignado, periodo_id FROM grupos.turno WHERE cupo_id = ?", cupo);
     }
 
     private UUID traspasarA(Escenario e, UUID entrante, Optional<UUID> acuerdo) {

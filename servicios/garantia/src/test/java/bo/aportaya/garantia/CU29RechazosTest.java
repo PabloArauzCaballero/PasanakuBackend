@@ -72,7 +72,7 @@ class CU29RechazosTest extends BaseDeGarantia {
         Caso c = caso("200.00", "200.00");
         transaccion.execute(t -> devolucionCU.devolver(new EntradaDevolucion(c.grupoId(), true, 0), c.gestor()));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT (SELECT sum(monto_a_devolver) FROM garantia.devolucion_fondo WHERE fondo_id = ?) AS filas,
                        (SELECT monto FROM garantia.movimiento_fondo
@@ -152,7 +152,8 @@ class CU29RechazosTest extends BaseDeGarantia {
         Caso c = caso("200.00", "200.00");
         transaccion.execute(t -> devolucionCU.devolver(new EntradaDevolucion(c.grupoId(), true, 0), c.gestor()));
 
-        assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", java.math.BigDecimal.class))
                 .isEqualByComparingTo(java.math.BigDecimal.ZERO);
     }
