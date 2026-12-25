@@ -283,6 +283,14 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 135 | TEST | Por cada movimiento original, lo devuelto por todas las vías juntas nunca supera el importe, con garantía en la base | E11 |
 | 136 | TEST | Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro | E4 |
 | 137 | PRODUCCIÓN | Un incidente con datos personales no figura notificado sin lista confirmada por dos personas y constancia de entrega | E12 |
+| 138 | PRODUCCIÓN | La consulta de supresión responde bien a quien pidió la baja | T1 |
+| 139 | PRODUCCIÓN | Quién dispara la restricción por mora (propuesta: la confirma Cobranzas), con interruptor; espera decisión del usuario | E4 |
+| 140 | PRODUCCIÓN | Alarmas críticas de dinero y cumplimiento: correo a los roles, tomar la alarma y escalar a las 4 h | E6 |
+| 141 | PRODUCCIÓN | La persona ve en la app una sanción y un expediente sobre su cuenta, con plazo, descargo y apelación | E2 |
+| 142 | PRODUCCIÓN | Con el plazo detenido por un control interno, la mora no corre y no se muestra el motivo | E18, E4 |
+| 143 | PRODUCCIÓN | La sanción a quien organiza rige recién después del descargo y la resolución de otra persona; lectura de lo propio | E8 |
+| 144 | TEST | Todos los tópicos y colas de fallidos esperados existen, comprobado en CI y en el servidor antes de levantar servicios | E10, D1 |
+| 145 | TEST | El simulador público de costos usa las operaciones reales del tarifario; sin dato, dice que no pudo calcular | E12 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
