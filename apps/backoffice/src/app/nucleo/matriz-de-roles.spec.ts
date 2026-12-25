@@ -54,6 +54,7 @@ const ESPERADO: Record<string, string[]> = {
   AUDITOR_READONLY: ['operacion', 'contabilidad'],
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
+  SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],

@@ -37,6 +37,13 @@ muestra los valores esperados; `notificaciones`, `identidad`, `otel-collector` y
 por CORREO de prueba a una cuenta del equipo termina `ENVIADO` (ver TEST.md, paso 2). Riesgo declarado: Gmail no
 deduplica (un `TIEMPO_AGOTADO` puede producir un correo repetido) y tiene tope diario de envíos por cuenta.
 
+### A.2 Variables del carril E6 (2026-12-25): tableros y alarmas
+
+Las mismas de `despliegue/TEST.md` («Tableros y alarmas»), con claves propias de producción: `GRAFANA_ADMIN_PASSWORD`,
+`TABLEROS_URL`, `ALARMAS_BD_CLAVE` y las tres `ALARMAS_SERVICIO_*`. El guion de cuentas de servicio es solo de TEST: en
+producción la cuenta con rol `SERVICIO_ALARMAS` se da de alta desde el panel «Cuentas de servicio». Los umbrales de
+`despliegue/alertas/reglas.yml` son provisorios: hasta que Operaciones y Tesorería los fijen, un aviso orienta y no reemplaza la guardia.
+
 ## B. Después de desplegar
 
 1. Arranque de `aportes` sano (`/actuator/health`) y, en el log, ninguna línea con la propiedad `dinero-real` en error.

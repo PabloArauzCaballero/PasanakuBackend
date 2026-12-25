@@ -74,6 +74,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU100-11': 'El mes todavía no terminó. Se cierra a partir del primer día del mes siguiente.',
   'AP-CU100-09': 'Otra persona pidió este cierre al mismo tiempo. Actualizá la pantalla para ver cómo quedó el mes.',
   'AP-CU100-10': 'Hay asientos de este año que no caen en ningún período. Abrí el período que falta y volvé a cerrar.',
+  'AP-CU100-12': 'Una cuenta contable tiene un saldo que no coincide con el libro. Contabilidad tiene que revisarla antes de cerrar.',
   'AP-CU101-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU102-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU103-06': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

@@ -37,9 +37,41 @@ class AlarmasContratoTest {
 
     private static final List<String> SECCIONES =
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
+    private static final Set<Object> CUMPLIMIENTO = Set.of("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "correo_cerca_del_tope");
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "correo_cerca_del_tope",
+            "servicio_con_errores",
+            "proveedor_fallando",
+            "servicio_sin_senal",
+            "mensajes_en_cola_muerta",
+            "compras_trabadas",
+            "errores_de_la_app_sin_registrar",
+            "dinero_sin_asentar",
+            "libro_contable_apagado",
+            "devoluciones_sin_resolver",
+            "asientos_sin_sellar",
+            "control_del_sello_detenido",
+            "aviso_de_seguridad_sin_salir",
+            "sin_superusuario",
+            "compras_a_medio_pedir",
+            "restituciones_pendientes",
+            "historia_alterada",
+            "cuentas_que_no_cuadran",
+            "proveedor_contradice",
+            "cuenta_de_negocio_sin_avisar",
+            "cotizacion_por_vencer",
+            "control_de_cadenas_detenido",
+            "saldos_contables_distintos",
+            "control_de_saldos_detenido",
+            "cuentas_de_cobro_sin_comprobar",
+            "falta_dinero_en_custodia",
+            "sobra_dinero_en_custodia",
+            "prueba_de_alarmas");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -63,15 +95,21 @@ class AlarmasContratoTest {
         return (List<Map<String, Object>>) config.get("reglas");
     }
 
+    /** Las reglas de una fuente; sin {@code fuente} es SQL contra la base. */
+    private static List<Map<String, Object>> reglasDe(String fuente) {
+        return reglas().stream()
+                .filter(r -> java.util.Objects.equals(r.get("fuente"), fuente))
+                .toList();
+    }
+
     @Test
-    @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y correo cerca del tope")
-    void estanLasCinco() {
+    @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(5);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -99,6 +137,10 @@ class AlarmasContratoTest {
             }
             if (r.get("responsable_rol").equals(r.get("escalamiento_rol"))) {
                 faltas.add(id + ": escalar al mismo rol no escala");
+            }
+            // Una alarma que atiende Cumplimiento es reservada, y toda regla lo dice: sin la marca el evaluador la calla.
+            if (!Boolean.valueOf(CUMPLIMIENTO.contains(r.get("responsable_rol"))).equals(r.get("reservada"))) {
+                faltas.add(id + ": `reservada` tiene que ser true si la atiende Cumplimiento y false si no");
             }
             if (!String.valueOf(r.get("evento_notificable")).matches("[A-Z][A-Z_]{4,39}")) {
                 faltas.add(id + ": evento_notificable con forma invalida (tipo de evento_notificable: 40 maximo)");
@@ -137,7 +179,7 @@ class AlarmasContratoTest {
                 .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
         Set<String> tablas = tablasDelEsquema();
         List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglas()) {
+        for (Map<String, Object> r : reglasDe(null)) {
             for (String clave : List.of("detector", "evidencia")) {
                 String sql = String.valueOf(r.get(clave));
                 if (sql.startsWith("@")) {
@@ -155,7 +197,8 @@ class AlarmasContratoTest {
                         faltas.add(r.get("id") + "." + clave + ": parametro :" + p.group(1) + " sin declarar");
                     }
                 }
-                Matcher t = TABLA.matcher(sql);
+                // Lo que va entre comillas es un valor (el tipo de un evento), no una tabla.
+                Matcher t = TABLA.matcher(sql.replaceAll("'[^']*'", "''"));
                 while (t.find()) {
                     String referencia = t.group(1) + "." + t.group(2);
                     if (esEsquemaDeServicio(t.group(1)) && !tablas.contains(referencia)) {
@@ -226,6 +269,12 @@ class AlarmasContratoTest {
     private static Set<String> tablasDelEsquema() throws IOException {
         Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
         Set<String> tablas = new HashSet<>();
+        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE (?:OR REPLACE )?FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
             for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
                     .filter(p -> {

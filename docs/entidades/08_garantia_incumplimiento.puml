@@ -871,7 +871,7 @@ legend top right
   * PK    # FK    <<UQ>> unico    <<IDX>> indexado
   <<CK>> CHECK    <<NULL>> admite nulos
   registro_incumplimiento, movimiento_fondo, abono_recuperacion,
-  reverso_sin_recargo, constancia_aviso_expediente
+  reverso_sin_recargo, constancia_aviso_expediente, devolucion_sin_saldo
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
@@ -915,6 +915,19 @@ entity "reverso_sin_recargo" as revsinrec {
   transaccion_reverso_id : UUID
   correlation_id : UUID
   recibido_en : TIMESTAMPTZ
+}
+
+entity "devolucion_sin_saldo" as devsinsaldo {
+  * id : UUID <<PK>>
+  --
+  # fondo_id : UUID <<FK, IDX>>
+  camino : VARCHAR(30) <<CK>>
+  transaccion_devolucion_id : UUID <<UK>>
+  monto : DECIMAL(14,2)
+  moneda : CHAR(3)
+  saldo_del_fondo : DECIMAL(16,2)
+  correlation_id : UUID
+  detectado_en : TIMESTAMPTZ
 }
 
 entity "devolucion_fondo" as devfondo {

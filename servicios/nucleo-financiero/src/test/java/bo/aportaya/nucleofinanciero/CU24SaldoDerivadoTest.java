@@ -30,26 +30,6 @@ class CU24SaldoDerivadoTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("rechaza R-CTB-09: un saldo apartado a mano vuelve al libro en el siguiente movimiento")
-    void elSaldoEsCacheNoVerdad() {
-        UUID deudora = fixtura.cuentaDeMovimiento(codigoCorto(), "ACTIVO", "DEUDORA");
-        UUID acreedora = fixtura.cuentaDeMovimiento(codigoCorto(), "INGRESO", "ACREEDORA");
-        asientoCuadrado(deudora, acreedora, "45.00", "primer asiento");
-
-        transaccion.execute(estado -> {
-            dsl.execute("UPDATE nucleo_financiero.cuenta_contable SET saldo = 999.00 WHERE id = ?", deudora);
-            return null;
-        });
-        assertThat(fixtura.saldoDe(deudora)).isEqualByComparingTo("999.00");
-
-        asientoCuadrado(deudora, acreedora, "5.00", "segundo asiento");
-
-        // 45 + 5, no 999 + 5: el trigger recalcula desde el libro entero, no incrementa
-        // lo que hubiera en la caché.
-        assertThat(fixtura.saldoDe(deudora)).isEqualByComparingTo("50.00");
-    }
-
-    @Test
     @DisplayName("cuadre: la consulta de verificación 12 devuelve cero filas — ningún saldo se apartó del mayor")
     void ningunSaldoDivergeDelLibro() {
         UUID deudora = fixtura.cuentaDeMovimiento(codigoCorto(), "ACTIVO", "DEUDORA");

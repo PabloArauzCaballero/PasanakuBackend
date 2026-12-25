@@ -8,3 +8,13 @@ scrape_configs:
   - job_name: otel-collector
     static_configs:
       - targets: ["otel-collector:8889"]
+    # E6: lo que ningun tablero, alarma ni indicador usa no se guarda; en un servidor chico cada serie es memoria. Spring
+    # Security y el cliente de Kafka solos son mas de la mitad de los nombres. Para volver a ver una, se saca de esta lista.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "spring_security_.*|kafka_consumer_(commit|connection|coordinator|failed|incoming|io|network|outgoing|poll|reauth|request|response|select|successful|time).*|kafka_consumer_fetch_manager_(bytes|fetch|records_consumed|records_lead|records_per).*|kafka_app_info.*|.*_active_milliseconds_(bucket|count|sum)|tomcat_.*|jvm_(buffer|classes|compilation)_.*|hikaricp_connections_(acquire|creation|usage)_milliseconds_bucket"
+        action: drop
+  # E6: Prometheus se mira a si mismo (memoria, series, disco): si se queda corto, los tableros mienten sin avisar.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

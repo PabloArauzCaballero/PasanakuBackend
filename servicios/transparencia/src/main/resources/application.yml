@@ -58,6 +58,8 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   transparencia:
+    control-de-cadenas:
+      cron: "0 45 4 * * *"   # todas las cadenas, una vez por dia (La Paz)
     mayor:
       timeout: PT3S
       # Identidad de SERVICIO con que transparencia lee el mayor y aportes (rol SERVICIO_TRANSPARENCIA, regla 98.6). Vacia
