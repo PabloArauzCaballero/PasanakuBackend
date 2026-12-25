@@ -130,7 +130,10 @@ void main() {
       await montar(t);
       expect(find.text('Una cuota figura sin pagar'), findsOneWidget);
       expect(find.textContaining('200,00'), findsWidgets);
-      expect(find.textContaining('4 ene 2027, 23:59 (La Paz)'), findsOneWidget);
+      expect(
+        find.textContaining('4 ene 2027, 23:59 (La\u00a0Paz)'),
+        findsOneWidget,
+      );
       expect(find.text('Faltan 10 días'), findsOneWidget);
       expect(find.text('Cuota del periodo 3 sin registrar'), findsOneWidget);
       expect(find.text('Caso EXP-SINT-0001'), findsOneWidget);
@@ -180,7 +183,7 @@ void main() {
         casos = [expediente(situacion: situacion, hasta: null)];
         await montar(t);
         expect(llave('caso-sin-fecha'), findsOneWidget);
-        expect(find.textContaining('La Paz'), findsNothing);
+        expect(find.textContaining('Paz'), findsNothing);
         expect(llave('caso-responder'), findsOneWidget);
       });
     }
