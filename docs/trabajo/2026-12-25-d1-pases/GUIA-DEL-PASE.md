@@ -1462,7 +1462,7 @@ no se paga solo: hay que tratarlo aparte.
 **Entregas automáticas detenidas** (condición 181, de E4). Ve también las `FALLIDA`, que la cuenta de arriba no muestra. Solo lee; trae identificadores internos, así que el resultado queda en el servidor:
 
 ```bash
-git -C repo fetch -q origin 307a18e0b3c04eb96e4b2d6b7c5a622445d61e0f
+git -C repo fetch -q origin dcb6d55321295781b6baff7787efbc211519de20
 ( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/entregas_automaticas_detenidas.sql | sql -X | tee respaldos/entregas-detenidas-antes.txt )
 ```
 
@@ -1471,7 +1471,8 @@ Correrla también antes del corte, junto con el paso 3. Si falla con `row-level 
 | Situación | Qué hacer |
 |---|---|
 | `FALLIDA` | No se recupera sola. La retoman dos personas, **de a una**, en el backoffice, Operación > Entregas detenidas. Hace falta `entregas` 6.2.0; si no está en el pase, **no encender** mientras haya alguna |
-| `FALLIDA` con `orden_viva` en `t` | Mirar primero esa orden en Desembolsos: el pago se resuelve ahí. Retomarla no paga dos veces, porque el servidor no emite otra orden (E4); solo cierra el trámite |
+| `DEVUELTA_POR_BANCO` en la columna `ordenes` | **No retomarla:** el banco devolvió la plata. La resuelve Tesorería |
+| `FALLIDA` con `orden_viva` en `t` | No quiere decir que el pago siga en camino, solo que no se puede emitir otra orden. Mirar primero esa orden en Desembolsos: el pago se resuelve ahí. Retomarla no paga dos veces, porque el servidor no emite otra orden (E4); solo cierra el trámite |
 | `SIN_TITULAR` | El turno se quedó sin dueño y la plata espera en el grupo. Avisar a la orquestadora |
 | `ABIERTA_VIEJA` o `FALTA_RECAUDO` | Llevan más de un día. Mirarlas antes de encender |
 | `ATASCADA` o `ABIERTA` | Siguen solas |
