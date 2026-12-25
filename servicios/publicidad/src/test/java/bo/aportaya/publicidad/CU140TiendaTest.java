@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Consulta;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Perfil;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test;
  * compara); las demas empiezan con «cuadre»: lo que devuelve la consulta coincide, fila por fila, con lo insertado.
  * Los rechazos y lo que no se ve: CU140RechazosTest. La compatibilidad con 1.1.0: CU138CatalogoDeAliadosTest.
  */
-class CU140TiendaTest extends BaseDePublicidad {
+class CU140TiendaTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -53,6 +54,7 @@ class CU140TiendaTest extends BaseDePublicidad {
                 repositorio,
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
         almacen = tiendaFixtura.categoria("ALMACEN", "Almacén y abarrotes", 10, true);
@@ -96,8 +98,7 @@ class CU140TiendaTest extends BaseDePublicidad {
         UUID vieja = tiendaFixtura.publicacion(socio, pieza, almacen, "12.00", 2, AHORA.minusDays(3));
         UUID t1 = tiendaFixtura.publicacion(socio, pieza, tecnologia, "13.00", 2, AHORA.minusMinutes(5));
 
-        var pagina = pag(
-                new FixturaDeLaTienda.Pedido().categoria("ALMACEN").limite(50).armar(), contexto());
+        var pagina = pag(new Pedido().categoria("ALMACEN").limite(50).armar(), contexto());
         assertThat(pagina.items())
                 .allSatisfy(
                         f -> assertThat(f.categoria().orElseThrow().codigo()).isEqualTo("ALMACEN"));
@@ -227,7 +228,7 @@ class CU140TiendaTest extends BaseDePublicidad {
     private List<UUID> recorrer(UUID socio, String orden) {
         var vistas = new ArrayList<UUID>();
         var tamanos = new ArrayList<Integer>();
-        var pedido = new FixturaDeLaTienda.Pedido().socio(socio).orden(orden);
+        var pedido = new Pedido().socio(socio).orden(orden);
         for (int vuelta = 0; vuelta < 10; vuelta++) {
             var p = pag(pedido.armar(), contexto());
             tamanos.add(p.items().size());
@@ -257,12 +258,12 @@ class CU140TiendaTest extends BaseDePublicidad {
                 contexto());
     }
 
-    private static FixturaDeLaTienda.Pedido pedido(UUID socio) {
-        return new FixturaDeLaTienda.Pedido().socio(socio).limite(50);
+    private static Pedido pedido(UUID socio) {
+        return new Pedido().socio(socio).limite(50);
     }
 
     static Consulta consulta(String q) {
-        return new FixturaDeLaTienda.Pedido().q(q).limite(50).armar();
+        return new Pedido().q(q).limite(50).armar();
     }
 
     /** Fuera de Spring no hay @Transactional: la transaccion la abre la prueba, como en produccion el servicio. */

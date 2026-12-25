@@ -34,7 +34,8 @@ normas: [Regla 91.3.3 (cuenta verificada y enfriamiento), Regla 91.1.4 (idempote
 1. Durante el KYB, el operador registra la cuenta (`registrarCuentaBancariaDeSocio`): número
    cifrado y con hash, titular = razón social y NIT del socio, `bloqueado_hasta = ahora + 72 h`;
    otro operador la verifica (`verificarCuentaBancariaDeSocio`).
-2. El `ADMIN` abre un desafío de step-up en identidad y obtiene la evidencia.
+2. El `ADMIN` abre un desafío de step-up en identidad **para ese retiro** (billetera, cuenta bancaria,
+   importe y clave) y obtiene la evidencia.
 3. Envía `solicitarRetiroDeSocio` con `Idempotency-Key`, el monto y la evidencia.
 4. nucleo-financiero verifica la bandera, el rol (`consultarRepresentacion`), la evidencia (de un
    solo uso), la cuenta y el saldo disponible; con `SolicitudDeRetiro` de CU-11 **retiene primero** y
@@ -55,7 +56,7 @@ normas: [Regla 91.3.3 (cuenta verificada y enfriamiento), Regla 91.1.4 (idempote
 | 1d | La misma cuenta ya es de otro socio | 409 `AP-CU11-04` (R-BIL-35) |
 | 1e | El `ADMIN` del socio registra o cambia la cuenta sin step-up, o con una evidencia usada, ajena o vencida | 422 `AP-CU11-02` / `AP-CU11-07`; la cuenta no cambia (regla 91.3.3) |
 | 4b | Dentro de las 72 h de enfriamiento | 422 `AP-CU11-03` |
-| 4c | Sin evidencia de step-up, o usada, ajena o vencida | 422 `AP-CU11-02` / `AP-CU11-07` |
+| 4c | Sin evidencia de step-up, o usada, ajena, vencida o pedida para otro importe, destino o clave | 422 `AP-CU11-02` / `AP-CU11-07` |
 | 4d | Monto mayor que el disponible | 422 `AP-CU11-01` |
 | 4e | Dos retiros simultáneos por el total | Uno retiene; el otro 422 `AP-CU11-01` |
 | 5a | El proveedor rechaza el pago | La orden se reversa y la retención se libera; el saldo vuelve |
@@ -99,6 +100,7 @@ export const ErroresCU149 = {
 | --- | --- | --- |
 | Átomo | `BanderaDeRetirosDeSocio` | Lee `aportaya.socios.retiros.*` (habilitados, enfriamiento, mínimo, comisión) |
 | Molécula | `CuentaDelNegocioRepositorio` | Instrumento del socio, cifrado y hash, enfriamiento |
+| Molécula | `ConfirmacionDeRetiroDeSocio` | El código vale para este retiro y se gasta con él |
 | Organismo | `CU149RetirarSaldoDelSocio` | Autoriza y delega en `SolicitudDeRetiro` (CU-11) |
 | Página | Portal «Billetera → Retirar» | Monto, segundo factor, confirmación |
 
@@ -138,6 +140,10 @@ Entonces recibe 409 AP-CU149-01 y nada se retiene
 Dada una cuenta del negocio registrada hace menos de 72 horas
 Cuando el ADMIN intenta retirar
 Entonces recibe 422 AP-CU11-03
+
+Dado un código pedido para retirar 100.00 a la cuenta del negocio
+Cuando el ADMIN lo usa para retirar 900.00
+Entonces recibe 422 AP-CU11-07 y nada se retiene
 
 Dado un usuario VENTAS del socio
 Cuando intenta retirar

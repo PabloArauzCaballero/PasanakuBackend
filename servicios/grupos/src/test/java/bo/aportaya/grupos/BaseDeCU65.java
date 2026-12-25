@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -73,15 +74,42 @@ abstract class BaseDeCU65 {
 
     protected SalidaRetiro solicitar(
             UUID participante, boolean yaCobro, String aportado, String deuda, String restantes) {
+        if (yaCobro) {
+            cobroSuTurno(participante);
+        }
         return transaccion.execute(e -> retirarse.solicitar(
                 new EntradaRetiro(
                         participante,
                         "me mudo de ciudad",
-                        yaCobro,
+                        OffsetDateTime.now(),
                         Dinero.de(aportado, BOB),
                         Dinero.de(deuda, BOB),
                         Dinero.de(restantes, BOB)),
                 sesionDe(participante)));
+    }
+
+    /** Su turno COBRADO en un periodo LIQUIDADO: el retiro lo lee de la base, no se lo cree a quien llama. */
+    private void cobroSuTurno(UUID participante) {
+        UUID periodo = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
+                   fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
+                SELECT ?, grupo_id, 1, CURRENT_DATE - 20, CURRENT_DATE - 15, CURRENT_DATE - 12, CURRENT_DATE - 10,
+                       'LIQUIDADO', 1500.00, 0
+                  FROM grupos.participante WHERE id = ?
+                """,
+                periodo,
+                participante);
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.turno (grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion,
+                                          monto_estimado_cobro)
+                SELECT c.grupo_id, ?, c.id, 1, 'COBRADO', 'REPUTACION', 1500.00
+                  FROM grupos.cupo c WHERE c.participante_id = ?
+                """,
+                periodo,
+                participante);
     }
 
     protected int liquidarAlCierre() {

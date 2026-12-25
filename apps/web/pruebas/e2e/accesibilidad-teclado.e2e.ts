@@ -74,6 +74,6 @@ test('inicio · árbol de accesibilidad (doble del lector): puntos de referencia
   expect(arb).toContain('link "Saltar al contenido"')
   await expect(page.getByRole('banner').getByRole('navigation', { name: 'Principal' })).toBeVisible()
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(1)
-  await expect(page.getByRole('main').getByRole('img', { name: /Pantalla de inicio de AportaYa/ })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('img', { name: /^Ejemplo de la pantalla de inicio de AportaYa, con datos inventados/ })).toBeVisible()
   expect(arb).toMatch(/link "Crear mi grupo"/)
 })

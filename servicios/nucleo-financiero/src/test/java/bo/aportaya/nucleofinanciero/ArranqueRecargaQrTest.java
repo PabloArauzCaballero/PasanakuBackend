@@ -41,6 +41,10 @@ class ArranqueRecargaQrTest {
         registro.add("SALDO_MAXIMO_BILLETERA_USD", () -> "150000.00");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("APORTAYA_CORS_ORIGENES", () -> "https://app.aportaya.bo");
+        // SINTETICA: en production ningun servicio arranca sin su cuenta (CredencialDeServicioConfigurada).
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_TELEFONO", () -> "+59170000000");
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_CLAVE", () -> "clave-sintetica-de-prueba");
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA", () -> "JBSWY3DPEHPK3PXP");
     }
 
     /** Lo que corre en TEST: perfil local, que trae {@code modo: prueba} en application-local.yml. */
@@ -88,7 +92,10 @@ class ArranqueRecargaQrTest {
             "--SALDO_MAXIMO_BILLETERA_BOB=1000000.00", // SINTETICO (decision C): el real lo da Pablo
             "--SALDO_MAXIMO_BILLETERA_USD=150000.00",
             "--QR_INTERNO_CLAVE=clave-de-prueba-de-los-qr-internos-0001",
-            "--APORTAYA_CORS_ORIGENES=https://app.aportaya.bo"
+            "--APORTAYA_CORS_ORIGENES=https://app.aportaya.bo",
+            "--NUCLEO_FINANCIERO_SERVICIO_TELEFONO=+59170000000", // SINTETICA, como arriba
+            "--NUCLEO_FINANCIERO_SERVICIO_CLAVE=clave-sintetica-de-prueba",
+            "--NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA=JBSWY3DPEHPK3PXP"
         };
 
         assertThatThrownBy(() -> arranque.run(argumentos))

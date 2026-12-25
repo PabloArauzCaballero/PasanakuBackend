@@ -29,7 +29,7 @@ import { Marca } from './marca'
         </div>
         <div class="pie-abajo">
           <span>© 2026 AportaYa · Hecho en Bolivia</span>
-          <span>Solicitud de licencia en trámite ante la ASFI. Todavía no opera con dinero del público.</span>
+          <span>Sin autorización de la ASFI todavía: no opera con dinero del público.</span>
         </div>
       </div>
     </footer>

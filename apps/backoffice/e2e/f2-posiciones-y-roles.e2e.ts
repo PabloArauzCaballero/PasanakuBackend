@@ -141,7 +141,8 @@ const ROLES: { rol: string; ve: (typeof SECCIONES)[number][]; prohibida: string;
   // por eso ve «Operación». Contabilidad sigue ajena (no tiene ningún CONTABILIDAD_ERP_*). Sistemas exige además el rol PLATAFORMA o SEGURIDAD.
   // Sistemas sí: desde 3d4344e3 (2026-10-21) `soloRolesDeSistemas` acepta el rol de catálogo ADMIN_PLATAFORMA (lo lee de `permisos`), y
   // `matriz-de-roles.spec.ts` lo espera. La guardia que lo rebotaba era la de antes de ese cambio.
-  { rol: 'ADMIN_PLATAFORMA', ve: ['Operación', 'Cumplimiento', 'Sistemas', 'Configuración'], prohibida: '/contabilidad', billeteraDeTerceros: false },
+  // D-2 (2026-12-25): además administra Publicidad (PUBLICIDAD_ADMINISTRAR). No aprueba, no modera ni da de alta: lo fija la prueba de abajo.
+  { rol: 'ADMIN_PLATAFORMA', ve: ['Operación', 'Cumplimiento', 'Publicidad', 'Sistemas', 'Configuración'], prohibida: '/contabilidad', billeteraDeTerceros: false },
   { rol: 'CONTABILIDAD', ve: ['Operación', 'Contabilidad'], prohibida: '/cumplimiento', billeteraDeTerceros: true },
 ]
 
@@ -173,6 +174,30 @@ test.describe('[token de prueba, permisos del catálogo] recorrido por roles sin
       }
       await capturar(page, 'bo', `rol-${rol.toLowerCase()}`, 'movil', 'light')
       expect(consola).toEqual([])
+    })
+  }
+
+  for (const rol of ['ADMIN_PLATAFORMA', 'SUPER_ADMIN']) {
+    test(`D-2 · ${rol} administra Publicidad y no aprueba campañas, no modera piezas ni da de alta anunciantes o socios`, async ({ page }) => {
+      const permisos = permisosDe(rol)
+      expect(permisos).toContain('PUBLICIDAD_ADMINISTRAR')
+      for (const ajeno of ['PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_MODERAR', 'PUBLICIDAD_ANUNCIANTES']) expect(permisos).not.toContain(ajeno)
+      await iniciarSesionDePrueba(page, permisos, rol)
+
+      await navegarSinRecargar(page, '/publicidad/campanas')
+      await expect(page.getByRole('heading', { name: 'Campañas', exact: true }).first()).toBeVisible()
+      const pestanas = page.getByRole('main')
+      for (const ajena of ['Socios', 'Moderación', 'Liquidación']) await expect(pestanas.getByRole('link', { name: ajena, exact: true })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /Revisar/ })).toHaveCount(0)
+
+      await navegarSinRecargar(page, '/publicidad/anunciantes')
+      await expect(page.getByRole('heading', { name: 'Anunciantes', exact: true }).first()).toBeVisible()
+      await expect(page.getByRole('button', { name: /alta/i })).toHaveCount(0)
+
+      for (const ajena of [`/publicidad/campanas/${CUENTA}/aprobacion`, '/publicidad/moderacion', '/publicidad/socios', '/publicidad/liquidacion']) {
+        await navegarSinRecargar(page, ajena)
+        await expect(page, ajena).toHaveURL(/\/tablero$/)
+      }
     })
   }
 

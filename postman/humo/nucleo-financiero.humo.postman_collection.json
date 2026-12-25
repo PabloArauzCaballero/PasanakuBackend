@@ -4402,7 +4402,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\"\n}",
+              "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"ordenInversionId\": \"{{ordenInversionId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4500,7 +4500,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cuentaBilleteraId\": \"{{id}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"referenciaId\": \"{{id}}\"\n}",
+              "raw": "{\n  \"cuentaBilleteraId\": \"{{id}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"referenciaId\": \"{{id}}\",\n  \"ordenInversionId\": \"{{id}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4564,7 +4564,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\"\n}",
+              "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"ordenInversionId\": \"{{ordenInversionId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4632,7 +4632,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"ordenInversionId\": \"{{ordenInversionId}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15651,6 +15651,10 @@
     },
     {
       "key": "ordenId",
+      "value": ""
+    },
+    {
+      "key": "ordenInversionId",
       "value": ""
     },
     {

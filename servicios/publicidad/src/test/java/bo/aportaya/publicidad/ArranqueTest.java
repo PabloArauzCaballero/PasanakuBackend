@@ -45,6 +45,9 @@ class ArranqueTest {
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         // L1-B2: el almacen del socio no tiene clave por omision (90.3.4); el arranque no lo toca, como en identidad.
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
+        // CU-167: el secreto de los codigos no tiene valor por omision; vacio = sin codigos, y el servicio arranca
+        // igual.
+        registro.add("PUBLICIDAD_ENTREGA_PEPPER", () -> "");
     }
 
     @Autowired

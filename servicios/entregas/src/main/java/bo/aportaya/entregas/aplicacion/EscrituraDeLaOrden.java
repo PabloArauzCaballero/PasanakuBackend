@@ -63,6 +63,10 @@ final class EscrituraDeLaOrden {
                         ordenId,
                         Map.of(
                                 "entregaId", entrada.entregaId().toString(),
+                                "periodoId", entrega.periodoId().toString(),
+                                // CU-28 ya exigio que la cuenta destino sea del beneficiario: su titular es a quien
+                                // avisar.
+                                "usuarioId", cuenta.usuarioId().toString(),
                                 "monto", entrega.neto().toString(),
                                 "cuentaEnmascarada", cuenta.enmascarado(),
                                 "intentoId", intentoId.toString()),

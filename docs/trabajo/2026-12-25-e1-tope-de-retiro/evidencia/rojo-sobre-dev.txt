@@ -1,0 +1,7 @@
+Sobre dev 9046448f5, sin el arreglo. Topes sinteticos: 1.000 por dia, 2.500 por mes.
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU11TopeDelRetiro*'
+CU11TopeDelRetiroTest > rechaza · dos retiros que juntos pasan el tope del dia ... FAILED
+    expected: "AP-CU40-02"  but was: "OK"
+CU11TopeDelRetiroTest > concurrencia · diez retiros a la vez ... FAILED
+    Expected size: 6 but was: 10        (10 x 150 = 1.500 con tope 1.000)
+2 tests completed, 2 failed

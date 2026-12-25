@@ -21,6 +21,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -48,8 +50,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU04StepUp {
-    private static final Set<String> PROPOSITOS =
-            Set.of("RETIRO", "PAGO_QR", "TRANSFERENCIA", "COMPRA", "CAMBIO_CUENTA", "ADMIN");
+    private static final Set<String> PROPOSITOS = Stream.concat(
+                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
+            .collect(Collectors.toUnmodifiableSet());
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
     /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
     static final Duration VIGENCIA_MAXIMA_DE_LA_EVIDENCIA = Duration.ofMinutes(5);
@@ -152,6 +155,7 @@ public class CU04StepUp {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
+        EsperaTrasRecuperarClave.exigirCumplida(datos, accesos, proposito, enfriamientoDelFactor, reloj.ahora(), ctx);
         if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
@@ -235,6 +239,9 @@ public class CU04StepUp {
                                 dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
+        // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
+        EsperaTrasRecuperarClave.exigirCumplida(
+                datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
@@ -244,7 +251,7 @@ public class CU04StepUp {
                 desafioId,
                 amr(a.tipoDeFactor()),
                 vigenciaDeLaEvidencia,
-                audiencia,
+                LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
                 a.huellaDeLigadura());
         UUID jti = jtiDe(emitida.token());

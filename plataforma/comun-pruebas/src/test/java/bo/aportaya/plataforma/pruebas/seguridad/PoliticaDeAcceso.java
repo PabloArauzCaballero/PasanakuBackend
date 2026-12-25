@@ -32,6 +32,9 @@ final class PoliticaDeAcceso {
             "verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)",
             "listarBloques", "los eslabones se publican para auditarlos (CU-72)",
             "verificarCertificado", "un certificado se verifica por su codigo, sin cuenta (CU-75)",
+            "verImagenDeLaTienda",
+                    "foto de un producto ya aprobada y a la vista en la tienda, sin dato de nadie (CU-147); lo que no se "
+                            + "muestra es 404 y nunca sale un documento del expediente (ImagenesDeLaTienda)",
             "consultarEstadoDeVerificacion",
                     "lee sin sesion obligatoria porque quien se acaba de registrar aun no puede abrirla (CU-02); "
                             + "el usuarioId de la URL no autoriza nada: exige el token de alta de ESE usuario o su sesion, "
@@ -143,6 +146,19 @@ final class PoliticaDeAcceso {
                             "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RecuperacionesRepositorio.java",
                             "ON CONFLICT DO NOTHING",
                             "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")),
+            Map.entry(
+                    "pedirClaveOlvidada",
+                    new ControlCompensatorio(
+                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09PedirClaveOlvidada.java",
+                            "codigos\\.hayCupo\\(",
+                            "CU-09 §4: quien olvido su clave no tiene sesion; el codigo va al correo ya confirmado, con cupo por "
+                                    + "persona y dispositivo, y la respuesta es la misma exista o no la cuenta")),
+            Map.entry(
+                    "confirmarClaveOlvidada",
+                    new ControlCompensatorio(
+                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09ConfirmarClaveOlvidada.java",
+                            "codigos\\.contarFallo\\(",
+                            "CU-09 §4: la credencial es el codigo de un solo uso del correo; cada error cuenta contra su tope")),
             Map.entry(
                     "registrarDespliegue",
                     new ControlCompensatorio(

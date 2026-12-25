@@ -81,6 +81,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
+    ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
     # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
     ("retencion_saldo", "ejecucion_pendiente"),
@@ -95,6 +97,19 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # sucursales, y ninguna se confirmo con codigo.
+    ("compra_a_aliado", "sucursal_socio_id"),
+    ("compra_a_aliado", "entregada_en"),
+    ("compra_a_aliado", "entregada_por"),
+    # 2026-12-25 · E3 (CU-139): la cancelacion pedida y los reintentos de una compra a medias. NULL en las de antes: ninguna
+    # tenia una cancelacion en curso ni intentos contados.
+    ("compra_a_aliado", "cancelacion_pedida_en"),
+    ("compra_a_aliado", "intentos_de_cierre"),
+    ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -202,6 +217,11 @@ COLUMNAS_AGREGADAS = {
     ("socio_comercial", "domicilio_legal"),
     ("socio_comercial", "representante_legal_id"),
     ("representante_socio_comercial", "rol"),
+    # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
+    # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
+    ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version"),
+    ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),
@@ -593,6 +613,10 @@ def valores_enum(tabla, col, mods, modulo=None):
     return None
 
 
+# (tabla, columna) -> texto constante. Solo para una obligatoria que se agrega sobre filas que ya existen.
+DEF_TEXTO = {("constancia_aviso_expediente", "origen"): "'AVISO'"}
+
+
 def defecto(col, tipo):
     if col["generated"] or col["pk"]:
         return None
@@ -664,7 +688,7 @@ def generar():
                 if col["generated"] and (tabla, n) in GENERADAS:
                     partes.append(f"GENERATED ALWAYS AS ({GENERADAS[(tabla, n)]}) STORED")
                 else:
-                    dflt = defecto(col, tipo)
+                    dflt = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
                     if dflt:
                         partes.append(f"DEFAULT {dflt}")
                     elif col["pk"] and tipo.upper() == "UUID":
@@ -678,8 +702,8 @@ def generar():
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
                 if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
-                    dflt_cte = defecto(col, tipo)
-                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                    dflt_cte = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0", *DEF_TEXTO.values()):
                         raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 
@@ -1157,6 +1181,8 @@ BORRABLES = {
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
     "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
                              "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
+    "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
+                      "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }
 
 

@@ -2,8 +2,10 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
@@ -15,6 +17,7 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeS
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeRetiroDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
@@ -63,11 +66,19 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /** Invariante 6 (ADR-022): cierto si el step-up se verifico (y consumio) con una transaccion de base abierta. */
     final AtomicBoolean stepUpConTransaccion = new AtomicBoolean();
 
-    final SegundoFactor segundoFactor = (usuario, evidencia) -> {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            stepUpConTransaccion.set(true);
+    final SegundoFactor segundoFactor = new SegundoFactor() {
+        @Override
+        public boolean verificado(UUID usuario, String evidencia) {
+            if (TransactionSynchronizationManager.isActualTransactionActive()) {
+                stepUpConTransaccion.set(true);
+            }
+            return STEP_UP_VALIDO.equals(evidencia);
         }
-        return STEP_UP_VALIDO.equals(evidencia);
+
+        @Override
+        public Optional<Evidencia> evidenciaPara(UUID usuario, String evidencia, LigaduraDeRetiro ligadura) {
+            return evidenciaDeRetiro(usuario, evidencia, ligadura);
+        }
     };
 
     @BeforeEach
@@ -115,6 +126,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new AccesoDeSocio(representacion),
                 new CuentaBilleteraRepositorio(),
                 new BilleteraDeSocioRepositorio(),
+                new CuentaDelNegocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
                 Reloj.delSistema());
         cuentaCU = new CU149CuentaDelNegocioDeSocio(
@@ -188,6 +200,10 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     }
 
     CU149RetirarSaldoDelSocio retiros(boolean habilitados) {
+        return retiros(habilitados, segundoFactor, true);
+    }
+
+    CU149RetirarSaldoDelSocio retiros(boolean habilitados, SegundoFactor factor, boolean exigirLigada) {
         var limites = new CU40EvaluarLimites(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
@@ -199,7 +215,14 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 new BanderaDeRetirosDeSocio(habilitados),
-                segundoFactor,
+                new ConfirmacionDeRetiroDeSocio(
+                        factor,
+                        new CuentaBilleteraRepositorio(),
+                        new OrdenRetiroRepositorio(),
+                        new EvidenciaMfaConsumidaRepositorio(),
+                        Reloj.delSistema(),
+                        new SimpleMeterRegistry(),
+                        exigirLigada),
                 new CuentaBilleteraRepositorio(),
                 new CuentaDelNegocioRepositorio(),
                 new BilleteraDeSocioRepositorio(),

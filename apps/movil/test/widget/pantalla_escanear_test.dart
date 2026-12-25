@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
 import 'package:aportaya_movil/dominio/puertos/ajustes_del_sistema.dart';
 import 'package:aportaya_movil/dominio/puertos/visor_qr.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_escanear.dart';
@@ -13,6 +14,9 @@ import 'package:go_router/go_router.dart';
 
 const _uuid = '3f2a9c1e-8b47-4d21-9a66-0c5e7d1b2a34';
 final _hash = 'ab' * 32;
+
+/// La forma de `ContenidoDeQr.java`: prefijo, id y firma de 22 caracteres. Sintético.
+final _cobro = 'PSNK1.${'a' * 22}.${'B' * 22}';
 final _invitacion = 'aportaya://unirse/$_uuid.$_hash';
 
 class _Ajustes implements AjustesDelSistema {
@@ -43,6 +47,17 @@ class _Banco {
         GoRoute(
           path: '/pasanaku/unirse/:codigo',
           builder: (_, s) => Text('unirse ${s.pathParameters['codigo']}'),
+        ),
+        GoRoute(
+          path: '/billetera/inicio',
+          builder: (_, _) => const Text('inicio'),
+        ),
+        GoRoute(
+          path: '/billetera/pagar/confirmar',
+          builder: (_, _) => Consumer(
+            builder: (_, ref, _) =>
+                Text('confirmar ${ref.watch(qrPorPagarProvider)}'),
+          ),
         ),
       ],
     );
@@ -106,9 +121,51 @@ void main() {
     await tester.pump();
     b.leer('000201010212-un-qr-de-cobro');
     await tester.pump();
-    expect(find.text(TextosInvitacion.escanearRechazo), findsOneWidget);
+    // El de un banco no es «inválido»: es de otra red, y se dice.
+    expect(find.text(TextosInvitacion.qrDeOtraRed), findsOneWidget);
     expect(find.text('visor'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
+    b.leer('https://otro-sitio.example/pagar?x=1');
+    await tester.pump();
+    expect(find.text(TextosInvitacion.escanearRechazo), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets(
+    'correcto: un QR de cobro va a confirmar el pago, sin su contenido en la URL',
+    (tester) async {
+      final b = _Banco();
+      await tester.pumpWidget(b.montar());
+      await tester.pump();
+      b.leer(_cobro);
+      b.leer(_cobro);
+      await tester.pumpAndSettle();
+      expect(find.text('confirmar $_cobro'), findsOneWidget);
+      final rutas = b.enrutador.routerDelegate.currentConfiguration.matches
+          .map((m) => m.matchedLocation)
+          .toList();
+      expect(rutas, ['/billetera/inicio', '/billetera/pagar/confirmar']);
+      expect('$rutas ${b.enrutador.state.uri}', isNot(contains('PSNK1')));
+    },
+  );
+
+  testWidgets('límite: un cobro cortado o con algo pegado no pasa por cobro', (
+    tester,
+  ) async {
+    final b = _Banco();
+    await tester.pumpWidget(b.montar());
+    await tester.pump();
+    for (final malo in [
+      _cobro.substring(0, _cobro.length - 1),
+      '$_cobro.x',
+      'psnk1${_cobro.substring(5)}',
+    ]) {
+      b.leer(malo);
+      await tester.pump();
+      expect(find.text(TextosInvitacion.escanearRechazo), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    }
+    expect(find.text('visor'), findsOneWidget);
   });
 
   testWidgets(

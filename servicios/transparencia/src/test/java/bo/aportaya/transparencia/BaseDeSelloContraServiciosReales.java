@@ -72,7 +72,10 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
                 "nucleo-financiero",
                 uri,
                 Map.of(
+                        // Sin perfil cuenta como produccion, y ahi el nucleo no arranca sin el mapeo de contabilidad.
+                        "SPRING_PROFILES_ACTIVE", "test",
                         "CUENTA_PUENTE_CUSTODIA", "",
+                        "CONSUMO_DE_ASIENTOS_HABILITADO", "true",
                         "QR_INTERNO_CLAVE", "clave-de-prueba-de-treinta-y-dos-bytes!!",
                         "SALDO_MAXIMO_BILLETERA_BOB", "100000",
                         "SALDO_MAXIMO_BILLETERA_USD", "10000"));

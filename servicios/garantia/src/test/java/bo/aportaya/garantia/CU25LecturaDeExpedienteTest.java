@@ -35,7 +35,13 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
 
     private ConsultarExpediente lectura() {
         return new ConsultarExpediente(
-                new Datos(dsl), new ExpedienteRepositorio(), new LecturaDeExpedientes(), Reloj.delSistema());
+                new Datos(dsl),
+                new ExpedienteRepositorio(),
+                new LecturaDeExpedientes(),
+                new bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia(),
+                Reloj.delSistema(),
+                5,
+                SIN_FERIADOS);
     }
 
     private static ContextoSesion sesionDe(UUID usuario, String rol) {
