@@ -1,0 +1,84 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarMisRetiros",
+  "metodo": "get",
+  "ruta": "/billetera/{cuentaId}/retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "29976f15-7e69-4041-87fe-bf54a8013f56",
+            "estado": "PENDIENTE",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costoRetiro": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoNeto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "destino": {
+              "entidadFinanciera": "entidadFinanciera",
+              "enmascarado": "enmascarado"
+            }
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "29976f15-7e69-4041-87fe-bf54a8013f56",
+            "estado": "PENDIENTE",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costoRetiro": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoNeto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "destino": {
+              "entidadFinanciera": "entidadFinanciera",
+              "enmascarado": "enmascarado"
+            }
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-20",
+        "mensaje": "Cursor no valido",
+        "detalle": {},
+        "trazaId": "traza-listarMisRetiros-rechazo"
+      }
+    }
+  }
+}

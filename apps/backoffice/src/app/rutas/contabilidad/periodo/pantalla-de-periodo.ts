@@ -17,6 +17,7 @@ import {
   periodoVigente,
   puedeAsentarEn,
   puedeCerrar,
+  yaTermino,
   sinPeriodos,
   type PeriodoContable,
 } from '../dominio/cu100-periodos'
@@ -81,7 +82,9 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
                 } @else {
                   <p class="motivo">{{ motivo(p) }}</p>
                 }
-                @if (puedeCerrarlo(p) && puedeOperarElCierre()) {
+                @if (puedeCerrarlo(p) && puedeOperarElCierre() && !termino(p)) {
+                  <p class="motivo">{{ t.motivoSinTerminar }}</p>
+                } @else if (puedeCerrarlo(p) && puedeOperarElCierre()) {
                   <ap-boton variante="primario" icono="candado" (pulsado)="abrirConfirmacion(p)">{{ t.cerrar }}</ap-boton>
                 }
               </li>
@@ -163,6 +166,7 @@ export class PantallaDePeriodo {
   protected puedeAsentar = puedeAsentarEn
   protected motivo = motivoParaNoAsentar
   protected cuadraElCierre = cuadra
+  protected termino = (p: PeriodoContable) => yaTermino(p, this.valorVigente())
   protected puedeCerrarlo = (p: PeriodoContable) => puedeCerrar(p, this.lista())
   protected etiqueta = (p: PeriodoContable) => this.t.estados[p.estado]
 

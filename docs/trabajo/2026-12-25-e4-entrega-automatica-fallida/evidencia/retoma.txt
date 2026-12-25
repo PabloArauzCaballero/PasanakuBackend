@@ -1,0 +1,18 @@
+H2 — retomar una FALLIDA entre dos personas (2026-12-25, local, PostgreSQL y Kafka reales; aportes, grupos e identidad son dobles)
+
+Suite de entregas (check, web, integracion y contratos): rc=0, 548 pruebas, 0 omitidas, 0 fallas. testBarrido PASS. testClasses de todo el repo rc=0.
+auditoria (lee el catalogo de operaciones regenerado): 318 pruebas, 0 fallas. Verificadores de contrato, matriz negativa y seguridad: sin fallas.
+
+Con la base real:
+  pedir solo no alcanza: el barrido no paga; tras confirmar otra persona, 1 orden y la saga COMPLETADA
+  con la orden ya emitida, retomar deja 1 orden, la misma, y 1 evento desembolso_ordenado
+  dos confirmaciones a la vez: vale una; queda 1 retoma en el historial
+  la misma persona: 403 AP-CU22-29, y el UPDATE directo tampoco cambia la fila
+  una entrega ANULADA: FALLIDA con motivo ENTREGA_CERRADA_POR_UNA_PERSONA, 0 ordenes
+
+Despues, por el P2 de R1 (el aviso siguiente de aportes pisaba el historial): avisar conserva retomas y cada acto deja su fila en
+comun.bitacora_evento (ACTUALIZACION al pedir, APROBACION al confirmar; repetir el pedido no anota otra).
+  Suite de entregas completa: rc=0, 549 pruebas, 0 omitidas, 0 fallas.
+
+Otro P2 de R1: con un prefijo adelante, un motivo de 300 letras no entraba en la bitacora (VARCHAR(300)) y daba error interno. Ahora va
+entero, sin prefijo; prueba con 300 (entra) y 301 (rechazo con mensaje). Suite completa: rc=0, 550 pruebas, 0 omitidas, 0 fallas.

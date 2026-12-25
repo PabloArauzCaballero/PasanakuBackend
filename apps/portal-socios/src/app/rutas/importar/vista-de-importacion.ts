@@ -75,7 +75,7 @@ const PASOS = ['Cargar la planilla', 'Revisar', 'Listo']
     <ap-dialogo-de-confirmacion titulo="¿Crear los productos?" [descripcion]="'Se crean ' + (importacion()?.filasValidas ?? 0) + ' productos como borradores y pasan a moderación. La importación queda cerrada.'" [textoDeConfirmar]="'Crear ' + (importacion()?.filasValidas ?? 0) + ' productos'" [cargando]="enviando() === 'confirmacion'" [(abierto)]="confirmando" (confirmar)="confirmar()" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     .final p { margin: 0; color: var(--text-2); }

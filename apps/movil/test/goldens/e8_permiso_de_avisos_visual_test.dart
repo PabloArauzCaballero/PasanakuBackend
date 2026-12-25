@@ -80,9 +80,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(PantallaPermisoDeAvisos),
-          matchesGoldenFile(
-            'goldens/e8-permiso-de-avisos-$archivo$nombre.png',
-          ),
+          matchesGoldenFile('goldens/e8-permiso-de-avisos-$archivo$nombre.png'),
         );
       }
 
@@ -96,12 +94,8 @@ void main() {
       );
       testWidgets(
         'no se pudo guardar · $nombre',
-        (tester) => mostrar(
-          tester,
-          _Apagado.new,
-          archivo: 'sin-guardar-',
-          tocar: true,
-        ),
+        (tester) =>
+            mostrar(tester, _Apagado.new, archivo: 'sin-guardar-', tocar: true),
       );
     }
   }

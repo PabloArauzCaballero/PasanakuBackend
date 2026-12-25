@@ -1,0 +1,58 @@
+{
+  "servicio": "identidad",
+  "operacion": "reenviarInvitacionDeSocio",
+  "metodo": "post",
+  "ruta": "/usuarios-de-socio/{usuarioId}/reenvio",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "da9e1862-2858-4d04-82c6-256602f65566",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "da9e1862-2858-4d04-82c6-256602f65566",
+        "yaExistia": false,
+        "invitacionEnviada": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "da9e1862-2858-4d04-82c6-256602f65566",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "usuarioId": "da9e1862-2858-4d04-82c6-256602f65566",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU145-06",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-reenviarInvitacionDeSocio-rechazo"
+      }
+    }
+  }
+}

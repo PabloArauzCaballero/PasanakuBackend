@@ -1,28 +1,27 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
-import bo.aportaya.identidad.infraestructura.SemillaTotp;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.identidad.socios.aplicacion.AceptacionDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.CifradorSimetrico;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -60,15 +59,13 @@ public class InvitacionesDeCuenta {
     private final UsuarioRepositorio usuarios;
     private final CredencialRepositorio credenciales;
     private final RecuperacionesRepositorio recuperaciones;
-    private final FactorTotpRepositorio factores;
-    private final LlavesDeFactor llaves;
-    private final VerificadorTotp verificador;
+    private final FactorDeInvitacion factor;
+    private final CodigosDeRespaldo respaldos;
     private final HasheadorDeCredencial hasheador;
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
     private final ReglasDeClaveNueva claves;
     private final AceptacionDeSocio socio;
-    private final SecureRandom azar = new SecureRandom();
 
     @Autowired
     public InvitacionesDeCuenta(
@@ -85,16 +82,16 @@ public class InvitacionesDeCuenta {
             Reloj reloj,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
-            AceptacionDeSocio socio) {
+            AceptacionDeSocio socio,
+            CodigosDeRespaldo respaldos) {
+        this.respaldos = respaldos;
         this.socio = socio;
         this.datos = datos;
         this.tokens = tokens;
         this.usuarios = usuarios;
         this.credenciales = credenciales;
         this.recuperaciones = recuperaciones;
-        this.factores = factores;
-        this.llaves = llaves;
-        this.verificador = verificador;
+        this.factor = new FactorDeInvitacion(factores, llaves, verificador);
         this.hasheador = hasheador;
         this.bitacora = bitacora;
         this.reloj = reloj;
@@ -112,7 +109,14 @@ public class InvitacionesDeCuenta {
     }
 
     /** El resultado de completar: o termino, o hay un rechazo para traducir despues del commit. */
-    public record Resultado(AlcanceDeCuenta alcance, int sesionesCerradas, ErrorDeNegocio rechazo) {
+    public record Resultado(
+            AlcanceDeCuenta alcance, int sesionesCerradas, ErrorDeNegocio rechazo, List<String> codigosDeRespaldo) {
+        /** Los codigos son credenciales: no salen ni en un log ni en el mensaje de una prueba. */
+        @Override
+        public String toString() {
+            return "Resultado[" + alcance + ", codigos=" + codigosDeRespaldo.size() + "]";
+        }
+
         public boolean exito() {
             return rechazo == null;
         }
@@ -141,15 +145,11 @@ public class InvitacionesDeCuenta {
             if (!vigente.alcance().pideFactor()) {
                 throw tokenInvalido();
             }
-            String semilla = SemillaTotp.nueva(azar);
-            String cifrado = CifradorSimetrico.cifrar(semilla, llaves.llaveVigente());
-            UUID factorId = factores.iniciar(dsl, vigente.usuarioId(), cifrado, llaves.vigente());
-            String cuenta = factores.codigoPublicoDe(dsl, vigente.usuarioId())
-                    .orElse(vigente.usuarioId().toString());
-            return new EnrolarTotp.Inicio(factorId, semilla, EnrolarTotp.uri(cuenta, semilla));
+            return factor.iniciar(dsl, vigente.usuarioId());
         });
     }
 
+    @ConTurno
     @Transactional
     public Resultado completar(Entrada entrada, Origen origen) {
         OffsetDateTime ahora = ahora();
@@ -177,34 +177,16 @@ public class InvitacionesDeCuenta {
                     return rechazo(alcance, debil);
                 }
             }
-            Instant pasoAceptado = null;
+            Instant paso = null;
             if (alcance.pideFactor()) {
-                if (entrada.factorId() == null || entrada.codigo() == null) {
-                    return rechazo(alcance, new ErrorDeNegocio(CodigoError.de(4, 4), "Escribi el codigo de tu app."));
+                var comprobacion = factor.comprobar(dsl, usuario, entrada.factorId(), entrada.codigo(), ahora);
+                if (comprobacion.rechazo() != null) {
+                    if (comprobacion.cuentaComoIntento()) {
+                        tokens.registrarIntentoFallido(dsl, vigente.tokenId(), ahora);
+                    }
+                    return rechazo(alcance, comprobacion.rechazo());
                 }
-                var pendiente = factores.pendiente(dsl, usuario, entrada.factorId());
-                if (pendiente.isEmpty()) {
-                    return rechazo(
-                            alcance,
-                            new ErrorDeNegocio(
-                                    CodigoError.de(4, 8), "Ese enrolamiento no existe o ya se confirmo. Genera otro."));
-                }
-                Optional<Instant> paso = verificador
-                        .semillaDe(
-                                pendiente.get().id(),
-                                pendiente.get().secretoCifrado(),
-                                pendiente.get().versionLlave())
-                        .flatMap(semilla -> VerificadorTotp.pasoAceptado(
-                                semilla, entrada.codigo(), ahora.toInstant(), Optional.empty()));
-                if (paso.isEmpty()) {
-                    tokens.registrarIntentoFallido(dsl, vigente.tokenId(), ahora);
-                    return rechazo(
-                            alcance,
-                            new ErrorDeNegocio(
-                                    CodigoError.de(4, 4),
-                                    "Ese codigo no coincide. Revisa la hora del telefono y proba de nuevo."));
-                }
-                pasoAceptado = paso.get();
+                paso = comprobacion.paso();
             }
 
             // Desde aca todo se escribe o nada: cualquier excepcion revierte la transaccion entera.
@@ -220,18 +202,10 @@ public class InvitacionesDeCuenta {
                         "UPDATE identidad.usuario_interno SET debe_cambiar_contrasena = false WHERE usuario_id = ?",
                         usuario);
             }
+            List<String> codigos = List.of();
             if (alcance.pideFactor()) {
-                // El factor viejo se apaga ANTES de confirmar el nuevo: nunca hay dos principales.
-                dsl.execute(
-                        """
-                        UPDATE identidad.factor_mfa SET activo = false, es_principal = false
-                        WHERE usuario_id = ? AND tipo = 'TOTP' AND confirmado_en IS NOT NULL
-                        """,
-                        usuario);
-                OffsetDateTime inicioDelPaso = pasoAceptado.atOffset(ZoneOffset.UTC);
-                if (!factores.confirmar(dsl, usuario, entrada.factorId(), inicioDelPaso, ahora)) {
-                    throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese enrolamiento ya no esta disponible.");
-                }
+                factor.activar(dsl, usuario, entrada.factorId(), paso, ahora);
+                codigos = respaldos.renovarSiEsOperador(dsl, usuario, ahora);
             }
             // R-SEG-11: lo que colgaba de la credencial o del factor viejo se corta, sin excepcion.
             int cerradas = credenciales.cerrarSesiones(
@@ -242,7 +216,7 @@ public class InvitacionesDeCuenta {
             }
             recuperaciones.marcarCompletadaPorToken(dsl, vigente.tokenId(), ahora);
             if (socio != null && socio.registrarSiEsDeSocio(dsl, vigente, cerradas, origen, ahora)) {
-                return new Resultado(alcance, cerradas, null);
+                return new Resultado(alcance, cerradas, null, codigos);
             }
 
             BitacoraDeCuenta.Accion accion =
@@ -250,32 +224,34 @@ public class InvitacionesDeCuenta {
                         case ALTA -> BitacoraDeCuenta.Accion.INVITACION_ACEPTADA;
                         case CLAVE -> BitacoraDeCuenta.Accion.CLAVE_RESTABLECIDA;
                         case FACTOR -> BitacoraDeCuenta.Accion.FACTOR_REINSCRITO;
+                        case ENROLAR -> BitacoraDeCuenta.Accion.FACTOR_ACTIVADO;
                     };
             bitacora.registrar(
                     dsl,
                     accion,
                     usuario,
-                    new BitacoraDeCuenta.Actor(
-                            usuario, BitacoraDeCuenta.ROL_DEL_TITULAR, BitacoraDeCuenta.ORIGEN_PUBLICO),
+                    BitacoraDeCuenta.titular(usuario),
                     "Cumplimiento del enlace de un solo uso",
                     Map.of("alcance", alcance.name(), "sesionesCerradas", cerradas),
                     correlacion(origen),
                     ahora);
-            return new Resultado(alcance, cerradas, null);
+            return new Resultado(alcance, cerradas, null, codigos);
         });
     }
 
     /** El token vivo del operador o, si no lo es, el del socio (MKT Ola 2, CU-145). */
     private Optional<TokensDeCuentaRepositorio.Vigente> vigente(
             DSLContext dsl, String token, OffsetDateTime ahora, boolean paraActualizar) {
-        var delOperador = tokens.vigente(dsl, token, ahora, paraActualizar);
+        // CU-194: el permiso de primer enrolamiento no reemplaza un autenticador; si aparecio uno, ya no sirve.
+        var delOperador = tokens.vigente(dsl, token, ahora, paraActualizar)
+                .filter(v -> v.alcance() != AlcanceDeCuenta.ENROLAR || !factor.yaTuvoUno(dsl, v.usuarioId()));
         return delOperador.isPresent() || socio == null
                 ? delOperador
                 : socio.vigente(dsl, token, ahora, paraActualizar);
     }
 
     private static Resultado rechazo(AlcanceDeCuenta alcance, ErrorDeNegocio error) {
-        return new Resultado(alcance, 0, error);
+        return new Resultado(alcance, 0, error, List.of());
     }
 
     static ErrorDeNegocio tokenInvalido() {

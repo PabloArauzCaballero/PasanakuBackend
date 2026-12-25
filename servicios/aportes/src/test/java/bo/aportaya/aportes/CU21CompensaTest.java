@@ -35,12 +35,36 @@ class CU21CompensaTest extends BaseDeCompensacion {
         assertThat(pagosVigentes(c.obligacion())).isEqualByComparingTo(pagadoDe(c.obligacion()));
         assertThat(eventos("aportes.aporte_compensado", c.obligacion())).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ?",
+                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ? AND valor_nuevo->>'estado' = 'REVERSADO'",
                         c.pago()))
                 .isEqualTo(1);
         System.out.println("COMPENSA | pago=" + c.pago() + " ACREDITADO -> " + estadoDelPago(c.pago())
                 + " | obligacion " + "PAGADO -> " + estadoDe(c.obligacion()) + " | monto_pagado 500.00 -> "
                 + pagadoDe(c.obligacion()));
+    }
+
+    @Test
+    @DisplayName(
+            "compensa y dice QUIEN pago, como exige el pacto con notificaciones; el pago automatico va sin persona")
+    void diceQuienPago() throws Exception {
+        Caso c = pagado("500.00", 10);
+        compensar(aviso(c));
+        assertThat(cargaDelPacto("aporte_compensado", c.obligacion())
+                        .path("usuarioId")
+                        .asText())
+                .isEqualTo(c.usuario().toString());
+
+        // Como el trabajo diario: paga el sistema y el pago no guarda persona.
+        var cuota = fixtura.obligacion(fixtura.usuario(), "500.00", 10).id();
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(),
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+        Caso automatico = new Caso(null, cuota, pagar(cuota, sistema, "500.00").pagoId(), sistema);
+        compensar(aviso(automatico));
+        assertThat(cargaDelPacto("aporte_compensado", automatico.obligacion())
+                        .path("usuarioId")
+                        .asText())
+                .isEmpty();
     }
 
     @Test

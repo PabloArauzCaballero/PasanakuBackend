@@ -2,6 +2,7 @@ package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
@@ -13,13 +14,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -70,6 +69,7 @@ public class CU28EmitirDesembolso {
             @Value("${aportaya.desembolso.espera-entre-intentos}") Duration baseDeEspera,
             @Value("${aportaya.incidencia-cuenta-destino.sla}") Duration slaDeLaRetencion,
             RecaudoDelPozo recaudos,
+            TitularDelTurno titulares,
             TransactionOperations transaccion) {
         this.datos = datos;
         this.desembolsos = desembolsos;
@@ -84,7 +84,7 @@ public class CU28EmitirDesembolso {
         this.cerrada = new PagoSobreOrdenCerrada(retenciones, retencion, (int) slaDeLaRetencion.toHours());
         this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
         this.escritura = new EscrituraDeLaOrden(desembolsos, outbox);
-        this.recaudoAntes = new RecaudoAntesDeEmitir(datos, desembolsos, entregas, recaudos, transaccion);
+        this.recaudoAntes = new RecaudoAntesDeEmitir(datos, desembolsos, entregas, recaudos, titulares, transaccion);
         this.transaccion = transaccion;
     }
 
@@ -96,8 +96,7 @@ public class CU28EmitirDesembolso {
      */
     public SalidaOrden emitir(EntradaOrden entrada, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(28, 14)); // H9: antes de la base
-        var recaudo = recaudoAntes.leer(entrada, ctx);
-        return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
+        return emitirConfirmando(entrada, ctx);
     }
 
     /** H3.S2.M1 (supuesto a confirmar con Pablo): la emision del actor SISTEMA, con todas las precondiciones de dinero. */
@@ -105,15 +104,13 @@ public class CU28EmitirDesembolso {
         if (ctx == null || !ctx.esSistema()) {
             throw new IllegalArgumentException("emitirPorSistema solo la invoca el actor de sistema");
         }
-        var recaudo = recaudoAntes.leer(entrada, ctx);
-        return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
+        return emitirConfirmando(entrada, ctx);
     }
 
-    private SalidaOrden emitirConRecaudo(
-            EntradaOrden entrada, java.util.Optional<RecaudoDelPozo.Recaudo> recaudo, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        return datos.conContexto(ctx, dsl -> {
+    private SalidaOrden emitirConfirmando(EntradaOrden entrada, ContextoSesion ctx) {
+        var afirmado = recaudoAntes.leer(entrada, ctx);
+        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir. El reintento con la misma clave
             // devuelve la orden que ya existe sin pedir otra firma: la evidencia step-up ya se gasto en el primero.
             var repetida = desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia());
@@ -125,7 +122,7 @@ public class CU28EmitirDesembolso {
             }
 
             // Las precondiciones de la emision, en orden: autorizada, R1, step-up, cuenta, medida, R2 y orden viva.
-            var listas = condiciones.comprobar(dsl, entrada, recaudo, ctx, ahora);
+            var listas = condiciones.comprobar(dsl, entrada, afirmado, ctx, ahora);
             var entrega = listas.entrega();
             var cuenta = listas.cuenta();
             // El sistema no es un usuario (ejecutada_por es FK): queda nula.
@@ -135,7 +132,7 @@ public class CU28EmitirDesembolso {
             }
 
             return escritura.escribir(dsl, entrada, entrega, cuenta, ctx, ahora);
-        });
+        }));
     }
 
     /**
@@ -229,18 +226,11 @@ public class CU28EmitirDesembolso {
                 // beneficiario tiene que poder corregir su cuenta y volver a intentar.
                 outbox.emitir(
                         dsl,
-                        new EventoDominio(
-                                "entregas.desembolso_rechazado",
-                                "orden_desembolso",
-                                orden.id(),
-                                Map.of(
-                                        "entregaId", orden.entregaId().toString(),
-                                        "codigoError", String.valueOf(entrada.codigoError()),
-                                        "definitivo",
-                                                Boolean.toString(
-                                                        ReintentoDeDesembolso.esDefinitivo(entrada.codigoError())),
-                                        "monto", orden.monto().toString()),
-                                UUID.fromString(ctx.traza().id())));
+                        DesembolsoRechazado.evento(
+                                orden,
+                                entrada.codigoError(),
+                                entregas.usuarioBeneficiario(dsl, orden.entregaId()),
+                                ctx));
                 return new SalidaIntento(orden.id(), "RECHAZADA", numero, null, true);
             }
 

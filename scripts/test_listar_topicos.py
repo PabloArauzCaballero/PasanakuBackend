@@ -8,6 +8,8 @@ Falla (exit 1) si:
     `listar_topicos.oyentes()` no sabe leer: hay que ensenarle, no ignorarlo);
   * un `topicPattern` no coincide con ningun topico publicado (el patron o la lista estan mal);
   * un topico consumido no tiene su DLT en la salida por omision, o `--sin-dlt` deja alguna;
+  * un `@KafkaListener` no declara desde donde lee un grupo nuevo (`auto-offset-reset`): con el `latest` de Kafka, encender el
+    servicio por primera vez pierde lo publicado antes. Se admite otro valor solo escrito en el propio oyente (`properties`);
   * R12-16: sale un topico que es en realidad un nombre de consumidor o una marca de `evento_consumido`
     (p. ej. `aportaya.notificaciones.pago_cobrado_visto`), o se pierde un evento real del mismo servicio.
 Con el broker de TEST (`auto.create=false`), una DLT que falta detiene la particion al primer mensaje fallido.
@@ -40,8 +42,18 @@ def main() -> int:
     if len(oyentes) != anotaciones:
         fallas.append(f"hay {anotaciones} @KafkaListener y el parser leyo {len(oyentes)}")
     for o in oyentes:
-        if not o["topicos"] and not o["patrones"]:
-            fallas.append(f"{o['archivo']}: @KafkaListener sin topico ni patron legible")
+        for x in o["ilegibles"]:
+            fallas.append(f"{o['archivo']}: @KafkaListener con un topico que no se puede leer: {x}")
+    if fallas:  # el guion corta ante lo mismo: no hay lista que revisar
+        print("\n".join("FALLA · " + f for f in fallas))
+        return 1
+    fallas += lt.sin_punto_de_partida()
+    for texto, esperado in (("spring:\n  kafka:\n    consumer:\n      auto-offset-reset: earliest  # nota\n", "earliest"),
+                            ("spring:\n  kafka:\n    consumer:\n      group-id: x\n", None),
+                            ("otro:\n  kafka:\n    consumer:\n      auto-offset-reset: earliest\n", None),
+                            ("spring:\n  kafka:\n    # auto-offset-reset: earliest\n", None)):
+        if lt._del_yml(texto) != esperado:
+            fallas.append(f"_del_yml leyo {lt._del_yml(texto)!r} y se esperaba {esperado!r}")
     publicados = {"aportaya." + t for t in lt.tipos_de_evento()}
     for o in oyentes:
         for p in o["patrones"]:
@@ -58,11 +70,29 @@ def main() -> int:
             fallas.append(f"{t}: consumido y no se crea")
     if any(t.endswith(lt.SUFIJO_DLT) for t in salida("--sin-dlt")):
         fallas.append("--sin-dlt deja colas muertas")
-    # Casos conocidos (uno literal, uno de arreglo, uno de patron por constante, uno de patron literal).
+    # El lector, forma por forma: correcto, limite (referencia a otra clase, arreglo mixto) e invalido (no adivina).
+    k = {"A": {"TEMA": '"aportaya." + TIPO', "TIPO": '"x.uno"', "CICLO": "CICLO"}, "B": {"T": '"aportaya." + A.TIPO'}}
+    for expresion, esperado in (('"aportaya.x.uno"', "aportaya.x.uno"), ("TEMA", "aportaya.x.uno"), ("B.T", "aportaya.x.uno"),
+                                ("NO_ESTA", None), ("CICLO", None), ("tema()", None), ('"a" + tema()', None)):
+        if lt.resolver(expresion, "A", k) != esperado:
+            fallas.append(f"resolver({expresion!r}) dio {lt.resolver(expresion, 'A', k)!r}, se esperaba {esperado!r}")
+    for cuerpo, esperado in (('topics = {TEMA, "a,b"}, groupId = "g"', ["TEMA", '"a,b"']), ('groupId = "g", topics = TEMA', ["TEMA"]),
+                             ('groupId = "topics"', [])):
+        if lt.leer_atributo(cuerpo, "topics") != esperado:
+            fallas.append(f"leer_atributo({cuerpo!r}) dio {lt.leer_atributo(cuerpo, 'topics')!r}")
+    # Casos conocidos (uno literal, uno de arreglo, uno de patron por constante, uno de patron literal) y los tres que
+    # escuchan por constante: sin su DLT, un mensaje que falla detiene el chat en vivo y los avisos.
     for esperado in ("aportaya.aportes.aporte_cobrado.DLT", "aportaya.entregas.desembolso_acreditado.DLT",
-                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT"):
+                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT",
+                     "aportaya.conversaciones.evento_publicado.DLT", "aportaya.conversaciones.mensaje_recibido.DLT",
+                     "aportaya.identidad.aviso_de_acceso_solicitado.DLT"):
         if esperado not in todos:
             fallas.append(f"falta {esperado}")
+    # Todo lo que se emite tiene topico, aunque su prefijo no sea un servicio: sin el, el relevo reintenta para siempre.
+    for sitio in lt.registrar_esquemas.sitios()[0]:
+        for tipo, _ in sitio["tipos"]:
+            if "aportaya." + tipo not in todos:
+                fallas.append(f"{sitio['cita']}: emite {tipo} y su topico no se crea")
     # R12-16: nombres de consumidor y marcas no son topicos; los eventos reales de notificaciones siguen.
     nombres = lt.nombres_de_consumidor()
     for n in ("notificaciones.aporte_cobrado", "notificaciones.aporte_aplicado",

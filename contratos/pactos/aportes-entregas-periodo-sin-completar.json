@@ -1,0 +1,31 @@
+{
+ "productor": "aportes",
+ "consumidor": "entregas",
+ "version": 1,
+ "descripcion": "Condicion 62: paso el dia de pago (sin esperar la gracia) y al periodo le falta recaudo. entregas le pone nombre a quien esperaba cobrar. Una vez por periodo; no sale mientras haya una orden QR abierta y vigente sobre una cuota impaga. Sin importes ni personas. Productor: AvisarPeriodosSinCompletar. Consumidor: ConsumidorDePeriodoSinCompletarKafka.",
+ "topico": "aportaya.aportes.periodo_sin_completar",
+ "tipo": "aportes.periodo_sin_completar",
+ "agregado": "periodo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "periodoId": "uuid de grupos.periodo (clave del mensaje)",
+  "grupoId": "uuid del grupo",
+  "ocurridoEn": "ISO-8601 con zona, UTC"
+ },
+ "consumidorExige": [
+  "periodoId",
+  "grupoId"
+ ],
+ "ejemplo": {
+  "periodoId": "ea000000-0000-4000-8000-000000000111",
+  "grupoId": "ea000000-0000-4000-8000-000000000112",
+  "ocurridoEn": "2026-12-25T13:20:00Z"
+ },
+ "garantias": [
+  "como mucho un evento por periodo en toda su vida",
+  "si el turno del periodo no llego a entregas, el evento se reintenta y termina en la cola de fallos"
+ ]
+}

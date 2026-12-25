@@ -49,6 +49,8 @@ void main() {
       ('host relativo', '//evil.com/conversaciones'),
       ('solo empieza parecido', '/conversacionesx'),
       ('cuelga de uno permitido', '/pasanaku/grupos/nuevo'),
+      ('el caso de alguien', '/pasanaku/expedientes/3f2a9c1e'),
+      ('responder sin mirar', '/pasanaku/expedientes/3f2a9c1e/descargo'),
       ('pagar', '/billetera/pagar'),
       ('retirar', '/billetera/retirar'),
       ('transferir', '/billetera/transferir'),

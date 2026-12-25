@@ -125,4 +125,21 @@ class CU104RechazosTest extends BaseDeErp {
                         cobroCU.cobrar(new EntradaCobro(incobrable, new BigDecimal("100.00"), "TRANSFERENCIA"), ctx)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("incobrable"));
     }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-30")
+    void rechazaRCTB30() {
+        String cuenta =
+                """
+                INSERT INTO erp.cuenta_por_cobrar
+                    (origen_tipo, origen_id, monto, moneda, monto_cobrado, fecha_vencimiento, estado)
+                VALUES (?, ?, 100, 'BOB', 0, current_date + 10, 'PENDIENTE')
+                """;
+        UUID factura = UUID.randomUUID();
+        dsl.execute(cuenta, "FACTURA_PUBLICIDAD", factura);
+
+        // Dos cuentas de la misma factura le cobrarian dos veces lo mismo al anunciante.
+        assertThat(rechazaLaBase(cuenta, "FACTURA_PUBLICIDAD", factura))
+                .contains("uq_cuenta_por_cobrar_factura_publicidad");
+    }
 }

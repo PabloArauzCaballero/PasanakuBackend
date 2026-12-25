@@ -57,11 +57,18 @@ export function accionesDeAvisos() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/campanas-push`
   const context = () => ({ context: contextoIdempotente() })
+  // Una ruta escrita por paso: así el control de rutas las compara con el contrato.
+  const pasos = {
+    revision: (id: string) => http.post<Aviso>(`${base}/${id}/revision`, {}, context()),
+    pausa: (id: string) => http.post<Aviso>(`${base}/${id}/pausa`, {}, context()),
+    reanudacion: (id: string) => http.post<Aviso>(`${base}/${id}/reanudacion`, {}, context()),
+    cancelacion: (id: string) => http.post<Aviso>(`${base}/${id}/cancelacion`, {}, context()),
+  }
   return {
     ver: (id: string) => firstValueFrom(http.get<Aviso>(`${base}/${id}`)),
     crear: (e: EntradaDeAviso) => firstValueFrom(http.post<Aviso>(base, e, context())),
     editar: (id: string, edicion: number, e: EntradaDeAviso) => firstValueFrom(http.put<Aviso>(`${base}/${id}`, { ...e, edicion }, context())),
-    dar: (id: string, paso: Paso) => firstValueFrom(http.post<Aviso>(`${base}/${id}/${paso}`, {}, context())),
+    dar: (id: string, paso: Paso) => firstValueFrom(pasos[paso](id)),
     aprobar: (id: string, edicion: number) => firstValueFrom(http.post<Aviso>(`${base}/${id}/aprobacion`, { edicion }, context())),
     rechazar: (id: string, edicion: number, motivo: string) => firstValueFrom(http.post<Aviso>(`${base}/${id}/rechazo`, { edicion, motivo }, context())),
     probar: async (id: string) => `${(await firstValueFrom(http.post<ResultadoDePruebaDeCampana>(`${base}/${id}/prueba`, {}, context()))).resultado}` as 'ACEPTADA' | 'NO_SALIO',

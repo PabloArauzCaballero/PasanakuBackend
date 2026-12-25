@@ -1,0 +1,53 @@
+# ALR-05 · Correo cerca del tope diario
+
+Regla: `despliegue/alertas/reglas.yml` (`ALR-05`, severidad ALTA). Responsable: rol `ADMIN_PLATAFORMA`.
+Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_CORREO_CERCA_DEL_TOPE`.
+
+Todos los correos salen por una casilla de Gmail, que admite un número fijo cada 24 horas corridas: 500 en una cuenta
+`@gmail.com` y 2.000 en Google Workspace pago (páginas de ayuda de Google, leídas el 2026-12-25). Si se pasa, Google corta la
+casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
+
+## Síntomas
+
+- En las últimas 24 horas salieron más del `correo_aviso` por ciento de `correo_tope`.
+- El registro de `notificaciones` dice `Tope diario de envios: van N de TOPE en 24 horas`. La métrica es
+  `aportaya.notificaciones.correo.enviados_24h`.
+- Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
+
+La cuenta no incluye los códigos e invitaciones que manda `identidad` por la misma casilla: para eso está lo reservado.
+
+## Diagnóstico
+
+La evidencia lista los cinco avisos que más correos usaron.
+
+- **Un solo tipo domina y no es normal:** puede ser un aviso repetido por un defecto. Buscar su servicio de origen.
+- **Muchos de seguridad:** puede ser un ataque a las cuentas. Tratarlo como incidente.
+- **Reparto normal:** hay más personas. El tope quedó chico.
+
+## Acciones seguras
+
+- Nada se pierde: lo que no entra vuelve a intentarse cada hora y queda siempre en la app. La seguridad sale primero.
+- Subir `NOTIFICACIONES_CORREO_TOPE_DIARIO` **solo** si la casilla de verdad admite más, y cambiar `correo_tope` en
+  `reglas.yml` al mismo valor.
+- No borrar filas de `cola_envio` para «vaciar»: son avisos con plazo que alguien espera.
+
+## Recuperación
+
+- La ventana se corre sola: a medida que los correos cumplen 24 horas, salen los que esperan.
+- Si el volumen es permanente, hace falta un proveedor de envío masivo.
+
+## Validación
+
+```bash
+python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
+# ALR-05 RESUELTA cuando baja del porcentaje
+```
+
+## Escalamiento
+
+- Google ya cortó (`codigo_error = 'CUOTA_AGOTADA'` en envíos de seguridad): avisar a `RESPONSABLE_SEGURIDAD`; hay personas
+  que no pueden entrar.
+
+## Ver también
+
+[[ALR-03-cola-detenida]]

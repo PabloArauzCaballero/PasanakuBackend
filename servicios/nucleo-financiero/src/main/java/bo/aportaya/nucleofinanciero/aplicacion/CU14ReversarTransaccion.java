@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.Via;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -59,6 +61,7 @@ public class CU14ReversarTransaccion {
     private final Reloj reloj;
     private final CargoDelReverso cargo;
     private final ContraAsientoDelReverso contra;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -96,7 +99,7 @@ public class CU14ReversarTransaccion {
             if (previa.isPresent()) {
                 return repetida(previa.get(), entrada, ctx);
             }
-            exigirReversable(dsl, entrada.transaccionOriginalId());
+            exigirSinDevolver(dsl, exigirReversable(dsl, entrada.transaccionOriginalId()));
             var creada = solicitudes.crear(
                     dsl,
                     entrada.transaccionOriginalId(),
@@ -176,7 +179,21 @@ public class CU14ReversarTransaccion {
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }
+        ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
         return original;
+    }
+
+    /** AP-CU14-01 · R-BIL-51: lo que ya volvio por otra via no se devuelve otra vez. Saldria de la plata de otra persona. */
+    private void exigirSinDevolver(DSLContext dsl, ReversoRepositorio.Original original) {
+        if (devoluciones.yaSeCerro(dsl, original.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 1), "Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
+        }
+        if (original.montoTotal().monto().compareTo(devoluciones.devolvible(dsl, original.id())) > 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 1),
+                    "Esa plata ya se devolvio, entera o en parte, por un reembolso o un reverso: no se puede reversar.");
+        }
     }
 
     private SalidaReverso ejecutar(
@@ -190,6 +207,15 @@ public class CU14ReversarTransaccion {
                 .distinct()
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
+
+        // Otra vez: pudo devolverse por otra via entre el pedido y la autorizacion.
+        exigirSinDevolver(dsl, original);
+        // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
+        if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 7),
+                    "Esa inversion ya se rescato, entera o en parte: reversa primero el rescate y despues la inversion.");
+        }
 
         // AP-CU14-03: si el espejo dejaria una cuenta en negativo, no se fuerza.
         // Se registra una obligacion de restitucion y el saldo NO baja de cero —
@@ -241,6 +267,7 @@ public class CU14ReversarTransaccion {
                 new Vinculos(Optional.empty(), contraAsiento),
                 ahora);
 
+        devoluciones.anotar(dsl, original.id(), Via.REVERSO, original.montoTotal(), transaccionReverso);
         UUID reversoId = reversos.registrar(
                 dsl,
                 original.id(),

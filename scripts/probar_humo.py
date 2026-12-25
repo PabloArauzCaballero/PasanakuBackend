@@ -26,9 +26,12 @@ en una copia limpia no prueba menos: prueba lo mismo sin ensuciar nada.
 """
 
 import pathlib
-import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci"))
+
+from revisar_humo import informar  # noqa: E402
 
 CONTENEDOR = "aportaya-postgres"
 ADMIN = "pasanaku"
@@ -43,9 +46,6 @@ PASOS = [
     ("sql/61_dev/sembrar_dev.sql", "los datos de desarrollo"),
 ]
 HUMO = "sql/50_verificacion/prueba_humo.sql"
-# La última línea que imprime el archivo. Sin ella, se cortó a mitad de camino
-# y un «0 FALLA» no significa nada: significa que no llegó a preguntar.
-TERMINO = "Prueba de humo terminada"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -132,31 +132,7 @@ def main() -> int:
         print()
         print(r.stdout.rstrip())
 
-        ok = len(re.findall(r"^OK\b", r.stdout, re.M))
-        fallas = re.findall(r"^FALLA.*$", r.stdout, re.M)
-        # Los ERROR de psql NO son fallas acá: el archivo apaga ON_ERROR_STOP a
-        # propósito y varios casos se prueban justamente provocando el rechazo
-        # —R-BIL-01 descuadra una transacción para que el COMMIT la tire—. El
-        # veredicto es el que declara el propio archivo: toda línea empieza con OK.
-        errores = [l for l in r.stderr.splitlines() if "ERROR:" in l]
-        completa = TERMINO in r.stdout
-
-        print(f"\n{ok} OK · {len(fallas)} FALLA · "
-              f"{len(errores)} rechazos del motor (esperados en los casos negativos)")
-        for f in fallas:
-            print(f"  {f}")
-
-        if not completa:
-            print(f"\nLa prueba no llegó al final: falta «{TERMINO}». "
-                  "Se cortó antes, y lo que no corrió no probó nada.")
-            for e in errores[-5:]:
-                print(f"  {e}")
-            return 1
-        # Una prueba que informa lo que salió mal y devuelve 0 no es una prueba:
-        # el tablero queda verde y nadie mira la salida.
-        if fallas or ok == 0:
-            return 1
-        return 0
+        return informar(pathlib.Path(HUMO).read_text(encoding="utf-8"), r.stdout, r.stderr)
     finally:
         tirar_base_de_prueba()
 

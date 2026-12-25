@@ -5,10 +5,13 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13EjecutarConDestino;
 import bo.aportaya.nucleofinanciero.aplicacion.CU16CerrarBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ResolverDestino;
+import bo.aportaya.nucleofinanciero.aplicacion.TransferenciaConfirmada;
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoPorConfirmar;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDestinoDeTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
@@ -38,7 +41,7 @@ import org.springframework.stereotype.Component;
 @Component
 class MovimientosDeLaBilletera {
 
-    private final CU12TransferirSaldo cu12;
+    private final TransferenciaConfirmada transferencias;
     private final CU12AcreditarRescate rescates;
     private final CU13EjecutarConDestino ejecuciones;
     private final CU16CerrarBilletera cu16;
@@ -46,13 +49,13 @@ class MovimientosDeLaBilletera {
     private final HechosDeOtrosServicios afuera;
 
     MovimientosDeLaBilletera(
-            CU12TransferirSaldo cu12,
+            TransferenciaConfirmada transferencias,
             CU12AcreditarRescate rescates,
             CU13EjecutarConDestino ejecuciones,
             CU16CerrarBilletera cu16,
             ResolverDestino destinos,
             HechosDeOtrosServicios afuera) {
-        this.cu12 = cu12;
+        this.transferencias = transferencias;
         this.rescates = rescates;
         this.ejecuciones = ejecuciones;
         this.cu16 = cu16;
@@ -81,7 +84,8 @@ class MovimientosDeLaBilletera {
                         claveIdempotencia.toString(),
                         cuerpo.getCuentaBilleteraId(),
                         MapeoDeBilletera.dinero(cuerpo.getMonto()),
-                        cuerpo.getReferenciaId()),
+                        cuerpo.getReferenciaId(),
+                        Optional.ofNullable(cuerpo.getOrdenInversionId())),
                 ctx);
         var respuesta = new SalidaAcreditacionRescate();
         respuesta.setTransaccionId(salida.transaccionId());
@@ -102,18 +106,24 @@ class MovimientosDeLaBilletera {
     ResponseEntity<SalidaTransferencia> transferir(
             UUID claveIdempotencia, EntradaTransferencia cuerpo, ContextoSesion ctx) {
         var destino = cuerpo.getDestino();
-        UUID cuentaDestino = destinos.cuenta(destino.getTipo().getValue(), destino.getValor(), ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+        String clave = claveIdempotencia.toString();
+        // Con la clave ya usada la plata ya salio: se devuelve su comprobante sin volver a resolver el nombre, que hoy
+        // puede ser
+        // de otra persona, de dos, o no saberse.
+        UUID cuentaDestino = transferencias
+                .destinoDeLaHecha(clave, ctx)
+                .orElseGet(() -> elDeUnaNueva(clave, destino.getTipo().getValue(), destino.getValor(), ctx));
 
-        var salida = cu12.ejecutar(
+        var salida = transferencias.ejecutar(
                 new CU12TransferirSaldo.EntradaTransferencia(
-                        claveIdempotencia.toString(),
+                        clave,
                         cuerpo.getCuentaOrigenId(),
                         cuentaDestino,
                         MapeoDeBilletera.dinero(cuerpo.getMonto()),
                         cuerpo.getConcepto(),
                         Optional.empty(),
                         Optional.ofNullable(cuerpo.getObligacionId())),
+                Optional.ofNullable(cuerpo.getEvidenciaMfa()),
                 ctx);
 
         var respuesta = new SalidaTransferencia();
@@ -122,6 +132,35 @@ class MovimientosDeLaBilletera {
         respuesta.setDestinatarioId(salida.destinatarioId());
         respuesta.setObligacionSaldada(salida.obligacionSaldada());
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    /** A quien va, antes de confirmarla. Se resuelve igual que al transferir: si el alias cambia de duenio, no coincide. */
+    ResponseEntity<DestinoPorConfirmar> destinoDeTransferencia(
+            EntradaDestinoDeTransferencia cuerpo, ContextoSesion ctx) {
+        var destino = transferencias.destino(resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx), ctx);
+        var respuesta = new DestinoPorConfirmar();
+        respuesta.setDestinoDeConfirmacion(destino.destinoDeConfirmacion());
+        respuesta.setDestinatario(destino.destinatario());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** Un «no hay destino» es final para la app: antes se espera a la que se este haciendo ahora con la misma clave. */
+    private UUID elDeUnaNueva(String clave, String tipo, String valor, ContextoSesion ctx) {
+        try {
+            return resolver(tipo, valor, ctx);
+        } catch (ErrorDeNegocio sinDestino) {
+            return transferencias.destinoDeLaQueTermina(clave, ctx).orElseThrow(() -> sinDestino);
+        }
+    }
+
+    private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
+        return destinos.cuenta(tipo, valor, ctx)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(12, 2),
+                        "ALIAS".equals(tipo)
+                                ? "No encontramos a una sola persona con ese nombre en tus grupos. No se mando nada: revisalo o"
+                                        + " pedile su QR."
+                                : "Ese destino no existe."));
     }
 
     /**

@@ -1,8 +1,10 @@
 package bo.aportaya.nucleofinanciero.infraestructura.clientes;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,8 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Le pregunta a {@code grupos} y a {@code aportes}, por sus contratos.
@@ -34,24 +38,52 @@ import org.springframework.web.client.RestClient;
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
 
+    private static final int REINTENTAR_EN_SEGUNDOS = 5;
+
     private final ClienteDeServicio grupos;
     private final ClienteDeServicio aportes;
+    private final RestClient resolucion;
 
     public HechosPorHttp(
             RestClient.Builder constructor,
             @Value("${aportaya.servicios.grupos}") String urlGrupos,
             @Value("${aportaya.servicios.aportes}") String urlAportes) {
+        this.resolucion = constructor.clone().baseUrl(urlGrupos).build();
         this.grupos = new ClienteDeServicio(constructor, urlGrupos, "grupos");
         this.aportes = new ClienteDeServicio(constructor, urlAportes, "aportes");
     }
 
     @Override
     public Optional<UUID> usuarioDelAlias(String alias) {
-        // v2 (tanda2-l3l5 H1.S1.M5): el alias viaja en el cuerpo, no en el path. Un alias de varias personas es 422 en
-        // `grupos`; ClienteDeServicio lo devuelve vacio y el destino queda sin resolver (falla cerrado, no se adivina).
-        return grupos.pedir("/grupos/participantes/resolver-alias", java.util.Map.of("alias", alias), Alias.class)
-                .filter(Alias::existe)
-                .map(Alias::usuarioId);
+        // El alias viaja en el cuerpo, no en el path. «No es de una sola persona» (404, 422) es una respuesta; que
+        // grupos no
+        // conteste no lo es: quien reintenta no puede leer un corte de red como un rechazo.
+        try {
+            return Optional.ofNullable(resolucion
+                            .post()
+                            .uri("/grupos/participantes/resolver-alias")
+                            .headers(ClienteDeServicio::propagarElToken)
+                            .body(java.util.Map.of("alias", alias))
+                            .retrieve()
+                            .body(Alias.class))
+                    .filter(Alias::existe)
+                    .map(Alias::usuarioId);
+        } catch (RestClientResponseException respondio) {
+            int estado = respondio.getStatusCode().value();
+            if (estado == 400 || estado == 404 || estado == 422) {
+                return Optional.empty();
+            }
+            throw sinRespuesta();
+        } catch (RestClientException corte) {
+            throw sinRespuesta();
+        }
+    }
+
+    private static ServicioNoDisponible sinRespuesta() {
+        return new ServicioNoDisponible(
+                CodigoError.de(12, 19),
+                "No pudimos confirmar a quien le estas mandando. Espera un momento y volve a intentar: no se va a repetir.",
+                REINTENTAR_EN_SEGUNDOS);
     }
 
     @Override
@@ -128,6 +160,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                 .orElse(true);
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Alias(boolean existe, UUID usuarioId) {}
 
     /** Lo unico que se lee de una participacion de {@code grupos}: el identificador con el que {@code aportes} la conoce. */

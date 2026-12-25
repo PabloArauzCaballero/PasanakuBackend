@@ -14,7 +14,7 @@
 | `sub` | UUID del usuario; debe coincidir con el usuario de la sesión que pide el retiro | `nucleo-financiero` |
 | `jti` | UUID, **un solo uso**: se consume con `INSERT … ON CONFLICT DO NOTHING` en `nucleo_financiero.evidencia_mfa_consumida (jti PK, usuario_id, proposito, consumida_en)` dentro de la transacción del CU-11 | `nucleo-financiero` |
 | `iat` / `exp` | `exp − iat ≤ PT5M` (`aportaya.mfa.vigencia-evidencia`, configuración, nunca literal); tolerancia de reloj `aportaya.jwt.tolerancia` (default `PT60S`) | ambos |
-| `proposito` | `RETIRO` \| `CAMBIO_CUENTA` \| `ADMIN`; el retiro exige `RETIRO` | `nucleo-financiero` |
+| `proposito` | `RETIRO` \| `PAGO_QR` \| `TRANSFERENCIA` \| `COMPRA` \| `CUENTA_DESTINO` \| `CAMBIO_CUENTA` \| `ADMIN`; cada acto exige el suyo | `nucleo-financiero` |
 | `desafio_id` | UUID del desafío verificado (`identidad.token_verificacion.id`, `proposito='MFA_RETIRO'`) | trazabilidad |
 | `acr` | `mfa` | `nucleo-financiero` |
 | `amr` | `["totp"]` \| `["otp"]` \| `["biometria"]` | informativo |
@@ -105,3 +105,33 @@ el `jti`, para poder reintentar con la evidencia correcta): otro monto, otro des
 sin `ligadura` mientras `aportaya.retiro.exigir-step-up-ligado=true` (por omisión). Una evidencia ligada NO sirve en una ruta
 donde el servidor fija la cuenta y el destino (retiro del socio). Vector fijo y pacto:
 `contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json` (lo leen las pruebas de los dos servicios).
+
+## v4 — pagar por QR, transferir y comprar (2026-12-25)
+
+Decisión del usuario: esos tres actos piden **siempre** segundo factor, sin importar el monto. identidad 2.7.0 suma los
+propósitos `PAGO_QR`, `TRANSFERENCIA` y `COMPRA`, con la misma `ligadura` de v3 y el mismo algoritmo. Diferencias:
+
+- La ligadura es **obligatoria** (sin ella, 422 `AP-CU04-12`): no hay convivencia con la evidencia v1.
+- `instrumentoDestinoId` es el `destinoDeConfirmacion` que entrega `nucleo-financiero` 3.0.0: un identificador que resume el QR
+  y quien cobra, la cuenta que recibe la transferencia, o la publicación y el negocio de la compra.
+- El texto canónico empieza con `pago-qr-v1`, `transferencia-v1` o `compra-v1`. `nucleo-financiero` compara además el claim
+  `proposito`: ninguna evidencia sirve para otro acto.
+- El `jti` se gasta en la misma transacción que mueve el saldo. Si el pago no ocurre, la evidencia sigue sirviendo hasta vencer.
+- Un reintento idéntico con la misma `Idempotency-Key` devuelve el resultado original sin pedir otra evidencia.
+
+Orden de despliegue: base (los dos `CHECK` solo se amplían) → identidad → nucleo-financiero → publicidad y apps.
+
+## v5 — decir en qué cuenta cobro (2026-12-25)
+
+identidad 2.9.0 suma `CUENTA_DESTINO` (`cuenta-destino-v1`), con la `ligadura` obligatoria de v4. No mueve plata, pero decide adónde
+va: sin esto, quien tiene solo la sesión de una persona puede desviarle el cobro.
+
+- La verifica **`entregas`** 6.0.0, con `aud = aportaya-entregas`. Los cinco campos los arma `entregas` (`prepararCuentaDestino`,
+  `prepararCuentaPrincipal`) y el cliente los copia: `cuentaBilleteraId` es la persona, `monto` va en `0.00`.
+- Al registrar, `instrumentoDestinoId` resume número, banco, tipo y moneda con la pimienta del servicio, y la clave es `registrar`.
+  El número nunca sale en claro. Al elegir la principal es la cuenta, y la clave nombra la principal anterior.
+- `entregas` no guarda los `jti` gastados de este propósito: registrar otra vez la misma cuenta no cambia nada, y la de elegir
+  principal deja de valer cuando la principal cambia.
+- `CAMBIO_CUENTA` queda como estaba: no se liga a ninguna cuenta y ningún servicio lo acepta.
+
+Orden de despliegue: base (el `CHECK` solo se amplía) → identidad → entregas → app.

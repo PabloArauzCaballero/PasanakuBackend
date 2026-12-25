@@ -9,6 +9,7 @@ import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
 import bo.aportaya.notificaciones.aplicacion.ContarConversiones;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
+import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -124,7 +125,8 @@ class CU182MedirCampanaPushTest extends BaseDeCampanas {
         fixtura.execute(
                 "INSERT INTO notificaciones.evento_consumido (id_evento, consumidor) VALUES (?, 'notificaciones.pago_cobrado_visto')",
                 pago);
-        var conversiones = new ContarConversiones(datos, new NotificacionRepositorio(), medicion, "notificaciones");
+        var conversiones = new ContarConversiones(
+                datos, new NotificacionRepositorio(), new CampanaPushRepositorio(), medicion, "notificaciones");
         assertThat(medida(c.id(), "CONVERSIONES")).contains(0);
 
         for (int i = 0; i < 2; i++) {
@@ -136,7 +138,8 @@ class CU182MedirCampanaPushTest extends BaseDeCampanas {
     @Test
     @DisplayName("fuera de orden: si el cobro todavia no llego, la conversion se reintenta y no se pierde")
     void antesDelCobro() {
-        var conversiones = new ContarConversiones(datos, new NotificacionRepositorio(), medicion, "notificaciones");
+        var conversiones = new ContarConversiones(
+                datos, new NotificacionRepositorio(), new CampanaPushRepositorio(), medicion, "notificaciones");
         assertThatThrownBy(() -> enTransaccion(() -> conversiones.alAplicarAporte(
                         new AporteAplicado(UUID.randomUUID(), UUID.randomUUID()), sistema())))
                 .isInstanceOf(AvisoTodaviaSinPreparar.class);

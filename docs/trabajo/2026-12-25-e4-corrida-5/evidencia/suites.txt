@@ -1,0 +1,56 @@
+Suites de los 17 servicios (check, integrationTest, contractTest y testBarrido) sobre 8c647da7f + 9449f6a76, 2026-12-25
+suites rc=1
+CU153DosReplicasTest > Concurrencia: dos replicas — un mensaje guardado en la replica A llega al socket conectado en la replica B FAILED
+barrido rc=0
+aportes 715 pruebas, 0 omitidas, 0 fallas
+auditoria 318 pruebas, 0 omitidas, 0 fallas
+conversaciones 291 pruebas, 0 omitidas, 1 fallas
+cumplimiento 628 pruebas, 0 omitidas, 0 fallas
+entregas 550 pruebas, 0 omitidas, 0 fallas
+erp 225 pruebas, 0 omitidas, 0 fallas
+garantia 554 pruebas, 0 omitidas, 0 fallas
+grupos 863 pruebas, 0 omitidas, 0 fallas
+identidad 1124 pruebas, 0 omitidas, 0 fallas
+inversiones 262 pruebas, 0 omitidas, 0 fallas
+kyc 220 pruebas, 0 omitidas, 0 fallas
+notificaciones 642 pruebas, 0 omitidas, 0 fallas
+nucleo-financiero 1462 pruebas, 0 omitidas, 0 fallas
+organizador 149 pruebas, 0 omitidas, 0 fallas
+publicidad 764 pruebas, 0 omitidas, 0 fallas
+tarifas 423 pruebas, 0 omitidas, 0 fallas
+transparencia 350 pruebas, 0 omitidas, 0 fallas
+
+Sobre la punta nueva (8c647da7f + 9449f6a76 + cc71c6f51 + dev 01b04efbf): spotlessCheck, testClasses, plataforma, y test/webTest/contractTest de cuatro servicios (mas integrationTest de grupos y conversaciones)
+BUILD SUCCESSFUL in 6m 3s
+identidad 559, grupos 864, conversaciones 289, entregas 244: 0 fallas
+
+CU153DosReplicasTest --rerun, solo:
+BUILD SUCCESSFUL in 1m 36s
+BUILD SUCCESSFUL in 1m 18s
+BUILD SUCCESSFUL in 1m 15s
+
+CI sobre 8c647da7f (corrida 51835362545)
+success	Detectar impacto del cambio
+failure	Los cinco corredores
+success	Formato, reglas propias y compilacion
+success	La boveda y el esquema no divergen
+success	Contratos y clientes generados
+success	Dependencias, secretos e imagen
+success	Portal del socio — lint, test, build, E2E y capturas
+success	Base efimera, semillas y permisos
+success	Dependencias vulnerables (OSV-Scanner) / osv-scan
+success	Clientes Dart (build_runner)
+success	Frontend — E2E del backoffice (parte 3 de 3)
+success	Frontend — E2E del backoffice (parte 1 de 3)
+success	Frontend — E2E del backoffice (parte 2 de 3)
+skipped	Punta a punta — solo en main
+success	Frontend — lint, pruebas, builds y catálogo
+success	App — goldens (Linux)
+success	bootJar y docker build, multietapa y sin root
+skipped	Punta a punta financiero — nucleo-financiero y outbox
+success	Release iOS (macOS)
+success	App — navegación en simulador iOS (macOS)
+success	Frontend — Flutter y Angular (ADR-044)
+
+npx playwright test e2e/entregas-detenidas
+  7 passed (1.5m)

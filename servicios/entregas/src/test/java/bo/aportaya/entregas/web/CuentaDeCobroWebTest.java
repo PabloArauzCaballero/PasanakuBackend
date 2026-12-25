@@ -54,6 +54,9 @@ class CuentaDeCobroWebTest {
     private VerificacionDeCuentaDePrueba prueba;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
@@ -88,12 +91,13 @@ class CuentaDeCobroWebTest {
         @DisplayName("CORR-A H2 · la cuenta va SOLO enmascarada: ni numero, ni titular, ni documento")
         void soloEnmascarada() throws Exception {
             when(miCuenta.ver(anyString(), any()))
-                    .thenReturn(Optional.of(new MiCuenta(CUENTA, "****4321", "Banco Uno", "VERIFICADA", DESDE)));
+                    .thenReturn(Optional.of(new MiCuenta(CUENTA, "****4321", "Banco Uno", "VERIFICADA", "BOB", DESDE)));
             mvc.perform(get("/cuentas-bancarias/mia").with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.cuenta.cuentaId").value(CUENTA.toString()))
                     .andExpect(jsonPath("$.cuenta.numeroEnmascarado").value("****4321"))
                     .andExpect(jsonPath("$.cuenta.estado").value("VERIFICADA"))
+                    .andExpect(jsonPath("$.cuenta.moneda").value("BOB"))
                     .andExpect(jsonPath("$.cuenta.disponibleDesde").exists())
                     .andExpect(jsonPath("$.cuenta.numero").doesNotExist())
                     .andExpect(jsonPath("$.cuenta.numeroCuenta").doesNotExist())

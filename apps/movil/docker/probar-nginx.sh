@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Prueba nginx.conf contra un nginx DE VERDAD: caché por tipo de archivo, 404 de lo que tiene
+# huella y no está, y paso de WebSocket. El gateway es un DOBLE declarado (Node, sin
+# dependencias) que devuelve las cabeceras que recibió: no prueba Kong ni `conversaciones`.
+#
+#   bash apps/movil/docker/probar-nginx.sh        # necesita nginx, node y curl
+set -euo pipefail
+aca="$(cd "$(dirname "$0")" && pwd)"
+tmp="$(mktemp -d)"
+pids=()
+trap 'kill "${pids[@]}" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+
+mkdir -p "$tmp/web/assets"
+echo '<html>inicio</html>' > "$tmp/web/index.html"
+echo 'console.log(1)' > "$tmp/web/main.dart.js"
+printf '%s' '_flutter.buildConfig = {"builds":[{"compileTarget":"dart2js","mainJsPath":"main.dart.js"}]};' \
+  > "$tmp/web/flutter_bootstrap.js"
+echo '{}' > "$tmp/web/assets/FontManifest.json"
+bash "$aca/huella-web.sh" "$tmp/web"
+conhuella="$(basename "$tmp"/web/main.dart.*.js)"
+
+cat > "$tmp/gateway.mjs" <<'JS'
+import http from 'node:http';
+import crypto from 'node:crypto';
+const s = http.createServer((q, r) => {
+  r.setHeader('content-type', 'application/json');
+  r.end(JSON.stringify({ ruta: q.url, upgrade: q.headers.upgrade ?? null, connection: q.headers.connection ?? null }));
+});
+s.on('upgrade', (q, socket) => {
+  const clave = crypto.createHash('sha1')
+    .update(q.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n` +
+    `Sec-WebSocket-Accept: ${clave}\r\nSec-WebSocket-Protocol: ${q.headers['sec-websocket-protocol']}\r\n\r\n`);
+  // Una trama de texto: si llega al cliente, el túnel anda en los dos sentidos.
+  const eco = Buffer.from('hola');
+  socket.write(Buffer.concat([Buffer.from([0x81, eco.length]), eco]));
+});
+s.listen(18081, '127.0.0.1');
+JS
+node "$tmp/gateway.mjs" & pids+=($!)
+
+# Lo único que cambia respecto del archivo real es DÓNDE está cada cosa: carpeta, puerto, el
+# nombre `gateway` y el resolver de Docker, que acá no existe.
+sed -e "s#/usr/share/nginx/html#$tmp/web#; s#listen 8080#listen 127.0.0.1:18080#; s#http://gateway:8080#http://127.0.0.1:18081#; s#/dev/stdout#$tmp/accesos.log#; s#/dev/stderr#$tmp/errores.log#; /^resolver /d" \
+  "$aca/nginx.conf" > "$tmp/sitio.conf"
+cat > "$tmp/nginx.conf" <<NG
+daemon off; pid $tmp/pid; error_log $tmp/error.log;
+events {}
+http {
+  types { text/html html; application/javascript js; application/json json; }
+  access_log off;
+  client_body_temp_path $tmp/b; proxy_temp_path $tmp/p; fastcgi_temp_path $tmp/f; uwsgi_temp_path $tmp/u; scgi_temp_path $tmp/s;
+  include $tmp/sitio.conf;
+}
+NG
+chmod -R a+rX "$tmp"
+nginx -t -c "$tmp/nginx.conf" 2>&1 | tail -1
+nginx -c "$tmp/nginx.conf" & pids+=($!)
+for _ in $(seq 50); do
+  curl -sf -o /dev/null http://127.0.0.1:18080/ && curl -sf -o /dev/null http://127.0.0.1:18081/ && break
+  sleep 0.1
+done
+
+base=http://127.0.0.1:18080
+fallas=0
+ver() { # descripción · esperado · obtenido
+  if [ "$2" = "$3" ]; then echo "PASS  $1 → $3"; else echo "FAIL  $1: esperaba «$2», obtuve «$3»"; fallas=$((fallas + 1)); fi
+}
+estado() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+cabecera() { curl -s -D - -o /dev/null "$2" | tr -d '\r' | awk -v n="$1" 'tolower($1)==tolower(n)":"{sub(/^[^ ]+ /,"");print;exit}'; }
+
+un_ano='public, max-age=31536000, immutable'
+ver 'con huella: un año' "$un_ano" "$(cabecera cache-control "$base/$conhuella")"
+ver 'con huella: nosniff' 'nosniff' "$(cabecera x-content-type-options "$base/$conhuella")"
+for r in / /index.html /flutter_bootstrap.js /assets/FontManifest.json /una/ruta/de/la/app; do
+  ver "sin huella $r: revalida" 'no-cache' "$(cabecera cache-control "$base$r")"
+done
+etag="$(cabecera etag "$base/flutter_bootstrap.js")"
+ver 'revalidar sin cambios: 304' 304 "$(estado -H "If-None-Match: $etag" "$base/flutter_bootstrap.js")"
+ver 'con huella que no está: 404' 404 "$(estado "$base/main.dart.0123456789abcdef.js")"
+ver 'ese 404 no se guarda' '' "$(cabecera cache-control "$base/main.dart.0123456789abcdef.js")"
+ver 'el nombre viejo ya no existe como script' "$(cat "$tmp/web/index.html")" "$(curl -s "$base/main.dart.js")"
+ver 'API común: llega al gateway sin upgrade' \
+  '{"ruta":"/api/v1/algo.0123456789abcdef.js","upgrade":null,"connection":"close"}' \
+  "$(curl -s "$base/api/v1/algo.0123456789abcdef.js")"
+
+ws="$base/api/v1/conversaciones/tiempo-real"
+# La clave del saludo no es un secreto: 16 bytes al azar por conexión (RFC 6455 §4.1).
+saludo="$(head -c 16 /dev/urandom | base64)"
+respuesta="$(curl -s -i --http1.1 --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+  -H "Sec-WebSocket-Key: $saludo" -H 'Sec-WebSocket-Protocol: aportaya.chat.v1' "$ws" | tr -d '\r\0' || true)"
+ver 'WebSocket: 101' 'HTTP/1.1 101 Switching Protocols' "$(head -1 <<<"$respuesta")"
+ver 'WebSocket: subprotocolo' 'aportaya.chat.v1' "$(awk 'tolower($1)=="sec-websocket-protocol:"{print $2}' <<<"$respuesta")"
+ver 'WebSocket: llega una trama' 1 "$(grep -ac 'hola' <<<"$respuesta")"
+ver 'otra ruta de la API no hace upgrade' '200' "$(estado --http1.1 --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' "$base/api/v1/otra")"
+ver 'enlace del grupo: sigue igual' 302 "$(estado "$base/g")"
+
+[ "$fallas" -eq 0 ] && echo "TODO PASS" || { echo "$fallas FALLAS"; exit 1; }

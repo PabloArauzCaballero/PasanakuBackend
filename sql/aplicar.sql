@@ -188,10 +188,13 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+\ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+\ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
+\ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
 \ir 10_tablas/08_garantia_incumplimiento/descargo_participante.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_incumplimiento_usuario.sql
 \ir 10_tablas/08_garantia_incumplimiento/lista_restriccion_interna.sql
@@ -250,6 +253,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
 \ir 10_tablas/10_billetera_custodia/orden_recarga.sql
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
+\ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql
+\ir 10_tablas/10_billetera_custodia/cierre_de_grupo.sql
+\ir 10_tablas/10_billetera_custodia/devolucion_de_movimiento.sql
 \ir 10_tablas/10_billetera_custodia/transferencia_p2p.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_custodia.sql
 \ir 10_tablas/10_billetera_custodia/movimiento_custodia.sql
@@ -380,7 +386,18 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/pieza_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_socio.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_imagen.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_guardada.sql
+\ir 10_tablas/14_publicidad_campanas/codigo_de_entrega.sql
 \ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/permiso_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
+\ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_asignado_socio.sql
 \ir 10_tablas/14_publicidad_campanas/expediente_kyb_socio.sql
 \ir 10_tablas/14_publicidad_campanas/documento_socio_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/importacion_catalogo.sql
@@ -397,6 +414,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/clic_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/conversion_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/factura_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/linea_factura_publicidad.sql
 --    módulo 15 — Inversiones voluntarias
 \ir 10_tablas/15_inversiones/producto_inversion.sql
 \ir 10_tablas/15_inversiones/version_condiciones.sql
@@ -446,6 +464,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
 \ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
+-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).
+\ir 15_infra/correccion_topes_de_publicidad.sql
 
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql

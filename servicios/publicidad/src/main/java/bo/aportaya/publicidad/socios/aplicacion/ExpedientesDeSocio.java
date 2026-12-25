@@ -2,6 +2,8 @@ package bo.aportaya.publicidad.socios.aplicacion;
 
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
+import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio.Cuenta;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
@@ -10,7 +12,11 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Resumen;
 import bo.aportaya.publicidad.socios.dominio.FaltantesDelExpediente;
+import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PasoDelAlta;
+import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -34,16 +40,25 @@ public class ExpedientesDeSocio {
 
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
+    private final CargaDelExpedienteRepositorio carga;
+    private final PaquetesDeSocioRepositorio paquetes;
+    private final AccesosDeIdentidad identidad;
     private final CuentaDelNegocio cuentas;
     private final ConfiguracionDeSocios config;
 
     public ExpedientesDeSocio(
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
+            CargaDelExpedienteRepositorio carga,
+            PaquetesDeSocioRepositorio paquetes,
+            AccesosDeIdentidad identidad,
             CuentaDelNegocio cuentas,
             ConfiguracionDeSocios config) {
         this.tx = tx;
         this.expedientes = expedientes;
+        this.carga = carga;
+        this.paquetes = paquetes;
+        this.identidad = identidad;
         this.cuentas = cuentas;
         this.config = config;
     }
@@ -53,7 +68,13 @@ public class ExpedientesDeSocio {
             List<Documento> documentos,
             Optional<Cuenta> cuenta,
             List<String> faltantes,
-            boolean abiertoPorMi) {}
+            boolean abiertoPorMi,
+            boolean cargadoPorMi,
+            Optional<String> nombreDelRepresentante,
+            List<BeneficiarioFinal> beneficiarios,
+            String umbralDeParticipacion,
+            Optional<PaqueteDeSocio.Vigente> paquete,
+            String pasoActual) {}
 
     public record Fila(Resumen resumen, int faltantes) {}
 
@@ -63,9 +84,11 @@ public class ExpedientesDeSocio {
      * D9 (H7.S5.M2 fila 24): abrir la ficha identifica al representante legal; deja UNA fila de rastro sobre esa
      * persona ANTES de mostrar nada (la llamada a nucleo de {@link #ver} va fuera de la transaccion, regla 98.3), y
      * sin origen de la peticion no se lee. {@link #ver} sigue siendo la vista que arman las demas operaciones.
+     * El rastro se escribe como sistema: un operador del area comercial no es un rol privilegiado para la politica de fila y
+     * abrir la ficha fallaba (E3, F4). Quien consulto sigue siendo la persona de la sesion.
      */
     public Vista consultar(UUID socioId, ContextoSesion ctx, String ipOrigen) {
-        tx.en(ctx, dsl -> {
+        tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
                 RastroDeLectura.registrar(
@@ -86,8 +109,9 @@ public class ExpedientesDeSocio {
         Cuenta cuenta = cuentas.deSocio(socioId);
         Optional<Cuenta> leida =
                 cuenta.desenlace() == CuentaDelNegocio.Desenlace.LEIDA ? Optional.of(cuenta) : Optional.empty();
-        return tx.en(ctx, dsl -> {
+        Vista vista = tx.en(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+            var paquete = paquetes.vigente(dsl, socioId);
             List<String> faltan = "APROBADO".equals(f.estado())
                     ? List.of()
                     : faltantes(dsl, f, leida.map(Cuenta::estadoVerificacion).orElse(null));
@@ -96,8 +120,38 @@ public class ExpedientesDeSocio {
                     expedientes.documentos(dsl, socioId),
                     leida,
                     faltan,
-                    f.abiertoPor().equals(ctx.usuarioId()));
+                    f.abiertoPor().equals(ctx.usuarioId()),
+                    f.abiertoPor().equals(ctx.usuarioId()) || carga.cargo(dsl, socioId, ctx.usuarioId()),
+                    Optional.empty(),
+                    carga.beneficiarios(dsl, socioId),
+                    config.umbralDeParticipacion().toPlainString(),
+                    paquete,
+                    PasoDelAlta.de(f.estado(), faltan, paquete));
         });
+        return conNombre(vista);
+    }
+
+    /** El nombre del representante lo tiene identidad; si no responde, la ficha se muestra igual sin el. */
+    private Vista conNombre(Vista v) {
+        UUID representante = v.ficha().representanteLegalId();
+        if (representante == null) {
+            return v;
+        }
+        var nombre = identidad
+                .consultar(List.of(representante))
+                .flatMap(ps -> ps.stream().findFirst().map(AccesosDeIdentidad.Persona::nombreCorto));
+        return new Vista(
+                v.ficha(),
+                v.documentos(),
+                v.cuenta(),
+                v.faltantes(),
+                v.abiertoPorMi(),
+                v.cargadoPorMi(),
+                nombre,
+                v.beneficiarios(),
+                v.umbralDeParticipacion(),
+                v.paquete(),
+                v.pasoActual());
     }
 
     public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
@@ -135,13 +189,16 @@ public class ExpedientesDeSocio {
                 vigentes.add(d.tipo());
             }
         }
+        List<BeneficiarioFinal> beneficiarios = carga.beneficiarios(dsl, f.socioId());
         return FaltantesDelExpediente.de(
                 new FaltantesDelExpediente.Estado(
                         vigentes,
                         f.representanteLegalId() != null,
                         f.kycAprobado(),
                         f.resultadoCribado(),
-                        verificacionDeCuenta),
+                        verificacionDeCuenta,
+                        beneficiarios.size(),
+                        beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio)),
                 config.documentosObligatorios());
     }
 

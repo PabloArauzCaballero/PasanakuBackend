@@ -16,9 +16,7 @@ typedef CursorDeAvisos = ({DateTime antesDe, String antesDeId});
 
 /// CU-184 · la bandeja propia en el servidor. De quién es sale de la sesión: no se manda.
 class MisAvisos {
-  MisAvisos(this._dio) : _api = api.DefaultApi(_dio);
-
-  final Dio _dio;
+  MisAvisos(Dio dio) : _api = api.DefaultApi(dio);
 
   final api.DefaultApi _api;
 
@@ -26,17 +24,12 @@ class MisAvisos {
     GrupoDeAvisos grupo, {
     CursorDeAvisos? desde,
   }) async {
-    // Sin el cliente generado: pone la fecha en la consulta como `DateTime.toString()`, con un
-    // espacio en vez de la «T», y el servidor la rechaza (400).
-    final r = await _dio.get<Map<String, dynamic>>(
-      '/bandeja',
-      queryParameters: {
-        'grupo': _grupo(grupo).value,
-        'antesDe': ?desde?.antesDe.toUtc().toIso8601String(),
-        'antesDeId': ?desde?.antesDeId,
-      },
+    final r = await _api.listarMisAvisos(
+      grupo: _grupo(grupo),
+      antesDe: desde?.antesDe.toUtc(),
+      antesDeId: desde?.antesDeId,
     );
-    final p = api.PaginaDeMisAvisos.fromJson(r.data!);
+    final p = r.data!;
     final antesDe = p.proximoAntesDe;
     final antesDeId = p.proximoAntesDeId;
     return (
