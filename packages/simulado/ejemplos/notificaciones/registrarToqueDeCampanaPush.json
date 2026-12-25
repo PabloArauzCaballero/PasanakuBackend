@@ -32,8 +32,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU180-01",
-        "mensaje": "La operación fue rechazada por la regla AP-CU180-01.",
+        "codigo": "AP-CU182-01",
+        "mensaje": "Aviso inexistente",
         "detalle": {},
         "trazaId": "traza-registrarToqueDeCampanaPush-rechazo"
       }
