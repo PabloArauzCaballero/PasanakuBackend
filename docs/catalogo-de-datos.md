@@ -11018,7 +11018,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `linea_factura_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `linea_factura_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`, `uq_factura_publicidad_comprobante`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

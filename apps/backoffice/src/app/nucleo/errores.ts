@@ -117,6 +117,8 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU114-05': 'Ese mes no existe. Revisá el período.',
   'AP-CU114-06': 'Hay consumo en otra moneda que la de la cuenta. No se puede facturar junto: avisale a Contabilidad.',
   'AP-CU114-07': 'La cuenta por cobrar se abre sola al emitir la factura. No hace falta indicarla.',
+  'AP-CU114-08': 'Ese comprobante fiscal ya se usó en otra factura. Indicá el que corresponde a este mes.',
+  'AP-CU114-09': 'El comprobante fiscal no corresponde a esta factura. Revisá su importe, su moneda y que no esté anulado.',
   'AP-CU130-01': 'Otra persona guardó esta ficha antes que vos. Recargá la página para ver lo último; tu borrador sigue acá.',
   'AP-CU130-02': 'Esa tabla ya no está en el catálogo de datos. Volvé a la lista y buscala de nuevo.',
   'AP-CU130-03': 'Esa política de retención ya no existe. Elegí otra de la lista.',

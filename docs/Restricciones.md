@@ -5799,6 +5799,8 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.e
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-35 | Una coincidencia en listas sin resolver, o confirmada y sin liberar, frena al negocio aunque cambien sus dueños o su representante: no se aprueba ni vende. Quien es dueño, representante o administra el negocio no resuelve nada de él, y quien resolvió o liberó una coincidencia no lo aprueba | UIF debida diligencia · segregación de funciones | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-41 | Un comprobante fiscal respalda una sola factura de publicidad | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-42 | El comprobante de una factura de publicidad es por el mismo importe y la misma moneda, y no está anulado ni rechazado | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -6737,6 +6739,33 @@ CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
   AFTER INSERT ON linea_factura_publicidad
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+-- R-PUB-41 · un comprobante fiscal respalda una sola factura de publicidad
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_publicidad_comprobante
+  ON factura_publicidad (factura_electronica_id)
+  WHERE factura_electronica_id IS NOT NULL;
+
+-- R-PUB-42 · el comprobante dice lo mismo que la factura que respalda
+-- La base es la única que ve los dos lados: `publicidad` no lee las tablas de `tarifas`. SECURITY DEFINER por eso. El
+-- comprobante que no se encuentra se rechaza igual: no se da por bueno lo que no se pudo comparar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_comprobante_coincide() RETURNS trigger AS $$
+BEGIN
+  IF NEW.factura_electronica_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM tarifas.factura_electronica e
+        WHERE e.id = NEW.factura_electronica_id
+          AND e.monto_total = NEW.monto_total
+          AND e.moneda = NEW.moneda
+          AND e.estado_fiscal NOT IN ('ANULADA', 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-PUB-42: el comprobante % no respalda la factura %: importe, moneda o estado',
+                    NEW.factura_electronica_id, NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
+CREATE TRIGGER tg_factura_publicidad_comprobante
+  BEFORE INSERT ON factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_comprobante_coincide();
 ```
 
 ---
