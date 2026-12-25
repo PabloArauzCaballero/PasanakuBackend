@@ -43,6 +43,11 @@ aportaya:
       # D39 (supuesto a confirmar con Pablo): codigo por correo para operadores, SOLO en TEST (no hay SMS). Apagado
       # por omision; con perfil productivo se ignora aunque este en true. Produccion sigue con TOTP (R-SEG-10).
       factor-por-correo: ${IDENTIDAD_FACTOR_CORREO_OPERADOR:false}
+    # CU-197: a quien invitar por rol al arrancar («ROL=correo», o «*=persona@dominio» para un alias por rol). Son
+    # correos de personas: van en el entorno, nunca en el repositorio. Vacias = no se siembra. Solo perfiles local/test.
+    siembra:
+      operadores: ${IDENTIDAD_SIEMBRA_OPERADORES:}
+      archivo: ${IDENTIDAD_SIEMBRA_ARCHIVO:}
   # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
   # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
   servicios:
@@ -123,8 +128,8 @@ aportaya:
     # fuera de local, tampoco. El valor de desarrollo vive en la seccion `local` al final de este archivo.
     url-portal-socios: ${PORTAL_SOCIOS_URL:}
     # L4 (2026-12-12): a donde apunta el enlace de la invitacion del OPERADOR (EmisorDeInvitaciones). Igual que el
-    # portal de socios: SIN valor por defecto; vacia, no http(s) o en localhost fuera del perfil local, identidad no
-    # arranca (fail closed, regla 90.3.4). En Coolify la pone el compose desde URL_BACKOFFICE.
+    # portal de socios: SIN valor por defecto; vacia, sin https o en localhost, identidad no arranca (fail closed,
+    # regla 90.3.4). Lo unico que lo afloja es aportaya.entorno.descartable, no el perfil: TEST corre con `local`. En Coolify la pone el compose desde URL_BACKOFFICE.
     url-backoffice: ${URL_BACKOFFICE:}
     # Del catalogo cuando exista umbral_operativo; por ahora, configuracion — nunca
     # una constante dentro del codigo (invariante 10).
