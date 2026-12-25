@@ -16,10 +16,12 @@ import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.EstadoDelAviso;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
 import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
+import bo.aportaya.cumplimiento.aplicacion.CU55EstimarAfectados;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.CierreDelAviso;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
+import bo.aportaya.cumplimiento.dominio.EstimacionDeAfectados;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -59,6 +61,9 @@ class AfectadosPorIncidenteWebTest {
 
     @MockitoBean
     private CU55CerrarElAviso cierre;
+
+    @MockitoBean
+    private CU55EstimarAfectados estimar;
 
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02;
@@ -116,6 +121,13 @@ class AfectadosPorIncidenteWebTest {
                         .content("{\"motivo\":\"Una persona no tiene canal\"}"),
                 post("/cumplimiento/seguridad/incidentes/{id}/afectados/cierre/{cierre}/resolucion", INCIDENTE, LISTA)
                         .content("{\"decision\":\"CONFIRMAR\"}"),
+                post("/cumplimiento/seguridad/incidentes/{id}/afectados/estimacion", INCIDENTE)
+                        .content("{\"cantidad\":3,\"motivo\":\"Aparecieron dos mas\"}"),
+                post(
+                                "/cumplimiento/seguridad/incidentes/{id}/afectados/estimacion/{estimacion}/resolucion",
+                                INCIDENTE,
+                                LISTA)
+                        .content("{\"decision\":\"CONFIRMAR\"}"),
                 post("/cumplimiento/seguridad/incidentes/{id}/notificaciones", INCIDENTE));
         for (var pedido : pedidos) {
             pedido.header("Idempotency-Key", LISTA.toString()).contentType(MediaType.APPLICATION_JSON);
@@ -125,7 +137,7 @@ class AfectadosPorIncidenteWebTest {
                 mvc.perform(pedido.with(Sesiones.como(rol))).andExpect(status().isForbidden());
             }
         }
-        verifyNoInteractions(avisar, cierre);
+        verifyNoInteractions(avisar, cierre, estimar);
     }
 
     @Test
@@ -139,6 +151,9 @@ class AfectadosPorIncidenteWebTest {
                         new ConteoDeAvisos(500, 11, 8, 1, 2, 1),
                         Optional.empty(),
                         true,
+                        true,
+                        List.of(new EstimacionDeAfectados(
+                                LISTA, 11, 500, "Aparecieron mas", "APLICADA", PERSONA, HORA)),
                         Optional.of(new CierreDelAviso(LISTA, 500, 11, 9, 2, "Sin canal", PERSONA, HORA)),
                         Optional.of(new ListaCargada(LISTA, 1, ALCANCE, PERSONA, HORA, true))));
         mvc.perform(get(RUTA + "/afectados").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
@@ -147,6 +162,8 @@ class AfectadosPorIncidenteWebTest {
                 .andExpect(jsonPath("$.declarados").value(500))
                 .andExpect(jsonPath("$.afectados").value(11))
                 .andExpect(jsonPath("$.cierre.sinAvisar").value(2))
+                .andExpect(jsonPath("$.estimaciones[0].cantidad").value(500))
+                .andExpect(jsonPath("$.estimaciones[0].laPuedeConfirmar").value(false))
                 .andExpect(jsonPath("$.cierre.motivo").value("Sin canal"))
                 .andExpect(jsonPath("$.cierre.loPuedeConfirmar").value(true))
                 .andExpect(jsonPath("$.avisados").value(8))
@@ -198,6 +215,28 @@ class AfectadosPorIncidenteWebTest {
         mvc.perform(conCuerpo("/notificaciones", "").with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                 .andExpect(status().isNoContent());
         verify(cierre).cerrar(eq(INCIDENTE), any());
+    }
+
+    @Test
+    @DisplayName("estimar y resolver responden 204; cero, sin motivo o con campos de mas, 400")
+    void estimacion() throws Exception {
+        String ruta = "/afectados/estimacion";
+        mvc.perform(conCuerpo(ruta, "{\"cantidad\":3,\"motivo\":\"Aparecieron dos mas\"}")
+                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                .andExpect(status().isNoContent());
+        verify(estimar).estimar(eq(INCIDENTE), eq(3), eq("Aparecieron dos mas"), any());
+        for (String malo : List.of(
+                "{\"cantidad\":0,\"motivo\":\"Aparecieron dos mas\"}",
+                "{\"cantidad\":3}",
+                "{\"cantidad\":3,\"motivo\":\"corto\"}",
+                "{\"cantidad\":3,\"motivo\":\"Aparecieron dos mas\",\"nombre\":\"x\"}")) {
+            mvc.perform(conCuerpo(ruta, malo).with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(conCuerpo(ruta + "/" + LISTA + "/resolucion", "{\"decision\":\"DESCARTAR\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isNoContent());
+        verify(estimar).resolver(eq(INCIDENTE), eq(LISTA), eq(false), any());
     }
 
     @Test

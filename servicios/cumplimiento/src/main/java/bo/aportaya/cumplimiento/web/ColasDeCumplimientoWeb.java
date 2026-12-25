@@ -4,6 +4,7 @@ import bo.aportaya.cumplimiento.web.generado.CumplimientoApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeEstimacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.ListaDeAfectados;
@@ -116,6 +117,21 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     public ResponseEntity<Void> registrarAvisoPorOtroMedio(
             UUID incidenteId, UUID usuarioId, UUID idempotencyKey, AvisoPorOtroMedio cuerpo) {
         return afectados.porOtroMedio(incidenteId, usuarioId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> estimarAfectados(UUID incidenteId, UUID idempotencyKey, EntradaDeEstimacion cuerpo) {
+        return afectados.estimar(incidenteId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> resolverEstimacion(
+            UUID incidenteId, UUID estimacionId, UUID idempotencyKey, ResolucionDeAfectados cuerpo) {
+        return afectados.resolverEstimacion(incidenteId, estimacionId, cuerpo);
     }
 
     @Override

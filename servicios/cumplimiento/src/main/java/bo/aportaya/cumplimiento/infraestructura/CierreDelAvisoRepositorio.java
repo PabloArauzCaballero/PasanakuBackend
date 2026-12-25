@@ -1,10 +1,12 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
+import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.CierreDelAviso;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -13,6 +15,9 @@ import org.springframework.stereotype.Component;
 /** Los pedidos de cierre del aviso y su rastro en la bitacora (R-SEG-21, regla 90.2.7). */
 @Component
 public class CierreDelAvisoRepositorio {
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
 
     /** Si ya hay un pedido sin resolver, la base lo rechaza. */
     public UUID pedir(
@@ -79,36 +84,83 @@ public class CierreDelAvisoRepositorio {
                 incidenteId);
     }
 
-    /** Quien lo pidio, confirmo, descarto o reabrio, con los numeros de ese momento. Cantidades, nunca personas. */
+    /** Quien lo pidio, confirmo, descarto, reestimo o reabrio, con los numeros de ese momento. Cantidades, nunca personas. */
     public void anotar(
             DSLContext dsl,
             UUID incidenteId,
             String accion,
             ConteoDeAvisos conteo,
             String motivo,
+            Map<String, Object> antes,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        rastro(
+                dsl,
+                "incidente_seguridad",
+                incidenteId,
+                antes,
+                Map.of(
+                        "aviso", accion,
+                        "declarados", conteo.declarados(),
+                        "afectados", conteo.afectados(),
+                        "avisados", conteo.conAviso(),
+                        "sinAvisar", conteo.sinEntregar(),
+                        "motivo", motivo),
+                ctx,
+                ahora);
+    }
+
+    /** El aviso por otro medio, por el identificador de la fila: ni la persona ni como se la contacto. */
+    public void anotarOtroMedio(
+            DSLContext dsl, UUID titularAfectadoId, AvisoPorOtroMedio aviso, ContextoSesion ctx, OffsetDateTime ahora) {
+        rastro(
+                dsl,
+                "titular_afectado",
+                titularAfectadoId,
+                Map.of(),
+                Map.of(
+                        "aviso",
+                        "POR_OTRO_MEDIO",
+                        "medio",
+                        aviso.medio(),
+                        "cuando",
+                        aviso.cuando().toString()),
+                ctx,
+                ahora);
+    }
+
+    private static void rastro(
+            DSLContext dsl,
+            String entidad,
+            UUID entidadId,
+            Map<String, Object> antes,
+            Map<String, Object> despues,
             ContextoSesion ctx,
             OffsetDateTime ahora) {
         dsl.execute(
                 """
                 INSERT INTO comun.bitacora_evento
                     (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id,
-                     valor_nuevo, motivo, fecha_hora)
-                VALUES (?, 'incidente_seguridad', ?, 'CAMBIO_ESTADO', ?, ?, 'PANEL_ADMIN', ?,
-                        jsonb_build_object('aviso', ?::text, 'declarados', ?::int, 'afectados', ?::int, 'avisados', ?::int,
-                                           'sinAvisar', ?::int, 'motivo', ?::text),
+                     valor_anterior, valor_nuevo, motivo, fecha_hora)
+                VALUES (?, ?, ?, 'CAMBIO_ESTADO', ?, ?, 'PANEL_ADMIN', ?, ?::jsonb, ?::jsonb,
                         'R-SEG-21: aviso a los afectados', ?::timestamptz)
                 """,
                 UUID.randomUUID(),
-                incidenteId,
+                entidad,
+                entidadId,
                 ctx.usuarioId(),
                 ctx.rol(),
                 BitacoraDeCribados.correlacion(ctx),
-                accion,
-                conteo.declarados(),
-                conteo.afectados(),
-                conteo.conAviso(),
-                conteo.sinEntregar(),
-                motivo,
+                antes.isEmpty() ? null : json(antes),
+                json(despues),
                 ahora);
+    }
+
+    private static String json(Map<String, Object> valores) {
+        try {
+            return JSON.writeValueAsString(valores);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException imposible) {
+            throw new IllegalStateException("La bitacora no se puede escribir", imposible);
+        }
     }
 }

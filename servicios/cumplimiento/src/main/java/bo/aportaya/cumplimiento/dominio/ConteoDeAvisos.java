@@ -3,7 +3,7 @@ package bo.aportaya.cumplimiento.dominio;
 /**
  * CU-55 · a cuantas personas afectadas les llego el aviso. «Notificado» sale de aca y no de una marca que pone alguien.
  *
- * @param declarados cuantas personas se dijo que afecto al registrar el incidente.
+ * @param declarados cuantas personas se dijo que afecto: la ultima estimacion.
  * @param afectados las de listas confirmadas; {@code porConfirmar} todavia no cuentan ni recibieron nada.
  * @param porOtroMedio sin constancia automatica, y una persona registro que les aviso. Se cuenta aparte.
  * @param sinEntregar las que pasaron el tiempo de espera sin constancia. Si la constancia llega despues, dejan de estarlo.
@@ -19,9 +19,9 @@ public record ConteoDeAvisos(
         return avisados + porOtroMedio;
     }
 
-    /** Les llego a todos, no hay una lista esperando y son los que se declararon: se cierra solo. */
+    /** El sistema les aviso a todos, no hay una lista esperando y son los que se declararon: se cierra solo. */
     public boolean completo() {
-        return afectados > 0 && conAviso() == afectados && porConfirmar == 0 && declarados == afectados;
+        return afectados > 0 && avisados == afectados && porConfirmar == 0 && declarados == afectados;
     }
 
     /** Lo pueden cerrar dos personas con los numeros a la vista: ni sin nadie avisado, ni con avisos o listas pendientes. */

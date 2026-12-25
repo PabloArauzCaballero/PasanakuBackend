@@ -811,6 +811,20 @@ package "Gobierno, licencia, seguridad y continuidad" {
     - avisadoAManoMedio: String <<LLAMADA | EN_PERSONA | CARTA>>
   }
 
+  class EstimacionAfectadosIncidente {
+    - id: UUID
+    - incidenteSeguridadId: UUID
+    - numero: Integer
+    - anterior: Integer
+    - cantidad: Integer
+    - motivo: String
+    - estado: String <<PEDIDA | APLICADA | DESCARTADA>>
+    - pedidaPor: UUID
+    - pedidaEn: DateTime
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+  }
+
   class CierreAvisoIncidente {
     - id: UUID
     - incidenteSeguridadId: UUID
@@ -899,6 +913,7 @@ package "Gobierno, licencia, seguridad y continuidad" {
   IncidenteSeguridad "1" *-- "0..*" ListaAfectadosIncidente
   ListaAfectadosIncidente "1" *-- "1..*" TitularAfectado
   IncidenteSeguridad "1" *-- "0..*" CierreAvisoIncidente
+  IncidenteSeguridad "1" *-- "0..*" EstimacionAfectadosIncidente
 }
 
 note bottom of LicenciaRegulatoria
@@ -1819,6 +1834,21 @@ entity "titular_afectado" as titafec {
   avisado_a_mano_medio : VARCHAR(12) <<NULL, CK>>
 }
 
+entity "estimacion_afectados_incidente" as estimaafec {
+  * id : UUID <<PK>>
+  --
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  numero : INTEGER
+  anterior : INTEGER
+  cantidad : INTEGER
+  motivo : VARCHAR(500)
+  estado : VARCHAR(10) <<CK>>
+  # pedida_por : UUID <<FK, M1>>
+  pedida_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<FK, NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "cierre_aviso_incidente" as cierreaviso {
   * id : UUID <<PK>>
   --
@@ -1910,6 +1940,7 @@ incseg }o--o| evriesgo : "puede escalar a"
 incseg ||--o{ listaafec : "afecta a"
 listaafec ||--|{ titafec : "nombra a"
 incseg ||--o{ cierreaviso : "se cierra con"
+incseg ||--o{ estimaafec : "se reestima con"
 tercero ||--o{ evaltercero : "se evalua en"
 tercero ||--o{ activo : "custodia"
 umbraluif ||--o{ opreleva : "clasifica"

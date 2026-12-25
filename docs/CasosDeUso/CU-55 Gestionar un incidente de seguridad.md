@@ -42,8 +42,8 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
 5. **Notificación a titulares**: si hay datos personales afectados, Seguridad carga
    en [[lista_afectados_incidente]] los identificadores de las personas, qué tipos de
    datos se alcanzaron y desde cuándo si se sabe, y **otra persona** la confirma. Cada [[titular_afectado]] recibe su aviso y su constancia
-   vuelve a `avisado_en`. Con todos avisados, sin listas por confirmar y si son tantos
-   como `usuarios_afectados`, se guarda `notificado_a_titulares_en`. Si no, lo pide una
+   vuelve a `avisado_en`. Con todos avisados por el sistema, sin listas por confirmar y si son tantos
+   como los declarados, se guarda `notificado_a_titulares_en`. Si no, lo pide una
    persona con motivo escrito y lo confirma **otra**, con los dos números a la vista
    ([[cierre_aviso_incidente]]).
 6. Se enlaza [[evento_riesgo_operativo]] con la pérdida asociada
@@ -58,9 +58,10 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
 | 2a | El incidente ocurre en un tercero | Se registra igual: la responsabilidad frente al cliente no se terceriza. Se evalúa el contrato ([[evaluacion_tercero]]) |
 | 4a | Vence el plazo de reporte | Queda visible como vencido; escala a hallazgo y potencial observación regulatoria |
 | 5a | Se desconoce el alcance exacto | Se notifica igual con la información disponible y se actualiza; no se espera a tener el número final |
-| 5c | A alguien no se le pudo avisar por la app ni por correo | Se le avisa por otro medio y queda quién, cuándo y cómo; se cuenta aparte |
+| 5c | Pasó el tiempo de espera y a alguien no se le pudo avisar por la app ni por correo | Se le avisa por otro medio y queda quién, cuándo y cómo, también en la bitácora; se cuenta aparte y el cierre lo confirma otra persona |
 | 5b | La lista estaba mal | Se descarta sin avisar a nadie y se carga otra |
 | 5d | Aparecen más afectados con el incidente ya notificado | Al confirmarse la lista nueva deja de estar notificado, y vuelve a estarlo cuando a ellos también les llegó |
+| 5f | Cambia la cantidad de afectados mientras se investiga | Se agrega una [[estimacion_afectados_incidente]] con motivo, fecha y autor; vale la última. Subirla la hace una persona; bajarla la confirma otra. Si el incidente ya estaba notificado y los números dejan de cerrar, se reabre |
 | 5e | Los números cambian entre el pedido de cierre y la confirmación | No se confirma: se descarta y se pide de nuevo |
 | 3a | Compromiso de credenciales | Se fuerza rotación masiva y se revocan [[sesion]] activas |
 
@@ -113,6 +114,7 @@ export const ErroresCU55 = {
   SIN_ENTREGAS: 'AP-CU55-08',
   AVISO_A_MANO_INVALIDO: 'AP-CU55-09',
   CIERRE_INVALIDO: 'AP-CU55-10',
+  ESTIMACION_INVALIDA: 'AP-CU55-11',
 } as const
 ```
 
@@ -124,10 +126,11 @@ export const ErroresCU55 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `LISTA_DE_AFECTADOS_INVALIDA` | Está vacía, repite a alguien, nombra a quien no existe o a quien ya estaba, la fecha es posterior al incidente, o hay otra sin confirmar |
 | `LISTA_YA_RESUELTA` | No hay una lista por confirmar con ese identificador |
-| `MISMA_PERSONA` | Quien cargó la lista, o pidió el cierre, no lo puede confirmar (R-SEG-21) |
+| `MISMA_PERSONA` | Quien cargó la lista, pidió el cierre, pidió bajar la cantidad o registró un aviso por otro medio no lo puede confirmar (R-SEG-21) |
 | `SIN_ENTREGAS` | Todavía no le llegó a nadie, hay avisos en camino o una lista sin confirmar, o los números no coinciden: no se marca notificado |
-| `AVISO_A_MANO_INVALIDO` | La persona no está en una lista confirmada, ya consta avisada, o la fecha es futura o anterior al incidente |
+| `AVISO_A_MANO_INVALIDO` | La persona no figura «no le llegó» (todavía está en camino, ya consta avisada o no está en una lista confirmada), o la fecha es futura o anterior al incidente |
 | `CIERRE_INVALIDO` | El motivo es muy corto, ya hay un pedido de cierre, ese ya se resolvió, o los números cambiaron desde que se pidió |
+| `ESTIMACION_INVALIDA` | Es la misma cantidad, el motivo es muy corto, ya hay una por confirmar, esa ya se resolvió, o la cantidad cambió desde que se pidió |
 
 **Cola del backoffice (carril A · H9).** `GET /cumplimiento/seguridad/incidentes` (`listarIncidentesDeSeguridad`, el rol RESPONSABLE_SEGURIDAD, con `AUDITORIA_LEER` como
 alternativa) pagina por cursor de la más reciente a la más antigua y devuelve tipo, severidad, relojes de reporte y notificación y estado; sin vector ni lección aprendida.
@@ -205,6 +208,10 @@ Entonces queda quién, cuándo y cómo, y se cuenta aparte
 Dado un incidente cuyos declarados no son los de las listas
 Cuando una persona pide el cierre con motivo y otra lo confirma
 Entonces queda notificado con los dos números y el motivo en la bitácora
+
+Dado un incidente cuya cantidad de afectados cambia
+Cuando una persona la quiere bajar
+Entonces vale recién cuando otra lo confirma, y la anterior queda registrada
 ```
 
 ## Ver también

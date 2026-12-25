@@ -86,7 +86,7 @@ public class CU55CerrarElAviso {
                 throw invalido("Ya hay un pedido de cierre esperando a otra persona.");
             }
             UUID id = cierres.pedir(dsl, incidenteId, conteo, limpio, ctx.usuarioId(), ahora());
-            cierres.anotar(dsl, incidenteId, "CIERRE_PEDIDO", conteo, limpio, ctx, ahora());
+            cierres.anotar(dsl, incidenteId, "CIERRE_PEDIDO", conteo, limpio, Map.of(), ctx, ahora());
             return id;
         });
     }
@@ -98,8 +98,12 @@ public class CU55CerrarElAviso {
             var pedido = cierres.ultimo(dsl, incidenteId, "PEDIDO")
                     .filter(c -> c.id().equals(cierreId))
                     .orElseThrow(() -> invalido("Ese pedido ya se resolvio o no es de este incidente."));
-            if (confirma && pedido.pedidoPor().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(CodigoError.de(55, 7), "Quien pide el cierre no lo puede confirmar.");
+            if (confirma
+                    && (pedido.pedidoPor().equals(ctx.usuarioId())
+                            || afectados.avisoAMano(dsl, incidenteId, ctx.usuarioId()))) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(55, 7),
+                        "Quien pide el cierre, o registro un aviso por otro medio, no lo puede confirmar.");
             }
             ConteoDeAvisos conteo = contar(dsl, incidente);
             if (confirma && !pedido.siguenIgual(conteo)) {
@@ -112,6 +116,7 @@ public class CU55CerrarElAviso {
                     confirma ? "CIERRE_CONFIRMADO" : "CIERRE_DESCARTADO",
                     conteo,
                     pedido.motivo(),
+                    Map.of(),
                     ctx,
                     ahora());
             if (confirma) {
@@ -131,8 +136,8 @@ public class CU55CerrarElAviso {
         return true;
     }
 
-    /** Se confirmo gente nueva: mientras no les llegue, «notificado» seria falso. Al cerrarse sale el evento otra vez. */
-    void reabrir(DSLContext dsl, Estado incidente, ContextoSesion ctx) {
+    /** «Notificado» dejo de ser cierto. Queda la fecha que tenia; al cerrarse sale el evento otra vez. */
+    void reabrir(DSLContext dsl, Estado incidente, String motivo, ContextoSesion ctx) {
         if (incidente.notificadoEn().isPresent()) {
             incidentes.reabrirNotificacion(dsl, incidente.id());
             cierres.anotar(
@@ -140,9 +145,25 @@ public class CU55CerrarElAviso {
                     incidente.id(),
                     "REABIERTO",
                     contar(dsl, incidente),
-                    "Se confirmaron mas afectados",
+                    motivo,
+                    Map.of("notificadoEn", incidente.notificadoEn().get().toString()),
                     ctx,
                     ahora());
+        }
+    }
+
+    /** Cambio la cantidad declarada: puede cerrarlo solo o dejar sin sosten que ya estuviera notificado. */
+    void siCambioLoDeclarado(DSLContext dsl, Estado incidente, String motivo, ContextoSesion ctx) {
+        if (incidente.notificadoEn().isEmpty()) {
+            siLeLlegoATodos(dsl, incidente, ctx);
+            return;
+        }
+        ConteoDeAvisos conteo = contar(dsl, incidente);
+        boolean conCierre = cierres.ultimo(dsl, incidente.id(), "CONFIRMADO")
+                .filter(c -> c.esDeEstosAfectados(conteo))
+                .isPresent();
+        if (!conteo.completo() && !conCierre) {
+            reabrir(dsl, incidente, motivo, ctx);
         }
     }
 

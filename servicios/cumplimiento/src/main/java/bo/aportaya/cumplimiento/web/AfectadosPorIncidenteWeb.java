@@ -3,12 +3,15 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
 import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
+import bo.aportaya.cumplimiento.aplicacion.CU55EstimarAfectados;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.web.generado.modelo.AfectadoEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.web.generado.modelo.CierreDelAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeEstimacion;
+import bo.aportaya.cumplimiento.web.generado.modelo.EstimacionDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.ListaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.MedioDeAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeAfectados;
@@ -31,11 +34,17 @@ class AfectadosPorIncidenteWeb {
 
     private final CU55AvisarALosAfectados cu55;
     private final CU55CerrarElAviso cierre;
+    private final CU55EstimarAfectados estimar;
     private final SesionDeLaPeticion sesion;
 
-    AfectadosPorIncidenteWeb(CU55AvisarALosAfectados cu55, CU55CerrarElAviso cierre, SesionDeLaPeticion sesion) {
+    AfectadosPorIncidenteWeb(
+            CU55AvisarALosAfectados cu55,
+            CU55CerrarElAviso cierre,
+            CU55EstimarAfectados estimar,
+            SesionDeLaPeticion sesion) {
         this.cu55 = cu55;
         this.cierre = cierre;
+        this.estimar = estimar;
         this.sesion = sesion;
     }
 
@@ -52,7 +61,8 @@ class AfectadosPorIncidenteWeb {
                 e.conteo().porOtroMedio(),
                 e.conteo().enCamino(),
                 e.conteo().sinEntregar(),
-                e.sePuedePedirElCierre());
+                e.sePuedePedirElCierre(),
+                e.estimaciones().stream().map(this::estimacion).toList());
         e.notificadoEn().ifPresent(salida::setNotificadoEn);
         e.porConfirmar().map(AfectadosPorIncidenteWeb::lista).ifPresent(salida::setListaPorConfirmar);
         e.cierre()
@@ -66,6 +76,7 @@ class AfectadosPorIncidenteWeb {
                         c.pedidoPor(),
                         c.pedidoEn(),
                         e.notificadoEn().isEmpty()
+                                && e.noAvisoAMano()
                                 && !c.pedidoPor().equals(sesion.actual().usuarioId())))
                 .ifPresent(salida::setCierre);
         return ResponseEntity.ok(salida);
@@ -85,6 +96,35 @@ class AfectadosPorIncidenteWeb {
                 cuerpo.getDecision() == ResolucionDeAfectados.DecisionEnum.CONFIRMAR,
                 sesion.actual());
         return ResponseEntity.noContent().build();
+    }
+
+    ResponseEntity<Void> estimar(UUID incidenteId, EntradaDeEstimacion cuerpo) {
+        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
+        estimar.estimar(incidenteId, cuerpo.getCantidad(), cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.noContent().build();
+    }
+
+    ResponseEntity<Void> resolverEstimacion(UUID incidenteId, UUID estimacionId, ResolucionDeAfectados cuerpo) {
+        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
+        estimar.resolver(
+                incidenteId,
+                estimacionId,
+                cuerpo.getDecision() == ResolucionDeAfectados.DecisionEnum.CONFIRMAR,
+                sesion.actual());
+        return ResponseEntity.noContent().build();
+    }
+
+    private EstimacionDeAfectados estimacion(bo.aportaya.cumplimiento.dominio.EstimacionDeAfectados e) {
+        return new EstimacionDeAfectados(
+                e.id(),
+                e.anterior(),
+                e.cantidad(),
+                e.motivo(),
+                EstimacionDeAfectados.EstadoEnum.fromValue(e.estado()),
+                e.pedidaPor(),
+                e.pedidaEn(),
+                bo.aportaya.cumplimiento.dominio.EstimacionDeAfectados.PEDIDA.equals(e.estado())
+                        && !e.pedidaPor().equals(sesion.actual().usuarioId()));
     }
 
     ResponseEntity<ListaDeAfectados> cargar(UUID incidenteId, EntradaDeAfectados cuerpo) {

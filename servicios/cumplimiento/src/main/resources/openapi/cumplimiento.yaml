@@ -581,6 +581,68 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/estimacion:
+    post:
+      operationId: estimarAfectados          # CU-55
+      summary: Cambia cuantas personas se cree que afecto el incidente
+      description: >-
+        La cantidad cambia mientras se investiga. La anterior no se pisa: vale la ultima. Subirla vale en el momento;
+        bajarla espera a que la confirme otra persona (R-SEG-21).
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeEstimacion' }
+      responses:
+        '204':
+          description: Estimacion guardada; si baja la cantidad, a la espera de otra persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-11 ESTIMACION_INVALIDA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/estimacion/{estimacionId}/resolucion:
+    post:
+      operationId: resolverEstimacion        # CU-55
+      summary: Confirma o descarta una estimacion que baja la cantidad
+      description: >-
+        Confirma una persona distinta de la que la pidio, y solo si la cantidad sigue siendo la misma. Descartar la puede
+        hacer tambien quien la pidio. Las dos decisiones quedan en la bitacora.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: estimacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionDeAfectados' }
+      responses:
+        '204':
+          description: Estimacion resuelta
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-11 ESTIMACION_INVALIDA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre:
     post:
       operationId: pedirCierreDelAviso       # CU-55
@@ -682,7 +744,8 @@ paths:
       summary: Deja constancia de que a un afectado se le aviso por otro medio
       description: >-
         Para quien no tiene como recibirlo por la app ni por correo. Queda quien lo hizo (la sesion), cuando y como.
-        Se cuenta aparte de los automaticos y no se puede cambiar.
+        Solo para quien ya figura «no le llego». Se cuenta aparte de los automaticos, no se puede cambiar y no cierra el
+        aviso: eso lo confirma otra persona.
       parameters:
         - name: incidenteId
           in: path
@@ -2189,12 +2252,12 @@ components:
     AvisoALosAfectados:
       type: object
       additionalProperties: false
-      required: [incidenteId, codigo, situacion, declarados, afectados, avisados, avisadosPorOtroMedio, enCamino, sinEntregar, sePuedeCerrar]
+      required: [incidenteId, codigo, situacion, declarados, afectados, avisados, avisadosPorOtroMedio, enCamino, sinEntregar, sePuedeCerrar, estimaciones]
       properties:
         incidenteId: { type: string, format: uuid }
         codigo: { type: string }
         situacion: { $ref: '#/components/schemas/SituacionDelAviso' }
-        declarados: { type: integer, description: Cuantas se dijo que afecto al registrar el incidente }
+        declarados: { type: integer, description: Cuantas se dijo que afecto. Vale la ultima estimacion }
         afectados: { type: integer, description: Personas en listas confirmadas }
         avisados: { type: integer, description: Con el aviso guardado donde lo pueden leer }
         avisadosPorOtroMedio: { type: integer, description: Sin constancia automatica y con aviso registrado por una persona }
@@ -2203,6 +2266,11 @@ components:
         notificadoEn: { type: string, format: date-time }
         sePuedeCerrar: { type: boolean, description: Que se puede pedir el cierre, no que se cierre solo }
         cierre: { $ref: '#/components/schemas/CierreDelAviso' }
+        estimaciones:
+          type: array
+          description: Como cambio la cantidad, de la mas nueva a la mas vieja (hasta 50)
+          maxItems: 50
+          items: { $ref: '#/components/schemas/EstimacionDeAfectados' }
         listaPorConfirmar: { $ref: '#/components/schemas/ListaDeAfectados' }
     CierreDelAviso:
       type: object
@@ -2220,7 +2288,27 @@ components:
         motivo: { type: string }
         pedidoPor: { type: string, format: uuid }
         pedidoEn: { type: string, format: date-time }
-        loPuedeConfirmar: { type: boolean, description: Falso para quien lo pidio }
+        loPuedeConfirmar: { type: boolean, description: Falso para quien lo pidio o registro un aviso por otro medio }
+    EstimacionDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [estimacionId, anterior, cantidad, motivo, estado, pedidaPor, pedidaEn, laPuedeConfirmar]
+      properties:
+        estimacionId: { type: string, format: uuid }
+        anterior: { type: integer }
+        cantidad: { type: integer }
+        motivo: { type: string }
+        estado: { type: string, enum: [PEDIDA, APLICADA, DESCARTADA] }
+        pedidaPor: { type: string, format: uuid }
+        pedidaEn: { type: string, format: date-time }
+        laPuedeConfirmar: { type: boolean, description: Solo si esta PEDIDA y la pidio otra persona }
+    EntradaDeEstimacion:
+      type: object
+      additionalProperties: false
+      required: [cantidad, motivo]
+      properties:
+        cantidad: { type: integer, minimum: 1, maximum: 10000000 }
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Sin nombres ni datos de personas }
     PedidoDeCierreDelAviso:
       type: object
       additionalProperties: false

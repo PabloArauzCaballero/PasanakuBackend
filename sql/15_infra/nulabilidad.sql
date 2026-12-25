@@ -228,6 +228,8 @@ ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN moneda DROP NOT NU
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN enviado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN numero_constancia DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN respuesta DROP NOT NULL;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto ALTER COLUMN fecha_aprobacion DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_tercero ALTER COLUMN acciones_requeridas DROP NOT NULL;

@@ -31,6 +31,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_aceptacion.dart'
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_de_afectados.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_de_estimacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_decision_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_diligencia.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_diligencia_documentos_inner.dart';
@@ -48,6 +49,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_requer
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_sesion_de_comite.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/estimacion_de_afectados.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';

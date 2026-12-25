@@ -4,10 +4,12 @@ import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.CierreDelAviso;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
+import bo.aportaya.cumplimiento.dominio.EstimacionDeAfectados;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio.Lista;
 import bo.aportaya.cumplimiento.infraestructura.CierreDelAvisoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.EstimacionesRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.IncidenteSeguridadRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
@@ -52,6 +54,7 @@ public class CU55AvisarALosAfectados {
     private final AfectadosRepositorio afectados;
     private final CierreDelAvisoRepositorio cierres;
     private final CU55CerrarElAviso cierre;
+    private final EstimacionesRepositorio estimaciones;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration espera;
@@ -63,6 +66,7 @@ public class CU55AvisarALosAfectados {
             AfectadosRepositorio afectados,
             CierreDelAvisoRepositorio cierres,
             CU55CerrarElAviso cierre,
+            EstimacionesRepositorio estimaciones,
             Outbox outbox,
             Reloj reloj,
             @Value("${cumplimiento.incidentes.espera-del-aviso}") Duration espera) {
@@ -71,6 +75,7 @@ public class CU55AvisarALosAfectados {
         this.afectados = afectados;
         this.cierres = cierres;
         this.cierre = cierre;
+        this.estimaciones = estimaciones;
         this.outbox = outbox;
         this.reloj = reloj;
         this.espera = espera;
@@ -122,7 +127,7 @@ public class CU55AvisarALosAfectados {
                 cierre.siLeLlegoATodos(dsl, incidente, ctx);
                 return null;
             }
-            cierre.reabrir(dsl, incidente, ctx);
+            cierre.reabrir(dsl, incidente, "Se confirmaron mas afectados", ctx);
             for (UUID persona : afectados.personasDe(dsl, listaId)) {
                 outbox.emitir(
                         dsl,
@@ -148,19 +153,21 @@ public class CU55AvisarALosAfectados {
         });
     }
 
-    /** A quien no tenia como recibirlo le aviso una persona. Si era el ultimo que faltaba, el incidente queda notificado. */
+    /** A quien ya figura «no le llego» le aviso una persona. No cierra nada: eso lo confirma otra ({@link CU55CerrarElAviso}). */
     @Transactional
     public void avisadoPorOtroMedio(UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio aviso, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
             var incidente = cierre.conDatosPersonales(dsl, incidenteId);
-            if (aviso.cuando().isAfter(ahora())
-                    || aviso.cuando().isBefore(incidente.detectadoEn())
-                    || !afectados.anotarAvisoAMano(dsl, incidenteId, usuarioId, aviso, ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(55, 9),
-                        "No es un afectado sin aviso de este incidente, o la fecha no puede ser.");
-            }
-            cierre.siLeLlegoATodos(dsl, incidente, ctx);
+            boolean fechaPosible =
+                    !aviso.cuando().isAfter(ahora()) && !aviso.cuando().isBefore(incidente.detectadoEn());
+            UUID fila = Optional.of(incidenteId)
+                    .filter(i -> fechaPosible)
+                    .flatMap(i -> afectados.anotarAvisoAMano(
+                            dsl, i, usuarioId, aviso, ctx.usuarioId(), ahora().minus(espera)))
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(55, 9),
+                            "No figura como «no le llego» en este incidente, o la fecha no puede ser."));
+            cierres.anotarOtroMedio(dsl, fila, aviso, ctx, ahora());
             return null;
         });
     }
@@ -179,6 +186,8 @@ public class CU55AvisarALosAfectados {
                     conteo,
                     incidente.notificadoEn(),
                     incidente.notificadoEn().isEmpty() && conteo.sePuedePedirElCierre(),
+                    !afectados.avisoAMano(dsl, incidenteId, ctx.usuarioId()),
+                    estimaciones.ultimas(dsl, incidenteId),
                     cierres.ultimo(dsl, incidenteId, incidente.notificadoEn().isEmpty() ? "PEDIDO" : "CONFIRMADO")
                             .filter(c -> incidente.notificadoEn().isEmpty() || c.esDeEstosAfectados(conteo)),
                     afectados
@@ -242,6 +251,8 @@ public class CU55AvisarALosAfectados {
             ConteoDeAvisos conteo,
             Optional<OffsetDateTime> notificadoEn,
             boolean sePuedePedirElCierre,
+            boolean noAvisoAMano,
+            List<EstimacionDeAfectados> estimaciones,
             Optional<CierreDelAviso> cierre,
             Optional<ListaCargada> porConfirmar) {}
 }

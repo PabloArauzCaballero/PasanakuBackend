@@ -127,7 +127,7 @@ public class TableroDeCumplimientoRepositorio {
             OffsetDateTime esperaHasta) {
         return dsl.fetch(
                         """
-                SELECT i.id, codigo, tipo, severidad, datos_personales_afectados, usuarios_afectados, detectado_en,
+                SELECT i.id, codigo, tipo, severidad, datos_personales_afectados, detectado_en,
                        contenido_en, plazo_reporte, reportado_al_organismo_en, notificado_a_titulares_en, estado, c.*
                   FROM cumplimiento.incidente_seguridad i, LATERAL (%s) c
                  WHERE estado = ANY(?::varchar[])
@@ -200,7 +200,7 @@ public class TableroDeCumplimientoRepositorio {
                 f.get("tipo", String.class),
                 f.get("severidad", String.class),
                 f.get("datos_personales_afectados", Boolean.class),
-                f.get("usuarios_afectados", Integer.class),
+                f.get("declarados", Integer.class),
                 f.get("detectado_en", OffsetDateTime.class),
                 f.get("contenido_en", OffsetDateTime.class),
                 f.get("plazo_reporte", OffsetDateTime.class),

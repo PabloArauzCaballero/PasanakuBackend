@@ -9,7 +9,7 @@ const ID = 'ea000000-0000-4000-8000-000000000500'
 const LISTA = 'ea000000-0000-4000-8000-000000000510'
 const persona = (n: number) => `ea000000-0000-4000-8000-0000000006${String(n).padStart(2, '0')}`
 const BASE = `**/cumplimiento/seguridad/incidentes`
-const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', declarados: 2, afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
+const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', declarados: 2, afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, estimaciones: [], ...sobre })
 const lista = (laPuedeConfirmar: boolean) => ({ listaId: LISTA, cantidad: 2, datos: ['CONTACTO', 'CONTRASENA'], desde: '2026-12-20', cargadaPor: persona(9), cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
 
 async function capturar(page: Page, nombre: string): Promise<void> {
@@ -118,6 +118,29 @@ test('fallidos: se ven a pedido; el cierre lo pide una persona con motivo y lo c
   await expect(page.getByText('Cerrado por dos personas')).toBeVisible()
   await capturar(page, 'cerrado')
   await expect(page.getByText('A alguien no le llegó')).toBeVisible()
+})
+
+test('la cantidad cambia: subirla vale ya, bajarla la confirma otra persona y queda el historial', async ({ page }) => {
+  const e = (estado: string, anterior: number, cantidad: number, n: number) => ({ estimacionId: persona(n), anterior, cantidad, motivo: 'Dos eran cuentas de prueba del equipo', estado, pedidaPor: persona(9), pedidaEn: '2026-12-26T14:00:00Z', laPuedeConfirmar: estado === 'PEDIDA' })
+  const con = aviso({ situacion: 'NUMEROS_DISTINTOS', declarados: 12, afectados: 10, avisados: 10, sePuedeCerrar: true })
+  await page.route(`${BASE}/${ID}/afectados/estimacion**`, (r) => r.fulfill({ status: 204 }))
+  await page.route(`${BASE}/${ID}/afectados/estimacion/*/resolucion`, (r) => r.fulfill({ status: 204 }))
+  await abrir(page, con, { ...con, estimaciones: [e('PEDIDA', 12, 10, 1), e('APLICADA', 3, 12, 2)] }, { ...con, situacion: 'AVISADO', declarados: 10, sePuedeCerrar: false, notificadoEn: '2026-12-26T15:00:00Z', estimaciones: [e('APLICADA', 12, 10, 1), e('APLICADA', 3, 12, 2)] })
+  await page.getByRole('button', { name: 'Cambiar la cantidad' }).click()
+  await page.getByRole('button', { name: 'Guardar la cantidad' }).click()
+  await expect(page.getByLabel('Cantidad nueva')).toHaveAccessibleDescription(/número entero/)
+  await capturar(page, 'cantidad-con-error')
+  await page.getByLabel('Cantidad nueva').fill('10')
+  await page.getByLabel('Por qué cambia').fill('Dos eran cuentas de prueba del equipo')
+  await page.getByRole('button', { name: 'Guardar la cantidad' }).click()
+  await expect(page.getByText('La cantidad baja cuando otra persona lo confirme.')).toBeVisible()
+  await page.getByText('Cómo cambió').click()
+  await expect(page.getByText('de 3 a 12, vigente desde entonces.')).toBeVisible()
+  await capturar(page, 'cantidad-por-confirmar')
+  await page.getByRole('button', { name: 'Confirmar la baja' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar la baja' }).click()
+  await expect(page.getByText('Hoy se declaran 10 personas afectadas.')).toBeVisible()
+  await expect(page.getByText('Avisados todos')).toBeVisible()
 })
 
 test('error y sin acceso: dicen qué pasó', async ({ page }) => {

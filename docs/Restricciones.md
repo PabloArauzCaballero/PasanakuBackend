@@ -2236,7 +2236,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
-| R-SEG-21 | A quiénes afectó un incidente lo carga una persona y lo confirma otra; nadie figura dos veces; la lista dice qué tipos de datos se alcanzaron, nunca el valor; solo el sistema escribe que a alguien le llegó el aviso, y el que se da por otro medio dice quién, cuándo y cómo: ninguno se borra ni se mueve; un afectado confirmado no se saca de la cuenta; un incidente con datos personales se marca notificado solo cuando les llegó a todos y son los declarados: si no, lo pide una persona con motivo y lo confirma otra sobre los mismos números | ASFI Seguridad de la Información · decisión provisoria del 2026-12-25 | [[CU-55 Gestionar un incidente de seguridad]] |
+| R-SEG-21 | A quiénes afectó un incidente lo carga una persona y lo confirma otra; nadie figura dos veces; la lista dice qué tipos de datos se alcanzaron, nunca el valor; solo el sistema escribe que a alguien le llegó el aviso, y el que se da por otro medio dice quién, cuándo y cómo: ninguno se borra ni se mueve; un afectado confirmado no se saca de la cuenta; un incidente con datos personales se marca notificado solo cuando a todos les llegó el aviso del sistema y son los declarados: si no, lo pide una persona con motivo y lo confirma otra, que no registró avisos por otro medio, sobre los mismos números; la cantidad declarada no se pisa: vale la última estimación, y bajarla pide dos personas | ASFI Seguridad de la Información · decisión provisoria del 2026-12-25 | [[CU-55 Gestionar un incidente de seguridad]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2579,6 +2579,51 @@ ALTER TABLE cierre_aviso_incidente
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_aviso_pedido
   ON cierre_aviso_incidente (incidente_seguridad_id) WHERE estado = 'PEDIDO';
 
+ALTER TABLE estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS ck_estimacion_afectados_cambio;
+ALTER TABLE estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS ck_estimacion_afectados_motivo;
+ALTER TABLE estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS ck_estimacion_afectados_resolucion;
+ALTER TABLE estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS ck_estimacion_afectados_segunda_persona;
+ALTER TABLE estimacion_afectados_incidente
+  ADD CONSTRAINT ck_estimacion_afectados_cambio CHECK (cantidad > 0 AND cantidad <> anterior),
+  ADD CONSTRAINT ck_estimacion_afectados_motivo CHECK (length(btrim(motivo)) >= 10),
+  ADD CONSTRAINT ck_estimacion_afectados_resolucion CHECK (
+      (resuelta_por IS NULL) = (resuelta_en IS NULL) AND (estado <> 'PEDIDA' OR resuelta_por IS NULL)
+      AND (estado <> 'DESCARTADA' OR resuelta_por IS NOT NULL)),
+  -- Subir la cantidad la puede hacer una persona; bajarla, dos.
+  ADD CONSTRAINT ck_estimacion_afectados_segunda_persona CHECK (
+      estado <> 'APLICADA' OR cantidad > anterior OR (resuelta_por IS NOT NULL AND resuelta_por <> pedida_por));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estimacion_afectados_numero
+  ON estimacion_afectados_incidente (incidente_seguridad_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estimacion_afectados_pedida
+  ON estimacion_afectados_incidente (incidente_seguridad_id) WHERE estado = 'PEDIDA';
+
+-- Cuántos se declararon: la última estimación aplicada o, si no hubo ninguna, lo que se dijo al registrar el incidente.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_seg_afectados_declarados(p_incidente UUID) RETURNS INTEGER AS $$
+  SELECT COALESCE(
+    (SELECT e.cantidad FROM cumplimiento.estimacion_afectados_incidente e
+      WHERE e.incidente_seguridad_id = p_incidente AND e.estado = 'APLICADA' ORDER BY e.numero DESC LIMIT 1),
+    (SELECT i.usuarios_afectados FROM cumplimiento.incidente_seguridad i WHERE i.id = p_incidente))
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_seg_estimacion_afectados() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (OLD.estado <> 'PEDIDA'
+       OR to_jsonb(NEW) - ARRAY['estado', 'resuelta_por', 'resuelta_en']
+          <> to_jsonb(OLD) - ARRAY['estado', 'resuelta_por', 'resuelta_en']) THEN
+    RAISE EXCEPTION 'R-SEG-21: una estimación se resuelve una vez y su contenido no cambia';
+  END IF;
+  -- La que vale es siempre sobre la que valía: si cambió en el medio, hay que pedirla de nuevo.
+  IF NEW.estado = 'APLICADA' AND NEW.anterior <> cumplimiento.fn_seg_afectados_declarados(NEW.incidente_seguridad_id) THEN
+    RAISE EXCEPTION 'R-SEG-21: la cantidad de afectados cambió desde que se pidió esta estimación';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_estimacion_afectados ON estimacion_afectados_incidente;
+CREATE TRIGGER tg_estimacion_afectados
+  BEFORE INSERT OR UPDATE ON estimacion_afectados_incidente
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_estimacion_afectados();
+
 -- Lo que cargó una persona y resolvió otra no se reescribe: nace sin resolver y se resuelve una vez.
 CREATE OR REPLACE FUNCTION fn_seg_lista_o_cierre_inmutable() RETURNS trigger AS $$
 DECLARE
@@ -2645,42 +2690,58 @@ CREATE TRIGGER tg_titular_avisado
   FOR EACH ROW EXECUTE FUNCTION fn_seg_titular_avisado();
 
 -- Solo mira el cambio: lo marcado antes de esta regla queda y la pantalla lo muestra «sin constancia de aviso».
--- Se cierra solo si a todos les llegó y son los declarados; si no, con un pedido que otra persona confirmó sobre estos mismos
--- números. Se reabre (vuelve a vacío) solo si apareció alguien confirmado y sin aviso.
+-- Se sostiene solo si a todos les llegó el aviso del sistema y son los declarados; si no, con un pedido que otra persona confirmó
+-- sobre estos mismos números. Se marca si se sostiene y se reabre (vuelve a vacío) solo si dejó de sostenerse.
 CREATE OR REPLACE FUNCTION fn_seg_notificado_con_entregas() RETURNS trigger AS $$
 DECLARE
+  se_declararon INTEGER := cumplimiento.fn_seg_afectados_declarados(NEW.id);
   en_listas INTEGER;
+  automaticos INTEGER;
   con_aviso INTEGER;
   por_confirmar INTEGER;
+  se_sostiene BOOLEAN;
 BEGIN
   IF NEW.notificado_a_titulares_en IS NOT DISTINCT FROM OLD.notificado_a_titulares_en
      OR NOT NEW.datos_personales_afectados THEN
     RETURN NEW;
   END IF;
   SELECT count(*) FILTER (WHERE l.estado = 'CONFIRMADA'),
+         count(t.avisado_en),
          count(*) FILTER (WHERE t.avisado_en IS NOT NULL OR t.avisado_a_mano_en IS NOT NULL),
          count(*) FILTER (WHERE l.estado = 'CARGADA')
-    INTO en_listas, con_aviso, por_confirmar
+    INTO en_listas, automaticos, con_aviso, por_confirmar
     FROM cumplimiento.titular_afectado t
     JOIN cumplimiento.lista_afectados_incidente l ON l.id = t.lista_afectados_incidente_id
    WHERE t.incidente_seguridad_id = NEW.id AND NOT t.descartado;
-  IF OLD.notificado_a_titulares_en IS NOT NULL THEN
-    IF NEW.notificado_a_titulares_en IS NOT NULL OR con_aviso = en_listas THEN
-      RAISE EXCEPTION 'R-SEG-21: el incidente % ya está notificado y no falta avisar a nadie', NEW.id;
-    END IF;
-    RETURN NEW;
-  END IF;
-  IF con_aviso = 0 OR por_confirmar > 0 THEN
-    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso o hay una lista sin confirmar', NEW.id;
-  END IF;
-  IF (con_aviso <> en_listas OR en_listas <> NEW.usuarios_afectados) AND NOT EXISTS (
+  se_sostiene := con_aviso > 0 AND por_confirmar = 0 AND ((automaticos = en_listas AND en_listas = se_declararon) OR EXISTS (
        SELECT 1 FROM cumplimiento.cierre_aviso_incidente c
         WHERE c.incidente_seguridad_id = NEW.id AND c.estado = 'CONFIRMADO'
-          AND (c.declarados, c.afectados, c.sin_avisar) = (NEW.usuarios_afectados, en_listas, en_listas - con_aviso)) THEN
-    RAISE EXCEPTION 'R-SEG-21: el incidente % no se cierra solo: los números no coinciden y falta el pedido confirmado por otra persona', NEW.id;
+          AND (c.declarados, c.afectados, c.sin_avisar) = (se_declararon, en_listas, en_listas - con_aviso)));
+  IF NEW.notificado_a_titulares_en IS NOT NULL AND (OLD.notificado_a_titulares_en IS NOT NULL OR NOT se_sostiene) THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: falta avisar, hay una lista sin confirmar, o los números no cierran solos y falta el pedido confirmado por otra persona', NEW.id;
+  END IF;
+  IF NEW.notificado_a_titulares_en IS NULL AND se_sostiene THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % ya está notificado y no falta avisar a nadie', NEW.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
+
+-- Quien avisó por otro medio no confirma el cierre que depende de esos avisos.
+CREATE OR REPLACE FUNCTION fn_seg_cierre_de_otra_persona() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'CONFIRMADO' AND EXISTS (
+       SELECT 1 FROM cumplimiento.titular_afectado t
+        WHERE t.incidente_seguridad_id = NEW.incidente_seguridad_id AND NOT t.descartado
+          AND t.avisado_en IS NULL AND t.avisado_a_mano_por = NEW.resuelto_por) THEN
+    RAISE EXCEPTION 'R-SEG-21: quien registró un aviso por otro medio no confirma el cierre';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cierre_de_otra_persona ON cierre_aviso_incidente;
+CREATE TRIGGER tg_cierre_de_otra_persona
+  BEFORE UPDATE ON cierre_aviso_incidente
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_cierre_de_otra_persona();
 
 DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;
 CREATE TRIGGER tg_notificado_con_entregas

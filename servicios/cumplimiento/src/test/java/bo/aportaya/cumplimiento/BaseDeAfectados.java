@@ -8,12 +8,14 @@ import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Constancia;
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Resultado;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
+import bo.aportaya.cumplimiento.aplicacion.CU55EstimarAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos.Situacion;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.CierreDelAvisoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.EstimacionesRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.IncidenteSeguridadRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -42,6 +44,8 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
     protected Instant hora = Instant.now();
     protected CU55AvisarALosAfectados cu;
     protected CU55CerrarElAviso cierre;
+    protected CU55EstimarAfectados estimar;
+    protected ContextoSesion otraPersona;
     protected AnotarAvisoAlAfectado anotar;
     protected ContextoSesion quienCarga;
     protected ContextoSesion quienConfirma;
@@ -66,12 +70,15 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
                 afectados,
                 cierres,
                 cierre,
+                new EstimacionesRepositorio(),
                 new Outbox("cumplimiento"),
                 () -> hora,
                 Duration.ofHours(24));
+        estimar = new CU55EstimarAfectados(new Datos(dsl), cierre, new EstimacionesRepositorio(), cierres, () -> hora);
         anotar = new AnotarAvisoAlAfectado(new Datos(dsl), repositorio, afectados, cierre, "cumplimiento");
         quienCarga = ComoElServicio.operador(contexto());
         quienConfirma = ComoElServicio.operador(contexto());
+        otraPersona = ComoElServicio.operador(contexto());
     }
 
     /** Declarado con dos afectados, que es lo que lleva casi toda lista de estas pruebas. */
@@ -114,6 +121,16 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
 
     protected void cerrar(UUID incidente) {
         transaccion.executeWithoutResult(e -> cierre.cerrar(incidente, quienConfirma));
+    }
+
+    protected void estimar(UUID incidente, int cantidad, ContextoSesion quien) {
+        transaccion.executeWithoutResult(
+                e -> estimar.estimar(incidente, cantidad, "Aparecio en la investigacion", quien));
+    }
+
+    protected void resolverEstimacion(UUID incidente, boolean confirma, ContextoSesion quien) {
+        var pedida = estado(incidente, quien).estimaciones().get(0).id();
+        transaccion.executeWithoutResult(e -> estimar.resolver(incidente, pedida, confirma, quien));
     }
 
     protected UUID pedirCierre(UUID incidente, String motivo, ContextoSesion quien) {

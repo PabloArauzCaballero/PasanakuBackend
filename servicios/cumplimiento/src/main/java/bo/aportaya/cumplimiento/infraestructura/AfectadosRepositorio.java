@@ -21,7 +21,7 @@ public class AfectadosRepositorio {
     /** El conteo de un incidente {@code i}; el parametro es desde cuando una lista sin constancia deja de estar en camino. */
     static final String CONTEO =
             """
-            SELECT i.usuarios_afectados AS declarados, count(*) FILTER (WHERE l.estado = 'CONFIRMADA')::int AS afectados,
+            SELECT cumplimiento.fn_seg_afectados_declarados(i.id) AS declarados, count(*) FILTER (WHERE l.estado = 'CONFIRMADA')::int AS afectados,
                    count(t.avisado_en)::int AS avisados,
                    count(*) FILTER (WHERE t.avisado_en IS NULL AND t.avisado_a_mano_en IS NOT NULL)::int AS por_otro_medio,
                    count(*) FILTER (WHERE l.estado = 'CONFIRMADA' AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL
@@ -124,23 +124,42 @@ public class AfectadosRepositorio {
                 == 1;
     }
 
-    /** {@code false} si no esta en una lista confirmada o ya consta avisada, por el medio que sea. */
-    public boolean anotarAvisoAMano(
-            DSLContext dsl, UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio aviso, UUID quien) {
-        return dsl.execute(
+    /** La fila de esa persona; vacio si no figura «no le llego»: sigue en camino, ya consta avisada o no esta en una lista confirmada. */
+    public Optional<UUID> anotarAvisoAMano(
+            DSLContext dsl,
+            UUID incidenteId,
+            UUID usuarioId,
+            AvisoPorOtroMedio aviso,
+            UUID quien,
+            OffsetDateTime esperaHasta) {
+        return dsl.fetchOptional(
                         """
                         UPDATE cumplimiento.titular_afectado t
                            SET avisado_a_mano_en = ?::timestamptz, avisado_a_mano_por = ?, avisado_a_mano_medio = ?
                           FROM cumplimiento.lista_afectados_incidente l
                          WHERE l.id = t.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA'
                            AND t.incidente_seguridad_id = ? AND t.usuario_id = ?
-                           AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL""",
+                           AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL AND l.resuelta_en < ?::timestamptz
+                        RETURNING t.id""",
                         aviso.cuando(),
                         quien,
                         aviso.medio(),
                         incidenteId,
-                        usuarioId)
-                == 1;
+                        usuarioId,
+                        esperaHasta)
+                .map(f -> f.get("id", UUID.class));
+    }
+
+    /** Si esa persona del equipo registro avisos por otro medio que todavia cuentan. */
+    public boolean avisoAMano(DSLContext dsl, UUID incidenteId, UUID quien) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT 1 FROM cumplimiento.titular_afectado
+                         WHERE incidente_seguridad_id = ? AND NOT descartado AND avisado_en IS NULL
+                           AND avisado_a_mano_por = ? LIMIT 1""",
+                        incidenteId,
+                        quien)
+                .isPresent();
     }
 
     /** Si la persona figura en una lista confirmada de ese incidente. */

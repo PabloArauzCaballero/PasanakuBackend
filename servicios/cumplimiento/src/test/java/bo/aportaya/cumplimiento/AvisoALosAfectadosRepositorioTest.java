@@ -217,9 +217,10 @@ class AvisoALosAfectadosRepositorioTest extends BaseDeAfectados {
         UUID lista = cargar(incidente, personas);
         rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), Instant.now())); // sin confirmar
         resolver(incidente, lista, true, quienConfirma);
-        hora = Instant.now().plusSeconds(60);
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora)); // todavia en camino
+        hora = Instant.now().plus(Duration.ofHours(25));
         rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora.plusSeconds(1)));
-        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora.minus(Duration.ofDays(1))));
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora.minus(Duration.ofDays(3))));
         rechaza("AP-CU55-09", () -> porOtroMedio(incidente, fixtura.usuario(), hora));
 
         porOtroMedio(incidente, personas.get(0), hora);

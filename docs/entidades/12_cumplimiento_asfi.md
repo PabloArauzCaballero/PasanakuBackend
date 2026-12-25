@@ -505,6 +505,19 @@ lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni
 
 ---
 
+### `EstimacionAfectadosIncidente` / `estimacion_afectados_incidente`
+
+**Qué es.** Cada vez que cambia cuántas personas se cree que afectó un incidente: cuántas eran, cuántas son ahora, por qué, quién lo
+dijo y cuándo.
+
+**Para qué sirve (negocio).** Mientras se investiga, la cantidad cambia. La primera, la de `incidente_seguridad.usuarios_afectados`,
+no se pisa: se agrega una estimación y vale la última aplicada. Subirla la puede hacer una persona; **bajarla pide dos**.
+
+**Por qué debe existir.** De ese número depende que un incidente quede notificado: bajarlo a solas sería una forma de cerrarlo sin
+avisar a todos.
+
+---
+
 ### `CierreAvisoIncidente` / `cierre_aviso_incidente`
 
 **Qué es.** El pedido de dar por terminado el aviso de un incidente cuando los números no cierran solos: a alguien no se le pudo

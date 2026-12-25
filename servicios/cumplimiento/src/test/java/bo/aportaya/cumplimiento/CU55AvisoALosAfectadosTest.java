@@ -100,7 +100,15 @@ class CU55AvisoALosAfectadosTest extends BaseDeAfectados {
         assertThat(estado.conteo().porOtroMedio()).isEqualTo(1);
         assertThat(estado.conteo().sinEntregar()).isZero();
         assertThat(estado.situacion()).isEqualTo(Situacion.AVISADO);
-        assertThat(estado.notificadoEn()).isPresent();
+        assertThat(estado.notificadoEn()).as("no cierra solo").isEmpty();
+        assertThat(texto(
+                        "SELECT b.valor_nuevo ->> 'medio' FROM comun.bitacora_evento b JOIN cumplimiento.titular_afectado t ON t.id = b.entidad_id WHERE t.usuario_id = ? AND b.entidad = 'titular_afectado'",
+                        personas.get(1)))
+                .isEqualTo("LLAMADA");
+        UUID pedido = pedirCierre(incidente, "Se le aviso por telefono", quienCarga);
+        rechaza("AP-CU55-07", () -> resolverCierre(incidente, pedido, true, quienConfirma)); // hizo la llamada
+        resolverCierre(incidente, pedido, true, otraPersona);
+        assertThat(incidentes.notificadoEn(incidente)).isPresent();
         assertThat(texto(
                         "SELECT avisado_a_mano_medio || ' ' || avisado_a_mano_por FROM cumplimiento.titular_afectado WHERE usuario_id = ?",
                         personas.get(1)))
@@ -132,5 +140,31 @@ class CU55AvisoALosAfectadosTest extends BaseDeAfectados {
                         incidente))
                 .isEqualTo("CIERRE_PEDIDO 500/1 " + quienCarga.usuarioId() + ",CIERRE_CONFIRMADO 500/1 "
                         + quienConfirma.usuarioId());
+    }
+
+    @Test
+    @DisplayName("Dado un incidente cuya cantidad de afectados cambia · Cuando una persona la quiere bajar ·"
+            + " Entonces vale recién cuando otra lo confirma, y la anterior queda registrada")
+    void criterio10() {
+        UUID incidente = incidente(true, 500);
+        estimar(incidente, 20, quienCarga);
+        assertThat(estado(incidente, quienCarga).conteo().declarados()).isEqualTo(500);
+        rechaza("AP-CU55-07", () -> resolverEstimacion(incidente, true, quienCarga));
+
+        resolverEstimacion(incidente, true, quienConfirma);
+
+        var estado = estado(incidente, quienCarga);
+        assertThat(estado.conteo().declarados()).isEqualTo(20);
+        assertThat(estado.estimaciones()).singleElement().satisfies(e -> {
+            assertThat(e.anterior()).isEqualTo(500);
+            assertThat(e.pedidaPor()).isEqualTo(quienCarga.usuarioId());
+        });
+        assertThat(texto(
+                        "SELECT (valor_anterior ->> 'cantidad') || '>' || (valor_anterior ->> 'propuesta') FROM comun.bitacora_evento WHERE entidad_id = ? AND valor_nuevo ->> 'aviso' = 'BAJA_CONFIRMADA'",
+                        incidente))
+                .isEqualTo("500>20");
+        // La primera cantidad no se pisa.
+        assertThat(contar("SELECT usuarios_afectados FROM cumplimiento.incidente_seguridad WHERE id = ?", incidente))
+                .isEqualTo(500);
     }
 }

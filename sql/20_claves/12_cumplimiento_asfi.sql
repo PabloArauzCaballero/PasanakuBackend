@@ -299,6 +299,21 @@ ALTER TABLE cumplimiento.envio_regulatorio
   ADD CONSTRAINT fk_envio_regulatorio_reporte_regulatorio_id
   FOREIGN KEY (reporte_regulatorio_id) REFERENCES cumplimiento.reporte_regulatorio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_incidente_seguridad_id;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_pedida_por;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.estimacion_afectados_incidente DROP CONSTRAINT IF EXISTS fk_estimacion_afectados_incidente_resuelta_por;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente
+  ADD CONSTRAINT fk_estimacion_afectados_incidente_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto DROP CONSTRAINT IF EXISTS fk_evaluacion_riesgo_producto_aprobada_por;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto
   ADD CONSTRAINT fk_evaluacion_riesgo_producto_aprobada_por
