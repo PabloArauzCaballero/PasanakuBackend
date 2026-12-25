@@ -22,6 +22,7 @@ import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
+import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaCierre;
 import bo.aportaya.erp.web.generado.modelo.EntradaCobro;
@@ -63,11 +64,9 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p><b>Un solo controlador.</b> El generador agrupa todo {@code /erp} en {@code ErpApi}: dos
  * {@code @RestController} registrarian dos veces cada mapeo. Los listados del backoffice viven
- * en {@link ListadosDeErpController} y las facturas en
- * {@link FacturasDeProveedorController}, que esta clase extiende.
+ * en {@link ListadosDeErpController} y las facturas en {@link FacturasDeProveedorController}, que esta clase extiende.
  *
- * <p>Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de
- * JSON es un doble, y un doble no cuenta plata.
+ * <p>Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de JSON es un doble.
  */
 @RestController
 public class ErpController extends FacturasDeProveedorController {
@@ -89,6 +88,7 @@ public class ErpController extends FacturasDeProveedorController {
             CU103FacturaDeProveedor cu103,
             CU103AprobarFactura aprobarFactura,
             CU102ReconfirmarAutor autores,
+            CU212ArchivoDeFactura archivos,
             CU210AnularDocumento cu210,
             CU104CobrarCuenta cu104,
             CU105DepreciarActivo cu105,
@@ -99,7 +99,7 @@ public class ErpController extends FacturasDeProveedorController {
             CU211FijarTopeDeCompra topes,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(cu103, aprobarFactura, opciones, topes, autores, cu210, listados, sesion);
+        super(cu103, aprobarFactura, opciones, topes, autores, archivos, cu210, listados, sesion);
         this.cu100 = cu100;
         this.cu101 = cu101;
         this.cu102 = cu102;

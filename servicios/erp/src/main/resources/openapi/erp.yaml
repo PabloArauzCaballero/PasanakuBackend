@@ -79,6 +79,12 @@
 #   AP-CU211-03  MISMA_PERSONA                · lo confirma otra persona que quien lo propuso
 #   AP-CU211-04  NADA_QUE_RESOLVER            · no existe o ya se respondio
 #   AP-CU211-05  CAMBIO_LO_PROGRAMADO         · el tope programado no es el que se miro al proponer
+# CU-212 · Guardar el archivo de una factura (R-CTB-58)
+#   AP-CU212-01  SIN_FACTURA_O_ARCHIVO        · la factura o el archivo no existe, o la factura esta anulada
+#   AP-CU212-02  ARCHIVO_NO_ADMITIDO          · no es PDF, JPG ni PNG, o pasa de 8 MB
+#   AP-CU212-03  DEMASIADOS_ARCHIVOS          · la factura ya tiene cinco
+#   AP-CU212-04  ARCHIVO_ALTERADO             · lo guardado ya no da su huella: no se entrega
+#   AP-CU212-05  ALMACEN_NO_DISPONIBLE        · 503, el almacen de archivos no contesta
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -803,6 +809,77 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaFactura' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /erp/facturas-de-proveedor/{facturaId}/archivos:
+    get:
+      operationId: listarArchivosDeFactura
+      summary: CU-212 · Los archivos de una factura, del primero al ultimo
+      description: Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Vacia si todavia no se subio ninguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivosDeFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: subirArchivoDeFactura
+      summary: CU-212 · Sube el archivo de una factura
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. PDF, JPG o PNG de hasta 8 MB; el tipo se decide por los primeros bytes (422
+        AP-CU212-02). Hasta cinco por factura (422 AP-CU212-03) y ninguno en una anulada (422 AP-CU212-01). El mismo archivo
+        subido dos veces queda una vez. No se cambia ni se borra (R-CTB-58).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardado; devuelve los archivos de la factura
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivosDeFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU212-05 · el almacen de archivos no contesta
+
+  /erp/facturas-de-proveedor/{facturaId}/archivos/{archivoId}:
+    get:
+      operationId: descargarArchivoDeFactura
+      summary: CU-212 · Descarga un archivo de la factura
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Deja rastro de quien lo
+        descargo. Si lo guardado ya no da su huella no se entrega (422 AP-CU212-04).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: archivoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los bytes, siempre como descarga
+          headers:
+            X-Hash-Contenido:
+              description: SHA-256 del archivo entregado
+              schema: { type: string }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU212-05 · el almacen de archivos no contesta
+
   /erp/topes-de-compra:
     get:
       operationId: consultarTopesDeCompra
@@ -1212,6 +1289,24 @@ components:
       required: [motivo]
       properties:
         motivo: { type: string, minLength: 1, maxLength: 300 }
+    ArchivoDeFactura:
+      type: object
+      additionalProperties: false
+      required: [archivoId, tipoContenido, tamanoBytes, subidoEn]
+      properties:
+        archivoId: { type: string, format: uuid }
+        tipoContenido: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        tamanoBytes: { type: integer, minimum: 1 }
+        subidoEn: { type: string, format: date-time }
+    ArchivosDeFactura:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 5
+          items: { $ref: '#/components/schemas/ArchivoDeFactura' }
     EntradaAnulacionDePago:
       type: object
       additionalProperties: false

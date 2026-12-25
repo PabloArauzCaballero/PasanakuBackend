@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 149
+total_casos: 150
 fecha: 2026-08-14
 ---
 
@@ -211,6 +211,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
 | [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
 | [[CU-211 Fijar el tope de la segunda aprobación]] | Desde qué importe una compra lleva otra firma, cambiado entre dos personas | Dirección | Código de Comercio |
+| [[CU-212 Guardar el archivo de una factura]] | El papel que respalda una compra, junto a su factura y sin poder cambiarse | Contabilidad, Tesorería, Auditoría | Código de Comercio |
 
 ### Publicidad y campañas
 

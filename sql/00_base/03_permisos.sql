@@ -152,6 +152,7 @@ REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.anulacion_de_documento FROM svc_erp;
 REVOKE UPDATE, DELETE ON erp.aprobacion_factura_proveedor FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.archivo_de_factura FROM svc_erp;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_auditoria;

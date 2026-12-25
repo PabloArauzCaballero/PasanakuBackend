@@ -17,6 +17,7 @@ public class BitacoraDeAccesos {
     /** Lo que se miro, con el caso de uso que lo muestra. */
     public enum Entidad {
         ESTADO_FINANCIERO("estado_financiero_generado", "CU-106"),
+        ARCHIVO_DE_FACTURA("archivo_de_factura", "CU-212"),
         TERCERO_YA_REGISTRADO("tercero_comercial", "CU-102: alta con un documento ya registrado");
 
         private final String tabla;

@@ -196,9 +196,10 @@ $q$);
 -- 81 → 82 al sellar nucleo_financiero.hecho_contable_recibido (R-CTB-23, 2026-12-25).
 -- 82 → 83 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
 -- 83 → 86 al sellar erp.segunda_aprobacion_factura, erp.tope_de_compra y erp.resolucion_de_tope (R-CTB-55 y 56, 2026-12-25).
-SELECT CASE WHEN count(*) = 86
-            THEN 'OK    · R-AUD-01 las 86 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 86 tablas selladas' END
+-- 86 → 87 al sellar erp.archivo_de_factura (R-CTB-58, 2026-12-25).
+SELECT CASE WHEN count(*) = 87
+            THEN 'OK    · R-AUD-01 las 87 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 87 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -588,6 +589,12 @@ SELECT pg_temp.debe_fallar('R-CTB-57 repetir un comprobante diciendo que reempla
   SELECT p.factura_proveedor_id, 1, 'BOB', now(), 'TRANSFERENCIA',
          'cc000000-0000-0000-0000-00000000000b', 'ZZ-1', p.id
     FROM pago_a_proveedor p WHERE p.numero_comprobante = 'ZZ-1'
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-58 un archivo guardado en la carpeta de otra factura', $q$
+  INSERT INTO archivo_de_factura (factura_proveedor_id, clave_objeto, hash_sha256, tipo_contenido, tamano_bytes, subido_por, subido_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 's3://factura/' || gen_random_uuid() || '/f.pdf', repeat('a', 64),
+          'application/pdf', 10, 'cc000000-0000-0000-0000-00000000000b', now())
 $q$);
 
 -- R-CTB-06 · no se cobra más de lo que se debe

@@ -64,6 +64,9 @@ class CU114FacturaPorKafkaTest {
         registro.add(
                 "spring.kafka.bootstrap-servers", () -> BaseDePrueba.kafka().getBootstrapServers());
         registro.add("ERP_SERVICIO_CLAVE", () -> "");
+        registro.add("ARCHIVOS_URL", () -> "http://localhost:1");
+        registro.add("ARCHIVOS_USUARIO", () -> "prueba");
+        registro.add("ARCHIVOS_CLAVE", () -> "prueba-sin-almacen");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("ERP_FACTURAS_PUBLICIDAD_HABILITADO", () -> "true");

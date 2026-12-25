@@ -27,7 +27,13 @@ import org.springframework.test.web.servlet.MockMvc;
  * El pago a un proveedor y el cobro de una cuenta, con erp muerto a mitad: el reintento espera el plazo corto de la reserva,
  * mira lo que ya hay y nunca mueve dinero dos veces (ADR-046, R-CTB-11 y R-CTB-54). El servicio entero, con su filtro y su base.
  */
-@SpringBootTest(properties = "ERP_SERVICIO_CLAVE=")
+@SpringBootTest(
+        properties = {
+            "ERP_SERVICIO_CLAVE=",
+            "ARCHIVOS_URL=http://localhost:1",
+            "ARCHIVOS_USUARIO=prueba",
+            "ARCHIVOS_CLAVE=prueba-sin-almacen"
+        })
 @AutoConfigureMockMvc
 class DineroRetomableRepositorioTest extends EscenarioDeFactura {
 

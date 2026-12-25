@@ -11,6 +11,7 @@ import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
+import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaPago;
@@ -34,7 +35,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /** CU-103 · Cargar, aprobar y pagar una factura de proveedor. Abstracta por lo mismo que {@link ListadosDeErpController}. */
-abstract class FacturasDeProveedorController extends AnulacionesController {
+abstract class FacturasDeProveedorController extends ArchivosDeFacturaController {
 
     private final CU103FacturaDeProveedor cu103;
     private final CU103AprobarFactura aprobarFactura;
@@ -49,10 +50,11 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
             CU103OpcionesDeGasto opciones,
             CU211FijarTopeDeCompra topes,
             CU102ReconfirmarAutor autores,
+            CU212ArchivoDeFactura archivos,
             CU210AnularDocumento cu210,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(cu210, listados, sesion);
+        super(archivos, cu210, listados, sesion);
         this.cu103 = cu103;
         this.aprobarFactura = aprobarFactura;
         this.opciones = opciones;

@@ -23236,9 +23236,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "reconfirmacion_de_autor",
+        "tabla": "archivo_de_factura",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `archivo_de_factura` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -26829,6 +26829,393 @@
         "codigo": "AP-CU103-16",
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarArchivosDeFactura",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/archivos",
+    "operationId": "listarArchivosDeFactura",
+    "modulo": "erp",
+    "cu": "CU-212",
+    "proposito": "CU-212 · Los archivos de una factura, del primero al ultimo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarArchivosDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago_a_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarArchivosDeFactura",
+      "campos": [
+        {
+          "nombre": "facturaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro facturaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ArchivosDeFactura",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "facturaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Vacia si todavia no se subio ninguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-01",
+        "http": null,
+        "condicion": "SIN_FACTURA_O_ARCHIVO · la factura o el archivo no existe, o la factura esta anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-02",
+        "http": null,
+        "condicion": "ARCHIVO_NO_ADMITIDO · no es PDF, JPG ni PNG, o pasa de 8 MB",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-03",
+        "http": null,
+        "condicion": "DEMASIADOS_ARCHIVOS · la factura ya tiene cinco",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-04",
+        "http": null,
+        "condicion": "ARCHIVO_ALTERADO · lo guardado ya no da su huella: no se entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-05",
+        "http": 503,
+        "condicion": "ALMACEN_NO_DISPONIBLE · 503, el almacen de archivos no contesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-subirArchivoDeFactura",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/archivos",
+    "operationId": "subirArchivoDeFactura",
+    "modulo": "erp",
+    "cu": "CU-212",
+    "proposito": "CU-212 · Sube el archivo de una factura",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. PDF, JPG o PNG de hasta 8 MB; el tipo se decide por los primeros bytes (422 AP-CU212-02). Hasta cinco por factura (422 AP-CU212-03) y ninguno en una anulada (422 AP-CU212-01). El mismo archivo subido dos veces queda una vez. No se cambia ni se borra (R-CTB-58).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `subirArchivoDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `subirArchivoDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `subirArchivoDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `subirArchivoDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "ArchivosDeFactura",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Guardado; devuelve los archivos de la factura",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU212-05 · el almacen de archivos no contesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-01",
+        "http": null,
+        "condicion": "SIN_FACTURA_O_ARCHIVO · la factura o el archivo no existe, o la factura esta anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-02",
+        "http": null,
+        "condicion": "ARCHIVO_NO_ADMITIDO · no es PDF, JPG ni PNG, o pasa de 8 MB",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-03",
+        "http": null,
+        "condicion": "DEMASIADOS_ARCHIVOS · la factura ya tiene cinco",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-04",
+        "http": null,
+        "condicion": "ARCHIVO_ALTERADO · lo guardado ya no da su huella: no se entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-05",
+        "http": 503,
+        "condicion": "ALMACEN_NO_DISPONIBLE · 503, el almacen de archivos no contesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-descargarArchivoDeFactura",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/archivos/{archivoId}",
+    "operationId": "descargarArchivoDeFactura",
+    "modulo": "erp",
+    "cu": "CU-212",
+    "proposito": "CU-212 · Descarga un archivo de la factura",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Deja rastro de quien lo descargo. Si lo guardado ya no da su huella no se entrega (422 AP-CU212-04).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `descargarArchivoDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago_a_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_descargarArchivoDeFactura",
+      "campos": [
+        {
+          "nombre": "facturaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro facturaId"
+        },
+        {
+          "nombre": "archivoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro archivoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "facturaId": "ejemplo-uuid",
+      "archivoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los bytes, siempre como descarga",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU212-05 · el almacen de archivos no contesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-01",
+        "http": null,
+        "condicion": "SIN_FACTURA_O_ARCHIVO · la factura o el archivo no existe, o la factura esta anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-02",
+        "http": null,
+        "condicion": "ARCHIVO_NO_ADMITIDO · no es PDF, JPG ni PNG, o pasa de 8 MB",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-03",
+        "http": null,
+        "condicion": "DEMASIADOS_ARCHIVOS · la factura ya tiene cinco",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-04",
+        "http": null,
+        "condicion": "ARCHIVO_ALTERADO · lo guardado ya no da su huella: no se entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU212-05",
+        "http": 503,
+        "condicion": "ALMACEN_NO_DISPONIBLE · 503, el almacen de archivos no contesta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

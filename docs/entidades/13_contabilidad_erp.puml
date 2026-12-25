@@ -296,6 +296,17 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - resueltoEn: DateTime
   }
 
+  class ArchivoDeFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - claveObjeto: String
+    - hashSha256: String
+    - tipoContenido: String
+    - tamanoBytes: Integer
+    - subidoPor: UUID
+    - subidoEn: DateTime
+  }
+
   class EjecucionPresupuestaria {
     - id: UUID
     - facturaProveedorId: UUID
@@ -801,6 +812,18 @@ entity "resolucion_de_tope" as restop {
   resuelto_en : TIMESTAMPTZ
 }
 
+entity "archivo_de_factura" as archfac {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ+hash_sha256>>
+  clave_objeto : VARCHAR(255) <<UQ>>
+  hash_sha256 : CHAR(64)
+  tipo_contenido : VARCHAR(40)
+  tamano_bytes : INTEGER <<CK: > 0>>
+  # subido_por : UUID <<FK, IDX>>
+  subido_en : TIMESTAMPTZ
+}
+
 entity "reconfirmacion_de_autor" as reconf {
   * id : UUID <<PK>>
   --
@@ -867,6 +890,7 @@ facprov ||--o{ pagprov : "se paga con"
 facprov ||--o| aprfac : "se aprueba con"
 facprov ||--o| segapr : "y desde el tope, con otra"
 topcom ||--o| restop : "lo confirma"
+facprov ||--o{ archfac : "respaldada por"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
 catact ||--o{ actfij : "clasifica"

@@ -222,7 +222,7 @@ class CuentasDelAlmacenTest(unittest.TestCase):
     def test_correcto_cada_servicio_con_la_suya_y_la_principal_con_nadie(self):
         servicios = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]
         usan = {n: s["environment"] for n, s in servicios.items() if "ARCHIVOS_URL" in (s.get("environment") or {})}
-        self.assertEqual(sorted(usan), ["conversaciones", "identidad", "kyc", "publicidad"])
+        self.assertEqual(sorted(usan), ["conversaciones", "erp", "identidad", "kyc", "publicidad"])
         for nombre, ambiente in usan.items():
             for que in ("USUARIO", "CLAVE"):
                 self.assertEqual(ambiente[f"ARCHIVOS_{que}"], "${" + f"{nombre.upper()}_ARCHIVOS_{que}" + "}")

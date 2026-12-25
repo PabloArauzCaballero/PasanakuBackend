@@ -206,4 +206,4 @@ Entonces el sistema devuelve LO_PIDE_OTRA, salvo que deje dicho que no hay otra 
 
 ## Ver también
 
-[[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-211 Fijar el tope de la segunda aprobación]]
+[[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-211 Fijar el tope de la segunda aprobación]] · [[CU-212 Guardar el archivo de una factura]]

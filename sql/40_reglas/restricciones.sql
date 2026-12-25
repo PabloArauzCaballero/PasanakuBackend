@@ -5957,6 +5957,28 @@ CREATE TRIGGER tg_pago_proveedor_reemplazo
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_reemplazo_del_pago();
 
+-- R-CTB-58 · el archivo que respalda una factura
+CREATE OR REPLACE FUNCTION erp.fn_ctb_sin_lugar_para_archivos(p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT count(*) >= 5 FROM erp.archivo_de_factura a WHERE a.factura_proveedor_id = p_id
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_ctb_archivo_de_factura() RETURNS trigger AS $$
+BEGIN
+  PERFORM fn_ctb_candado_del_documento('FACTURA', NEW.factura_proveedor_id);
+  IF NEW.clave_objeto NOT LIKE 's3://factura/' || NEW.factura_proveedor_id || '/%' OR NEW.hash_sha256 !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'R-CTB-58: el archivo va en la carpeta de su factura y con su huella';
+  END IF;
+  IF erp.fn_ctb_sin_lugar_para_archivos(NEW.factura_proveedor_id) THEN
+    RAISE EXCEPTION 'R-CTB-58: la factura % ya tiene cinco archivos', NEW.factura_proveedor_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_archivo_de_factura ON archivo_de_factura;
+CREATE TRIGGER tg_archivo_de_factura
+  BEFORE INSERT ON archivo_de_factura
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_archivo_de_factura();
+
 -- R-CTB-56 · el tope de compra: lo propone una persona y lo confirma otra
 -- El provisorio se siembra sin autor y rige sin confirmar; el servicio no puede escribir uno así.
 ALTER TABLE tope_de_compra DROP CONSTRAINT IF EXISTS ck_tope_de_compra_autor;

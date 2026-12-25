@@ -13,6 +13,7 @@ import { textoDeImporte } from '../dominio/contrato-erp'
 import { admiteAnulacion, cargadorDeFacturas, esperaAprobacion, facturaSinAsentar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
+import { ArchivosDeFactura } from './archivos-de-factura'
 import { AnularDocumento } from '../anulaciones/anular-documento'
 import { MovimientosDeDocumento } from '../anulaciones/movimientos-de-documento'
 import { APROBAR_COMPRA_GRANDE } from '../dominio/cu211-tope'
@@ -55,7 +56,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, AnularDocumento, AprobarFactura, MovimientosDeDocumento, ChipEstado, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
+  imports: [AccionesDeFila, ArchivosDeFactura, Alerta, AnularDocumento, AprobarFactura, MovimientosDeDocumento, ChipEstado, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">{{ numero }}</ap-alerta> }
@@ -84,6 +85,7 @@ const EXPORTABLES = [
           </ap-acciones-de-fila>
         }
         <div class="otras">
+          <ap-acciones-de-fila [fila]="'Factura ' + f.numeroFactura" [ver]="true" textoVer="Archivos" (verPulsado)="conArchivos.set(f)" />
           @if (f.estado !== 'REGISTRADA' && f.pagoHabilitado !== false) {
             <ap-acciones-de-fila [fila]="'Factura ' + f.numeroFactura" [ver]="true" textoVer="Pagos" (verPulsado)="conPagos.set(f)" />
           }
@@ -93,6 +95,7 @@ const EXPORTABLES = [
     </ap-tabla-por-cursor>
 
     @if (conPagos(); as f) { <ap-movimientos-de-documento tipo="PAGO" [documentoId]="f.facturaProveedorId" [titulo]="'Pagos de la factura ' + f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
+    @if (conArchivos(); as f) { <ap-archivos-de-factura [factura]="f" (cerrada)="conArchivos.set(null)" /> }
     @if (elegida(); as f) {
       <ap-ficha-de-factura [factura]="f" (pagada)="alPagar(f)" (cerrada)="elegida.set(null)" />
     }
@@ -105,7 +108,7 @@ const EXPORTABLES = [
     :host ap-chip-estado { white-space: normal; } /* El estado largo se parte: en tablet lo tapaban las acciones. */
     .nota { display: block; margin-top: var(--s1); color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
     .otras { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
-    .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
+    .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; overflow-wrap: anywhere; font: var(--t-cuerpo-chico); }
   `,
 })
 export class TablaDeFacturas {
@@ -126,6 +129,7 @@ export class TablaDeFacturas {
   protected readonly sinAsentar = facturaSinAsentar
   protected readonly pagosHabilitados = computed(() => this.listado.filas().every((f) => f.pagoHabilitado !== false))
   protected readonly conPagos = signal<FacturaDeProveedor | null>(null)
+  protected readonly conArchivos = signal<FacturaDeProveedor | null>(null)
   protected readonly porAnular = signal<string | null>(null)
   protected readonly aprobada = signal<string | null>(null)
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)

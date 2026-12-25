@@ -882,7 +882,7 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
-| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones` y `publicidad` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
+| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones`, `publicidad` y `erp` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 
 **Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
@@ -898,7 +898,7 @@ bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cinco líneas «
 bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
 ```
 
-Cargar en Coolify las variables que quedaron en ese archivo (dos por servicio; las de `erp` recién las usa cuando guarde archivos) y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
+Cargar en Coolify las variables que quedaron en ese archivo (dos por servicio) y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
 mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las

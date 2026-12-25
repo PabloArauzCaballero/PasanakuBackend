@@ -116,6 +116,7 @@ de operar publicidad, no solo el ingreso que genera.
 | `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
 | `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
 | `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
+| `archivo_de_factura` | El papel que respalda una factura: dónde quedó guardado, su huella, quién lo subió y cuándo. No se cambia ni se borra. |
 
 **Por qué debe existir, y por qué no es lo mismo que lo que ya existe**:
 `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03).

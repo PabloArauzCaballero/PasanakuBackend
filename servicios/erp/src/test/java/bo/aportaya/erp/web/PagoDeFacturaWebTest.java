@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
-import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
@@ -47,9 +46,11 @@ import org.springframework.test.web.servlet.ResultActions;
 @PruebaWeb(ErpController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.erp.aplicacion.CU101Presupuestar.class,
             bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor.class,
             bo.aportaya.erp.aplicacion.CU210AnularDocumento.class,
-            bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra.class
+            bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra.class,
+            bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura.class
         })
 class PagoDeFacturaWebTest {
 
@@ -63,9 +64,6 @@ class PagoDeFacturaWebTest {
 
     @MockitoBean
     private CU100AbrirCerrarPeriodo cu100;
-
-    @MockitoBean
-    private CU101Presupuestar cu101;
 
     @MockitoBean
     private CU102AltaDeTercero cu102;

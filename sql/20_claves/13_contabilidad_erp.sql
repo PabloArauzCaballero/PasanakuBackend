@@ -39,6 +39,16 @@ ALTER TABLE erp.aprobacion_factura_proveedor
   ADD CONSTRAINT fk_aprobacion_factura_proveedor_factura_proveedor_id
   FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.archivo_de_factura DROP CONSTRAINT IF EXISTS fk_archivo_de_factura_factura_proveedor_id;
+ALTER TABLE erp.archivo_de_factura
+  ADD CONSTRAINT fk_archivo_de_factura_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.archivo_de_factura DROP CONSTRAINT IF EXISTS fk_archivo_de_factura_subido_por;
+ALTER TABLE erp.archivo_de_factura
+  ADD CONSTRAINT fk_archivo_de_factura_subido_por
+  FOREIGN KEY (subido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.asiento_plantilla DROP CONSTRAINT IF EXISTS fk_asiento_plantilla_creada_por;
 ALTER TABLE erp.asiento_plantilla
   ADD CONSTRAINT fk_asiento_plantilla_creada_por

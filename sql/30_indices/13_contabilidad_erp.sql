@@ -130,6 +130,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_tope_tope_de_compra_id
 CREATE INDEX IF NOT EXISTS ix_resolucion_de_tope_resuelto_por
   ON erp.resolucion_de_tope (resuelto_por);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_archivo_de_factura_hash_sha256_factura_proveedor_id
+  ON erp.archivo_de_factura (hash_sha256, factura_proveedor_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_archivo_de_factura_clave_objeto
+  ON erp.archivo_de_factura (clave_objeto);
+
+CREATE INDEX IF NOT EXISTS ix_archivo_de_factura_subido_por
+  ON erp.archivo_de_factura (subido_por);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reconfirmacion_de_autor_documento_id_documento_tipo
   ON erp.reconfirmacion_de_autor (documento_id, documento_tipo);
 
