@@ -1,0 +1,26 @@
+(Las pruebas se separaron despues en CU29ReversoAntesDelRecargoTest y CUReversoYRecargoALaVezTest.)
+# Antes del arreglo (rol svc_garantia, PostgreSQL real): 4 en rojo
+CUReversoAntesDelRecargoTest > fuera de orden: con el grupo todavia sin fondo, el recargo espera; al reprocesarlo encuentra su reverso FAILED
+    expected: 200.00
+     but was: 225.00
+CUReversoAntesDelRecargoTest > concurrencia: recargo y reverso a la vez, 150 rondas; ninguna deja el fondo con plata ya devuelta FAILED
+    expected: 200.00
+     but was: 225.00
+CUReversoAntesDelRecargoTest > fuera de orden: el reverso llega ANTES que el recargo y el fondo termina en 200, no en 225 FAILED
+    expected: 200.00
+     but was: 225.00
+CUReversoAntesDelRecargoTest > evento duplicado: cada uno repetido, con el mismo o con otro eventoId, en cualquier orden, cuenta una vez FAILED
+    expected: 200.00
+     but was: 225.00
+BUILD FAILED in 43s
+
+== Con el arreglo pero SIN el candado (pg_advisory_xact_lock quitado a mano y repuesto) ==
+Primer intento: las 150 rondas simultaneas PASARON sin candado: no lo demuestran. Se agregaron dos pruebas que fuerzan el cruce:
+CUReversoAntesDelRecargoTest > concurrencia: el recargo entra con el reverso guardado y sin confirmar; no queda plata de mas FAILED
+     but was: 225.00
+CUReversoAntesDelRecargoTest > concurrencia: el reverso entra con el recargo escrito y sin confirmar; no se pierde FAILED
+     but was: 225.00
+11 tests completed, 2 failed
+BUILD FAILED in 37s
+== Con el candado ==
+BUILD SUCCESSFUL in 33s

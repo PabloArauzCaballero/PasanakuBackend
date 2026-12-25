@@ -53,3 +53,9 @@ $ yarn playwright test e2e/f2-posiciones-y-roles.e2e.ts
 12 passed (ADMIN_PLATAFORMA y SUPER_ADMIN administran Publicidad y no aprueban, no moderan ni dan de alta)
 $ gradlew :servicios:publicidad:webTest --tests '*PermisosDeCampanas*'
 BUILD SUCCESSFUL (aprobar, rechazar y moderar con PUBLICIDAD_ADMINISTRAR responden 403)
+
+--- Unión con 2bbc3f7f8 (#1007, la pila de dinero) ---
+Sin conflictos. Catálogos, esquema, semillas, gateway y colecciones regenerados: sin deriva. Bóveda y compuertas en verde.
+notificaciones 402 · publicidad 546 · identidad 1021 · auditoria test 92 · contractTest de todos los servicios: 0 fallas, 0 salteadas
+verificar_rol_real.py: 0 · humo: 160 OK, 0 FALLA, sobre base limpia y sembrada
+backoffice: 1836 specs, tipos y lint · E2E f2-posiciones-y-roles y visual-campanas-por-permiso: 15 passed
