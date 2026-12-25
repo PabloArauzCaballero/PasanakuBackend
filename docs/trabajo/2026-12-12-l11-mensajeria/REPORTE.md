@@ -35,7 +35,7 @@ Ninguna. H3.S4.M1 pasó a Completado el 2026-12-25 (ver abajo).
 
 - Arreglo: `tabla-de-plantillas.ts` pone Revisión, Activa y Aprobación justo después del código, y une versión e idioma en una celda. Las exportaciones no cambian.
 - Capturas miradas por la sesión. En móvil la tabla pasa a tarjetas con todos los datos y acciones. A 768 px la tabla desplaza en horizontal, que es el patrón compartido con sombra.
-- Artifact: `backoffice-capturas-<sha>` del PR #969 (enlace en el REPORTE de 2026-12-25).
+- Artifact: `backoffice-capturas-5865b5d…`, run 51695431023 del PR #969: https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51695431023/artifacts/17815198617
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -52,7 +52,7 @@ $ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:notificaciones:integrat
 BUILD SUCCESSFUL in 1m 30s                                       → clases=39 tests=207 skipped=0 failures=0 errors=0
 ```
 Gates del CI reproducidos localmente: `generar_ddl.py` sin diff, `verificar_boveda`, `verificar_matriz_negativa`, `verificar_carriles`, `verificar_narrativas`, catálogo de datos sin diff (tras commitearlo), `generar_gateway --verificar`, `verificar_pruebas_web`, `validar_flujos`: EXIT=0. `verificar_seguridad.py` y `verificar_criterios.py`: EXIT=1 **solo por archivos de L4** (ver Riesgos).
-- Artifact de capturas: `backoffice-capturas-<sha>` del PR #969 (2026-12-25).
+- Artifact de capturas: https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51695431023/artifacts/17815198617 (2026-12-25).
 
 ### Evidencia de seguridad (regla 90.6)
 - Amenaza: un operador aprueba su propio texto (cuatro ojos burlado); dos revisores pisan estado; un reintento duplica versiones; un secreto pegado en `referenciaCredenciales`; un rol de lectura escribe.

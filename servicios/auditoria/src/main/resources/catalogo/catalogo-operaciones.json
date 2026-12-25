@@ -55809,9 +55809,9 @@
         {
           "nombre": "socioComercialId",
           "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "El negocio que vende; ausente si la publicacion no es de un socio"
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)"
         }
       ]
     },

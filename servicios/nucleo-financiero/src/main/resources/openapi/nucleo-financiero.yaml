@@ -2190,10 +2190,13 @@ components:
     EntradaDestinoDeCompra:
       type: object
       additionalProperties: false
-      required: [publicacionId]
+      required: [publicacionId, socioComercialId]
       properties:
         publicacionId: { type: string, format: uuid }
-        socioComercialId: { type: string, format: uuid, description: El negocio que vende; ausente si la publicacion no es de un socio }
+        socioComercialId:
+          type: string
+          format: uuid
+          description: El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)
     DestinoPorConfirmar:
       type: object
       additionalProperties: false
