@@ -39,7 +39,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 6. El comercio cobra con `tarifas` real: permiso del servicio y formato de la clave (E1).
 7. #977 con la sucursal validada en la entrega, y el alta de proveedor de E7 terminando de punta a punta.
 8. #976 y el PR de E11 pasan juntos, con las semillas aplicadas: sin el de E11, 16 roles leen el libro de asientos.
-9. Los rescates de inversión con ganancia, reproducidos por T2 y resueltos si se paga con capital ajeno.
+9. P0 de T2: el rescate de inversión con ganancia se paga con capital de otra persona y no deja asiento. Resuelto por E11, o inversiones apagadas en TEST.
 10. #991 entra antes que #976: ata la cotización a su cuenta y su importe; sin eso, la comisión del QR y del retiro se puede reutilizar.
 11. `CONTACTO_LLAVE` cargada (la carga el usuario) y `crear-topicos.sh` corrido, comprobando que no salen avisos viejos por correo.
 12. En producción, dos personas con permiso para aprobar el cambio de autenticador ANTES de operar.
