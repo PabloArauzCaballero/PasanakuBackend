@@ -543,7 +543,27 @@ def muerte_tarifas_entrega():
     if est != "PAGADA": raise Corte(d)
     return d
 
-F = {"mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+def muertes_2():
+    """Cuota con saldo (aportes) y las del backoffice con dinero (erp). La cuota usa a una persona del ciclo completo."""
+    o = []; cic = TMP / "secretos-ciclo"; fila = c.sql("SELECT o.id, u.telefono_e164 FROM aportes.obligacion_aporte o JOIN grupos.participante p ON p.id=o.participante_id JOIN identidad.usuario u ON u.id=p.usuario_id JOIN nucleo_financiero.cuenta_billetera b ON b.usuario_id=u.id AND b.moneda='BOB' WHERE o.estado='PENDIENTE' AND u.telefono_e164 LIKE '+591001%' ORDER BY b.saldo_disponible DESC LIMIT 1")
+    def probar(*a):
+        try: o.append(morir(*a))
+        except Exception as x: o.append(f"{a[0]}: NO SE PUDO PROBAR {type(x).__name__} {str(x)[:260]}")
+        print("   ", o[-1], flush=True)
+    if fila:
+        ob, tel = fila[0]; t = c.ingresar(tel, (cic / "clave_dev").read_text().strip(), (cic / "huella").read_text().strip(), None, "persona del ciclo")[0]; RUTA_VIVA["aportes"] = lambda: f"/aportes/obligaciones/{ob}"
+        cta = http("GET", "/billetera/cuentas/propia?moneda=BOB", t)["cuentaId"]; r = ok(http("POST", "/billetera/recargas", t, {"cuentaBilleteraId": cta, "monto": bob("200.00"), "medio": "QR"}, idem=True), "recargar a la persona del ciclo"); ok(http("POST", f"/recargas-de-prueba/{r['ordenRecargaId']}/pago", t, idem=True), "pagar la recarga")
+        probar("pagar cuota con saldo / aportes", "aportes", "aportes.pago", lambda: (f"/aportes/obligaciones/{ob}/pago-con-saldo", {}, str(uuid.uuid4())), t)
+        o.append("cuota al final: " + str(c.sql(f"SELECT estado, monto_pagado, saldo_pendiente FROM aportes.obligacion_aporte WHERE id='{ob}'"))); print("   ", o[-1], flush=True)
+    else: print("    pagar cuota: sin una cuota pendiente", flush=True)
+    n = secrets.randbelow(10**8); hoy = time.strftime("%Y-%m-%d"); ter = ok(http("POST", "/erp/terceros", op("contable"), {"tipo": "AMBOS", "razonSocial": f"Tercero Sintetico {n}", "numeroDocumento": str(10**8 + n)}, idem=True), "tercero")["terceroComercialId"]
+    fa = ok(http("POST", "/erp/facturas-de-proveedor", op("contable"), {"terceroComercialId": ter, "numeroFactura": f"F-{n}", "fechaEmision": hoy, "fechaVencimiento": "2027-01-31", "monto": "100.00", "moneda": "BOB", "aprobar": True}, idem=True), "factura de proveedor")["facturaProveedorId"]
+    probar("pagar a un proveedor / erp", "erp", "erp.pago_a_proveedor", lambda: (f"/erp/facturas-de-proveedor/{fa}/pagos", {"monto": "40.00", "moneda": "BOB", "formaPago": "TRANSFERENCIA"}, str(uuid.uuid4())), op("tesoreria"))
+    cc = ok(http("POST", "/erp/cuentas-por-cobrar", op("tesoreria"), {"origenTipo": "VENTA_SERVICIO", "origenId": str(uuid.uuid4()), "terceroComercialId": ter, "monto": "100.00", "moneda": "BOB", "fechaVencimiento": "2027-01-31"}, idem=True), "cuenta por cobrar")["cuentaPorCobrarId"]
+    probar("registrar un cobro / erp", "erp", "erp.cobro_cuenta_por_cobrar", lambda: (f"/erp/cuentas-por-cobrar/{cc}/cobros", {"monto": "30.00", "formaCobro": "TRANSFERENCIA"}, str(uuid.uuid4())), op("tesoreria"))
+    return f"{len(o)} resultados"
+
+F = {"m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

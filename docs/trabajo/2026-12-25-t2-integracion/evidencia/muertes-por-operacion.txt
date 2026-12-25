@@ -1,0 +1,16 @@
+# Que pasa si el servicio muere a mitad de cada operacion de dinero (vuelta 5, datos sinteticos)
+Metodo: se bloquea la tabla que la operacion escribe, se manda el pedido, se mata el contenedor (docker kill), se levanta y se repite IGUAL (misma clave).
+
+    retirar / nucleo: UNA SOLA VEZ · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 201 AUTORIZADA; otra vez 201 ; saldo ('562.50', '960.00') -> ('542.50', '980.00')
+    pagar QR / nucleo: UNA SOLA VEZ · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 201 ; otra vez 201 ; saldo ('1654.50', '880.00') -> ('1642.50', '880.00')
+    recargar / nucleo: UNA SOLA VEZ · al morir 502 AP-BOR-01 (esperando el candado: 2, filas 0); reintento 201 PENDIENTE; otra vez 201 ; saldo ('1642.50', '880.00') -> ('1642.50', '880.00')
+    invertir / inversiones: UNA SOLA VEZ · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 201 INCIERTA; otra vez 201 ; saldo ('1642.50', '880.00') -> ('642.50', '1880.00')
+[mt] ANDA (79s) cotizar un retiro / tarifas: TRABADA · al morir 422 AP-CU11-01 (esperando el candado: 1, filas 0); reintento 422 AP-CU11-01; otra vez 422 AP-CU11-01; saldo ('562.50', '1960.00') -> ('562.50', '1960.00'); con clave nueva 200 
+    pagar a un proveedor / erp: TRABADA · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 409 AP-CU00-02; otra vez 409 AP-CU00-02; saldo ('562.50', '1960.00') -> ('562.50', '1960.00')
+    registrar un cobro / erp: TRABADA · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 401 ; otra vez 401 ; saldo ('562.50', '1960.00') -> ('562.50', '960.00')
+    pagar cuota con saldo / aportes: UNA SOLA VEZ (reintento 201, otra vez 200); cuota PAGADO 100.00, saldo pendiente 0.00
+    cobro al negocio / tarifas: TRABADA; compra a8f51966 ENTREGA_CONFIRMADA, 4 intentos del trabajo programado, todos rechazados por la reserva en proceso de tarifas
+    comprar / publicidad (r5): TRABADA 3 de 3, ver compra-trabada-al-morir-publicidad.txt
+    retener y pagar una compra / nucleo (r6, r8): UNA SOLA VEZ
+
+inversion: el reintento la dejo INCIERTA; al sincronizar quedo CONFIRMADA con un solo cargo de 1000.
