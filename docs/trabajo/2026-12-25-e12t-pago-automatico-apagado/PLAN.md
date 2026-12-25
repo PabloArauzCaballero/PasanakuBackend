@@ -6,6 +6,7 @@
 
 ## Alcance
 - IN: el aviso de `aportes.pago_automatico_apagado` (#1052); a dónde abre «cobré mi turno»; buscar quién ofrece el pago automático
+- IN (agregado por F1): la frase del inicio del sitio que se podía leer como cobro automático
 - OUT: `aportes` (E1); textos de otras ejecutoras
 - Ambigüedades registradas: ver el reporte
 

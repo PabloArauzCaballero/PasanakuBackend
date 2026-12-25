@@ -28,8 +28,8 @@ Se buscó en `apps/`, `packages/`, `contratos/`, `infra/seeders/`, `servicios/` 
 - **Backoffice, catálogo técnico de Sistemas** (`operaciones.json`, generado de `aportes.yaml`, de E1): «Encender o apagar el
   pago automatico de la cuota». Lo ve solo el equipo de sistemas; no aclara que encender hoy se rechaza.
 - **CU-21** (documento interno, de E1): nombra el «débito programado» como disparador.
-- **Sitio, inicio** (`producto.ts:76`): «Los cobros y los recordatorios los hace el sistema». Habla de que no hace falta
-  organizador, no del pago automático; se anota porque se puede leer mal.
+- **Sitio, inicio** (`producto.ts:76`): decía «Los cobros y los recordatorios los hace el sistema», que se podía leer como
+  cuota que se cobra sola. Corregido: «El sistema lleva la cuenta de los pagos y manda los recordatorios».
 
 ## Evidencia
 ```text
@@ -38,7 +38,8 @@ notificaciones 545 0 0 0
 ```
 Barrido de todos los módulos, `spotlessCheck` y los siete controles de la bóveda: 0. Esquema dos veces sobre la base común
 con `dev` (`01a4a6094`): diferencia 0. Contra el `dev` de hoy da 2 líneas, por un permiso (borrar una reacción del chat) que ya está en `dev` y todavía no acá.
-- Artifact de capturas: ninguno, sin cambio visual
+- Sitio: `lint` y `build` en 0, pruebas de `apps/web` en verde.
+- Artifact de capturas: ninguno. En el sitio cambió una frase de largo parecido; no se tomó captura nueva
 
 ## No cubierto
 - Con `aportes` y `notificaciones` reales y Kafka, apagado y encendido: lo prueba T2. Acá se usó un doble del evento,
@@ -46,7 +47,7 @@ con `dev` (`01a4a6094`): diferencia 0. Contra el `dev` de hoy da 2 líneas, por 
 - Teléfonos y correos reales.
 
 ## Desvíos del plan
-ninguno
+- Se sumó la frase del sitio, pedida por F1.
 
 ## Riesgos residuales
 - «No se puede apagar y espera a las 8:00» se logra con prioridad `BAJA` en el catálogo: hasta hoy ningún obligatorio la
