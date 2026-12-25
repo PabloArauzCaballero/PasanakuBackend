@@ -29,7 +29,7 @@ FILAS = '''
 127 | E9 | R3 | última | Subir la rama
 217 | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar
 225 | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora)
-202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb). E4: nada pendiente. E8: sin confirmar
+202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: sin confirmar
 7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta
 70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final

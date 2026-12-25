@@ -8,9 +8,9 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 |---|---|---|---|
 | ERP (backoffice) | E14 | sin respuesta | |
 | Tableros (backoffice) | E16 | sin respuesta | |
-| Soporte (backoffice) | E6 | sin respuesta | |
-| Alta de negocios (backoffice) | E13 | sin respuesta | |
-| Usuarios (portal del negocio) | E3 | sin respuesta | |
-| Ingreso (portal del negocio) | E3 | sin respuesta | |
+| Soporte (backoffice) | E5, después de la 219 | sin respuesta | |
+| Alta de negocios (backoffice) | E7 | sin respuesta | |
+| Usuarios (portal del negocio) | E7 | sin respuesta | |
+| Ingreso (portal del negocio) | E7 | sin respuesta | |
 
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
