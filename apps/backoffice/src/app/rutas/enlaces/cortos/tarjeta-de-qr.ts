@@ -38,7 +38,8 @@ function coloresDelTema(): ColoresDelQr {
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); min-width: 0; }
+    /* Columna con mínimo cero y botones que parten su texto: sin eso, una letra más ancha empuja la página en un teléfono. */
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; --boton-texto-ajuste: normal; }
     img { display: block; width: 100%; max-width: 18rem; height: auto; border-radius: var(--r-md); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
   `,

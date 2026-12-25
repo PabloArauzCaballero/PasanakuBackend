@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -94,6 +96,19 @@ class NombresDeUsuariosInternosWebTest {
                         .content(lote(OPERADOR)))
                 .andExpect(status().isOk());
         verify(nombres).ejecutar(eq(List.of(OPERADOR)), any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ENLACES_GESTIONAR", "ENLACES_APROBAR"})
+    @DisplayName("nombres: quien administra o aprueba enlaces ve quien hizo cada cambio (CU-185)")
+    void nombresParaEnlaces(String permiso) throws Exception {
+        when(nombres.ejecutar(any(), any())).thenReturn(List.of());
+
+        mvc.perform(post("/usuarios-internos/nombres")
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", permiso))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(lote(OPERADOR)))
+                .andExpect(status().isOk());
     }
 
     @Test

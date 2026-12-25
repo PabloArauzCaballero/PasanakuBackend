@@ -68,8 +68,8 @@ const t = textosEnlaces
     .volver { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; min-height: var(--area-tactil); display: inline-flex; align-items: center; justify-self: start; }
     .volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .grilla { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
-    .tarjeta { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
-    dl { display: grid; gap: var(--s1); margin: 0; }
+    .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); --boton-texto-ajuste: normal; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
+    dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); margin: 0; }
     dt { color: var(--text-2); font: var(--t-cuerpo-chico); }
     dd { margin: 0 0 var(--s2); overflow-wrap: anywhere; }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
