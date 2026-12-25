@@ -215,7 +215,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 67 | TEST | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | E15 |
 | 68 | PRODUCCIÓN | El saldo del libro no se recalcula entero en cada asiento; medido con un millón de líneas y con control diario | E15, E6 |
 | 69 | PRODUCCIÓN | Una entrega devuelta por el banco vuelve atrás con contra-asiento, aviso y turno corregido | E6, E11 |
-| 70 | TEST | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder | E4, E17 |
+| 70 | TEST | En TEST ninguna cuenta se suspende sola, y nadie suspende salvo una persona de prueba (la pantalla de la app es la 241) | E17, T2, D1 |
 | 71 | PRODUCCIÓN | Responder el requerimiento de una autoridad exige dos personas | E13 |
 | 72 | TEST | Un interruptor de dinero o seguridad con valor no reconocido impide arrancar | D1, E6 |
 | 73 | TEST | La plata del turno de quien se retiró queda retenida: completa las bolsas cortas y después devuelve lo suyo | E11 |
