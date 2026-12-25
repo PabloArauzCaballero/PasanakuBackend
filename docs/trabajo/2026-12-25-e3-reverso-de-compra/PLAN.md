@@ -41,6 +41,7 @@
 | H2.S1.M3 | El portal explica `AP-CU145-16` (P3 de R4) | dice que falta el rol y qué hacer | `yarn test` y `yarn typecheck` → verde | HECHO |
 | H2.S1.M4 | Los usuarios de prueba no chocan entre sí (P3 de R4) | el código sale de una secuencia, no de 8 caracteres de un UUID | `integrationTest` de publicidad → verde | HECHO |
 | H2.S1.M5 | Una foto que el almacén no entrega no saca a publicidad del gateway | leerla es 404 `AP-CU147-08` sin caché; guardarla, 503 `AP-CU147-09` sin cambios | `webTest --tests '*GuardadosEImagenes*'` e `integrationTest --tests '*CU147FotosDelProducto*'` → verde | HECHO |
+| H2.S1.M6 | Quien entra sin acceso a un negocio sabe qué hacer (pedido de E7) | dice a quién pedirlo y no revela si hay un vínculo sin rol | `yarn test`, `playwright test` y capturas miradas | HECHO |
 
 R1 proponía cambiar la clave derivada al reabrir. Se eligió no reabrir: sin columna ni clave nuevas, y sin riesgo de apartar dos veces el saldo.
 

@@ -50,6 +50,17 @@ test.describe('capturas · backend simulado', () => {
     }
   }
 
+  // Quien entró y no representa a ningún negocio, o todavía no tiene un rol: dice a quién pedirle el acceso.
+  test('sin acceso a un negocio', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    await page.route('**/api/v1/socios/mios', (r) => json(r, { items: [] }))
+    await cadaCombinacion(page, 'sin-negocio', async () => {
+      await page.goto('/ventas')
+      await expect(page.getByText('Todavía no tenés acceso a ningún negocio.')).toBeVisible()
+    })
+    vigia.verificar()
+  })
+
   // Nivel extremo (R0-637 H1–H3): título de 120 caracteres sin espacios, semanas sin reseñas y listas de 50 con cursor.
   for (const [ruta, titulo] of VISTAS.filter(([r]) => ['analitica', 'productos', 'ventas', 'billetera'].includes(r))) {
     test(`${ruta} · extremo`, async ({ page }) => {

@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 10 / 10 — 100,0 %.**
+> **AVANCE: 11 / 11 — 100,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -18,6 +18,7 @@
 | H2.S1.M3 | El portal explica qué hacer si el acceso no tiene rol (`AP-CU145-16`) | `yarn test`, `yarn typecheck`, `yarn lint` | PASS |
 | H2.S1.M4 | Los usuarios de prueba usan un código sin repetir | `integrationTest` de publicidad | PASS |
 | H2.S1.M5 | Con el almacén caído, leer una foto es 404 `AP-CU147-08` sin caché y guardarla 503 `AP-CU147-09` | `webTest`, `integrationTest` | PASS |
+| H2.S1.M6 | El portal le dice a quien no tiene acceso a un negocio a quién pedirlo | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
 
 ## A medias
 ninguna
@@ -28,7 +29,7 @@ ninguna dentro de este plan
 ## Evidencia
 ```text
 publicidad: integrationTest 366 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
-portal: 157 passed (Vitest) · 60 passed (Playwright)
+portal: 157 passed (Vitest) · 61 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
 - Artifact de capturas: `portal-socios-capturas`, del CI, cuando haya PR.
