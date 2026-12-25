@@ -2,7 +2,7 @@
 import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
-116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 y revisan la de E7 | 9 (#1175) y última | E7 la juntó con la 216 y la 218 en dc742fa6e, sobre `dev` f1bf21630; en local, 42 de 42 con servicios reales. Sin subir: espera el permiso del usuario
+116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 y revisan la de E7 | 9 (#1175) y última | E7 la juntó con la 216 y la 218 en dc742fa6e, sobre `dev` f1bf21630; en local, 42 de 42 con servicios reales; encima, un arreglo de pantalla (0d481c6e3). Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
