@@ -27,6 +27,7 @@ append_only: false
 | `tipo_recargo` | VARCHAR(20) | — | no | CK |
 | `valor_recargo` | DECIMAL(10,2) | — | no | — |
 | `tope_recargo` | DECIMAL(14,2) | — | no | — |
+| `moneda` | CHAR(3) | — | sí | NULL |
 | `dias_para_mora_grave` | SMALLINT | — | no | — |
 | `dias_para_incumplimiento` | SMALLINT | — | no | — |
 | `aplica_automatico` | BOOLEAN | — | no | — |

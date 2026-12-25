@@ -167,26 +167,27 @@ public class ObligacionRepositorio {
                         .eq(g)
                         .or(DSL.field("grupo_id").isNull()))
                 .orElse(DSL.field("grupo_id").isNull());
-        Record fila = dsl.select(
+        return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("dias_gracia", Short.class),
                         DSL.field("tipo_recargo", String.class),
                         DSL.field("valor_recargo", BigDecimal.class),
                         DSL.field("tope_recargo", BigDecimal.class),
+                        DSL.field("moneda", String.class),
                         DSL.field("dias_para_mora_grave", Short.class),
                         DSL.field("dias_para_incumplimiento", Short.class))
                 .from(DSL.table(DSL.name("aportes", "politica_mora")))
                 .where(condicion)
                 .orderBy(DSL.field("grupo_id").desc().nullsLast())
                 .limit(1)
-                .fetchOne();
-        return Optional.ofNullable(fila)
+                .fetchOptional()
                 .map(f -> new PoliticaFila(
                         f.get("id", UUID.class),
                         f.get("dias_gracia", Short.class),
                         f.get("tipo_recargo", String.class),
                         f.get("valor_recargo", BigDecimal.class),
                         f.get("tope_recargo", BigDecimal.class),
+                        f.get("moneda", String.class),
                         f.get("dias_para_mora_grave", Short.class),
                         f.get("dias_para_incumplimiento", Short.class)));
     }
@@ -292,6 +293,7 @@ public class ObligacionRepositorio {
             String tipoRecargo,
             BigDecimal valorRecargo,
             BigDecimal topeRecargo,
+            String moneda,
             short diasParaMoraGrave,
             short diasParaIncumplimiento) {}
 }

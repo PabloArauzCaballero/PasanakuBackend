@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS aportes.politica_mora (
   tipo_recargo                       VARCHAR(20) NOT NULL,
   valor_recargo                      NUMERIC(10,2) NOT NULL,
   tope_recargo                       NUMERIC(14,2) NOT NULL,
+  moneda                             CHAR(3),
   dias_para_mora_grave               SMALLINT NOT NULL,
   dias_para_incumplimiento           SMALLINT NOT NULL,
   aplica_automatico                  BOOLEAN DEFAULT FALSE NOT NULL,

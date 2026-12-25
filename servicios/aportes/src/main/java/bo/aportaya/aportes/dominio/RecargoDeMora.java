@@ -25,7 +25,8 @@ public final class RecargoDeMora {
 
     /**
      * La politica del grupo, tal como la guarda {@code politica_mora}: en los tipos porcentuales {@code valor} es un
-     * PORCENTAJE ({@code 2.00} es 2 %), no una fraccion. Leerlo como fraccion cobraba 200 % de la cuota.
+     * PORCENTAJE ({@code 2.00} es 2 %), no una fraccion. Leerlo como fraccion cobraba 200 % de la cuota. El recargo FIJO esta
+     * en la moneda del tope: con una cuota en otra moneda el calculo falla, no convierte.
      */
     public record Politica(
             int diasGracia,
@@ -54,7 +55,7 @@ public final class RecargoDeMora {
 
         Dinero bruto =
                 switch (politica.tipo()) {
-                    case FIJO -> Dinero.de(politica.valor(), montoOriginal.moneda());
+                    case FIJO -> Dinero.de(politica.valor(), politica.tope().moneda());
                     case PORCENTUAL -> montoOriginal.por(politica.fraccion(), RoundingMode.HALF_UP);
                 };
 

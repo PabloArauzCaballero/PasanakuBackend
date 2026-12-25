@@ -65,6 +65,7 @@
           "tipo_recargo": "PORCENTUAL",
           "valor_recargo": 2.0,
           "tope_recargo": 100.0,
+          "moneda": "BOB",
           "dias_para_mora_grave": 15,
           "dias_para_incumplimiento": 30,
           "aplica_automatico": true,

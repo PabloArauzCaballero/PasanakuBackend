@@ -3147,6 +3147,16 @@ CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
+-- R-GRP-23 · la moneda del tope y del recargo fijo. La global sembrada antes de la columna es la de Bs 100 (seeder 02); las de un
+-- grupo toman la de su grupo. NOT VALID: exige moneda en toda fila nueva o tocada, sin frenar por una que no se pudo completar.
+DO $$ BEGIN
+  UPDATE politica_mora SET moneda = 'BOB'
+   WHERE moneda IS NULL AND grupo_id IS NULL AND tipo_recargo = 'PORCENTUAL' AND valor_recargo = 2.00 AND tope_recargo = 100.00;
+  UPDATE politica_mora p SET moneda = g.moneda FROM grupo g WHERE p.moneda IS NULL AND g.id = p.grupo_id;
+END $$;
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_con_moneda;
+ALTER TABLE politica_mora ADD CONSTRAINT ck_politica_mora_con_moneda CHECK (moneda IS NOT NULL) NOT VALID;
+
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS uq_sorteo_grupo;
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS ck_sorteo_revelado;

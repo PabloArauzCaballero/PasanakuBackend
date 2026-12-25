@@ -883,6 +883,7 @@ COMMENT ON COLUMN aportes.politica_mora.dias_gracia IS '[NEGOCIO] Atributo que r
 COMMENT ON COLUMN aportes.politica_mora.tipo_recargo IS '[NEGOCIO] Atributo que representa tipo recargo en el modelo de `politica_mora`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.valor_recargo IS '[NEGOCIO] Atributo que representa valor recargo en el modelo de `politica_mora`. [SISTEMA] decimal(10,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.tope_recargo IS '[NEGOCIO] Atributo que representa tope recargo en el modelo de `politica_mora`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.politica_mora.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN aportes.politica_mora.dias_para_mora_grave IS '[NEGOCIO] Atributo que representa dias para mora grave en el modelo de `politica_mora`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.dias_para_incumplimiento IS '[NEGOCIO] Atributo que representa dias para incumplimiento en el modelo de `politica_mora`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.aplica_automatico IS '[NEGOCIO] Atributo que representa aplica automatico en el modelo de `politica_mora`. [SISTEMA] boolean, obligatoria (NOT NULL).';

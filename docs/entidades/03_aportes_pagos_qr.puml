@@ -117,6 +117,7 @@ package "Obligacion de Aporte" {
     - tipoRecargo: String <<FIJO | PORCENTUAL>>
     - valorRecargo: Decimal
     - topeRecargo: Decimal
+    - moneda: String <<ISO 4217 · del tope y del recargo FIJO>>
     - diasParaMoraGrave: Integer
     - diasParaIncumplimiento: Integer
     - aplicaAutomatico: Boolean
@@ -686,6 +687,7 @@ entity "politica_mora" as polmora {
   tipo_recargo : VARCHAR(20) <<CK>>
   valor_recargo : DECIMAL(10,2)
   tope_recargo : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
   dias_para_mora_grave : SMALLINT
   dias_para_incumplimiento : SMALLINT
   aplica_automatico : BOOLEAN

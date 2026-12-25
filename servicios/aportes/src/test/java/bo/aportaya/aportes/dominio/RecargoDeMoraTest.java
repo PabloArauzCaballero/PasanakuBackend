@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -44,5 +45,17 @@ class RecargoDeMoraTest {
     void nuncaDoscientosPorCiento() {
         assertThat(recargo("100.00", 400, RecargoDeMora.Tipo.PORCENTUAL, "2.00").esMayorQue(bob("50.00")))
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName("invalido · con la cuota y el tope en monedas distintas no se calcula, ni porcentual ni fijo")
+    void monedasDistintas() {
+        for (var tipo : RecargoDeMora.Tipo.values()) {
+            var politica = new RecargoDeMora.Politica(3, tipo, new BigDecimal("2.00"), bob("100.00"), 15, 30);
+            assertThatThrownBy(
+                            () -> RecargoDeMora.calcular(Dinero.de(new BigDecimal("500.00"), Moneda.USD), 10, politica))
+                    .as("%s", tipo)
+                    .isInstanceOf(RuntimeException.class);
+        }
     }
 }
