@@ -27,6 +27,6 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 3. Las revisoras miran esa punta exacta.
 4. F1 o E15 las junta en una sola unión, y D1 repite la comparación de ramas antes del CI.
 
-**E7 ya tiene sus tres ramas en un solo commit, cf68aacf8**, sobre la punta nueva de #1189 (c801b368c), con los conflictos resueltos. Todavía no compiló ni pasó pruebas. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
+**E7 ya tiene sus tres ramas en un solo commit, cf68aacf8**, sobre c801b368c, la unión que E13 preparó para #1189 (`claude/e13-corrida-9-union-20261225`; el PR sigue en 1c25e8e20), con los conflictos resueltos. Todavía no compiló ni pasó pruebas. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
 
 Sin las filas 1 y 2, «piezas del segundo factor» da FALTA y el pase no puede empezar.
