@@ -98,8 +98,7 @@ public class CU28EmitirDesembolso {
      */
     public SalidaOrden emitir(EntradaOrden entrada, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(28, 14)); // H9: antes de la base
-        var afirmado = recaudoAntes.leer(entrada, ctx);
-        return transaccion.execute(t -> emitirConRecaudo(entrada, afirmado, ctx));
+        return emitirConfirmando(entrada, ctx);
     }
 
     /** H3.S2.M1 (supuesto a confirmar con Pablo): la emision del actor SISTEMA, con todas las precondiciones de dinero. */
@@ -107,15 +106,13 @@ public class CU28EmitirDesembolso {
         if (ctx == null || !ctx.esSistema()) {
             throw new IllegalArgumentException("emitirPorSistema solo la invoca el actor de sistema");
         }
-        var afirmado = recaudoAntes.leer(entrada, ctx);
-        return transaccion.execute(t -> emitirConRecaudo(entrada, afirmado, ctx));
+        return emitirConfirmando(entrada, ctx);
     }
 
-    private SalidaOrden emitirConRecaudo(
-            EntradaOrden entrada, RecaudoAntesDeEmitir.Afirmado afirmado, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        return datos.conContexto(ctx, dsl -> {
+    private SalidaOrden emitirConfirmando(EntradaOrden entrada, ContextoSesion ctx) {
+        var afirmado = recaudoAntes.leer(entrada, ctx);
+        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir. El reintento con la misma clave
             // devuelve la orden que ya existe sin pedir otra firma: la evidencia step-up ya se gasto en el primero.
             var repetida = desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia());
@@ -137,7 +134,7 @@ public class CU28EmitirDesembolso {
             }
 
             return escritura.escribir(dsl, entrada, entrega, cuenta, ctx, ahora);
-        });
+        }));
     }
 
     /**
