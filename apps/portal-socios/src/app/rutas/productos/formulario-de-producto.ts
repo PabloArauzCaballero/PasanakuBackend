@@ -12,7 +12,7 @@ import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { llevarAlError } from '../../nucleo/foco-en-el-error'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
-import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, sinLugar, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
+import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, sinLugar, SIN_CATEGORIA, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
 
 const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'categoria', 'AP-CU147-05': 'imagen', 'AP-CU175-06': 'categoria' }
 
@@ -155,7 +155,7 @@ export class FormularioDeProducto {
   private fallar(clave: ClaveDeOperacion, e: ErrorTraducido, campo?: CampoDeProducto, delEsquema?: CampoDeProducto): void {
     clave.cerrar(e)
     this.enviando.set(false)
-    const traducido = errorDeFormulario(e.codigo === 'AP-CU175-05' ? { ...e, mensaje: sinLugar(e.detalle) } : e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
+    const traducido = errorDeFormulario({ ...e, mensaje: e.codigo === 'AP-CU175-05' ? sinLugar(e.detalle) : e.codigo === 'AP-CU175-06' ? SIN_CATEGORIA : e.mensaje }, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
     this.mostrarElError()
   }

@@ -1972,6 +1972,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: El socio no existe o la persona no lo representa }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO (no entran todas las filas) · AP-CU175-06 NO_INCLUIDO (la importacion o una categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '413': { description: Planilla o ZIP por encima del limite }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
@@ -2022,7 +2027,7 @@ paths:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: No existe o la persona no representa al socio }
         '409':
-          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA
+          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA · AP-CU175-05 y 06, si el paquete cambio
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
