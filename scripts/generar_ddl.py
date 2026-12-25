@@ -93,6 +93,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · de que hecho nacio el incidente (alarmas de E6): el mismo hecho no abre dos. NULL en los de antes y en los
+    # que abre una persona.
+    ("incidente_operativo", "origen_evento"),
+    ("incidente_operativo", "origen_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
