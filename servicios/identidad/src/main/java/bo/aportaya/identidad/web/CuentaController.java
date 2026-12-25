@@ -3,7 +3,6 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
-import bo.aportaya.identidad.web.generado.CuentaApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaCambioDeClave;
 import bo.aportaya.identidad.web.generado.modelo.EntradaCompletarInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaConsultaInvitacion;
@@ -41,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
  * los casos de rechazo. El rechazo se traduce DESPUES del commit para que el intento fallido quede escrito.
  */
 @RestController
-public class CuentaController implements CuentaApi {
+public class CuentaController extends RutasDeClaveOlvidada {
 
     static final String MENSAJE_DEL_PEDIDO =
             "Si el correo corresponde a un operador activo, otra persona de seguridad va a revisar tu pedido."

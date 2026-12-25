@@ -49,6 +49,37 @@ class CamposDeSesion extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      CampoDelIdentificador(identificador: identificador, onChanged: onChanged),
+      const SizedBox(height: Espacio.s2),
+      CampoContrasena(
+        etiqueta: TextosIdentidad.contrasena,
+        ejemplo: TextosDelAlta.ejemploContrasena,
+        controlador: contrasena,
+        error: errorContrasenaDeIngreso(contrasena.text),
+        onChanged: (_) => onChanged(),
+      ),
+    ],
+  );
+}
+
+/// El celular o el correo con que la persona dice quién es, con el cambio de uno a otro. Lo usan
+/// el ingreso y la recuperación de la clave.
+class CampoDelIdentificador extends StatelessWidget {
+  const CampoDelIdentificador({
+    super.key,
+    required this.identificador,
+    required this.onChanged,
+    this.habilitado = true,
+  });
+
+  final IdentificadorDeIngreso identificador;
+  final VoidCallback onChanged;
+  final bool habilitado;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
       if (identificador.porCorreo)
         Campo(
           key: const Key('campo-correo-de-ingreso'),
@@ -57,6 +88,7 @@ class CamposDeSesion extends StatelessWidget {
           ayuda: TextosIdentidad.sesionCorreoAyuda,
           ejemplo: TextosDelAlta.ejemploCorreo,
           controlador: identificador.correo,
+          habilitado: habilitado,
           tipoDeTeclado: TextInputType.emailAddress,
           onChanged: (_) => onChanged(),
         )
@@ -68,30 +100,25 @@ class CamposDeSesion extends StatelessWidget {
           ayuda: TextosIdentidad.sesionCelularAyuda,
           ejemplo: TextosDelAlta.ejemploTelefono,
           controlador: identificador.telefono,
+          habilitado: habilitado,
           tipoDeTeclado: TextInputType.phone,
           onChanged: (_) => onChanged(),
         ),
       Align(
         alignment: Alignment.centerLeft,
         child: TextButton(
-          onPressed: () {
-            identificador.porCorreo = !identificador.porCorreo;
-            onChanged();
-          },
+          onPressed: !habilitado
+              ? null
+              : () {
+                  identificador.porCorreo = !identificador.porCorreo;
+                  onChanged();
+                },
           child: Text(
             identificador.porCorreo
                 ? TextosIdentidad.sesionUsarCelular
                 : TextosIdentidad.sesionUsarCorreo,
           ),
         ),
-      ),
-      const SizedBox(height: Espacio.s2),
-      CampoContrasena(
-        etiqueta: TextosIdentidad.contrasena,
-        ejemplo: TextosDelAlta.ejemploContrasena,
-        controlador: contrasena,
-        error: errorContrasenaDeIngreso(contrasena.text),
-        onChanged: (_) => onChanged(),
       ),
     ],
   );

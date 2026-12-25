@@ -6,8 +6,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,12 +39,22 @@ public class AvisoDeAccesoDeOperador {
     static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
     /**
      * F1.L4.M13: el mismo sobre v1 sirve para avisarle a una persona que alguien intento abrir una cuenta con sus datos
-     * (sin variables en la plantilla: no se repite ningun dato). Un tipo notificable fuera de estos dos se RECHAZA.
+     * (sin variables en la plantilla: no se repite ningun dato). Un tipo notificable fuera de los conocidos se RECHAZA.
      */
     static final String EVENTO_ALTA_AJENA = "ALTA_CON_TUS_DATOS_INTENTADA";
 
     static final String PLANTILLA_ALTA_AJENA = "ALTA_CON_TUS_DATOS_INTENTADA_CORREO";
     static final String CANAL = "CORREO";
+    /**
+     * CU-09 §4-§5: la persona recupero su clave. El mismo sobre v1; sale por TODOS los canales que ya tenia y no por el
+     * primero que ande, porque quien tomo uno de ellos puede ser quien la cambio (NIST SP 800-63B-4 §4.6).
+     */
+    static final String EVENTO_CLAVE = "CONTRASENA_CAMBIADA";
+
+    static final String CANAL_DE_LA_CLAVE = "IN_APP";
+    private static final List<String> CANALES_DE_LA_CLAVE = List.of("IN_APP", "PUSH", "CORREO");
+    private static final String DESDE_DONDE = "la app, con un código enviado a tu correo";
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     static final String CONSUMIDOR = "notificaciones.aviso_de_acceso";
     /** El proceso del sistema que actua: el consumidor del aviso de acceso (B-06). */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000806");
@@ -65,7 +77,9 @@ public class AvisoDeAccesoDeOperador {
         public Aviso {
             Objects.requireNonNull(afectadoId, "afectadoId");
             Objects.requireNonNull(correlacion, "correlacion");
-            if (!EVENTO_NOTIFICABLE.equals(eventoNotificable) && !EVENTO_ALTA_AJENA.equals(eventoNotificable)) {
+            if (!EVENTO_NOTIFICABLE.equals(eventoNotificable)
+                    && !EVENTO_ALTA_AJENA.equals(eventoNotificable)
+                    && !EVENTO_CLAVE.equals(eventoNotificable)) {
                 throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
             }
             if (accion == null || !accion.matches("[A-Z][A-Z_]{0,59}")) {
@@ -89,7 +103,7 @@ public class AvisoDeAccesoDeOperador {
             if (!"1".equals(version)) {
                 throw new IllegalArgumentException("version del aviso no soportada: " + version);
             }
-            if (!CANAL.equals(canal)) {
+            if (!(EVENTO_CLAVE.equals(eventoNotificable) ? CANAL_DE_LA_CLAVE : CANAL).equals(canal)) {
                 throw new IllegalArgumentException("canal inesperado: " + canal);
             }
             return new Aviso(accion, afectadoId, destinatarios, correlacion, eventoNotificable);
@@ -99,13 +113,15 @@ public class AvisoDeAccesoDeOperador {
     private final Datos datos;
     private final NotificacionRepositorio notificaciones;
     private final CU80DespacharNotificacion despacho;
+    private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("notificaciones");
 
     public AvisoDeAccesoDeOperador(
-            Datos datos, NotificacionRepositorio notificaciones, CU80DespacharNotificacion despacho) {
+            Datos datos, NotificacionRepositorio notificaciones, CU80DespacharNotificacion despacho, Reloj reloj) {
         this.datos = datos;
         this.notificaciones = notificaciones;
         this.despacho = despacho;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -126,6 +142,10 @@ public class AvisoDeAccesoDeOperador {
         if (evento == null) {
             return Resultado.DUPLICADO;
         }
+        if (EVENTO_CLAVE.equals(aviso.eventoNotificable())) {
+            avisarCambioDeClave(eventoId, evento, aviso, ctx);
+            return Resultado.DESPACHADO;
+        }
         for (UUID destinatario : aviso.destinatarios()) {
             despacho.ejecutar(
                     new EntradaDespacho(
@@ -141,6 +161,24 @@ public class AvisoDeAccesoDeOperador {
                     ctx);
         }
         return Resultado.DESPACHADO;
+    }
+
+    private void avisarCambioDeClave(UUID eventoId, UUID evento, Aviso aviso, ContextoSesion ctx) {
+        String cuando = FECHA.format(reloj.ahora().atZone(Reloj.ZONA));
+        for (UUID destinatario : aviso.destinatarios()) {
+            for (String canal : CANALES_DE_LA_CLAVE) {
+                despacho.ejecutar(
+                        new EntradaDespacho(
+                                evento,
+                                destinatario,
+                                canal,
+                                EVENTO_CLAVE + "_" + canal,
+                                Map.of("fecha_hora", cuando, "dispositivo", DESDE_DONDE),
+                                true,
+                                eventoId + ":" + destinatario + ":" + canal),
+                        ctx);
+            }
+        }
     }
 
     /** {@code ROL_ASIGNADO} → «rol asignado». Sin traducir el codigo: solo se lo vuelve legible. */

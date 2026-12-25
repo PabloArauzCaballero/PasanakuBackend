@@ -89,6 +89,12 @@ public class AccesoRepositorio {
                 .from(INTENTO_AUTENTICACION)
                 .where(INTENTO_AUTENTICACION.USUARIO_ID.eq(usuarioId).and(INTENTO_AUTENTICACION.EXITOSO.isTrue()))
                 .fetchOne(0, OffsetDateTime.class);
+        // Recuperar la clave prueba quien es: los errores con la clave vieja dejan de contar.
+        OffsetDateTime recuperada =
+                ultimaRecuperacionDeClaveDesde(dsl, usuarioId, desde).orElse(null);
+        if (recuperada != null && (ultimoExito == null || recuperada.isAfter(ultimoExito))) {
+            ultimoExito = recuperada;
+        }
         var desdeCuando = ultimoExito != null && ultimoExito.isAfter(desde)
                 ? INTENTO_AUTENTICACION.FECHA_HORA.gt(ultimoExito)
                 : INTENTO_AUTENTICACION.FECHA_HORA.ge(desde);
@@ -152,6 +158,20 @@ public class AccesoRepositorio {
                 .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.ge(desde)));
+    }
+
+    /** Cuando recupero su clave por ultima vez desde {@code desde}: de ahi corre la espera para sacar plata. */
+    public Optional<OffsetDateTime> ultimaRecuperacionDeClaveDesde(
+            DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT max(consumido_en) AS cuando FROM identidad.token_verificacion
+                        WHERE usuario_id = ? AND proposito = ? AND estado = 'CONSUMIDO' AND consumido_en > ?::timestamptz
+                        """,
+                        usuarioId,
+                        ClaveOlvidadaRepositorio.PROPOSITO,
+                        desde)
+                .map(fila -> fila.get("cuando", OffsetDateTime.class));
     }
 
     public SesionAbierta abrirSesion(

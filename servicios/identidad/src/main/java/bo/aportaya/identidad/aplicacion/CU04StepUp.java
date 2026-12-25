@@ -153,6 +153,7 @@ public class CU04StepUp {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
+        EsperaTrasRecuperarClave.exigirCumplida(datos, accesos, proposito, enfriamientoDelFactor, reloj.ahora(), ctx);
         if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,

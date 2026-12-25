@@ -34035,6 +34035,241 @@
     }
   },
   {
+    "id": "identidad-pedirClaveOlvidada",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/clave-olvidada",
+    "operationId": "pedirClaveOlvidada",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Pedir el codigo para elegir una clave nueva (la persona, sin sesion)",
+    "explicacionNegocio": "Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no llegado al tope. Si corresponde, manda un codigo de un solo uso al correo que la cuenta ya habia confirmado; nunca a uno que escriba quien pide. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirClaveOlvidada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Aleatorio, del cliente. Un codigo nuevo lleva uno nuevo."
+        },
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\+591\\d{8}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "huellaDispositivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 128",
+          "descripcion": "Campo huellaDispositivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "telefonoE164": "Ejemplo de texto",
+      "correo": "Ejemplo de texto",
+      "huellaDispositivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Pedido recibido",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarClaveOlvidada",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/clave-olvidada/confirmacion",
+    "operationId": "confirmarClaveOlvidada",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Presentar el codigo y elegir la clave nueva",
+    "explicacionNegocio": "Publica por codigo. En una sola transaccion cambia la clave, cierra TODAS las sesiones, levanta el freno por intentos y consume el codigo. No abre sesion: la persona ingresa con la clave nueva. Un codigo errado, vencido, usado o de un pedido que no existe responde el mismo AP-CU09-04. Una clave que no cumple la politica NO gasta el codigo. Repetir la misma confirmacion ya hecha responde lo mismo, sin repetir el efecto.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarClaveOlvidada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{8}$",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "claveNueva",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 128",
+          "descripcion": "Campo claveNueva de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaConfirmacionDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "sesionesCerradas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo sesionesCerradas de la operación"
+        },
+        {
+          "nombre": "retirosDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hasta esta fecha no se puede retirar, cambiar la cuenta de cobro ni transferir a otra persona."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "claveNueva": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "sesionesCerradas": 0,
+      "retirosDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Clave cambiada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-pedirRecuperacion",
     "servicio": "identidad",
     "metodo": "POST",
