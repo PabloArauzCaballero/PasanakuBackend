@@ -84,7 +84,8 @@
 **CA:** el tablero coincide con el mayor. **DoD:** cuadre pegado y capturas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Indicadores de Finanzas desde el mayor, por moneda | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:test --tests '*Indicadores*'` | A MEDIAS |
+| H1.S3.M1 | Tesorería desde el mayor, por moneda: seis indicadores nuevos (`-h8`) | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:integrationTest --tests '*Indicadores*'` → `evidencia/h8-tesoreria.txt` | HECHO |
+| H1.S3.M7 | Lo entregado a participantes, desde el mayor | Coincide con la consulta directa | mismo comando, cuando `nucleo-financiero` asiente esa entrega | TODO |
 | H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |

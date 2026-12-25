@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 21 / 46 — 45,7 %.**
+> **AVANCE: 22 / 47 — 46,8 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `fc3f12fc8`, esperan a R5; `-h8` (Finanzas), empezada y sin subir
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `fc3f12fc8`, esperan a R5; `-h8` (primera parte de Finanzas), sobre `-h7`
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -30,13 +30,10 @@
 | H1.S2.M8 | Con todo lo que ve un área, ninguna cuenta deja a menos de cinco personas (`-h7`) | `*CUAtaque*` y `*CUOcultamiento*`, con el rol real | `evidencia/h7-ocultamiento.txt` |
 | H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse | `*CUIndicadoresRetirados*` | `evidencia/h7-ocultamiento.txt` |
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás | `*TurnosDePdf*` | `evidencia/h4-pdf.txt` |
+| H1.S3.M1 | Tesorería ve el dinero de clientes, la custodia, la cobertura y lo pendiente, por moneda (`-h8`) | `*CUIndicadoresDeTesoreria*` | cuadra con el mayor, `evidencia/h8-tesoreria.txt` |
 
 ## A medias
-### H1.S3.M1 — Indicadores de Finanzas desde el mayor
-- Qué anda: dinero de clientes y en custodia, cobertura, retiros pendientes, diferencias con el proveedor y aportes cobrados, calculados del mayor; sus pruebas de `nucleo-financiero` pasaron antes del cambio de regla.
-- Qué no anda: la rama todavía usa la forma vieja de contar personas, y seis pruebas del tablero eligen el primer indicador de la lista, que cambió.
-- Qué falta exactamente: integrar `-h7`, marcar los saldos como solo para el libro, arreglar esas pruebas y volver a correr todo. Lo entregado a participantes espera a que `nucleo-financiero` registre esa entrega.
-- Dónde quedó: `-h8`, local, sin subir.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -44,7 +41,8 @@
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M6 y M9 | TODO | Nada |
 | H1.S2.M13, usuario en el evento de período abierto | TODO | Que #1048 de E11 entre a `dev` |
-| H1.S3, H2 y el resto de H3 | TODO | Lo anterior |
+| H1.S3.M7, lo entregado a participantes | TODO | Que `nucleo-financiero` asiente la entrega del fondo |
+| Resto de H1.S3, H2 y H3 | TODO | Lo anterior |
 
 ## Evidencia
 `evidencia/h1-s1-rojo.txt` (siete pruebas fallando antes del arreglo) y `evidencia/h1-s1-verde.txt`.
