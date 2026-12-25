@@ -119,12 +119,14 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 
 | Páginas | Memoria mínima que alcanzó | Tiempo con media CPU |
 |---|---|---|
-| 98 | 24 a 32 MB | 15 s |
+| 98 | 24 a 32 MB | 17 s; 30 s con dos a la vez |
 | 199 | 48 MB | no medido |
 | 403 | 96 MB | 39 s |
 
 - Por el tiempo, un documento largo se genera en segundo plano y no dentro del pedido. Hasta dos a la vez por servicio: el
   tercero se rechaza en el acto para que se reintente.
+- Ese cupo dura lo que tarda en generarse, con 60 segundos de máximo, y no lo que tarda la descarga. El PDF terminado (0,5 MB)
+  queda en memoria hasta entregarse, así que cada persona tiene uno a la vez hasta que termina de bajarlo.
 
 ## Qué pasa cuando algo falla
 

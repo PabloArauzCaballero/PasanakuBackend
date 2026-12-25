@@ -9,3 +9,12 @@ Antes de fijar el tope, con 1 CPU: 199 pag -> falla con 32 MB, entra en 48. 403 
 pdfinfo: Tagged yes, version 1.7. Paginas 1 y 3 miradas.
 OSV 2026-12-25: pdfbox, pdfbox-io, fontbox 3.0.8 sin resultados (control: pdfbox 2.0.22 si los da)
 Con PDFMergerUtility agregado a mano, SoloGeneraTest falla. Las mediciones son de la version anterior (f8eea730f), sin repetir
+
+--- commit e453efed9, despues de la revision de R6 ---
+:plataforma:comun-documentos:check y testBarrido -> 72 pruebas, 0 fallas
+TurnosDePdfTest: con dos descargas trabadas el tercero recibe el suyo; la persona trabada no junta otro; pasados 60 s se corta
+sin escribir nada; si falla la generacion o el envio, el turno vuelve
+Misma imagen, 512 MB, 0,5 CPU, solo lectura:
+filas=3600  0,546 MB  17,2 s  114 MB residentes
+filas=3600  tres a la vez: dos salen en 29,8 s (156 MB residentes), el tercero se rechaza en el acto
+El PDF terminado queda en memoria hasta entregarse (en los contenedores /tmp tambien es memoria): 0,5 MB, uno por persona

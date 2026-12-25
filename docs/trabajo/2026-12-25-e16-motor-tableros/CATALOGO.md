@@ -130,7 +130,7 @@ Los reportes de operación sospechosa **no entran al catálogo**, ni como cantid
 | LATENCIA_P50 | La mitad de los pedidos tarda menos que esto | Prometheus | igual |
 | LATENCIA_P95 | 95 de cada 100 tardan menos que esto | Prometheus | igual |
 | LATENCIA_P99 | 99 de cada 100 tardan menos que esto | Prometheus | igual |
-| USUARIOS_ACTIVOS_HOY | Personas que usaron la app; se muestra como «Personas que entraron» | identidad | igual, cambia el nombre visible |
+| USUARIOS_ACTIVOS_HOY | Personas que usaron la app; se muestra como «Personas que entraron» | identidad | igual, cambia el nombre visible. Foto: solo se calcula la noche siguiente |
 
 El detalle técnico en vivo sigue en Grafana (E6); acá queda solo el resumen diario.
 

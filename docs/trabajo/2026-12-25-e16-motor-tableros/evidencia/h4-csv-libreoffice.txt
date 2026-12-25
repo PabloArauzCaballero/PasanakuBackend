@@ -20,3 +20,12 @@ tab/sistemas.fods            formulas=  0 []  numeros -1250.5: 0
 tresjuntos/control.fods      formulas=  2 ['of:=1+1']  numeros -1250.5: 0
 tresjuntos/personas.fods     formulas=  0 []  numeros -1250.5: 0
 tresjuntos/sistemas.fods     formulas=  0 []  numeros -1250.5: 0
+
+--- commit e453efed9: se suman "pago =\u00A01+1 fin", "pago = 1+1 fin", "a:= 1+1", "pago @SUM(1)" y "pago +\u00A01+1" ---
+separador     nuestros textos   control sin marcar
+espacio       0 formulas        12
+dos puntos    0                 10
+punto y coma  0                 16
+coma          0                 2
+tabulador     0                 10
+barra         0                 8

@@ -66,15 +66,16 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | ADR-098, con los diez puntos de R6 | Está escrito y responde a cada punto | archivo en `docs/Arquitectura` | HECHO |
-| H1.S2.M2 | Esquema: moneda, corrección, motivo, valor en curso | Verificación de deriva en verde | `scripts/generar_ddl.py` y deriva | TODO |
+| H1.S2.M2 | Esquema: moneda, corrección y motivo (`-h6`); el valor en curso pasa a M6 | Sin deriva contra una base nueva, y una base con datos viejos los conserva | `sql/aplicar.sql` dos veces → `evidencia/h6-esquema-y-cola.txt` | HECHO |
 | H1.S2.M3 | Recuperar los últimos 7 días, también en `kyc` (`-h5`) | Con el trabajo apagado tres días, vuelven los días y el mes que cerró | `:plataforma:comun-mensajeria:integrationTest --tests '*PublicacionDeIndicadores*'` → `evidencia/h5-recuperacion.txt` | HECHO |
-| H1.S2.M4 | Motivo de sin dato | La API dice el motivo y nunca 0 | prueba de contrato en los dos lados | TODO |
-| H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | prueba de integración | TODO |
+| H1.S2.M4 | Motivo de sin dato (`-h6`) | La API dice el motivo y nunca 0 | pacto `indicador-sin-valor` en los dos lados y `visual` del tablero | HECHO |
+| H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | `:servicios:auditoria:integrationTest --tests '*CURegistroDeIndicadores*'` | HECHO |
 | H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
 | H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto | prueba de integración | TODO |
 | H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
 | H1.S2.M10 | El reporte no muestra la variación guardada (P2 de R6, `-h5`) | La columna ya no sale | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` | HECHO |
-| H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor | prueba con Kafka real | TODO |
+| H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor, y lo enviado con el servicio apagado llega al volver | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresPorKafka*'` | HECHO |
+| H1.S2.M11 | Las personas activas de un día no se recalculan después (P2 de R6, `-h6`) | Dos noches después sale «sin historia» y no un número mayor | `:servicios:identidad:integrationTest --tests '*CUIndicadoresDeIdentidad*'` | HECHO |
 
 ### H1.S3 — Indicadores y pantalla de Finanzas
 **CA:** el tablero coincide con el mayor. **DoD:** cuadre pegado y capturas. **Estado:** TODO
@@ -118,6 +119,7 @@
 | H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración | TODO |
 | H3.S1.M10 | Pieza común de documentos, modelo y CSV, en `comun-documentos` (`-h3`) | Ningún texto se ejecuta, con cuatro separadores | `:plataforma:comun-documentos:check` y LibreOffice real → `evidencia/h3-csv-libreoffice.txt` | HECHO |
 | H3.S1.M11 | La misma pieza en PDF (`-h4`) | Cada página repite el encabezado, los totales van al final, 98 páginas entran en 32 MB y no hay más de dos a la vez | `:plataforma:comun-documentos:check`, páginas miradas → `evidencia/h4-pdf.txt` | HECHO |
+| H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás (P1 de R6, `-h4`) | Con dos descargas trabadas, un tercero recibe el suyo; una persona no junta dos | `:plataforma:comun-documentos:test --tests '*TurnosDePdf*'` → `evidencia/h4-pdf.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
