@@ -190,7 +190,7 @@ class CU30RechazosTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza por R-TAR-25")
+    @DisplayName("rechaza por R-TAR-27")
     void rechazaRTAR25() {
         // Un porcentaje se guarda como fraccion: 30 seria 3.000 % y un negativo le pagaria a quien se le cobra.
         UUID tarifario = fixtura.tarifarioVigente("FRAC-" + codigoCorto());

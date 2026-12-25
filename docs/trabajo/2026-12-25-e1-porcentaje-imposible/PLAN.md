@@ -10,7 +10,7 @@
 - El control de los seeders saltea en silencio un valor ilegible («0,3», «30%»).
 
 ## Alcance
-- IN: R-TAR-25 (`CHECK` entre 0 y 1), el comentario de las seis columnas de porcentaje y el control de los seeders.
+- IN: R-TAR-27 (`CHECK` entre 0 y 1), el comentario de las seis columnas de porcentaje y el control de los seeders.
 - OUT: el tope fino por concepto y el valor del turno: van con la versión nueva del tarifario, cuando decida el usuario. El 0.3 sembrado entra en el rango y no se toca.
 - Ambigüedades: ninguna.
 

@@ -1501,7 +1501,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
-| R-TAR-25 | Un porcentaje de una tarifa y la alícuota de un impuesto son una fracción entre 0 y 1: 0.0030 es 0,30 %. La base no acepta 30 ni un negativo | Unidad única por columna · condición 147, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-27 | Un porcentaje de una tarifa y la alícuota de un impuesto son una fracción entre 0 y 1: 0.0030 es 0,30 %. La base no acepta 30 ni un negativo | Unidad única por columna · condición 147, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1562,7 +1562,7 @@ ALTER TABLE concepto_tarifa
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
 
--- R-TAR-25 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
+-- R-TAR-27 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
 -- concepto lo cuida scripts/verificar_porcentajes.py sobre lo sembrado
 ALTER TABLE concepto_tarifa
   ADD CONSTRAINT ck_concepto_porcentual_fraccion CHECK (valor_porcentual BETWEEN 0 AND 1);

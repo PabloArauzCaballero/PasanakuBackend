@@ -1498,7 +1498,7 @@ ALTER TABLE concepto_tarifa
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
 
--- R-TAR-25 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
+-- R-TAR-27 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
 -- concepto lo cuida scripts/verificar_porcentajes.py sobre lo sembrado
 ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_porcentual_fraccion;
 ALTER TABLE concepto_tarifa
