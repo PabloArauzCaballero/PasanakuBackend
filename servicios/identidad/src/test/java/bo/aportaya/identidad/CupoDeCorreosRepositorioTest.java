@@ -39,7 +39,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     /** Los numeros de application.yml, salvo el tope por persona de las otras partes. */
     private static final RepartoDeCorreos EL_REAL = PiezasDeOperador.reparto(35, 15, 20, 200, 30, 10, 20);
 
-    private final AtomicReference<Instant> hora = new AtomicReference<>(Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+    private final AtomicReference<Instant> hora =
+            new AtomicReference<>(Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
 
     @Override
     protected RepartoDeCorreos reparto() {
