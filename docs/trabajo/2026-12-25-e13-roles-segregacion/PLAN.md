@@ -55,6 +55,7 @@ superadministradores sin el sí del usuario.
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
 | H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
 | H1.S2.M9 | Medir un aviso no frena el hecho | Con la métrica rota, el acto ocurre | `CU134ControlesDeLecturaTest` y `MetricasPorInstanciaBarridoTest` | HECHO |
+| H1.S2.M10 | Condición 259: quien audita solo se combina con roles que leen (R-SEG-32, provisoria) | La base y el servicio rechazan un rol que opera, aprueba o administra accesos; a quien ya lo tenía no se le quita | `CU08AuditorSoloLeeTest` y siembra repetida sobre un conflicto hecho | HECHO |
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
 
 ### H1.S3 — Puertas por permiso

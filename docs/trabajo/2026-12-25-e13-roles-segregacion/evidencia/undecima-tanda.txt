@@ -1,0 +1,15 @@
+259 · R-SEG-32 · rama -h34, 3351966b3 · 2026-12-25
+
+$ ./gradlew :servicios:identidad:check :servicios:identidad:contractTest :servicios:identidad:integrationTest testBarrido --continue
+BUILD SUCCESSFUL in 4m 1s
+testsuite CU08AuditorSoloLeeTest tests="5" skipped="0" failures="0" errors="0"
+
+Siembra de -h33, persona de prueba con AUDITOR_INTERNO y CONTABILIDAD, siembra de -h34 dos veces:
+vieja=0  nueva1=0  nueva2=0
+asignaciones vigentes de esa persona: 2
+$ psql -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql   (S1, recortado)
+...a1|AUDITORIA_INTERNA_EJERCER|AUDITOR_INTERNO|CIERRE_DIARIO_EJECUTAR|CONTABILIDAD
+...a1|AUDITORIA_INTERNA_EJERCER|AUDITOR_INTERNO|CONTABILIDAD_ERP_CERRAR|CONTABILIDAD
+
+Salto de esquema desde -h33, aplicado dos veces, contra una base nueva: diferencias: 0
+Boveda: pasos 26 rojos 1 (verificar_dinero_del_erp.py; el mismo rojo sale en -h33 sin este commit)
