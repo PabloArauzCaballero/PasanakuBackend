@@ -84,6 +84,7 @@ export const ErroresCU100 = {
   MONEDAS_MEZCLADAS: 'AP-CU100-07',
   PERIODO_SIN_TERMINAR: 'AP-CU100-08',
   CIERRE_DESPLAZADO: 'AP-CU100-09',
+  ASIENTOS_SIN_PERIODO: 'AP-CU100-10',
 } as const
 ```
 
@@ -98,6 +99,7 @@ export const ErroresCU100 = {
 | `MONEDAS_MEZCLADAS` | El período tiene asientos en más de una moneda |
 | `PERIODO_SIN_TERMINAR` | Todavía no pasó el último día del período |
 | `CIERRE_DESPLAZADO` | Otro cierre del mismo período se adelantó mientras se leían los totales |
+| `ASIENTOS_SIN_PERIODO` | El libro tiene asientos del ejercicio que ningún período contiene; el mes vuelve a `ABIERTO` |
 
 **Lecturas para elegir período (backoffice carril A).** `GET /erp/ejercicios`
 (`listarEjerciciosFiscales`) devuelve los ejercicios del más reciente al más antiguo, con sus
