@@ -3,8 +3,8 @@
 # Reporte — Autenticador del backoffice y usuarios por correo (E12)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225` (incluye `dev` y #970)
-- Peldaño: `VERIFIED` contra un Gmail falso local. PR [#988](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/988) a `dev`,
-  sin fusionar. Falta la revisión de R4.
+- Peldaño: `VERIFIED` contra un Gmail falso local. reemplaza a #988, que R4 aprobó en `f1b6ce609`: mismo contenido en un
+  solo commit, con `dev` (#982) integrado. Sin fusionar.
 
 Un operador invitado define su clave, activa Google Authenticator, guarda sus códigos de respaldo y entra. Si ya tenía clave y
 nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué orden:
@@ -29,14 +29,14 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 ### H6.S1.M4 — Capturas
 - Qué anda: se tomaron en móvil, tablet y escritorio, en claro y oscuro, y se miraron muestras de cada pantalla.
 - Qué no anda: falta confirmar que el CI las publicó.
-- Qué falta exactamente: ver el artifact `backoffice-capturas-<sha>` del CI de #988 y enlazarlo acá. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
+- Qué falta exactamente: ver el artifact `backoffice-capturas-<sha>` del CI del PR y enlazarlo acá. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
 - Dónde quedó: `.playwright/backoffice/visual/e12-autenticador`, ignorado por git. La rama compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H6.S1.M7 · El aviso llega al correo | BLOQUEADO | `notificaciones` suprimió los avisos: «El CORREO del destinatario no esta verificado». En `dev` ningún código de producción escribe `canal_vinculado` para CORREO; solo los datos de desarrollo. Afecta a todos los avisos por correo, no solo a estos. Hay que decidir quién lo registra |
-| Revisión de R4 y fusión de #988 | TODO | R4 |
+| Revisión de R4 y fusión del PR | TODO | R4 |
 
 ## Evidencia
 ```text
@@ -47,7 +47,7 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 - Seguridad (regla 90.6). **Amenazas:** clave robada, correo tomado, hoja de códigos encontrada, recuperación usada como
   atajo. **Controles:** `CU194AccesoDeOperador`, `CodigosDeRespaldo`, `RecuperacionesDeAcceso`. **Pruebas negativas:** CU-194 a
   CU-196. **Riesgo residual:** más abajo.
-- Artifact de capturas: `backoffice-capturas-<sha>` del CI de #988 (sin confirmar, ver A medias).
+- Artifact de capturas: `backoffice-capturas-<sha>` del CI del PR (sin confirmar, ver A medias).
 
 ## No cubierto
 - **Gmail real y el servidor de TEST.** El recorrido usó un doble; ningún correo real salió.
@@ -60,6 +60,7 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 ## Desvíos del plan
 - **Revisión de R4 (P1-1).** La primera versión dejaba cambiar el autenticador con un código de respaldo: quien tuviera la clave y
   la hoja ponía su teléfono y firmaba en el acto. Ahora el respaldo solo sirve para entrar y el cambio pasa por otra persona.
+- **Condición de R4.** Prueba de la espera de 24 horas con sesión `OPERADOR`; sin #982 esa prueba falla.
 - **Revisión de R4 (P2-1).** Con la clave recuperada hace menos de 72 horas no se puede activar el primer autenticador.
 - `CORREO_NO_SALIO` en el resumen de la siembra: sin eso, un rechazo de Gmail figuraba como invitación hecha.
 - Rol `OPERADOR` agregado a las rutas del propio autenticador, cierre de sesión y cambio de clave: esos operadores no podían usarlas.

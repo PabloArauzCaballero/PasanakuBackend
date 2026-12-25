@@ -128,7 +128,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
         UUID usuario = fixtura.usuario(telefono);
         dsl.execute(
                 "UPDATE identidad.usuario SET correo = ? WHERE id = ?",
-                "op" + telefono.substring(8) + "@ejemplo.test",
+                "op" + telefono.substring(1) + "@ejemplo.test",
                 usuario);
         dsl.execute(
                 """

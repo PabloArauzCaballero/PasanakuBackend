@@ -3,16 +3,28 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
+import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.plataforma.datos.Datos;
-import java.time.OffsetDateTime;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-196 · Perder el telefono no puede ser un atajo para tomar una cuenta. */
 class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
+
+    /** Un telefono propio por aprobador: al azar, a veces repetia el de otra prueba. */
+    private static final AtomicInteger APROBADORES = new AtomicInteger(500);
 
     @Test
     @DisplayName(
@@ -114,10 +126,11 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
 
         assertThat(hecho.exito()).isTrue();
         assertThat(sesionesVivasDe(usuario)).isZero();
-        boolean enEspera = comoServicio(
-                () -> new Datos(dsl).conContexto(comoOperador(usuario).comoSistema(), d -> new AccesoRepositorio()
-                        .factorReinscritoDesde(d, usuario, OffsetDateTime.now().minusHours(24))));
-        assertThat(enEspera).as("es lo que mira el step-up (AP-CU04-11)").isTrue();
+        // Las dos clases de sesion de un operador. La de roles comerciales (OPERADOR) no ve las solicitudes con su
+        // politica.
+        for (String rolDeSesion : List.of("OPERADOR", "BACKOFFICE")) {
+            assertThat(accionSensible(usuario, rolDeSesion)).as(rolDeSesion).isEqualTo("AP-CU04-11");
+        }
         pasaElTiempo(usuario);
         assertThat(rechazoDe(
                         () -> comoServicio(() -> rotar.iniciar(totp(inicio.semillaBase32()), comoOperador(usuario)))))
@@ -125,6 +138,29 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
         assertThat(rechazoDe(() -> comoServicio(
                         () -> rotar.iniciar(hecho.codigosDeRespaldo().get(0), comoOperador(usuario)))))
                 .isEqualTo("AP-CU04-11");
+
+        dsl.execute(
+                "UPDATE identidad.solicitud_recuperacion_acceso SET completada_en = now() - interval '25 hours' WHERE id = ?",
+                solicitud);
+        assertThat(accionSensible(usuario, "OPERADOR")).as("pasado el plazo").isEqualTo("SIN RECHAZO");
+    }
+
+    private String accionSensible(UUID usuario, String rolDeSesion) {
+        var ctx = ContextoSesion.de(
+                usuario, rolDeSesion, new Traza(UUID.randomUUID().toString()));
+        var stepUp = new CU04StepUp(
+                new Datos(dsl),
+                new AccesoRepositorio(),
+                desafio,
+                new EmisorDeAcceso("", ""),
+                new Outbox("identidad"),
+                Duration.ofMinutes(5),
+                "aportaya-nucleo-financiero",
+                Duration.ofHours(24),
+                new DesafiosDeStepUpRepositorio(),
+                Reloj.delSistema(),
+                PiezasDeOperador.correos());
+        return rechazoDe(() -> comoServicio(() -> stepUp.abrir("ADMIN", ctx)));
     }
 
     private UUID pedir(UUID usuario, String alcance) {
@@ -140,8 +176,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
     }
 
     private void aprobar(UUID solicitud) {
-        UUID aprobador = operadorConClaveInutilizable("+59179"
-                + (100000 + java.util.concurrent.ThreadLocalRandom.current().nextInt(900000)));
+        UUID aprobador = operadorConClaveInutilizable("+59176196" + APROBADORES.incrementAndGet());
         comoServicio(() -> recuperaciones.aprobar(
                 solicitud, "Verifiqué su identidad en persona", "evidencia", comoOperador(aprobador)));
     }

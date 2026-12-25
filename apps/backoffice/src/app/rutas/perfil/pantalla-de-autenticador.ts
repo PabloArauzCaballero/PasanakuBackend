@@ -62,6 +62,7 @@ type Estado = 'consultando' | 'sinRespuesta' | 'sinFactor' | 'activo' | 'nuevo' 
     .pantalla { display: grid; gap: var(--s5); max-width: 32rem; min-width: 0; }
     .zona { display: grid; gap: var(--s4); min-width: 0; }
     .perdido { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
+    .perdido a { color: var(--brand-texto); font-weight: 600; }
     .zona:focus { outline: none; }
   `,
 })
