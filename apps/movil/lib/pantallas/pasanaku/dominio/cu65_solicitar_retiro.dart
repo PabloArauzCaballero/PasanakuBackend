@@ -26,9 +26,9 @@ class SolicitarRetiro extends AsyncNotifier<SalidaRetiro?> {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaRetiro?>();
     final dio = ref.read(dioProvider);
-    final clave = ref
-        .read(idempotenciaProvider.notifier)
-        .claveDe(formularioId(grupoId));
+    // Se toma antes de esperar: si la persona sale de la pantalla, la respuesta igual cierra la clave.
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    final clave = idempotencia.claveDe(formularioId(grupoId));
     try {
       final r = await DefaultApi(dio).solicitarRetiro(
         grupoId: grupoId,
@@ -39,13 +39,18 @@ class SolicitarRetiro extends AsyncNotifier<SalidaRetiro?> {
           aceptaPlanDePago: aceptaPlanDePago,
         ),
       );
-      ref.read(idempotenciaProvider.notifier).cerrar(formularioId(grupoId));
+      idempotencia.cerrar(formularioId(grupoId));
+      if (!ref.mounted) return;
       state = AsyncData(r.data);
     } catch (e) {
+      if (!ref.mounted) return;
       state = AsyncError(errorDeDominio(e), StackTrace.current);
     }
   }
 }
 
+/// Se descarta al salir de la pantalla: el resultado de un grupo no puede aparecer en el retiro de otro.
 final solicitarRetiroProvider =
-    AsyncNotifierProvider<SolicitarRetiro, SalidaRetiro?>(SolicitarRetiro.new);
+    AsyncNotifierProvider.autoDispose<SolicitarRetiro, SalidaRetiro?>(
+      SolicitarRetiro.new,
+    );
