@@ -25,3 +25,9 @@ Con #989 ya en dev (b95f22c96) y el control que separa grupos sin cuotas por cob
   auditoria test 109/0 · auditoria webTest 115/0 · auditoria integrationTest 138/0
   BUILD SUCCESSFUL · los nueve verificadores en 0
   Conteo por grupo con 10.000 grupos y 500.000 asientos: 36 ms por página de 500 (EXPLAIN ANALYZE como svc_nucleo_financiero)
+
+# 2026-12-25, H2.S1.M5 · el primer aviso sale antes que el primer asiento (núcleo y aportes reales)
+Cadena real: aviso 11:52:04.606, primer asiento 11:52:04.692 -> cola de fallidos, «El mayor no tiene hechos de ese periodo»
+Sin el arreglo: SelloTardioResilienciaTest > el primer aviso de un grupo sale antes que su primer asiento… FAILED (AP-CU72-06)
+Con el arreglo: transparencia test, testBarrido e integrationTest, BUILD SUCCESSFUL, 0 fallas
+Antes de los 45 s se reintenta y no se sella; un grupo sin ningún asiento sigue yendo a la cola.
