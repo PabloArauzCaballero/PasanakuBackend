@@ -12,7 +12,6 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -32,7 +31,7 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
 
     @BeforeEach
     void dosRolesIncompatibles() {
-        persona = fixtura.usuario("+59176" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000));
+        persona = fixtura.usuario(TelefonosDePrueba.unico());
         ejecuta = rolCon("ENTREGA_EJECUTAR");
         autoriza = rolCon("ENTREGA_AUTORIZAR");
     }
