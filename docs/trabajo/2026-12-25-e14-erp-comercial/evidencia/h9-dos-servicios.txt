@@ -1,0 +1,30 @@
+ERP y núcleo-financiero reales, PostgreSQL 16, Kafka 3.9.1. Datos sintéticos. Rama -h9, 44183e8b7.
+proveedor a85d50c6-f219-49a4-a050-0a17144afaf1
+== 1. Los dos arriba: factura aprobada, pago, cuenta abierta y cobro
+{"facturaProveedorId":"69a85739-effe-4cab-b55b-2aeab5925352","estado":"PAGADA_PARCIAL","monto":"300.00","montoPagado":"100.00","saldoPendiente":"200.00","asientoContableId":null} [201]
+{"cobroId":"230cebce-5d2d-4b25-a514-e8f51ac88020","cuentaPorCobrarId":"391b0b0c-8333-4aca-90ef-20c54f4bbb67","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
+   asientos 4 | enlaces 4 | debe-haber 530.00 = 530.00 | repetidos 0
+   facturas sin asentar: 0 de 1
+   movimientos de cobranza sin asentar: 0
+== 2. El libro apagado
+nucleo-financiero apagado (kill -9)
+{"facturaProveedorId":"09c3d6c3-83bb-469b-83c1-d28b98b55143","estado":"PAGADA","monto":"50.00","montoPagado":"50.00","saldoPendiente":"0.00","asientoContableId":null} [201]
+{"cobroId":"47cc4aec-427d-409f-b676-26869cba81e7","cuentaPorCobrarId":"cff31f62-0bc4-4bb2-a25d-4de403df4799","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"30.00"} [201]
+   asientos 4 | enlaces 4 | debe-haber 530.00 = 530.00 | repetidos 0
+   facturas sin asentar: 1 de 2
+   movimientos de cobranza sin asentar: 2
+== 3. El libro vuelve
+nucleo-financiero arriba
+   asientos 8 | enlaces 8 | debe-haber 740.00 = 740.00 | repetidos 0
+   facturas sin asentar: 0 de 2
+   movimientos de cobranza sin asentar: 0
+== 4. Los mismos avisos salen otra vez (el reenvio): ni un asiento mas
+   asientos 8 | enlaces 8 | debe-haber 740.00 = 740.00 | repetidos 0
+== 5. Se anula el pago de la segunda factura, entre dos personas: su contra-asiento
+{"anulacionId":"c5f16959-74af-4712-802a-39d9ebb7b0b0"} [201]
+ [204]
+   asientos 9 | enlaces 8 | debe-haber 790.00 = 790.00 | repetidos 0
+   facturas sin asentar: 0 de 2
+   movimientos de cobranza sin asentar: 0
+erp.log:1
+nucleo-financiero.log:2

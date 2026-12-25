@@ -56,7 +56,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M14 | Aceptar compras solo en bolivianos y con dos decimales, hasta tener tipo de cambio | Orden o factura en USD, o con tres decimales → 422 | mismo comando → verde | HECHO |
 | H2.S2.M15 | Bloquear lo que no dice quién lo cargó hasta que otra persona lo reconfirme | Factura, orden o proveedor de antes → no se aprueba ni se paga; reconfirmado, sí, y no por quien reconfirmó | `--tests '*CU102ReconfirmarAutor*'` → verde | HECHO |
 | H2.S2.M16 | Cargar y aprobar una factura cuyo mes ya cerró, con su fecha original, en el primer mes abierto | Lo sellado no cambia; sin mes abierto → 422 | mismo comando → verde | HECHO |
-| H2.S2.M17 | Retomar un pago o un cobro que se cortó a la mitad | El reintento no duplica y la pantalla dice «no sabemos si se registró» | prueba de corte → verde; espera #977 en `dev` | TODO |
+| H2.S2.M17 | Retomar un pago o un cobro que se cortó a la mitad | El reintento no duplica y la pantalla dice «no sabemos si se registró» | prueba de corte → verde; espera #977 en `dev` | HECHO |
 | H2.S2.M18 | Anular una cuenta por cobrar mal abierta | Con cobros → rechazo; confirmada por otra persona → no se cobra más | `--tests '*CU210*'` → verde | HECHO |
 | H2.S2.M19 | Comparar el fin del mes con el reloj de la base, no con la fecha que escribe el servicio | Sellar con una fecha futura → rechazo | `--tests '*CU100*'` → verde | HECHO |
 | H2.S2.M20 | Repetir una reconfirmación por un corte de red | La misma persona, dos veces → una fila y ningún rechazo | `--tests '*CU102Reconfirmar*'` → verde | HECHO |
@@ -72,6 +72,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M30 | Dar de alta un proveedor que ya existe no revela su razón social sin dejar rastro (P2 de R6) | El intento queda en la bitácora | prueba dirigida → verde | TODO |
 | H2.S2.M31 | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso; E8 dice mes, anunciante e importe (PRODUCCIÓN) | Baja el saldo, una vez, entre dos personas | prueba dirigida → verde | TODO |
 | H2.S2.M32 | Anular un cobro, pedido por una persona y confirmado por otra, con su contra-asiento (PRODUCCIÓN) | El saldo vuelve; repetirlo no hace nada | prueba dirigida → verde | TODO |
+| H2.S2.M33 | Una anulación sin contra-asiento se cuenta, se reenvía y se ve (P1 de R5) | Con el original asentado y la anulación sin respuesta: la cuenta y la vuelve a mandar | `CU210AnulacionEnElLibroTest` → verde, en rojo antes | HECHO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
@@ -101,7 +102,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S4.M1 | Recorrido real con tres personas | Debe = haber; pago repetido, un solo asiento; anulación, su contra-asiento | consulta al libro pegada en `evidencia/` | TODO |
+| H2.S4.M1 | Recorrido real con tres personas | Debe = haber; pago repetido, un solo asiento; anulación, su contra-asiento | consulta al libro pegada en `evidencia/` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

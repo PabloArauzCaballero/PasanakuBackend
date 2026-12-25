@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 41 / 51 — 80,4 %.**
+> **AVANCE: 44 / 52 — 84,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -39,8 +39,11 @@
 | H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro; una de antes, sin autor, se reconfirma primero (R-CTB-52) | `CU104SegregacionTest`, recorrido real | PASS: el mismo archivo |
 | H2.S2.M26 | Abrir y cobrar una cuenta informan al libro en la misma transacción, una vez por documento (R-CTB-53). El libro todavía no los asienta: el consumidor es de E15 | `CU104HechoContableTest`, rama -h8 d6dc2e668 | PASS: suites de erp en verde, humo 168/0 |
 | H2.S2.M27 | Un trabajo diario informa lo aprobado, pagado, abierto y cobrado antes; dos corridas, o dos a la vez, informan una vez. Lo anulado no se informa | `CU104PuestaAlDiaTest`, rama -h8 2ea6d17c2 | PASS (rol svc_erp, base real) |
-| H2.S2.M28 | El mismo trabajo cuenta por hecho lo que sigue sin informar o sin asiento, y vuelve a mandar a los 6 días lo que no tuvo respuesta | `CU104PuestaAlDiaTest` | PASS. No cubierto: contra el consumidor real de núcleo; un pago viejo que sólo quedó sumado en la factura, sin fila propia, no se cuenta; una anulación sin contra-asiento tampoco |
+| H2.S2.M28 | El mismo trabajo cuenta por hecho lo que sigue sin informar o sin asiento, y vuelve a mandar a los 6 días lo que no tuvo respuesta | `CU104PuestaAlDiaTest` | PASS. No cubierto: contra el consumidor real de núcleo; un pago viejo que sólo quedó sumado en la factura, sin fila propia, no se cuenta |
 | H2.S2.M29 | La factura guarda la cuenta de gasto elegida y el hecho la lleva; una cuenta que no existe se rechaza al cargar. La pantalla todavía no la deja elegir (H2.S3.M11) | `CU103HechoContableTest`, rama -h8 9dc20ae43 | PASS: suites de erp y barrido del repositorio en verde; esquema aplicado dos veces sobre base nueva; humo sin fallas |
+| H2.S2.M33 | La anulación se sigue hasta su contra-asiento: conteo diario, reenvío y «Anulación sin asentar» en pantalla | `CU210AnulacionEnElLibroTest`, rama -h8 a6b4872de | PASS. Falta que E15 publique el origen en `asiento_reversado`: hasta entonces toda anulación figura sin asentar |
+| H2.S2.M17 | Un cobro o un pago con el ERP muerto a mitad: dentro del minuto contesta «en proceso»; después lo retoma y no se repite. El cobro guarda su clave (R-CTB-54) | `DineroRetomableRepositorioTest` y kill -9 real en cada paso, [salida](./evidencia/h9-muerte-en-cada-paso.txt), rama -h9 6443c34e1 | PASS: 4 muertes, 4 movimientos |
+| H2.S4.M1 | Los dos servicios juntos, con el libro apagado y vuelto a prender: un asiento por documento, avisos repetidos sin efecto, contra-asiento al anular, debe = haber | [salida](./evidencia/h9-dos-servicios.txt), rama -h9 | PASS. No cubierto: el enlace del contra-asiento con el núcleo real |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
 | H2.S3.M14 | Con un cobro registrado, la fila dice que no se anula desde ahí y que se avise a Contabilidad | `pantalla-de-cobros.spec.ts` y `visual-gasto-y-cobro.e2e.ts`, rama -h8 17498b358 | PASS: 286 pruebas de contabilidad, 6 visuales |
 
