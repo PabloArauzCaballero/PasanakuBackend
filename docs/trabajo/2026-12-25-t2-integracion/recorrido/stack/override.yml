@@ -67,7 +67,6 @@ services:
   aportes:
     environment:
       <<: *pozo
-      EXIGIR_CUENTA_DE_SERVICIO: 'false'  # el guion que crea las cuentas no conoce la de aportes: con true no arranca
   auditoria:
     environment: *pozo
   conversaciones:

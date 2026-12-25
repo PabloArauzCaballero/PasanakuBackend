@@ -2,7 +2,7 @@
 
 # Reporte — Repetir un retiro no falla, y el negocio ve la cuenta para retirar
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h16`, desde `dev`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h16`, desde `dev`; unida a #1007, contrato 3.1.1
 - Peldaño de evidencia: `TESTED`, por HTTP y con el rol real de la base
 
 ## Completado

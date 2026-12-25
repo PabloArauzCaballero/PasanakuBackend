@@ -70,7 +70,6 @@ def variables():
             elif t[s][k] is None: sin.setdefault((k, ver(k, n[k])), []).append(s)
             elif n[k] != t[s][k]: dif.setdefault((k, ver(k, n[k]), ver(k, t[s][k])), []).append(s)
     w = lambda l: "todos" if len(l) > 14 else ",".join(l)
-    for k in [k for k in dif if k[0] == "EXIGIR_CUENTA_DE_SERVICIO" and dif[k] == ["aportes"]]: print("DECLARADA · aportes corre sin exigir su cuenta de servicio: el guion que las crea no la conoce"); dif.pop(k)
     print(f"== DIFIEREN ({len(dif)}): variable | ensayo | TEST por omision | servicios"); motivo = lambda k: next((m for r, m in ACEPTADAS if r.match(k)), None)
     [print(" | ".join(k), "|", w(v), "|", motivo(k[0]) or "SIN MOTIVO") for k, v in sorted(dif.items())]
     print(f"\n== TEST LAS CARGA EN COOLIFY, sin omision ({len(sin)}): no se pueden comparar desde el repositorio"); [print(k[0], "| ensayo", k[1], "|", w(v)) for k, v in sorted(sin.items())]

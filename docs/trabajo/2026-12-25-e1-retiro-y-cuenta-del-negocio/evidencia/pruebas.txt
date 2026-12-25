@@ -29,3 +29,11 @@ MEDIDO PAGADA http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=PAGADA reten
 MEDIDO PENDIENTE http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=PENDIENTE retenciones=1 movimientos=1
 MEDIDO RECHAZADA http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=RECHAZADA retenciones=1 movimientos=1
 MEDIDO REVERSADA http=500 saldos 900.00/100.00 -> 900.00/100.00 estado=REVERSADA retenciones=1 movimientos=1
+
+# UNION con #1007 (6243b993f), contrato 3.1.1: nucleo-financiero check webTest integrationTest contractTest sagaTest --rerun, y auditoria check
+BUILD SUCCESSFUL in 7m 35s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 922 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas

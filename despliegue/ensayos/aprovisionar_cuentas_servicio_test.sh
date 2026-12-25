@@ -55,7 +55,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia alarmas)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia alarmas aportes)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -83,6 +83,9 @@ cuenta_de() {
     transparencia) echo "SVCTRANSPAR +59100009011 TRANSPARENCIA SERVICIO_TRANSPARENCIA" ;;
     # E6: el evaluador de alarmas (servicio «alarmas» del compose) avisa en la campana con su cuenta. Solo puede emitir alertas.
     alarmas)     echo "SVCALARMAS +59100009012 ALARMAS SERVICIO_ALARMAS" ;;
+    # aportes le pide al mayor el saldo del pozo. La exige #1038: sin ella no arranca, y sin aportes no se paga ninguna cuota.
+    # El 09012 es de alarmas (E6).
+    aportes)     echo "SVCAPORTES +59100009013 APORTES SERVICIO_APORTES" ;;
     *) return 1 ;;
   esac
 }
@@ -92,7 +95,7 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | transparencia | alarmas"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | erp | cumplimiento | publicidad | transparencia | alarmas | aportes"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como
