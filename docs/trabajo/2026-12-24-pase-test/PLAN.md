@@ -21,10 +21,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Inventariar usos en `63f1ed691` de las tablas cambiadas | cada tabla cambiada tiene sus usos con `archivo:línea` o "sin usos" | `git grep` sobre `63f1ed691` → `evidencia/h1-usos.txt` | TODO |
-| H1.S1.M2 | Construir las imágenes de `63f1ed691` | imágenes construidas | `docker images` | TODO |
-| H1.S1.M3 | Aplicar `5b391ffd8` y arrancar el stack viejo | servicios sanos | salida de salud | TODO |
-| H1.S1.M4 | Ejercitar las operaciones de las tablas cambiadas | cada riesgo tiene reproducción o descarte | `evidencia/h1-ejercicio.txt` | TODO |
+| H1.S1.M1 | Inventariar usos en `63f1ed691` de las tablas cambiadas | cada tabla cambiada tiene sus usos con `archivo:línea` o "sin usos" | `git grep` sobre `63f1ed691` → `evidencia/h1-usos.txt` | HECHO |
+| H1.S1.M2 | Construir las imágenes de `63f1ed691` | imágenes construidas | `docker images` | HECHO |
+| H1.S1.M3 | Aplicar `5b391ffd8` y arrancar el stack viejo | servicios sanos | salida de salud | HECHO |
+| H1.S1.M4 | Ejercitar las operaciones de las tablas cambiadas | cada riesgo tiene reproducción o descarte | `evidencia/h1-ejercicio.txt` | HECHO |
 
 ## H2 — Ensayo del pase de esquema
 **CA:** dado una base `63f1ed691` con datos sintéticos, cuando se aplican `5b391ffd8` y luego `dev`, entonces no falla, no hay deriva y la segunda pasada no cambia nada.
@@ -35,11 +35,11 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Base `63f1ed691` + datos sintéticos | base con filas en las tablas cambiadas | conteos | TODO |
-| H2.S1.M2 | Aplicar `5b391ffd8` | exit 0 | log de `aplicar-esquema.sh` | TODO |
-| H2.S1.M3 | Aplicar `dev` | exit 0 | log de `aplicar-esquema.sh` | TODO |
-| H2.S1.M4 | Segunda pasada | sin cambios de esquema ni filas | diff de `pg_dump -s` y conteos | TODO |
-| H2.S1.M5 | Deriva y destructivos | deriva contra base limpia listada; destructivos marcados | diff contra base limpia de `dev` | TODO |
+| H2.S1.M1 | Base `63f1ed691` + datos sintéticos | base con filas en las tablas cambiadas | conteos | HECHO |
+| H2.S1.M2 | Aplicar `5b391ffd8` | exit 0 | log de `aplicar-esquema.sh` | HECHO |
+| H2.S1.M3 | Aplicar `dev` | exit 0 | log de `aplicar-esquema.sh` | HECHO |
+| H2.S1.M4 | Segunda pasada | sin cambios de esquema ni filas | diff de `pg_dump -s` y conteos | HECHO |
+| H2.S1.M5 | Deriva y destructivos | deriva contra base limpia listada; destructivos marcados | diff contra base limpia de `dev` | HECHO |
 
 ## H3 — Variables
 **CA:** el operador sabe qué variables agregar antes del pase. **DoD:** tabla generada de los tres compose.
@@ -49,7 +49,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Comparar `${VAR}` de los tres compose | lista de nuevas y obligatorias | `evidencia/h3-variables.txt` | TODO |
+| H3.S1.M1 | Comparar `${VAR}` de los tres compose | lista de nuevas y obligatorias | `evidencia/h3-variables.txt` | HECHO |
 
 ## H4 — Rama de integración
 **CA:** la rama contiene `dev` y todo lo de `test`, sin perder cambios. **DoD:** compilación, pruebas y controles locales.
@@ -59,9 +59,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Fusionar `origin/test` en la rama | `git merge-base --is-ancestor origin/test HEAD` | exit 0 | TODO |
-| H4.S1.M2 | Demostrar que no se pierde nada de `test` | cada archivo tocado por `test` explicado | `evidencia/h4-nada-se-pierde.txt` | TODO |
-| H4.S1.M3 | #961 y #940: absorbidos o no | veredicto con prueba | `evidencia/h4-prs.txt` | TODO |
+| H4.S1.M1 | Fusionar `origin/test` en la rama | `git merge-base --is-ancestor origin/test HEAD` | exit 0 | HECHO |
+| H4.S1.M2 | Demostrar que no se pierde nada de `test` | cada archivo tocado por `test` explicado | `evidencia/h4-nada-se-pierde.txt` | HECHO |
+| H4.S1.M3 | #961 y #940: absorbidos o no | veredicto con prueba | `evidencia/h4-prs.txt` | HECHO |
 | H4.S1.M4 | Compilar y probar | BUILD SUCCESSFUL o fallos listados | `./gradlew check` | TODO |
 | H4.S1.M5 | Controles locales | `testBarrido` y `verificar_criterios` corridos | salida | TODO |
 

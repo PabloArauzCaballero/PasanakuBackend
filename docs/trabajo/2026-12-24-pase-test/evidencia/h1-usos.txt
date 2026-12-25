@@ -1,0 +1,19 @@
+# Usos en codigo de produccion (63f1ed691) de la columna borrada
+63f1ed691:servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDelGrupoRepositorio.java:49:                       estado, monto_objetivo, monto_recaudado, cupos_morosos)
+# Quien llama a generar()
+63f1ed691:servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69IniciarGrupo.java:198:            calendario.generar(dsl, grupoId, reloj.hoy());
+# RLS: inserciones que la base rechaza con rol real
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EmitirTokenDeInvitacion.java:106:                INSERT INTO identidad.token_verificacion
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/RenovarSesion.java:223:                INSERT INTO identidad.token_verificacion
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/AccesoRepositorio.java:138:                .from(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:23:                .from(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:43:        return dsl.update(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:65:        var pendientes = dsl.update(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:78:        return dsl.insertInto(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:92:                .from(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:107:        return dsl.update(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/InformeDeAccesosRepositorio.java:89:                .from(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturaDeUsuariosInternos.java:138:                .from(FACTOR_MFA)
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/TokensDeCuentaRepositorio.java:94:                        INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito,
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:94:                    "INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito, hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en, expira_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id, clave_idempotencia, longitud, firma_hmac, uso_unico) VALUES (?, NULL, ?, 'OTP', ?, ?, 'HMAC-SHA256', 'CORREO', ?, 'EMITIDO', ?::timestamptz, ?::timestamptz, 0, ?, 0, ?::inet, ?, ?, ?, 6, ?, true)",
+63f1ed691:servicios/identidad/src/main/java/bo/aportaya/identidad/socios/infraestructura/TokensDeInvitacionDeSocio.java:141:                INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito,
