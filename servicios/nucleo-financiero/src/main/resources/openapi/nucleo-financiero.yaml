@@ -1612,8 +1612,8 @@ paths:
       operationId: verOperacionContable         # CU-192 (3.1.0)
       summary: Una operacion con plata, sus movimientos y su asiento, o por que no lo tiene
       description: >-
-        Siempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Para
-        ENTREGA el libro solo sabe si llego su asiento. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
+        Siempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Una
+        ENTREGA de antes de que el pozo saliera de la billetera solo dice si llego su asiento. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
       parameters:
         - { name: clase, in: path, required: true, schema: { $ref: '#/components/schemas/ClaseDeOperacion' } }
         - { name: operacionId, in: path, required: true, schema: { type: string, format: uuid } }

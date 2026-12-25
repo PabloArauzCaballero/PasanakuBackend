@@ -40,15 +40,19 @@ import org.springframework.stereotype.Component;
 public class ControlContableRepositorio {
 
     /**
-     * {@code coincide}: el asiento es en la moneda del movimiento y su debe y su haber son su importe. El de una devolucion del
+     * {@code coincide}: el asiento es en la moneda del movimiento y lo que mueve entre cuentas es su importe. Se mira lo que queda
+     * en cada cuenta y no la suma del debe: en una cobertura el fondo pone la cuota y le nace la deuda del moroso, asi que su cuenta
+     * aparece dos veces y el debe suma el doble. El de una devolucion del
      * fondo cubre a varias personas, asi que se compara con la suma de los movimientos que nacieron de ese mismo fondo.
      */
     private static final String CON_COINCIDENCIA =
             """
             SELECT x.*, CASE WHEN x.asiento_id IS NULL THEN NULL ELSE
-                     (SELECT count(*) > 0 AND bool_and(mc.moneda = x.moneda)
-                             AND sum(mc.debe) = x.esperado AND sum(mc.haber) = x.esperado
-                        FROM nucleo_financiero.movimiento_contable mc WHERE mc.asiento_id = x.asiento_id) END AS coincide
+                     (SELECT count(*) > 0 AND bool_and(c.en_la_moneda)
+                             AND sum(greatest(c.neto, 0)) = x.esperado AND sum(greatest(-c.neto, 0)) = x.esperado
+                        FROM (SELECT bool_and(mc.moneda = x.moneda) AS en_la_moneda, sum(mc.debe - mc.haber) AS neto
+                                FROM nucleo_financiero.movimiento_contable mc WHERE mc.asiento_id = x.asiento_id
+                               GROUP BY mc.cuenta_id) c) END AS coincide
               FROM (SELECT y.*,
                            CASE WHEN y.tipo = 'DEVOLUCION' AND y.enlazado IS NULL AND y.asiento_id IS NOT NULL THEN
                              (SELECT sum(d.monto_total) FROM nucleo_financiero.transaccion_billetera d

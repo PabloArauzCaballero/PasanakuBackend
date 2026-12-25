@@ -138,6 +138,10 @@ Cuando se controla el período
 Entonces aparece como asiento que no coincide
 Y el que coincide no aparece
 
+Dada una operación real de cada tipo y su reverso
+Cuando se controla
+Entonces ninguna figura como asiento que no coincide
+
 Dados más movimientos sin asiento que los que entran en una página
 Cuando se recorren las páginas
 Entonces salen todos sin repetir ni saltear

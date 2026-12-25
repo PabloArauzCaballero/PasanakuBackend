@@ -84,16 +84,21 @@ public class CU192ControlarElLibro {
                 .toList();
     }
 
-    /** La entrega no mueve billetera aca: el libro solo sabe si su asiento llego. Si no llego, no afirma que falte. */
+    /**
+     * La entrega se compara con su movimiento, como las demas. La que no lo tiene es de antes: el libro solo sabe si su asiento
+     * llego. Si no llego, no afirma que falte.
+     */
     private List<Operacion> entregas(DSLContext dsl, List<UUID> ids) {
         var asientos = control.asientosDeOrigen(dsl, "ENTREGA", ids);
-        return ids.stream()
-                .map(id -> new Operacion(
-                        ClaseDeOperacion.ENTREGA,
-                        id,
-                        asientos.containsKey(id) ? SituacionContable.ASENTADA : SituacionContable.SIN_MOVIMIENTO,
-                        Optional.ofNullable(asientos.get(id)),
-                        List.of()))
+        return deBilletera(dsl, ClaseDeOperacion.ENTREGA, ids).stream()
+                .map(o -> o.movimientos().isEmpty() && asientos.containsKey(o.id())
+                        ? new Operacion(
+                                o.clase(),
+                                o.id(),
+                                SituacionContable.ASENTADA,
+                                Optional.of(asientos.get(o.id())),
+                                List.of())
+                        : o)
                 .toList();
     }
 

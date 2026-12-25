@@ -8,8 +8,8 @@ public enum ClaseDeOperacion {
     RETIRO("ORDEN_RETIRO"),
     COMPRA("COMPRA_A_ALIADO"),
     APORTE("OBLIGACION_APORTE"),
-    /** No mueve billetera en este servicio: su asiento llega por evento con {@code origen_tipo = ENTREGA}. */
-    ENTREGA(null),
+    /** Las de antes de que el pozo saliera de la billetera solo tienen su asiento, con {@code origen_tipo = ENTREGA}. */
+    ENTREGA("ENTREGA_FONDO"),
     TRANSFERENCIA("TRANSFERENCIA_P2P"),
     INVERSION("ORDEN_INVERSION"),
     RESCATE("RESCATE_INVERSION"),
@@ -36,6 +36,7 @@ public enum ClaseDeOperacion {
             case "RETIRO" -> RETIRO;
             case "COMPRA_A_ALIADO" -> COMPRA;
             case "APORTE_A_GRUPO", "RECARGO_MORA" -> APORTE;
+            case "ENTREGA_DE_FONDO" -> ENTREGA;
             case "TRANSFERENCIA_P2P" -> TRANSFERENCIA;
             case "INVERSION" -> INVERSION;
             case "RESCATE_INVERSION" -> RESCATE;
