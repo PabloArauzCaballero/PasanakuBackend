@@ -55,3 +55,36 @@ publicidad: test 133, webTest 202, contractTest 17
 tarifas: test 83, webTest 114, contractTest 0
 transparencia: test 61, webTest 76, contractTest 4
 total 4046 pruebas, 0 fallas, 0 omitidas
+
+$ sobre la union con la corrida 5 (3d06cb02) y el codigo final: comun-datos y comun-web {check,integrationTest}, nucleo-financiero y aportes {check,integrationTest}, todos los servicios {test,webTest,contractTest} y testBarrido
+BUILD SUCCESSFUL in 20m 53s
+comun-datos: test 2, integrationTest 21
+comun-web: test 113, webTest 74, integrationTest 19
+aportes: test 132, webTest 154, integrationTest 419, contractTest 6
+auditoria: test 93, webTest 101
+conversaciones: test 10, webTest 122
+cumplimiento: test 49, webTest 142, contractTest 4
+entregas: test 108, webTest 128, contractTest 8
+erp: test 16, webTest 52
+garantia: test 168, webTest 98, contractTest 8
+grupos: test 157, webTest 244, contractTest 10
+identidad: test 286, webTest 248, contractTest 25
+inversiones: test 36, webTest 38, contractTest 23
+kyc: test 25, webTest 101, contractTest 13
+notificaciones: test 208, webTest 93
+nucleo-financiero: test 175, webTest 196, integrationTest 1070, contractTest 19
+organizador: test 20, webTest 67
+publicidad: test 133, webTest 202, contractTest 17
+tarifas: test 83, webTest 114
+transparencia: test 61, webTest 76, contractTest 4
+total 5791 pruebas, 0 fallas
+verificar_eventos_sin_oyente rc=0
+verificar_porcentajes rc=0
+verificar_boveda rc=0
+verificar_seguridad rc=0
+verificar_criterios rc=0
+verificar_matriz_negativa rc=0
+verificar_contratos_limites rc=0
+verificar_narrativas rc=0
+verificar_rol_real rc=0
+verificar_identidad_local rc=0
