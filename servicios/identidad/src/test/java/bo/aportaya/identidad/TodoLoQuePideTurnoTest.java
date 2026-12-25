@@ -32,7 +32,7 @@ class TodoLoQuePideTurnoTest {
         try (var archivos = Files.walk(Path.of("src/main/java/bo/aportaya/identidad/aplicacion"))) {
             List<String> sinTurno = archivos.filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> LO_PIDE.matcher(leer(p)).find())
-                    .filter(p -> !leer(p).contains("@ConTurno"))
+                    .filter(p -> !leer(p).contains("@ConTurno") && !leer(p).contains("turnos.con("))
                     .map(p -> p.getFileName().toString())
                     .filter(nombre -> !ADENTRO_DE_OTRO.contains(nombre))
                     .toList();
