@@ -322,6 +322,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 174 | TEST | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | T1, F1 |
 | 175 | PRODUCCIÓN | Todo adaptador bancario pasa una prueba de contrato: misma clave en cada reintento, respuesta perdida y rechazo tardío | E1, E4 |
 | 176 | TEST | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | E16 |
+| 177 | PRODUCCIÓN | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | E17, E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
