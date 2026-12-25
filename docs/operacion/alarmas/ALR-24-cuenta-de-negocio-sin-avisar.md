@@ -5,26 +5,27 @@ Escala a: `SYSTEMS_ADMIN`. Los dos reciben el aviso en la campana del backoffice
 
 ## Síntomas
 
-- `publicidad` cambió la cuenta donde cobra un negocio y no encontró a quién mandarle el aviso.
+- `publicidad` cargó o cambió la cuenta donde cobra un negocio y nadie del negocio podía recibir el aviso.
 
 ## Diagnóstico
 
-1. En los registros de `publicidad`, buscar el aviso sin destinatario: trae el identificador del negocio.
-2. Ver quién pidió el cambio y cuándo.
+1. En los registros de `publicidad`, buscar «nadie del negocio puede recibir el aviso»: trae el identificador del negocio y si fue `ALTA` o `CAMBIO`.
+2. `ALTA`, y el negocio todavía no tiene personas activas: es esperable. Comprobar que la invitación salió.
+3. `CAMBIO`: tratarlo como posible fraude.
 
 ## Acciones seguras
 
-- Llamar al negocio por un contacto que ya se tenía **antes** del cambio.
-- Si no lo pidió, frenar sus cobros y seguir el procedimiento de incidentes de seguridad.
+- Confirmar el cambio con el negocio por un contacto que ya se conocía, **nunca** por uno que venga en el pedido de cambio.
+- Si el negocio no lo reconoce, pedirle a Cumplimiento que lo frene antes de que termine la espera de la cuenta nueva.
 
 ## Recuperación
 
-- Cargarle al negocio un contacto que reciba los avisos.
+- Que el negocio tenga al menos una persona activa que reciba los avisos.
 
 ## Validación
 
-- El negocio confirmó la cuenta. Pasadas 24 horas sin otro caso la alarma se apaga.
+- El negocio confirmó la cuenta. La alarma se apaga 24 horas después del último caso.
 
 ## Escalamiento
 
-- En el momento si el negocio dice que no fue: es el patrón de fraude más barato que hay.
+- En el momento a Cumplimiento si el negocio dice que no fue: cambiar la cuenta y cobrar enseguida es el fraude más común.

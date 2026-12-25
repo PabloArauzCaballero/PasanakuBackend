@@ -36,10 +36,8 @@ class AlarmasPorMetricasContratoTest {
             "aportaya_mayor_consumo_encendido",
             "aportaya_transparencia_control_del_sello_asientos_sin_sellar",
             "aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos",
-            // transparencia (control de cadenas, E6) y publicidad (E3, en su -h2): contador o medida, la regla admite
-            // las dos.
+            // transparencia (control de cadenas, E6) y publicidad (E3, en su -h2).
             "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos",
-            "aportaya_publicidad_cuenta_de_negocio_sin_destinatario",
             "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total",
             // identidad (E13).
             "identidad_avisos_sin_superusuario_total");

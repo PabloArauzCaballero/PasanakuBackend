@@ -482,10 +482,10 @@ reglas:
 
   - id: ALR-24
     nombre: cuenta_de_negocio_sin_avisar
-    aviso: "Cambió la cuenta donde cobra un negocio y no se le pudo avisar a nadie. Confirmalo con el negocio antes de que cobre."
+    aviso: "Se cargó o cambió la cuenta donde cobra un negocio y no se le pudo avisar a nadie. Revisalo antes de que cobre."
     enlace: /tablero
     descripcion: >-
-      publicidad cambio la cuenta de cobro de un negocio y no encontro a quien avisarle. Si el cambio no lo pidio el negocio, sus
+      En las ultimas 24 horas publicidad cargo o cambio la cuenta de cobro de un negocio y no encontro a quien avisarle. Si el cambio no lo pidio el negocio, sus
       ventas se le pagan a otro.
     severidad: CRITICA
     responsable_rol: TESORERIA
@@ -493,9 +493,9 @@ reglas:
     evento_notificable: OPERACION_NEGOCIO_SIN_AVISAR
     runbook: docs/operacion/alarmas/ALR-24-cuenta-de-negocio-sin-avisar.md
     fuente: prometheus
-    # Como contador suena 24 horas desde cada aumento (ver ALR-17); como medida, mientras no vuelva a cero.
+    # Contador (E3): suena 24 horas desde cada aumento. La resta con `offset`, como en ALR-17.
     detector: |
-      ceil(sum(((aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total - aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total offset 24h) >= 0 or aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total) or aportaya_publicidad_cuenta_de_negocio_sin_destinatario) > 0)
+      ceil(sum((aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total - aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total offset 24h) >= 0 or aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total) > 0)
 
   - id: ALR-25
     nombre: cotizacion_por_vencer

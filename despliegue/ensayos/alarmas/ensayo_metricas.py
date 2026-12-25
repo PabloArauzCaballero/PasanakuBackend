@@ -21,7 +21,7 @@ SUENA, CALLA, SIN_MEDIDA = "suena", "calla", "sin medida"
 
 COMPRAS, ERRORES = "aportaya_publicidad_compras_trabadas", "aportaya_errores_cliente_descartados_total"
 SUPER = "identidad_avisos_sin_superusuario_total"
-NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
+NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
 LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_control_del_sello_"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
@@ -54,10 +54,10 @@ CASOS = [
     ("ALR-17", "nunca falto: el contador no existe", "5m", {}, {600: CALLA}),
     ("ALR-17", "falto una vez: suena un dia y se apaga", "5m", {SUPER: f"_x20 1x{DIA * 2}"}, {90: CALLA, 110: SUENA, 1400: SUENA, 1700: CALLA}),
     ("ALR-17", "un reinicio vuelve el contador a cero y falta otra vez", "5m", {SUPER: f"3x{DIA * 2} 1x{DIA}"}, {2700: CALLA, 2900: SUENA}),
-    ("ALR-24", "nadie cambio nada: la medida no existe", "5m", {}, {600: CALLA}),
-    ("ALR-24", "como contador: suena un dia desde el caso y se apaga", "5m", {NEGOCIO + "_total": f"_x20 1x{DIA * 2}"},
+    ("ALR-24", "nadie cambio nada: el contador no existe", "5m", {}, {600: CALLA}),
+    ("ALR-24", "suena un dia desde el caso y se apaga", "5m", {NEGOCIO: f"_x20 1x{DIA * 2}"},
      {90: CALLA, 110: SUENA, 1400: SUENA, 1700: CALLA}),
-    ("ALR-24", "como medida: suena mientras quede alguno", "5m", {NEGOCIO: f"0x20 2x{DIA * 2} 0x20"}, {90: CALLA, 110: SUENA, 1700: SUENA, 3040: CALLA}),
+    ("ALR-24", "un reinicio vuelve el contador a cero y pasa otra vez", "5m", {NEGOCIO: f"3x{DIA * 2} 1x{DIA}"}, {2700: CALLA, 2900: SUENA}),
     ("ALR-26", "corre todos los dias", "5m", {CADENAS: f"0x{DIA} 86400x{DIA} 172800x{DIA} 259200x{DIA}"}, {1700: CALLA, 3000: CALLA, 5000: CALLA}),
     ("ALR-26", "dejo de correr despues del primer dia", "5m", {CADENAS: f"3600x{DIA * 4}"}, {1500: CALLA, 1700: SUENA, 5000: SUENA}),
     ("ALR-26", "siempre falla algun grupo: NaN desde el despliegue", "5m", {CADENAS: f"NaNx{DIA * 3}"}, {1200: CALLA, 1700: SUENA}),

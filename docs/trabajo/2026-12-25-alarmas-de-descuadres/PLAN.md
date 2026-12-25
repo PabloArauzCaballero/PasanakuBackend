@@ -26,20 +26,20 @@
 | Un control diario recorre las cadenas sin contar como consulta pública | Si no, la alarma depende de que un curioso mire |
 
 ## H1 — Lo que no cuadra llega a alguien
-**CA:** Dado un descuadre o una cadena alterada, cuando el sistema lo detecta, entonces hay un incidente abierto y una alarma encendida hasta que se resuelve. **DoD:** abajo. **Estado:** EN CURSO
+**CA:** Dado un descuadre o una cadena alterada, cuando el sistema lo detecta, entonces hay un incidente abierto y una alarma encendida hasta que se resuelve. **DoD:** abajo. **Estado:** HECHO
 
 SIMULACION-65 (E3 y E15 no subieron todavía lo suyo): aceptado = el hecho abre su incidente. limite = el mismo hecho repetido, dos a la vez, reaparece después de resuelto. invalido = evento sin sobre o de un tipo que no es de la lista.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `tarifas`: el descuadre no se pierde | El cierre se rechaza igual y el evento queda | prueba con base, rojo antes | TODO |
-| H1.S2.M1 | Origen del incidente y unicidad en la base | Un solo incidente abierto por hecho | prueba con base | TODO |
-| H1.S2.M2 | Consumidor en `auditoria` | Repetido, simultáneo y reaparecido, como en la simulación | prueba con base | TODO |
-| H1.S2.M3 | Pactos de los cinco eventos | Productor y consumidor cumplen el pacto | prueba de contrato | TODO |
-| H1.S3.M1 | Control diario de cadenas | Encuentra un bloque alterado y no toca las consultas | prueba con base | TODO |
-| H1.S4.M1 | ALR-21, 22 y 23 sobre los incidentes | Suenan con uno abierto y callan al resolverlo | base real | TODO |
-| H1.S4.M2 | ALR-24 (negocio sin avisar), ALR-25 (cotización) y ALR-26 (control de cadenas detenido) | Suenan y callan con series inventadas | `ensayo_metricas.py` | TODO |
-| H1.S5.M1 | Suites, guardias, recorrido real, reporte y PR | En verde | suites | TODO |
+| H1.S1.M1 | `tarifas`: el descuadre no se pierde | El cierre se rechaza igual y el evento queda | prueba con base, rojo antes | HECHO |
+| H1.S2.M1 | Origen del incidente y unicidad en la base | Un solo incidente abierto por hecho | prueba con base | HECHO |
+| H1.S2.M2 | Consumidor en `auditoria` | Repetido, simultáneo y reaparecido, como en la simulación | prueba con base | HECHO |
+| H1.S2.M3 | Pactos de los cinco eventos | Productor y consumidor cumplen el pacto | prueba de contrato | HECHO |
+| H1.S3.M1 | Control diario de cadenas | Encuentra un bloque alterado y no toca las consultas | prueba con base | HECHO |
+| H1.S4.M1 | ALR-21, 22 y 23 sobre los incidentes | Suenan con uno abierto y callan al resolverlo | base real | HECHO |
+| H1.S4.M2 | ALR-24 (negocio sin avisar), ALR-25 (cotización) y ALR-26 (control de cadenas detenido) | Suenan y callan con series inventadas | `ensayo_metricas.py` | HECHO |
+| H1.S5.M1 | Suites, guardias, recorrido real, reporte y PR | En verde | suites | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |
