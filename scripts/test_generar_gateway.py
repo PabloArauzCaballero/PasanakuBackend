@@ -929,7 +929,8 @@ class GenerarGatewayTest(unittest.TestCase):
         cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
         self.assertEqual({r["name"] for r in cortan},
                          {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion",
-                          "gateway--verificacion-de-prueba-fuera-de-produccion"})
+                          "gateway--verificacion-de-prueba-fuera-de-produccion",
+                          "gateway--erp-pagar-factura-fuera-de-produccion", "gateway--erp-registrar-cobro-fuera-de-produccion"})
         for r in cortan:
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
@@ -1020,7 +1021,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     # --- H3.S2.M7: toda ruta solo-TEST (no solo el simulador) queda fuera del borde de produccion ---------------
     def test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia(self):
-        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba"})
+        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba",
+                                                                        "erp-pagar-factura", "erp-registrar-cobro"})
         uuid = "00000000-0000-4000-8000-000000000000"
         for ruta in gg.RUTAS_SOLO_TEST:
             camino = _camino_ejemplo(ruta["camino"])
@@ -1047,6 +1049,11 @@ class GenerarGatewayTest(unittest.TestCase):
                        f"/cuentas-bancarias/{uuid}/verificacion-de-pruebas", f"/cuentas-bancarias/{uuid}/verificacion"):
             servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
             self.assertEqual(servicio, "entregas", camino)
+        # Lo vecino del ERP tambien: se cierran pagar y cobrar, no consultar, registrar ni aprobar.
+        for camino in ("/erp/facturas-de-proveedor", f"/erp/facturas-de-proveedor/{uuid}/aprobacion", "/erp/cuentas-por-cobrar",
+                       f"/erp/cuentas-por-cobrar/{uuid}", "/erp/presupuestos"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "erp", camino)
 
     def test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera(self):
         original = gg.RUTAS_SOLO_TEST
