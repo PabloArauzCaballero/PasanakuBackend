@@ -30,6 +30,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 |---|---|---|---|---|
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1), E2 `-h7` | **`true`**, con las dos partes en el mismo pase | Queda en `true`. Con `true` y la app sin `-h7` nadie puede cargar la cuenta donde cobra: por eso la guía para si falta esa pieza. `false` es solo para probar #1073 antes de que entre `-h7`; en producción impide arrancar |
+| `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR` | no | #1081 | Nada. `true` solo durante el paso 7-D, y después `false` | Queda en `false`. Si queda en `true`, publica avisos de más en cada arranque |
 | `PUBLICIDAD_ENTREGA_PEPPER` | 🔒 | #977 | 32 caracteres o más | Nadie puede entregar una compra (503) y a los 7 días el dinero vuelve al cliente |
 | `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |

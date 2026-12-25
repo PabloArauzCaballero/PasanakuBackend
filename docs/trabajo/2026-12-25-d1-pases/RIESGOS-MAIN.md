@@ -72,3 +72,19 @@ servidor de Kafka.
 es de 0 archivos. Son copias de evidencias y arreglos que ya están en `dev`.
 
 Evidencia: `evidencia/osv-main-contra-dev.txt` y `evidencia/versiones-main-contra-dev.txt`.
+
+## 7. Retiros pendientes en la base de `main`
+
+`dev` quitó el estado `EN_REVISION`, que esperaba una segunda firma. Si queda un retiro así, el esquema nuevo frena sin cambiar nada. **Lo resuelve una persona antes del pase**, nunca
+un guion. Consulta previa, que tiene que salir **vacía** (la escribió E1; no la corrimos contra una base real de `main`):
+
+```sql
+SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS importe,
+       count(*) FILTER (WHERE r.estado = 'VIGENTE') AS con_retencion_vigente
+  FROM nucleo_financiero.orden_retiro o LEFT JOIN nucleo_financiero.retencion_saldo r ON r.id = o.retencion_id
+ WHERE o.estado IN ('EN_REVISION', 'AUTORIZADA') GROUP BY o.estado, o.moneda ORDER BY 1, 3;
+```
+
+- **`EN_REVISION`:** rechazarlo en la versión vieja, por alguien distinto de quien lo pidió. Eso libera el saldo, y la persona vuelve a pedirlo después del pase.
+- **No pasarlo a `AUTORIZADA`:** en `main` nadie paga esas órdenes, y la versión nueva sí las tomaría.
+- **Si ya hay una `AUTORIZADA`:** parar y avisar a E1. No hay una salida clara para ese caso.

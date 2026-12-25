@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 94 de las 107 condiciones siguen abiertas.
+> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 100 de las 113 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -83,6 +83,9 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- **El asiento contable de las entregas en el ensayo completo.** El guion del ensayo llevaba `CONSUMO_DE_ASIENTOS_HABILITADO=false` y TEST lo lleva en `true` (lo encontró E10). T2 corrige
+  el guion; el ensayo final se repite con esa versión y con las variables comparadas contra las de TEST.
+- El paso 7-D (#1081): no se ejercitó.
 - El ensayo sobre la copia no se corrió en un servidor, y la base de prueba pesa 37 MB.
 - La prueba de correo se ensayó contra un Gmail simulado, y su lectura de Coolify no se corrió contra uno real.
 - El orden de #1034, #1035 y #1036 se verificó por partes. El pase entero con ese `dev` se ensaya junto con el `dev` final.

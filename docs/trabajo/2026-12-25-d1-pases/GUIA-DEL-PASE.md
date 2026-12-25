@@ -463,6 +463,15 @@ Q
 - **`USD a BOB`** la baja sola `tarifas` de la página del Banco Central, a las 8 y a las 12. Vale cinco días. Si dice `AVISAR`, el pase puede seguir, pero no se cobran comisiones con
   tarifa en dólares hasta que se cargue: avisar a quien opera `tarifas`.
 
+**Ancho de las columnas de avisos.** Con menos de 255, hay teléfonos que no podrían recibir avisos:
+
+```bash
+sql -tAc "SELECT table_name || '.' || column_name || ': ' || coalesce(character_maximum_length::text, 'sin tope') FROM information_schema.columns WHERE table_schema = 'notificaciones' AND (table_name, column_name) IN (('canal_vinculado', 'identificador'), ('envio_notificacion', 'destinatario'), ('lista_supresion', 'identificador')) ORDER BY 1" | tee respaldos/anchos-antes-del-pase.txt
+```
+
+Tienen que salir las tres, y se anota cuánto dicen. Si dicen `150` no frena: el esquema nuevo las ensancha. El paso 3-B compara **todas** las columnas de la base, y después del paso 6
+las tres tienen que decir `255`.
+
 **Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
 
 ```bash
@@ -663,7 +672,8 @@ Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
 ## Paso 6-C · Sellado de los grupos que quedaron pendientes
 
 Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, siguiendo
-`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos.
+`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos. Si el pase no trae #995, el comando de reproceso solo
+arranca agregándole `-e SERVER_PORT=-1`.
 
 ## Paso 7 · Comprobar
 
@@ -690,6 +700,15 @@ Tiene que salir: `0` dos veces.
 en algunas pantallas hasta que se renueve sola, hasta 14 minutos. No es una falla del pase.
 
 Desde ahora, asignar los roles `ANALISTA_CUMPLIMIENTO` o `COMPLIANCE_ANALYST` pide la aprobación de **otra persona**.
+
+Avisar además a estas áreas, si el pase trae esos cambios de E13. Rige con la sesión nueva:
+
+| Área | Qué cambia |
+|---|---|
+| Tesorería | **Deja de conciliar la custodia** (#1082). Avisarle antes del pase |
+| Contabilidad | Concilia la custodia (#1082) |
+| Gerencia de finanzas | Puede acreditar recargas (#1082) |
+| Cumplimiento | Responder un requerimiento de la autoridad lleva dos personas: una prepara y otra aprueba (`-h10`) |
 
 **Interruptores.** El valor que cada servicio leyó de verdad, no el que dice Coolify:
 
@@ -720,7 +739,7 @@ nombra: sin espacios, mayúsculas ni comillas.
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
-Ninguna puede mostrar un error inesperado. Por último, repetir dos consultas del paso 3: asientos descuadrados en `0`, y tipo de cambio, con `BOB a USD` en `SEGUIR`.
+Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
 
 **Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
 
@@ -779,6 +798,15 @@ Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5).
 - [ ] Hay **al menos una persona en Tesorería y otra distinta en Contabilidad**. Con una sola en los dos lados, hay operaciones que nadie puede terminar.
 - [ ] **Un aviso real a cada superusuario:** cada uno entra una vez con un código de respaldo y confirma que le llegó el aviso a su correo (mirar también correo no deseado). Ese
       código queda gastado. Si a uno no le llega, no pasar al paso 8.
+
+## Paso 7-D · Límites aprobados antes del pase (una sola vez, si el pase trae #1081)
+
+Quien tenía aprobado un límite mayor todavía no lo tiene en su billetera. Con `nucleo-financiero` y `cumplimiento` sanos, seguir `docs/operacion/puesta-al-dia-diligencias.md`:
+
+1. Contar con las dos consultas de ese archivo y guardar el resultado en `respaldos/`.
+2. En Coolify, `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR=true`, y redesplegar `cumplimiento`. Su registro dice cuántas publicó.
+3. Contar de nuevo: `con_decision` tiene que sumar lo mismo que la primera consulta. Si falta alguna, avisar a E1: no se corrige a mano.
+4. **Volver la variable a `false`** y redesplegar.
 
 ## Paso 8 · Volver a prender lo automático
 
