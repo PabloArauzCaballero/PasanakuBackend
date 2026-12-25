@@ -38,7 +38,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
-- [ ] **Condición 185:** la disolución de un grupo y el reemplazo de un integrante tienen su propio interruptor, `REEMPLAZO_Y_DISOLUCION_HABILITADO`, y el traspaso de un cupo tiene el suyo, `TRASPASO_DE_CUPO_HABILITADO`. Los dos van **apagados**. Los trae E12 `-h24`; «piezas del segundo factor», abajo, para si falta alguno.
+- [ ] **Condición 185:** la disolución de un grupo y el reemplazo de un integrante tienen su propio interruptor, `REEMPLAZO_Y_DISOLUCION_HABILITADO`, y el traspaso de un cupo tiene el suyo, `TRASPASO_DE_CUPO_HABILITADO`. Los dos van **apagados**. Los trae #1155 (E12 `-h24`); «piezas del segundo factor», abajo, para si falta alguno.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
 
 Abrir una terminal en el servidor y dejarla abierta hasta el final. Estas líneas preparan los nombres que usan los pasos:
@@ -787,6 +787,15 @@ cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
 avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
 
+**Disoluciones, reemplazos y traspasos ya iniciados** (condiciones 185 y 187). Solo cantidades:
+
+```bash
+git -C repo fetch -q origin claude/d1-pases-20261225
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/salidas-de-grupo-iniciadas.sql | sql -X | tee respaldos/salidas-de-grupo-antes.txt
+```
+
+Si alguna no da `0`, avisar a la orquestadora y a E12: después del pase esos trámites quedan frenados. **Los de la fila 5 los revisa una persona antes de pagar ese turno.** Quien esté autorizado los busca con el mismo filtro.
+
 **Personas aprobadas con la cuenta trabada** (condición 165, de T1). Son solo cantidades; pasárselas a T1:
 
 ```bash
@@ -1143,7 +1152,12 @@ nombra: sin espacios, mayúsculas ni comillas.
 
 - [ ] Registrar o cambiar la cuenta para retirar: **sin código** (con una app sin actualizar) tiene que rechazarla y no guardar nada; con la app nueva pide el código, y entra.
 - [ ] **Reintentos** (condición 181). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
-- [ ] **Intentar disolver un grupo de prueba, reemplazar a un integrante y traspasar un cupo** (condición 185): los tres intentos tienen que ser rechazados, y el grupo queda igual. Si alguno avanza, **parar** y avisar: TEST no se reabre.
+- [ ] **Tres intentos que tienen que ser rechazados** (condición 185), con la sesión de quien administra un grupo de prueba. Los tres dan `422` y «Todavía no está disponible», y el grupo queda igual. Un `404` no sirve de prueba: es que el grupo no es de esa persona.
+      - Disolver: `POST /garantia/grupos/{grupoId}/disolucion` con `{"causal":"CAUSA_GRAVE","motivo":"prueba de instalación"}` → `AP-CU67-07`.
+      - Votar una disolución: `POST /acuerdos`, con la cabecera `Idempotency-Key`, y `{"grupoId":"…","tipo":"DISOLUCION","descripcion":"prueba de instalación","diasVotacion":7}` → `AP-CU63-07`.
+      - Traspasar un cupo: lo mismo con `"tipo":"TRASPASO_CUPO"`, `"referenciaAfectadaId"` (un cupo) y `"usuarioEntranteId"` (otro integrante) → `AP-CU63-09`.
+      - Reemplazar: `POST /incumplimientos/{expedienteId}/reemplazo` → `AP-CU66-09`. Necesita un expediente de mora; si no hay, alcanza con el registro de arranque, abajo.
+      - Si alguno avanza, **parar** y avisar: no se da TEST por abierto.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
 
@@ -1214,15 +1228,14 @@ sin_encender
 Y lo que cada servicio leyó al arrancar. Si uno solo está prendido, o no aparece, **no se abre**:
 
 ```bash
-al_arrancar() { local mal=0 s c l; for s in garantia grupos; do c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); l=$([ -n "$c" ] && docker logs "$c" 2>&1 | grep -oiE 'interruptor aportaya[^ ]*(reemplazo|disolucion|traspaso)[^ ]*' | sort -u)
-  if [ -z "$l" ]; then echo "$s: no figura"; mal=1; else sed "s/^/$s /" <<<"$l"; grep -qv '=false$' <<<"$l" && mal=1; fi; done; [ $mal = 0 ] && echo SEGUIR || echo PARAR; }
+al_arrancar() { local mal=0 l s i c; for l in garantia:garantia.reemplazo-y-disolucion grupos:grupos.reemplazo-y-disolucion grupos:grupos.traspaso-de-cupo; do s=${l%%:*} i=aportaya.${l#*:}.habilitado; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
+  if [ -n "$c" ] && [ "$(docker logs "$c" 2>&1 | grep -oE "interruptor $i=[a-z]*" | tail -1)" = "interruptor $i=false" ]; then echo "$i: apagado"; else echo "$i: prendido, o no figura"; mal=1; fi; done; [ $mal = 0 ] && echo SEGUIR || echo PARAR; }
 al_arrancar
 ```
 
-Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueba con los tres intentos rechazados de la lista de arriba: esto solo mira la configuración.
+Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueban los intentos rechazados de la lista de arriba: esto solo mira la configuración.
 
-**Traspasos de cupo ya hechos** (condición 187). Falta la consulta, que escribe E12: cuántos se ejecutaron y cuántos tienen el turno todavía por cobrar. Esos los revisa una persona **antes** de pagar ese turno. Hasta que la
-consulta esté acá, no empezar.
+**Lo que se inició antes no cambió:** correr otra vez la consulta de salidas de grupo del paso 3, a `respaldos/salidas-de-grupo-despues.txt`. Tiene que dar lo mismo que antes, o menos.
 
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 

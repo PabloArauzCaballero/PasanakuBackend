@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 18:01 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 18:04 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -115,7 +115,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **158** · Identidad tiene topes de correo propios (E17 `-h12`, sin PR)
 - **172** · Una cuota no figura pagada si su plata ya volvió (E11 `-h15`, sin PR)
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (E11 `-h15`, sin PR)
-- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (E12 `-h24`, sin subir)
+- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (E6 `-h26`, sin PR)
 - **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1138 y #1146)

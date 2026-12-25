@@ -22,7 +22,7 @@ ENVIADAS = {'172': 'E11 `-h15`, sin PR', '135': 'E11 `-h15`, sin PR', '7': '#977
             '70': '#1065 ya en `dev`; falta confirmar la parte de E17', '104': '#998 y `e14-liquidacion-publicidad-20261225`', '28': 'E15 `-h18`, sin PR', '30': 'E15 `-h18`, sin PR', '78': '#1074 y E13 `-h13`; quedan 83 tareas que no cierran', '88': '`e18-uif-eventos-20261225`, sin PR',
             '94': '`e14-firma-extra-20261225`, sin PR', '116': 'E13 `-h32` y E7, sin PR', '64-A': 'E7, sin PR', '42': 'E11 `-h15`, sin PR', '52': 'E11 `-h15`, sin PR', '56': 'E13 `-h32`, sin PR',
             '35': 'E17 `-h8`, sin PR', '158': 'E17 `-h12`, sin PR', '129': 'E13 `-h32`, sin PR', '183': 'E6 `-h26`, sin PR', '121-A': '`e14-firma-extra-20261225`, sin PR', '178': 'E11 `-h15`, sin PR',
-            '185': 'E12 `-h24`, sin subir', '181': 'E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4', '48': '#1068, y E13 `-h32`', '93': '#1082, y E13 `-h32`', '105': '#1088; choca con `dev`', '8': '#1076; choca con `dev`',
+            '185': '#1155', '181': 'E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4', '48': '#1068, y E13 `-h32`', '93': '#1082, y E13 `-h32`', '105': '#1088; choca con `dev`', '8': '#1076; choca con `dev`',
             '173': '#1141; choca con `dev`', '176': '#1145', '159': '#1138 y #1146', '132': 'E5 `-h14`, sin PR'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`', '120': 'E7, rama nueva', '53': 'E3 `-h2`', '54': 'E3 `-h2`', '97': 'E3 `-h2`', '63': 'E8 `-h5`',
