@@ -124,7 +124,8 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza: sin concepto para la compra responde 422 AP-CU30-01 (gratuita) y no guarda nada")
+    @DisplayName(
+            "Dada una operación sin su concepto en el tarifario · Cuando se cotiza · Entonces se rechaza con AP-CU30-01 y no se dice que sea gratuita · Y no queda ninguna cotización")
     void sinConcepto() throws Exception {
         UUID tarifario = fixtura.tarifarioVigente(tarifarioCodigo);
         fixtura.activar(tarifario);
@@ -134,6 +135,7 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
 
         assertThat(r.estado()).isEqualTo(422);
         assertThat(r.cuerpo().path("codigo").asText()).isEqualTo("AP-CU30-01");
+        assertThat(r.cuerpo().toString()).doesNotContainIgnoringCase("gratuita");
         assertThat(cotizaciones(retencion)).isZero();
     }
 

@@ -139,23 +139,17 @@ class CotizadorPorHttpTest {
 
     @Test
     @DisplayName(
-            "limite: sin concepto en el tarifario (AP-CU30-01 gratuita) el precio es cero; es un precio, no una falla")
-    void sinConceptoEsGratuita() {
+            "invalido: a la operacion le falta su tarifa (AP-CU30-01): no hay precio, ni para mostrar ni para cobrar")
+    void sinTarifaNoEsGratis() {
         estado.set(422);
-        respuesta.set(
-                "{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"x\",\"detalle\":{\"gratuita\":\"true\"},\"trazaId\":\"t\"}");
-
-        var cotizacion = cotizador
-                .cotizar(
-                        "RECARGA_ACREDITADA",
-                        UUID.randomUUID(),
-                        Dinero.de("500.00", Moneda.BOB),
-                        UUID.randomUUID().toString())
-                .orElseThrow();
-
-        assertThat(cotizacion.gratuita()).isTrue();
-        assertThat(cotizacion.id()).isEmpty();
-        assertThat(cotizacion.total()).isEqualTo(Dinero.cero(Moneda.BOB));
+        // Tambien si un tarifas anterior todavia dice «gratuita»: el precio lo da un concepto, no su ausencia.
+        for (String detalle : new String[] {"", ",\"detalle\":{\"gratuita\":\"true\"}"}) {
+            respuesta.set("{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"x\",\"trazaId\":\"t\"" + detalle + "}");
+            assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), "k"))
+                    .isEmpty();
+            assertThat(cotizador.costoDe("RETIRO_EJECUTADO", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), "k"))
+                    .isEmpty();
+        }
     }
 
     @Test

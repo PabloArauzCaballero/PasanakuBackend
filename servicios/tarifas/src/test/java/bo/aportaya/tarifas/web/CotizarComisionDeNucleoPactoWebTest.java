@@ -151,7 +151,7 @@ class CotizarComisionDeNucleoPactoWebTest {
     }
 
     @Test
-    @DisplayName("pacto · limite: sin concepto para la compra responde 422 AP-CU30-01, que nucleo lee como comision 0")
+    @DisplayName("pacto · limite: sin concepto para la compra responde 422 AP-CU30-01, que nucleo no lee como precio")
     void sinConcepto() throws Exception {
         JsonNode i = interaccion("sin-concepto");
         when(cu30.cotizar(any(), any()))

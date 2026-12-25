@@ -283,6 +283,30 @@
           "precio_incluye_impuesto": true,
           "orden_aplicacion": 14,
           "activo": true
+        },
+        {
+          "tarifario_id": {
+            "$ref": "tarifario",
+            "codigo": "GENERAL",
+            "version": 1
+          },
+          "hecho_generador_id": {
+            "$ref": "catalogo_hecho_generador",
+            "codigo": "COMPRA_A_ALIADO"
+          },
+          "codigo": "COM_COMPRA",
+          "nombre_comercial": "Venta en la tienda",
+          "descripcion_usuario": "Vender en la tienda no tiene comisión.",
+          "metodo_calculo": "GRATUITO",
+          "base_calculo": "SIN_BASE",
+          "sujeto_obligado": "PAGADOR_DE_LA_OPERACION",
+          "forma_cobro": "DEBITO_DE_BILLETERA",
+          "momento_cobro": "AL_DEVENGAR",
+          "gravado_iva": false,
+          "gravado_it": false,
+          "precio_incluye_impuesto": true,
+          "orden_aplicacion": 15,
+          "activo": true
         }
       ]
     },
