@@ -1,7 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.HechoContable;
-import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
@@ -71,26 +70,7 @@ public class CU103FacturaDeProveedor {
 
     @Transactional
     public SalidaFactura registrar(EntradaFactura entrada, ContextoSesion ctx) {
-        // R-CTB-15: la aprueba otra persona, con aprobarFacturaDeProveedor.
-        if (entrada.aprobar()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(103, 8),
-                    "Quien carga una factura no la aprueba: la tiene que aprobar otra persona.");
-        }
-        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
-            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
-        });
-        if (entrada.ivaDeclarado() != null
-                && (entrada.ivaDeclarado().signum() < 0
-                        || entrada.ivaDeclarado().compareTo(entrada.monto()) >= 0
-                        || entrada.ivaDeclarado().stripTrailingZeros().scale() > 2)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(103, 13),
-                    "El IVA que dice la factura va con dos decimales y es menor que su total.");
-        }
-        if (entrada.vencimiento().isBefore(entrada.emision())) {
-            throw new ErrorDeNegocio(CodigoError.de(103, 3), "Una factura no puede vencer antes de emitirse.");
-        }
+        ControlesDeLaFactura.comprobar(entrada);
 
         return datos.conContexto(ctx, dsl -> {
             var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
@@ -127,14 +107,7 @@ public class CU103FacturaDeProveedor {
                         entrada.ivaDeclarado());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
-                if (String.valueOf(e.getMessage()).contains("fk_factura_proveedor_cuenta_gasto_id")) {
-                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "Esa cuenta de gasto no existe.");
-                }
-                // uq_factura_proveedor_numero: la misma factura cargada dos veces se
-                // paga dos veces.
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 3),
-                        "Ese proveedor ya tiene registrada la factura " + entrada.numeroFactura() + ".");
+                throw ControlesDeLaFactura.explicar(e, entrada.numeroFactura());
             }
 
             // La ejecucion presupuestaria sube con la factura: si no hay partida para
