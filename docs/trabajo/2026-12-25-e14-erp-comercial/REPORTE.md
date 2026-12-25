@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 24 / 33 — 72,7 %.**
+> **AVANCE: 29 / 37 — 78,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -29,6 +29,10 @@
 | H2.S2.M20 | Repetir una reconfirmación por un corte de red ya no da un rechazo | `:servicios:erp:integrationTest` | PASS: [recorrido-real.txt](./evidencia/recorrido-real.txt) |
 | H2.S3.M7 | Las anulaciones recorridas contra el ERP real, cada persona en su navegador | `playwright test -c playwright.erp-real.config.ts` | PASS, misma evidencia; encontró dos defectos, corregidos |
 | H2.S3.M8 | Donde no se registran pagos ni cobros, la pantalla lo dice y no ofrece el botón | mismo comando | PASS, misma evidencia |
+| H2.S3.M1 y M9 | Tesorería y Finance Manager entran a Compras, pagan, cobran y anulan; Contabilidad carga, aprueba y anula facturas | `playwright test -c playwright.erp-real.config.ts roles` | PASS contra el ERP real: [roles-y-presupuesto.txt](./evidencia/roles-y-presupuesto.txt) |
+| H2.S2.M21 | Anular una factura devuelve su presupuesto, una sola vez y aunque el mes haya cerrado | `:servicios:erp:integrationTest` | PASS, misma evidencia |
+| H2.S2.M22 | No se anula lo que tiene dinero de antes, y una devolución del banco respalda un solo pago | mismo comando | PASS, misma evidencia |
+| H2.S3.M10 | Un control del CI falla si el ERP y Kong no coinciden sobre pagos y cobros | `verificar_dinero_del_erp.py` | PASS con la lista de #1018; sin ella falla, como debe |
 
 ## A medias
 ninguna
@@ -36,7 +40,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (9 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (8 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -52,9 +56,9 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
 - La lista de proveedores todavía no tiene pantalla: la usan las altas de H2.S3.
-- Contra el ERP real se recorrieron las anulaciones de facturas y pagos, y el aviso de ambiente sin pagos. El ingreso lo da un emisor de ensayo: identidad, el gateway y el libro no participan. El resto de las pantallas, y anular una cuenta por cobrar, se probaron con respuestas simuladas.
+- Contra el ERP real se recorrieron las anulaciones de facturas y pagos, y el aviso de ambiente sin pagos. El ingreso lo da un emisor de ensayo: identidad, el gateway y el libro no participan. También el ciclo de cada rol sembrado y la cuenta por cobrar. Cargar facturas todavía no tiene pantalla: el recorrido las carga por el servicio.
 - El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Un asiento cuyo mes no existe hace que el cierre se rechace y lo diga; probado con #1029 y esa rama, repitiendo la consulta del libro en la prueba ([cierre-unido-con-e15-29.txt](./evidencia/cierre-unido-con-e15-29.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
-- `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano y nada controla todavía que coincidan.
+- `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano, y el control del CI falla si no coinciden.
 
 ## Desvíos del plan
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
@@ -77,6 +81,10 @@ Hasta conectar los asientos, el balance y el cierre del mes no incluyen compras,
 Un cobro mal cargado no se puede anular todavía: CU-210 cubre facturas, pagos y cuentas por cobrar. Va en la entrega 2, con su contra-asiento.
 
 La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efectivo; está corregido en `-h5`.
+
+La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos y cobros falla.
+
+Una factura gasta en todas las partidas con su cuenta y su mes, sin mirar el centro de costo. Es de antes: dos áreas con la misma cuenta suman el mismo gasto. No se tocó; hay que decidirlo con Contabilidad. Las facturas cargadas antes de este cambio no tienen registrado qué gastaron: al anularlas, su presupuesto no vuelve solo.
 
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.

@@ -1,0 +1,21 @@
+Rama claude/e14-erp-comercial-20261225-h5, commit dd83d2f8d.
+
+ERP real (PostgreSQL 16 con svc_erp, Kafka 3.9.1), con los permisos exactos de cada rol sembrado. El token lo da un emisor de ensayo.
+$ npx playwright test -c playwright.erp-real.config.ts --trace off roles
+  ✓ Contabilidad carga y aprueba; TESORERIA paga y anula el pago; Contabilidad anula la factura
+  ✓ TESORERIA: abre una cuenta por cobrar, la cobra una vez, y anula entre dos la que se abrió mal
+  ✓ Contabilidad carga y aprueba; FINANCE_MANAGER paga y anula el pago; Contabilidad anula la factura
+  ✓ FINANCE_MANAGER: abre una cuenta por cobrar, la cobra una vez, y anula entre dos la que se abrió mal
+  ✓ AUDITOR_INTERNO: no abre Compras ni Cobros, y el servidor le niega pagar
+  ✓ SOPORTE: no abre Compras ni Cobros, y el servidor le niega pagar
+  6 passed
+Primera corrida: 2 en rojo. Al volver de «Anulaciones», la lista de cuentas por cobrar quedaba vieja. Corregido, con su prueba.
+$ … anulaciones → 4 passed
+
+$ ./gradlew :servicios:erp:{testBarrido,test,webTest,integrationTest} :plataforma:comun-pruebas:{test,testBarrido}
+BUILD SUCCESSFUL
+$ ng test (contabilidad y nucleo) → 571 passed
+SQL nuevo dos veces sobre una base con el esquema de dev: rc=0. Humo: 167 OK, 0 fallas.
+
+$ python3 scripts/verificar_dinero_del_erp.py --self-test → 11 casos, 0 fallas
+Con la lista de #1018 (5362aacbc): OK. Con la lista de hoy: 2 fallas, producción y staging, porque el borde todavía deja pasar.
