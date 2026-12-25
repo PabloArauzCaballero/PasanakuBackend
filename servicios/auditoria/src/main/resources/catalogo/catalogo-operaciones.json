@@ -34730,7 +34730,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Abrir un desafio de segundo factor para una operacion sensible",
-    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).",
+    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `abrirDesafioDeStepUp`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

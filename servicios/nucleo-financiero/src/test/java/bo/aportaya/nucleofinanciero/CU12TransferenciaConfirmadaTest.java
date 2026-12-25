@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
@@ -36,7 +37,7 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
         String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
         return enviar(
                 persona,
-                "/billetera/transferencias",
+                post("/billetera/transferencias"),
                 clave,
                 """
                 {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
@@ -59,7 +60,8 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
     }
 
     private UUID destino() {
-        var r = enviar(persona, "/billetera/transferencias/destino", null, "{\"tipo\":\"ALIAS\",\"valor\":\"ana.qr\"}");
+        var r = enviar(
+                persona, post("/billetera/transferencias/destino"), null, "{\"tipo\":\"ALIAS\",\"valor\":\"ana.qr\"}");
         assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
         assertThat(r.json().path("destinatario").asText()).startsWith("****").hasSize(8);
         return UUID.fromString(r.json().path("destinoDeConfirmacion").asText());
@@ -138,7 +140,7 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
         otros.contesta(ALIAS, 404, "{}");
         assertThat(enviar(
                                 persona,
-                                "/billetera/transferencias/destino",
+                                post("/billetera/transferencias/destino"),
                                 null,
                                 "{\"tipo\":\"ALIAS\",\"valor\":\"nadie\"}")
                         .codigo())

@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
@@ -27,7 +28,7 @@ class CU13CompraConfirmadaTest extends BaseConRolReal {
     private UUID destino(UUID cual, UUID deQuien) {
         var r = enviar(
                 persona,
-                "/billetera/compras/destino",
+                post("/billetera/compras/destino"),
                 null,
                 "{\"publicacionId\":\"" + cual + "\",\"socioComercialId\":\"" + deQuien + "\"}");
         assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
@@ -49,7 +50,7 @@ class CU13CompraConfirmadaTest extends BaseConRolReal {
     private Http retener(String motivo, UUID clave, String monto, String confirmacion) {
         return enviar(
                 persona,
-                "/billetera/retenciones",
+                post("/billetera/retenciones"),
                 clave,
                 """
                 {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"motivo":"%s",

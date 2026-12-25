@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
@@ -47,7 +48,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
             case TRANSFERENCIA ->
                 enviar(
                         persona,
-                        "/billetera/transferencias",
+                        post("/billetera/transferencias"),
                         clave,
                         """
                         {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
@@ -56,7 +57,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
             case COMPRA ->
                 enviar(
                         persona,
-                        "/billetera/retenciones",
+                        post("/billetera/retenciones"),
                         clave,
                         """
                         {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"motivo":"COMPRA_A_ALIADO",

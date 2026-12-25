@@ -23,7 +23,8 @@ final class EsperaTrasReinscribir {
     static void exigirCumplida(
             Datos datos, AccesoRepositorio accesos, Duration plazo, Instant ahora, ContextoSesion ctx) {
         OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(plazo);
-        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se aplicaba.
+        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se
+        // aplicaba.
         boolean enEspera = datos.conContexto(
                 ctx, dsl -> Datos.comoSistema(dsl, () -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)));
         if (!enEspera) {
@@ -37,7 +38,9 @@ final class EsperaTrasReinscribir {
                 reinscrito
                         .<Map<String, Object>>map(r -> Map.of(
                                 "habilitadoDesde",
-                                r.plus(plazo).withOffsetSameInstant(ZoneOffset.UTC).toString()))
+                                r.plus(plazo)
+                                        .withOffsetSameInstant(ZoneOffset.UTC)
+                                        .toString()))
                         .orElseGet(Map::of));
     }
 }
