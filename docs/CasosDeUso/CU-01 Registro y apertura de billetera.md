@@ -128,6 +128,10 @@ export const ErroresCU01 = {
   // El codigo de correo del alta (POST /usuarios/verificaciones/correo); los dos traen `detalle.desde`
   CODIGOS_DE_LA_RED_AL_TOPE: 'AP-CU01-15',
   CODIGOS_DEL_ALTA_AL_TOPE: 'AP-CU01-16',
+  // Antes de mirar ninguna cuenta; los tres traen `detalle.campo` (R-SEG-31)
+  FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-17',
+  MENOR_DE_EDAD: 'AP-CU01-18',
+  NOMBRE_INVALIDO: 'AP-CU01-19',
 } as const
 ```
 
@@ -149,6 +153,9 @@ export const ErroresCU01 = {
 | `LIMITE_DEL_PILOTO` | Ya están ocupadas las plazas del piloto: por ahora no se abren cuentas nuevas |
 | `CODIGOS_DE_LA_RED_AL_TOPE` | Desde esa red ya se pidieron los códigos de las últimas 24 horas; dice desde cuándo volver a pedir |
 | `CODIGOS_DEL_ALTA_AL_TOPE` | Entre todas las altas ya salieron los códigos de las últimas 24 horas; dice desde cuándo volver a pedir |
+| `FECHA_DE_NACIMIENTO_INVALIDA` | La fecha falta, es futura o de hace más de 120 años |
+| `MENOR_DE_EDAD` | No tiene los años que pide `aportaya.identidad.edad-minima` (18, y nunca menos) |
+| `NOMBRE_INVALIDO` | Nombre o apellido vacío, o sin ninguna letra |
 
 ## Contrato · `openapi/kyc.yaml`
 
