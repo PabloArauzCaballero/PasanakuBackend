@@ -126,7 +126,7 @@ class CU19IdempotenciaTest extends BaseDeAportes {
         var ctx = contextoDe(usuario);
         var primera = pedir(pago, "40.00", "clave-base", ctx);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> dsl.execute(
+        assertThatThrownBy(() -> transaccionDelDueno.execute(t -> dslFixtura.execute(
                         """
                         INSERT INTO aportes.reembolso
                             (pago_id, monto, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud)

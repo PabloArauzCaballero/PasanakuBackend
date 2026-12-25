@@ -158,6 +158,6 @@ class CU04SinEnumeracionTest extends BaseDeCU04 {
     }
 
     private static String telefonoUnico() {
-        return "+5917" + String.format("%07d", Math.floorMod(UUID.randomUUID().getLeastSignificantBits(), 10_000_000L));
+        return TelefonosDePrueba.unico();
     }
 }

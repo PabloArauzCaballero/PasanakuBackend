@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.SorteoVerificable;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU61VerificarSorteo.PaqueteDeSorteo;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado.EntradaCertificado;
@@ -88,7 +89,7 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
                             "Hecho sintetico",
                             true,
                             OffsetDateTime.now(ZoneOffset.UTC)),
-                    soporte()));
+                    ComoElServicio.operador(soporte())));
         }
 
         assertThat(contar("SELECT count(*)::int FROM transparencia.evento_reputacion WHERE usuario_id = ?", usuario))

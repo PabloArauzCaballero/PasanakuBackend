@@ -38,7 +38,7 @@ class CU41CuadreTest extends BaseDeCumplimiento {
         uif.tipoDeCambio("BOB", "0.143678");
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
         ctx = ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /** Una carga sin declaracion: solo se detecta el umbral y se la pide. */
@@ -93,7 +93,7 @@ class CU41CuadreTest extends BaseDeCumplimiento {
 
         // El equivalente en dolares y el tipo de cambio guardado tienen que reproducir
         // el monto original: sin eso el registro no se puede auditar.
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT monto, monto_equivalente_usd, tipo_cambio_aplicado
                   FROM cumplimiento.registro_operacion_relevante WHERE transaccion_id = ?

@@ -91,7 +91,7 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
         // El periodo 1 se genera ANTES de que venza (reloj en su fecha de inicio): nada que pasar a mora todavia.
         procesar(evento(periodo(p, p.periodoId(), 1, LIMITE_1, GRACIA_1)), el(LIMITE_1.minusDays(20)));
         UUID periodo2 = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES (?, ?, 2, ?, ?, ?, ?, 'ABIERTO', ?, 0)
                 """,
@@ -109,7 +109,8 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
     List<UUID> cuotasDelUno(Grupo g) {
         List<UUID> ids = new ArrayList<>();
         for (var c : g.p().cupos()) {
-            ids.add(dsl.fetchOne(
+            ids.add(dslFixtura
+                    .fetchOne(
                             "SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ? AND cupo_id = ?",
                             g.p().periodoId(),
                             c.cupoId())
@@ -120,13 +121,14 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
 
     /** Dato de prueba: la cuota ya pagada (como superusuario de la fixtura; el cobro tiene sus propias pruebas). */
     void pagada(UUID obligacionId) {
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE aportes.obligacion_aporte SET monto_pagado = monto_esperado, estado = 'PAGADO' WHERE id = ?",
                 obligacionId);
     }
 
     String estado(UUID obligacionId) {
-        return dsl.fetchOne("SELECT estado FROM aportes.obligacion_aporte WHERE id = ?", obligacionId)
+        return dslFixtura
+                .fetchOne("SELECT estado FROM aportes.obligacion_aporte WHERE id = ?", obligacionId)
                 .get(0, String.class);
     }
 

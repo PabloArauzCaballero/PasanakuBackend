@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -62,7 +61,7 @@ class CU08StepUpConRolRealTest {
     @Test
     @DisplayName("rls: con el rol real del servicio, exigir step-up consume la evidencia sin 42501")
     void consumeConElRolReal() {
-        UUID operador = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID operador = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
 
         exigirComoServicio(operador, jti);
@@ -74,7 +73,7 @@ class CU08StepUpConRolRealTest {
     @Test
     @DisplayName("rls: con el rol real del servicio, la misma evidencia en un segundo acto se rechaza con AP-CU08-09")
     void segundoUsoConElRolReal() {
-        UUID operador = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID operador = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
         exigirComoServicio(operador, jti);
 

@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.Aplicacion;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.stream.Stream;
 import org.jooq.DSLContext;
@@ -147,7 +147,6 @@ class ArranqueControlDeAccesosTest {
     }
 
     private static Connection conexion() throws SQLException {
-        var base = BaseDePrueba.contenedor();
-        return DriverManager.getConnection(base.getJdbcUrl(), base.getUsername(), base.getPassword());
+        return ComoElServicio.dueno().getConnection();
     }
 }

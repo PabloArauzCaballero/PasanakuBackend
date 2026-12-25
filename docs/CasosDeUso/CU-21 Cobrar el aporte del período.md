@@ -123,6 +123,10 @@ export const ErroresCU21 = {
   CALENDARIO_NO_DISPONIBLE: 'AP-CU21-09',
   LO_FIJA_EL_SERVIDOR: 'AP-CU21-10',
   OPERACION_RETIRADA: 'AP-CU21-11',
+  COMISION_NO_DISPONIBLE: 'AP-CU21-12',
+  CONFIRMACION_REQUERIDA: 'AP-CU21-13',
+  CONFIRMACION_INVALIDA: 'AP-CU21-14',
+  SALDO_NO_VERIFICABLE: 'AP-CU21-15',
 } as const
 ```
 
@@ -130,7 +134,8 @@ export const ErroresCU21 = {
 | --- | --- |
 | `OBLIGACION_NO_VIGENTE` | Está anulada, condonada o ya saldada |
 | `MONTO_NO_COINCIDE` | No coincide con lo esperado y el grupo no acepta parcial |
-| `SALDO_INSUFICIENTE` | Paga con saldo y no le alcanza |
+| `SALDO_INSUFICIENTE` | Paga con saldo y no le alcanza para el pendiente. Se comprueba antes de cobrar: no queda ningún pago |
+| `SALDO_NO_VERIFICABLE` | (`AP-CU21-15`) `nucleo-financiero` no contesta cuánto tiene: no se cobra y se puede reintentar |
 | `PERIODO_CERRADO` | El período ya se liquidó, o no está abierto al generar las obligaciones |
 | `RECAUDO_INCONSISTENTE` | El período no tiene obligaciones, o mezcla monedas, al medir el recaudo |
 | `OBLIGACION_AJENA` | La obligación no es de quien paga |
@@ -139,6 +144,9 @@ export const ErroresCU21 = {
 | `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
 | `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
+| `COMISION_NO_DISPONIBLE` | (`AP-CU21-12`) `tarifas` no informa la comisión: no se emite la orden de cobro |
+| `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
+| `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
 
 ## Descomposición atómica
 

@@ -32,7 +32,7 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
 
     private bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.EntradaRegistro nueva() {
         int n = SECUENCIA.incrementAndGet();
-        return entrada("+5916" + n, String.valueOf(n), true, true);
+        return entrada(TelefonosDePrueba.unico(), String.valueOf(n), true, true);
     }
 
     @Test

@@ -88,7 +88,7 @@
 | H5.S1.M4 | Variables en el compose | compose generado sin diferencias | `generar_compose.py` | HECHO |
 
 ## H6 — Cierre
-**CA:** otra persona lo revisa y el usuario sabe cómo entrar. **DoD:** gates y reporte. **Estado:** A MEDIAS (falta la revisión de R4 y el artifact de capturas)
+**CA:** otra persona lo revisa y el usuario sabe cómo entrar. **DoD:** gates y reporte. **Estado:** A MEDIAS (falta H6.S1.M7)
 ### H6.S1 — Documentación y gates
 **CA:** gates en verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -96,7 +96,7 @@
 | H6.S1.M1 | ADR-092 y CU-194 a 197 | bóveda y criterios sin errores | `verificar_boveda.py`, `verificar_criterios.py` | HECHO |
 | H6.S1.M2 | Guía de ingreso paso a paso | variables, orden y qué ver en cada paso | lectura de `docs/operacion/ingreso-al-backoffice.md` | HECHO |
 | H6.S1.M3 | Regresión de identidad y backoffice | 0 fallos | Gradle y `test:front` | HECHO |
-| H6.S1.M4 | Capturas en tres anchos y dos temas | miradas, sin versionar | Playwright | A MEDIAS: miradas; falta ver el artifact del CI de #988 |
+| H6.S1.M4 | Capturas en tres anchos y dos temas | miradas, sin versionar | Playwright | HECHO |
 | H6.S1.M6 | Recuperación real con dos personas, desde la pantalla (agregada tras R4) | aprueba otra, se corta la sesión, 24 h sin firmar | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
 | H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | BLOQUEADO: `notificaciones` lo suprime; ningún servicio registra el correo como canal verificado. Lo destraba el dueño de `notificaciones` (DECISION_REQUIRED: quién lo registra) |
 | H6.S1.M5 | Recorrido real con el servicio, la base, Kafka y el navegador (agregada en curso) | una persona invitada por la siembra entra con su autenticador | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
