@@ -91,7 +91,7 @@ public class CU139ComprarAAliado {
         this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion, espera.consultarTras());
         this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion, avisos);
         var aMedias = new ComprasAMediasRepositorio();
-        this.cierre = new CierreDeCompra(this, compras, aMedias, billetera, avisos);
+        this.cierre = new CierreDeCompra(this, compras, aMedias, billetera, avisos, espera.primera());
         this.pendientes = new PendientesDeCompra(this, aMedias, entrega, cierre, espera, avisos, diasDeRetencion);
     }
 

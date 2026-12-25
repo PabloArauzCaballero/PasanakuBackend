@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.infraestructura;
 import bo.aportaya.publicidad.dominio.CompraTrabada;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +16,7 @@ public final class ComprasAMediasRepositorio {
     /**
      * Las que quedaron a medias y ya les toca: entregas confirmadas sin pagar (con las
      * {@code PAGO_FALLIDO} de antes de separar una falla pasajera de un rechazo: se prueban de nuevo), cancelaciones pedidas sin liberar y las que
-     * nunca supieron si su saldo se aparto (recien desde {@code sinSaber}). Primero la que hace mas que espera.
+     * nunca supieron si su saldo se aparto (recien desde {@code sinSaber}), y las cerradas sin cargo que hay que volver a mirar. Primero la que hace mas que espera.
      */
     public List<Compra> aMedias(
             DSLContext dsl, OffsetDateTime ahora, OffsetDateTime quietasDesde, OffsetDateTime sinSaber, int tope) {
@@ -25,6 +26,8 @@ public final class ComprasAMediasRepositorio {
                          WHERE (estado = 'ENTREGA_CONFIRMADA'
                                 OR (estado = 'PAGO_FALLIDO' AND motivo_cierre = 'RECHAZADA')
                                 OR (estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL)
+                                OR (estado = 'RECHAZADA' AND proximo_intento_en IS NOT NULL
+                                    AND (motivo_cierre = 'SIN_RESPUESTA' OR retencion_id IS NOT NULL))
                                 OR (estado = 'PENDIENTE_RETENCION' AND creada_en < ?::timestamptz))
                            AND (proximo_intento_en <= ?::timestamptz
                                 OR (proximo_intento_en IS NULL AND actualizada_en <= ?::timestamptz))
@@ -39,16 +42,17 @@ public final class ComprasAMediasRepositorio {
 
     /**
      * Las que alguien tiene que mirar: un pago rechazado por regla, una entrega sin pagar o una cancelacion sin devolver desde
-     * antes de cierto momento, o una compra sin respuesta con demasiados intentos. La alarma las cuenta y Operaciones las
+     * antes de cierto momento, una compra sin respuesta con demasiados intentos, o una cerrada con su saldo sin devolver. La alarma las cuenta y Operaciones las
      * lista desde aca: no pueden discrepar.
      */
     private static final String TRABADAS =
             """
             WITH trabada AS (
                 SELECT c.id, c.socio_comercial_id, c.intentos_de_cierre, c.ultimo_error, c.proximo_intento_en,
-                       CASE c.estado WHEN 'RETENIDA' THEN 'DEVOLVER_AL_CLIENTE'
-                                     WHEN 'PENDIENTE_RETENCION' THEN 'SABER_SI_SE_APARTO'
-                                     ELSE 'PAGAR_AL_NEGOCIO' END AS paso,
+                       CASE WHEN c.estado = 'RECHAZADA' AND c.retencion_id IS NULL THEN 'SABER_SI_SE_APARTO'
+                            WHEN c.estado IN ('RETENIDA', 'RECHAZADA') THEN 'DEVOLVER_AL_CLIENTE'
+                            WHEN c.estado = 'PENDIENTE_RETENCION' THEN 'SABER_SI_SE_APARTO'
+                            ELSE 'PAGAR_AL_NEGOCIO' END AS paso,
                        CASE c.estado WHEN 'RETENIDA' THEN c.cancelacion_pedida_en
                                      WHEN 'PENDIENTE_RETENCION' THEN c.creada_en
                                      ELSE COALESCE(c.entregada_en, c.actualizada_en) END AS desde,
@@ -57,7 +61,10 @@ public final class ComprasAMediasRepositorio {
                  WHERE c.estado = 'PAGO_FALLIDO'
                     OR (c.estado = 'ENTREGA_CONFIRMADA' AND COALESCE(c.entregada_en, c.actualizada_en) <= ?::timestamptz)
                     OR (c.estado = 'RETENIDA' AND c.cancelacion_pedida_en <= ?::timestamptz)
-                    OR (c.estado = 'PENDIENTE_RETENCION' AND c.intentos_de_cierre >= ?))
+                    OR (c.estado = 'PENDIENTE_RETENCION' AND c.intentos_de_cierre >= ?)
+                    OR (c.estado = 'RECHAZADA' AND c.proximo_intento_en IS NOT NULL
+                        AND ((c.retencion_id IS NOT NULL AND c.actualizada_en <= ?::timestamptz)
+                             OR (c.motivo_cierre = 'SIN_RESPUESTA' AND c.intentos_de_cierre >= ?))))
             """;
 
     private static final String CUANTAS = TRABADAS + "SELECT count(*)::int FROM trabada";
@@ -71,7 +78,7 @@ public final class ComprasAMediasRepositorio {
             """;
 
     public int trabadas(DSLContext dsl, int intentos, OffsetDateTime hasta) {
-        return dsl.fetchOne(CUANTAS, hasta, hasta, intentos).get(0, Integer.class);
+        return dsl.fetchOne(CUANTAS, hasta, hasta, intentos, hasta, intentos).get(0, Integer.class);
     }
 
     /** De la que lleva mas tiempo a la que menos. Sin nada de quien compro. */
@@ -81,6 +88,8 @@ public final class ComprasAMediasRepositorio {
         return dsl.fetch(
                         CUALES,
                         hasta,
+                        hasta,
+                        intentos,
                         hasta,
                         intentos,
                         marca,
@@ -117,6 +126,39 @@ public final class ComprasAMediasRepositorio {
                         """,
                         fallidos,
                         proximo,
+                        compraId)
+                == 1;
+    }
+
+    /** Una compra ya cerrada tiene saldo apartado: se anota cual, una vez, para devolverlo. */
+    public boolean saldoPorDevolver(
+            DSLContext dsl, UUID compraId, UUID retencionId, OffsetDateTime proximo, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET retencion_id = ?::uuid, intentos_de_cierre = 0, proximo_intento_en = ?::timestamptz,
+                               actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado = 'RECHAZADA' AND retencion_id IS NULL
+                        """,
+                        retencionId,
+                        proximo,
+                        ahora,
+                        compraId)
+                == 1;
+    }
+
+    /** No aparecio nada: se mira una vez mas al cumplirse {@code ultima} desde el cierre; si ya paso, no se mira mas. */
+    public boolean revisarPorUltimaVez(DSLContext dsl, UUID compraId, OffsetDateTime ahora, Duration ultima) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET intentos_de_cierre = 0, proximo_intento_en =
+                               CASE WHEN ?::timestamptz < actualizada_en + ?::interval THEN actualizada_en + ?::interval END
+                         WHERE id = ?::uuid AND estado = 'RECHAZADA' AND retencion_id IS NULL
+                        """,
+                        ahora,
+                        ultima.toString(),
+                        ultima.toString(),
                         compraId)
                 == 1;
     }

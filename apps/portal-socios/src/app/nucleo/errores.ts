@@ -14,7 +14,7 @@ export type ErrorTraducido = {
   detalle?: Record<string, unknown>
 }
 
-const CATALOGO: Readonly<Record<string, string>> = {
+export const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-01': 'El correo o la clave no coinciden. Revisalos y probá de nuevo.',
   'AP-CU04-02': 'Tu cuenta quedó bloqueada por intentos fallidos. Esperá unos minutos o pedí ayuda a quien te invitó.',
   'AP-CU04-03': 'Falta el código de tu aplicación de autenticación.',
@@ -74,7 +74,17 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU168-04': 'Tu negocio llegó al máximo de sucursales.',
 }
 
+/** La clave de idempotencia ya está en uso, o el servidor cortó por tiempo: solo con estos estados. */
+const DE_LA_CLAVE: Readonly<Record<string, string>> = {
+  '409 AP-CU00-01': 'Un envío anterior quedó registrado con otros datos. Actualizá la pantalla y revisá antes de repetir.',
+  '409 AP-CU00-02': 'Tu pedido anterior todavía se está procesando. Esperá unos segundos.',
+  '503 AP-CU00-03': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
+  '503 AP-CU00-04': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
+}
+
 export function mensajeDe(codigo: string | undefined, estado: number): string {
+  const deLaClave = DE_LA_CLAVE[`${estado} ${codigo}`]
+  if (deLaClave) return deLaClave
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
   switch (estado) {
     case 401: return 'Tu sesión venció. Volvé a ingresar.'
@@ -100,9 +110,9 @@ export function mensajeDeTiempoAgotado(escritura: boolean): string {
  */
 export const sirveReintentar = (e: Pick<ErrorTraducido, 'estado'>): boolean => ![403, 404, 501].includes(e.estado ?? -1)
 
-/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx). Lo escrito se conserva y reintentar es seguro. */
+/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx, o 409 `AP-CU00-*`: la clave ya está en uso). */
 export function sinConfirmar(e: ErrorTraducido): boolean {
-  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500)
+  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500 || (e.estado === 409 && e.codigo?.startsWith('AP-CU00-')))
 }
 
 /** Para las pruebas: lo mismo que entrega el interceptor a partir de un cuerpo de error del contrato. */

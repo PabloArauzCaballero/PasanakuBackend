@@ -69157,7 +69157,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Las compras con dinero apartado que alguien tiene que mirar",
-    "explicacionNegocio": "Para Tesoreria y Soporte (`BILLETERA_VER_TERCEROS`). Son las mismas que cuenta la alarma: entregas sin pagar y cancelaciones sin devolver desde hace mas de 10 minutos, pagos rechazados y compras sin respuesta. De la mas antigua a la mas nueva. Sin datos de quien compro.",
+    "explicacionNegocio": "Para Tesoreria y Soporte (`BILLETERA_VER_TERCEROS`). Son las mismas que cuenta la alarma: entregas sin pagar y cancelaciones sin devolver desde hace mas de 10 minutos, pagos rechazados, compras sin respuesta y compras cerradas con su saldo sin devolver. De la mas antigua a la mas nueva. Sin datos de quien compro.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarComprasTrabadas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

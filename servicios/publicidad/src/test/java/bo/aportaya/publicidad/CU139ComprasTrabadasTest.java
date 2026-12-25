@@ -125,4 +125,33 @@ class CU139ComprasTrabadasTest extends BaseDeCompras {
                 .extracting(CompraTrabada::paso)
                 .isEqualTo("DEVOLVER_AL_CLIENTE");
     }
+
+    @Test
+    @DisplayName("compensa: una compra cerrada con su saldo sin devolver aparece con ese paso, y se va al devolverse")
+    void cerradaConSaldo() {
+        String clave = UUID.randomUUID().toString();
+        nucleo.retenerSinContestar = true;
+        assertThatThrownBy(() -> comprar(clave, oferta, "120.00")).isInstanceOf(RuntimeException.class);
+        adelanto = Duration.ofMinutes(3);
+        cu139.retomar(500);
+        UUID compra = idPorClave(clave);
+        nucleo.apartaTarde(compra);
+        nucleo.alLiberar = Resultado.NO_DISPONIBLE;
+        adelanto = Duration.ofMinutes(70);
+        cu139.retomar(500);
+        assertThat(todas()).noneMatch(t -> t.compraId().equals(compra));
+
+        adelanto = Duration.ofMinutes(81);
+        assertThat(todas())
+                .filteredOn(t -> t.compraId().equals(compra))
+                .singleElement()
+                .satisfies(t -> {
+                    assertThat(t.paso()).isEqualTo("DEVOLVER_AL_CLIENTE");
+                    assertThat(t.seReintentaSola()).isTrue();
+                });
+
+        nucleo.alLiberar = Resultado.HECHO;
+        cu139.retomar(500);
+        assertThat(todas()).noneMatch(t -> t.compraId().equals(compra));
+    }
 }

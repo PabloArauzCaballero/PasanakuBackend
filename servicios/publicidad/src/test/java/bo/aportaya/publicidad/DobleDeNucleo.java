@@ -81,6 +81,18 @@ final class DobleDeNucleo implements BilleteraDeCompras {
         return Respuesta.hecho(retencion, a.expiraEn());
     }
 
+    /** Un pedido viejo que nucleo termina tarde, y cuya respuesta no recibe nadie. */
+    UUID apartaTarde(UUID compraId) {
+        UUID retencion = UUID.randomUUID();
+        retenciones.put(claveDeRetener(compraId), retencion);
+        return retencion;
+    }
+
+    private static String claveDeRetener(UUID compraId) {
+        return UUID.nameUUIDFromBytes(("retener:" + compraId).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString();
+    }
+
     @Override
     public Consulta consultar(UUID compraId) {
         if (consultaInesperada) {
@@ -89,9 +101,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
         if (consultaCaida || alRetener == Resultado.NO_DISPONIBLE) {
             return Consulta.de(Consulta.Hallazgo.NO_DISPONIBLE, "HTTP_404");
         }
-        UUID retencion = retenciones.get(
-                UUID.nameUUIDFromBytes(("retener:" + compraId).getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                        .toString());
+        UUID retencion = retenciones.get(claveDeRetener(compraId));
         if (retencion == null) {
             return Consulta.de(Consulta.Hallazgo.NINGUNA, "");
         }

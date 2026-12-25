@@ -83631,7 +83631,8 @@
     "ix_compra_a_aliado_pendientes",
     "ck_compra_a_aliado_cancelacion",
     "ck_compra_a_aliado_intentos",
-    "ix_compra_a_aliado_cancelandose"
+    "ix_compra_a_aliado_cancelandose",
+    "ix_compra_a_aliado_por_revisar"
    ],
    "columnas": [
     {
@@ -83973,7 +83974,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose, ix_compra_a_aliado_por_revisar.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

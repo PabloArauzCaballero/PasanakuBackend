@@ -75,7 +75,7 @@ const FILTROS: Segmento[] = [
   styles: `:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     /* Un título válido sin espacios (hasta 120 caracteres) se parte en la celda en vez de ensanchar la página (R0-637 H3). */
     .ajusta { overflow-wrap: anywhere; min-width: 0; }
-    .pila { display: grid; justify-items: start; gap: var(--s1); min-width: 0; }
+    .pila { display: grid; justify-items: start; text-align: start; gap: var(--s1); min-width: 0; }
     .sub { font: var(--t-ayuda); color: var(--text-3); }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     ap-selector-segmentado { max-width: 100%; overflow-x: auto; }`,

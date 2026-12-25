@@ -79,7 +79,7 @@ export class ConfirmacionDeEntrega {
     if ('falta' in leido) return this.falta.set(leido.falta)
     this.enviando.set(true)
     this.error.set(null)
-    this.api.confirmarEntrega(v.compraId, leido.codigo, this.clave.valor()).subscribe({
+    this.api.confirmarEntrega(v.compraId, leido.codigo, this.clave.valor(v.compraId)).subscribe({
       next: (venta) => this.terminar({ venta, pagada: venta.estado === 'PAGADA' }),
       error: (e: ErrorTraducido) => {
         if (e.codigo === 'AP-CU139-09') return this.terminar({ venta: v, pagada: false })
