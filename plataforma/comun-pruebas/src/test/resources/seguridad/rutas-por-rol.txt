@@ -3,7 +3,6 @@
 #   servicio Clase a-mano ROL        la clase nombra el rol fuera de esas anotaciones
 # La lista solo puede achicarse: RutasPorRolContratoTest falla si aparece una linea nueva.
 conversaciones ArmadoDeTickets a-mano SOPORTE
-conversaciones LadoDeTicket a-mano SOPORTE
 cumplimiento ColasDeCumplimientoWeb.listarActasDeComite OFICIAL_CUMPLIMIENTO
 cumplimiento ColasDeCumplimientoWeb.listarEventosDeRiesgo RESPONSABLE_RIESGOS
 cumplimiento ColasDeCumplimientoWeb.listarIncidentesDeSeguridad RESPONSABLE_SEGURIDAD
