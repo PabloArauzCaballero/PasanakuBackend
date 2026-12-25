@@ -49,6 +49,7 @@ class ArranqueProduccionTest {
         // Produccion no arranca con el libro apagado ni con el mapeo de cuentas sin confirmar
         // (GuardiaDeCuentasLogicas).
         registro.add("CONSUMO_DE_ASIENTOS_HABILITADO", () -> "true");
+        registro.add("CONSUMO_DE_SOCIOS_HABILITADO", () -> "true");
         registro.add("CUENTAS_LOGICAS_APTO_PRODUCCION", () -> "true");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("APORTAYA_CORS_ORIGENES", () -> "https://app.aportaya.bo");

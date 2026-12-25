@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -21,6 +22,7 @@ class GuardiaDeCuentasLogicasTest {
 
     private static final String ASIENTOS = "aportaya.contabilidad.consumo-de-asientos.habilitado";
     private static final String APORTES = "aportaya.contabilidad.consumo-de-aportes.habilitado";
+    private static final String SOCIOS = "aportaya.contabilidad.consumo-de-socios.habilitado";
     private static final String APTO = "aportaya.contabilidad.cuentas-logicas.apto-produccion";
 
     private static ApplicationContextRunner en(String perfil) {
@@ -141,5 +143,17 @@ class GuardiaDeCuentasLogicasTest {
         en("local").withPropertyValues(ASIENTOS + "=true", APTO + "=false").run(c -> assertThat(c)
                 .hasNotFailed());
         assertThat(salida).doesNotContain("el libro contable no se entera");
+    }
+
+    @ParameterizedTest(name = "«{0}» -> {1}")
+    @CsvSource(
+            ignoreLeadingAndTrailingWhitespace = false,
+            value = {"true,1", "TRUE,1", "false,0", "1,0", "on,0", "true ,0", "'',0"})
+    @DisplayName("informa el consumo de socios como lo ve Spring, para que la alarma del libro apagado tambien lo mire")
+    void informaElDeSocios(String valor, double esperado) {
+        con(en("local").withPropertyValues(ASIENTOS + "=true"), SOCIOS, valor)
+                .run(c -> assertThat(medida(c, "socios")).isEqualTo(esperado));
+        en("local").withPropertyValues(ASIENTOS + "=true").run(c -> assertThat(medida(c, "socios"))
+                .isZero());
     }
 }

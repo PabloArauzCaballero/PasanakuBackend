@@ -24,7 +24,8 @@ import org.springframework.stereotype.Component;
  *   <li><b>En todos lados</b> la medida {@code aportaya.mayor.consumo_encendido} dice 1 o 0 por consumo: la mira ALR-12.
  * </ul>
  *
- * <p>Un perfil que no se reconoce cuenta como produccion, y el valor se lee igual que los consumidores ({@link Interruptores}). El consumo de socios no se vigila: nace apagado por decision.
+ * <p>Un perfil que no se reconoce cuenta como produccion, y el valor se lee igual que los consumidores ({@link Interruptores}). El de
+ * socios se informa aca y lo exige {@link GuardiaDeAsientosDeSocios}.
  */
 @Component
 class GuardiaDeCuentasLogicas {
@@ -36,6 +37,7 @@ class GuardiaDeCuentasLogicas {
     GuardiaDeCuentasLogicas(
             @Value("${aportaya.contabilidad.consumo-de-asientos.habilitado:false}") String asientos,
             @Value("${aportaya.contabilidad.consumo-de-aportes.habilitado:true}") String aportes,
+            @Value("${aportaya.contabilidad.consumo-de-socios.habilitado:false}") String socios,
             @Value("${aportaya.contabilidad.cuentas-logicas.apto-produccion:false}") boolean aptoProduccion,
             Environment entorno,
             ObjectProvider<MeterRegistry> medidas) {
@@ -46,16 +48,21 @@ class GuardiaDeCuentasLogicas {
                         "aportes", new Consumo("CONSUMO_DE_APORTES_HABILITADO", aportes)))
                 .forEach((nombre, consumo) -> {
                     exigir(nombre, consumo, produccion);
-                    medidas.ifAvailable(registro -> Gauge.builder(MEDIDA, () -> consumo.encendido() ? 1 : 0)
-                            .description("1 si el registro contable automatico de ese consumo esta encendido; 0 si no")
-                            .tag("consumo", nombre)
-                            .register(registro));
+                    medir(medidas, nombre, consumo);
                 });
+        medir(medidas, "socios", new Consumo("CONSUMO_DE_SOCIOS_HABILITADO", socios));
         if (produccion && !aptoProduccion) {
             throw new IllegalStateException("El mapeo de cuentas logicas no esta declarado apto para produccion"
                     + " (CUENTAS_LOGICAS_APTO_PRODUCCION). Contabilidad tiene que confirmar los codigos; con esa confirmacion se"
                     + " declara en true. Apagar el consumo no es una salida: la plata se moveria sin asentarse.");
         }
+    }
+
+    private static void medir(ObjectProvider<MeterRegistry> medidas, String nombre, Consumo consumo) {
+        medidas.ifAvailable(registro -> Gauge.builder(MEDIDA, () -> consumo.encendido() ? 1 : 0)
+                .description("1 si el registro contable automatico de ese consumo esta encendido; 0 si no")
+                .tag("consumo", nombre)
+                .register(registro));
     }
 
     private static void exigir(String nombre, Consumo consumo, boolean produccion) {
