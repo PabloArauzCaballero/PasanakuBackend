@@ -56,6 +56,57 @@ class CU145DifundirMiembrosTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
+            "cuadre de la puesta al día: los vínculos que ya existían, de un negocio aprobado antes, se avisan una vez con su estado, también el revocado")
+    void losQueYaExistian() {
+        UUID socio = socioActivoConProducto();
+        UUID antiguo = vinculado(socio, "ADMIN");
+        UUID exIntegrante = vinculado(socio, "ATENCION");
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET estado = 'REVOCADO' WHERE usuario_id = ?",
+                exIntegrante);
+        // Como quedaron antes de este cambio: sin version y sin marca de avisado.
+        for (UUID u : java.util.List.of(antiguo, exIntegrante)) {
+            fixtura.transaction(t -> {
+                t.dsl().execute("SET LOCAL session_replication_role = replica");
+                t.dsl()
+                        .execute(
+                                "UPDATE publicidad.representante_socio_comercial SET version = NULL, version_difundida = NULL WHERE usuario_id = ?",
+                                u);
+            });
+        }
+        todos();
+        todos();
+        assertThat(avisos(antiguo)).isEqualTo("ADMIN:true:0");
+        assertThat(avisos(exIntegrante)).isEqualTo("ATENCION:false:0");
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET estado = 'REVOCADO' WHERE usuario_id = ?",
+                antiguo);
+        todos();
+        assertThat(avisos(antiguo)).isEqualTo("ADMIN:true:0,ADMIN:false:1");
+    }
+
+    @Test
+    @DisplayName("cuadre con el pacto: publica exactamente los campos que el chat va a leer")
+    void pacto() throws Exception {
+        java.nio.file.Path p = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isDirectory(p.resolve("contratos/pactos"))) {
+            p = p.getParent();
+        }
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var pacto = json.readTree(java.nio.file.Files.readString(
+                p.resolve("contratos/pactos/publicidad-conversaciones-miembro-de-socio.json")));
+        UUID u = vinculado(socioActivoConProducto(), "ATENCION");
+        todos();
+        var publicado = json.readTree(uno(
+                "SELECT payload FROM publicidad.evento_dominio WHERE tipo = '%s' AND payload->>'usuarioId' = ?"
+                        .formatted(pacto.path("tipo").asText()),
+                u.toString()));
+        assertThat(publicado.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
+    }
+
+    @Test
+    @DisplayName(
             "rechaza que alguien atienda el chat si el paquete no lo incluye, y a medida solo atiende con el permiso")
     void chatPorPaqueteYPermiso() {
         UUID socio = socioActivoConProducto();

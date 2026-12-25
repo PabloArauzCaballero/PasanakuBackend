@@ -58,6 +58,52 @@ class CU155MiembrosPorEventoTest extends BaseDelChat {
     }
 
     @Test
+    @DisplayName(
+            "rechaza la bandeja de otro negocio: quien atiende uno no ve nada del otro, y al quitarle el acceso deja de ver también el suyo")
+    void otroNegocioYBaja() {
+        UUID suyo = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        UUID ajeno = socios.socio("Otro socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        UUID atiende = usuario();
+        consumidor.procesar(aviso(suyo, atiende, "ATENCION", true, 1));
+        consumidor.procesar(aviso(ajeno, usuario(), "ADMIN", true, 1));
+        cu151.iniciar(suyo, null, como(usuario()));
+        cu151.iniciar(ajeno, null, como(usuario()));
+        assertThat(cu155.bandeja(suyo, null, false, 10, null, como(atiende)).elementos())
+                .hasSize(1);
+        assertThatThrownBy(() -> cu155.bandeja(ajeno, null, false, 10, null, como(atiende)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        // Ventas no atiende, y sin acceso no queda nada.
+        consumidor.procesar(aviso(suyo, atiende, "VENTAS", true, 2));
+        assertThatThrownBy(() -> cu155.bandeja(suyo, null, false, 10, null, como(atiende)))
+                .isInstanceOf(RuntimeException.class);
+        consumidor.procesar(aviso(suyo, atiende, "ATENCION", false, 3));
+        assertThatThrownBy(() -> cu155.bandeja(suyo, null, false, 10, null, como(atiende)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+    }
+
+    @Test
+    @DisplayName("cuadre con el pacto: el ejemplo que publica publicidad se aplica tal cual")
+    void pacto() throws Exception {
+        java.nio.file.Path p = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isDirectory(p.resolve("contratos/pactos"))) {
+            p = p.getParent();
+        }
+        var pacto = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Files.readString(
+                        p.resolve("contratos/pactos/publicidad-conversaciones-miembro-de-socio.json")));
+        assertThat(ConsumidorDeMiembrosKafka.class
+                        .getMethod("alRecibir", org.apache.kafka.clients.consumer.ConsumerRecord.class)
+                        .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class)
+                        .topics())
+                .containsExactly(pacto.path("topico").asText());
+        UUID usuario = usuario();
+        var ejemplo = (com.fasterxml.jackson.databind.node.ObjectNode) pacto.path("ejemplo");
+        ejemplo.put("usuarioId", usuario.toString());
+        ejemplo.put("socioId", UUID.randomUUID().toString());
+        assertThat(consumidor.procesar(ejemplo.toString())).isTrue();
+    }
+
+    @Test
     @DisplayName("rechaza un aviso sin versión, con un rol desconocido o ilegible: va a la cola muerta")
     void ilegibles() {
         UUID a = UUID.randomUUID();

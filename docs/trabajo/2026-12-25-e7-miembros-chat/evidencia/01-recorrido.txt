@@ -1,0 +1,17 @@
+$ python3 recorrido_miembros.py <stack>   (identidad, publicidad, conversaciones, kyc, cumplimiento, nucleo-financiero, Kong y Kafka reales; datos sintéticos)
+PASS  todos los vínculos con rol llegaron al chat al arrancar 4 de 4
+PASS  hay tres negocios activos para probar 3
+PASS  se la invita a atender -> 201
+PASS  abre su invitación -> 200
+PASS  ve los chats de su negocio -> 200
+PASS  no ve los de otro -> 404 AP-VAL-05
+PASS  sin sesión -> 401
+PASS  la puesta al día le abre la bandeja en 0.9 s
+PASS  y el tercero sigue cerrado -> 404 AP-VAL-05
+PASS  la revocan de su negocio -> 200
+PASS  deja de ver los chats en menos de 5 segundos, con la misma sesión en 0.7 s
+PASS  en el otro negocio sigue -> 200
+PASS  repetidos todos los avisos, la réplica no cambia
+PASS  y el acceso quitado no vuelve -> 404 AP-VAL-05
+PASS  el aviso no lleva datos personales
+15 de 15 PASS · fallas: ninguna

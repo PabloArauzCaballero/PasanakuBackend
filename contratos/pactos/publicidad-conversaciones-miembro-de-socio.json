@@ -1,0 +1,42 @@
+{
+ "productor": "publicidad",
+ "consumidor": "conversaciones",
+ "version": 1,
+ "descripcion": "E7 (2026-12-25), CU-145, ADR-070. Publicidad avisa quien representa a cada negocio y con que rol, por su outbox, cada vez que cambia y una vez por cada vinculo que ya existia; conversaciones guarda una replica y con ella decide quien lee los chats del negocio.",
+ "topico": "aportaya.publicidad.miembro_de_socio_actualizado",
+ "tipo": "publicidad.miembro_de_socio_actualizado",
+ "agregado": "representante_socio_comercial",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "socioId": "uuid del negocio",
+  "usuarioId": "uuid de la persona",
+  "rol": "ADMIN, ATENCION o VENTAS: solo las dos primeras atienden el chat",
+  "activo": "booleano: false = se le quito el acceso",
+  "version": "entero que sube de a uno con cada cambio de ese vinculo"
+ },
+ "consumidorExige": [
+  "socioId",
+  "usuarioId",
+  "rol",
+  "activo",
+  "version"
+ ],
+ "ejemplo": {
+  "socioId": "d0000000-0000-4000-8000-0000000000b1",
+  "usuarioId": "d0000000-0000-4000-8000-0000000000b2",
+  "rol": "ATENCION",
+  "activo": true,
+  "version": 1
+ },
+ "garantias": [
+  "la carga es exactamente esos cinco campos: ni nombre, ni correo, ni telefono",
+  "conversaciones se queda con la version mas alta de cada (socioId, usuarioId): repetido no cambia nada y uno viejo no devuelve el acceso",
+  "un aviso ilegible o con un rol desconocido va a aportaya.publicidad.miembro_de_socio_actualizado.DLT y no cambia la replica",
+  "el desfase: publicidad revisa cada segundo y publica en el siguiente; ADR-070 tolera 60 s"
+ ],
+ "consumidorUsaSiViene": []
+}
