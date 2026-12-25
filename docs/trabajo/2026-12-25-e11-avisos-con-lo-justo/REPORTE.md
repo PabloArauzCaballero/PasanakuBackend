@@ -2,7 +2,7 @@
 
 # Reporte — Los avisos «tu grupo se completó» y «te acreditamos tu turno» llevan lo que hace falta (E11)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h13` (sobre #1048)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h13` (sobre #978, que contiene #1048)
 - Peldaño de evidencia alcanzado: `TESTED`, con PostgreSQL y el rol real. El aviso en sí lo hace E12.
 
 ## Completado

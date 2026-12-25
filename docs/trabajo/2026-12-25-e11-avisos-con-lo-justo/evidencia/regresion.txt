@@ -1,4 +1,4 @@
-con PostgreSQL y el rol real, sobre #1048 (36d15ce6a)
+con PostgreSQL y el rol real, sobre #978 (9dba9bd29)
 aportes contractTest 6 fallos 0
 aportes test 126 fallos 0
 entregas contractTest 8 fallos 0

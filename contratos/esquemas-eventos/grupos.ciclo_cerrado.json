@@ -23,8 +23,7 @@
   "required": [
     "cerradoEn",
     "ciclo",
-    "grupoId",
-    "usuarioIds"
+    "grupoId"
   ],
   "additionalProperties": false
 }
