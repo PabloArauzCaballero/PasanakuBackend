@@ -139,6 +139,10 @@ class FixturaDePublicidad {
 
     /** Una factura electronica de modulo 11: el comprobante fiscal del periodo. */
     UUID facturaElectronica(UUID usuarioId, String monto) {
+        return facturaElectronica(usuarioId, monto, "BOB", "VALIDADA");
+    }
+
+    UUID facturaElectronica(UUID usuarioId, String monto, String moneda, String estadoFiscal) {
         UUID datosId = UUID.randomUUID();
         dsl.execute(
                 """
@@ -156,7 +160,7 @@ class FixturaDePublicidad {
                 INSERT INTO tarifas.factura_electronica
                     (id, usuario_id, datos_facturacion_id, nit_emisor, sucursal, punto_venta, numero_factura,
                      cuf, cufd, fecha_emision, monto_total, moneda, estado_fiscal, hash_documento)
-                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, 'BOB', 'VALIDADA', ?)
+                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, ?, ?, ?)
                 """,
                 id,
                 usuarioId,
@@ -165,6 +169,8 @@ class FixturaDePublicidad {
                 "CUF-" + numero,
                 "CUFD-" + numero,
                 monto,
+                moneda,
+                estadoFiscal,
                 "hash-" + numero);
         return id;
     }

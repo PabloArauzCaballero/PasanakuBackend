@@ -19,3 +19,12 @@ erp: integrationTest 144 · test 14 · testBarrido 2 · webTest 52 (0 fallas, 0 
 Contraprueba, sin comparar el importe: 11 tests completed, 3 failed (125.49, 125.51 y otro importe en otro mensaje)
 P2: consultas y procedimiento en docs/operacion/facturacion-de-publicidad.md; corridas contra PostgreSQL.
 No cubierto: el cliente (el evento no lo trae) y anular la cuenta mal abierta (no existe el documento en erp).
+
+== P2 de R1: un mismo comprobante fiscal respaldaba dos facturas ==
+R-PUB-41: índice único sobre el comprobante. R-PUB-42: la base compara importe, moneda y estado (no ANULADA ni RECHAZADA);
+publicidad no lee las tablas de tarifas. AP-CU114-08 y AP-CU114-09, con su texto en el backoffice.
+$ gradlew :servicios:publicidad:check :servicios:publicidad:webTest :servicios:publicidad:integrationTest
+publicidad: integrationTest 275 · test 110 · testBarrido 2 · webTest 183 (0 fallas, 0 salteadas)
+Contraprueba, sin las dos reglas: 8 tests completed, 7 failed
+Humo: 164 OK, 0 FALLA, sobre base limpia y sobre base sembrada como en el CI
+No cubierto: un comprobante que se anula DESPUÉS de emitida la factura.

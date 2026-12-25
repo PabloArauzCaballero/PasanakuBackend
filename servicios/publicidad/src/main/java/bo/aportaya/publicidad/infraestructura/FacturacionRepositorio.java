@@ -1,5 +1,7 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.Linea;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -97,6 +100,8 @@ public class FacturacionRepositorio {
      * <p>{@code factura_publicidad} es append-only (R-AUD-01): su estado no se puede
      * mover despues y {@code factura_electronica_id} no se puede completar mas tarde: son del alta o no son.
      * {@code cuenta_por_cobrar_id} queda vacia: la cuenta la abre {@code erp} y se encuentra por su origen.
+     *
+     * <p>El comprobante lo compara la base (R-PUB-41 y R-PUB-42): vive en {@code tarifas}, que este servicio no lee.
      */
     public UUID emitir(
             DSLContext dsl,
@@ -109,7 +114,7 @@ public class FacturacionRepositorio {
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "factura_publicidad")))
+        var alta = dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "factura_publicidad")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("cuenta_publicitaria_id", UUID.class), cuentaId)
                 .set(DSL.field("periodo", String.class), periodo)
@@ -117,8 +122,21 @@ public class FacturacionRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("factura_electronica_id", UUID.class), facturaElectronicaId)
                 .set(DSL.field("estado", String.class), estado)
-                .set(DSL.field("generada_en", OffsetDateTime.class), ahora)
-                .execute();
+                .set(DSL.field("generada_en", OffsetDateTime.class), ahora);
+        try {
+            alta.execute();
+        } catch (DataAccessException rechazo) {
+            String mensaje = String.valueOf(rechazo.getMessage());
+            if (mensaje.contains("uq_factura_publicidad_comprobante")) {
+                throw new ErrorDeNegocio(CodigoError.de(114, 8), "Ese comprobante fiscal ya respalda otra factura.");
+            }
+            if (mensaje.contains("R-PUB-42")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(114, 9),
+                        "El comprobante fiscal no corresponde a esta factura: revisa su importe, su moneda y su estado.");
+            }
+            throw rechazo;
+        }
         return id;
     }
 }

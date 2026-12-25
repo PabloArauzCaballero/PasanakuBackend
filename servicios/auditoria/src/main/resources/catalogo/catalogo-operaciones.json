@@ -67847,6 +67847,18 @@
         "http": null,
         "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -67915,7 +67927,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace GENERADA y no puede avanzar: la tabla es append-only."
+          "descripcion": "El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace GENERADA y no puede avanzar: la tabla es append-only. Respalda una sola factura (422 AP-CU114-08) y tiene que ser por el mismo importe y moneda, sin anular ni rechazar (422 AP-CU114-09)."
         },
         {
           "nombre": "cuentaPorCobrarId",
@@ -68031,6 +68043,18 @@
         "codigo": "AP-CU114-07",
         "http": null,
         "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

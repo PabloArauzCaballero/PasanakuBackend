@@ -661,6 +661,14 @@ SELECT pg_temp.debe_fallar('R-PUB-06 segunda factura del mismo período', $q$
           'GENERADA', now())
 $q$);
 
+-- R-PUB-42 · un comprobante que no se puede comparar no respalda una factura
+SELECT pg_temp.debe_fallar('R-PUB-42 factura de publicidad con un comprobante que no corresponde', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, factura_electronica_id, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-03', 100, 'BOB',
+          gen_random_uuid(), 'FACTURADA', now())
+$q$);
+
 -- =====================================================================
 --  M1 · Acceso administrativo (R-SEG-10/11/12) — ADR-038
 --
