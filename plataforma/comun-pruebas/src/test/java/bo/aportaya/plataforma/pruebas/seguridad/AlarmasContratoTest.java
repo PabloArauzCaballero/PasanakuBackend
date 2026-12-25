@@ -39,7 +39,12 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "correo_cerca_del_tope");
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "correo_cerca_del_tope",
+            "hechos_de_la_empresa_sin_asentar");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -64,14 +69,13 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y correo cerca del tope")
-    void estanLasCinco() {
+    @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(5);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -226,6 +230,12 @@ class AlarmasContratoTest {
     private static Set<String> tablasDelEsquema() throws IOException {
         Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
         Set<String> tablas = new HashSet<>();
+        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE (?:OR REPLACE )?FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
             for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
                     .filter(p -> {
