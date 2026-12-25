@@ -110,14 +110,45 @@ describe('Tope de compra', () => {
     expect(boton('Retirar')).toBeDefined()
   })
 
-  it('límite · avisa de un cambio ya confirmado para más adelante, y no de los que ya rigen', async () => {
-    const { f } = await abrir(GRANDE, {
-      vigente: '1000.00', moneda: 'BOB',
-      ultimos: [tope({ topeId: 'c', estado: 'CONFIRMADO', monto: '1000.00', vigenteDesde: '2026-01-01' }), tope({ topeId: 'b', estado: 'CONFIRMADO', monto: '9000.00' }), tope({ topeId: 'a', estado: 'CONFIRMADO', monto: '7000.00' })],
-    })
-    const avisos = Array.from(f.nativeElement.querySelectorAll('ap-alerta') as NodeListOf<HTMLElement>).map((a) => a.textContent ?? '')
-    expect(avisos.filter((a) => a.includes('cambio programado'))).toHaveLength(1)
-    expect(avisos.join()).toContain('pasa a Bs 9.000,00')
+  const programado = tope({ topeId: 'p', estado: 'PROGRAMADO', monto: '9000.00', vigenteDesde: '2099-01-15' })
+
+  it('límite · con uno programado, quien propone ve qué cancela y el pedido lo nombra', async () => {
+    const { http, f } = await abrir(GRANDE, { vigente: '5000.00', moneda: 'BOB', ultimos: [programado] })
+    expect(textoDe(f)).toContain('Hay un cambio programado')
+    boton('Proponer otro importe')!.click()
+    await esperar(f)
+    expect(document.querySelector('ap-nuevo-tope')!.textContent).toContain('esto cancela el tope de Bs 9.000,00 programado para el')
+    escribir(f, 'Desde qué importe', '1.000,00')
+    escribir(f, 'Desde qué día', '2099-01-01')
+    escribir(f, 'Motivo', 'Baja')
+    await esperar(f)
+    boton('Proponer')!.click()
+    const pedido = http.expectOne(TOPES)
+    expect(pedido.request.body).toMatchObject({ cancelaTopeId: 'p' })
+    pedido.flush({ codigo: 'AP-CU211-05', mensaje: 'interno', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await esperar(f)
+    expect(document.querySelector('ap-nuevo-tope')!.textContent).toContain('Lo programado cambió')
+  })
+
+  it('límite · quien confirma también lo ve, en la fila y al confirmar', async () => {
+    const { f } = await abrir(GRANDE, { vigente: '5000.00', moneda: 'BOB', ultimos: [tope({ cancelaTopeId: 'p' }), programado] })
+    expect(textoDe(f)).toContain('Al confirmarlo se cancela el tope de Bs 9.000,00')
+    boton('Confirmar')!.click()
+    await esperar(f)
+    expect(document.querySelector('ap-dialogo-de-confirmacion')!.textContent).toContain('Esto cancela el tope de Bs 9.000,00')
+  })
+
+  it('límite · si lo programado cambió desde que se propuso, no se ofrece confirmar y se dice por qué', async () => {
+    const { f } = await abrir(GRANDE, { vigente: '9000.00', moneda: 'BOB', ultimos: [tope({ cancelaTopeId: 'p' }), { ...programado, estado: 'CONFIRMADO' as const }] })
+    expect(boton('Confirmar')).toBeUndefined()
+    expect(boton('Descartar')).toBeDefined()
+    expect(textoDe(f)).toContain('hay que descartarlo y proponer de nuevo')
+  })
+
+  it('aceptado · el cancelado sigue en el historial y dice cuál lo canceló y por qué', async () => {
+    const { f } = await abrir(GRANDE, { vigente: '1000.00', moneda: 'BOB', ultimos: [tope({ topeId: 'n', estado: 'CONFIRMADO', monto: '1000.00', motivo: 'Baja urgente', cancelaTopeId: 'p' }), { ...programado, estado: 'CANCELADO' as const }] })
+    expect(textoDe(f)).not.toContain('Hay un cambio programado')
+    expect(textoDe(f)).toContain('Lo canceló el cambio a Bs 1.000,00: Baja urgente')
   })
 
   it('error · el rechazo se dice con sus palabras y se vuelve a leer', async () => {

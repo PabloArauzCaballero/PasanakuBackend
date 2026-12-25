@@ -102,7 +102,7 @@ class CompraGrandeWebTest {
                         new java.math.BigDecimal("5000.00"),
                         java.math.BigDecimal.ZERO,
                         new java.math.BigDecimal("5000.00")));
-        when(topes.proponer(any(), any(), any(), any())).thenReturn(DOCUMENTO);
+        when(topes.proponer(any(), any(), any(), any(), any())).thenReturn(DOCUMENTO);
         when(topes.consultar(any()))
                 .thenReturn(new bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra.Topes(
                         java.util.Optional.empty(), "BOB", java.util.List.of()));
@@ -115,7 +115,9 @@ class CompraGrandeWebTest {
         var sesion = ArgumentCaptor.forClass(ContextoSesion.class);
         verify(aprobarFactura).aprobarOtraVez(eq(DOCUMENTO), sesion.capture());
         assertThat(sesion.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
-        enviar(post("/erp/topes-de-compra"), direccion, TOPE).andExpect(status().isCreated());
+        enviar(post("/erp/topes-de-compra"), direccion, TOPE.replace("}", ",\"cancelaTopeId\":\"" + DOCUMENTO + "\"}"))
+                .andExpect(status().isCreated());
+        verify(topes).proponer(any(), any(), any(), eq(java.util.Optional.of(DOCUMENTO)), any());
         enviar(post("/erp/topes-de-compra"), direccion, TOPE.replace("8000.00", "-1.00"))
                 .andExpect(status().isBadRequest());
         enviar(post("/erp/topes-de-compra/{id}/resolucion", DOCUMENTO), direccion, CONFIRMAR)

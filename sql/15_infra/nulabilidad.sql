@@ -401,6 +401,7 @@ ALTER TABLE erp.tercero_comercial ALTER COLUMN creado_por DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN cuenta_contable_id DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN email DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN telefono DROP NOT NULL;
+ALTER TABLE erp.tope_de_compra ALTER COLUMN cancela_a DROP NOT NULL;
 ALTER TABLE erp.tope_de_compra ALTER COLUMN propuesto_por DROP NOT NULL;
 ALTER TABLE garantia.abono_recuperacion ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.abono_recuperacion ALTER COLUMN entrega_id DROP NOT NULL;

@@ -33,7 +33,7 @@
       "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU211-03",
-        "mensaje": "La operación fue rechazada por la regla AP-CU211-03.",
+        "mensaje": "Misma persona",
         "detalle": {},
         "trazaId": "traza-resolverTopeDeCompra-rechazo"
       }

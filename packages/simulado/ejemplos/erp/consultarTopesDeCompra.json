@@ -17,7 +17,8 @@
             "estado": "PROVISORIO",
             "motivo": "motivo",
             "propuestoEn": "2026-01-15T10:30:00Z",
-            "propuestoPorLaSesion": true
+            "propuestoPorLaSesion": true,
+            "cancelaTopeId": "d6d08fe3-7c59-4cf1-8a89-e3125329fcd4"
           }
         ]
       }
@@ -43,7 +44,8 @@
             "estado": "PROVISORIO",
             "motivo": "motivo",
             "propuestoEn": "2026-01-15T10:30:00Z",
-            "propuestoPorLaSesion": true
+            "propuestoPorLaSesion": true,
+            "cancelaTopeId": "d6d08fe3-7c59-4cf1-8a89-e3125329fcd4"
           }
         ]
       }

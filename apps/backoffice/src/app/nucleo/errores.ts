@@ -107,6 +107,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU211-02': 'Ya hay un cambio esperando respuesta. Primero hay que responder ese.',
   'AP-CU211-03': 'Lo tiene que confirmar otra persona, no quien lo propuso.',
   'AP-CU211-04': 'Ese cambio ya se respondió. Mirá cómo quedó.',
+  'AP-CU211-05': 'Lo programado cambió desde que se propuso. Miralo de nuevo antes de decidir.',
   'AP-CU210-06': 'Otra persona ya respondió esa anulación. La lista ya está al día.',
   'AP-CU210-07': 'El documento está anulado o tiene una anulación pedida.',
   'AP-CU210-08': 'Solo se vuelve a cargar una factura que esté anulada.',

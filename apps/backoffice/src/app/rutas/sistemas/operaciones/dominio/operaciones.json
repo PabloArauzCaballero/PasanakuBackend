@@ -26344,6 +26344,12 @@
         "http": null,
         "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-05",
+        "http": null,
+        "condicion": "CAMBIO_LO_PROGRAMADO · el tope programado no es el que se miro al proponer",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26364,7 +26370,7 @@
     "modulo": "erp",
     "cu": "CU-211",
     "proposito": "CU-211 · Propone un tope nuevo, que confirma otra persona",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02).",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02). Si hay uno PROGRAMADO se manda su id en `cancelaTopeId`: al confirmarse este, aquel queda CANCELADO. Si no coincide con el que hay, 422 AP-CU211-05.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `proponerTopeDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26428,6 +26434,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 300",
           "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "cancelaTopeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El que esta PROGRAMADO"
         }
       ]
     },
@@ -26446,7 +26459,8 @@
     "payloadEjemplo": {
       "monto": "Ejemplo de texto",
       "vigenteDesde": "2026-10-20",
-      "motivo": "Ejemplo de texto"
+      "motivo": "Ejemplo de texto",
+      "cancelaTopeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "topeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -26487,6 +26501,12 @@
         "http": null,
         "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-05",
+        "http": null,
+        "condicion": "CAMBIO_LO_PROGRAMADO · el tope programado no es el que se miro al proponer",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26507,7 +26527,7 @@
     "modulo": "erp",
     "cu": "CU-211",
     "proposito": "CU-211 · Confirma o descarta un tope propuesto",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03).",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03), ni nadie si lo programado cambio desde entonces (422 AP-CU211-05): se descarta y se propone de nuevo.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverTopeDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26600,6 +26620,12 @@
         "codigo": "AP-CU211-04",
         "http": null,
         "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-05",
+        "http": null,
+        "condicion": "CAMBIO_LO_PROGRAMADO · el tope programado no es el que se miro al proponer",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

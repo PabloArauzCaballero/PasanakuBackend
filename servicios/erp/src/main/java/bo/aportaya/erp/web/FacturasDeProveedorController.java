@@ -142,7 +142,11 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
     public ResponseEntity<SalidaTope> proponerTopeDeCompra(UUID idempotencyKey, EntradaTope cuerpo) {
         Traza.marcarCasoDeUso("CU-211", "propuesta");
         var id = topes.proponer(
-                new BigDecimal(cuerpo.getMonto()), cuerpo.getVigenteDesde(), cuerpo.getMotivo(), sesion.actual());
+                new BigDecimal(cuerpo.getMonto()),
+                cuerpo.getVigenteDesde(),
+                cuerpo.getMotivo(),
+                java.util.Optional.ofNullable(cuerpo.getCancelaTopeId()),
+                sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(new SalidaTope().topeId(id));
     }
 

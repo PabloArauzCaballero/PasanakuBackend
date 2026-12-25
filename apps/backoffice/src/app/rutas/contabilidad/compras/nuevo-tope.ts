@@ -1,21 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { aCadenaDelContrato, CampoMonto } from '@aportaya/ui/campo-monto/campo-monto'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { vacios } from '../dominio/cu102-altas'
-import { crearPropuestaDeTope } from '../dominio/cu211-tope'
+import { crearPropuestaDeTope, type TopeDeCompra } from '../dominio/cu211-tope'
 import { crearFormulario } from './formulario'
 
 /** CU-211 · Proponer desde qué importe una compra lleva dos aprobaciones. No rige hasta que otra persona lo confirme. */
 @Component({
   selector: 'ap-nuevo-tope',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Campo, CampoMonto, Dialogo, ErrorDeEnvio],
+  imports: [Alerta, AreaDeTexto, Campo, CampoMonto, Dialogo, ErrorDeEnvio],
   template: `
     <ap-dialogo titulo="Proponer desde qué importe" textoDeConfirmar="Proponer" [cargando]="f.enviando()" [abierto]="true" [hayCambiosSinGuardar]="sucio()" (abiertoChange)="cerrar($event)" (confirmar)="enviar()" (cancelar)="cerrar(false)">
       <p>Desde este importe, una compra necesita que la apruebe otra persona más. Empieza a regir cuando alguien distinto de vos lo confirme, y no cambia las compras que ya están en curso.</p>
+      @if (textoDeLoQueCancela(); as texto) { <ap-alerta tono="aviso" titulo="Cancela lo programado">Al confirmarse, esto cancela {{ texto }}.</ap-alerta> }
       <ap-error-de-envio [error]="f.errorDeEnvio()" />
       <div class="campos">
         <ap-campo-monto etiqueta="Desde qué importe" [(valor)]="monto" [error]="f.errores()['monto']" />
@@ -27,6 +29,9 @@ import { crearFormulario } from './formulario'
   styles: `.campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-top: var(--s3); }`,
 })
 export class NuevoTope {
+  /** El programado que se cancela, tal como lo ve quien propone: el servidor rechaza si ya no es ese. */
+  readonly cancela = input<TopeDeCompra | null>(null)
+  readonly textoDeLoQueCancela = input<string | null>(null)
   /** Solo tras el 2xx del servidor. */
   readonly propuesto = output<void>()
   readonly cerrado = output<void>()
@@ -49,8 +54,9 @@ export class NuevoTope {
   }
 
   protected enviar(): void {
+    const cancela = this.cancela()
     this.f.enviar(
-      () => this.proponer({ monto: this.montoDelContrato()!, vigenteDesde: this.desde(), motivo: this.motivo().trim() }),
+      () => this.proponer({ monto: this.montoDelContrato()!, vigenteDesde: this.desde(), motivo: this.motivo().trim(), ...(cancela ? { cancelaTopeId: cancela.topeId } : {}) }),
       () => this.propuesto.emit(),
     )
   }

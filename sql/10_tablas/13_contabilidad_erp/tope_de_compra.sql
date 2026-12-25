@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS erp.tope_de_compra (
   provisorio                         BOOLEAN DEFAULT FALSE NOT NULL,
   motivo                             VARCHAR(300) NOT NULL,
   propuesto_por                      UUID,
+  cancela_a                          UUID,
   propuesto_en                       TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_tope_de_compra PRIMARY KEY (id),
   CONSTRAINT ck_tope_de_compra_monto CHECK (monto > 0)
@@ -23,3 +24,4 @@ COMMENT ON COLUMN erp.tope_de_compra.moneda IS 'Moneda ISO-4217 del importe de l
 COMMENT ON COLUMN erp.tope_de_compra.vigente_desde IS 'Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.';
 COMMENT ON COLUMN erp.tope_de_compra.provisorio IS 'def: false';
 COMMENT ON COLUMN erp.tope_de_compra.propuesto_por IS 'FK, NULL';
+COMMENT ON COLUMN erp.tope_de_compra.cancela_a IS 'NULL';

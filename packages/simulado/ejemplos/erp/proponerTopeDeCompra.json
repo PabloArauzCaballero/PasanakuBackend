@@ -41,7 +41,7 @@
       "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU211-01",
-        "mensaje": "La operación fue rechazada por la regla AP-CU211-01.",
+        "mensaje": "Tope no admitido",
         "detalle": {},
         "trazaId": "traza-proponerTopeDeCompra-rechazo"
       }

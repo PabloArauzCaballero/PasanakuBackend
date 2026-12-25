@@ -2606,10 +2606,10 @@
           ],
           "variable": []
         },
-        "description": "## CU-211 · Propone un tope nuevo, que confirma otra persona\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `proponerTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-211 · Propone un tope nuevo, que confirma otra persona\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02). Si hay uno PROGRAMADO se manda su id en `cancelaTopeId`: al confirmarse este, aquel queda CANCELADO. Si no coincide con el que hay, 422 AP-CU211-05.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `proponerTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"cancelaTopeId\": \"{{cancelaTopeId}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2698,7 +2698,7 @@
             }
           ]
         },
-        "description": "## CU-211 · Confirma o descarta un tope propuesto\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `resolverTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra/{topeId}/resolucion` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-211 · Confirma o descarta un tope propuesto\n\nExige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03), ni nadie si lo programado cambio desde entonces (422 AP-CU211-05): se descarta y se propone de nuevo.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `resolverTopeDeCompra` |\n| **Ruta** | `POST /api/v1/erp/topes-de-compra/{topeId}/resolucion` |\n| **Permiso** | `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"resultado\": \"CONFIRMADO\"\n}",
@@ -3884,6 +3884,10 @@
     },
     {
       "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "cancelaTopeId",
       "value": ""
     },
     {

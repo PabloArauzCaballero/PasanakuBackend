@@ -7,7 +7,7 @@ tabla: tope_de_compra
 clase: TopeDeCompra
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 8
+columnas: 9
 fk_salientes: 1
 fk_entrantes: 1
 append_only: true
@@ -28,6 +28,7 @@ append_only: true
 | `provisorio` | BOOLEAN | — | no | def: false |
 | `motivo` | VARCHAR(300) | — | no | — |
 | `propuesto_por` | UUID | FK | sí | FK, NULL |
+| `cancela_a` | UUID | — | sí | NULL |
 | `propuesto_en` | TIMESTAMPTZ | — | no | — |
 
 ## Reglas del catálogo

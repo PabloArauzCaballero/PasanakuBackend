@@ -75,6 +75,7 @@
 #   AP-CU211-02  CAMBIO_YA_PROPUESTO          · ya hay un tope esperando respuesta
 #   AP-CU211-03  MISMA_PERSONA                · lo confirma otra persona que quien lo propuso
 #   AP-CU211-04  NADA_QUE_RESOLVER            · no existe o ya se respondio
+#   AP-CU211-05  CAMBIO_LO_PROGRAMADO         · el tope programado no es el que se miro al proponer
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -815,7 +816,8 @@ paths:
       summary: CU-211 · Propone un tope nuevo, que confirma otra persona
       description: >-
         Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio
-        esperando a la vez (422 AP-CU211-02).
+        esperando a la vez (422 AP-CU211-02). Si hay uno PROGRAMADO se manda su id en `cancelaTopeId`: al confirmarse este, aquel
+        queda CANCELADO. Si no coincide con el que hay, 422 AP-CU211-05.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -836,7 +838,8 @@ paths:
       operationId: resolverTopeDeCompra
       summary: CU-211 · Confirma o descarta un tope propuesto
       description: >-
-        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03).
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03), ni nadie si lo
+        programado cambio desde entonces (422 AP-CU211-05): se descarta y se propone de nuevo.
       parameters:
         - { name: topeId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1246,10 +1249,11 @@ components:
         topeId: { type: string, format: uuid }
         monto: { $ref: '#/components/schemas/Monto' }
         vigenteDesde: { type: string, format: date }
-        estado: { type: string, enum: [PROVISORIO, PENDIENTE, CONFIRMADO, DESCARTADO] }
+        estado: { type: string, enum: [PROVISORIO, PENDIENTE, PROGRAMADO, CONFIRMADO, CANCELADO, DESCARTADO] }
         motivo: { type: string }
         propuestoEn: { type: string, format: date-time }
         propuestoPorLaSesion: { type: boolean, description: Quien lo propuso no lo confirma }
+        cancelaTopeId: { type: [string, 'null'], format: uuid, description: El programado que cancela al confirmarse }
     EntradaTope:
       type: object
       additionalProperties: false
@@ -1258,6 +1262,7 @@ components:
         monto: { type: string, pattern: '^\d{1,12}\.\d{2}$' }
         vigenteDesde: { type: string, format: date }
         motivo: { type: string, minLength: 1, maxLength: 300 }
+        cancelaTopeId: { type: string, format: uuid, description: El que esta PROGRAMADO, si hay }
     SalidaTope:
       type: object
       additionalProperties: false

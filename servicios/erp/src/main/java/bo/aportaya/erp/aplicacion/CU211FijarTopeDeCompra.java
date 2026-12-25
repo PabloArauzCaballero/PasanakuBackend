@@ -48,8 +48,10 @@ public class CU211FijarTopeDeCompra {
                                 .toList()));
     }
 
+    /** @param cancelaA el programado que quien propone vio y acepta cancelar; tiene que ser el que hay */
     @Transactional
-    public UUID proponer(BigDecimal monto, LocalDate desde, String motivo, ContextoSesion ctx) {
+    public UUID proponer(
+            BigDecimal monto, LocalDate desde, String motivo, Optional<UUID> cancelaA, ContextoSesion ctx) {
         if (monto.signum() <= 0 || monto.stripTrailingZeros().scale() > 2 || motivo.isBlank()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(211, 1), "El tope es mayor que cero, con hasta dos decimales, y dice su motivo.");
@@ -65,6 +67,7 @@ public class CU211FijarTopeDeCompra {
                         MONEDA,
                         desde,
                         motivo.strip(),
+                        cancelaA,
                         ctx.usuarioId(),
                         reloj.ahora().atOffset(ZoneOffset.UTC))));
     }
@@ -86,7 +89,14 @@ public class CU211FijarTopeDeCompra {
 
     private static Tope tope(TopesDeCompraRepositorio.Tope t) {
         return new Tope(
-                t.id(), t.monto(), t.vigenteDesde(), t.estado(), t.motivo(), t.propuestoEn(), t.propuestoPorLaSesion());
+                t.id(),
+                t.monto(),
+                t.vigenteDesde(),
+                t.estado(),
+                t.motivo(),
+                t.propuestoEn(),
+                t.propuestoPorLaSesion(),
+                t.cancelaA());
     }
 
     /** Las reglas se escriben una vez, en la base; aca se dicen con palabras. */
@@ -102,6 +112,11 @@ public class CU211FijarTopeDeCompra {
                 throw new ErrorDeNegocio(
                         CodigoError.de(211, 2),
                         "Ya hay un cambio del tope esperando respuesta: primero se responde ese.");
+            }
+            if (texto.contains("R-CTB-56/CAMBIO_LO_PROGRAMADO")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(211, 5),
+                        "El tope programado cambio desde que se propuso: hay que mirarlo de nuevo.");
             }
             if (texto.contains("R-CTB-56/HACIA_ATRAS")) {
                 throw haciaAtras();
@@ -121,7 +136,10 @@ public class CU211FijarTopeDeCompra {
         return new ErrorDeNegocio(CodigoError.de(211, 4), "Ese cambio no existe o ya se respondio.");
     }
 
-    /** @param estado PROVISORIO, PENDIENTE, CONFIRMADO o DESCARTADO */
+    /**
+     * @param estado PROVISORIO, PENDIENTE, PROGRAMADO, CONFIRMADO, CANCELADO o DESCARTADO
+     * @param cancelaA el programado que cancela, o cancelo, al confirmarse
+     */
     public record Tope(
             UUID id,
             BigDecimal monto,
@@ -129,7 +147,8 @@ public class CU211FijarTopeDeCompra {
             String estado,
             String motivo,
             OffsetDateTime propuestoEn,
-            boolean propuestoPorLaSesion) {}
+            boolean propuestoPorLaSesion,
+            Optional<UUID> cancelaA) {}
 
     /** @param vigente vacio si no hay tope: entonces ninguna compra pide otra firma */
     public record Topes(Optional<BigDecimal> vigente, String moneda, List<Tope> ultimos) {}

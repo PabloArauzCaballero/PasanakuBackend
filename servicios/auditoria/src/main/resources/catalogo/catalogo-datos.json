@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 31,
    "tablasDeNegocio": 27,
-   "columnas": 247,
+   "columnas": 248,
    "relaciones": 60,
    "appendOnly": 16,
    "conDatosPersonales": 4,
@@ -36580,6 +36580,16 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "cancela_a",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cancela a en el modelo de tope_de_compra.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "propuesto_en",

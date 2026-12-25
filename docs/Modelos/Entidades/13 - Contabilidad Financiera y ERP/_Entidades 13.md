@@ -34,7 +34,7 @@ Las **27 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[estado_financiero_generado]] | 7 | 2 | 0 |
 | [[aprobacion_factura_proveedor]] | 5 | 2 | 0 |
 | [[segunda_aprobacion_factura]] | 4 | 2 | 0 |
-| [[tope_de_compra]] | 8 | 1 | 1 |
+| [[tope_de_compra]] | 9 | 1 | 1 |
 | [[resolucion_de_tope]] | 5 | 2 | 0 |
 | [[reconfirmacion_de_autor]] | 6 | 1 | 0 |
 | [[anulacion_de_documento]] | 8 | 1 | 1 |

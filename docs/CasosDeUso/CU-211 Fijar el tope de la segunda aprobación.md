@@ -35,7 +35,8 @@ normas: [Código de Comercio]
 | 1a | Se propone desde un día que ya pasó, o un importe en cero | Se rechaza |
 | 1b | Ya hay un cambio esperando | Se rechaza: primero se responde ese |
 | 2a | Lo confirma quien lo propuso | Se rechaza; esa persona lo puede retirar |
-| 2c | Se confirma uno desde hoy y ya había otro confirmado para más adelante | Rige el de hoy hasta ese día, y después el otro. La pantalla avisa del cambio programado; para reemplazarlo se confirma otro desde ese mismo día |
+| 1c | Hay otro confirmado que todavía no empezó | La pantalla dice cuál se cancela, a quien propone y a quien confirma. Al confirmarse, el programado queda cancelado; no se borra: se ve quién lo canceló y por qué |
+| 2c | El programado cambió, o ya empezó, desde que se propuso | Se rechaza: se descarta y se propone de nuevo |
 | 2b | Se descarta | Sigue el importe anterior |
 | — | No hay ningún tope confirmado | Ninguna compra pide otra firma, y la pantalla lo dice |
 | — | Hay facturas que ya pedían la segunda firma | No cambian: lo que hacía falta quedó fijado con la primera aprobación |
@@ -51,6 +52,7 @@ export const EntradaCU211 = z.object({
   monto: z.string().regex(/^\d{1,12}\.\d{2}$/),
   vigenteDesde: z.string().date(),
   motivo: z.string().min(1).max(300),
+  cancelaTopeId: z.string().uuid().optional(),
 }).strict()
 
 export const SalidaCU211 = z.object({
@@ -62,6 +64,7 @@ export const ErroresCU211 = {
   CAMBIO_YA_PROPUESTO: 'AP-CU211-02',
   MISMA_PERSONA: 'AP-CU211-03',
   NADA_QUE_RESOLVER: 'AP-CU211-04',
+  CAMBIO_LO_PROGRAMADO: 'AP-CU211-05',
 } as const
 ```
 
@@ -71,6 +74,7 @@ export const ErroresCU211 = {
 | `CAMBIO_YA_PROPUESTO` | Ya hay un tope esperando respuesta |
 | `MISMA_PERSONA` | Lo confirma quien lo propuso |
 | `NADA_QUE_RESOLVER` | No existe, o ya se respondió |
+| `CAMBIO_LO_PROGRAMADO` | El tope programado no es el que se miró al proponer |
 
 `GET /erp/topes-de-compra` devuelve el que rige hoy y los últimos veinte cambios. Se propone con `POST` en la misma ruta y se
 responde en `POST …/{topeId}/resolucion`.
@@ -115,6 +119,10 @@ Entonces el sistema devuelve TOPE_NO_ADMITIDO
 Dado que no hay ningún tope
 Cuando se aprueba una compra de cualquier importe
 Entonces alcanza con una aprobación
+
+Dado un tope programado para dentro de diez días
+Cuando se confirma otro
+Entonces el programado queda cancelado, en el historial, y no vuelve en su día
 ```
 
 ## Ver también

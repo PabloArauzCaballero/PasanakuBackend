@@ -4583,6 +4583,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `provisorio` | BOOLEAN | Atributo que representa provisorio en el modelo de `tope_de_compra`. | BOOLEAN, obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
 | `propuesto_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `cancela_a` | UUID | Atributo que representa cancela a en el modelo de `tope_de_compra`. | UUID, opcional. | NINGUNA |
 | `propuesto_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesto en `tope_de_compra`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ## Esquema `garantia`

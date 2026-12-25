@@ -5400,6 +5400,21 @@ ALTER TABLE tope_de_compra DROP CONSTRAINT IF EXISTS ck_tope_de_compra_autor;
 ALTER TABLE tope_de_compra
   ADD CONSTRAINT ck_tope_de_compra_autor CHECK (provisorio OR propuesto_por IS NOT NULL);
 
+-- El confirmado que todavía no empezó, si nadie lo canceló. Hay uno solo: el siguiente que se confirma lo cancela.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_tope_cancelado(p_tope UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.tope_de_compra n
+                   JOIN erp.resolucion_de_tope r ON r.tope_de_compra_id = n.id AND r.resultado = 'CONFIRMADO'
+                  WHERE n.cancela_a = p_tope)
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION erp.fn_ctb_tope_programado(p_moneda TEXT) RETURNS UUID AS $$
+  SELECT t.id FROM erp.tope_de_compra t
+    JOIN erp.resolucion_de_tope r ON r.tope_de_compra_id = t.id AND r.resultado = 'CONFIRMADO'
+   WHERE t.moneda = p_moneda AND t.vigente_desde > (now() AT TIME ZONE 'America/La_Paz')::date
+     AND NOT erp.fn_ctb_tope_cancelado(t.id)
+   ORDER BY r.resuelto_en DESC LIMIT 1
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION fn_ctb_proponer_tope() RETURNS trigger AS $$
 BEGIN
   -- El disparador corre como el dueño: quién escribe lo dice la sesión, entre por su usuario o con SET ROLE.
@@ -5415,6 +5430,10 @@ BEGIN
                 WHERE t.moneda = NEW.moneda AND NOT t.provisorio
                   AND NOT EXISTS (SELECT 1 FROM resolucion_de_tope r WHERE r.tope_de_compra_id = t.id)) THEN
       RAISE EXCEPTION 'R-CTB-56/YA_PROPUESTO: ya hay un cambio esperando respuesta';
+    END IF;
+    -- Quien propone dice qué programado cancela: si no es el que hay, miró otra cosa.
+    IF NEW.cancela_a IS DISTINCT FROM erp.fn_ctb_tope_programado(NEW.moneda) THEN
+      RAISE EXCEPTION 'R-CTB-56/CAMBIO_LO_PROGRAMADO: el tope programado no es el que se miró al proponer';
     END IF;
   END IF;
   RETURN NEW;
@@ -5435,6 +5454,11 @@ BEGIN
   IF NEW.resultado = 'CONFIRMADO' AND NEW.resuelto_por = v_tope.propuesto_por THEN
     RAISE EXCEPTION 'R-CTB-56/MISMA_PERSONA: quien propuso el tope no lo confirma';
   END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('tope_de_compra|' || v_tope.moneda, 0::bigint));
+  -- El programado pudo empezar a regir mientras esto esperaba: ya no se cancela, y hay que volver a mirarlo.
+  IF NEW.resultado = 'CONFIRMADO' AND v_tope.cancela_a IS DISTINCT FROM erp.fn_ctb_tope_programado(v_tope.moneda) THEN
+    RAISE EXCEPTION 'R-CTB-56/CAMBIO_LO_PROGRAMADO: el tope programado cambió desde que se propuso';
+  END IF;
   -- Confirmado tarde rige desde la confirmación: lo que ya se aprobó no cambia y el historial no miente.
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -5451,7 +5475,7 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_tope_vigente(p_moneda TEXT, p_dia DATE) RE
            greatest(t.vigente_desde, (r.resuelto_en AT TIME ZONE 'America/La_Paz')::date) AS desde, r.resuelto_en
       FROM erp.tope_de_compra t
       LEFT JOIN erp.resolucion_de_tope r ON r.tope_de_compra_id = t.id
-     WHERE t.moneda = p_moneda AND (t.provisorio OR r.resultado = 'CONFIRMADO')) x
+     WHERE t.moneda = p_moneda AND (t.provisorio OR r.resultado = 'CONFIRMADO') AND NOT erp.fn_ctb_tope_cancelado(t.id)) x
    WHERE x.desde <= p_dia
    ORDER BY x.provisorio, x.desde DESC, x.resuelto_en DESC NULLS LAST, x.propuesto_en DESC LIMIT 1
 $$ LANGUAGE sql STABLE;

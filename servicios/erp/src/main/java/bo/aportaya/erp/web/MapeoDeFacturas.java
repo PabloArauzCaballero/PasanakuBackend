@@ -91,7 +91,8 @@ final class MapeoDeFacturas {
                                 .estado(TopeDeCompra.EstadoEnum.fromValue(t.estado()))
                                 .motivo(t.motivo())
                                 .propuestoEn(t.propuestoEn())
-                                .propuestoPorLaSesion(t.propuestoPorLaSesion()))
+                                .propuestoPorLaSesion(t.propuestoPorLaSesion())
+                                .cancelaTopeId(t.cancelaA().orElse(null)))
                         .toList());
     }
 }

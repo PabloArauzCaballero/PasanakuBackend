@@ -9,10 +9,10 @@ import { formatearDia } from '@aportaya/ui/fecha/fecha'
 import { formatearMonto } from '@aportaya/ui/monto/formatear'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
-import { APROBAR_COMPRA_GRANDE, crearResolucionDeTope, hoyEnLaPaz, topesDeCompra, type TopeDeCompra, type TopesDeCompra } from '../dominio/cu211-tope'
+import { APROBAR_COMPRA_GRANDE, crearResolucionDeTope, topesDeCompra, type TopeDeCompra, type TopesDeCompra } from '../dominio/cu211-tope'
 import { NuevoTope } from './nuevo-tope'
 
-const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMADO: 'Confirmado', DESCARTADO: 'Descartado' } as const
+const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', PROGRAMADO: 'Programado', CONFIRMADO: 'Confirmado', CANCELADO: 'Cancelado', DESCARTADO: 'Descartado' } as const
 
 /** CU-211 · Desde qué importe una compra lleva dos aprobaciones, y sus cambios: uno propone y otro confirma (R-CTB-56). */
 @Component({
@@ -29,8 +29,8 @@ const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMA
         } @else {
           <ap-alerta tono="aviso" titulo="No hay un importe fijado">Hoy ninguna compra pide una segunda aprobación, sea del importe que sea.</ap-alerta>
         }
-        @for (t of programados(); track t.topeId) {
-          <ap-alerta tono="aviso" titulo="Hay un cambio programado">Desde el {{ dia(t.vigenteDesde) }} el importe pasa a {{ importe(t.monto) }}, aunque antes se confirme otro. Para cambiarlo, proponé uno que rija desde ese mismo día.</ap-alerta>
+        @if (programado(); as t) {
+          <ap-alerta tono="aviso" titulo="Hay un cambio programado">Desde el {{ dia(t.vigenteDesde) }} el importe pasa a {{ importe(t.monto) }}. Si antes se confirma otro, este queda cancelado.</ap-alerta>
         }
         @if (puede() && !hayPendiente()) { <ap-boton icono="editar" (pulsado)="proponiendo.set(true)">{{ d.vigente ? 'Proponer otro importe' : 'Fijar un importe' }}</ap-boton> }
         @if (d.ultimos.length > 0) {
@@ -38,13 +38,16 @@ const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMA
           <ul>
             @for (t of d.ultimos; track t.topeId) {
               <li>
-                <div class="linea"><strong>{{ importe(t.monto) }}</strong><ap-chip-estado [tono]="t.estado === 'CONFIRMADO' ? 'ok' : t.estado === 'DESCARTADO' ? 'neutro' : 'aviso'">{{ ESTADOS[t.estado] }}</ap-chip-estado></div>
+                <div class="linea"><strong>{{ importe(t.monto) }}</strong><ap-chip-estado [tono]="t.estado === 'CONFIRMADO' ? 'ok' : t.estado === 'DESCARTADO' || t.estado === 'CANCELADO' ? 'neutro' : 'aviso'">{{ ESTADOS[t.estado] }}</ap-chip-estado></div>
                 <p>Desde el {{ dia(t.vigenteDesde) }}</p>
                 <p>{{ t.motivo }}</p>
+                @if (t.estado === 'CANCELADO') { @if (loCancelo(t); as o) { <p>Lo canceló el cambio a {{ importe(o.monto) }}: {{ o.motivo }}</p> } }
                 @if (t.estado === 'PENDIENTE') {
+                  @if (quedoViejo(t)) { <p>Lo programado cambió desde que se propuso: hay que descartarlo y proponer de nuevo.</p> }
+                  @else if (textoDelProgramado(); as texto) { <p>Al confirmarlo se cancela {{ texto }}.</p> }
                   @if (puede()) {
                     <div class="linea">
-                      @if (!t.propuestoPorLaSesion) { <ap-boton tamano="sm" icono="aprobar" [cargando]="enviando()" (pulsado)="confirmar(t)">Confirmar</ap-boton> }
+                      @if (!t.propuestoPorLaSesion && !quedoViejo(t)) { <ap-boton tamano="sm" icono="aprobar" [cargando]="enviando()" (pulsado)="confirmar(t)">Confirmar</ap-boton> }
                       <ap-boton tamano="sm" icono="rechazar" [cargando]="enviando()" (pulsado)="resolver(t, 'DESCARTADO')">{{ t.propuestoPorLaSesion ? 'Retirar' : 'Descartar' }}</ap-boton>
                     </div>
                   }
@@ -56,9 +59,9 @@ const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMA
         }
       }
     </ap-estado-de-pantalla>
-    @if (proponiendo()) { <ap-nuevo-tope (propuesto)="alProponer()" (cerrado)="proponiendo.set(false)" /> }
+    @if (proponiendo()) { <ap-nuevo-tope [cancela]="programado()" [textoDeLoQueCancela]="textoDelProgramado()" (propuesto)="alProponer()" (cerrado)="alCerrar()" /> }
     @if (elegido(); as t) {
-      <ap-dialogo-de-confirmacion [titulo]="'Confirmar: desde ' + importe(t.monto)" descripcion="Las compras que lleguen a ese importe van a necesitar otra persona más. Las que ya están en curso no cambian." textoDeConfirmar="Confirmar el importe" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="resolver(t, 'CONFIRMADO')" (cancelar)="elegido.set(null)" />
+      <ap-dialogo-de-confirmacion [titulo]="'Confirmar: desde ' + importe(t.monto)" [descripcion]="'Las compras que lleguen a ese importe van a necesitar otra persona más. Las que ya están en curso no cambian.' + (textoDelProgramado() ? ' Esto cancela ' + textoDelProgramado() + '.' : '')" textoDeConfirmar="Confirmar el importe" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="resolver(t, 'CONFIRMADO')" (cancelar)="elegido.set(null)" />
     }
   `,
   styles: `
@@ -83,11 +86,15 @@ export class TopeDeCompraVigente {
   private readonly sesion = inject(Sesion)
   protected readonly puede = computed(() => this.sesion.puede(APROBAR_COMPRA_GRANDE))
   protected readonly hayPendiente = computed(() => !!this.datos()?.ultimos.some((t) => t.estado === 'PENDIENTE'))
-  /** Confirmados que todavía no rigen, uno por día: de dos para el mismo día vale el último. */
-  protected readonly programados = computed(() => {
-    const hoy = hoyEnLaPaz()
-    return (this.datos()?.ultimos ?? []).filter((t, i, todos) => t.estado === 'CONFIRMADO' && t.vigenteDesde > hoy && todos.findIndex((o) => o.estado === 'CONFIRMADO' && o.vigenteDesde === t.vigenteDesde) === i)
+  /** El confirmado que todavía no empezó. Hay uno solo, y es de los últimos: confirmar otro lo cancela. */
+  protected readonly programado = computed(() => this.datos()?.ultimos.find((t) => t.estado === 'PROGRAMADO') ?? null)
+  protected readonly textoDelProgramado = computed(() => {
+    const p = this.programado()
+    return p ? `el tope de ${this.importe(p.monto)} programado para el ${this.dia(p.vigenteDesde)}` : null
   })
+  /** Lo que se propuso miraba otro programado: ya no se confirma, se descarta y se propone de nuevo. */
+  protected readonly quedoViejo = (t: TopeDeCompra) => (t.cancelaTopeId ?? null) !== (this.programado()?.topeId ?? null)
+  protected readonly loCancelo = (t: TopeDeCompra) => this.datos()?.ultimos.find((o) => o.cancelaTopeId === t.topeId && ['PROGRAMADO', 'CONFIRMADO', 'CANCELADO'].includes(o.estado))
   protected readonly proponiendo = signal(false)
   protected readonly elegido = signal<TopeDeCompra | null>(null)
   protected readonly abierto = signal(false)
@@ -99,6 +106,12 @@ export class TopeDeCompraVigente {
   protected alProponer(): void {
     this.proponiendo.set(false)
     this.hecho.set('Se propuso el importe. Rige cuando otra persona lo confirme.')
+    this.topes.reload()
+  }
+
+  /** Pudo cambiar lo programado mientras se escribía: se vuelve a leer. */
+  protected alCerrar(): void {
+    this.proponiendo.set(false)
     this.topes.reload()
   }
 

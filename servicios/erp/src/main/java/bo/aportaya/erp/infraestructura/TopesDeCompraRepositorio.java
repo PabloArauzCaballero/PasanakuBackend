@@ -26,7 +26,12 @@ public class TopesDeCompraRepositorio {
                         """
                 SELECT t.id, t.monto, t.vigente_desde, t.provisorio, t.motivo, t.propuesto_en,
                        COALESCE(t.propuesto_por = ?, false) AS propuesto_por_la_sesion,
-                       CASE WHEN t.provisorio THEN 'PROVISORIO' ELSE COALESCE(r.resultado, 'PENDIENTE') END AS estado
+                       t.cancela_a,
+                       CASE WHEN t.provisorio THEN 'PROVISORIO' WHEN r.resultado IS NULL THEN 'PENDIENTE'
+                            WHEN r.resultado = 'DESCARTADO' THEN 'DESCARTADO'
+                            WHEN erp.fn_ctb_tope_cancelado(t.id) THEN 'CANCELADO'
+                            WHEN t.vigente_desde > (now() AT TIME ZONE 'America/La_Paz')::date THEN 'PROGRAMADO'
+                            ELSE 'CONFIRMADO' END AS estado
                   FROM erp.tope_de_compra t LEFT JOIN erp.resolucion_de_tope r ON r.tope_de_compra_id = t.id
                  WHERE t.moneda = ?
                  ORDER BY t.propuesto_en DESC, t.id DESC LIMIT 20
@@ -40,7 +45,8 @@ public class TopesDeCompraRepositorio {
                         f.get("estado", String.class),
                         f.get("motivo", String.class),
                         f.get("propuesto_en", OffsetDateTime.class),
-                        f.get("propuesto_por_la_sesion", Boolean.class)));
+                        f.get("propuesto_por_la_sesion", Boolean.class),
+                        Optional.ofNullable(f.get("cancela_a", UUID.class))));
     }
 
     public UUID proponer(
@@ -49,19 +55,21 @@ public class TopesDeCompraRepositorio {
             String moneda,
             LocalDate desde,
             String motivo,
+            Optional<UUID> cancelaA,
             UUID propuestoPor,
             OffsetDateTime ahora) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO erp.tope_de_compra (id, monto, moneda, vigente_desde, motivo, propuesto_por, propuesto_en)
-                VALUES (?, ?, ?, ?, ?, ?, ?::timestamptz)
+                INSERT INTO erp.tope_de_compra (id, monto, moneda, vigente_desde, motivo, cancela_a, propuesto_por, propuesto_en)
+                VALUES (?, ?, ?, ?, ?, ?::uuid, ?, ?::timestamptz)
                 """,
                 id,
                 monto,
                 moneda,
                 desde,
                 motivo,
+                cancelaA.orElse(null),
                 propuestoPor,
                 ahora);
         return id;
@@ -90,5 +98,6 @@ public class TopesDeCompraRepositorio {
             String estado,
             String motivo,
             OffsetDateTime propuestoEn,
-            boolean propuestoPorLaSesion) {}
+            boolean propuestoPorLaSesion,
+            Optional<UUID> cancelaA) {}
 }

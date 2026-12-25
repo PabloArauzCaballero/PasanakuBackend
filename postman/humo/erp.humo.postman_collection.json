@@ -8326,7 +8326,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"cancelaTopeId\": \"{{cancelaTopeId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8423,7 +8423,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"cancelaTopeId\": \"{{id}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8486,7 +8486,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+              "raw": "{\n  \"monto\": \"1.11\",\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"cancelaTopeId\": \"{{cancelaTopeId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8553,7 +8553,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"vigenteDesde\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"cancelaTopeId\": \"{{cancelaTopeId}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12359,6 +12359,10 @@
     },
     {
       "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "cancelaTopeId",
       "value": ""
     },
     {

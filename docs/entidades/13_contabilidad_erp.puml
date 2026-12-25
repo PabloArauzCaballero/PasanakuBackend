@@ -785,6 +785,7 @@ entity "tope_de_compra" as topcom {
   provisorio : BOOLEAN <<def: false>>
   motivo : VARCHAR(300)
   # propuesto_por : UUID <<FK, NULL>>
+  cancela_a : UUID <<NULL>>
   propuesto_en : TIMESTAMPTZ
 }
 
