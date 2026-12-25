@@ -511,6 +511,17 @@ $q$);
 --  M14 · Publicidad y campañas (R-PUB)
 -- =====================================================================
 
+-- R-NOT-05 · el descanso y el tope de los avisos comerciales se cambian entre dos personas
+SELECT pg_temp.debe_pasar('alta de la primera política de avisos comerciales', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  VALUES ('20:00', '09:00', 2, 7, FALSE, '2026-01-01')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-NOT-05 política de avisos sin una propuesta aprobada', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  VALUES ('12:00', '12:01', 30, 1, FALSE, now())
+$q$);
+
 -- R-PUB-01 · un anunciante es organizador o socio comercial, nunca ninguno
 SELECT pg_temp.debe_fallar('R-PUB-01 anunciante sin ninguna referencia', $q$
   INSERT INTO anunciante (tipo, razon_social_facturacion, estado, creado_en)

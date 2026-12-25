@@ -6,7 +6,7 @@ tabla: destinatario_campana
 clase: DestinatarioCampana
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 10
+columnas: 11
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -27,6 +27,7 @@ append_only: false
 | `motivo` | VARCHAR(40) | — | sí | NULL |
 | `intentos` | SMALLINT | — | no | — |
 | `reservado_hasta` | TIMESTAMPTZ | — | sí | NULL |
+| `contado_en` | TIMESTAMPTZ | — | sí | NULL |
 | `aceptado_en` | TIMESTAMPTZ | — | sí | NULL |
 | `tocado_en` | TIMESTAMPTZ | — | sí | NULL |
 | `convertido_en` | TIMESTAMPTZ | — | sí | NULL |

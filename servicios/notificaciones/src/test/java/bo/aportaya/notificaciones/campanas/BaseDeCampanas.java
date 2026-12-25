@@ -7,10 +7,12 @@ import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
+import bo.aportaya.notificaciones.dominio.puertos.PermisosDeAvisosComerciales;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
+import bo.aportaya.notificaciones.infraestructura.PermisoDeMarketingRepositorio;
 import bo.aportaya.notificaciones.infraestructura.push.CanalesDePush;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -26,10 +28,14 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -77,7 +83,24 @@ abstract class BaseDeCampanas {
         }
     }
 
+    /** identidad, DOBLE DECLARADO (regla 65): lo permiten todas, algunas lo retiraron, o no contesta. */
+    static final class DuenoDelPermiso implements PermisosDeAvisosComerciales {
+        final Set<UUID> retiraron = ConcurrentHashMap.newKeySet();
+        final AtomicInteger consultas = new AtomicInteger();
+        volatile RuntimeException caida;
+
+        @Override
+        public Set<UUID> vigentes(Set<UUID> personas, UUID correlacion) {
+            consultas.incrementAndGet();
+            if (caida != null) {
+                throw caida;
+            }
+            return personas.stream().filter(p -> !retiraron.contains(p)).collect(Collectors.toSet());
+        }
+    }
+
     final RelojMovible reloj = new RelojMovible();
+    final DuenoDelPermiso dueno = new DuenoDelPermiso();
     final ProveedorDoble proveedor = new ProveedorDoble();
     final CampanaPushRepositorio campanas = new CampanaPushRepositorio();
     final DestinatarioDeCampanaRepositorio destinatarios = new DestinatarioDeCampanaRepositorio();
@@ -111,7 +134,8 @@ abstract class BaseDeCampanas {
         transacciones = new DataSourceTransactionManager(servicio);
         datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(servicio), SQLDialect.POSTGRES));
         fixtura.execute("TRUNCATE notificaciones.destinatario_campana, notificaciones.campana_push,"
-                + " notificaciones.permiso_marketing, notificaciones.politica_marketing CASCADE");
+                + " notificaciones.permiso_marketing"
+                + ", notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing CASCADE");
         fixtura.execute("DELETE FROM notificaciones.canal_vinculado WHERE identificador LIKE 'tel-campana-%'");
         politica(2);
         gestion = new CU180GestionarCampanaPush(
@@ -135,6 +159,7 @@ abstract class BaseDeCampanas {
                 transacciones,
                 campanas,
                 destinatarios,
+                dueno,
                 proveedor,
                 new CanalesDePush(datos, transacciones),
                 reloj,
@@ -142,7 +167,9 @@ abstract class BaseDeCampanas {
                 3);
     }
 
+    /** La primera y unica: la base no deja agregar otra sin una propuesta aprobada (R-NOT-05). */
     void politica(int maximo) {
+        fixtura.execute("TRUNCATE notificaciones.politica_marketing");
         fixtura.execute(
                 """
                 INSERT INTO notificaciones.politica_marketing
@@ -189,8 +216,8 @@ abstract class BaseDeCampanas {
     }
 
     void permiso(UUID persona, boolean otorgado, Instant cuando) {
-        en(dsl -> destinatarios.aplicarPermiso(
-                dsl, persona, "PUSH", otorgado, "v1", cuando.atOffset(java.time.ZoneOffset.UTC)));
+        en(dsl -> new PermisoDeMarketingRepositorio()
+                .aplicar(dsl, persona, "PUSH", otorgado, "v1", cuando.atOffset(java.time.ZoneOffset.UTC)));
     }
 
     /** Alguien que acepto avisos comerciales y tiene un telefono Android. */

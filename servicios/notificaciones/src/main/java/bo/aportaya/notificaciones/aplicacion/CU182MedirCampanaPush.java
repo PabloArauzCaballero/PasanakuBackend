@@ -104,6 +104,12 @@ public class CU182MedirCampanaPush {
                             n.fallidos(),
                             "Avisos que el proveedor no aceptó, o teléfonos que ya no existen."),
                     medida(
+                            "SIN_CONFIRMAR",
+                            "Sin confirmar",
+                            empezo,
+                            n.sinConfirmar(),
+                            "Avisos que le pasamos a Firebase o a Apple y no contestaron: pudieron llegar o no. No se repiten."),
+                    medida(
                             "OMITIDOS",
                             "No correspondía enviar",
                             empezo,
@@ -127,7 +133,7 @@ public class CU182MedirCampanaPush {
         }
     }
 
-    /** La persona hizo lo que alguna campana buscaba. Lo llama quien consume el hecho, dentro de su transaccion. */
+    /** La persona hizo lo que alguna campana buscaba. Lo llama {@link ContarConversiones}. */
     public int convertir(org.jooq.DSLContext dsl, UUID usuarioId, String objetivo, OffsetDateTime cuando) {
         return destinatarios.registrarConversion(dsl, usuarioId, objetivo, cuando.minus(VENTANA_DE_CONVERSION), cuando);
     }

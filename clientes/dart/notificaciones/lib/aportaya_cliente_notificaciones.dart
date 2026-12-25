@@ -42,6 +42,7 @@ export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_envios.dart'
 export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_plantillas.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/plantilla_en_lista.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/politica_de_campanas.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/propuesta_de_politica_de_campanas.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/proveedor_de_mensajeria_resumen.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/publico_de_campana.dart';
 export 'package:aportaya_cliente_notificaciones/src/model/resultado_de_prueba_de_campana.dart';

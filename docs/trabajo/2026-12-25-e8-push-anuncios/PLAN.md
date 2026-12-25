@@ -71,6 +71,12 @@
 | H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 | H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 | H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M9 | El aviso comercial vence al empezar el próximo descanso; el de dinero no (R5 P1-1) | `ttl` y `apns-expiration` solo en el comercial | `--tests '*ProveedoresDePush*' '*AnteLaDuda*' '*PoliticaDeMarketingTest*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M10 | El tope cuenta todo intento que pudo llegar (R5 P1-2) | sin respuesta del proveedor, nunca más de 2 | `--tests '*AnteLaDuda*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M11 | `identidad` confirma el permiso antes de mandar (R5 P1-3) | retiro demorado o `identidad` caída: no sale | `--tests '*AnteLaDuda*' '*PermisosDeAvisosPorHttp*'` y `identidad` `*CU181*` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M12 | Horario y tope se cambian entre dos, controlado en la base (R5, segunda persona) | una sola persona no puede, ni por SQL con el rol del servicio | `--tests '*PoliticaDeDos*' '*PoliticaDeAvisosWeb*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M13 | Reloj atrasado, medición aparte y fila huérfana (R5 P2) | el retiro vale siempre; medir no frena el aviso de dinero | `--tests '*CU181*' '*CU182*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M14 | Pantallas: cambio pedido y aprobación en el backoffice; permiso apagado y error en la app | sin identificadores; tres anchos y dos temas mirados | spec, `visual-avisos.e2e.ts` y goldens | HECHO (`evidencia/h2-revision-r5.txt`) |
 
 ### H2.S3 — Pedidos de E5 (#983)
 **CA:** la respuesta de soporte avisa y ningún oyente pierde mensajes en silencio. **DoD:** pruebas de `notificaciones` y `scripts/listar_topicos.py`. **Estado:** TODO

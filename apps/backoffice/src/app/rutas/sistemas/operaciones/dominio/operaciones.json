@@ -40864,6 +40864,109 @@
     }
   },
   {
+    "id": "identidad-consultarPermisosDeAvisos",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/permiso-de-avisos/vigentes",
+    "operationId": "consultarPermisosDeAvisos",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "De una lista de personas, cuales permiten HOY los avisos comerciales en su telefono",
+    "explicacionNegocio": "SOLO `SERVICIO_NOTIFICACIONES`: se pregunta justo antes de mandar, para que un retiro demorado en la cola no termine en un aviso. Responde los identificadores que lo permiten; quien no esta, no lo permite o no existe.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarPermisosDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "rol_permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPermisosDeAvisos",
+      "campos": [
+        {
+          "nombre": "usuarios",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuarios"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisosDeAvisosVigentes",
+      "campos": [
+        {
+          "nombre": "vigentes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigentes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarios": "1"
+    },
+    "payloadRespuesta": {
+      "vigentes": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las personas que lo permiten",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-listarPermisos",
     "servicio": "identidad",
     "metodo": "GET",
@@ -52436,6 +52539,14 @@
         "impacto": "Consulta de lectura sobre `politica_marketing` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `propuesta_politica_marketing` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": null,
@@ -52476,6 +52587,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
         }
       ]
     },
@@ -52485,7 +52603,16 @@
       "descansoHasta": "Ejemplo de texto",
       "maximoEnvios": 1,
       "ventanaDias": 1,
-      "provisoria": true
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -52517,16 +52644,16 @@
     }
   },
   {
-    "id": "notificaciones-definirPoliticaDeCampanas",
+    "id": "notificaciones-proponerPoliticaDeCampanas",
     "servicio": "notificaciones",
-    "metodo": "PUT",
-    "ruta": "/campanas-push/politica",
-    "operationId": "definirPoliticaDeCampanas",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas",
+    "operationId": "proponerPoliticaDeCampanas",
     "modulo": "notificaciones",
     "cu": null,
-    "proposito": "Cambia el descanso y el tope",
-    "explicacionNegocio": "Exige PUSH_CAMPANA_APROBAR. Rige desde este momento; la anterior queda guardada. Al cambiarla deja de ser provisoria.",
-    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `definirPoliticaDeCampanas`.",
+    "proposito": "Propone cambiar el descanso o el tope; rige cuando otra persona lo aprueba",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Una propuesta por vez. Repetirla con la misma clave no agrega otra.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerPoliticaDeCampanas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
     "sensible": false,
@@ -52537,7 +52664,7 @@
         "esquema": "notificaciones",
         "tabla": "campana_push",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `definirPoliticaDeCampanas`.",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `proponerPoliticaDeCampanas`.",
         "principal": true,
         "auditoria": false
       },
@@ -52545,7 +52672,15 @@
         "esquema": "notificaciones",
         "tabla": "politica_marketing",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `definirPoliticaDeCampanas`.",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `proponerPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `proponerPoliticaDeCampanas`.",
         "principal": true,
         "auditoria": false
       },
@@ -52628,6 +52763,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
         }
       ]
     },
@@ -52642,13 +52784,22 @@
       "descansoHasta": "Ejemplo de texto",
       "maximoEnvios": 1,
       "ventanaDias": 1,
-      "provisoria": true
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
     },
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Politica vigente",
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -52664,9 +52815,369 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-03 · ya hay un cambio esperando aprobacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-aprobarPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas/{propuestaId}/aprobar",
+    "operationId": "aprobarPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Aprueba el cambio; rige desde este momento",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_APROBAR y ser otra persona que la que lo propuso. La politica anterior queda guardada.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarPoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro propuestaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU181-06 · ese cambio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-04 · lo pidio la misma persona, o AP-CU181-05 · ya se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-rechazarPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas/{propuestaId}/rechazar",
+    "operationId": "rechazarPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Descarta el cambio; sigue rigiendo lo de antes",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Tambien puede hacerlo quien lo propuso.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `rechazarPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_rechazarPoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro propuestaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU181-06 · ese cambio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-05 · ya se decidio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

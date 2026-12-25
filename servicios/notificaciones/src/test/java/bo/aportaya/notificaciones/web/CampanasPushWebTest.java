@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
+import bo.aportaya.notificaciones.aplicacion.CambiarPoliticaDeAvisos;
 import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
@@ -57,6 +58,9 @@ class CampanasPushWebTest {
     @MockitoBean
     private CU182MedirCampanaPush medicion;
 
+    @MockitoBean
+    private CambiarPoliticaDeAvisos politica;
+
     private static Campana campana(UUID autora) {
         return new Campana(
                 ID,
@@ -85,7 +89,9 @@ class CampanasPushWebTest {
         "POST, /{id}/prueba, PUSH_CAMPANA_APROBAR",
         "POST, /{id}/aprobacion, PUSH_CAMPANA_GESTIONAR",
         "POST, /{id}/rechazo, PUSH_CAMPANA_GESTIONAR",
-        "PUT, /politica, PUSH_CAMPANA_GESTIONAR",
+        "POST, /politica/propuestas, PARTICIPANTE",
+        "POST, /politica/propuestas/{id}/aprobar, PUSH_CAMPANA_GESTIONAR",
+        "POST, /politica/propuestas/{id}/rechazar, PARTICIPANTE",
         "GET, '', PARTICIPANTE",
         "POST, '', PUBLICIDAD_ADMINISTRAR",
         "GET, /publicos, PARTICIPANTE",
@@ -103,7 +109,7 @@ class CampanasPushWebTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}");
         mvc.perform(pedido.with(Sesiones.como("OTRO", permiso))).andExpect(status().isForbidden());
-        verifyNoInteractions(gestion, medicion);
+        verifyNoInteractions(gestion, medicion, politica);
     }
 
     @Test

@@ -47,36 +47,25 @@ async function editor(id: string | null = null) {
 }
 
 describe('avisos · lista', () => {
-  it('lista, dice la política provisoria y sigue el cursor del contrato', async () => {
+  it('lista, dice la política y sigue el cursor del contrato', async () => {
     const { f, http } = await pantalla(PantallaDeAvisos, [GESTIONAR], null)
     http.expectOne(`${BASE}?limite=100`).flush({ items: [aviso()], proximoAntesDe: '2026-12-25T12:00:00Z', proximoAntesDeId: ID })
     http.expectOne(`${BASE}/politica`).flush(POLITICA)
     await esperar(f)
     expect(texto(f)).toContain('Novedades de enero')
     expect(texto(f)).toContain('No sale nada entre las 20:00 y las 09:00')
-    expect(texto(f)).toContain('provisorios')
-    expect(boton(f.nativeElement, 'Revisar y confirmar')).toBeUndefined()
     boton(f.nativeElement, /Cargar 100 más/)!.click()
     http.expectOne(`${BASE}?limite=100&antesDe=2026-12-25T12:00:00Z&antesDeId=${ID}`).flush({ items: [] })
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
-  it('vacía orienta; quien solo aprueba no escribe, y cambia la política', async () => {
+  it('vacía orienta; quien solo aprueba no escribe', async () => {
     const { f, http } = await pantalla(PantallaDeAvisos, [APROBAR], null)
     http.expectOne(`${BASE}?limite=100`).flush({ items: [] })
     http.expectOne(`${BASE}/politica`).flush(POLITICA)
     await esperar(f)
     expect(texto(f)).toContain('Todavía no hay avisos.')
     expect(boton(document, 'Escribir un aviso')).toBeUndefined()
-    boton(f.nativeElement, 'Revisar y confirmar')!.click()
-    await esperar(f)
-    boton(document, 'Guardar')!.click()
-    const pedido = http.expectOne((r) => r.method === 'PUT')
-    expect(pedido.request.body).toEqual({ descansoDesde: '20:00', descansoHasta: '09:00', maximoEnvios: 2, ventanaDias: 7 })
-    pedido.flush({ ...POLITICA, provisoria: false })
-    await esperar(f)
-    expect(texto(f)).toContain('Rige desde ahora')
-    expect(texto(f)).not.toContain('provisorios')
   })
 
   it('un error se dice y se reintenta', async () => {

@@ -1,6 +1,8 @@
 package bo.aportaya.identidad.infraestructura;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -32,6 +34,32 @@ public class PermisoDeAvisosRepositorio {
                         f.get("id", UUID.class),
                         f.get("version_documento", String.class),
                         f.get("fecha_hora", OffsetDateTime.class)));
+    }
+
+    /** De esas personas, las que hoy lo permiten. Se usa como proceso del sistema: cruza la politica de fila. */
+    public List<UUID> vigentes(DSLContext dsl, Collection<UUID> personas, String canal) {
+        return dsl.resultQuery(
+                        """
+                        SELECT DISTINCT usuario_id FROM identidad.consentimiento
+                         WHERE usuario_id = ANY (?::uuid[]) AND tipo = 'MARKETING' AND canal = ? AND otorgado
+                           AND revocado_en IS NULL
+                         ORDER BY usuario_id
+                        """,
+                        personas.toArray(UUID[]::new),
+                        canal)
+                .fetch(0, UUID.class);
+    }
+
+    /** La hora de la ultima decision de la persona, sea «si» o retiro. */
+    public Optional<OffsetDateTime> ultimaDecision(DSLContext dsl, UUID usuarioId, String canal) {
+        return dsl.resultQuery(
+                        """
+                        SELECT max(GREATEST(fecha_hora, revocado_en)) FROM identidad.consentimiento
+                         WHERE usuario_id = ? AND tipo = 'MARKETING' AND canal = ?
+                        """,
+                        usuarioId,
+                        canal)
+                .fetchOptional(0, OffsetDateTime.class);
     }
 
     public void otorgar(DSLContext dsl, Constancia c) {

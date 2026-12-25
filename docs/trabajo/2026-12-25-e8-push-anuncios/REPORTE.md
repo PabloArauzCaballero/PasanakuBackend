@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en este PR (`-h2`).
+> **AVANCE: 30 / 43 — 69,8 %.** Once están en #978; las otras diecinueve, en este PR (`-h2`).
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -29,6 +29,7 @@
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
 | H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
+| H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
 
 ## A medias
 ### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
@@ -44,7 +45,7 @@
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
-- Con `dev` unido: `notificaciones` 455 pruebas e `identidad` 966, sin fallas ni salteadas.
+- Con `dev` unido: `notificaciones` 490 pruebas e `identidad` 969, sin fallas ni salteadas; `prueba_humo.sql` 161 OK, 0 FALLA.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
@@ -60,14 +61,16 @@
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales
-- Si el proceso muere justo después de que el proveedor aceptó un aviso, no se reintenta: alguien puede quedarse sin recibirlo.
+- Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».
+- Con `identidad` caída no sale ninguna campaña. Para encender el envío hace falta la cuenta `SERVICIO_NOTIFICACIONES`, que hoy no existe.
+- El interruptor apagado se distingue poco en modo oscuro. Es del sistema de diseño; el texto «No las recibís» lo aclara.
 - Un evento nuevo sin texto seguro sale con el general. La prueba contra el catálogo lo detecta en CI.
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
-- **Falta confirmar expresamente** el descanso (20:00 a 09:00) y el tope (2 cada 7 días). Se informaron al usuario, que no los objetó. La pantalla los muestra como provisorios.
+- El descanso (20:00 a 09:00) y el tope (2 cada 7 días) figuran confirmados: la orquestadora informó que el usuario los confirmó. No lo recibí directamente.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

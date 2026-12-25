@@ -6,8 +6,8 @@ tabla: politica_marketing
 clase: PoliticaMarketing
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 8
-fk_salientes: 1
+columnas: 10
+fk_salientes: 3
 fk_entrantes: 0
 append_only: false
 ---
@@ -27,17 +27,29 @@ append_only: false
 | `ventana_dias` | SMALLINT | — | no | CK: > 0 |
 | `provisoria` | BOOLEAN | — | no | — |
 | `definida_por` | UUID | FK | sí | FK, NULL, M1 |
+| `aprobada_por` | UUID | FK | sí | FK, NULL, M1 |
+| `propuesta_id` | UUID | FK UQ | sí | FK, NULL, UQ |
 | `vigente_desde` | TIMESTAMPTZ | UQ | no | UQ |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_politica_marketing_cuatro_ojos` | CHECK | `aprobada_por`, `definida_por`, `propuesta_id` |
 
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `aprobada_por` | [[usuario]] | ↗ 01 | sí | [[politica_marketing.aprobada_por → usuario]] |
 | `definida_por` | [[usuario]] | ↗ 01 | sí | [[politica_marketing.definida_por → usuario]] |
+| `propuesta_id` | [[propuesta_politica_marketing]] | ↗ 02 | sí | [[politica_marketing.propuesta_id → propuesta_politica_marketing]] |
 
 ## Entidades vecinas
 
-[[usuario]]
+[[propuesta_politica_marketing]] · [[usuario]]
 
 ## Ver también
 

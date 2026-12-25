@@ -1,6 +1,6 @@
 package bo.aportaya.notificaciones.aplicacion;
 
-import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
+import bo.aportaya.notificaciones.infraestructura.PermisoDeMarketingRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
@@ -21,13 +21,13 @@ public class AplicarPermisoDeMarketing {
     static final String CONSUMIDOR = "notificaciones.consentimiento_marketing";
 
     private final Datos datos;
-    private final DestinatarioDeCampanaRepositorio destinatarios;
+    private final PermisoDeMarketingRepositorio permisos;
     private final Consumidos consumidos;
 
     public AplicarPermisoDeMarketing(
-            Datos datos, DestinatarioDeCampanaRepositorio destinatarios, @Value("${aportaya.esquema}") String esquema) {
+            Datos datos, PermisoDeMarketingRepositorio permisos, @Value("${aportaya.esquema}") String esquema) {
         this.datos = datos;
-        this.destinatarios = destinatarios;
+        this.permisos = permisos;
         this.consumidos = new Consumidos(esquema);
     }
 
@@ -37,7 +37,7 @@ public class AplicarPermisoDeMarketing {
         return datos.conContexto(
                 ctx,
                 dsl -> consumidos.registrar(dsl, cambio.eventoId(), CONSUMIDOR)
-                        && destinatarios.aplicarPermiso(
+                        && permisos.aplicar(
                                 dsl,
                                 cambio.usuarioId(),
                                 cambio.canal(),

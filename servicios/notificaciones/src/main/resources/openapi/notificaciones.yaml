@@ -684,11 +684,13 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
         '403':
           description: Sin el permiso de la operacion
-    put:
-      operationId: definirPoliticaDeCampanas   # CU-181
-      summary: Cambia el descanso y el tope
+
+  /campanas-push/politica/propuestas:
+    post:
+      operationId: proponerPoliticaDeCampanas   # CU-181
+      summary: Propone cambiar el descanso o el tope; rige cuando otra persona lo aprueba
       description: >-
-        Exige PUSH_CAMPANA_APROBAR. Rige desde este momento; la anterior queda guardada. Al cambiarla deja de ser provisoria.
+        Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Una propuesta por vez. Repetirla con la misma clave no agrega otra.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -698,7 +700,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaPoliticaDeCampanas' }
       responses:
         '200':
-          description: Politica vigente
+          description: Lo que rige y el cambio pendiente, si queda alguno
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PoliticaDeCampanas' }
@@ -706,9 +708,59 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
         '403':
           description: Sin el permiso de la operacion
+        '409':
+          description: AP-CU181-03 · ya hay un cambio esperando aprobacion
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU181-01 POLITICA_INVALIDA
+
+  /campanas-push/politica/propuestas/{propuestaId}/aprobar:
+    post:
+      operationId: aprobarPoliticaDeCampanas   # CU-181
+      summary: Aprueba el cambio; rige desde este momento
+      description: >-
+        Exige PUSH_CAMPANA_APROBAR y ser otra persona que la que lo propuso. La politica anterior queda guardada.
+      parameters:
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Lo que rige y el cambio pendiente, si queda alguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PoliticaDeCampanas' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin el permiso de la operacion
+        '404':
+          description: AP-CU181-06 · ese cambio no existe
+        '409':
+          description: AP-CU181-04 · lo pidio la misma persona, o AP-CU181-05 · ya se decidio
+
+  /campanas-push/politica/propuestas/{propuestaId}/rechazar:
+    post:
+      operationId: rechazarPoliticaDeCampanas   # CU-181
+      summary: Descarta el cambio; sigue rigiendo lo de antes
+      description: >-
+        Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Tambien puede hacerlo quien lo propuso.
+      parameters:
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Lo que rige y el cambio pendiente, si queda alguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PoliticaDeCampanas' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin el permiso de la operacion
+        '404':
+          description: AP-CU181-06 · ese cambio no existe
+        '409':
+          description: AP-CU181-05 · ya se decidio
 
   /campanas-push/{campanaId}:
     get:
@@ -1099,6 +1151,20 @@ components:
         maximoEnvios: { type: integer, minimum: 1, maximum: 30 }
         ventanaDias: { type: integer, minimum: 1, maximum: 90 }
         provisoria: { type: boolean, description: 'Cierto mientras nadie del negocio confirmo los valores.' }
+        propuesta: { $ref: '#/components/schemas/PropuestaDePoliticaDeCampanas' }
+    PropuestaDePoliticaDeCampanas:
+      type: object
+      additionalProperties: false
+      description: Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno.
+      required: [id, descansoDesde, descansoHasta, maximoEnvios, ventanaDias, esPropia, propuestaEn]
+      properties:
+        id: { type: string, format: uuid }
+        descansoDesde: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        descansoHasta: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        maximoEnvios: { type: integer, minimum: 1, maximum: 30 }
+        ventanaDias: { type: integer, minimum: 1, maximum: 90 }
+        esPropia: { type: boolean, description: 'Cierto si la propuso quien consulta: no la puede aprobar.' }
+        propuestaEn: { type: string, format: date-time }
     ResultadoDePruebaDeCampana:
       type: object
       additionalProperties: false
@@ -1116,7 +1182,7 @@ components:
       additionalProperties: false
       required: [codigo, nombre, definicion]
       properties:
-        codigo: { type: string, enum: [ELEGIDOS, ENVIADOS, ACEPTADOS, RECIBIDOS, TOCADOS, CONVERSIONES, FALLIDOS, OMITIDOS, EN_ESPERA] }
+        codigo: { type: string, enum: [ELEGIDOS, ENVIADOS, ACEPTADOS, RECIBIDOS, TOCADOS, CONVERSIONES, FALLIDOS, SIN_CONFIRMAR, OMITIDOS, EN_ESPERA] }
         nombre: { type: string }
         definicion: { type: string }
         valor: { type: integer, minimum: 0, description: 'Ausente: sin medicion.' }

@@ -801,6 +801,8 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
 | `NOTIFICACIONES_CAMPANAS_HABILITADO` | `notificaciones` (`EnvioDeCampanas`, CU-181) | no | `false` | `true`: salen los avisos comerciales aprobados, solo a quien tiene permiso vigente (ADR-086) |
+| `NOTIFICACIONES_CONSULTAS_HABILITADO` | `notificaciones` (`ConfiguracionDeConsultas`) | no | `false`; `true` junto con las campañas | `false`: antes de mandar no se puede confirmar el permiso con `identidad` y **no sale ninguna campaña** (esperan, no se pierden) |
+| `NOTIFICACIONES_SERVICIO_TELEFONO`, `NOTIFICACIONES_SERVICIO_CLAVE`, `NOTIFICACIONES_SERVICIO_TOTP_SEMILLA` | `notificaciones` | **sí** | la cuenta de servicio en `identidad` con el rol `SERVICIO_NOTIFICACIONES`, creada con `nuevo_servicio.py` | con las consultas encendidas y alguna vacía → **`notificaciones` no arranca** |
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 

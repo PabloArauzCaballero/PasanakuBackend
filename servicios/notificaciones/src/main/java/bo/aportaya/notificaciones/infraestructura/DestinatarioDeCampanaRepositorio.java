@@ -11,7 +11,7 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code destinatario_campana} y {@code permiso_marketing}. Las dos llevan politica de fila por persona: se usan solo
+ * {@code destinatario_campana}, y {@code permiso_marketing} para elegir a quien. Las dos llevan politica de fila por persona: se usan solo
  * como proceso del sistema.
  */
 @Component
@@ -61,7 +61,7 @@ public class DestinatarioDeCampanaRepositorio {
     }
 
     /** Un lote de las campanas en curso. Lo reclamado por un proceso que murio vuelve a tomarse cuando vence. */
-    public List<UUID> reservar(DSLContext dsl, int cuantos, OffsetDateTime ahora, OffsetDateTime hasta) {
+    public List<Reservado> reservar(DSLContext dsl, int cuantos, OffsetDateTime ahora, OffsetDateTime hasta) {
         return dsl.resultQuery(
                         """
                         UPDATE notificaciones.destinatario_campana d
@@ -73,14 +73,17 @@ public class DestinatarioDeCampanaRepositorio {
                                   AND (p.reservado_hasta IS NULL OR p.reservado_hasta < ?::timestamptz)
                                 ORDER BY c.preparada_en, p.id
                                 LIMIT ? FOR UPDATE OF p SKIP LOCKED)
-                        RETURNING d.id
+                        RETURNING d.id, d.usuario_id
                         """,
                         hasta,
                         ahora,
                         cuantos)
-                .fetch(0, UUID.class);
+                .fetch(f -> new Reservado(f.get(0, UUID.class), f.get(1, UUID.class)));
     }
 
+    public record Reservado(UUID id, UUID usuarioId) {}
+
+    /** {@code enCamino}: quedo en manos del proveedor y nadie anoto que contesto (el proceso murio en el medio). */
     public record Envio(
             UUID id,
             UUID campanaId,
@@ -89,13 +92,15 @@ public class DestinatarioDeCampanaRepositorio {
             String titulo,
             String cuerpo,
             String ruta,
-            int intentos) {}
+            int intentos,
+            boolean enCamino) {}
 
     /** El envio reclamado por ESTE lote (misma marca), bloqueado; vacio si otra replica lo retomo. */
     public Optional<Envio> reclamado(DSLContext dsl, UUID id, OffsetDateTime marca) {
         return dsl.resultQuery(
                         """
-                        SELECT d.id, d.campana_id, d.usuario_id, c.estado, c.titulo, c.cuerpo, c.ruta, d.intentos
+                        SELECT d.id, d.campana_id, d.usuario_id, c.estado, c.titulo, c.cuerpo, c.ruta, d.intentos,
+                               d.motivo IS NOT DISTINCT FROM 'EN_CAMINO'
                           FROM notificaciones.destinatario_campana d
                           JOIN notificaciones.campana_push c ON c.id = d.campana_id
                          WHERE d.id = ? AND d.estado = 'RECLAMADO' AND d.reservado_hasta = ?::timestamptz
@@ -111,7 +116,8 @@ public class DestinatarioDeCampanaRepositorio {
                         f.get(4, String.class),
                         f.get(5, String.class),
                         f.get(6, String.class),
-                        f.get(7, Integer.class)));
+                        f.get(7, Integer.class),
+                        f.get(8, Boolean.class)));
     }
 
     /** Un candado por persona: dos campanas a la vez no se saltean el tope. Dura lo que la transaccion. */
@@ -127,13 +133,15 @@ public class DestinatarioDeCampanaRepositorio {
                 .fetchOptional(0, String.class);
     }
 
-    /** Avisos comerciales que ya salieron (o estan saliendo) hacia esa persona dentro de la ventana, sin contar este. */
+    /**
+     * Avisos comerciales que salieron o PUDIERON salir hacia esa persona dentro de la ventana, sin contar este. No mira el
+     * estado: el proveedor que entrega y no contesta tambien le sono en el telefono.
+     */
     public int enviadosDesde(DSLContext dsl, UUID usuarioId, UUID menosEste, OffsetDateTime desde) {
         return dsl.resultQuery(
                         """
                         SELECT count(*)::int FROM notificaciones.destinatario_campana
-                         WHERE usuario_id = ? AND id <> ? AND intentos > 0
-                           AND ((estado = 'ACEPTADO' AND aceptado_en >= ?::timestamptz) OR estado = 'RECLAMADO')
+                         WHERE usuario_id = ? AND id <> ? AND contado_en >= ?::timestamptz
                         """,
                         usuarioId,
                         menosEste,
@@ -141,8 +149,22 @@ public class DestinatarioDeCampanaRepositorio {
                 .fetchOne(0, int.class);
     }
 
-    public void contarIntento(DSLContext dsl, UUID id) {
-        dsl.execute("UPDATE notificaciones.destinatario_campana SET intentos = intentos + 1 WHERE id = ?", id);
+    /** Antes de llamar al proveedor: cuenta el intento y ocupa el cupo de la persona. */
+    public void contarIntento(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE notificaciones.destinatario_campana
+                   SET intentos = intentos + 1, contado_en = ?::timestamptz, motivo = 'EN_CAMINO'
+                 WHERE id = ?
+                """,
+                ahora,
+                id);
+    }
+
+    /** Seguro que no salio: libera el cupo, salvo que un intento anterior haya quedado en duda. */
+    public void noSalio(DSLContext dsl, UUID id) {
+        dsl.execute(
+                "UPDATE notificaciones.destinatario_campana SET contado_en = NULL WHERE id = ? AND intentos = 1", id);
     }
 
     public void aceptado(DSLContext dsl, UUID id, OffsetDateTime ahora) {
@@ -167,12 +189,23 @@ public class DestinatarioDeCampanaRepositorio {
                 id);
     }
 
-    /** Vuelve a la fila y no se toma antes de {@code noAntesDe}. */
-    public void devolver(DSLContext dsl, UUID id, OffsetDateTime noAntesDe) {
+    /** Vuelve a la fila sin haberse intentado. No borra la marca «en camino»: si la tenia, se resuelve en la proxima vuelta. */
+    public void esperar(DSLContext dsl, UUID id, OffsetDateTime noAntesDe) {
         dsl.execute(
                 """
                 UPDATE notificaciones.destinatario_campana SET estado = 'PENDIENTE', reservado_hasta = ?::timestamptz
                 WHERE id = ? AND estado = 'RECLAMADO'
+                """,
+                noAntesDe,
+                id);
+    }
+
+    /** Despues de un intento que no salio: vuelve a la fila y no se toma antes de {@code noAntesDe}. */
+    public void devolver(DSLContext dsl, UUID id, OffsetDateTime noAntesDe) {
+        dsl.execute(
+                """
+                UPDATE notificaciones.destinatario_campana SET estado = 'PENDIENTE', reservado_hasta = ?::timestamptz,
+                motivo = NULL WHERE id = ? AND estado = 'RECLAMADO'
                 """,
                 noAntesDe,
                 id);
@@ -215,6 +248,7 @@ public class DestinatarioDeCampanaRepositorio {
             int intentados,
             int aceptados,
             int fallidos,
+            int sinConfirmar,
             int omitidos,
             int enEspera,
             int tocados,
@@ -225,7 +259,8 @@ public class DestinatarioDeCampanaRepositorio {
                         """
                         SELECT count(*)::int, count(*) FILTER (WHERE intentos > 0)::int,
                                count(*) FILTER (WHERE estado = 'ACEPTADO')::int,
-                               count(*) FILTER (WHERE estado = 'FALLIDO')::int,
+                               count(*) FILTER (WHERE estado = 'FALLIDO' AND motivo IS DISTINCT FROM 'SIN_CONFIRMAR')::int,
+                               count(*) FILTER (WHERE estado = 'FALLIDO' AND motivo = 'SIN_CONFIRMAR')::int,
                                count(*) FILTER (WHERE estado = 'OMITIDO')::int,
                                count(*) FILTER (WHERE estado IN ('PENDIENTE', 'RECLAMADO'))::int,
                                count(tocado_en)::int, count(convertido_en)::int
@@ -240,29 +275,7 @@ public class DestinatarioDeCampanaRepositorio {
                         f.get(4, int.class),
                         f.get(5, int.class),
                         f.get(6, int.class),
-                        f.get(7, int.class)));
-    }
-
-    /** El consentimiento que publica identidad. Un evento viejo que llega tarde no pisa la decision mas nueva. */
-    public boolean aplicarPermiso(
-            DSLContext dsl, UUID usuarioId, String canal, boolean otorgado, String version, OffsetDateTime ocurridoEn) {
-        return dsl.execute(
-                        """
-                        INSERT INTO notificaciones.permiso_marketing
-                            (id, usuario_id, canal, otorgado, version_texto, ocurrido_en)
-                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?::timestamptz)
-                        ON CONFLICT (canal, usuario_id) DO UPDATE
-                           SET otorgado = EXCLUDED.otorgado, version_texto = EXCLUDED.version_texto,
-                               ocurrido_en = EXCLUDED.ocurrido_en
-                         WHERE permiso_marketing.ocurrido_en < EXCLUDED.ocurrido_en
-                            -- Dos decisiones con la misma hora: gana el retiro.
-                            OR (permiso_marketing.ocurrido_en = EXCLUDED.ocurrido_en AND NOT EXCLUDED.otorgado)
-                        """,
-                        usuarioId,
-                        canal,
-                        otorgado,
-                        version,
-                        ocurridoEn)
-                == 1;
+                        f.get(7, int.class),
+                        f.get(8, int.class)));
     }
 }

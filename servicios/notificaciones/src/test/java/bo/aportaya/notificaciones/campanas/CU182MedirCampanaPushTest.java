@@ -3,9 +3,10 @@ package bo.aportaya.notificaciones.campanas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AporteAplicado;
+import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AvisoTodaviaSinPreparar;
 import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
+import bo.aportaya.notificaciones.aplicacion.ContarConversiones;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
@@ -18,7 +19,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** CU-182 · medir sin inventar, con el rol {@code svc_notificaciones} y PostgreSQL real. */
@@ -124,18 +124,22 @@ class CU182MedirCampanaPushTest extends BaseDeCampanas {
         fixtura.execute(
                 "INSERT INTO notificaciones.evento_consumido (id_evento, consumidor) VALUES (?, 'notificaciones.pago_cobrado_visto')",
                 pago);
-        var ciclo = new AvisosDelCiclo(
-                datos,
-                new NotificacionRepositorio(),
-                Mockito.mock(bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.class),
-                medicion,
-                "notificaciones");
+        var conversiones = new ContarConversiones(datos, new NotificacionRepositorio(), medicion, "notificaciones");
         assertThat(medida(c.id(), "CONVERSIONES")).contains(0);
 
         for (int i = 0; i < 2; i++) {
-            enTransaccion(() -> ciclo.alAplicarAporte(new AporteAplicado(UUID.randomUUID(), pago), sistema()));
+            enTransaccion(() -> conversiones.alAplicarAporte(new AporteAplicado(UUID.randomUUID(), pago), sistema()));
         }
         assertThat(medida(c.id(), "CONVERSIONES")).contains(1);
+    }
+
+    @Test
+    @DisplayName("fuera de orden: si el cobro todavia no llego, la conversion se reintenta y no se pierde")
+    void antesDelCobro() {
+        var conversiones = new ContarConversiones(datos, new NotificacionRepositorio(), medicion, "notificaciones");
+        assertThatThrownBy(() -> enTransaccion(() -> conversiones.alAplicarAporte(
+                        new AporteAplicado(UUID.randomUUID(), UUID.randomUUID()), sistema())))
+                .isInstanceOf(AvisoTodaviaSinPreparar.class);
     }
 
     /** Lo que deja el cobro de ese pago: el aviso preparado, que dice de quien es. */

@@ -153,6 +153,14 @@
           "descripcion": "Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona"
         },
         {
+          "codigo": "SERVICIO_NOTIFICACIONES",
+          "nombre": "Identidad de servicio: notificaciones (permiso de avisos)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona"
+        },
+        {
           "codigo": "SERVICIO_KYC",
           "nombre": "Identidad de servicio: kyc (titular y correo del alta)",
           "ambito": "GLOBAL",

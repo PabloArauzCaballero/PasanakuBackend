@@ -140,6 +140,39 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
+    @DisplayName("fuera de orden: con el reloj atrasado, el retiro nunca queda con una hora anterior al permiso")
+    void relojAtrasado() {
+        permitir();
+        var atrasado = new CU181PermitirAvisosComerciales(
+                new Datos(dsl),
+                new PermisoDeAvisosRepositorio(),
+                new Outbox("identidad"),
+                Reloj.fijo(java.time.Instant.now().minusSeconds(5)));
+        comoServicio(() -> atrasado.retirar(persona));
+        // `hechos` los ordena por su hora, que es lo que mira notificaciones para quedarse con el ultimo.
+        assertThat(hechos()).containsExactly("true", "false");
+        comoServicio(() -> atrasado.permitir(TextoDePermisoDeAvisos.VERSION, "203.0.113.7", null, persona));
+        assertThat(hechos()).containsExactly("true", "false", "true");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una lista de personas · Cuando notificaciones pregunta quiénes lo permiten · Entonces responde solo quienes lo tienen vigente")
+    void consultaPorLote() {
+        permitir();
+        var retiro = alguienNuevo();
+        comoServicio(() -> avisos.permitir(TextoDePermisoDeAvisos.VERSION, "203.0.113.7", null, retiro));
+        comoServicio(() -> avisos.retirar(retiro));
+        var nunca = alguienNuevo();
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        assertThat(comoServicio(() -> avisos.vigentes(
+                        List.of(persona.usuarioId(), retiro.usuarioId(), nunca.usuarioId(), UUID.randomUUID()),
+                        sistema)))
+                .containsExactly(persona.usuarioId());
+    }
+
+    @Test
     @DisplayName("rechaza · con una version del texto que ya no es la vigente no se guarda nada")
     void textoViejo() {
         assertThatThrownBy(() -> comoServicio(() -> avisos.permitir("0", "203.0.113.7", null, persona)))
