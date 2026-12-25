@@ -238,14 +238,15 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
         ingresar(encendido, op, Optional.of(enviadosA(op.correo()).get(0).codigo()));
         assertThat(sesionesDe(op.id())).isEqualTo(1);
 
-        assertThatThrownBy(() -> transaccion.execute(estado -> dsl.execute(
-                        """
+        assertThatThrownBy(() -> transaccion.execute(estado -> TransaccionesDePrueba.comoDueno(dsl)
+                        .execute(
+                                """
                         INSERT INTO identidad.sesion (usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en,
                                                       expira_en, ip_origen)
                         SELECT usuario_id, dispositivo_id, now(), now(), now() + interval '1 hour', '127.0.0.1'::inet
                           FROM identidad.sesion WHERE usuario_id = ?
                         """,
-                        op.id())))
+                                op.id())))
                 .hasStackTraceContaining("R-SEG-10");
     }
 

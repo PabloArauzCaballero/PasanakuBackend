@@ -24,8 +24,9 @@ class CU09PrimerAccesoSinClaveProvisionalTest extends BaseDeCuentaDeOperador {
     }
 
     private boolean tieneCredencial(UUID usuario) {
-        return transaccion.execute(
-                e -> new UsuarioRepositorio().hashDeCredencial(dsl, usuario).isPresent());
+        return transaccion.execute(e -> new UsuarioRepositorio()
+                .hashDeCredencial(TransaccionesDePrueba.comoDueno(dsl), usuario)
+                .isPresent());
     }
 
     @Test

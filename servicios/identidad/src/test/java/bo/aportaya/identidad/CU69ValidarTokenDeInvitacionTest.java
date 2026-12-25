@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -18,7 +18,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -31,11 +30,9 @@ class CU69ValidarTokenDeInvitacionTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
         // El secreto de invitaciones es el mismo del emisor: el hash se firma con HMAC, no con SHA-256 a secas.
         var secretos = new SecretoDeInvitacion("secreto-sintetico-exclusivo-pruebas-cu69-validar-0");
         validar = new ValidarTokenDeInvitacion(new Datos(dsl), secretos);

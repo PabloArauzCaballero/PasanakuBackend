@@ -1,8 +1,13 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -12,57 +17,46 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 
 /**
- * El gestor de transacciones de las pruebas de identidad, con un <b>modo barrido</b> opcional (B-04).
+ * Las transacciones de las pruebas de identidad, con el <b>rol real</b> del servicio (ADR-093).
  *
- * <p>Las pruebas de integracion entran a PostgreSQL como el superusuario del contenedor, que no ve las politicas de
- * fila: un camino que escribe en una tabla con RLS sin haber fijado antes el contexto de la sesion pasa en verde y en
- * produccion, con el rol real del servicio, responde 500 / SQLSTATE 42501 (el defecto de #555 y #556).
- *
- * <p>Con {@code -Daportaya.pruebas.rol=svc_identidad} cada transaccion que abre este gestor empieza con
- * {@code SET LOCAL ROLE svc_identidad}: el caso de uso corre con el rol de la aplicacion y las semillas, que van fuera de
- * transaccion, siguen como superusuario. Sin la propiedad el gestor es el de siempre. {@code SET LOCAL} muere en el
- * COMMIT o el ROLLBACK, asi que la conexion vuelve limpia al pool.
+ * <p>El usuario del contenedor es superusuario y no ve las politicas de fila ni los GRANT: un camino que en TEST responde
+ * 42501 pasaba en verde. Cada transaccion que abre {@link #conRol} empieza con {@code SET LOCAL ROLE svc_identidad}: el
+ * caso de uso corre como en produccion ({@code Datos} no acepta trabajar fuera de una transaccion, asi que no hay camino que
+ * lo esquive) y las fixturas, que van fuera de transaccion, siguen como el dueno. {@code SET LOCAL} muere en el COMMIT o el
+ * ROLLBACK. Es la misma conexion para los dos, y no dos conexiones, porque varias pruebas siembran dentro de la transaccion
+ * que despues se deshace.
  */
-final class TransaccionesDePrueba {
-
-    /** Propiedad de sistema del modo barrido; la reenvia {@code integrationTest} desde {@code -Paportaya.pruebas.rol}. */
-    static final String PROPIEDAD = "aportaya.pruebas.rol";
+public final class TransaccionesDePrueba {
 
     private static final Pattern ROL_DE_SERVICIO = Pattern.compile("svc_[a-z_]+");
 
     private TransaccionesDePrueba() {}
 
-    static DataSourceTransactionManager gestor(DataSource fuente) {
-        String rol = System.getProperty(PROPIEDAD, "").strip();
-        if (rol.isEmpty()) {
-            return new DataSourceTransactionManager(fuente);
-        }
+    public static DataSourceTransactionManager conRol(String rol, DataSource fuente) {
         if (!ROL_DE_SERVICIO.matcher(rol).matches()) {
-            throw new IllegalArgumentException(PROPIEDAD + " debe ser un rol de servicio (svc_...): " + rol);
+            throw new IllegalArgumentException("Se esperaba el rol de un servicio (svc_*), no «" + rol + "»");
         }
         return new ComoRolDeServicio(fuente, rol);
     }
 
     /**
-     * Las semillas de las pruebas, que a veces se siembran DENTRO de la transaccion del caso de uso: en modo barrido
-     * cada sentencia de este {@code DSLContext} corre como el dueno ({@code SET LOCAL ROLE NONE}) y despues se vuelve al
-     * rol del servicio. Asi el barrido mide el camino de produccion y no tropieza con la semilla. Sin modo barrido
-     * devuelve el mismo contexto.
+     * Fixturas y verificacion DENTRO de la transaccion del caso de uso: cada sentencia de este {@code DSLContext} corre como
+     * el dueno ({@code SET LOCAL ROLE NONE}) y despues se vuelve al rol del servicio. Nunca se le da al codigo bajo prueba.
      */
-    static DSLContext comoDueno(DSLContext dsl) {
-        String rol = System.getProperty(PROPIEDAD, "").strip();
-        if (rol.isEmpty()) {
-            return dsl;
-        }
-        if (!ROL_DE_SERVICIO.matcher(rol).matches()) {
-            throw new IllegalArgumentException(PROPIEDAD + " debe ser un rol de servicio (svc_...): " + rol);
-        }
+    public static DSLContext comoDueno(DSLContext dsl) {
         return dsl.configuration().deriveAppending(new SemillaComoDueno()).dsl();
+    }
+
+    /** Un repositorio llamado suelto, con la sesion de quien opera el backoffice: la que en produccion le abre su caso de uso. */
+    static <T> T comoOperador(DSLContext dsl, UUID operador, Function<DSLContext, T> trabajo) {
+        var sesion = ContextoSesion.de(
+                operador, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return new Datos(dsl).conContexto(sesion, trabajo);
     }
 
     private static final class SemillaComoDueno implements ExecuteListener {
 
-        private static final String ROL_PREVIO = "aportaya.pruebas.rol-previo";
+        private static final String ROL_PREVIO = "rol-previo";
 
         @Override
         public void executeStart(ExecuteContext ctx) {

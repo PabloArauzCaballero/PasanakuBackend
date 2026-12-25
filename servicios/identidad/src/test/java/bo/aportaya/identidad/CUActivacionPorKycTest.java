@@ -6,7 +6,7 @@ import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc;
 import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc.Resultado;
 import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc.VerificacionResuelta;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -15,7 +15,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -33,11 +32,9 @@ class CUActivacionPorKycTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
         activacion = new ActivacionPorVerificacionKyc(new Datos(dsl));
         fixtura = new FixturaDeIdentidad(dsl);
         // El contenedor aplica el esquema sin semillas: el rol del catalogo se carga como en CU02RevisionTest.

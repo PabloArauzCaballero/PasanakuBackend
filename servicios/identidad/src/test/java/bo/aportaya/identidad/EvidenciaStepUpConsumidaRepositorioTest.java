@@ -3,7 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -13,7 +13,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,11 +28,9 @@ class EvidenciaStepUpConsumidaRepositorioTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
         fixtura = new FixturaDeIdentidad(dsl);
     }
 
@@ -46,8 +43,10 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         var replicaA = new EvidenciaStepUpConsumidaRepositorio(dsl);
         var replicaB = new EvidenciaStepUpConsumidaRepositorio(dsl);
 
-        Boolean primera = transaccion.execute(e -> replicaA.consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5)));
-        Boolean segunda = transaccion.execute(e -> replicaB.consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5)));
+        Boolean primera = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, actor, d -> replicaA.consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5))));
+        Boolean segunda = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, actor, d -> replicaB.consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5))));
 
         assertThat(primera).isTrue();
         assertThat(segunda).isFalse();
@@ -61,8 +60,9 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         UUID actor = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
         OffsetDateTime ahora = OffsetDateTime.now();
-        transaccion.execute(e -> new EvidenciaStepUpConsumidaRepositorio(dsl)
-                .consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5)));
+        transaccion.execute(
+                e -> TransaccionesDePrueba.comoOperador(dsl, actor, d -> new EvidenciaStepUpConsumidaRepositorio(d)
+                        .consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5))));
 
         String error = "";
         try {

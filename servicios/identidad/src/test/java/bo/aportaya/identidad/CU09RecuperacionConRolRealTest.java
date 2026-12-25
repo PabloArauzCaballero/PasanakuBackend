@@ -152,4 +152,23 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
         return (Integer)
                 dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
     }
+
+    @Test
+    @DisplayName(
+            "rls: con el rol real, rechazar deja la solicitud RECHAZADA y quien pidio no rechaza lo suyo (AP-CU09-09)")
+    void rechazaConElRolReal() {
+        UUID titular = operadorConClaveInutilizable("+59176199921");
+        UUID solicitud = abrirSolicitud(titular);
+
+        assertThatThrownBy(() -> transaccion.execute(
+                        e -> conConsumoReal.rechazar(solicitud, "Me arrepenti", comoOperador(titular))))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU09-09"));
+        assertThat(estadoDeLaSolicitud(solicitud)).isEqualTo("PENDIENTE");
+
+        UUID revisor = operadorConClaveInutilizable("+59176199922");
+        transaccion.execute(e -> conConsumoReal.rechazar(solicitud, "No se pudo verificar", comoOperador(revisor)));
+        assertThat(estadoDeLaSolicitud(solicitud)).isEqualTo("RECHAZADA");
+    }
 }
