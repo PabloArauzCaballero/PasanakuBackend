@@ -99,7 +99,7 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '58': '#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (1c25e8e20) como f0d2fa3be',
             '203': '#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión',
             '244': 'E4 en f69440212: R2; visto por mensaje de F1; última unión',
-            '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), que R5 y R1 aprobaron; falta R7; última unión',
+            '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión',
             '227': '#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
@@ -117,7 +117,7 @@ SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre so
             '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8',
             '206': 'comprobar que estén apagados, paso 7'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'38': 'E5 en d430fcbb1: R5 y R1 aprobaron; faltan R7 y T2',
+ENVIADAS = {'38': 'E5 en d430fcbb1: R5, R1 y R7 aprobaron; falta T2 en ejecución',
             '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '65': '#1073, falta la app',
             '116': 'la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario',
@@ -136,7 +136,8 @@ ENVIADAS = {'38': 'E5 en d430fcbb1: R5 y R1 aprobaron; faltan R7 y T2',
             '225': 'servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir',
             '243': 'E4, con un ajuste de pantalla en curso; revisan R2 y R4',
             '245': 'E2; revisa R1',
-            '250': 'E1; revisan R1 y R7'}
+            '250': 'E1; revisan R1 y R7',
+            '258': 'E17; revisan R5 y R4; va con la 239'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',

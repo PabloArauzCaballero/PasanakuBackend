@@ -7,9 +7,9 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 66 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 26: 19 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 27: 20 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **139** |
+| **Total** | **140** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -116,7 +116,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión)
 - **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (1c25e8e20))
 - **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16 en 17fee4237: R4 el servidor, R2 la pantalla; vistos por mensaje; última unión)
-- **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), que R5 y R1 aprobaron; falta R7; última unión)
+- **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión)
 - **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión)
@@ -127,7 +127,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (E5 en d430fcbb1: R5 y R1 aprobaron; faltan R7 y T2)
+- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (E5 en d430fcbb1: R5, R1 y R7 aprobaron; falta T2 en ejecución)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160, #1169 y #1151 en `dev`, con los vistos de R4; falta la app de E2 `-h4`)
@@ -145,6 +145,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
 - **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1; revisan R1 y R7)
+- **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
