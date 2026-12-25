@@ -1103,7 +1103,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos` antes que `aportes` (al revés no se puede aprobar ningún reembolso de cuota, condición 219); con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos`, después `aportes` y después `nucleo-financiero` (condiciones 219, 227 y 228; sin `grupos` primero no se puede aprobar ningún reembolso de cuota); con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
@@ -1236,10 +1236,12 @@ gateway_ve() {
         pedir "$h" 8080 /actuator/health/readiness 2>/dev/null | head -1 | grep -q " 200" || { echo "no contesta: $h"; mal=1; }; done
     fi; [ "$n" -ge 17 ] && [ $mal = 0 ] && echo SEGUIR || echo ESPERAR'
 }
-for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"); [ "$(tail -1 <<<"$V")" = SEGUIR ] && break; sleep 10; done; sleep 15; echo "$V"
+for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"); [ "$(tail -1 <<<"$V")" = SEGUIR ] && break; sleep 10; done; sleep 60; gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"
 ```
 
-Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién no encuentra: mirar ese servicio.
+Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién no encuentra: mirar ese servicio. El minuto del final es a propósito: si un servicio se reinició varias veces seguidas, el gateway puede contestar `503` unos 30 segundos más, ya con todo sano.
+
+**En cualquier comprobación de este paso, ante un `503`: esperar un minuto y repetirla una vez.** Si se repite, es una falla.
 
 **Crear un grupo de prueba**, con una persona de prueba, antes de abrir. Si falla, los circuitos de `grupos` pueden haber quedado abiertos mientras arrancaban los demás (R4, #1165): cargar `GRUPOS_PRECALENTAMIENTO_HABILITADO=false`, redesplegar `grupos` y repetir.
 

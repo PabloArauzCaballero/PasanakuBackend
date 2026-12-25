@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 241: 1 cerrada, 25 preparadas, 215 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 242: 1 cerrada, 25 preparadas, 216 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -238,7 +238,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | Abierta | No lo reproduje | E11, E2, E16 | TEST |
 | 226 | Las webs siguen el tamaño de letra que la persona elige en su navegador | Abierta | No lo reproduje | E10, R6 | Producción |
 | 227 | Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) | Abierta | No lo reproduje | E1, R1, R7 | TEST |
-| 228 | La pantalla de saldo no hace una llamada por grupo | Abierta | No lo reproduje | E1, R1 | TEST y producción |
+| 228 | La pantalla de saldo no hace una llamada por grupo | Abierta | Medida por E1 (vía F1): de 5,05 a 0,34 segundos con 16 grupos | E1, R1 | TEST y producción |
 | 220 | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E7, R4 | Producción |
 | 221 | El portal reconoce el aviso de «retiro igual» y pide confirmación; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E3, E1, R7 | Producción |
 | 229 | Producción no arranca con el registro contable apagado (#1032) | Abierta | R4 lo aprobó en bdf2e2d70; falta que entre | F1, R4 | TEST |
@@ -250,6 +250,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 236 | La bitácora general respeta la reserva de Cumplimiento | Abierta | Control a comprobar antes de producción | E16, R4 | Producción |
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
 | 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, R1, E4 | TEST |
+| 239 | «Cambiar contraseña» funciona en la app, de punta a punta | Abierta | No lo reproduje | E4, R2, R6 | TEST |
 
 ## Fuera de la lista, y también frena
 
