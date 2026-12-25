@@ -165,3 +165,11 @@ Sin estos puntos no se abre producción.
 
 Antes del pase a producción, correr también `consultas/reversos-deshechos.sql` con un usuario que pueda leer `nucleo_financiero`. Solo lee y da cantidades. No frena el pase: si devuelve filas, las revisa Contabilidad, igual que en
 la guía de TEST.
+
+## 13. Los asientos de entregas, coberturas y comisiones
+
+`CONSUMO_DE_ASIENTOS_HABILITADO` va en `true`. Con el perfil `production`, `nucleo-financiero` no arranca así hasta que se declare `CUENTAS_LOGICAS_APTO_PRODUCCION=true`, y eso se carga **solo después** de lo primero de esta lista:
+
+- [ ] Contabilidad confirmó por escrito a qué cuenta del plan va cada una. **Sin esa confirmación, el pase a producción no empieza.** No se resuelve apagando el interruptor.
+- [ ] Contabilidad sabe que lo atrasado entra de golpe con la fecha de ese día, y no hay ningún cierre de mes en curso.
+- [ ] Después del corte, «entregas sin asiento» da `0`.

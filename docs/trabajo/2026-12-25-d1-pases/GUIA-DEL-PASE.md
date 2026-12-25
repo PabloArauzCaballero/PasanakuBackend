@@ -427,7 +427,11 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
-- `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
+- `asientos=false`: **ponerla en `true` en Coolify. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
+  - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho. Avisar antes a Contabilidad.
+  - **No cerrar ningún mes** hasta que terminen de entrar y Contabilidad los haya mirado.
+  - Las entregas y las coberturas mueven también la billetera del grupo: los saldos de los grupos pueden cambiar.
+  - Solo entra lo que Kafka todavía guarda (7 días, si nadie cambió ese plazo). Lo más viejo no se asienta solo: queda contado en «entregas sin asiento» y lo resuelve Contabilidad.
 - `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** No alcanza con borrarla: sin cargar vale `false`. Con el código nuevo y `false`, el servicio de dinero
   no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
   pase; si después del pase quedan, avisar a E15:
@@ -1129,8 +1133,14 @@ Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da
 sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee -a respaldos/entregas-sin-asiento.txt
 ```
 
-Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
-asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
+Tiene que salir `0`; el asiento tarda unos segundos. **Con otro número, el pase no se cierra**: comparar con el del paso 3. Si es el mismo, son entregas viejas y van a Contabilidad. Si subió, mirar el interruptor, que
+tiene que decir `SEGUIR`:
+
+```bash
+docker logs "$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | head -1)" 2>&1 | grep -q 'interruptor aportaya.contabilidad.consumo-de-asientos.habilitado=true' && echo SEGUIR || echo "PARAR: poner CONSUMO_DE_ASIENTOS_HABILITADO=true en Coolify y redesplegar"
+```
+
+ Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
 **`identidad` y su memoria van juntas, también para volver atrás.** Con 512 MB, la versión nueva no arranca y dice por qué. No cambiar una sin la otra.
 
