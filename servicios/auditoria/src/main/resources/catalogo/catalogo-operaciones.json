@@ -73750,7 +73750,7 @@
           "nombre": "concepto",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 140",
+          "validacion": "@NotNull / Requerido; Patrón: ^[^\\x00-\\x1F]*$; Máx: 140",
           "descripcion": "Campo concepto de la operación"
         },
         {
@@ -73758,7 +73758,7 @@
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo obligacionId de la operación"
+          "descripcion": "OBSOLETO (3.1.0) · No se admite (422 AP-CU12-23). Una cuota se paga con `pagarCuotaConSaldo`, de aportes."
         },
         {
           "nombre": "evidenciaMfa",
@@ -73863,7 +73863,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "A quien va una transferencia, antes de confirmarla",
-    "explicacionNegocio": "No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -73912,7 +73912,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
-          "descripcion": "Campo tipo de la operación"
+          "descripcion": "`GRUPO` es OBSOLETO (3.1.0): responde 422 AP-CU12-24."
         },
         {
           "nombre": "valor",
@@ -75987,6 +75987,54 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · RESERVADO para el rescate de inversiones; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-18",
+        "http": null,
+        "condicion": "EXCEDE_EL_CAPITAL · RESERVADO, idem",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-20",
+        "http": null,
+        "condicion": "ALIAS_AMBIGUO · lo responde grupos al resolver el alias; aca el destino queda sin resolver",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-19",
+        "http": null,
+        "condicion": "DESTINO_NO_VERIFICABLE · AP-CU12-21 DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-21",
+        "http": null,
+        "condicion": "DESTINO_PROPIO · el alias es de quien transfiere (3.1.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-22",
+        "http": null,
+        "condicion": "IMPORTE_CERO · el importe tiene que ser mayor que cero (3.1.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-23",
+        "http": null,
+        "condicion": "LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-24",
+        "http": null,
+        "condicion": "DESTINO_GRUPO · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.1.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU12-14",
         "http": null,
         "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).",
@@ -76014,6 +76062,12 @@
         "codigo": "AP-CU12-03",
         "http": null,
         "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-02",
+        "http": null,
+        "condicion": "DESTINO_INEXISTENTE · AP-CU12-19 DESTINO_NO_VERIFICABLE · AP-CU12-21 DESTINO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

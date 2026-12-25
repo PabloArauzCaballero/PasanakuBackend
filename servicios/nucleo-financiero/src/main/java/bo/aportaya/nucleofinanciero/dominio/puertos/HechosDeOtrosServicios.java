@@ -22,9 +22,8 @@ public interface HechosDeOtrosServicios {
     /**
      * A que persona apunta un alias de pasanaku.
      *
-     * <p>Vacio si no existe, si esta dado de baja o si {@code grupos} no contesto.
-     * Quien pregunta lo trata como destino inexistente: transferir a un alias que no se
-     * pudo resolver es mandar plata a ninguna parte.
+     * <p>Vacio si {@code grupos} contesto que no existe, que esta dado de baja o que es de varias personas. Si no contesto, o
+     * no se entendio, LANZA: «no se pudo saber» no es «no existe», y a la persona se le dice otra cosa.
      */
     Optional<UUID> usuarioDelAlias(String alias);
 

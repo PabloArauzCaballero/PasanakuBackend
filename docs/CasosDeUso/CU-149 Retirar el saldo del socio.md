@@ -107,6 +107,7 @@ export const ErroresCU149 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `billetera.retiro_solicitado` (outbox, el de CU-11) | Instrucción al proveedor fuera de la transacción | `PORTAL_SOCIO` + `ADMIN` + step-up · `PUBLICIDAD_ANUNCIANTES` para registrar/verificar |
+| `nucleo_financiero.cuenta_de_negocio_registrada` (outbox) | Aviso al negocio de que su cuenta de cobro se registró (`ALTA`) o cambió (`CAMBIO`); solo identificadores | Un registro aceptado; repetirlo o rechazarlo no avisa |
 
 ## Interfaz
 

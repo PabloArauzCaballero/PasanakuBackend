@@ -128,6 +128,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new HuellaDeCuenta("pimienta-sintetica-de-prueba"),
                 new RegistroDeIdempotencia(),
                 Reloj.delSistema(),
+                new bo.aportaya.plataforma.mensajeria.Outbox("nucleo_financiero"),
                 Duration.ofHours(72));
         socio = UUID.randomUUID();
         admin = contextoDe(usuario());

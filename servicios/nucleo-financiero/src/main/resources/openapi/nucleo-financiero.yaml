@@ -40,6 +40,14 @@
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
 #   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr o transferirSaldo sin evidenciaMfa: no se mueve saldo (3.0.0)
 #   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se mueve saldo (3.0.0)
+#   AP-CU12-17  INVERSION_NO_IDENTIFICADA · RESERVADO para el rescate de inversiones; hoy no se emite
+#   AP-CU12-18  EXCEDE_EL_CAPITAL    · RESERVADO, idem
+#   AP-CU12-20  ALIAS_AMBIGUO        · lo responde grupos al resolver el alias; aca el destino queda sin resolver
+#   AP-CU12-19  DESTINO_NO_VERIFICABLE · no se pudo comprobar de quien es el alias: no se transfiere (3.1.0)
+#   AP-CU12-21  DESTINO_PROPIO       · el alias es de quien transfiere (3.1.0)
+#   AP-CU12-22  IMPORTE_CERO         · el importe tiene que ser mayor que cero (3.1.0)
+#   AP-CU12-23  LA_CUOTA_SE_PAGA_EN_APORTES · transferirSaldo con obligacionId: no se mueve nada (3.1.0)
+#   AP-CU12-24  DESTINO_GRUPO        · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.1.0)
 #   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
@@ -84,6 +92,17 @@ info:
     3.0.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
     ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
     llega completa a quien tiene el rol ADMIN en el socio; antes llegaba siempre nula y el portal no dejaba retirar.
+    3.1.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
+    `consultarDestinoDeTransferencia` responden AP-CU12-19 cuando no se pudo comprobar de quien es el alias (antes, AP-CU12-02
+    «no existe», que no era cierto) y AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22
+    con importe cero. `concepto` no admite caracteres de control (400). Un cliente que no conozca los codigos nuevos muestra
+    `mensaje`. En ninguno de los casos se mueve saldo.
+    TRANSFERIR NO PAGA UNA CUOTA: `transferirSaldo` con `obligacionId` responde AP-CU12-23 y no mueve nada. Antes la plata salia y
+    la cuota seguia impaga, porque nadie la imputaba. Una cuota se paga con `pagarCuotaConSaldo` (aportes). El campo queda en el
+    contrato, obsoleto, para no romper la forma; ningun cliente lo manda.
+    A UN GRUPO NO SE LE TRANSFIERE: el destino `GRUPO` responde AP-CU12-24 en las dos operaciones. Esa plata entraba al pozo sin
+    imputarse a la cuota de nadie. El valor queda en el enum, obsoleto, para que un cliente viejo reciba el motivo y no un 400.
+    Repetir la clave de una ya hecha sigue devolviendo la original.
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
@@ -1123,6 +1142,8 @@ paths:
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+          # AP-CU12-19 DESTINO_NO_VERIFICABLE · AP-CU12-21 DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO
+          # AP-CU12-23 LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1131,7 +1152,7 @@ paths:
       operationId: consultarDestinoDeTransferencia   # CU-12 (3.0.0)
       summary: A quien va una transferencia, antes de confirmarla
       description: >-
-        No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo
+        No mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo
         factor. El destino viaja en el cuerpo, nunca en la URL.
       requestBody:
         required: true
@@ -1146,7 +1167,8 @@ paths:
               schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU12-02 DESTINO_INEXISTENTE
+          # AP-CU12-02 DESTINO_INEXISTENTE · AP-CU12-19 DESTINO_NO_VERIFICABLE · AP-CU12-21 DESTINO_PROPIO
+          # AP-CU12-24 DESTINO_GRUPO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2446,11 +2468,14 @@ components:
           additionalProperties: false
           required: [tipo, valor]
           properties:
-            tipo:  { type: string, enum: [ALIAS, GRUPO] }
+            tipo:  { type: string, enum: [ALIAS, GRUPO], description: '`GRUPO` es OBSOLETO (3.1.0): responde 422 AP-CU12-24.' }
             valor: { type: string }
         monto:        { $ref: '#/components/schemas/Importe' }
-        concepto:     { type: string, maxLength: 140 }
-        obligacionId: { type: string, format: uuid }
+        concepto:     { type: string, maxLength: 140, pattern: '^[^\x00-\x1F]*$' }
+        obligacionId:
+          type: string
+          format: uuid
+          description: OBSOLETO (3.1.0) · No se admite (422 AP-CU12-23). Una cuota se paga con `pagarCuotaConSaldo`, de aportes.
         evidenciaMfa:
           type: string
           maxLength: 4096
@@ -2462,7 +2487,7 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [ALIAS, GRUPO] }
+        tipo:  { type: string, enum: [ALIAS, GRUPO], description: '`GRUPO` es OBSOLETO (3.1.0): responde 422 AP-CU12-24.' }
         valor: { type: string, maxLength: 120 }
     EntradaDestinoDeCompra:
       type: object
