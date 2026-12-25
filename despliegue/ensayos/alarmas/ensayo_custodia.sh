@@ -59,6 +59,9 @@ asiento 1.2.02 2.1.03 60.00
 espera "el fondo cubrio una cuota y el moroso todavia no pago" 0 0
 asiento 1.1.02 1.2.02 60.00
 espera "el moroso pago y la plata va en camino" 0 0
+asiento 2.1.03 1.1.01 90.00
+espera "el fondo gasto 30 mas de lo que tenia: no tapa el faltante" 1 0
+asiento 1.1.01 2.1.03 90.00
 asiento 5.1.01 1.1.01 0.01
 espera "falta un centavo" 1 0
 asiento 1.1.01 5.1.01 0.02

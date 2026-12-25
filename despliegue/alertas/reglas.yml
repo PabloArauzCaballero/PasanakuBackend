@@ -613,7 +613,7 @@ reglas:
     detector: |
       SELECT faltan_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
     evidencia: |
-      SELECT faltan, faltan_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
+      SELECT faltan_con_en_camino, en_negativo, cuentas_en_negativo, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
   - id: ALR-34
     nombre: sobra_dinero_en_custodia
@@ -632,7 +632,7 @@ reglas:
     detector: |
       SELECT sobran_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
     evidencia: |
-      SELECT sobran, sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
+      SELECT sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
