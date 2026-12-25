@@ -154,14 +154,26 @@ public class CU149RetirarSaldoDelSocio {
             }
             throw e;
         }
-        // El instante real de la orden (columna solicitada_en), no la hora de la respuesta: el reintento idempotente
-        // devuelve el mismo valor que la primera vez (B4 de R0 #636).
-        OffsetDateTime solicitadoEn =
-                datos.conContexto(ctx, dsl -> dsl.select(DSL.field("solicitada_en", OffsetDateTime.class))
+        return new Solicitado(
+                salida,
+                monto,
+                preparado.destino().enmascarado(),
+                instanteDe(preparado.cuenta(), salida.ordenRetiroId(), ctx));
+    }
+
+    /**
+     * El instante real de la orden (columna solicitada_en), no la hora de la respuesta: el reintento idempotente devuelve el mismo
+     * valor que la primera vez (B4 de R0 #636). La politica de fila solo le muestra a la persona las ordenes de SU billetera, y
+     * esta es del negocio: se lee como sistema, acotada a la cuenta sobre la que {@code acceso} ya la autorizo.
+     */
+    private OffsetDateTime instanteDe(UUID cuenta, UUID orden, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> dsl.select(DSL.field("solicitada_en", OffsetDateTime.class))
                         .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
-                        .where(DSL.field("id", UUID.class).eq(salida.ordenRetiroId()))
-                        .fetchOne(0, OffsetDateTime.class));
-        return new Solicitado(salida, monto, preparado.destino().enmascarado(), solicitadoEn);
+                        .where(DSL.field("id", UUID.class).eq(orden))
+                        .and(DSL.field("cuenta_billetera_id", UUID.class).eq(cuenta))
+                        .fetchSingle(0, OffsetDateTime.class)));
     }
 
     public Pagina listar(UUID socioId, int limite, Optional<String> cursor, ContextoSesion ctx) {
