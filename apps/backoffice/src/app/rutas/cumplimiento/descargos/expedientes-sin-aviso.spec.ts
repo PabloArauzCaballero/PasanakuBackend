@@ -1,6 +1,7 @@
 import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
 import { asentar, boton, botonConfirmar, filasDe, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
+import { diasSinAviso } from './dominio/sin-aviso'
 import { ExpedientesSinAviso } from './expedientes-sin-aviso'
 import { textosSinAviso as T } from './textos-sin-aviso'
 
@@ -83,6 +84,16 @@ describe('ExpedientesSinAviso · listarExpedientesSinAviso y avisarDeNuevo', () 
     http.expectOne((r) => r.url === URL).flush({ items: [], pagina: 1, limite: 25, total: 0 })
     await asentar(fixture)
     expect(textoDe(fixture)).toContain(T.explicacionVacio)
+  })
+
+  it.each([
+    ['2026-12-25T03:59:00Z', '2026-12-25T04:01:00Z', 1, 'hace 1 día'],
+    ['2026-12-25T10:00:00Z', '2026-12-25T23:00:00Z', 0, 'hoy'],
+    ['2026-12-01T10:00:00Z', '2026-12-25T10:00:00Z', 24, 'hace 24 días'],
+    ['2026-12-26T10:00:00Z', '2026-12-25T10:00:00Z', 0, 'hoy'],
+  ])('límite: la antigüedad de %s a %s se cuenta en días de La Paz', (desde, ahora, dias, texto) => {
+    expect(diasSinAviso(desde, new Date(ahora).getTime())).toBe(dias)
+    expect(T.antiguedad(dias)).toBe(texto)
   })
 
   it('sin permiso: un 403 no se muestra como lista vacía', async () => {

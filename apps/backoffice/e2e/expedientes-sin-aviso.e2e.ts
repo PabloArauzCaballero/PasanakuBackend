@@ -49,5 +49,15 @@ test('Riesgos pide avisar de nuevo: confirma, sale un solo pedido y queda dicho'
   await dialogo.getByRole('button', { name: 'Avisar de nuevo' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Se pidió avisar de nuevo por el expediente EXP-SINT-0001' })).toBeVisible()
   expect(pedidos).toBe(1)
-  await afirmarRed(red, [])
+  await expect(abrir).toBeFocused()
+
+  // Otra persona ya lo resolvió: la fila se va y el foco queda en lo que se dijo, no perdido en la página.
+  await page.route(new RegExp(`/incumplimientos/${ID}/aviso$`), (r) => r.fulfill({ status: 422, json: { codigo: 'AP-CU25-14', mensaje: 'x', trazaId: 't' } }))
+  await page.route(/\/incumplimientos\/sin-aviso(\?.*)?$/, (r) => r.fulfill({ json: { items: [filas[1]], pagina: 1, limite: 25, total: 1 } }))
+  await abrir.click()
+  await dialogo.getByRole('button', { name: 'Avisar de nuevo' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'ya no le falta ningún aviso' })).toBeVisible()
+  await expect(abrir).toBeHidden()
+  await expect(page.locator('.resultado')).toBeFocused()
+  await afirmarRed(red, [{ estado: 422, metodo: 'POST', ruta: new RegExp(`/incumplimientos/${ID}/aviso$`), codigo: 'AP-CU25-14', motivo: 'doble: otra persona ya lo resolvió (nivel límite, regla 65)' }])
 })

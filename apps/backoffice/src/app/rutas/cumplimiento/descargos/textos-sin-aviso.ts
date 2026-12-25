@@ -2,13 +2,14 @@
 export const textosSinAviso = {
   titulo: 'Expedientes sin aviso',
   proposito:
-    'Son expedientes abiertos cuyo plazo ya habría vencido, pero no consta que la persona recibiera el aviso. No quedan firmes ni se ejecutan solos. Revisá cada uno y, si corresponde, pedí que se le avise de nuevo.',
+    'Son expedientes abiertos hace más de un día hábil en los que no consta que la persona recibiera el aviso. No corre su plazo ni quedan firmes. Contactala o pedí que se le avise de nuevo.',
   tabla: 'Expedientes sin aviso',
   vacio: 'No hay expedientes sin aviso.',
   explicacionVacio: 'A cada persona con un expediente abierto le consta su aviso. No hace falta hacer nada.',
-  columnas: { codigo: 'Expediente', falta: 'Aviso que falta', desde: 'Desde', habriaVencido: 'Habría vencido', restringida: 'Restricción' },
+  columnas: { codigo: 'Expediente', falta: 'Aviso que falta', desde: 'Sin aviso desde', habriaVencido: 'Fecha límite prevista', restringida: 'Restricción' },
   avisos: { DESCARGO_HABILITADO: 'Que se abrió el expediente', DESCARGO_RESUELTO: 'Que se rechazó su descargo' } as Readonly<Record<string, string>>,
-  restringida: 'Tiene una restricción vigente',
+  antiguedad: (dias: number) => (dias === 0 ? 'hoy' : dias === 1 ? 'hace 1 día' : `hace ${dias} días`),
+  restringida: 'Restringida',
   sinRestriccion: 'Sin restricción',
   avisar: 'Avisar de nuevo',
   avisando: 'Pidiendo…',

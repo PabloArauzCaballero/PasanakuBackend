@@ -1,11 +1,13 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
+import bo.aportaya.garantia.dominio.PrimerDiaSinAviso;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -50,6 +52,7 @@ public class AvisarDeNuevo {
     private final FirmezaDelExpediente firmeza;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final CalendarioHabil calendario;
     private final int diasDeDescargo;
     private final int diasDeApelacion;
     private final Duration espera;
@@ -65,6 +68,7 @@ public class AvisarDeNuevo {
             FirmezaDelExpediente firmeza,
             Outbox outbox,
             Reloj reloj,
+            CalendarioHabil calendario,
             @Value("${aportaya.incumplimiento.dias-habiles-de-descargo}") int diasDeDescargo,
             @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion,
             @Value("${aportaya.incumplimiento.avisar-de-nuevo.espera}") Duration espera,
@@ -80,6 +84,7 @@ public class AvisarDeNuevo {
         this.firmeza = firmeza;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.calendario = calendario;
         this.diasDeDescargo = diasDeDescargo;
         this.diasDeApelacion = diasDeApelacion;
         this.espera = espera;
@@ -111,8 +116,10 @@ public class AvisarDeNuevo {
                 }
             }
         } while (pagina.size() == tanda);
-        long quedan = transaccion.execute(
-                t -> datos.conContexto(ctx, dsl -> sinConstancia.contarVencidos(dsl, diasDeApelacion, ahora())));
+        long quedan = transaccion.execute(t -> datos.conContexto(
+                ctx,
+                dsl -> sinConstancia.contarParaRevisar(
+                        dsl, diasDeApelacion, ahora(), PrimerDiaSinAviso.abiertosAntesDe(ahora(), calendario))));
         return new Vuelta(avisados, quedan);
     }
 
@@ -154,7 +161,7 @@ public class AvisarDeNuevo {
     }
 
     /**
-     * Lo pide una persona de Riesgos para uno de los vencidos sin constancia: el plazo corre entero desde la constancia
+     * Lo pide una persona de Riesgos para uno de los que no tienen constancia: el plazo corre entero desde la constancia
      * nueva. Una vez por dia y expediente, y queda en el historial quien lo pidio. {@code false}: hoy ya se habia pedido.
      */
     public boolean aPedido(UUID expedienteId, ContextoSesion ctx) {

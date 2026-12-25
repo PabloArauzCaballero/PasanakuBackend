@@ -332,6 +332,10 @@ Entonces queda una sola constancia y el plazo corre entero desde la primera
 Dado un descargo rechazado sin constancia de su aviso
 Cuando la persona abre su expediente en la app
 Entonces el plazo para apelar corre entero desde ahi
+
+Dado un expediente abierto sin constancia de su aviso
+Cuando termina el primer dia habil
+Entonces ya aparece en la lista para que lo revise una persona, y el que tiene constancia no
 ```
 
 ## Ver también

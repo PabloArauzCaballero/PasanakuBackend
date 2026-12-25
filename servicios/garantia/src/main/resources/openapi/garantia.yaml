@@ -287,11 +287,10 @@ paths:
   /incumplimientos/sin-aviso:
     get:
       operationId: listarExpedientesSinAviso
-      summary: Expedientes vencidos a los que nunca les consto el aviso
+      summary: Expedientes abiertos a los que no les consta el aviso
       description: >-
-        Expedientes abiertos cuyo plazo, contado como antes de R-GAR-21, ya habria vencido sin que conste que la persona
-        recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa
-        que ya hay una restriccion vigente nacida de ese expediente. Del vencimiento mas antiguo al mas nuevo. Exige
+        Expedientes abiertos que ya cumplieron un dia habil sin que conste que la persona recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa
+        que ya hay una restriccion vigente nacida de ese expediente. Del mas antiguo al mas nuevo. Exige
         `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.
       parameters:
         - name: pagina
@@ -954,7 +953,7 @@ components:
         codigoExpediente: { type: string }
         avisoQueFalta:    { type: string, enum: [DESCARGO_HABILITADO, DESCARGO_RESUELTO] }
         desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo.' }
-        habriaVencidoEl:  { type: string, format: date-time }
+        habriaVencidoEl:  { type: string, format: date-time, description: 'La fecha limite si el aviso hubiera constado al abrirse. Puede no haber llegado.' }
         restringida:      { type: boolean }
     VistaDeDescargo:
       type: object

@@ -45,6 +45,7 @@ class CU25AvisarDeNuevoTest extends BaseDeExpediente {
                 firmeza,
                 new Outbox("garantia"),
                 reloj,
+                SIN_FERIADOS,
                 5,
                 5,
                 Duration.ofHours(6),
@@ -116,15 +117,7 @@ class CU25AvisarDeNuevoTest extends BaseDeExpediente {
 
         assertThat(publicados(c, "garantia.incumplimiento_declarado")).isEqualTo(1);
         assertThat(situacion(c, despues)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
-        RelojAjustable reloj = new RelojAjustable();
-        reloj.desplazar(despues);
-        var lectura = new ConsultarExpediente(
-                new Datos(dsl),
-                new ExpedienteRepositorio(),
-                new LecturaDeExpedientes(),
-                new ExpedientesSinConstancia(),
-                reloj,
-                5);
+        var lectura = lectura(despues);
         var pagina =
                 transaccion.execute(t -> lectura.sinAviso(1, 100, ComoElServicio.operador(c.gestor()), "203.0.113.9"));
         assertThat(pagina.total()).isEqualTo(pagina.items().size());
@@ -172,5 +165,40 @@ class CU25AvisarDeNuevoTest extends BaseDeExpediente {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU25-14"));
+    }
+
+    private ConsultarExpediente lectura(Duration despues) {
+        RelojAjustable reloj = new RelojAjustable();
+        reloj.desplazar(despues);
+        return new ConsultarExpediente(
+                new Datos(dsl),
+                new ExpedienteRepositorio(),
+                new LecturaDeExpedientes(),
+                new ExpedientesSinConstancia(),
+                reloj,
+                5,
+                SIN_FERIADOS);
+    }
+
+    private java.util.stream.Stream<UUID> listados(Duration despues, Caso c) {
+        return transaccion
+                .execute(t -> lectura(despues).sinAviso(1, 100, ComoElServicio.operador(c.gestor()), "203.0.113.9"))
+                .items()
+                .stream()
+                .map(ConsultarExpediente.CasoSinAviso::expedienteId);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente abierto sin constancia de su aviso · Cuando termina el primer dia habil · Entonces ya aparece en la lista para que lo revise una persona, y el que tiene constancia no")
+    void alPrimerDia() {
+        Caso sin = sinAviso();
+        Caso con = sinAviso();
+        registrar(aviso(con, Tipo.DESCARGO_HABILITADO, ahora()));
+
+        assertThat(listados(Duration.ZERO, sin)).doesNotContain(sin.expedienteId());
+        assertThat(listados(Duration.ofDays(2), sin))
+                .contains(sin.expedienteId())
+                .doesNotContain(con.expedienteId());
     }
 }

@@ -12,21 +12,21 @@ import org.springframework.stereotype.Component;
  * Los expedientes abiertos a los que les falta la constancia de un aviso (R-GAR-21): el de la apertura si nadie respondio,
  * o el del rechazo si el descargo se rechazo y no se apelo. Sin ella el plazo no corre y no quedan firmes.
  *
- * <p>Se parten por la fecha que valia antes de contar desde el aviso: si ya paso, los mira una persona ({@code vencidos});
- * si no, se vuelve a avisar.
+ * <p>Se vuelve a avisar solo a los que estaban en plazo con la cuenta anterior. A una persona se le muestran todos los que
+ * ya cumplieron un dia habil sin aviso.
  */
 @Component
 public class ExpedientesSinConstancia {
 
     private static final UUID NINGUNO = new UUID(0, 0);
 
-    /** Una sola consulta para las dos mitades: {@code vencidos} elige cual. {@code total} es de la mitad entera. */
+    /** Una sola consulta para los dos usos: {@code todos} trae tambien los vencidos con la cuenta anterior. */
     private Result<Record> leer(
             DSLContext dsl,
-            boolean vencidos,
+            boolean todos,
             int diasDeApelacion,
             OffsetDateTime ahora,
-            OffsetDateTime avisadosAntesDe,
+            OffsetDateTime abiertosAntesDe,
             UUID despuesDe,
             int limite,
             int desplazamiento) {
@@ -58,19 +58,19 @@ public class ExpedientesSinConstancia {
                                 WHERE l.registro_origen_id = f.id AND l.retirado_en IS NULL
                                   AND (l.vigente_hasta IS NULL OR l.vigente_hasta > ?::timestamptz)) AS restringida
                   FROM faltantes f
-                 WHERE (f.vencia < ?::timestamptz) = ?::boolean
+                 WHERE (?::boolean OR f.vencia >= ?::timestamptz)
                    AND f.desde < ?::timestamptz
                    AND f.id > ?::uuid
-                 ORDER BY CASE WHEN ?::boolean THEN f.vencia END, f.id
+                 ORDER BY CASE WHEN ?::boolean THEN f.desde END, f.id
                  LIMIT ? OFFSET ?
                 """,
                 diasDeApelacion,
                 ahora,
+                todos,
                 ahora,
-                vencidos,
-                avisadosAntesDe,
+                abiertosAntesDe,
                 despuesDe,
-                vencidos,
+                todos,
                 limite,
                 desplazamiento);
     }
@@ -87,10 +87,15 @@ public class ExpedientesSinConstancia {
                 .getValues("id", UUID.class);
     }
 
-    /** Los que con la cuenta anterior ya habrian quedado firmes: los revisa una persona, del mas antiguo al mas nuevo. */
-    public List<SinAviso> vencidos(
-            DSLContext dsl, int diasDeApelacion, OffsetDateTime ahora, int limite, int desplazamiento) {
-        return leer(dsl, true, diasDeApelacion, ahora, ahora, NINGUNO, limite, desplazamiento)
+    /** Los que ya cumplieron un dia habil sin que conste el aviso, del mas antiguo al mas nuevo. */
+    public List<SinAviso> paraRevisar(
+            DSLContext dsl,
+            int diasDeApelacion,
+            OffsetDateTime ahora,
+            OffsetDateTime abiertosAntesDe,
+            int limite,
+            int desplazamiento) {
+        return leer(dsl, true, diasDeApelacion, ahora, abiertosAntesDe, NINGUNO, limite, desplazamiento)
                 .map(f -> new SinAviso(
                         f.get("id", UUID.class),
                         f.get("usuario_id", UUID.class),
@@ -101,8 +106,11 @@ public class ExpedientesSinConstancia {
                         f.get("restringida", Boolean.class)));
     }
 
-    public long contarVencidos(DSLContext dsl, int diasDeApelacion, OffsetDateTime ahora) {
-        return leer(dsl, true, diasDeApelacion, ahora, ahora, NINGUNO, 1, 0).getValues("total", Long.class).stream()
+    public long contarParaRevisar(
+            DSLContext dsl, int diasDeApelacion, OffsetDateTime ahora, OffsetDateTime abiertosAntesDe) {
+        return leer(dsl, true, diasDeApelacion, ahora, abiertosAntesDe, NINGUNO, 1, 0)
+                .getValues("total", Long.class)
+                .stream()
                 .findFirst()
                 .orElse(0L);
     }

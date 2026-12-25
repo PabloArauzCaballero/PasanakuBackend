@@ -29,6 +29,11 @@ export function crearAvisarDeNuevo(): (expedienteId: string) => Observable<Salid
   return (id) => http.post<SalidaAviso>(`${gateway}/incumplimientos/${encodeURIComponent(id)}/aviso`, null)
 }
 
+const DIA = 24 * 60 * 60 * 1000
+const diaEnLaPaz = (ms: number) => Math.floor((ms - 4 * 60 * 60 * 1000) / DIA)
+/** Días de calendario, en La Paz, desde que falta el aviso. */
+export const diasSinAviso = (desde: string, ahora: number): number => Math.max(0, diaEnLaPaz(ahora) - diaEnLaPaz(new Date(desde).getTime()))
+
 const E = textosSinAviso.errores
 /** El rechazo en palabras de la pantalla, nunca el texto crudo del servidor. */
 export function rechazoDelAviso(e: ErrorTraducido): string {

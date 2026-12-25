@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -10,7 +10,7 @@ import { crearBandeja } from '../compartido/bandeja-por-cursor'
 import { traducirError } from '../compartido/errores-de-cumplimiento'
 import { ListadoDeBandeja } from '../compartido/listado-de-bandeja'
 import { MarcoDeCumplimiento } from '../compartido/marco'
-import { cargadorSinAviso, crearAvisarDeNuevo, rechazoDelAviso, type ExpedienteSinAviso } from './dominio/sin-aviso'
+import { cargadorSinAviso, crearAvisarDeNuevo, diasSinAviso, rechazoDelAviso, type ExpedienteSinAviso } from './dominio/sin-aviso'
 import { textosSinAviso } from './textos-sin-aviso'
 
 const T = textosSinAviso
@@ -24,7 +24,7 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
 ]
 
 /**
- * R-GAR-21 · los expedientes vencidos sin constancia del aviso (`listarExpedientesSinAviso`) y «Avisar de nuevo»
+ * R-GAR-21 · los expedientes abiertos sin constancia del aviso (`listarExpedientesSinAviso`) y «Avisar de nuevo»
  * (`avisarDeNuevo`, `INCUMPLIMIENTO_RESOLVER`). Pide confirmación porque abre un plazo nuevo; el botón se bloquea mientras
  * viaja. No trae a la persona: el código alcanza para abrir el expediente.
  */
@@ -32,15 +32,21 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
   selector: 'ap-expedientes-sin-aviso',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, Icono, ListadoDeBandeja, MarcoDeCumplimiento],
+  styles: `
+    .resultado:empty { display: none; }
+    .resultado:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); border-radius: var(--r-md); }
+  `,
   template: `
     <ap-marco-de-cumplimiento [titulo]="t.titulo" [proposito]="t.proposito" icono="campana">
-      @if (recibo(); as r) { <ap-alerta tono="ok" role="status">{{ r }}</ap-alerta> }
-      @if (aviso(); as a) { <ap-alerta tono="error" role="alert">{{ a }}</ap-alerta> }
+      <div #resultado class="resultado" tabindex="-1">
+        @if (recibo(); as r) { <ap-alerta tono="ok" role="status">{{ r }}</ap-alerta> }
+        @if (aviso(); as a) { <ap-alerta tono="error" role="alert">{{ a }}</ap-alerta> }
+      </div>
       <ap-listado-de-bandeja [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" nombreDeRegistros="expedientes" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" ayudaDeBusqueda="Busca por expediente o por el aviso que falta en la página cargada: el servidor no admite búsqueda.">
         <ng-template #celda let-x let-columna="columna">
           @switch (columna.clave) {
             @case ('avisoQueFalta') { {{ nombreDelAviso(x.avisoQueFalta) }} }
-            @case ('desde') { {{ fecha(x.desde) }} }
+            @case ('desde') { {{ fecha(x.desde) }} · {{ antiguedad(x) }} }
             @case ('habriaVencidoEl') { {{ fecha(x.habriaVencidoEl) }} }
             @case ('restringida') {
               @if (x.restringida) { <ap-chip-estado tono="aviso">{{ t.restringida }}</ap-chip-estado> } @else { {{ t.sinRestriccion }} }
@@ -50,7 +56,7 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
         </ng-template>
         <ng-template #acciones let-x>
           <ap-acciones-de-fila [fila]="'expediente ' + x.codigoExpediente">
-            <button apAccionDeFila type="button" [disabled]="enviando()" [attr.aria-label]="t.avisar + ', expediente ' + x.codigoExpediente" (click)="preguntar(x)"><ap-icono nombre="campana" tamano="s4" /><span>{{ t.avisar }}</span></button>
+            <button apAccionDeFila type="button" [attr.aria-label]="t.avisar + ', expediente ' + x.codigoExpediente" (click)="preguntar(x)"><ap-icono nombre="campana" tamano="s4" /><span>{{ t.avisar }}</span></button>
           </ap-acciones-de-fila>
         </ng-template>
       </ap-listado-de-bandeja>
@@ -68,7 +74,10 @@ export class ExpedientesSinAviso {
     camposDeBusqueda: ['codigoExpediente', (x) => nombreDelAviso(x.avisoQueFalta)],
   })
   protected readonly identidad = (x: ExpedienteSinAviso) => x.expedienteId
-  protected readonly fecha = (iso: string) => formatearFecha(iso)
+  protected readonly fecha = (iso: string) => formatearFecha(iso, false)
+  protected readonly antiguedad = (x: ExpedienteSinAviso) => T.antiguedad(diasSinAviso(x.desde, Date.now()))
+  private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
+  private readonly inyector = inject(Injector)
   protected readonly elegido = signal<ExpedienteSinAviso | null>(null)
   protected readonly enviando = signal(false)
   protected readonly recibo = signal('')
@@ -76,6 +85,7 @@ export class ExpedientesSinAviso {
   protected readonly consecuencia = computed(() => T.consecuencia(this.elegido()?.codigoExpediente ?? ''))
 
   protected preguntar(x: ExpedienteSinAviso): void {
+    if (this.enviando()) return
     this.recibo.set('')
     this.aviso.set('')
     this.elegido.set(x)
@@ -98,7 +108,10 @@ export class ExpedientesSinAviso {
         this.terminar()
         const mensaje = rechazoDelAviso(traducirError(e))
         this.aviso.set(mensaje)
-        if (mensaje === T.errores.yaNoFalta) this.bandeja.recargar()
+        if (mensaje !== T.errores.yaNoFalta) return
+        // La fila se va: el foco no puede volver a su botón, pasa a lo que se dijo (regla 95.4.2).
+        this.bandeja.recargar()
+        afterNextRender(() => this.resultado().nativeElement.focus(), { injector: this.inyector })
       },
     })
   }
