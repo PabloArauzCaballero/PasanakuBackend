@@ -1,5 +1,6 @@
-import { HttpContext, HttpContextToken, HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http'
-import { tap } from 'rxjs'
+import { HttpContext, HttpContextToken, HttpErrorResponse, HttpInterceptorFn, HttpResponse, type HttpEvent } from '@angular/common/http'
+import { retry, tap, throwError, timer, type Observable } from 'rxjs'
+import { esRechazoDefinitivo, SIGUE_EN_PROCESO } from './rechazos-definitivos'
 
 /**
  * La clave viaja por el contexto de la petición: la genera el formulario al abrirse
@@ -36,7 +37,7 @@ export function claveDeIdempotencia(): string {
 /**
  * F1.L6.M11 · la clave NO vence por reloj: un intento sin respuesta definitiva (5xx, timeout, corte) conserva su clave todo el
  * tiempo que viva la sesión, porque el servidor decide cuánto la conserva y repetir con otra clave es duplicar. Solo se olvida
- * ante una respuesta definitiva (2xx o 4xx) o al cerrar la sesión (otro operador no hereda claves ajenas).
+ * ante un éxito, ante un rechazo de la lista cerrada (`rechazos-definitivos.ts`) o al cerrar la sesión (otro operador no hereda claves ajenas).
  */
 
 /** Exclusión explícita: la escritura NO lleva clave (p. ej. un endpoint que el contrato no declara idempotente). */
@@ -62,10 +63,30 @@ function canonico(valor: unknown): string {
     .join(',')}}`
 }
 
-/** ¿La respuesta cierra el intento? Un rechazo del servidor (4xx) es definitivo; no saber qué pasó (0, 5xx, 408, 425, 429) no lo es. */
-function esDefinitiva(estado: number): boolean {
-  return estado >= 400 && estado < 500 && ![408, 425, 429].includes(estado)
+/** El estado y el código del rechazo, venga crudo de la red o ya traducido por el plazo. Sin respuesta, estado 0. */
+function rechazoDe(error: unknown): { estado: number; codigo?: string } {
+  if (error instanceof HttpErrorResponse) {
+    const codigo = (error.error as { codigo?: unknown } | null)?.codigo
+    return { estado: error.status, codigo: typeof codigo === 'string' ? codigo : undefined }
+  }
+  const traducido = error as { estado?: number; codigo?: string } | null
+  return { estado: traducido?.estado ?? 0, codigo: traducido?.codigo }
 }
+
+/** Cuánto se espera antes de cada consulta a una operación que sigue en proceso. */
+export const ESPERAS_DE_CONSULTA_MS: readonly number[] = [1_000, 2_000, 4_000]
+
+/**
+ * «Sigue en proceso» no es un rechazo: se vuelve a mandar lo mismo con la MISMA clave, que en el servidor es preguntar cómo
+ * terminó (devuelve la respuesta guardada, no la ejecuta otra vez). Si no alcanza, sale el error y la clave se conserva.
+ */
+const consultandoSiSigue = (respuesta: Observable<HttpEvent<unknown>>): Observable<HttpEvent<unknown>> =>
+  respuesta.pipe(
+    retry({
+      count: ESPERAS_DE_CONSULTA_MS.length,
+      delay: (error: unknown, intento) => (rechazoDe(error).codigo === SIGUE_EN_PROCESO ? timer(ESPERAS_DE_CONSULTA_MS[intento - 1]!) : throwError(() => error)),
+    }),
+  )
 
 export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
   const explicita = req.context.get(CLAVE_IDEMPOTENCIA)
@@ -79,18 +100,17 @@ export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
       intento = { clave: claveDeIdempotencia() }
       intentos.set(huella, intento)
     }
-    return next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } })).pipe(
+    return consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } }))).pipe(
       tap({
         next: (evento) => {
           if (evento instanceof HttpResponse) intentos.delete(huella)
         },
         error: (error: unknown) => {
-          // El interceptor de errores corre más adentro y entrega el error ya traducido (`estado`); sin él, el HttpErrorResponse crudo.
-          const estado = error instanceof HttpErrorResponse ? error.status : ((error as { estado?: number } | null)?.estado ?? 0)
-          if (esDefinitiva(estado)) intentos.delete(huella)
+          const { estado, codigo } = rechazoDe(error)
+          if (esRechazoDefinitivo(estado, codigo)) intentos.delete(huella)
         },
       }),
     )
   }
-  return next(explicita ? req.clone({ setHeaders: { 'Idempotency-Key': explicita } }) : req)
+  return explicita ? consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': explicita } }))) : next(req)
 }
