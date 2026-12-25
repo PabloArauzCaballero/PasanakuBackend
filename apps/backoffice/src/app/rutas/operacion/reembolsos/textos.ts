@@ -1,7 +1,7 @@
 /** CU-19 · los textos de «Reembolsos por devolver». */
 export const textosPorDevolver = {
   titulo: 'Reembolsos por devolver',
-  proposito: 'Reembolsos aprobados de cuotas que no se pagaron con saldo. La plata todavía no volvió a la persona.',
+  proposito: 'Reembolsos aprobados de cuotas que no se pagaron con saldo. La plata todavía no volvió a la persona. No la mandes por fuera del sistema: podría volver dos veces.',
   vacio: 'No hay reembolsos por devolver.',
   explicacionVacio: 'Cuando se apruebe el reembolso de una cuota pagada por QR, aparece acá hasta que la plata vuelva.',
   denegado: 'Esta lista la ven Tesorería y Auditoría.',

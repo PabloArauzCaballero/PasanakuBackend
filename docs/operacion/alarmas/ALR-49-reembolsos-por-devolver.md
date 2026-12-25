@@ -15,13 +15,17 @@ Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_REEMBOLSO_POR_DEVOLVER
 
 ## Acciones seguras
 
-- Resolverlos en orden, empezando por el más viejo, con el procedimiento de Tesorería.
+- **No mandar la plata por fuera del sistema** (transferencia desde el banco, efectivo). Todavía no hay una operación que lo registre, y
+  la cuota también puede volver con el reparto al terminar el grupo.
+- **No reversar el pago para devolverla**: en una cuota que no se pagó con saldo, la reversa corrige el libro y no le acredita nada a la
+  persona. El reembolso sigue en la lista.
+- Avisarle a la persona que su reembolso está aprobado y todavía no salió.
 - Nunca escribir en la base que un reembolso está hecho: sería darle a la persona una devolución que no recibió.
 
 ## Recuperación
 
-- Un reembolso sale de la lista cuando la plata vuelve por la reversa del pago ([[CU-14 Reversar una transacción]]) o por el reparto
-  al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]).
+- Un reembolso sale de la lista cuando la cuota vuelve con el reparto al terminar el grupo
+  ([[CU-215 Repartir lo que queda al terminar el grupo]]).
 - **Pendiente:** devolverlo desde la app o al banco de origen espera la decisión del dueño sobre a dónde vuelve la plata.
 
 ## Validación

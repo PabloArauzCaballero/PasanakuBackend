@@ -65,7 +65,7 @@ public class CU19SeguirElCierre {
                 return 0;
             }
             return reembolsos
-                    .cerrarPedidos(dsl, e.pagoId(), "APORTE_YA_DEVUELTO", e.correlationId())
+                    .cerrarPorElReparto(dsl, e.pagoId(), "APORTE_YA_DEVUELTO", e.correlationId())
                     .size();
         });
     }

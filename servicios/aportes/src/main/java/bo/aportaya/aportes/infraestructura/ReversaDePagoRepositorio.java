@@ -68,7 +68,7 @@ public class ReversaDePagoRepositorio {
                 .fetchSingle(0, String.class);
     }
 
-    /** Si ese pago tiene un reembolso hecho que sigue en pie. Uno pedido, o aprobado y sin devolver, no cuenta: no devolvio nada. */
+    /** Si ese pago tiene un reembolso hecho que sigue en pie. Uno pedido no cuenta. Uno por devolver si: alguien lo esta por mandar. */
     public boolean conReembolsoAprobado(DSLContext dsl, UUID pagoId) {
         // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
         return dsl.fetchOne(
@@ -78,7 +78,7 @@ public class ReversaDePagoRepositorio {
                                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
                                                          WHERE h.reembolso_id = r.id
                                                          ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                                       r.estado) NOT IN ('SOLICITADO', 'APROBADO', 'RECHAZADO'))
+                                                       r.estado) NOT IN ('SOLICITADO', 'RECHAZADO'))
                         """,
                         pagoId)
                 .get(0, Boolean.class);

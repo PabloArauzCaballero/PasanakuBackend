@@ -48,10 +48,23 @@ final class CierreDeReembolsos {
         this.reloj = reloj;
     }
 
-    /** Los que todavia no devolvieron nada —sin aprobar, o aprobados que esperan que alguien los devuelva— pasan a {@code RECHAZADO}. */
+    /** Los pedidos sin aprobar de ese pago pasan a {@code RECHAZADO}. */
     List<Reembolso> cerrarPedidos(DSLContext dsl, UUID pagoId, String motivo, UUID correlacion) {
-        return Stream.of("SOLICITADO", EfectoDeAprobarUnReembolso.APROBADO)
-                .flatMap(estado -> cierres.enEstado(dsl, pagoId, estado).stream()
+        return cerrar(dsl, Stream.of("SOLICITADO"), pagoId, motivo, correlacion);
+    }
+
+    /**
+     * La cuota volvio al saldo de la persona con el reparto del grupo: se cierran los pedidos y tambien los que estaban por
+     * devolver. Solo aca: el reverso de un pago que no salio de un saldo no le acredita nada a la persona, y cerrarlos ahi
+     * esconderia lo que se le debe.
+     */
+    List<Reembolso> cerrarPorElReparto(DSLContext dsl, UUID pagoId, String motivo, UUID correlacion) {
+        return cerrar(dsl, Stream.of("SOLICITADO", EfectoDeAprobarUnReembolso.APROBADO), pagoId, motivo, correlacion);
+    }
+
+    private List<Reembolso> cerrar(
+            DSLContext dsl, Stream<String> estados, UUID pagoId, String motivo, UUID correlacion) {
+        return estados.flatMap(estado -> cierres.enEstado(dsl, pagoId, estado).stream()
                         .filter(id -> rechazar(dsl, id, estado, motivo, correlacion)))
                 .map(id -> pagos.verReembolso(dsl, id).orElseThrow())
                 .toList();

@@ -76,6 +76,18 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
                 .toList());
     }
 
+    private Integer cerrarElGrupo(Caso c) {
+        var seguir = new CU19SeguirElCierre(
+                new Datos(dsl),
+                new PagoRepositorio(),
+                new ObligacionRepositorio(),
+                new CierreDeAportesRepositorio(),
+                consumidos,
+                new AuditoriaRepositorio(),
+                Reloj.delSistema());
+        return transaccion.execute(t -> seguir.cerrado(new AporteCerrado(UUID.randomUUID(), c.pago())));
+    }
+
     private int enLaAlarma(int horas) {
         return contar("SELECT cuantos::int FROM aportes.fn_ops_reembolsos_por_devolver(?)", horas);
     }
@@ -137,8 +149,8 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("cuadre: si la plata vuelve por la reversa, lo que estaba por devolver se cierra y la cuota queda pendiente una sola vez")
-    void vuelvePorLaReversa() {
+    @DisplayName("cuadre: la reversa del pago no le devuelve nada a la persona: el reembolso sigue por devolver, y la cuota se debe una sola vez")
+    void laReversaNoLoEsconde() {
         Caso c = pagadaPor("QR_INTEROPERABLE");
         UUID reembolso = pedir(c, "200.00");
         aprobar(reembolso, alguien());
@@ -146,10 +158,11 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
         assertThat(revertir(reversoDelPago(c.pago(), c.obligacion(), "500.00")).resultado())
                 .isEqualTo(Resultado.REVERTIDO);
 
-        assertThat(estado(reembolso)).isEqualTo("RECHAZADO");
+        assertThat(estado(reembolso)).isEqualTo("APROBADO");
+        assertThat(porDevolver()).contains(reembolso);
+        assertThat(eventos("aportes.reembolso_atendido_por_reversa", reembolso)).isZero();
         assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
-        assertThat(porDevolver()).doesNotContain(reembolso);
     }
 
     @Test
@@ -158,21 +171,39 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
         Caso c = pagadaPor("QR_INTEROPERABLE");
         UUID reembolso = pedir(c, "200.00");
         aprobar(reembolso, alguien());
-        var seguir = new CU19SeguirElCierre(
-                new Datos(dsl),
-                new PagoRepositorio(),
-                new ObligacionRepositorio(),
-                new CierreDeAportesRepositorio(),
-                consumidos,
-                new AuditoriaRepositorio(),
-                Reloj.delSistema());
 
-        assertThat(transaccion.execute(t -> seguir.cerrado(new AporteCerrado(UUID.randomUUID(), c.pago()))))
-                .isEqualTo(1);
+        assertThat(cerrarElGrupo(c)).isEqualTo(1);
+        assertThat(cerrarElGrupo(c)).as("el mismo cierre otra vez").isZero();
 
         assertThat(estado(reembolso)).isEqualTo("RECHAZADO");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
         assertThat(porDevolver()).doesNotContain(reembolso);
+    }
+
+    @Test
+    @DisplayName("concurrencia: aprobar mientras el grupo reparte nunca deja por devolver lo que ya volvió")
+    void aprobarMientrasCierra() throws Exception {
+        try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            for (int vuelta = 0; vuelta < 20; vuelta++) {
+                Caso c = pagadaPor("QR_INTEROPERABLE");
+                UUID reembolso = pedir(c, "200.00");
+                var quien = alguien();
+                var largada = new java.util.concurrent.CyclicBarrier(2);
+                var aprueba = hilos.submit(() -> {
+                    largada.await();
+                    return catchThrowableOfType(ErrorDeNegocio.class, () -> aprobar(reembolso, quien));
+                });
+                var cierra = hilos.submit(() -> {
+                    largada.await();
+                    return cerrarElGrupo(c);
+                });
+
+                assertThat(cierra.get()).isEqualTo(1);
+                aprueba.get();
+                assertThat(estado(reembolso)).isEqualTo("RECHAZADO");
+                assertThat(porDevolver()).doesNotContain(reembolso);
+            }
+        }
     }
 
     @Test
