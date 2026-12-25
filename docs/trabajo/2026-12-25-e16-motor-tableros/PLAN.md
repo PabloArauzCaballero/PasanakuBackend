@@ -31,7 +31,7 @@
 | D3 | ¿El mínimo de 5 vale también para los totales de toda la plataforma? | Vale para importes, promedios y desgloses. Las cantidades totales se muestran siempre. Los porcentajes siguen con 20 donde ya lo tienen |
 | D4 | ¿Por dónde llega el aviso de umbral cruzado? | Dentro del backoffice y por correo a quien lo configuró, como máximo uno por indicador y por día |
 | D5 | ¿Cuál es la cifra oficial de «usuarios activos»? | Personas con cupo activo. «Personas que entraron» se muestra aparte, con ese nombre |
-| D7 | ¿Se comparte con un cargo o con un área? | Con un área: quienes tienen el permiso de ese tablero. `auditoria` no conoce qué cargo tiene cada permiso, y así quien cambia de cargo deja de verlo en el momento |
+| D7 | ¿Se comparte con un cargo o con un área? | Con un área: quienes tienen el permiso de ese tablero. **Confirmado por la orquestadora el 2026-12-25**, con dos agregados: ver antes qué no ve cada área, y que la jefatura pueda tomar un tablero sin dueña. `auditoria` no conoce qué cargo tiene cada permiso, y así quien cambia de cargo deja de verlo en el momento |
 | D6 | ¿Se puede compartir un tablero fuera de la empresa? | No. Solo por cargo, dentro del backoffice. Para afuera, la descarga |
 
 ## H0 — Inventario y catálogo
@@ -114,7 +114,8 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Guardar, copiar y borrar (CU-240, `-h18`) | Otra persona no puede editarlo | `:servicios:auditoria:integrationTest --tests '*CU240*'` y `TablerosWebTest` → `evidencia/h18.txt` | HECHO |
 | H2.S1.M2 | Compartir con un área (CU-241, `-h18`) | Compartir no da acceso a un indicador ajeno | `:servicios:auditoria:integrationTest --tests '*CU241*'` → `evidencia/h18.txt` | HECHO |
-| H2.S1.M3 | Pantalla del armador | Se usa solo con teclado | recorrido y capturas | TODO |
+| H2.S1.M3 | Pantalla del armador (`-h19`) | Se arma un tablero solo con el teclado | `npx playwright test e2e/tableros-propios.e2e.ts`, y capturas en tres anchos y dos temas → `evidencia/h19.txt` | HECHO |
+| H2.S1.M6 | La jefatura del área toma un tablero sin dueña (`-h19`, pedido de la orquestadora) | Pasa a ser suyo, sigue compartido y la bitácora guarda a las dos personas | `:servicios:auditoria:integrationTest --tests '*CU241*'` y `TablerosWebTest` → `evidencia/h19.txt` | HECHO |
 | H2.S1.M4 | Metas fijadas antes del período | Una meta para un período empezado se rechaza | prueba de API | TODO |
 | H2.S1.M5 | Avisos de umbral | Dos cruces el mismo día dan un aviso | prueba de integración | TODO |
 

@@ -1,0 +1,9 @@
+claude/e16-motor-tableros-20261225-h19, cc05c9aa7
+Servidor (c5b8ddd83): auditoria test 95, webTest 117, integrationTest 173, 0 fallas; verificadores con salida 0
+Servidor (cc05c9aa7, dos P3 de R5): test 97, webTest 118, 0 fallas. Un nombre con el caracter nulo da 400; el corte no parte un emoji
+packages/ui: 257 passed. backoffice: 1856 passed; typecheck y lint con salida 0
+npx playwright test e2e/tableros-propios.e2e.ts e2e/tableros-por-rol.e2e.ts --workers=1 --retries 0: 23 passed
+  Primera corrida: 3 de 4 en tableros-propios. La prueba esperaba una tarjeta de «Saldo cargado» y hay una por moneda; se corrigio la prueba
+Capturas: 35 generadas (celular, tablet y escritorio; claro y oscuro; con datos, vacio, error, cargando y falta un dato).
+  Miradas 11. En el grafico de barras la linea del cursor asomaba por encima de la columna: se quito
+Las respuestas del servidor son un doble declarado (e2e/apoyo/tableros-propios-sinteticos.ts)

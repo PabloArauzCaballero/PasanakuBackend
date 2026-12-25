@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 41 / 58 — 70,7 %.**
+> **AVANCE: 43 / 59 — 72,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); `-h19` está sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -44,6 +44,8 @@
 | H1.S3.M18 | La cobertura ya no dice «1 veces» al lado de «Falta plata» (`-h17`, `dcb5959fb`) | `:plataforma:comun-dominio:test` y núcleo completo | 114 y 766, 0 fallas; garantía, 212 |
 | H2.S1.M1 | Una persona guarda su tablero, lo cambia, lo copia o lo borra por la API; otra no puede tocarlo (`-h18`, `1d58a6a05`) | `*CU240*`, `TablerosWebTest` | auditoría completa: 95, 116 y 172, 0 fallas; `evidencia/h18.txt` |
 | H2.S1.M2 | Lo comparte con un área que ya ve todos sus indicadores; quien pierde el permiso deja de verlo (`-h18`) | `*CU241*` | ídem |
+| H2.S1.M3 | La pantalla para armar, ver, copiar, borrar y compartir un tablero; se arma solo con el teclado y dice antes de compartir qué no ve cada área (`-h19`, `cc05c9aa7`) | `tableros-propios.e2e.ts` | 4 recorridos y 35 capturas miradas por muestreo; `evidencia/h19.txt` |
+| H2.S1.M6 | La jefatura del área toma un tablero sin dueña, con rastro de las dos personas (`-h19`) | `*CU241*`, `TablerosWebTest` | ídem |
 | H3.S1.M13 | Una persona no puede juntar más de tres descargas vivas (`claude/e16-descargas-por-persona-20261225`) | `:plataforma:comun-documentos:test` | 76, 0 fallas; sin el tope, falla. Aprobado por R5 |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
@@ -67,7 +69,7 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 
 ## No cubierto
-- El armador no tiene pantalla todavía (H2.S1.M3): se probó la API y la base, no el recorrido.
+- La pantalla del armador se probó contra un servidor simulado y sin lector de pantalla real. Falta el recorrido con `auditoria` de verdad.
 - `TABLERO_COMPARTIR` no está en `dev`: hasta que entren los permisos de E13, nadie puede compartir.
 - `CU10ConsultaConcurrenciaTest` (consulta al banco de recargas, ajena a este trabajo) falló una vez en una corrida completa y pasó en otra completa y en tres sola. Causa sin demostrar; una hipótesis es el trabajo programado de otra prueba, que mira las mismas órdenes.
 - Un saldo guardado por una versión anterior a `-h16` se publicaría a las áreas (R5): `-h6` a `-h17` tienen que entrar juntas.
@@ -93,6 +95,7 @@ La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 - Se sumaron siete microtareas por hallazgos y por pedidos de la orquestadora y de R6.
 
 ## Riesgos residuales
+- Tomar un tablero no comprueba que la dueña se haya ido, porque `auditoria` no lo sabe. Pide `TABLERO_COMPARTIR` y el permiso del área, y queda en la bitácora.
 - Si alguien agrega una reprogramación que mueva la gracia de un aporte ya vencido, esa deuda contaría como nueva en otro mes. Hoy ningún código lo hace.
 - Lo entregado se calcula con asientos de prueba iguales a los de `dev`; con la entrega real de `dev` no se probó, porque la rama es anterior.
 - Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
@@ -113,6 +116,7 @@ La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 - `scripts/test_listar_topicos.py` tiene tres fallas en `conversaciones` y `notificaciones`. Ya estaban en la base de la rama y son de otros módulos: no se tocaron.
 
 ## Decisiones y ambigüedades
+- Un área que no ve algún indicador del tablero no se puede elegir al compartir: la pantalla dice cuáles sacar. La orquestadora pidió avisarlo antes; no dijo si además se podía compartir igual. A confirmar con la orquestadora.
 - Lo retenido es 4.1.01, 4.1.02, 2.2.01 y 2.2.02, menos lo devengado sin cobrar (1.2.01). Decisión provisoria de la orquestadora; a confirmar con Contabilidad. Cuando exista el traspaso a la empresa hay que restar su cuenta de destino, porque ese asiento no baja el ingreso.
 - La cobertura cuenta como respaldo lo que está en 1.1.02, porque el fondo de garantía asienta ahí los aportes y su deuda ya se cuenta. Si para Contabilidad eso no es respaldo, cambia la fórmula. A confirmar con Contabilidad.
 - «Dinero de clientes» sigue sin incluir a los negocios: tienen su propio número. A confirmar con Contabilidad.
