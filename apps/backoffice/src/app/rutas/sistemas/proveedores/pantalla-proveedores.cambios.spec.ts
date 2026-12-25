@@ -101,6 +101,8 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     const { fixture, raiz, http } = await abrir({ cambios: [pendiente(false)] })
     botonDe(raiz, 'Aprobar').click()
     await pintar(fixture)
+    // Quien aprueba ve la misma advertencia que quien lo pidió (R3).
+    expect(textoDe(raiz.querySelector('ap-dialogo-resolver-cambio'))).toContain('Nadie más lleva SMS')
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
     expect(desafio.request.body.recurso).toBe(CAMBIO)
     desafio.flush({ desafioId: 'd2', expiraEn: new Date(Date.now() + 300_000).toISOString(), tipoDeFactor: 'TOTP' })
@@ -113,6 +115,13 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     http.expectOne(`${GW}/notificaciones/proveedores/cambios/${CAMBIO}/aprobacion`).flush({ ...pendiente(false), estado: 'APLICADO' })
     await pintar(fixture)
     expect(textoDe(raiz.querySelector('[role="status"] ap-alerta'))).toContain('ya está en marcha')
+  })
+
+  it('límite: si no se sabe cómo trabajan los proveedores, quien aprueba lo lee en vez de una consecuencia supuesta', async () => {
+    const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], operacion: () => Promise.reject(new Error('503')) })
+    botonDe(raiz, 'Aprobar').click()
+    await pintar(fixture)
+    expect(textoDe(raiz.querySelector('ap-dialogo-resolver-cambio'))).toContain('no sabemos si otro lleva los mismos mensajes')
   })
 
   it('correcto: rechazar pide motivo y no segundo factor', async () => {
