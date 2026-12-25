@@ -36,7 +36,7 @@ class TarjetaDelExpediente extends StatelessWidget {
     final t = Tokens.of(context);
     final e = expediente;
     final motivo = TextosDelExpediente.motivo(e.tipo);
-    final estado = TextosDelExpediente.estado(e.situacion);
+    final estado = TextosDelExpediente.estadoDe(e);
     final limite = e.limite;
     final plazo = limite == null
         ? null

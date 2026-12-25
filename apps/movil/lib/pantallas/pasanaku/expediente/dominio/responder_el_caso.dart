@@ -45,41 +45,55 @@ final borradorProvider =
       EscritoPedido
     >(Borrador.new);
 
+/// Qué pasó con lo que se mandó.
+enum Envio {
+  sinMandar,
+  recibido,
+
+  /// El servidor ya tenía otro texto (se perdió la respuesta de un envío anterior y después se
+  /// corrigió): vale el primero y este NO se guardó.
+  valeElAnterior,
+}
+
 /// Manda lo escrito. El servidor guarda uno solo por caso y repetirlo devuelve el que ya estaba, así
-/// que reintentar tras un corte no presenta dos. `true` = quedó presentado.
-class ResponderElCaso extends AsyncNotifier<bool> {
+/// que reintentar tras un corte no presenta dos.
+class ResponderElCaso extends AsyncNotifier<Envio> {
   ResponderElCaso(this.pedido);
   final EscritoPedido pedido;
 
   @override
-  Future<bool> build() async {
+  Future<Envio> build() async {
     ref.watch(generacionDeSesionProvider);
-    return false;
+    return Envio.sinMandar;
   }
 
   Future<void> enviar() async {
     if (state.isLoading) return;
-    state = const AsyncLoading<bool>();
+    state = const AsyncLoading<Envio>();
     final borrador = ref.read(borradorProvider(pedido));
     final comprobante = borrador.comprobante.trim();
+    final argumento = borrador.texto.trim();
+    final evidencias = jsonEncode([
+      if (comprobante.isNotEmpty)
+        {'tipo': 'NUMERO_DE_COMPROBANTE', 'valor': comprobante},
+    ]);
     try {
-      await ref
+      final r = await ref
           .read(dioProvider)
-          .post<void>(
+          .post<Map<String, dynamic>>(
             '/incumplimientos/${Uri.encodeComponent(pedido.expedienteId)}'
             '/${pedido.tipo.ruta}',
             data: {
-              'argumento': borrador.texto.trim(),
+              'argumento': argumento,
               if (pedido.tipo == TipoDeEscrito.descargo)
-                'evidenciasJson': jsonEncode([
-                  if (comprobante.isNotEmpty)
-                    {'tipo': 'NUMERO_DE_COMPROBANTE', 'valor': comprobante},
-                ]),
+                'evidenciasJson': evidencias,
             },
           );
+      final nuevo = r.data?['esNuevo'] ?? r.data?['esNueva'];
+      final vale = nuevo != false || await _yaTenia(argumento, evidencias);
       if (!ref.mounted) return;
-      ref.read(borradorProvider(pedido).notifier).vaciar();
-      state = const AsyncData(true);
+      if (vale) ref.read(borradorProvider(pedido).notifier).vaciar();
+      state = AsyncData(vale ? Envio.recibido : Envio.valeElAnterior);
       _volverAMirar();
     } catch (e) {
       if (!ref.mounted) return;
@@ -90,10 +104,28 @@ class ResponderElCaso extends AsyncNotifier<bool> {
     }
   }
 
+  /// Si lo que el servidor guardó antes es lo mismo que se acaba de mandar. Sin poder mirarlo, no se
+  /// da por recibido: la persona conserva su texto.
+  Future<bool> _yaTenia(String argumento, String evidencias) async {
+    try {
+      final caso = await ref.refresh(
+        miExpedienteProvider(pedido.expedienteId).future,
+      );
+      final guardado = pedido.tipo == TipoDeEscrito.descargo
+          ? caso.descargo
+          : caso.apelacion;
+      return guardado != null &&
+          guardado.argumento == argumento &&
+          jsonEncode(jsonDecode(guardado.evidencias)) == evidencias;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _volverAMirar() => ref
     ..invalidate(miExpedienteProvider(pedido.expedienteId))
     ..invalidate(misExpedientesProvider);
 }
 
 final responderElCasoProvider = AsyncNotifierProvider.autoDispose
-    .family<ResponderElCaso, bool, EscritoPedido>(ResponderElCaso.new);
+    .family<ResponderElCaso, Envio, EscritoPedido>(ResponderElCaso.new);

@@ -69,8 +69,8 @@ class DetalleDelExpediente extends ConsumerWidget {
         ],
         Alerta(
           key: const ValueKey('caso-estado'),
-          titulo: TextosDelExpediente.estado(s),
-          detalle: TextosDelExpediente.explicacion(s),
+          titulo: TextosDelExpediente.estadoDe(e),
+          detalle: TextosDelExpediente.explicacionDe(e),
           tono: tonoDelCaso(s),
         ),
         aire,

@@ -26,7 +26,10 @@ class PantallaMisExpedientes extends ConsumerWidget {
         cuerpo: SafeArea(
           top: false,
           child: ListaConRefrescoDeMarca(
-            alRefrescar: () => ref.refresh(misExpedientesProvider.future),
+            // El fallo ya lo muestra la pantalla.
+            alRefrescar: () => ref
+                .refresh(misExpedientesProvider.future)
+                .then((_) {}, onError: (_) {}),
             padding: const EdgeInsets.all(Espacio.s4),
             children: [
               EstadoDePantalla<List<MiExpediente>>(
