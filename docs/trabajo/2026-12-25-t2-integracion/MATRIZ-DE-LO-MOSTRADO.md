@@ -55,9 +55,17 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 
 Además del pedido, probado hoy en E, con el segundo factor encendido y cuadre: pagar la cuota, seis toques, cuota y otro gasto a la vez, entrega del turno, irse y volver.
 
+## Fallas de pantalla con dueña, a repetir cuando se unan
+| Falla | Dueña |
+|---|---|
+| Registrar la cuenta donde se cobra; la cuota queda «en proceso» | E2, condición 208 |
+| La campana de avisos, vacía | E8, condición 215 |
+| El negocio no puede contestar el chat | E7, condición 120 |
+| Extracto de hoy o de un día sin cierre | E15, #1168 (a confirmar) |
+
 ## Orden para cerrar los huecos
-1. Unión nueva (la de E1 con #1161 y #1155): repetir cargar, retirar, QR, compra y retiro del negocio, con cuadre después de cada error.
-2. Misma clave y otro código, con respuesta perdida y con pedido que nunca llegó: retiro, transferencia, QR y cuota.
+1. HECHO por HTTP: cargar, retirar, transferir, QR, compra y retiro del negocio sobre la unión, con cuadre.
+2. HECHO: misma clave y otro código en retiro, transferencia y QR. Falta la cuota, que pide segundo factor en la corrida 9.
 3. Recarga vencida, pagada tarde y rechazada; extracto con 0, 1 y muchos.
 4. Calificar, ficha del negocio, preferencias de avisos, roles, proveedores, Grafana.
 5. La pantalla real contra los servicios, empezando por cargar y retirar.
