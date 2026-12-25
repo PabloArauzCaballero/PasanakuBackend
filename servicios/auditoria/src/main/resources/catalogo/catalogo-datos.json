@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 21,
    "tablasDeNegocio": 16,
-   "columnas": 216,
+   "columnas": 217,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 35,
    "tablasDeNegocio": 32,
-   "columnas": 408,
+   "columnas": 410,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -31041,7 +31041,7 @@
     "negocio": "Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante.",
     "porQue": "entregas decide si paga en su propia transacción y no puede depender de que otro servicio responda en ese momento."
    },
-   "notaDeSistema": "Una fila por persona; sin fila, se puede. Solo se aplica una decisión posterior a la guardada (decidida_en). Emitir la orden y aplicar el cambio toman el mismo candado por persona. El rechazo es el de cualquier entrega retenida (AP-CU28-08), sin decir la causa. La orden que ya está en el proveedor sigue su curso.\n\n*Fuente: CU-28; servicios/entregas/.../PagosAPersonaRepositorio.java.*",
+   "notaDeSistema": "Una fila por persona y por servicio que decide (origen); se puede si ninguno lo impide, y sin fila, se puede. Solo se aplica una decisión posterior a la guardada (decidida_en). Emitir la orden y aplicar el cambio toman el mismo candado por persona. El rechazo es el de cualquier entrega retenida (AP-CU28-08), sin decir la causa. La orden que ya está en el proveedor sigue su curso.\n\n*Fuente: CU-28; servicios/entregas/.../PagosAPersonaRepositorio.java.*",
    "reglas": [],
    "columnas": [
     {
@@ -31061,9 +31061,18 @@
      "pk": false,
      "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
+     "sistema": "UUID, obligatoria, restricción única, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen en el modelo de pagos_a_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "habilitados",
@@ -79434,7 +79443,7 @@
     "negocio": "Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra.",
     "porQue": "nucleo-financiero no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta."
    },
-   "notaDeSistema": "Una fila por persona; sin fila, puede. Solo se aplica una decisión posterior a la guardada (decidida_en). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.\n\n*Fuente: CU-11, CU-12, CU-13; servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java.*",
+   "notaDeSistema": "Una fila por persona y por servicio que decide (origen); puede si ninguno lo impide, y sin fila, puede. plazo_decidido_en es la hora con que se avisó por última vez a quienes cuentan plazos: siempre crece para una persona. Solo se aplica una decisión posterior a la guardada (decidida_en). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.\n\n*Fuente: CU-11, CU-12, CU-13; servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java.*",
    "reglas": [],
    "columnas": [
     {
@@ -79454,9 +79463,18 @@
      "pk": false,
      "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
+     "sistema": "UUID, obligatoria, restricción única, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen en el modelo de salidas_de_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "habilitadas",
@@ -79486,6 +79504,16 @@
      "negocio": "Marca temporal UTC de la última modificación aplicada sobre esta entidad.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "plazo_decidido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de plazo decidido en salidas_de_persona.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

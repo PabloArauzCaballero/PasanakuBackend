@@ -2,6 +2,7 @@ package bo.aportaya.entregas.consumo;
 
 import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona.SalidasActualizadas;
+import bo.aportaya.entregas.dominio.OrigenDeSalidas;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -23,7 +24,7 @@ public class ConsumidorDeSalidasDePersonaKafka {
     }
 
     @KafkaListener(
-            topics = "aportaya.cumplimiento.salidas_actualizadas",
+            topics = {"aportaya.cumplimiento.salidas_actualizadas", "aportaya.identidad.salidas_actualizadas"},
             groupId = "${spring.application.name}-salidas")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         var cambio = leer(registro);
@@ -40,6 +41,7 @@ public class ConsumidorDeSalidasDePersonaKafka {
         return new SalidasActualizadas(
                 LecturaDelSobre.cabecera(registro, "event_id"),
                 LecturaDelSobre.cabecera(registro, "correlation_id"),
+                OrigenDeSalidas.delTopico(registro.topic()),
                 LecturaDelSobre.uuid(cuerpo, "usuarioId"),
                 habilitadas.booleanValue(),
                 OffsetDateTime.parse(LecturaDelSobre.texto(cuerpo, "decididaEn")));

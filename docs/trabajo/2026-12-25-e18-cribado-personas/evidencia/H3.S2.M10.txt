@@ -1,0 +1,8 @@
+nucleo-financiero (pruebas/fallas): test 172/0, integrationTest 958/0, webTest 188/0, contractTest 23/0
+entregas (pruebas/fallas): test 85/0, integrationTest 272/0, webTest 117/0, contractTest 10/0
+  PASS con dos origenes avisa solo si cambia el total, y la hora crece aunque un reloj este atrasado
+  PASS con dos origenes sale recien cuando ninguno lo impide, y el rechazo es el mismo sea cual sea
+  PASS reintento: decide identidad
+  PASS identidad
+  PASS identidad
+humo de la base: 159 OK, 0 FALLA · 9 verificadores: 0

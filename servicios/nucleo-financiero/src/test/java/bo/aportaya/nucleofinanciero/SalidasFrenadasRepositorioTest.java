@@ -2,9 +2,11 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
 import bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia;
+import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -122,6 +124,33 @@ class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
         assertThat(aplicar(evento, a.usuario(), false, AYER)).isEqualTo(Resultado.DUPLICADO);
         assertThat(aplicar(a.usuario(), true, AYER.minusHours(1))).isEqualTo(Resultado.ANTERIOR);
         rechazo(() -> pedirRetiro("100.00"));
+    }
+
+    @Test
+    @DisplayName("con dos origenes sale recien cuando ninguno lo impide, y el rechazo es el mismo sea cual sea")
+    void dosOrigenes() {
+        aplicar(a.usuario(), false, AYER);
+        var porUno = rechazo(() -> pedirRetiro("100.00"));
+        var caso = casoDeUso();
+        transaccion.execute(t -> caso.aplicar(new AplicarSalidasDePersona.SalidasActualizadas(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                OrigenDeSalidas.IDENTIDAD,
+                a.usuario(),
+                false,
+                AYER.minusHours(3))));
+        aplicar(a.usuario(), true, AYER.plusHours(1));
+        var porElOtro = rechazo(() -> pedirRetiro("100.00"));
+        assertThat(porElOtro.codigo()).isEqualTo(porUno.codigo());
+        assertThat(porElOtro.getMessage()).isEqualTo(porUno.getMessage());
+        transaccion.execute(t -> caso.aplicar(new AplicarSalidasDePersona.SalidasActualizadas(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                OrigenDeSalidas.IDENTIDAD,
+                a.usuario(),
+                true,
+                AYER.minusHours(2))));
+        assertThat(pedirRetiro("100.00")).isNotNull();
     }
 
     @Test

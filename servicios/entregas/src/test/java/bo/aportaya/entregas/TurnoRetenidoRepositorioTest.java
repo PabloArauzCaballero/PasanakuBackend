@@ -8,6 +8,7 @@ import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona.Resultado;
 import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona.SalidasActualizadas;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
 import bo.aportaya.entregas.aplicacion.DesembolsoAutomatico;
+import bo.aportaya.entregas.dominio.OrigenDeSalidas;
 import bo.aportaya.entregas.infraestructura.PagosAPersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -31,9 +32,14 @@ class TurnoRetenidoRepositorioTest extends BaseDeSagaAutomatica {
     }
 
     private static Resultado aplicar(UUID evento, UUID persona, boolean habilitadas, OffsetDateTime cuando) {
+        return aplicar(evento, OrigenDeSalidas.CUMPLIMIENTO, persona, habilitadas, cuando);
+    }
+
+    private static Resultado aplicar(
+            UUID evento, OrigenDeSalidas origen, UUID persona, boolean habilitadas, OffsetDateTime cuando) {
         var caso = new AplicarSalidasDePersona(new Datos(dsl), new PagosAPersonaRepositorio(), Reloj.delSistema());
-        return comoServicio(
-                () -> caso.aplicar(new SalidasActualizadas(evento, UUID.randomUUID(), persona, habilitadas, cuando)));
+        return comoServicio(() ->
+                caso.aplicar(new SalidasActualizadas(evento, UUID.randomUUID(), origen, persona, habilitadas, cuando)));
     }
 
     private Caso fondeado() {
@@ -137,6 +143,22 @@ class TurnoRetenidoRepositorioTest extends BaseDeSagaAutomatica {
                 .isEqualTo(Resultado.ANTERIOR);
         assertThat(comoServicio(() -> PagosAPersonaRepositorio.habilitados(dsl, persona)))
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName("con dos origenes se paga recien cuando ninguno lo impide, y cada uno cuenta con su reloj")
+    void dosOrigenes() {
+        UUID persona = conTurno().usuario();
+        aplicar(UUID.randomUUID(), persona, false, AYER);
+        assertThat(aplicar(UUID.randomUUID(), OrigenDeSalidas.IDENTIDAD, persona, false, AYER.minusHours(5)))
+                .as("mas vieja que la del otro, pero es la primera suya")
+                .isEqualTo(Resultado.APLICADO);
+        aplicar(UUID.randomUUID(), persona, true, AYER.plusHours(1));
+        assertThat(comoServicio(() -> PagosAPersonaRepositorio.habilitados(dsl, persona)))
+                .isFalse();
+        aplicar(UUID.randomUUID(), OrigenDeSalidas.IDENTIDAD, persona, true, AYER.minusHours(4));
+        assertThat(comoServicio(() -> PagosAPersonaRepositorio.habilitados(dsl, persona)))
+                .isTrue();
     }
 
     @Test

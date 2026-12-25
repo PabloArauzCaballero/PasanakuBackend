@@ -327,6 +327,9 @@ VALORES = {
     ("alerta_riesgo", "severidad"): SEVERIDAD,
     ("alerta_temprana", "severidad"): SEVERIDAD,
     ("descuadre_custodia", "severidad"): SEVERIDAD,
+    # quien decide si de una persona puede salir dinero (condicion 125): el servicio, nunca la causa
+    ("salidas_de_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
+    ("pagos_a_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
     ("desvio_perfil", "severidad"): SEVERIDAD,
     ("hallazgo_auditoria", "severidad"): SEVERIDAD,
     ("incidente_seguridad", "severidad"): SEVERIDAD,

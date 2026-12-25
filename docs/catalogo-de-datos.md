@@ -3926,7 +3926,8 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única, índice b-tree. | NINGUNA |
+| `origen` | VARCHAR(12) | Atributo que representa origen en el modelo de `pagos_a_persona`. | VARCHAR(12), obligatoria. | NINGUNA |
 | `habilitados` | BOOLEAN | Atributo que representa habilitados en el modelo de `pagos_a_persona`. | BOOLEAN, obligatoria. | NINGUNA |
 | `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `pagos_a_persona`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -9399,10 +9400,12 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, restricción única, índice b-tree. | NINGUNA |
+| `origen` | VARCHAR(12) | Atributo que representa origen en el modelo de `salidas_de_persona`. | VARCHAR(12), obligatoria. | NINGUNA |
 | `habilitadas` | BOOLEAN | Atributo que representa habilitadas en el modelo de `salidas_de_persona`. | BOOLEAN, obligatoria. | NINGUNA |
 | `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `salidas_de_persona`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `plazo_decidido_en` | TIMESTAMPTZ | Marca temporal o fecha de plazo decidido en `salidas_de_persona`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `shedlock`
 

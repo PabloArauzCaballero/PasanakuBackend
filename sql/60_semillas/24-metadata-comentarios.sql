@@ -1487,7 +1487,8 @@ COMMENT ON COLUMN entregas.verificacion_cuenta_destino.decidida_en IS '[NEGOCIO]
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.bloqueada_hasta IS '[NEGOCIO] Atributo que representa bloqueada hasta en el modelo de `verificacion_cuenta_destino`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE entregas.pagos_a_persona IS '[NEGOCIO] Si a una persona se le puede ordenar un pago, según el último aviso recibido.. Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
 COMMENT ON COLUMN entregas.pagos_a_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN entregas.pagos_a_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN entregas.pagos_a_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN entregas.pagos_a_persona.origen IS '[NEGOCIO] Atributo que representa origen en el modelo de `pagos_a_persona`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.pagos_a_persona.habilitados IS '[NEGOCIO] Atributo que representa habilitados en el modelo de `pagos_a_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.pagos_a_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `pagos_a_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.pagos_a_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
@@ -3383,10 +3384,12 @@ COMMENT ON COLUMN nucleo_financiero.qr_transferencia.creado_en IS '[NEGOCIO] Mar
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.usado_en IS '[NEGOCIO] Marca temporal o fecha de usado en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.salidas_de_persona IS '[NEGOCIO] Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.. Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
 COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.origen IS '[NEGOCIO] Atributo que representa origen en el modelo de `salidas_de_persona`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.habilitadas IS '[NEGOCIO] Atributo que representa habilitadas en el modelo de `salidas_de_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `salidas_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.plazo_decidido_en IS '[NEGOCIO] Marca temporal o fecha de plazo decidido en `salidas_de_persona`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 11 — TARIFAS, COMISIONES, IMPUESTOS Y FACTURACIÓN

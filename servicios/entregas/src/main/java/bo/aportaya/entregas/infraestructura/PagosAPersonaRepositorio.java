@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.infraestructura;
 
+import bo.aportaya.entregas.dominio.OrigenDeSalidas;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -27,21 +28,27 @@ public class PagosAPersonaRepositorio {
 
     /** @return {@code false} si habia una decision igual o mas nueva */
     public boolean aplicar(
-            DSLContext dsl, UUID usuarioId, boolean habilitados, OffsetDateTime decididaEn, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID usuarioId,
+            OrigenDeSalidas origen,
+            boolean habilitados,
+            OffsetDateTime decididaEn,
+            OffsetDateTime ahora) {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", clave(usuarioId));
         return Datos.comoSistema(
                 dsl,
                 () -> dsl.execute(
                                 """
                                 INSERT INTO entregas.pagos_a_persona AS actual
-                                    (usuario_id, habilitados, decidida_en, actualizada_en)
-                                VALUES (?, ?, ?::timestamptz, ?::timestamptz)
-                                ON CONFLICT (usuario_id) DO UPDATE
+                                    (usuario_id, origen, habilitados, decidida_en, actualizada_en)
+                                VALUES (?, ?, ?, ?::timestamptz, ?::timestamptz)
+                                ON CONFLICT (usuario_id, origen) DO UPDATE
                                    SET habilitados = EXCLUDED.habilitados, decidida_en = EXCLUDED.decidida_en,
                                        actualizada_en = EXCLUDED.actualizada_en
                                  WHERE actual.decidida_en < EXCLUDED.decidida_en
                                 """,
                                 usuarioId,
+                                origen.name(),
                                 habilitados,
                                 decididaEn,
                                 ahora)

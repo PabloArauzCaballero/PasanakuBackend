@@ -45,6 +45,7 @@
 | D25 | Antes de cargar, la app dice si hoy no puede salir dinero de esa billetera. Es el mismo aviso para cualquier causa, y solo lo ve quien cotiza una recarga propia | E18, a revisar por R4 |
 | D26 | Un depósito que no salió en su fecha se le dice a la persona mirando solo la fecha, con un texto único para cualquier causa. A quien opera, «lo está revisando el equipo correspondiente», también cuando es una medida de CU-134 | E18, por lo que pidió la orquestadora |
 | D27 | «En revisión» para CU-02 es tener un caso abierto o las salidas detenidas. El pedido queda `PENDIENTE_2DA`, el mismo estado que un PEP, y la segunda revisión responde AP-CU02-07 hasta que termine | Orquestadora y E18 |
+| D28 | Cada servicio que decide manda su propio total, y se compara solo con lo suyo: los relojes de dos servicios no se comparan. La hora que ven quienes cuentan plazos la pone `nucleo-financiero` y siempre crece | E17 y E18 |
 | D20 | No entra a `dev` sin las rutas de identidad y kyc. En producción no se enciende sin una causa común funcionando ni sin el plazo detenido (condición 142) | Orquestadora |
 | D21 | A quien está cribado se le contesta que ese cribado no existe: decirle que no puede ya le avisa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
@@ -125,7 +126,8 @@
 | H3.S2.M8 | La app conoce los rechazos nuevos | AP-CU11-22 y AP-CU13-20 son definitivos y no piden reintentar | pruebas de `apps/movil` → verde | HECHO |
 | H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H3.S2.M11 | Un caso propio no deja hueco | Los conteos y la numeración que ve esa persona no delatan que falta uno; el caso queda asignado a otra y visible para el Oficial, y si es el Oficial, para su reemplazo o Dirección | prueba del listado con y sin caso propio → verde | HECHO |
-| H3.S2.M10 | Causa común | La 107 y la medida de CU-134 usan el mismo rechazo; ni el perfil ni los tiempos los distinguen | prueba de R4 sobre las tres causas | TODO |
+| H3.S2.M10 | Causa común, lado que consume | `nucleo-financiero` y `entregas` suman el origen `identidad`: puede si ninguno lo impide, con el mismo rechazo; el plazo avisa solo si cambia el total | `integrationTest --tests '*Salidas*' --tests '*Plazos*' --tests '*TurnoRetenido*'` y `contractTest` → verde | HECHO |
+| H3.S2.M15 | Causa común, de punta a punta | La medida de CU-134 y la 107 salen de `identidad` por ese aviso; ni el perfil ni los tiempos las distinguen | prueba de R4 sobre las tres causas, con lo de E17 (-h9) | TODO |
 | H3.S2.M12 | Subir de nivel a quien está en revisión (CU-02) | Quien opera recibe lo mismo que con cualquier diligencia que espera; el pedido queda guardado y no se completa | `:servicios:cumplimiento:integrationTest --tests '*CU02EnRevision*'` → verde | HECHO |
 | H3.S2.M13 | Renovación de quien ya operaba (P2 de R1) | Se criba y se cuenta; no la frena una coincidencia débil ni la espera; alguien nuevo sí | `integrationTest --tests '*PrimerRecorrido*'` → verde | HECHO |
 | H3.S2.M14 | Descartar mientras se aplica (P3 de R1) | No queda frenado lo ya descartado | el mismo | HECHO |

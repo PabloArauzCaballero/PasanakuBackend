@@ -122,5 +122,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_jti
 CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_clave_idempotencia
   ON entregas.verificacion_cuenta_destino (clave_idempotencia);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_pagos_a_persona_usuario_id
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pagos_a_persona_origen_usuario_id
+  ON entregas.pagos_a_persona (origen, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_pagos_a_persona_usuario_id
   ON entregas.pagos_a_persona (usuario_id);

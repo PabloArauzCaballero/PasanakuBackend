@@ -674,14 +674,16 @@ entrega ||--o{ histent : "transiciona"
 entity "pagos_a_persona" as pagospersona {
   * id : UUID <<PK>>
   --
-  usuario_id : UUID <<UQ>>
+  usuario_id : UUID <<UQ+origen, IDX>>
+  origen : VARCHAR(12) <<CK>>
   habilitados : BOOLEAN
   decidida_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
 }
 
 note bottom of pagospersona
-  Si a una persona se le puede ordenar un pago. Sin fila, se
+  Si a una persona se le puede ordenar un pago: una fila por
+  servicio que decide, y se puede si ninguno lo impide. Sin fila, se
   puede. Mientras no, el pozo que le toca espera con su dinero
   reservado. No dice por que no, y nadie que opere la ve.
 end note

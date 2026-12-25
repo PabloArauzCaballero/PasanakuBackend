@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.SalidasActualizadas;
+import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import bo.aportaya.nucleofinanciero.trabajos.RepeticionDePlazos;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
@@ -30,7 +31,8 @@ class PlazosDePersonasRepositorioTest extends BaseConRolReal {
 
     private UUID aplicar(boolean habilitadas, OffsetDateTime cuando) {
         UUID evento = UUID.randomUUID();
-        salidas.aplicar(new SalidasActualizadas(evento, UUID.randomUUID(), persona, habilitadas, cuando));
+        salidas.aplicar(new SalidasActualizadas(
+                evento, UUID.randomUUID(), OrigenDeSalidas.CUMPLIMIENTO, persona, habilitadas, cuando));
         return evento;
     }
 
@@ -61,8 +63,8 @@ class PlazosDePersonasRepositorioTest extends BaseConRolReal {
     @DisplayName("se detiene y se reanuda con la hora de la decision; repetido o anterior no avisa otra vez")
     void unaVezPorCambio() {
         aplicar(false, HOY.minusHours(2));
-        salidas.aplicar(
-                new SalidasActualizadas(UUID.randomUUID(), UUID.randomUUID(), persona, true, HOY.minusHours(3)));
+        salidas.aplicar(new SalidasActualizadas(
+                UUID.randomUUID(), UUID.randomUUID(), OrigenDeSalidas.CUMPLIMIENTO, persona, true, HOY.minusHours(3)));
         assertThat(avisos()).singleElement().satisfies(a -> {
             assertThat(a.get("detenido").asBoolean()).isTrue();
             assertThat(decidido(a).toInstant()).isEqualTo(HOY.minusHours(2).toInstant());
@@ -70,6 +72,36 @@ class PlazosDePersonasRepositorioTest extends BaseConRolReal {
         aplicar(true, HOY.minusHours(1));
         assertThat(avisos()).hasSize(2);
         assertThat(avisos().stream().map(a -> a.get("detenido").asBoolean())).containsExactlyInAnyOrder(true, false);
+    }
+
+    private void aplicar(OrigenDeSalidas origen, boolean habilitadas, OffsetDateTime cuando) {
+        salidas.aplicar(
+                new SalidasActualizadas(UUID.randomUUID(), UUID.randomUUID(), origen, persona, habilitadas, cuando));
+    }
+
+    @Test
+    @DisplayName("con dos origenes avisa solo si cambia el total, y la hora crece aunque un reloj este atrasado")
+    void dosOrigenes() {
+        aplicar(OrigenDeSalidas.CUMPLIMIENTO, false, HOY.minusHours(2));
+        aplicar(OrigenDeSalidas.IDENTIDAD, false, HOY.minusHours(5));
+        aplicar(OrigenDeSalidas.CUMPLIMIENTO, true, HOY.minusHours(1));
+        assertThat(avisos()).as("sigue detenido por el otro").hasSize(1);
+        // Identidad la suelta con una hora anterior a la del ultimo aviso: igual tiene que ganar en quien cuenta
+        // plazos.
+        aplicar(OrigenDeSalidas.IDENTIDAD, true, HOY.minusHours(4));
+        assertThat(avisos()).hasSize(2);
+        var reanudado = avisos().stream()
+                .filter(a -> !a.get("detenido").asBoolean())
+                .findFirst()
+                .orElseThrow();
+        assertThat(decidido(reanudado)).isAfter(HOY.minusHours(2));
+        repeticion.correr();
+        assertThat(avisos()).hasSize(3);
+        assertThat(avisos().stream().filter(a -> decidido(a)
+                        .toInstant()
+                        .equals(decidido(reanudado).toInstant())))
+                .as("lo repite con la misma hora")
+                .hasSize(2);
     }
 
     @Test

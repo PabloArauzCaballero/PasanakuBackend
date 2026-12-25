@@ -652,7 +652,7 @@ costo sea un requisito cumplido y no una sorpresa.
 
 **Por qué debe existir.** `nucleo-financiero` no consulta a otro servicio en cada operación, y el aviso puede llegar antes de que la billetera exista. Es de la persona, no de la cuenta.
 
-**A nivel de sistema.** Una fila por persona; sin fila, puede. Solo se aplica una decisión posterior a la guardada (`decidida_en`). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.
+**A nivel de sistema.** Una fila por persona y por servicio que decide (`origen`); puede si ninguno lo impide, y sin fila, puede. `plazo_decidido_en` es la hora con que se avisó por última vez a quienes cuentan plazos: siempre crece para una persona. Solo se aplica una decisión posterior a la guardada (`decidida_en`). Se escribe con las billeteras de la persona bloqueadas y cada operación la lee después de ese mismo candado. La persona no puede leerla y el rechazo es el común de una cuenta que no opera.
 
 *Fuente: CU-11, CU-12, CU-13; `servicios/nucleo-financiero/.../SalidasDePersonaRepositorio.java`.*
 

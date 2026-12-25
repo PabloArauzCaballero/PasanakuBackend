@@ -1188,16 +1188,19 @@ end note
 entity "salidas_de_persona" as salidasper {
   * id : UUID <<PK>>
   --
-  usuario_id : UUID <<UQ>>
+  usuario_id : UUID <<UQ+origen, IDX>>
+  origen : VARCHAR(12) <<CK>>
   habilitadas : BOOLEAN
   decidida_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
+  plazo_decidido_en : TIMESTAMPTZ <<NULL>>
 }
 
 note bottom of salidasper
   Si una persona puede sacar dinero de sus billeteras. Es de
   la persona y no de la cuenta: vale tambien para la que se
-  abra despues. Sin fila, puede. No dice por que no, y la
+  abra despues. Una fila por servicio que decide: puede si
+  ninguno lo impide. Sin fila, puede. No dice por que no, y la
   persona no la ve; lo que le entra, entra.
 end note
 

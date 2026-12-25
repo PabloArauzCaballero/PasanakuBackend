@@ -7,7 +7,7 @@ clase: PagosAPersona
 modulo: "04 — Entregas de Fondo"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 5
+columnas: 6
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -22,7 +22,8 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `usuario_id` | UUID | UQ | no | UQ |
+| `usuario_id` | UUID | UQ, IDX | no | UQ+origen, IDX |
+| `origen` | VARCHAR(12) | — | no | CK |
 | `habilitados` | BOOLEAN | — | no | — |
 | `decidida_en` | TIMESTAMPTZ | — | no | — |
 | `actualizada_en` | TIMESTAMPTZ | — | no | — |

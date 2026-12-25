@@ -820,6 +820,7 @@ ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN transaccion_origen_id
 ALTER TABLE nucleo_financiero.reverso_transaccion ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.reverso_transaccion ALTER COLUMN transaccion_reverso_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.saldo_diario_billetera ALTER COLUMN hash_anterior DROP NOT NULL;
+ALTER TABLE nucleo_financiero.salidas_de_persona ALTER COLUMN plazo_decidido_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN orden_retiro_id DROP NOT NULL;

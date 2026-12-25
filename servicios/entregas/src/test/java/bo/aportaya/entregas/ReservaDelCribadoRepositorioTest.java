@@ -6,6 +6,7 @@ import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.entregas.aplicacion.AplicarSalidasDePersona.SalidasActualizadas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.aplicacion.LecturaDeMiCobro;
+import bo.aportaya.entregas.dominio.OrigenDeSalidas;
 import bo.aportaya.entregas.dominio.puertos.ParticipacionEnGrupo;
 import bo.aportaya.entregas.infraestructura.LecturaDeEntregasRepositorio;
 import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
@@ -115,6 +116,7 @@ class ReservaDelCribadoRepositorioTest extends BaseDeSagaAutomatica {
         comoServicio(() -> caso.aplicar(new SalidasActualizadas(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
+                OrigenDeSalidas.CUMPLIMIENTO,
                 sinSalidas.usuario(),
                 false,
                 OffsetDateTime.now().minusDays(1))));

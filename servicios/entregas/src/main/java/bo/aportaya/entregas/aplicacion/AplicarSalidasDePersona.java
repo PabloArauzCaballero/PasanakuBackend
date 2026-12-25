@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.OrigenDeSalidas;
 import bo.aportaya.entregas.infraestructura.PagosAPersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -33,8 +34,14 @@ public class AplicarSalidasDePersona {
         DUPLICADO
     }
 
+    /** {@code decididaEn} se compara con lo ultimo de ese origen: cada servicio cuenta con su reloj. */
     public record SalidasActualizadas(
-            UUID eventoId, UUID correlationId, UUID usuarioId, boolean habilitadas, OffsetDateTime decididaEn) {}
+            UUID eventoId,
+            UUID correlationId,
+            OrigenDeSalidas origen,
+            UUID usuarioId,
+            boolean habilitadas,
+            OffsetDateTime decididaEn) {}
 
     private final Datos datos;
     private final PagosAPersonaRepositorio pagos;
@@ -58,6 +65,7 @@ public class AplicarSalidasDePersona {
             boolean aplicado = pagos.aplicar(
                     dsl,
                     e.usuarioId(),
+                    e.origen(),
                     e.habilitadas(),
                     e.decididaEn(),
                     reloj.ahora().atOffset(ZoneOffset.UTC));

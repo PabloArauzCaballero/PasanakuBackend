@@ -1,4 +1,4 @@
-> **AVANCE: 32 / 37 — 86,5 %.**
+> **AVANCE: 33 / 38 — 86,8 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -41,6 +41,7 @@
 | H3.S2.M12 | Subir de nivel a quien está en revisión espera, y quien opera no ve por qué | `*CU02EnRevision*` | PASS, `evidencia/H3.S2.M12-M14.txt` |
 | H3.S2.M13 | Quien ya operaba y renueva su identidad se cuenta y no se frena | `*PrimerRecorrido*` | PASS, el mismo |
 | H3.S2.M14 | Descartar mientras se aplica el control no deja un freno suelto | `*PrimerRecorrido*` | PASS, el mismo |
+| H3.S2.M10 | Otro servicio también puede detener las salidas: sale recién cuando ninguno lo impide y el rechazo es el mismo | `*Salidas*`, `*Plazos*`, `*TurnoRetenido*`, `contractTest`, Kafka real con los dos avisos | PASS, `evidencia/H3.S2.M10.txt` |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -51,7 +52,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6, M8 | TODO | La base que dé F1 después de #1080 y #1097 |
-| H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
+| H3.S2.M15 | TODO | Que `identidad` emita su aviso (E17, rama -h9) y la prueba de R4 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia
@@ -69,6 +70,7 @@ ninguna
 - `evidencia/H4.S1.M3.txt`
 - `evidencia/H4.S1.M1.txt`
 - `evidencia/H3.S2.M12-M14.txt`
+- `evidencia/H3.S2.M10.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
