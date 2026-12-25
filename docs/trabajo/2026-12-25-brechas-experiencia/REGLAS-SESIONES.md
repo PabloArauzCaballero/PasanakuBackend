@@ -43,6 +43,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 10. #991 entra antes que #976: ata la cotización a su cuenta y su importe; sin eso, la comisión del QR y del retiro se puede reutilizar. P0 según R1: NO cargar ninguna tarifa en ningún entorno antes de ese arreglo.
 11. `CONTACTO_LLAVES` (secreta) y `CONTACTO_LLAVE_VIGENTE` cargadas por el usuario y `crear-topicos.sh` corrido, comprobando que no salen avisos viejos por correo.
 12. En producción, dos personas con permiso para aprobar el cambio de autenticador ANTES de operar.
+13. Cobro de facturas de publicidad: hoy no deja asiento (nadie consume `erp.cobro_registrado`). No cobrar publicidad con dinero real hasta que Contabilidad defina el reconocimiento del ingreso y la cuenta de saldos a favor, y E8 conecte el asiento.
 
 ## Trabajo
 
