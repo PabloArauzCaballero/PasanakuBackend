@@ -4,9 +4,11 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,9 +28,9 @@ import org.springframework.scheduling.annotation.Scheduled;
  * Lee el outbox y publica DESPUES del {@code COMMIT}. Es **al menos una vez**, y por
  * eso todo consumidor es idempotente.
  *
- * <p>{@code FOR UPDATE SKIP LOCKED} es lo que permite que varias replicas releven a
- * la vez sin pisarse ni bloquearse: la que llega segunda salta las filas tomadas en
- * vez de esperarlas.
+ * <p><b>Los de un mismo caso salen en orden</b> (166): si uno no sale, los posteriores
+ * de su {@code agregado_id} esperan y los demas casos siguen. Que se toma en cada
+ * vuelta, y por que dos replicas no se pisan, esta en {@link TandaDelOutbox}.
  *
  * <p><b>Tomar, publicar, marcar — tres pasos, dos transacciones cortas (H2.S3.M3,
  * ADR-018).</b> {@code relevar()} NO lleva {@code @Transactional}: la primera
@@ -46,7 +48,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 public class Relevo {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(Relevo.class);
-    private static final int POR_TANDA = 100;
 
     /** Identifica QUE instancia tomo una fila — para diagnosticar un {@code TOMADO} huerfano. */
     private final String identidad = "relevo-" + UUID.randomUUID();
@@ -61,6 +62,7 @@ public class Relevo {
 
     private final EdadDelAtraso edadDelMasViejo;
     private BrokerDisponible broker = BrokerDisponible.SIEMPRE;
+    private Duration tiempoPorTanda = Duration.ofSeconds(15);
     private final Counter publicacionesOk;
     private final Counter publicacionesError;
 
@@ -99,6 +101,12 @@ public class Relevo {
         return this;
     }
 
+    /** Cuanto puede durar una tanda; mas un envio entero tiene que entrar en los 30 s del cerrojo. */
+    Relevo conTiempoPorTanda(Duration tiempo) {
+        this.tiempoPorTanda = Objects.requireNonNull(tiempo, "tiempo");
+        return this;
+    }
+
     @Scheduled(fixedDelayString = "${aportaya.outbox.intervalo:PT1S}")
     @SchedulerLock(name = "outbox.relevo", lockAtMostFor = "PT30S")
     public void relevar() {
@@ -108,14 +116,43 @@ public class Relevo {
             edadDelMasViejo.fijar(SinBroker.edadDeLoPendiente(dsl, esquema));
             return;
         }
-        List<Record> tomados = tomarTanda();
+        List<Record> tomados = TandaDelOutbox.tomar(dsl, esquema, identidad, backoffTope);
         edadDelMasViejo.medir(tomados);
+        publicar(tomados);
+    }
+
+    /** En orden. Lo que no llega a intentarse vuelve a PENDIENTE sin gastar un intento, y su caso no se adelanta. */
+    private void publicar(List<Record> tomados) {
+        long inicio = System.nanoTime();
+        Set<Object> casosTrabados = new HashSet<>();
+        List<Record> aDevolver = new ArrayList<>();
         for (int i = 0; i < tomados.size(); i++) {
-            if (!publicarYMarcar(tomados.get(i))) {
-                SinBroker.devolver(dsl, esquema, tomados.subList(i, tomados.size()));
-                return;
+            Record evento = tomados.get(i);
+            if (casosTrabados.contains(evento.get("agregado_id"))) {
+                aDevolver.add(evento);
+                continue;
+            }
+            // Con Kafka lento, una tanda larga pasaba el cerrojo de 30 s y otra replica empezaba la suya encima.
+            var salio = System.nanoTime() - inicio >= tiempoPorTanda.toNanos()
+                    ? Resultado.SIN_BROKER
+                    : publicarYMarcar(evento);
+            if (salio == Resultado.SIN_BROKER) {
+                aDevolver.addAll(tomados.subList(i, tomados.size()));
+                break;
+            }
+            if (salio == Resultado.FALLO) {
+                casosTrabados.add(evento.get("agregado_id"));
             }
         }
+        if (!aDevolver.isEmpty()) {
+            SinBroker.devolver(dsl, esquema, aDevolver);
+        }
+    }
+
+    private enum Resultado {
+        PUBLICADO,
+        FALLO,
+        SIN_BROKER
     }
 
     /**
@@ -142,58 +179,8 @@ public class Relevo {
         }
     }
 
-    /**
-     * Tx1, corta: toma una tanda de PENDIENTE listos para intentar, sin tocar Kafka. Un
-     * {@code TOMADO} mas viejo que {@code backoff-tope} es un huerfano — el relevo que lo tomo
-     * murio entre las dos transacciones cortas, sin marcar nada — y se retoma igual que un
-     * PENDIENTE (H2.S3, "TOMADO huerfano se recupera").
-     */
-    private List<Record> tomarTanda() {
-        var tabla = DSL.table(DSL.name(esquema, "evento_dominio"));
-        OffsetDateTime umbralHuerfano = OffsetDateTime.now().minus(backoffTope);
-        return dsl.transactionResult(cfg -> {
-            DSLContext tx = DSL.using(cfg);
-            var subconsulta = tx.select(DSL.field("id"))
-                    .from(tabla)
-                    .where(DSL.field("estado")
-                            .eq("PENDIENTE")
-                            .and(DSL.field("proximo_intento_en")
-                                    .isNull()
-                                    .or(DSL.field("proximo_intento_en", OffsetDateTime.class)
-                                            .le(DSL.field("now()", OffsetDateTime.class)))))
-                    .or(DSL.field("estado")
-                            .eq("TOMADO")
-                            .and(DSL.field("tomado_en", OffsetDateTime.class).lt(umbralHuerfano)))
-                    .orderBy(DSL.field("ocurrido_en").asc())
-                    .limit(POR_TANDA)
-                    .forUpdate()
-                    .skipLocked();
-            var tomados = tx.update(tabla)
-                    .set(DSL.field("estado", String.class), "TOMADO")
-                    .set(DSL.field("tomado_en", OffsetDateTime.class), DSL.field("now()", OffsetDateTime.class))
-                    .set(DSL.field("tomado_por", String.class), identidad)
-                    .where(DSL.field("id").in(subconsulta))
-                    .returning(
-                            DSL.field("id"),
-                            DSL.field("tipo"),
-                            DSL.field("agregado_id"),
-                            DSL.field("payload"),
-                            DSL.field("metadatos"),
-                            DSL.field("correlation_id"),
-                            DSL.field("causation_id"),
-                            DSL.field("ocurrido_en"),
-                            DSL.field("intentos"))
-                    .fetch();
-            // El orden de la subconsulta elige CUALES se toman; RETURNING los devuelve en cualquier orden.
-            return tomados.stream()
-                    .sorted(Comparator.comparing(fila ->
-                            fila.get("ocurrido_en", OffsetDateTime.class).toInstant()))
-                    .toList();
-        });
-    }
-
     /** Kafka, fuera de cualquier transaccion de PostgreSQL; despues, tx2 corta para marcar. */
-    private boolean publicarYMarcar(Record evento) {
+    private Resultado publicarYMarcar(Record evento) {
         UUID id = (UUID) evento.get("id");
         try {
             kafka.send(EnvelopeDeEvento.construir(evento, esquema))
@@ -206,12 +193,13 @@ public class Relevo {
         } catch (ExecutionException | TimeoutException | RuntimeException e) {
             // RuntimeException: `send` lanza KafkaException en el acto si no puede ni crear el productor.
             if (!broker.comprobar()) {
-                return false;
+                return Resultado.SIN_BROKER;
             }
             publicacionesError.increment();
             marcarFallo(evento, causaDe(e));
+            return Resultado.FALLO;
         }
-        return true;
+        return Resultado.PUBLICADO;
     }
 
     private Throwable causaDe(Exception e) {

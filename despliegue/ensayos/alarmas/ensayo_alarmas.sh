@@ -4,10 +4,10 @@
 #   bash C:/Users/Usuario/.claude/ram-guard/heavy.sh bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
 #
 # PostgreSQL desechable en Docker (127.0.0.1:${PUERTO}, 5439 por omision), con el esquema real.
-# Fases: (0) en orden no suena nada; (1) se inyectan los cuatro incidentes y suenan las cuatro,
+# Fases: (0) en orden no suena nada; (1) se inyectan los cinco incidentes y suenan las cinco,
 # cada una con su responsable por rol y el cuerpo de notificacion que `notificaciones` espera;
 # (2) una alarma abierta no se repite en el registro; (3) se responde segun el procedimiento y las
-# cuatro se resuelven, con su duracion; (4) sin nadie a quien avisar la alarma falla en voz alta.
+# cinco se resuelven, con su duracion; (4) sin nadie a quien avisar la alarma falla en voz alta.
 # Todo dato es sintetico. Sale con 0 solo si las cinco fases se cumplen.
 set -u
 
@@ -84,7 +84,7 @@ paso "F1 todo en orden: no debe sonar nada"
 alarmas; RC=$?
 [ "$RC" = 0 ] && echo "   OK rc=0" || falla "F1: con todo en orden la salida debia ser 0 y fue $RC"
 
-paso "F2 INYECCION de los cuatro incidentes"
+paso "F2 INYECCION de los cinco incidentes"
 T_INYECCION=$(ms)
 sql <<'SQL'
 -- Dos cuentas de custodia activas (datos sinteticos; numero cifrado = relleno, no una cuenta real).
@@ -109,15 +109,22 @@ INSERT INTO nucleo_financiero.evento_dominio (tipo, agregado, agregado_id, paylo
 VALUES ('s2.inyectado', 'asiento', uuid_in(md5('s2:ev1')::cstring), '{}', uuid_in(md5('s2:c1')::cstring), now() - interval '1 hour', 'PENDIENTE');
 INSERT INTO aportes.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, tomado_en, tomado_por)
 VALUES ('s2.inyectado', 'pago', uuid_in(md5('s2:ev2')::cstring), '{}', uuid_in(md5('s2:c2')::cstring), now() - interval '2 hours', 'TOMADO', now() - interval '2 hours', 'relevo-que-murio');
+-- ALR-44 caso retenido: un aviso que fallo y otro posterior del MISMO caso esperandolo. El tercero tambien fallo, pero no
+-- retiene a nadie: es ALR-03 y no cuenta aca.
+INSERT INTO grupos.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, ultimo_error)
+VALUES ('s2.inyectado', 'grupo', uuid_in(md5('s2:ev3')::cstring), '{}', uuid_in(md5('s2:c3')::cstring), now() - interval '3 hours', 'FALLIDO', 'no se pudo'),
+       ('s2.inyectado', 'grupo', uuid_in(md5('s2:ev3')::cstring), '{}', uuid_in(md5('s2:c4')::cstring), now() - interval '1 minute', 'PENDIENTE', NULL),
+       ('s2.inyectado', 'grupo', uuid_in(md5('s2:ev4')::cstring), '{}', uuid_in(md5('s2:c5')::cstring), now() - interval '3 hours', 'FALLIDO', 'no se pudo');
 SQL
 T_DETECTA0=$(ms)
 alarmas --json > "$TMP/f2.txt" 2>&1; RC=$?
 T_DETECTA1=$(ms)
 grep '^\[ALR\|^AVISO' "$TMP/f2.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F2: debian sonar alarmas (rc=3) y la salida fue $RC"
-for r in ALR-01 ALR-02 ALR-03 ALR-04; do
+for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-44; do
   grep -q "\[$r\].*DISPARADA" "$TMP/f2.txt" || falla "F2: la regla $r NO sono"
 done
+[ "$(grep '"regla": "ALR-44"' "$REGISTRO" | grep -c '"conteo": 1[,}]')" = 1 ] || falla "F2: ALR-44 debia contar UN caso retenido"
 echo "   deteccion (inyeccion -> alarma): $(( T_DETECTA1 - T_INYECCION )) ms"
 
 paso "F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion"
@@ -128,7 +135,8 @@ alarmas = [json.loads(l) for l in open(registro, encoding="utf-8") if l.strip()]
 entrada = yaml.safe_load((repo / "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml").read_text(encoding="utf-8"))["components"]["schemas"]["EntradaNotificacion"]
 esperadas = set(entrada["required"])
 roles = {"ALR-01": ("responsable", "TESORERIA"), "ALR-02": ("responsable", "SOPORTE"),
-         "ALR-03": ("escalamiento", "RESPONSABLE_SEGURIDAD"), "ALR-04": ("responsable", "TESORERIA")}
+         "ALR-03": ("escalamiento", "RESPONSABLE_SEGURIDAD"), "ALR-04": ("responsable", "TESORERIA"),
+         "ALR-44": ("escalamiento", "RESPONSABLE_SEGURIDAD")}
 malo = 0
 for a in alarmas:
     nivel, rol = roles[a["regla"]]
@@ -140,15 +148,15 @@ for a in alarmas:
     print(f"   {a['regla']} {a['severidad']:8} nivel={a['nivel']:12} rol={a['avisado_a_rol']:22} runbook existe={(repo / a['runbook']).is_file()} cuerpo valido={ok}")
     malo += 0 if ok else 1
 print(f"   EntradaNotificacion exige {sorted(esperadas)}; alarmas registradas: {len(alarmas)}")
-sys.exit(1 if malo or len(alarmas) != 4 else 0)
+sys.exit(1 if malo or len(alarmas) != 5 else 0)
 PY
 
 paso "F4 una alarma abierta NO se repite en el registro (se informa como vigente)"
 alarmas > "$TMP/f4.txt" 2>&1; RC=$?
 grep '^\[ALR' "$TMP/f4.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F4: debian seguir sonando (rc=3), rc=$RC"
-[ "$(grep -c 'alarma_disparada' "$REGISTRO")" = 4 ] || falla "F4: el registro se duplico"
-[ "$(grep -c 'VIGENTE' "$TMP/f4.txt")" = 4 ] || falla "F4: las cuatro debian figurar como vigentes"
+[ "$(grep -c 'alarma_disparada' "$REGISTRO")" = 5 ] || falla "F4: el registro se duplico"
+[ "$(grep -c 'VIGENTE' "$TMP/f4.txt")" = 5 ] || falla "F4: las cinco debian figurar como vigentes"
 
 paso "F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion"
 T_RESP0=$(ms)
@@ -165,12 +173,14 @@ UPDATE aportes.obligacion_aporte SET monto_pagado = monto_esperado, estado = 'PA
 -- ALR-03 (procedimiento: reiniciar el relevo; NUNCA marcar a mano): el relevo vuelve y publica lo pendiente.
 UPDATE nucleo_financiero.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 UPDATE aportes.evento_dominio SET estado = 'PUBLICADO', publicado_en = now(), tomado_en = NULL, tomado_por = NULL WHERE tipo = 's2.inyectado';
+-- ALR-44 (procedimiento: corregir la causa; el relevo publica en orden y el caso se destraba).
+UPDATE grupos.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 SQL
 alarmas > "$TMP/f5.txt" 2>&1; RC=$?
 T_RESP1=$(ms)
 grep '^\[ALR' "$TMP/f5.txt" | sed 's/^/   /'
-[ "$RC" = 0 ] || falla "F5: respondidas las cuatro la salida debia ser 0 y fue $RC"
-[ "$(grep -c 'alarma_resuelta' "$REGISTRO")" = 4 ] || falla "F5: faltan resoluciones en el registro"
+[ "$RC" = 0 ] || falla "F5: respondidas las cinco la salida debia ser 0 y fue $RC"
+[ "$(grep -c 'alarma_resuelta' "$REGISTRO")" = 5 ] || falla "F5: faltan resoluciones en el registro"
 echo "   respuesta + verificacion: $(( T_RESP1 - T_RESP0 )) ms"
 
 paso "F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla"

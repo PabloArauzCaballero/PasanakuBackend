@@ -24,9 +24,9 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 26,
+   "tablas": 27,
    "tablasDeNegocio": 22,
-   "columnas": 251,
+   "columnas": 261,
    "relaciones": 40,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -35,9 +35,9 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 22,
+   "tablas": 23,
    "tablasDeNegocio": 18,
-   "columnas": 230,
+   "columnas": 240,
    "relaciones": 15,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -66,9 +66,9 @@
   {
    "nombre": "conversaciones",
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
-   "tablas": 15,
+   "tablas": 16,
    "tablasDeNegocio": 12,
-   "columnas": 126,
+   "columnas": 136,
    "relaciones": 22,
    "appendOnly": 1,
    "conDatosPersonales": 0,
@@ -77,9 +77,9 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 54,
+   "tablas": 55,
    "tablasDeNegocio": 51,
-   "columnas": 625,
+   "columnas": 635,
    "relaciones": 112,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -88,9 +88,9 @@
   {
    "nombre": "entregas",
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
-   "tablas": 20,
+   "tablas": 21,
    "tablasDeNegocio": 15,
-   "columnas": 211,
+   "columnas": 221,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -99,9 +99,9 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 22,
+   "tablas": 23,
    "tablasDeNegocio": 18,
-   "columnas": 180,
+   "columnas": 190,
    "relaciones": 39,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -110,9 +110,9 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 35,
+   "tablas": 36,
    "tablasDeNegocio": 30,
-   "columnas": 384,
+   "columnas": 394,
    "relaciones": 87,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -121,9 +121,9 @@
   {
    "nombre": "grupos",
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
-   "tablas": 29,
+   "tablas": 30,
    "tablasDeNegocio": 26,
-   "columnas": 313,
+   "columnas": 323,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -132,9 +132,9 @@
   {
    "nombre": "identidad",
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
-   "tablas": 41,
+   "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 410,
+   "columnas": 420,
    "relaciones": 61,
    "appendOnly": 4,
    "conDatosPersonales": 5,
@@ -143,9 +143,9 @@
   {
    "nombre": "inversiones",
    "descripcion": "Inversiones voluntarias. Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo.",
-   "tablas": 17,
+   "tablas": 18,
    "tablasDeNegocio": 14,
-   "columnas": 211,
+   "columnas": 221,
    "relaciones": 18,
    "appendOnly": 8,
    "conDatosPersonales": 0,
@@ -154,9 +154,9 @@
   {
    "nombre": "kyc",
    "descripcion": "KYC y expediente de identidad. Que el expediente de identidad lo revise una persona y que el login no dependa de el.",
-   "tablas": 7,
+   "tablas": 8,
    "tablasDeNegocio": 3,
-   "columnas": 81,
+   "columnas": 91,
    "relaciones": 2,
    "appendOnly": 1,
    "conDatosPersonales": 3,
@@ -165,9 +165,9 @@
   {
    "nombre": "notificaciones",
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
-   "tablas": 20,
+   "tablas": 21,
    "tablasDeNegocio": 16,
-   "columnas": 201,
+   "columnas": 211,
    "relaciones": 22,
    "appendOnly": 0,
    "conDatosPersonales": 0,
@@ -176,9 +176,9 @@
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 34,
+   "tablas": 35,
    "tablasDeNegocio": 31,
-   "columnas": 402,
+   "columnas": 412,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -187,9 +187,9 @@
   {
    "nombre": "organizador",
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
-   "tablas": 11,
+   "tablas": 12,
    "tablasDeNegocio": 8,
-   "columnas": 104,
+   "columnas": 114,
    "relaciones": 11,
    "appendOnly": 0,
    "conDatosPersonales": 0,
@@ -198,9 +198,9 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 31,
+   "tablas": 32,
    "tablasDeNegocio": 27,
-   "columnas": 279,
+   "columnas": 289,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -209,9 +209,9 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 32,
+   "tablas": 33,
    "tablasDeNegocio": 27,
-   "columnas": 356,
+   "columnas": 366,
    "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -220,9 +220,9 @@
   {
    "nombre": "transparencia",
    "descripcion": "Transparencia y Reputación. Que nadie tenga que \"creerle\" al organizador.",
-   "tablas": 23,
+   "tablas": 24,
    "tablasDeNegocio": 19,
-   "columnas": 204,
+   "columnas": 214,
    "relaciones": 25,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -1018,6 +1018,116 @@
     "personales": 0,
     "financieros": 0,
     "secretos": 1,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "aportes",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio aportes, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
     "derivados": 0
    },
    "operaciones": []
@@ -6875,6 +6985,116 @@
     "personales": 0,
     "financieros": 0,
     "secretos": 1,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "auditoria",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio auditoria, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
     "derivados": 0
    },
    "operaciones": []
@@ -13342,6 +13562,116 @@
     "entrantes": []
    },
    "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, mensaje_chat.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "conversaciones",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio conversaciones, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -20592,6 +20922,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "cumplimiento",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio cumplimiento, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -28693,6 +29133,116 @@
    "operaciones": []
   },
   {
+   "tabla": "evento_apartado",
+   "esquema": "entregas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "entregas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio entregas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "entregas",
    "tipo": "INFRAESTRUCTURA",
@@ -32932,6 +33482,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "erp",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "erp",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio erp, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -38163,6 +38823,116 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "garantia",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "garantia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio garantia, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -44890,6 +45660,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "grupos",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "grupos",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio grupos, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -52315,6 +53195,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "identidad",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "identidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio identidad, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -63247,6 +64237,116 @@
    "operaciones": []
   },
   {
+   "tabla": "evento_apartado",
+   "esquema": "inversiones",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "inversiones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio inversiones, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "inversiones",
    "tipo": "INFRAESTRUCTURA",
@@ -65549,6 +66649,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -68031,6 +69241,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "notificaciones",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio notificaciones, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -74567,6 +75887,116 @@
    ]
   },
   {
+   "tabla": "evento_apartado",
+   "esquema": "nucleo_financiero",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "nucleo-financiero",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio nucleo-financiero, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "nucleo_financiero",
    "tipo": "INFRAESTRUCTURA",
@@ -80465,6 +81895,116 @@
    ]
   },
   {
+   "tabla": "evento_apartado",
+   "esquema": "organizador",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "organizador",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio organizador, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "organizador",
    "tipo": "INFRAESTRUCTURA",
@@ -84238,6 +85778,116 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "publicidad",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio publicidad, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "evento_consumido",
@@ -90979,6 +92629,116 @@
    "operaciones": []
   },
   {
+   "tabla": "evento_apartado",
+   "esquema": "tarifas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio tarifas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "tarifas",
    "tipo": "INFRAESTRUCTURA",
@@ -94921,6 +96681,116 @@
     ]
    },
    "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de modelo_scoring. La referencian desbloqueo_etapa. Reglas nombradas: ck_etapa_tramo, ex_etapa_sin_solape.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_apartado",
+   "esquema": "transparencia",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "transparencia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).",
+    "negocio": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_vuelta",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio transparencia, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

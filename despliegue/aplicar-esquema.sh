@@ -104,6 +104,10 @@ SQL
 }
 expandir_columnas || exit 1
 
+# Antes y fuera de la transaccion de aplicar.sql: ahi adentro el indice bloquearia las escrituras de la tabla.
+echo "esquema: indices en linea (sql/15_infra/indices_en_linea.sql)"
+psql -v ON_ERROR_STOP=1 -q -f /sql/15_infra/indices_en_linea.sql
+
 echo "esquema: aplicando sql/aplicar.sql"
 psql -v ON_ERROR_STOP=1 -q -f /sql/aplicar.sql
 

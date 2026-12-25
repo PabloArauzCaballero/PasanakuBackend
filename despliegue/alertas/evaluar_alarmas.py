@@ -75,12 +75,30 @@ def sql_del_outbox(config, solo_conteo):
     return f"SELECT * FROM ({union}) t WHERE detenidos > 0 ORDER BY detenidos DESC LIMIT 5"
 
 
+def sql_de_casos_retenidos(config, solo_conteo):
+    """166: casos con un aviso que falla y otros posteriores del mismo caso esperandolo, sumados o por esquema."""
+    condicion = " ".join(config["outbox"]["retiene"].split())
+    partes = [
+        f"SELECT '{esquema}' AS esquema, count(DISTINCT r.agregado_id) AS casos, min(r.ocurrido_en) AS el_mas_viejo "
+        f"FROM {esquema}.evento_dominio r WHERE {condicion.replace('{esquema}', esquema)}"
+        for esquema in config["outbox"]["esquemas"]
+    ]
+    union = " UNION ALL ".join(partes)
+    if solo_conteo:
+        return f"SELECT coalesce(sum(casos), 0) FROM ({union}) t"
+    return f"SELECT * FROM ({union}) t WHERE casos > 0 ORDER BY casos DESC LIMIT 5"
+
+
 def sql_de(regla, clave, config):
     texto = regla[clave]
     if texto == "@outbox_detenido":
         return sql_del_outbox(config, True)
     if texto == "@outbox_detenido_por_esquema":
         return sql_del_outbox(config, False)
+    if texto == "@casos_retenidos":
+        return sql_de_casos_retenidos(config, True)
+    if texto == "@casos_retenidos_por_esquema":
+        return sql_de_casos_retenidos(config, False)
     return texto
 
 

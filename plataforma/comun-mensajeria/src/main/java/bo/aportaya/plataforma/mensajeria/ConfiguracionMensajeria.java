@@ -125,6 +125,22 @@ public class ConfiguracionMensajeria {
         return new ReprocesoPorArranque(reproceso, topico, tope, salir, contexto);
     }
 
+    /** 166 · apartar un aviso que no sale nunca, como proceso de una vez ({@link ApartadoPorArranque}). */
+    @Bean
+    @ConditionalOnProperty(name = "aportaya.outbox.apartado.accion")
+    public ApartadoPorArranque apartadoPorArranque(
+            @Value("${aportaya.esquema}") String esquema,
+            DSLContext dsl,
+            @Value("${aportaya.outbox.apartado.accion}") ApartadoPorArranque.Accion accion,
+            @Value("${aportaya.outbox.apartado.evento}") java.util.UUID evento,
+            @Value("${aportaya.outbox.apartado.persona:}") String persona,
+            @Value("${aportaya.outbox.apartado.motivo:}") String motivo,
+            @Value("${aportaya.outbox.apartado.salir:true}") boolean salir,
+            org.springframework.context.ConfigurableApplicationContext contexto) {
+        return new ApartadoPorArranque(
+                new ApartadoDeEventos(esquema, dsl), accion, evento, persona, motivo, salir, contexto);
+    }
+
     /**
      * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
      * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene el oyente entero, todos sus topicos (R12-20). Si falta, ERROR + metrica.
@@ -176,8 +192,10 @@ public class ConfiguracionMensajeria {
             @Value("${aportaya.outbox.intentos-maximos:10}") int intentosMaximos,
             @Value("${aportaya.outbox.backoff-base:PT1S}") Duration backoffBase,
             @Value("${aportaya.outbox.backoff-tope:PT5M}") Duration backoffTope,
-            @Value("${aportaya.outbox.timeout-publicacion:PT10S}") Duration timeoutPublicacion) {
+            @Value("${aportaya.outbox.timeout-publicacion:PT10S}") Duration timeoutPublicacion,
+            @Value("${aportaya.outbox.tiempo-por-tanda:PT15S}") Duration tiempoPorTanda) {
         return new Relevo(esquema, dsl, kafka, metricas, intentosMaximos, backoffBase, backoffTope, timeoutPublicacion)
+                .conTiempoPorTanda(tiempoPorTanda)
                 .conBroker(broker.getIfAvailable(() -> BrokerDisponible.SIEMPRE));
     }
 

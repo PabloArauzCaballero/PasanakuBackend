@@ -335,6 +335,8 @@ INFRA_MENSAJERIA = {
         "tomado_en", "tomado_por", "ultimo_error", "proximo_intento_en",
     ],
     "evento_consumido": [],
+    # 166: quien aparto un aviso que no sale nunca. Lo propuesto no se reescribe: solo se confirma o se deshace.
+    "evento_apartado":  ["confirmado_por", "confirmado_en", "vuelto_por", "vuelto_en", "motivo_vuelta"],
     "shedlock":         ["lock_until", "locked_at", "locked_by"],
 }
 INFRA_ORQUESTADOR = {

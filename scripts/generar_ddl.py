@@ -929,6 +929,7 @@ def generar():
     escribir_base()
     escribir_esquemas()
     escribir_infra_mensajeria()
+    escribir_indices_en_linea()
     escribir_infra_borradores()
     escribir_permisos_finales()
     escribir_append_only()
@@ -1245,7 +1246,9 @@ def escribir_permisos_finales():
         r = rol_de(e)
         L += [f"REVOKE UPDATE ON {e}.evento_dominio FROM {r};",
               f"GRANT UPDATE ({cols_estado}) ON {e}.evento_dominio TO {r};",
-              f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};"]
+              f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};",
+              f"REVOKE UPDATE ON {e}.evento_apartado FROM {r};",
+              f"GRANT UPDATE ({', '.join(INFRA_MENSAJERIA['evento_apartado'])}) ON {e}.evento_apartado TO {r};"]
     L.append("")
     L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
           "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
@@ -1309,6 +1312,35 @@ def _grants_de_reportes():
     return L
 
 
+def _indice_por_agregado(esquema, en_linea):
+    """El indice de los avisos sin salir de cada caso. Una sola definicion para la base nueva y para la que ya tiene datos."""
+    return (f"CREATE INDEX {en_linea}IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'agregado')}"
+            f" ON {esquema}.evento_dominio (agregado_id, ocurrido_en, id)"
+            " WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');")
+
+
+def escribir_indices_en_linea():
+    """Indices nuevos sobre tablas con trafico: CONCURRENTLY no puede ir en la transaccion de aplicar.sql.
+
+    Lo corre `despliegue/aplicar-esquema.sh` ANTES de aplicar.sql. En una base nueva no hace nada (las tablas no
+    existen todavia) y el mismo indice lo crea mensajeria.sql sobre la tabla vacia.
+    """
+    L = ["-- Indices que se crean SIN bloquear las escrituras, sobre una base que ya tiene datos.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "-- Va fuera de cualquier transaccion (psql sin -1): CREATE INDEX CONCURRENTLY no la admite.",
+         "-- Un intento cortado deja el indice invalido, que ocupa el nombre y no sirve: se borra y se rehace.",
+         "\\set ON_ERROR_STOP on",
+         ""]
+    for e in esquemas_de_servicio():
+        nombre = ident('ix', e, 'evtdom', 'agregado')
+        L += [f"SELECT 'DROP INDEX CONCURRENTLY {e}.{nombre}' FROM pg_index",
+              f" WHERE indexrelid = to_regclass('{e}.{nombre}') AND NOT indisvalid \\gexec",
+              f"SELECT $crear${_indice_por_agregado(e, 'CONCURRENTLY ').rstrip(';')}$crear$",
+              f" WHERE to_regclass('{e}.evento_dominio') IS NOT NULL AND to_regclass('{e}.{nombre}') IS NULL \\gexec",
+              ""]
+    (OUT / "15_infra" / "indices_en_linea.sql").write_text("\n".join(L), encoding="utf-8")
+
+
 def _ddl_infra(esquema, tabla):
     """DDL de una tabla de infraestructura de mensajeria en un esquema (ADR-027).
 
@@ -1334,7 +1366,7 @@ def _ddl_infra(esquema, tabla):
             "  publicado_en        TIMESTAMPTZ,",
             "  estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'",
             f"    CONSTRAINT {ident('ck', esquema, 'evtdom', 'estado')}",
-            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),",
+            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),",
             "  intentos            SMALLINT    NOT NULL DEFAULT 0,",
             "  -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red",
             "  -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la",
@@ -1358,7 +1390,7 @@ def _ddl_infra(esquema, tabla):
             "  ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,",
             f"  DROP CONSTRAINT IF EXISTS {ident('ck', esquema, 'evtdom', 'estado')},",
             f"  ADD CONSTRAINT {ident('ck', esquema, 'evtdom', 'estado')}",
-            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));",
+            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));",
             f"-- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para",
             f"-- reintentar (proximo_intento_en nulo o ya paso).",
             f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'despacho')}",
@@ -1367,7 +1399,39 @@ def _ddl_infra(esquema, tabla):
             f"-- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.",
             f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'tomado')}",
             f"  ON {q} (tomado_en) WHERE estado = 'TOMADO';",
+            f"-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior",
+            f"-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,",
+            f"-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).",
+            _indice_por_agregado(esquema, ""),
             f"COMMENT ON TABLE {q} IS 'Outbox transaccional del servicio (ADR-027).';",
+            "",
+        ]
+    if tabla == "evento_apartado":
+        return [
+            f"-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id             UUID         NOT NULL DEFAULT gen_random_uuid(),",
+            "  evento_id      UUID         NOT NULL,",
+            "  motivo         VARCHAR(500) NOT NULL,",
+            "  propuesto_por  VARCHAR(100) NOT NULL,",
+            "  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),",
+            "  confirmado_por VARCHAR(100),",
+            "  confirmado_en  TIMESTAMPTZ,",
+            "  vuelto_por     VARCHAR(100),",
+            "  vuelto_en      TIMESTAMPTZ,",
+            "  motivo_vuelta  VARCHAR(500),",
+            f"  CONSTRAINT {ident('pk', esquema, 'evtapart')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('fk', esquema, 'evtapart', 'evento')} FOREIGN KEY (evento_id) REFERENCES {esquema}.evento_dominio (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'motivo')} CHECK (length(btrim(motivo)) >= 10),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'propone')} CHECK (btrim(propuesto_por) <> ''),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'dos')} CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'confirma')} CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'vuelta')} CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)",
+            "    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))",
+            ");",
+            f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', esquema, 'evtapart', 'abierto')}",
+            f"  ON {q} (evento_id) WHERE vuelto_en IS NULL;",
+            f"COMMENT ON TABLE {q} IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';",
             "",
         ]
     if tabla == "evento_consumido":

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS aportes.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_aportes_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -43,7 +43,7 @@ ALTER TABLE aportes.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_aportes_evtdom_estado,
   ADD CONSTRAINT ck_aportes_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_despacho
@@ -52,6 +52,10 @@ CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_tomado
   ON aportes.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_agregado ON aportes.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE aportes.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -62,6 +66,31 @@ CREATE TABLE IF NOT EXISTS aportes.evento_consumido (
   CONSTRAINT pk_aportes_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE aportes.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS aportes.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_aportes_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_aportes_evtapart_evento FOREIGN KEY (evento_id) REFERENCES aportes.evento_dominio (id),
+  CONSTRAINT ck_aportes_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_aportes_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_aportes_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_aportes_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_aportes_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aportes_evtapart_abierto
+  ON aportes.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE aportes.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS aportes.shedlock (
@@ -108,7 +137,7 @@ CREATE TABLE IF NOT EXISTS auditoria.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_auditoria_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -132,7 +161,7 @@ ALTER TABLE auditoria.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_auditoria_evtdom_estado,
   ADD CONSTRAINT ck_auditoria_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_auditoria_evtdom_despacho
@@ -141,6 +170,10 @@ CREATE INDEX IF NOT EXISTS ix_auditoria_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_auditoria_evtdom_tomado
   ON auditoria.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_auditoria_evtdom_agregado ON auditoria.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE auditoria.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -151,6 +184,31 @@ CREATE TABLE IF NOT EXISTS auditoria.evento_consumido (
   CONSTRAINT pk_auditoria_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE auditoria.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS auditoria.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_auditoria_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_auditoria_evtapart_evento FOREIGN KEY (evento_id) REFERENCES auditoria.evento_dominio (id),
+  CONSTRAINT ck_auditoria_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_auditoria_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_auditoria_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_auditoria_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_auditoria_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_auditoria_evtapart_abierto
+  ON auditoria.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE auditoria.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS auditoria.shedlock (
@@ -200,7 +258,7 @@ CREATE TABLE IF NOT EXISTS conversaciones.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_conversaciones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -224,7 +282,7 @@ ALTER TABLE conversaciones.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_conversaciones_evtdom_estado,
   ADD CONSTRAINT ck_conversaciones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_conversaciones_evtdom_despacho
@@ -233,6 +291,10 @@ CREATE INDEX IF NOT EXISTS ix_conversaciones_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_conversaciones_evtdom_tomado
   ON conversaciones.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_conversaciones_evtdom_agregado ON conversaciones.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE conversaciones.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -243,6 +305,31 @@ CREATE TABLE IF NOT EXISTS conversaciones.evento_consumido (
   CONSTRAINT pk_conversaciones_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE conversaciones.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS conversaciones.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_conversaciones_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_conversaciones_evtapart_evento FOREIGN KEY (evento_id) REFERENCES conversaciones.evento_dominio (id),
+  CONSTRAINT ck_conversaciones_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_conversaciones_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_conversaciones_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_conversaciones_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_conversaciones_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_conversaciones_evtapart_abierto
+  ON conversaciones.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE conversaciones.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS conversaciones.shedlock (
@@ -270,7 +357,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_cumplimiento_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -294,7 +381,7 @@ ALTER TABLE cumplimiento.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_cumplimiento_evtdom_estado,
   ADD CONSTRAINT ck_cumplimiento_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_cumplimiento_evtdom_despacho
@@ -303,6 +390,10 @@ CREATE INDEX IF NOT EXISTS ix_cumplimiento_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_cumplimiento_evtdom_tomado
   ON cumplimiento.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_cumplimiento_evtdom_agregado ON cumplimiento.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE cumplimiento.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -313,6 +404,31 @@ CREATE TABLE IF NOT EXISTS cumplimiento.evento_consumido (
   CONSTRAINT pk_cumplimiento_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE cumplimiento.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS cumplimiento.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_cumplimiento_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_cumplimiento_evtapart_evento FOREIGN KEY (evento_id) REFERENCES cumplimiento.evento_dominio (id),
+  CONSTRAINT ck_cumplimiento_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_cumplimiento_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_cumplimiento_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_cumplimiento_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_cumplimiento_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cumplimiento_evtapart_abierto
+  ON cumplimiento.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE cumplimiento.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS cumplimiento.shedlock (
@@ -340,7 +456,7 @@ CREATE TABLE IF NOT EXISTS entregas.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_entregas_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -364,7 +480,7 @@ ALTER TABLE entregas.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_entregas_evtdom_estado,
   ADD CONSTRAINT ck_entregas_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_despacho
@@ -373,6 +489,10 @@ CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_tomado
   ON entregas.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_agregado ON entregas.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE entregas.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -383,6 +503,31 @@ CREATE TABLE IF NOT EXISTS entregas.evento_consumido (
   CONSTRAINT pk_entregas_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE entregas.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS entregas.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_entregas_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_entregas_evtapart_evento FOREIGN KEY (evento_id) REFERENCES entregas.evento_dominio (id),
+  CONSTRAINT ck_entregas_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_entregas_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_entregas_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_entregas_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_entregas_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_entregas_evtapart_abierto
+  ON entregas.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE entregas.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS entregas.shedlock (
@@ -451,7 +596,7 @@ CREATE TABLE IF NOT EXISTS erp.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_erp_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -475,7 +620,7 @@ ALTER TABLE erp.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_erp_evtdom_estado,
   ADD CONSTRAINT ck_erp_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_erp_evtdom_despacho
@@ -484,6 +629,10 @@ CREATE INDEX IF NOT EXISTS ix_erp_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_erp_evtdom_tomado
   ON erp.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_erp_evtdom_agregado ON erp.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE erp.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -494,6 +643,31 @@ CREATE TABLE IF NOT EXISTS erp.evento_consumido (
   CONSTRAINT pk_erp_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE erp.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS erp.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_erp_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_erp_evtapart_evento FOREIGN KEY (evento_id) REFERENCES erp.evento_dominio (id),
+  CONSTRAINT ck_erp_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_erp_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_erp_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_erp_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_erp_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_erp_evtapart_abierto
+  ON erp.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE erp.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS erp.shedlock (
@@ -543,7 +717,7 @@ CREATE TABLE IF NOT EXISTS garantia.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_garantia_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -567,7 +741,7 @@ ALTER TABLE garantia.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_garantia_evtdom_estado,
   ADD CONSTRAINT ck_garantia_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_garantia_evtdom_despacho
@@ -576,6 +750,10 @@ CREATE INDEX IF NOT EXISTS ix_garantia_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_garantia_evtdom_tomado
   ON garantia.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_garantia_evtdom_agregado ON garantia.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE garantia.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -586,6 +764,31 @@ CREATE TABLE IF NOT EXISTS garantia.evento_consumido (
   CONSTRAINT pk_garantia_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE garantia.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS garantia.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_garantia_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_garantia_evtapart_evento FOREIGN KEY (evento_id) REFERENCES garantia.evento_dominio (id),
+  CONSTRAINT ck_garantia_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_garantia_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_garantia_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_garantia_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_garantia_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_garantia_evtapart_abierto
+  ON garantia.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE garantia.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS garantia.shedlock (
@@ -654,7 +857,7 @@ CREATE TABLE IF NOT EXISTS grupos.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_grupos_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -678,7 +881,7 @@ ALTER TABLE grupos.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_grupos_evtdom_estado,
   ADD CONSTRAINT ck_grupos_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_grupos_evtdom_despacho
@@ -687,6 +890,10 @@ CREATE INDEX IF NOT EXISTS ix_grupos_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_grupos_evtdom_tomado
   ON grupos.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_grupos_evtdom_agregado ON grupos.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE grupos.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -697,6 +904,31 @@ CREATE TABLE IF NOT EXISTS grupos.evento_consumido (
   CONSTRAINT pk_grupos_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE grupos.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS grupos.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_grupos_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_grupos_evtapart_evento FOREIGN KEY (evento_id) REFERENCES grupos.evento_dominio (id),
+  CONSTRAINT ck_grupos_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_grupos_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_grupos_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_grupos_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_grupos_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_grupos_evtapart_abierto
+  ON grupos.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE grupos.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS grupos.shedlock (
@@ -724,7 +956,7 @@ CREATE TABLE IF NOT EXISTS identidad.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_identidad_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -748,7 +980,7 @@ ALTER TABLE identidad.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_identidad_evtdom_estado,
   ADD CONSTRAINT ck_identidad_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_identidad_evtdom_despacho
@@ -757,6 +989,10 @@ CREATE INDEX IF NOT EXISTS ix_identidad_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_identidad_evtdom_tomado
   ON identidad.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_identidad_evtdom_agregado ON identidad.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE identidad.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -767,6 +1003,31 @@ CREATE TABLE IF NOT EXISTS identidad.evento_consumido (
   CONSTRAINT pk_identidad_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE identidad.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS identidad.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_identidad_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_identidad_evtapart_evento FOREIGN KEY (evento_id) REFERENCES identidad.evento_dominio (id),
+  CONSTRAINT ck_identidad_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_identidad_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_identidad_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_identidad_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_identidad_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_identidad_evtapart_abierto
+  ON identidad.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE identidad.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS identidad.shedlock (
@@ -794,7 +1055,7 @@ CREATE TABLE IF NOT EXISTS inversiones.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_inversiones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -818,7 +1079,7 @@ ALTER TABLE inversiones.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_inversiones_evtdom_estado,
   ADD CONSTRAINT ck_inversiones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_inversiones_evtdom_despacho
@@ -827,6 +1088,10 @@ CREATE INDEX IF NOT EXISTS ix_inversiones_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_inversiones_evtdom_tomado
   ON inversiones.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_inversiones_evtdom_agregado ON inversiones.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE inversiones.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -837,6 +1102,31 @@ CREATE TABLE IF NOT EXISTS inversiones.evento_consumido (
   CONSTRAINT pk_inversiones_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE inversiones.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS inversiones.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_inversiones_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_inversiones_evtapart_evento FOREIGN KEY (evento_id) REFERENCES inversiones.evento_dominio (id),
+  CONSTRAINT ck_inversiones_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_inversiones_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_inversiones_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_inversiones_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_inversiones_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_inversiones_evtapart_abierto
+  ON inversiones.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE inversiones.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS inversiones.shedlock (
@@ -864,7 +1154,7 @@ CREATE TABLE IF NOT EXISTS kyc.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_kyc_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -888,7 +1178,7 @@ ALTER TABLE kyc.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_kyc_evtdom_estado,
   ADD CONSTRAINT ck_kyc_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_kyc_evtdom_despacho
@@ -897,6 +1187,10 @@ CREATE INDEX IF NOT EXISTS ix_kyc_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_kyc_evtdom_tomado
   ON kyc.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_kyc_evtdom_agregado ON kyc.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE kyc.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -907,6 +1201,31 @@ CREATE TABLE IF NOT EXISTS kyc.evento_consumido (
   CONSTRAINT pk_kyc_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE kyc.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS kyc.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_kyc_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_kyc_evtapart_evento FOREIGN KEY (evento_id) REFERENCES kyc.evento_dominio (id),
+  CONSTRAINT ck_kyc_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_kyc_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_kyc_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_kyc_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_kyc_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_kyc_evtapart_abierto
+  ON kyc.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE kyc.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS kyc.shedlock (
@@ -934,7 +1253,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_notificaciones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -958,7 +1277,7 @@ ALTER TABLE notificaciones.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_notificaciones_evtdom_estado,
   ADD CONSTRAINT ck_notificaciones_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_notificaciones_evtdom_despacho
@@ -967,6 +1286,10 @@ CREATE INDEX IF NOT EXISTS ix_notificaciones_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_notificaciones_evtdom_tomado
   ON notificaciones.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_notificaciones_evtdom_agregado ON notificaciones.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE notificaciones.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -977,6 +1300,31 @@ CREATE TABLE IF NOT EXISTS notificaciones.evento_consumido (
   CONSTRAINT pk_notificaciones_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE notificaciones.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS notificaciones.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_notificaciones_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_notificaciones_evtapart_evento FOREIGN KEY (evento_id) REFERENCES notificaciones.evento_dominio (id),
+  CONSTRAINT ck_notificaciones_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_notificaciones_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_notificaciones_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_notificaciones_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_notificaciones_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_notificaciones_evtapart_abierto
+  ON notificaciones.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE notificaciones.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS notificaciones.shedlock (
@@ -1026,7 +1374,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_nucleo_financiero_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -1050,7 +1398,7 @@ ALTER TABLE nucleo_financiero.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_nucleo_financiero_evtdom_estado,
   ADD CONSTRAINT ck_nucleo_financiero_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_nucleo_financiero_evtdom_despacho
@@ -1059,6 +1407,10 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_financiero_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_nucleo_financiero_evtdom_tomado
   ON nucleo_financiero.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_nucleo_financiero_evtdom_agregado ON nucleo_financiero.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE nucleo_financiero.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -1069,6 +1421,31 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.evento_consumido (
   CONSTRAINT pk_nucleo_financiero_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE nucleo_financiero.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS nucleo_financiero.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_nucleo_financiero_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_nucleo_financiero_evtapart_evento FOREIGN KEY (evento_id) REFERENCES nucleo_financiero.evento_dominio (id),
+  CONSTRAINT ck_nucleo_financiero_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_nucleo_financiero_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_nucleo_financiero_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_nucleo_financiero_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_nucleo_financiero_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nucleo_financiero_evtapart_abierto
+  ON nucleo_financiero.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE nucleo_financiero.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS nucleo_financiero.shedlock (
@@ -1096,7 +1473,7 @@ CREATE TABLE IF NOT EXISTS organizador.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_organizador_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -1120,7 +1497,7 @@ ALTER TABLE organizador.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_organizador_evtdom_estado,
   ADD CONSTRAINT ck_organizador_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_organizador_evtdom_despacho
@@ -1129,6 +1506,10 @@ CREATE INDEX IF NOT EXISTS ix_organizador_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_organizador_evtdom_tomado
   ON organizador.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_organizador_evtdom_agregado ON organizador.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE organizador.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -1139,6 +1520,31 @@ CREATE TABLE IF NOT EXISTS organizador.evento_consumido (
   CONSTRAINT pk_organizador_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE organizador.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS organizador.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_organizador_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_organizador_evtapart_evento FOREIGN KEY (evento_id) REFERENCES organizador.evento_dominio (id),
+  CONSTRAINT ck_organizador_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_organizador_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_organizador_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_organizador_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_organizador_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_organizador_evtapart_abierto
+  ON organizador.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE organizador.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS organizador.shedlock (
@@ -1166,7 +1572,7 @@ CREATE TABLE IF NOT EXISTS publicidad.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_publicidad_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -1190,7 +1596,7 @@ ALTER TABLE publicidad.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_publicidad_evtdom_estado,
   ADD CONSTRAINT ck_publicidad_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_publicidad_evtdom_despacho
@@ -1199,6 +1605,10 @@ CREATE INDEX IF NOT EXISTS ix_publicidad_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_publicidad_evtdom_tomado
   ON publicidad.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_publicidad_evtdom_agregado ON publicidad.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE publicidad.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -1209,6 +1619,31 @@ CREATE TABLE IF NOT EXISTS publicidad.evento_consumido (
   CONSTRAINT pk_publicidad_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE publicidad.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS publicidad.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_publicidad_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_publicidad_evtapart_evento FOREIGN KEY (evento_id) REFERENCES publicidad.evento_dominio (id),
+  CONSTRAINT ck_publicidad_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_publicidad_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_publicidad_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_publicidad_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_publicidad_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_publicidad_evtapart_abierto
+  ON publicidad.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE publicidad.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS publicidad.shedlock (
@@ -1258,7 +1693,7 @@ CREATE TABLE IF NOT EXISTS tarifas.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_tarifas_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -1282,7 +1717,7 @@ ALTER TABLE tarifas.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_tarifas_evtdom_estado,
   ADD CONSTRAINT ck_tarifas_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_despacho
@@ -1291,6 +1726,10 @@ CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_tomado
   ON tarifas.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_agregado ON tarifas.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE tarifas.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -1301,6 +1740,31 @@ CREATE TABLE IF NOT EXISTS tarifas.evento_consumido (
   CONSTRAINT pk_tarifas_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE tarifas.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS tarifas.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_tarifas_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_tarifas_evtapart_evento FOREIGN KEY (evento_id) REFERENCES tarifas.evento_dominio (id),
+  CONSTRAINT ck_tarifas_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_tarifas_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_tarifas_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_tarifas_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_tarifas_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifas_evtapart_abierto
+  ON tarifas.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE tarifas.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS tarifas.shedlock (
@@ -1369,7 +1833,7 @@ CREATE TABLE IF NOT EXISTS transparencia.evento_dominio (
   publicado_en        TIMESTAMPTZ,
   estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'
     CONSTRAINT ck_transparencia_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),
   intentos            SMALLINT    NOT NULL DEFAULT 0,
   -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red
   -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la
@@ -1393,7 +1857,7 @@ ALTER TABLE transparencia.evento_dominio
   ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,
   DROP CONSTRAINT IF EXISTS ck_transparencia_evtdom_estado,
   ADD CONSTRAINT ck_transparencia_evtdom_estado
-    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));
+    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));
 -- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para
 -- reintentar (proximo_intento_en nulo o ya paso).
 CREATE INDEX IF NOT EXISTS ix_transparencia_evtdom_despacho
@@ -1402,6 +1866,10 @@ CREATE INDEX IF NOT EXISTS ix_transparencia_evtdom_despacho
 -- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.
 CREATE INDEX IF NOT EXISTS ix_transparencia_evtdom_tomado
   ON transparencia.evento_dominio (tomado_en) WHERE estado = 'TOMADO';
+-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior
+-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,
+-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).
+CREATE INDEX IF NOT EXISTS ix_transparencia_evtdom_agregado ON transparencia.evento_dominio (agregado_id, ocurrido_en, id) WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');
 COMMENT ON TABLE transparencia.evento_dominio IS 'Outbox transaccional del servicio (ADR-027).';
 
 -- Idempotencia de consumo: (id_evento, consumidor). Append-only de facto.
@@ -1412,6 +1880,31 @@ CREATE TABLE IF NOT EXISTS transparencia.evento_consumido (
   CONSTRAINT pk_transparencia_evtcons PRIMARY KEY (id_evento, consumidor)
 );
 COMMENT ON TABLE transparencia.evento_consumido IS 'Marca de evento ya consumido, por consumidor (ADR-027).';
+
+-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.
+CREATE TABLE IF NOT EXISTS transparencia.evento_apartado (
+  id             UUID         NOT NULL DEFAULT gen_random_uuid(),
+  evento_id      UUID         NOT NULL,
+  motivo         VARCHAR(500) NOT NULL,
+  propuesto_por  VARCHAR(100) NOT NULL,
+  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  confirmado_por VARCHAR(100),
+  confirmado_en  TIMESTAMPTZ,
+  vuelto_por     VARCHAR(100),
+  vuelto_en      TIMESTAMPTZ,
+  motivo_vuelta  VARCHAR(500),
+  CONSTRAINT pk_transparencia_evtapart PRIMARY KEY (id),
+  CONSTRAINT fk_transparencia_evtapart_evento FOREIGN KEY (evento_id) REFERENCES transparencia.evento_dominio (id),
+  CONSTRAINT ck_transparencia_evtapart_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_transparencia_evtapart_propone CHECK (btrim(propuesto_por) <> ''),
+  CONSTRAINT ck_transparencia_evtapart_dos CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),
+  CONSTRAINT ck_transparencia_evtapart_confirma CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),
+  CONSTRAINT ck_transparencia_evtapart_vuelta CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)
+    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_transparencia_evtapart_abierto
+  ON transparencia.evento_apartado (evento_id) WHERE vuelto_en IS NULL;
+COMMENT ON TABLE transparencia.evento_apartado IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';
 
 -- ShedLock: un solo relevo/planificador activo entre replicas (ADR-018).
 CREATE TABLE IF NOT EXISTS transparencia.shedlock (

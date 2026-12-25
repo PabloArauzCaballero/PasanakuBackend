@@ -125,6 +125,27 @@
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `aportes`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -880,6 +901,27 @@ Sin esta tabla la definición vive en el código, y entonces se pierde en cuanto
 | `actualizado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `dado_de_baja_en` | TIMESTAMPTZ | Marca temporal o fecha de dado de baja en `elemento_catalogo_operativo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `auditoria`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -1689,6 +1731,27 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `resuelta_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `denuncia_mensaje`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `conversaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -2610,6 +2673,27 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `resultado` | VARCHAR(15) | Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado. | VARCHAR(15), obligatoria. | NINGUNA |
 | `acciones_requeridas` | VARCHAR(400) | Atributo que representa acciones requeridas en el modelo de `evaluacion_tercero`. | VARCHAR(400), opcional. | NINGUNA |
 | `evaluada_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluada en `evaluacion_tercero`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `cumplimiento`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -3557,6 +3641,27 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `entregas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -4143,6 +4248,27 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `generado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `datos` | JSONB | Atributo que representa datos en el modelo de `estado_financiero_generado`. | JSONB, obligatoria. | NINGUNA |
 | `hash_contenido` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de contenido. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `erp`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -4816,6 +4942,27 @@ Unos ya cobraron su turno y todavía deben aportes; otros aportaron siete veces 
 | `permite_quita` | BOOLEAN | Atributo que representa permite quita en el modelo de `estrategia_cobranza`. | BOOLEAN, obligatoria. | NINGUNA |
 | `quita_maxima_porcentaje` | DECIMAL(5,2) | Tasa porcentual o alícuota aplicable a quita maxima. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `siguiente_etapa` | VARCHAR(20) | Atributo que representa siguiente etapa en el modelo de `estrategia_cobranza`. | VARCHAR(20), opcional. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `garantia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -5668,6 +5815,27 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 | `fecha_expiracion` | TIMESTAMPTZ | Marca temporal o fecha de expiracion en `enlace_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_anulacion` | TIMESTAMPTZ | Marca temporal o fecha de anulacion en `enlace_grupo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `grupos`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -6473,6 +6641,27 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `autorizado_en` | TIMESTAMPTZ | Marca temporal o fecha de autorizado en `dispositivo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `ultimo_uso_en` | TIMESTAMPTZ | Marca temporal o fecha de ultimo uso en `dispositivo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `revocado_en` | TIMESTAMPTZ | Marca temporal o fecha de revocado en `dispositivo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `identidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -7455,6 +7644,27 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `motivo_discrepancia` | VARCHAR(40) | Atributo que representa motivo discrepancia en el modelo de `distribucion_interes`. | VARCHAR(40), opcional. | NINGUNA |
 | `distribuida_en` | TIMESTAMPTZ | Marca temporal o fecha de distribuida en `distribucion_interes`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `inversiones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -7767,6 +7977,27 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
 | `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `kyc`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -8070,6 +8301,27 @@ Eso permite responder la pregunta que decide el presupuesto de la operación: **
 | `entregado_en` | TIMESTAMPTZ | Marca temporal o fecha de entregado en `envio_notificacion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `leido_en` | TIMESTAMPTZ | Marca temporal o fecha de leido en `envio_notificacion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `proximo_reintento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo reintento en `envio_notificacion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `notificaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -8788,6 +9040,27 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `evaluada_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluada en `evaluacion_antifraude`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `evaluacion_antifraude`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `nucleo-financiero`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -9441,6 +9714,27 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `accion_recomendada` | VARCHAR(120) | Atributo que representa accion recomendada en el modelo de `evaluacion_desempeno`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `evaluado_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluado en `evaluacion_desempeno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `organizador`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -9959,6 +10253,27 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
 | `capacidad_maxima_simultanea` | SMALLINT | Atributo que representa capacidad maxima simultanea en el modelo de `espacio_publicitario`. | SMALLINT, obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `publicidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -10866,6 +11181,27 @@ La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `tarifas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -11454,6 +11790,27 @@ La raíz Merkle permite algo más fino: `pruebaDeInclusion(eventoId)` le da a un
 | `orden` | SMALLINT | Posición de la etapa en la escala, de la más baja (0) a la más alta. Ordena el camino de etapas en la app. | SMALLINT, obligatoria, restricción única. | NINGUNA |
 | `desde` | DECIMAL(6,2) | Puntaje desde el que se está en esta etapa, incluido. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `hasta` | DECIMAL(6,2) | Puntaje donde empieza la siguiente, excluido; en la última etapa, el máximo del modelo, incluido. | DECIMAL(6,2), obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `transparencia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
