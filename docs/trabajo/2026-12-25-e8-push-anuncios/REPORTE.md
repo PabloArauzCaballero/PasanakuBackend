@@ -1,4 +1,4 @@
-> **AVANCE: 44 / 48 — 91.7 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 46 / 51 — 90.2 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -35,6 +35,8 @@
 | H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
 | H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
 | H3.S1.M13 | El alta de campaña ya no pide identificadores: «Crear campaña» abre el armado en palabras, con ejemplo y tamaño aproximado por público | `--tests '*TamanoAproximado*' '*CU183TamanoDePublico*'` + specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas · `evidencia/h3-anuncios-gestion.txt` |
+| H3.S1.M14 | Las imágenes de un anuncio se suben, se listan y se ven contra el servicio real. Antes fallaban siempre: ninguna prueba lo veía porque abrían ellas la transacción | recorrido por HTTP | PASS junto con el filtro de #977 · `evidencia/h3-recorrido-de-roles.txt` |
+| H3.S1.M15 | Quien crea una campaña no la aprueba, y quien sube una imagen no la modera. Antes una persona con los dos roles podía aprobar lo suyo | `--tests '*CU111*' '*CU112*'` + `prueba_humo.sql` | PASS, primero visto fallar |
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 | H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
@@ -46,6 +48,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H4.S1.M4 (la bandeja) | TODO | nada externo |
+| H3.S1.M16 (recorrido con MARKETING y MARKETING_MANAGER) | TODO | que E13 suba esos roles |
 | H3.S1.M7 (corregir una factura) | TODO | #989 y Contabilidad |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
@@ -71,6 +74,8 @@ ninguna
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales
+- **Los anuncios tienen que entrar después de #977.** En `dev`, el filtro de idempotencia consume el cuerpo de toda subida de archivos con `Idempotency-Key`: no se pueden subir imágenes de anuncios, y tampoco documentos del socio, imágenes de producto ni catálogos. Lo corrigió E7 y viaja en #977. Sin eso, `IdempotenciaPersistidaEnSubidasTest` falla.
+- Las campañas e imágenes anteriores no guardaron quién las creó: para esas, la regla de dos personas no se puede comprobar.
 - Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».
 - Con `identidad` caída no sale ninguna campaña. Para encender el envío hace falta la cuenta `SERVICIO_NOTIFICACIONES`, que hoy no existe.
 - El interruptor apagado se distingue poco en modo oscuro. Es del sistema de diseño; el texto «No las recibís» lo aclara.

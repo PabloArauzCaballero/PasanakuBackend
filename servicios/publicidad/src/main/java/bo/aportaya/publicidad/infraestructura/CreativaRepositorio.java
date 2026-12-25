@@ -21,7 +21,8 @@ public class CreativaRepositorio {
             String texto,
             String urlRecurso,
             String tipoRecurso,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID subidaPor) {
 
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .set(DSL.field("id", UUID.class), id)
@@ -32,6 +33,7 @@ public class CreativaRepositorio {
                 .set(DSL.field("tipo_recurso", String.class), tipoRecurso)
                 .set(DSL.field("estado_moderacion", String.class), "PENDIENTE")
                 .set(DSL.field("creada_en", OffsetDateTime.class), ahora)
+                .set(DSL.field("subida_por", UUID.class), subidaPor)
                 .execute();
     }
 
@@ -46,7 +48,8 @@ public class CreativaRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("anunciante_id", UUID.class),
                         DSL.field("titulo", String.class),
-                        DSL.field("estado_moderacion", String.class))
+                        DSL.field("estado_moderacion", String.class),
+                        DSL.field("subida_por", UUID.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
@@ -54,7 +57,8 @@ public class CreativaRepositorio {
                         f.get("id", UUID.class),
                         f.get("anunciante_id", UUID.class),
                         f.get("titulo", String.class),
-                        f.get("estado_moderacion", String.class)));
+                        f.get("estado_moderacion", String.class),
+                        f.get("subida_por", UUID.class)));
     }
 
     public boolean tieneRevision(DSLContext dsl, UUID piezaId) {
@@ -96,5 +100,5 @@ public class CreativaRepositorio {
                 .fetchOptional(f -> f.get("a.usuario_dueno_id", UUID.class));
     }
 
-    public record Pieza(UUID id, UUID anuncianteId, String titulo, String estadoModeracion) {}
+    public record Pieza(UUID id, UUID anuncianteId, String titulo, String estadoModeracion, UUID subidaPor) {}
 }

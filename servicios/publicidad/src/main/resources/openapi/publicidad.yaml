@@ -23,6 +23,7 @@
 #   AP-CU111-03  CUENTA_PUBLICITARIA_NO_ACTIVA · la cuenta no admite gasto nuevo
 #   AP-CU111-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
 #   AP-CU111-05  MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte
+#   AP-CU111-06  APROBADOR_ES_QUIEN_LA_CREO  · R-PUB-43: quien crea la campana no la aprueba
 #
 # CU-112 · Moderar una pieza creativa
 #   AP-CU112-01  PIEZA_YA_REVISADA           · una pieza se revisa una vez

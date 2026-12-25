@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
 import bo.aportaya.publicidad.dominio.anuncios.AnuncioMostrado;
 import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,6 +25,7 @@ public class MostrarAnuncioEnLaApp {
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a19");
 
     private final Datos datos;
+    private final TransaccionDeSocios transaccion;
     private final AnunciosRepositorio anuncios;
     private final CU113EntregarAnuncio entrega;
     private final ImagenesDeAnuncio imagenes;
@@ -31,11 +33,13 @@ public class MostrarAnuncioEnLaApp {
 
     public MostrarAnuncioEnLaApp(
             Datos datos,
+            TransaccionDeSocios transaccion,
             AnunciosRepositorio anuncios,
             CU113EntregarAnuncio entrega,
             ImagenesDeAnuncio imagenes,
             Reloj reloj) {
         this.datos = datos;
+        this.transaccion = transaccion;
         this.anuncios = anuncios;
         this.entrega = entrega;
         this.imagenes = imagenes;
@@ -71,8 +75,10 @@ public class MostrarAnuncioEnLaApp {
         entrega.registrarClic(impresionId, "app|" + impresionId, ctx);
     }
 
+    /** La transaccion termina antes de pedir el archivo: es una llamada de red. */
     public ImagenesDeAnuncio.Contenido imagen(UUID impresionId, ContextoSesion ctx) {
-        return imagenes.contenido(exigirSuyo(impresionId, ctx).recurso());
+        return imagenes.contenido(
+                transaccion.en(ctx, dsl -> exigirSuyo(impresionId, ctx).recurso()));
     }
 
     private AnuncioMostrado exigirSuyo(UUID impresionId, ContextoSesion ctx) {

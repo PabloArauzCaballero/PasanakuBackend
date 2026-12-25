@@ -70104,6 +70104,12 @@
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -70252,6 +70258,12 @@
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -70392,6 +70404,12 @@
         "codigo": "AP-CU111-05",
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

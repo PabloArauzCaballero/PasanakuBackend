@@ -96,6 +96,10 @@ COLUMNAS_AGREGADAS = {
     ("consentimiento", "canal"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
     ("conjunto_anuncios", "tope_por_persona_dia"),
+    # R-PUB-43 y R-PUB-05 · quien creo la campana y quien subio la imagen, para que no apruebe lo suyo. NULL en las de
+    # antes: no se guardaba, y no se inventa.
+    ("campana_publicitaria", "creada_por"),
+    ("pieza_creativa", "subida_por"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

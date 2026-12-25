@@ -94,7 +94,8 @@ public class CU111CrearCampana {
                     entrada.presupuestoTotal(),
                     entrada.moneda(),
                     entrada.fechaInicio(),
-                    entrada.fechaFin());
+                    entrada.fechaFin(),
+                    ctx.usuarioId());
 
             for (Conjunto conjunto : entrada.conjuntos()) {
                 campanas.agregarConjunto(
@@ -136,6 +137,10 @@ public class CU111CrearCampana {
                 throw new ErrorDeNegocio(
                         CodigoError.de(111, 2),
                         "La campana esta " + campana.estado() + ": solo se aprueba lo que esta en revision.");
+            }
+            // AP-CU111-06 · R-PUB-43. Las campanas de antes no guardaron quien las creo.
+            if (ctx.usuarioId().equals(campana.creadaPor())) {
+                throw new ErrorDeNegocio(CodigoError.de(111, 6), "Quien creo la campana no la aprueba (R-PUB-43).");
             }
             var cuenta = anunciantes
                     .cuentaBloqueada(dsl, campana.cuentaPublicitariaId())

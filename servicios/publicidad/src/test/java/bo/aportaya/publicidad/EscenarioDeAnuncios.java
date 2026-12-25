@@ -14,6 +14,7 @@ import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
 import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FichaDeAnuncianteRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -97,8 +98,9 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
     protected CU183GestionarAnuncio gestion(boolean publicosPorCompras, Reloj reloj) {
         var datos = new Datos(dsl);
         var anuncios = new AnunciosRepositorio();
-        imagenes = new ImagenesDeAnuncio(datos, anuncios, moderacionCU, almacen);
-        app = new MostrarAnuncioEnLaApp(datos, anuncios, entregaCU, imagenes, Reloj.delSistema());
+        var enTransaccion = new TransaccionDeSocios(datos, transaccion.getTransactionManager());
+        imagenes = new ImagenesDeAnuncio(enTransaccion, anuncios, moderacionCU, almacen);
+        app = new MostrarAnuncioEnLaApp(datos, enTransaccion, anuncios, entregaCU, imagenes, Reloj.delSistema());
         return new CU183GestionarAnuncio(
                 datos,
                 anuncios,

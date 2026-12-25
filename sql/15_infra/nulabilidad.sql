@@ -846,6 +846,7 @@ ALTER TABLE publicidad.anunciante ALTER COLUMN usuario_dueno_id DROP NOT NULL;
 ALTER TABLE publicidad.anuncio ALTER COLUMN finalizado_en DROP NOT NULL;
 ALTER TABLE publicidad.anuncio ALTER COLUMN iniciado_en DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT NULL;
+ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN creada_por DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN fecha_fin DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
@@ -873,6 +874,7 @@ ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_en DROP NOT 
 ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_por DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
+ALTER TABLE publicidad.pieza_creativa ALTER COLUMN subida_por DROP NOT NULL;
 ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN categoria_id DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN stock_total DROP NOT NULL;

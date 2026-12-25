@@ -125,4 +125,27 @@ class CU112RechazosTest extends EscenarioDeCampana {
                         piezaId))
                 .isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Dada una imagen que subió alguien del equipo en nombre de un anunciante"
+            + " · Cuando intenta aprobarla esa misma persona · Entonces responde 422 y la imagen sigue pendiente")
+    void quienLaSubioPorElAnuncianteNoLaModera() {
+        UUID piezaId = pieza();
+
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), operaciones)))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-PUB-05"));
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO publicidad.revision_creativa
+                            (pieza_creativa_id, revisada_por, decision, revisada_en)
+                        VALUES (?, ?, 'APROBADA', now())
+                        """,
+                        piezaId,
+                        operaciones.usuarioId()))
+                .contains("R-PUB-05");
+        assertThat(dsl.fetchOne("SELECT estado_moderacion FROM publicidad.pieza_creativa WHERE id = ?", piezaId)
+                        .get(0, String.class))
+                .isEqualTo("PENDIENTE");
+    }
 }

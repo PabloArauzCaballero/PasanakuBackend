@@ -23,6 +23,7 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
     private static final AtomicInteger SECUENCIA = new AtomicInteger(1);
 
     protected ContextoSesion operaciones;
+    protected ContextoSesion aprobadora;
     protected UUID organizadorId;
     /** D8-B: el usuario ANUNCIANTE duenio del anunciante; R-PUB-05 le impide moderar su propia pieza. */
     protected UUID duenoDelAnuncianteId;
@@ -35,6 +36,7 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
     @BeforeEach
     void escenarioDeCampana() {
         operaciones = contextoDe(fixtura.usuario());
+        aprobadora = contextoDe(fixtura.usuario());
         organizadorId = fixtura.organizador("HABILITADO");
         duenoDelAnuncianteId = fixtura.usuario();
         var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
@@ -85,7 +87,7 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
     protected Entregable campanaEnAire(String presupuestoTotal, String presupuestoDiario, String puja, String modelo) {
         var creada = transaccion.execute(
                 t -> campanaCU.crear(campana(presupuestoTotal, presupuestoDiario, puja, modelo), operaciones));
-        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora));
         UUID conjuntoId = dsl.fetchOne(
                         "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
                         creada.campanaPublicitariaId())
@@ -99,7 +101,7 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
     protected UUID campanaEnAireEn(UUID espacio, String total, String diario, String puja) {
         var creada =
                 transaccion.execute(t -> campanaCU.crear(campana(total, diario, puja, "CPM", espacio), operaciones));
-        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora));
         UUID conjuntoId = dsl.fetchOne(
                         "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
                         creada.campanaPublicitariaId())

@@ -43,7 +43,7 @@ class CU111Test extends EscenarioDeCampana {
         var creada =
                 transaccion.execute(t -> campanaCU.crear(campana("2000.00", "100.00", "10.00", "CPM"), operaciones));
 
-        var aprobada = transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        var aprobada = transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora));
 
         assertThat(aprobada.estado()).isEqualTo("ACTIVA");
         assertThat(contar(
@@ -52,7 +52,7 @@ class CU111Test extends EscenarioDeCampana {
                          WHERE id = ? AND estado = 'ACTIVA' AND aprobada_por = ?
                         """,
                         creada.campanaPublicitariaId(),
-                        operaciones.usuarioId()))
+                        aprobadora.usuarioId()))
                 .isEqualTo(1);
         // Y sus conjuntos quedan entregando: aprobar sin habilitar no sirve de nada.
         assertThat(contar(
@@ -71,7 +71,7 @@ class CU111Test extends EscenarioDeCampana {
                 transaccion.execute(t -> campanaCU.crear(campana("4000.00", "200.00", "10.00", "CPM"), operaciones));
 
         assertThatThrownBy(
-                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones)))
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede lo disponible del mes (500.00)"));
 
         assertThat(contar(
@@ -84,11 +84,11 @@ class CU111Test extends EscenarioDeCampana {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         var creada = transaccion.execute(t -> campanaCU.crear(campana("1000.00", "50.00", "8.00", "CPC"), operaciones));
-        var primera = transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        var primera = transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora));
 
         // Aprobar dos veces no vuelve a aprobar: el estado ya no es EN_REVISION.
         assertThatThrownBy(
-                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones)))
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("solo se aprueba lo que esta en revision"));
 
         assertThat(primera.estado()).isEqualTo("ACTIVA");
@@ -116,7 +116,7 @@ class CU111Test extends EscenarioDeCampana {
                 piscina.submit(() -> {
                     try {
                         barrera.await();
-                        transaccion.execute(t -> campanaCU.aprobar(campanaId, operaciones));
+                        transaccion.execute(t -> campanaCU.aprobar(campanaId, aprobadora));
                         exitos.incrementAndGet();
                     } catch (RuntimeException | InterruptedException ignorada) {
                         // La que pierde no deja rastro.
@@ -145,7 +145,7 @@ class CU111Test extends EscenarioDeCampana {
     void cuadre() {
         var creada =
                 transaccion.execute(t -> campanaCU.crear(campana("1500.00", "75.00", "10.00", "CPM"), operaciones));
-        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora));
 
         // El consumido nace en cero y nunca puede pasarse del total: ck_campana_pub_consumo.
         assertThat(contar(
@@ -167,7 +167,7 @@ class CU111Test extends EscenarioDeCampana {
 
         // Fuera de orden: aprobar lo ya rechazado no lo resucita.
         assertThatThrownBy(
-                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones)))
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("solo se aprueba lo que esta en revision"));
         assertThat(contar(
                         "SELECT count(*)::int FROM publicidad.campana_publicitaria WHERE id = ? AND estado = 'RECHAZADA'",

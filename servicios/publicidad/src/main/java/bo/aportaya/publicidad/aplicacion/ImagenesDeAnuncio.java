@@ -1,12 +1,12 @@
 package bo.aportaya.publicidad.aplicacion;
 
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.dominio.ImagenDeAnuncio;
 import bo.aportaya.publicidad.dominio.anuncios.ImagenSubida;
 import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import java.nio.charset.StandardCharsets;
@@ -21,21 +21,24 @@ import org.springframework.stereotype.Service;
 @Service
 public class ImagenesDeAnuncio {
 
-    private final Datos datos;
+    private final TransaccionDeSocios transaccion;
     private final AnunciosRepositorio anuncios;
     private final CU112ModerarPieza moderacion;
     private final AlmacenDelSocio almacen;
 
     public ImagenesDeAnuncio(
-            Datos datos, AnunciosRepositorio anuncios, CU112ModerarPieza moderacion, AlmacenDelSocio almacen) {
-        this.datos = datos;
+            TransaccionDeSocios transaccion,
+            AnunciosRepositorio anuncios,
+            CU112ModerarPieza moderacion,
+            AlmacenDelSocio almacen) {
+        this.transaccion = transaccion;
         this.anuncios = anuncios;
         this.moderacion = moderacion;
         this.almacen = almacen;
     }
 
     /**
-     * Sin transaccion alrededor: guardar el archivo es una llamada de red y no puede retener una conexion. Si la base
+     * Cada lectura y la escritura abren su transaccion: guardar el archivo es una llamada de red y no puede retener una conexion. Si la base
      * falla despues, queda un objeto que nadie referencia; al reves quedaria una pieza sin imagen.
      */
     public ImagenSubida subir(Subida s, UUID clave, ContextoSesion ctx) {
@@ -54,11 +57,12 @@ public class ImagenesDeAnuncio {
     }
 
     public List<ImagenSubida> listar(UUID anuncianteId, int limite, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> anuncios.imagenes(dsl, anuncianteId, null, limite));
+        return transaccion.en(ctx, dsl -> anuncios.imagenes(dsl, anuncianteId, null, limite));
     }
 
     public Contenido contenidoDeLaPieza(UUID piezaId, ContextoSesion ctx) {
-        return contenido(datos.conContexto(ctx, dsl -> anuncios.recursoDeLaPieza(dsl, piezaId))
+        return contenido(transaccion
+                .en(ctx, dsl -> anuncios.recursoDeLaPieza(dsl, piezaId))
                 .orElseThrow(() -> new AnuncioNoEncontrado("Esa imagen no existe.")));
     }
 
@@ -87,7 +91,7 @@ public class ImagenesDeAnuncio {
     }
 
     private java.util.Optional<ImagenSubida> una(UUID anuncianteId, UUID id, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> anuncios.imagenes(dsl, anuncianteId, id, 1)).stream()
+        return transaccion.en(ctx, dsl -> anuncios.imagenes(dsl, anuncianteId, id, 1)).stream()
                 .findFirst();
     }
 

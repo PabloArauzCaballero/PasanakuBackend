@@ -615,6 +615,7 @@ entity "campana_publicitaria" as campub {
   fecha_fin : TIMESTAMPTZ <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
   # aprobada_por : UUID <<FK, NULL>>
+  creada_por : UUID <<NULL>>
 }
 
 entity "segmento_audiencia" as segaud {
@@ -662,6 +663,7 @@ entity "pieza_creativa" as piezacre {
   tipo_recurso : VARCHAR(10) <<CK>>
   estado_moderacion : VARCHAR(15) <<CK, IDX>>
   creada_en : TIMESTAMPTZ
+  subida_por : UUID <<NULL>>
 }
 
 entity "publicacion_comercial" as pubcom {

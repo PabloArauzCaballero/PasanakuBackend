@@ -4514,6 +4514,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
 | R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
+| R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
 | R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
@@ -4544,6 +4545,12 @@ ALTER TABLE campana_publicitaria
   ADD CONSTRAINT ck_campana_pub_vigencia CHECK (
         fecha_fin IS NULL OR fecha_fin > fecha_inicio);
 
+-- R-PUB-43 · quien crea una campaña no la aprueba (las de antes no guardaron quién la creó)
+ALTER TABLE campana_publicitaria
+  ADD CONSTRAINT ck_campana_pub_cuatro_ojos CHECK (
+        creada_por IS NULL OR aprobada_por IS NULL
+     OR aprobada_por <> creada_por);
+
 -- R-PUB-04 · moderación previa: sin pieza aprobada no hay anuncio
 CREATE OR REPLACE FUNCTION fn_pub_creativa_aprobada() RETURNS trigger AS $$
 DECLARE
@@ -4572,8 +4579,9 @@ CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
   v_dueno UUID;
+  v_subida_por UUID;
 BEGIN
-  SELECT p.anunciante_id INTO v_anunciante
+  SELECT p.anunciante_id, p.subida_por INTO v_anunciante, v_subida_por
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
   -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
@@ -4586,6 +4594,12 @@ BEGIN
      AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
+      NEW.revisada_por, NEW.pieza_creativa_id;
+  END IF;
+
+  IF v_subida_por = NEW.revisada_por THEN
+    RAISE EXCEPTION
+      'R-PUB-05: % subio la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;
   END IF;
   RETURN NEW;

@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 286,
+   "columnas": 288,
    "relaciones": 56,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -83016,7 +83016,8 @@
    "reglas": [
     "ck_campana_pub_consumo",
     "ck_campana_pub_aprobacion",
-    "ck_campana_pub_vigencia"
+    "ck_campana_pub_vigencia",
+    "ck_campana_pub_cuatro_ojos"
    ],
    "columnas": [
     {
@@ -83132,6 +83133,16 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "creada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa creada por en el modelo de campana_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -83180,7 +83191,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_publicitaria, identidad.usuario. La referencian conjunto_anuncios, linea_factura_publicidad. Reglas nombradas: ck_campana_pub_consumo, ck_campana_pub_aprobacion, ck_campana_pub_vigencia.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_publicitaria, identidad.usuario. La referencian conjunto_anuncios, linea_factura_publicidad. Reglas nombradas: ck_campana_pub_consumo, ck_campana_pub_aprobacion, ck_campana_pub_vigencia, ck_campana_pub_cuatro_ojos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -86537,6 +86548,16 @@
      "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "subida_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa subida por en el modelo de pieza_creativa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

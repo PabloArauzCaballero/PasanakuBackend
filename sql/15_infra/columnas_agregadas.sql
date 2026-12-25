@@ -118,6 +118,8 @@ ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
+ALTER TABLE publicidad.campana_publicitaria ADD COLUMN IF NOT EXISTS creada_por UUID;
+COMMENT ON COLUMN publicidad.campana_publicitaria.creada_por IS 'NULL';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.conjunto_anuncios ADD COLUMN IF NOT EXISTS tope_por_persona_dia SMALLINT;
@@ -126,6 +128,8 @@ ALTER TABLE publicidad.conjunto_anuncios ADD CONSTRAINT ck_conjunto_anuncios_top
 COMMENT ON COLUMN publicidad.conjunto_anuncios.tope_por_persona_dia IS 'NULL, CK: > 0';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.pieza_creativa ADD COLUMN IF NOT EXISTS subida_por UUID;
+COMMENT ON COLUMN publicidad.pieza_creativa.subida_por IS 'NULL';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;
 COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS 'la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_reservado INTEGER DEFAULT 0 NOT NULL;

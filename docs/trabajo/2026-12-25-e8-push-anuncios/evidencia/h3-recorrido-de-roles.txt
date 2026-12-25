@@ -1,0 +1,44 @@
+# H3 · Alta de campaña de punta a punta, contra publicidad real. 2026-12-25, rama local.
+
+publicidad (jar de esta rama) + PostgreSQL 16 con las semillas, rol svc_publicidad + Kafka. Los permisos de cada rol se leen de la base.
+Dobles: el almacén de archivos (S3 mínimo local) y el emisor de tokens. Junto con el filtro de idempotencia de E7 (#977).
+Persona, socio y anunciante sintéticos.
+
+Lo que encontró, y ya está corregido:
+- 422 al listar, subir o ver una imagen: faltaba abrir la transacción.
+- 400 al subir: el filtro de idempotencia dejaba vacío el cuerpo (lo corrige #977).
+- 200 al aprobar una campaña propia con los dos roles: ahora 422 (R-PUB-43).
+
+permisos de publicidad leidos de la base: {'OPERADOR_PUBLICIDAD': ['PUBLICIDAD_ANUNCIANTES', 'PUSH_CAMPANA_GESTIONAR', 'PUBLICIDAD_LIQUIDAR'], 'ADMIN_PLATAFORMA': ['PUBLICIDAD_ADMINISTRAR', 'PUSH_CAMPANA_GESTIONAR'], 'MODERADOR_CONTENIDO': ['PUBLICIDAD_MODERAR'], 'APROBADOR_PUBLICIDAD': ['PUSH_CAMPANA_APROBAR', 'PUBLICIDAD_APROBAR_CAMPANA']}
+ok  201 (se espera 201) · OPERADOR_PUBLICIDAD · da de alta al anunciante
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /publicidad/anunciantes
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /anuncios/lugares
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /anuncios/publicos
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /anuncios/imagenes
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /publicidad/campanas
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · lee /anuncios/campanas
+ok  201 (se espera 201) · ADMIN_PLATAFORMA · sube la imagen
+ok  403 (se espera 403) · ADMIN_PLATAFORMA · no puede aprobar su imagen
+ok  200 (se espera 200) · MODERADOR_CONTENIDO · mira la cola de imagenes
+ok  201 (se espera 201) · MODERADOR_CONTENIDO · aprueba la imagen
+ok  403 (se espera 403) · APROBADOR_PUBLICIDAD · no puede crear
+ok  201 (se espera 201) · ADMIN_PLATAFORMA · crea la campana y la manda a aprobar
+   estado: EN_REVISION
+ok  204 (se espera 204) · PARTICIPANTE · la persona todavia no lo ve
+ok  403 (se espera 403) · ADMIN_PLATAFORMA · no puede aprobarla
+ok  422 (se espera 422) · APROBADOR_PUBLICIDAD · la misma persona, con el otro rol, tampoco aprueba lo suyo
+ok  200 (se espera 200) · APROBADOR_PUBLICIDAD · ve la lista por aprobar
+   esta en la lista: True
+ok  200 (se espera 200) · APROBADOR_PUBLICIDAD · ve la ficha
+ok  200 (se espera 200) · APROBADOR_PUBLICIDAD · ve la imagen
+ok  200 (se espera 200) · APROBADOR_PUBLICIDAD · aprueba
+ok  200 (se espera 200) · ADMIN_PLATAFORMA · ve la ficha
+   estado: ACTIVA
+ok  200 (se espera 200) · PARTICIPANTE · la persona ve el anuncio en Inicio
+ok  200 (se espera 200) · PARTICIPANTE · la imagen se descarga
+ok  401 (se espera 401) · nadie · sin sesion no se lee
+malas: 0
+
+publicidad completo, junto con #977: integrationTest 298 · test 124 · testBarrido 2 · webTest 192. Una falla, por una prueba que esperaba
+aprobar con quien creó; corregida, CU111 y CU112 en verde.
+Esquema y semillas dos veces sobre una base creada con dev 37de3ef7e: 0 errores. Humo sobre base nueva sembrada: 167 OK, 0 FALLA.

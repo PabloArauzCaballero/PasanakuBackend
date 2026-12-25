@@ -24,7 +24,8 @@ public class CampanaRepositorio {
             BigDecimal presupuestoTotal,
             String moneda,
             OffsetDateTime inicio,
-            OffsetDateTime fin) {
+            OffsetDateTime fin,
+            UUID creadaPor) {
 
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
                 .set(DSL.field("id", UUID.class), id)
@@ -37,6 +38,7 @@ public class CampanaRepositorio {
                 .set(DSL.field("fecha_inicio", OffsetDateTime.class), inicio)
                 .set(DSL.field("fecha_fin", OffsetDateTime.class), fin)
                 .set(DSL.field("estado", String.class), "EN_REVISION")
+                .set(DSL.field("creada_por", UUID.class), creadaPor)
                 .execute();
     }
 
@@ -77,7 +79,8 @@ public class CampanaRepositorio {
                         DSL.field("presupuesto_consumido", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
-                        DSL.field("aprobada_por", UUID.class))
+                        DSL.field("aprobada_por", UUID.class),
+                        DSL.field("creada_por", UUID.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
@@ -88,7 +91,8 @@ public class CampanaRepositorio {
                         f.get("presupuesto_consumido", BigDecimal.class),
                         f.get("moneda", String.class),
                         f.get("estado", String.class),
-                        f.get("aprobada_por", UUID.class)));
+                        f.get("aprobada_por", UUID.class),
+                        f.get("creada_por", UUID.class)));
     }
 
     /** Aprueba y deja entrar en entrega a sus conjuntos. */
@@ -199,7 +203,8 @@ public class CampanaRepositorio {
             BigDecimal presupuestoConsumido,
             String moneda,
             String estado,
-            UUID aprobadaPor) {}
+            UUID aprobadaPor,
+            UUID creadaPor) {}
 
     public record Espacio(UUID id, String codigo, Short capacidadMaximaSimultanea, Boolean activo) {}
 }
