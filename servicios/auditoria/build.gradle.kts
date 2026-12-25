@@ -36,6 +36,9 @@ dependencies {
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
+    // KafkaContainer copia un archivo con commons-compress 1.26.0, que usa commons-codec sin traerlo (EJEC-12, ver
+    // notificaciones). Solo en pruebas; la version la administra el BOM de Spring Boot.
+    testRuntimeOnly("commons-codec:commons-codec")
     // Las pruebas de integracion arman el DataSource y la transaccion a mano, sin
     // levantar Spring: es lo que las hace correr en segundos en vez de en minutos.
     testImplementation(libs.spring.boot.jdbc)

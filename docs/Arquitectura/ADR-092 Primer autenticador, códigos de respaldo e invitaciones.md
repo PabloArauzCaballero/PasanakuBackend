@@ -36,6 +36,12 @@ superadministrador invitado no podía entrar porque su correo nunca quedaba comp
 7. **La siembra corre dentro de identidad**, con las mismas piezas que el alta, y se activa con una variable. Se ignora con
    perfil productivo: ahí cada alta la hace una persona con su segundo factor.
 
+8. **Identidad le pasa a notificaciones el correo confirmado, cifrado.** Sin eso, todo aviso por correo se suprimía por «no
+   verificado». Va por outbox (`identidad.correo_de_contacto_actualizado`), con AES-256-GCM. El id de la persona y la
+   versión de la llave van como dato asociado: un texto copiado al mensaje de otra persona no se descifra. Los dos servicios
+   comparten las llaves (`CONTACTO_LLAVES`, por versión) y el mensaje dice con cuál se cifró. Un trabajo publica cada diez segundos a quien
+   falte, así que alcanza también a quienes confirmaron antes. La regla que suprime correos sin verificar no cambia.
+
 ## Motivo
 
 - NIST SP 800-63B-4 pide que los códigos para vincular un autenticador duren diez minutos y se usen una vez; que los
@@ -54,12 +60,20 @@ superadministrador invitado no podía entrar porque su correo nunca quedaba comp
 | Cambiar el autenticador con un código de respaldo | Quien tuviera la clave y la hoja pondría su teléfono y firmaría en el acto, sin espera ni otra persona (hallazgo de R4) |
 | Códigos de respaldo de 8 dígitos | Obligan a Argon2 por código y se confunden con un TOTP |
 | Tabla nueva para los códigos | `factor_mfa.tipo` ya preveía `RESPALDO` |
+| Correo en claro en el evento | Quedaría en el outbox y en Kafka (regla 90.2) |
+| Que notificaciones le pregunte el correo a identidad | Es lo que evitaría cifrar, y se descartó por tres motivos. Las consultas de notificaciones están apagadas y exigen una cuenta de servicio con segundo factor, que hoy no existe. Cada aviso dependería de que identidad responda, justo cuando puede estar avisando un ataque. Y habría que abrir una operación que devuelve el correo de cualquier persona |
 | Sembrar con un guion SQL | Duplicaría el alta y obligaría a manejar contraseñas o llaves fuera del servicio |
 
 ## Consecuencias
 
 - Rotar `INVITACIONES_CLAVE` anula los códigos de respaldo y los enlaces vivos: cada operador pide códigos nuevos con su
   autenticador.
+- Rotar la llave: sumar la versión nueva a `CONTACTO_LLAVES`, redesplegar, y recién después cambiar `CONTACTO_LLAVE_VIGENTE`.
+  La anterior se quita cuando venció la retención del tema de Kafka. Si falta una versión, el mensaje va a la cola de fallos.
+- Al cargar la llave por primera vez salen solo los avisos nuevos. Los que se suprimieron antes quedaron consumidos.
+- Hoy ninguna pantalla cambia el correo de una cuenta. La que se haga tiene que llamar a `CorreoDeContacto.sincronizar` en la
+  misma transacción y avisar el cambio a la casilla vieja **antes** de desvincularla.
+- Un aviso emitido segundos antes de que se registre el correo se suprime, por ejemplo el de la propia invitación aceptada.
 - Quien pierde teléfono, códigos y clave a la vez espera 72 horas entre una recuperación y la otra.
 - Con `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (D39, solo TEST) el operador sin TOTP sigue entrando con el correo. Para usar
   Google Authenticator desde el primer ingreso tiene que estar en `false`.

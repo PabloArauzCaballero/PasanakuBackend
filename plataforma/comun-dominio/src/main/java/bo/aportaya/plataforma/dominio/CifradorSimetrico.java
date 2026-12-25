@@ -41,6 +41,14 @@ public final class CifradorSimetrico {
      * Cifra un texto en claro usando AES-256-GCM y devuelve el texto con prefijo y codificación Base64 URL-safe.
      */
     public static String cifrar(String textoEnClaro, String secreto) {
+        return cifrar(textoEnClaro, secreto, "");
+    }
+
+    /**
+     * Igual, con un dato asociado que se autentica y no se cifra (AAD de GCM): solo descifra quien presenta el mismo. Ata
+     * el texto a su contexto, por ejemplo a la persona. Vacio equivale a no tenerlo.
+     */
+    public static String cifrar(String textoEnClaro, String secreto, String asociado) {
         if (textoEnClaro == null) {
             return null;
         }
@@ -56,6 +64,9 @@ public final class CifradorSimetrico {
             Cipher cipher = Cipher.getInstance(ALGORITMO_TRANSFORMACION);
             cipher.init(Cipher.ENCRYPT_MODE, clave, new GCMParameterSpec(LONGITUD_TAG_BITS, iv));
 
+            if (!asociado.isEmpty()) {
+                cipher.updateAAD(asociado.getBytes(StandardCharsets.UTF_8));
+            }
             byte[] textoBytes = textoEnClaro.getBytes(StandardCharsets.UTF_8);
             byte[] textoCifradoConTag = cipher.doFinal(textoBytes);
 
@@ -74,6 +85,11 @@ public final class CifradorSimetrico {
      * Descifra un texto previamente cifrado con {@link #cifrar(String, String)}.
      */
     public static String descifrar(String textoCifrado, String secreto) {
+        return descifrar(textoCifrado, secreto, "");
+    }
+
+    /** Descifra lo cifrado con ese mismo dato asociado; con otro, falla la autenticacion. */
+    public static String descifrar(String textoCifrado, String secreto, String asociado) {
         if (textoCifrado == null) {
             return null;
         }
@@ -109,6 +125,9 @@ public final class CifradorSimetrico {
             Cipher cipher = Cipher.getInstance(ALGORITMO_TRANSFORMACION);
             cipher.init(Cipher.DECRYPT_MODE, clave, new GCMParameterSpec(LONGITUD_TAG_BITS, iv));
 
+            if (!asociado.isEmpty()) {
+                cipher.updateAAD(asociado.getBytes(StandardCharsets.UTF_8));
+            }
             byte[] descifrado = cipher.doFinal(ciphertextConTag);
             return new String(descifrado, StandardCharsets.UTF_8);
         } catch (GeneralSecurityException e) {
