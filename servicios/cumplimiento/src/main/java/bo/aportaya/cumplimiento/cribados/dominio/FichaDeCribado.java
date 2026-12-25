@@ -15,4 +15,5 @@ public record FichaDeCribado(
         String versionesListas,
         boolean listasSimuladas,
         OffsetDateTime resueltoEn,
-        OffsetDateTime creadoEn) {}
+        OffsetDateTime creadoEn,
+        OffsetDateTime liberadoEn) {}

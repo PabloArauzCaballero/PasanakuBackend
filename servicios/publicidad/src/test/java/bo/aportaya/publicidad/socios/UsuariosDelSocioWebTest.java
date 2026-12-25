@@ -79,7 +79,8 @@ class UsuariosDelSocioWebTest {
                         "p***@ejemplo.bo",
                         "NINGUNO",
                         EstadoDeAcceso.INVITACION_PENDIENTE,
-                        null)),
+                        null,
+                        false)),
                 Optional.of(true),
                 false);
     }

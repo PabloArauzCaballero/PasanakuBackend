@@ -1,4 +1,4 @@
-> **AVANCE: 54 / 55 — 98,2 %.**
+> **AVANCE: 62 / 63 — 98,4 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -25,12 +25,16 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **17 de 17 PASS** · `evidencia/04-pantallas-reales.txt` |
 | H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
 | H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **195 de 195 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **211 de 211 PASS** |
 | H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
 | H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
 | H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
 | H5.S6.M6 | Una persona expuesta que no lo declaró llega a la bandeja de alertas de Cumplimiento | `*CU03*` y recorrido, paso 17 | PASS |
 | H5.S6.M7 | Un resultado dudoso con indicio de persona expuesta también llega a Cumplimiento, marcado «sin confirmar» | `*CU03AvisoDePep*`, `CUVerificacionAutomaticaTest` | PASS |
+| H5.S7.M1–M5 | Una coincidencia confirmada frena al negocio aunque cambien las personas; solo Cumplimiento lo libera; quien es parte del negocio, o resolvió la coincidencia, no lo decide | suites (2340 pruebas, 0 fallas) y recorrido, paso 18 | PASS |
+| H5.S7.M6 | Un pedido de datos repetido con la misma clave sale una vez | `IdempotenciaPersistidaTest` de cumplimiento y recorrido 18 | PASS |
+| H5.S7.M7 | El oficial ve los negocios frenados y los libera; quien aprueba ve la coincidencia | specs, `e2e/coincidencias.e2e.ts`, `e2e/socios` | PASS, capturas miradas |
+| H5.S7.M8 | Confirmar, cambiar de dueña, intentar aprobar y liberar, con servicios reales y Kafka | recorrido, paso 18 | PASS |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -56,6 +60,8 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 ## Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
+| Borrar una coincidencia confirmada cambiando al dueño o al representante | `cribado_de_socio` guarda todos los controles; `FaltantesDelExpediente` y R-PUB-35 en la base | `CU143FrenoPorCoincidenciaTest`, recorrido 18 |
+| Que alguien del negocio resuelva, libere o decida lo suyo | `PartesDelNegocio` y `es_parte_del_negocio` en la base | igual |
 | Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-17` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
@@ -71,6 +77,11 @@ Este trabajo no genera asientos ni cambia importes: no toca `nucleo-financiero` 
 ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 
 ## No cubierto
+- La migración de R-PUB-35 sobre una base con altas ya cargadas: se aplicó dos veces sobre una vacía con semillas, no sobre la de `dev`.
+- La pantalla del freno, contra los servicios reales: se miró con backend simulado; el mismo camino por HTTP sí es real (paso 18).
+- Un dueño que además es personal se reconoce por el nombre (al menos dos palabras iguales): del personal no hay documento
+  guardado. Con un nombre distinto al declarado no se lo reconoce; un homónimo queda afuera y decide otra persona.
+- Una coincidencia que aparece con el negocio ya aprobado lo saca de la tienda, pero no hay un control periódico de listas que la busque.
 - Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
 - El correo real: el envío es simulado y el recorrido abre el enlace reemplazando su huella en la base local.
@@ -97,6 +108,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
+- Un aviso de coincidencia resuelto por alguien que pasó a ser parte del negocio en el medio queda en la cola muerta y el negocio sigue frenado.
+- En cumplimiento se prendió la clave de idempotencia para **todas** sus operaciones que escriben, no solo el pedido de datos.
 - **Antes de pasar a TEST o producción hay que contar a las personas sin rol**: dejan de entrar hasta que se les asigne uno.
   `SELECT socio_comercial_id, count(*) FROM publicidad.representante_socio_comercial WHERE rol IS NULL AND estado = 'ACTIVO' GROUP BY 1;`
 - Las alertas `PEP_NO_DECLARADA` y `PEP_SIN_CONFIRMAR` son filas de la semilla 08. Sin ellas el aviso no se pierde: queda en la cola muerta.
@@ -123,6 +136,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D11 | Dinero y sucursales | **Provisorio, de la orquestadora:** ver el saldo, retirar y cambiar la cuenta, solo con todas las sucursales. Ventas limitada a una pierde el saldo | Usuario |
 | D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
 | D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
+| D14 | Coincidencia confirmada | **Provisorio, de la orquestadora:** frena al negocio y solo Cumplimiento lo libera, con motivo | Usuario / Cumplimiento |
+| D15 | ¿Puede liberar el mismo oficial que confirmó? | **Provisorio, de la orquestadora:** no; libera otra persona y ninguna de las dos aprueba. Sin segunda persona, sigue frenado | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

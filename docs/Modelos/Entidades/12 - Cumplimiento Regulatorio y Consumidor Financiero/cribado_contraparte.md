@@ -7,8 +7,8 @@ clase: CribadoContraparte
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 13
-fk_salientes: 2
+columnas: 16
+fk_salientes: 3
 fk_entrantes: 0
 append_only: false
 ---
@@ -34,6 +34,9 @@ append_only: false
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
+| `liberado_por` | UUID | FK | sí | FK, NULL |
+| `liberado_en` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_liberacion` | VARCHAR(1000) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -42,6 +45,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_cribado_contraparte_coincidencias_resultado` | CHECK | `coincidencias`, `resultado` |
+| `ck_cribado_contraparte_liberado` | CHECK | `liberado_en`, `liberado_por`, `motivo_liberacion`, `resuelto_por`, `resultado` |
 | `ck_cribado_contraparte_persona` | CHECK | `tipo_contraparte`, `usuario_id` |
 | `ck_cribado_contraparte_resuelto` | CHECK | `resuelto_en`, `resuelto_por`, `resultado` |
 
@@ -49,6 +53,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `liberado_por` | [[usuario]] | ↗ 01 | sí | [[cribado_contraparte.liberado_por → usuario]] |
 | `resuelto_por` | [[usuario]] | ↗ 01 | sí | [[cribado_contraparte.resuelto_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | sí | [[cribado_contraparte.usuario_id → usuario]] |
 

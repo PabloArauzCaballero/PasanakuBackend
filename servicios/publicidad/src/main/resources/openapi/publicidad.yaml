@@ -127,7 +127,8 @@ info:
     `version` leida: se decide sobre los papeles que se miraron (subir un documento la cambia) y dos personas no designan a
     dos representantes en silencio; una vieja responde 409 AP-CU143-13. Sin convivencia: el unico consumidor es el
     backoffice, que se publica junto. Aditivo: permiso `CUENTA_BANCARIA_GESTIONAR`, aparte de retirar, y la interna
-    `consultarPermisosDeDinero`. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
+    `consultarPermisosDeDinero`. Una coincidencia confirmada frena al negocio hasta que cumplimiento la libere (R-PUB-35):
+    `coincidencias` en `ExpedienteDeSocio`, dos `faltantes` nuevos y `frenan` en la bandeja. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1359,13 +1360,15 @@ paths:
   #   AP-CU143-03  ARCHIVO_NO_ADMITIDO            · tipo real (por los primeros bytes) fuera de PDF/JPEG/PNG
   #   AP-CU143-04  REPRESENTANTE_SIN_KYC          · el usuario no tiene el KYC aprobado en identidad
   #   AP-CU143-05  EXPEDIENTE_INCOMPLETO          · falta documento obligatorio, KYC, cribado limpio o cuenta verificada
-  #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: quien abrio el expediente no lo resuelve (R-PUB-12)
+  #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: ni quien abrio o cargo (R-PUB-12, R-PUB-30), ni quien es parte del
+  #                                               negocio, ni quien resolvio su coincidencia (R-PUB-35)
   #   AP-CU143-07  EXPEDIENTE_YA_RESUELTO         · APROBADO o RECHAZADO no cambian
   #   AP-CU143-08  DEPENDENCIA_NO_DISPONIBLE      · identidad, cumplimiento o nucleo-financiero no respondieron (falla cerrado)
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
   #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio no resuelve la coincidencia (E7)
+  #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1505,11 +1508,13 @@ paths:
   /socios/coincidencias:
     get:
       operationId: listarCoincidenciasDeSocios     # CU-143 (E7): la bandeja del oficial de cumplimiento
-      summary: Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva
+      summary: Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero
       description: >-
         Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento
-        (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.
+        (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es
+        duena, representante o usuaria del negocio, y no puede decidir.
       parameters:
+        - { name: frenan, in: query, required: false, schema: { type: boolean, default: false }, description: true = las confirmadas sin liberar }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
         - $ref: '#/components/parameters/CursorOpaco'
       responses:
@@ -1529,8 +1534,8 @@ paths:
   /socios/coincidencias/{cribadoId}:
     get:
       operationId: verCoincidenciaDeSocio         # CU-143 (E7)
-      summary: Una coincidencia sin resolver, para decidirla
-      description: Solo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.
+      summary: Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla
+      description: Solo `OFICIAL_CUMPLIMIENTO`. Descartada, liberada o de un expediente rechazado → 404.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -1546,8 +1551,8 @@ paths:
   /socios/interno/{socioId}/participacion/{usuarioId}:
     get:
       operationId: consultarParticipacionEnExpediente   # CU-143 (E7, interna): cuatro ojos de la coincidencia
-      summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio"
-      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.
+      summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio"
+      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1559,6 +1564,11 @@ paths:
               schema: { $ref: '#/components/schemas/ParticipacionEnExpediente' }
         '404': { description: No existe }
         '403': { description: No es el servicio autorizado }
+        '503':
+          description: AP-CU143-08 · no se pudo comprobar quien es
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401': { description: Sin token }
 
   /socios/expedientes/{socioId}:
@@ -4391,7 +4401,7 @@ components:
         faltantes:
           type: array
           description: Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI.
-          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA, BENEFICIARIOS_FINALES, CRIBADO_BENEFICIARIOS] }
+          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA, BENEFICIARIOS_FINALES, CRIBADO_BENEFICIARIOS, COINCIDENCIA_SIN_RESOLVER, COINCIDENCIA_CONFIRMADA] }
         motivoDecision: { type: [string, 'null'] }
         abiertoPorMi: { type: boolean, description: Si quien consulta lo abrio (no puede resolverlo) }
         cargadoPorMi: { type: boolean, description: Si quien consulta cargo algo del expediente (no puede resolverlo, R-PUB-30) }
@@ -4410,9 +4420,25 @@ components:
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
         listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
+        coincidencias: { type: array, items: { $ref: '#/components/schemas/CoincidenciaDelExpediente' }, description: 'Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    CoincidenciaDelExpediente:
+      type: object
+      additionalProperties: false
+      description: >-
+        Un control en listas que encontro algo. Sigue aca aunque esa persona ya no sea duena ni representante (R-PUB-35).
+      required: [cribadoId, sobre, nombre, estado, vigente, hechaEn]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO] }
+        nombre: { type: string }
+        estado: { type: string, enum: [SIN_RESOLVER, CONFIRMADA, LIBERADA, DESCARTADA], description: SIN_RESOLVER y CONFIRMADA impiden aprobar }
+        vigente: { type: boolean, description: false = es de un control anterior }
+        hechaEn: { type: string, format: date-time }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        liberadaEn: { type: [string, 'null'], format: date-time }
     PaginaDeCoincidencias:
       type: object
       additionalProperties: false
@@ -4431,10 +4457,11 @@ components:
         sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO], description: NEGOCIO incluye a su representante legal }
         nombre: { type: string }
         documentoEnmascarado: { type: string }
-        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS] }
+        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS, CONFIRMADA], description: CONFIRMADA = el negocio esta frenado hasta que cumplimiento lo libere }
         intervine: { type: boolean }
+        laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
         listasSimuladas: { type: boolean }
-        desde: { type: string, format: date-time, description: Cuando se abrio el expediente }
+        desde: { type: string, format: date-time, description: Cuando se hizo el control }
     ParticipacionEnExpediente:
       type: object
       additionalProperties: false

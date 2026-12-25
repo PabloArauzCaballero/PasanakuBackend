@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS publicidad.beneficiario_final_socio (
   declarado_por                      UUID NOT NULL,
   declarado_en                       TIMESTAMPTZ NOT NULL,
   sustituido_en                      TIMESTAMPTZ,
+  usuario_dueno_id                   UUID,
   CONSTRAINT pk_beneficiario_final_socio PRIMARY KEY (id),
   CONSTRAINT ck_beneficiario_final_socio_criterio CHECK (criterio IN ('ALTA_GERENCIA', 'CONTROL', 'PARTICIPACION')),
   CONSTRAINT ck_beneficiario_final_socio_resultado_cribado CHECK (resultado_cribado IN ('COINCIDENCIA_POTENCIAL', 'CONFIRMADA', 'DESCARTADA', 'SIN_COINCIDENCIA'))

@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
-/** Las coincidencias en listas sin resolver y quien intervino en cada expediente (E7, CU-143). */
+/** Las coincidencias en listas que esperan a cumplimiento y quien intervino en cada expediente (E7, CU-143). */
 @Component
 public class CoincidenciasRepositorio {
 
@@ -16,32 +16,28 @@ public class CoincidenciasRepositorio {
             (e.abierto_por = ?::uuid
              OR EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb a
                          WHERE a.socio_comercial_id = e.socio_comercial_id AND a.realizada_por = ?::uuid
-                           AND a.tipo <> 'DECISION'))
+                           AND a.tipo <> 'DECISION')
+             OR publicidad.es_parte_del_negocio(e.socio_comercial_id, ?::uuid))
             """;
 
-    private static final String PENDIENTES =
+    /** Sin resolver, o confirmadas que siguen frenando. Tambien las de quien ya no es dueno ni representante (R-PUB-35). */
+    private static final String ABIERTAS =
             """
-            SELECT x.cribado_id, x.sobre, x.nombre, x.documento, x.listas_simuladas, s.id AS socio_id, s.razon_social,
-                   e.motivo_decision IS NOT NULL AS espera_datos, e.creado_en AS desde,
+            SELECT c.cribado_id, c.sobre, c.nombre, c.documento, c.listas_simuladas, c.resultado, s.id AS socio_id,
+                   s.razon_social, e.motivo_decision IS NOT NULL AS espera_datos, c.creado_en AS desde,
             """
                     + INTERVINO
                     + """
-                    AS intervine
-              FROM publicidad.expediente_kyb_socio e
-              JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
-              JOIN LATERAL (
-                    SELECT e.cribado_id, 'NEGOCIO' AS sobre, s.razon_social AS nombre, s.numero_documento AS documento,
-                           e.listas_simuladas
-                     WHERE e.resultado_cribado = 'COINCIDENCIA_POTENCIAL'
-                    UNION ALL
-                    SELECT b.cribado_id, 'BENEFICIARIO', b.nombre, b.documento, b.listas_simuladas
-                      FROM publicidad.beneficiario_final_socio b
-                     WHERE b.socio_comercial_id = e.socio_comercial_id AND b.sustituido_en IS NULL
-                       AND b.resultado_cribado = 'COINCIDENCIA_POTENCIAL') x ON TRUE
-             WHERE e.estado NOT IN ('APROBADO', 'RECHAZADO')
-               AND (?::uuid IS NULL OR x.cribado_id = ?::uuid)
-               AND (?::timestamptz IS NULL OR (e.creado_en, x.cribado_id) > (?::timestamptz, ?::uuid))
-             ORDER BY e.creado_en, x.cribado_id
+                    AS intervine, coalesce(c.resuelto_por = ?::uuid, FALSE) AS la_confirme
+              FROM publicidad.cribado_de_socio c
+              JOIN publicidad.expediente_kyb_socio e ON e.socio_comercial_id = c.socio_comercial_id
+              JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
+             WHERE e.estado <> 'RECHAZADO'
+               AND (c.resultado = 'COINCIDENCIA_POTENCIAL' OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL))
+               AND (?::text IS NULL OR c.resultado = ?)
+               AND (?::uuid IS NULL OR c.cribado_id = ?::uuid)
+               AND (?::timestamptz IS NULL OR (c.creado_en, c.cribado_id) > (?::timestamptz, ?::uuid))
+             ORDER BY c.creado_en, c.cribado_id
              LIMIT ?
             """;
 
@@ -54,11 +50,39 @@ public class CoincidenciasRepositorio {
               FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = ?::uuid
             """;
 
-    /** {@code soloEsta}: una en particular, o nulo para la pagina que sigue a {@code (despuesDe, despuesDeId)}. */
-    public List<CoincidenciaDeSocio> pendientes(
-            DSLContext dsl, UUID quienMira, UUID soloEsta, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
+    /** La pagina que sigue a {@code (despuesDe, despuesDeId)}: las que esperan una decision, o las que frenan. */
+    public List<CoincidenciaDeSocio> pagina(
+            DSLContext dsl, UUID quienMira, boolean frenan, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
+        return leer(
+                dsl, quienMira, frenan ? "CONFIRMADA" : "COINCIDENCIA_POTENCIAL", null, despuesDe, despuesDeId, limite);
+    }
+
+    public java.util.Optional<CoincidenciaDeSocio> una(DSLContext dsl, UUID quienMira, UUID cribadoId) {
+        return leer(dsl, quienMira, null, cribadoId, null, null, 1).stream().findFirst();
+    }
+
+    private static List<CoincidenciaDeSocio> leer(
+            DSLContext dsl,
+            UUID quienMira,
+            String resultado,
+            UUID soloEsta,
+            OffsetDateTime despuesDe,
+            UUID despuesDeId,
+            int limite) {
         return dsl.fetch(
-                        PENDIENTES, quienMira, quienMira, soloEsta, soloEsta, despuesDe, despuesDe, despuesDeId, limite)
+                        ABIERTAS,
+                        quienMira,
+                        quienMira,
+                        quienMira,
+                        quienMira,
+                        resultado,
+                        resultado,
+                        soloEsta,
+                        soloEsta,
+                        despuesDe,
+                        despuesDe,
+                        despuesDeId,
+                        limite)
                 .map(f -> new CoincidenciaDeSocio(
                         f.get("cribado_id", UUID.class),
                         f.get("socio_id", UUID.class),
@@ -66,15 +90,17 @@ public class CoincidenciasRepositorio {
                         "NEGOCIO".equals(f.get("sobre", String.class)),
                         f.get("nombre", String.class),
                         f.get("documento", String.class),
+                        "CONFIRMADA".equals(f.get("resultado", String.class)),
                         f.get("espera_datos", Boolean.class),
                         f.get("intervine", Boolean.class),
+                        f.get("la_confirme", Boolean.class),
                         !Boolean.FALSE.equals(f.get("listas_simuladas", Boolean.class)),
                         f.get("desde", OffsetDateTime.class)));
     }
 
-    /** Si abrio, cargo o envio el expediente. Vacio: ese negocio no tiene expediente. */
+    /** Si abrio, cargo o envio el expediente, o es parte del negocio. Vacio: ese negocio no tiene expediente. */
     public java.util.Optional<Boolean> intervino(DSLContext dsl, UUID socioId, UUID usuarioId) {
-        return dsl.fetchOptional(PARTICIPACION, usuarioId, usuarioId, socioId)
+        return dsl.fetchOptional(PARTICIPACION, usuarioId, usuarioId, usuarioId, socioId)
                 .map(f -> f.get("intervino", Boolean.class));
     }
 
@@ -86,14 +112,12 @@ public class CoincidenciasRepositorio {
                    SET estado = 'OBSERVADO', motivo_decision = ?, actualizado_en = ?::timestamptz,
                        version = COALESCE(e.version, 0) + 1
                  WHERE e.estado NOT IN ('APROBADO', 'RECHAZADO')
-                   AND ((e.cribado_id = ?::uuid AND e.resultado_cribado = 'COINCIDENCIA_POTENCIAL')
-                        OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
-                                    WHERE b.socio_comercial_id = e.socio_comercial_id AND b.cribado_id = ?::uuid
-                                      AND b.sustituido_en IS NULL AND b.resultado_cribado = 'COINCIDENCIA_POTENCIAL'))
+                   AND EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                                WHERE c.socio_comercial_id = e.socio_comercial_id AND c.cribado_id = ?::uuid
+                                  AND c.resultado = 'COINCIDENCIA_POTENCIAL')
                 """,
                 motivo,
                 ahora,
-                cribadoId,
                 cribadoId);
     }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, signal, untracked } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -28,7 +28,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; coincidencia: CoincidenciaD
   template: `
     <section class="pantalla" [attr.aria-busy]="carga().tipo === 'cargando'">
       <a class="volver" routerLink="/cumplimiento/coincidencias"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
-      <ap-cabecera-de-pagina eyebrow="Cumplimiento" [titulo]="t.titulo" [descripcion]="proposito" />
+      <ap-cabecera-de-pagina eyebrow="Cumplimiento" [titulo]="frenado() ? t.tituloDeFrenado : t.titulo" [descripcion]="proposito" />
       @if (hecho(); as d) { <ap-alerta tono="ok" role="status">{{ textos.decidir.hecho[d] }}</ap-alerta> }
       @else {
         @let c = carga();
@@ -42,7 +42,8 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; coincidencia: CoincidenciaD
           @case ('lista') {
             <ap-ficha-de-la-coincidencia [coincidencia]="c.coincidencia" [expediente]="c.expediente" />
             @if (c.coincidencia.intervine) { <ap-alerta tono="info">{{ textos.errores.intervine }}</ap-alerta> }
-            @else { <ap-formulario-de-decision [cribadoId]="cribadoId()" (decidido)="hecho.set($event)" /> }
+            @else if (c.coincidencia.laConfirme) { <ap-alerta tono="info">{{ textos.errores.laConfirmaste }}</ap-alerta> }
+            @else { <ap-formulario-de-decision [cribadoId]="cribadoId()" [estado]="c.coincidencia.estado" (decidido)="hecho.set($event)" /> }
           }
         }
       }
@@ -58,6 +59,10 @@ export class PantallaDeCoincidencia {
   private readonly acciones = accionesDeCoincidencia()
   protected readonly carga = signal<Carga>({ tipo: 'cargando' })
   protected readonly hecho = signal<Decision | null>(null)
+  protected readonly frenado = computed(() => {
+    const c = this.carga()
+    return c.tipo === 'lista' && c.coincidencia.estado === 'CONFIRMADA'
+  })
   private ultima = 0
 
   constructor() {

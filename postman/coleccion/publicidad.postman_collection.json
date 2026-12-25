@@ -3861,7 +3861,7 @@
       ]
     },
     {
-      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva",
+      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
       "request": {
         "method": "GET",
         "header": [
@@ -3882,6 +3882,12 @@
           "variable": [],
           "query": [
             {
+              "key": "frenan",
+              "value": "True",
+              "description": "true = las confirmadas sin liberar",
+              "disabled": true
+            },
+            {
               "key": "limite",
               "value": "1",
               "description": "",
@@ -3889,7 +3895,7 @@
             }
           ]
         },
-        "description": "## Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva\n\nSolo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCoincidenciasDeSocios` |\n| **Ruta** | `GET /api/v1/socios/coincidencias` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero\n\nSolo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es duena, representante o usuaria del negocio, y no puede decidir.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCoincidenciasDeSocios` |\n| **Ruta** | `GET /api/v1/socios/coincidencias` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3935,7 +3941,7 @@
       ]
     },
     {
-      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, para decidirla",
+      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
       "request": {
         "method": "GET",
         "header": [
@@ -3962,7 +3968,7 @@
             }
           ]
         },
-        "description": "## Una coincidencia sin resolver, para decidirla\n\nSolo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verCoincidenciaDeSocio` |\n| **Ruta** | `GET /api/v1/socios/coincidencias/{cribadoId}` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla\n\nSolo `OFICIAL_CUMPLIMIENTO`. Descartada, liberada o de un expediente rechazado → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verCoincidenciaDeSocio` |\n| **Ruta** | `GET /api/v1/socios/coincidencias/{cribadoId}` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -4008,7 +4014,7 @@
       ]
     },
     {
-      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio",
+      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
       "request": {
         "method": "GET",
         "header": [
@@ -4042,7 +4048,7 @@
             }
           ]
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio\n\nSolo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarParticipacionEnExpediente` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/participacion/{usuarioId}` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio\n\nSolo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarParticipacionEnExpediente` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/participacion/{usuarioId}` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -4052,7 +4058,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 404];",
+              "const esperadas = [200, 401, 403, 404, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

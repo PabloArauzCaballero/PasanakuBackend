@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Persona;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Pedido;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Representante;
@@ -12,6 +13,7 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -33,6 +35,7 @@ public class CribarExpediente {
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final CargaDelExpedienteRepositorio carga;
+    private final ControlesEnListasRepositorio controles;
     private final ExpedientesDeSocio lectura;
     private final AccesosDeIdentidad identidad;
     private final CribadoDeCumplimiento cribado;
@@ -42,6 +45,7 @@ public class CribarExpediente {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             CargaDelExpedienteRepositorio carga,
+            ControlesEnListasRepositorio controles,
             ExpedientesDeSocio lectura,
             AccesosDeIdentidad identidad,
             CribadoDeCumplimiento cribado,
@@ -49,6 +53,7 @@ public class CribarExpediente {
         this.tx = tx;
         this.expedientes = expedientes;
         this.carga = carga;
+        this.controles = controles;
         this.lectura = lectura;
         this.identidad = identidad;
         this.cribado = cribado;
@@ -85,6 +90,19 @@ public class CribarExpediente {
                         clave)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         int guardado = tx.en(ctx, dsl -> {
+            // Se anota siempre: si mientras tanto cambio el representante, lo que se encontro no se pierde (R-PUB-35).
+            controles.anotar(
+                    dsl,
+                    new ControlEnListas.Nuevo(
+                            socioId,
+                            resultado.cribadoId(),
+                            true,
+                            f.razonSocial(),
+                            f.nit(),
+                            f.representanteLegalId(),
+                            resultado.resultado(),
+                            resultado.listasSimuladas()),
+                    ahora());
             int n = mismaEmpresa(f, expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado))
                     ? expedientes.guardarCribado(
                             dsl,
@@ -97,6 +115,7 @@ public class CribarExpediente {
                     : 0;
             if (n == 1) {
                 carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.CRIBADO, ahora());
+                controles.observarSiEstaFrenado(dsl, socioId, ahora());
             }
             return n;
         });
@@ -133,6 +152,18 @@ public class CribarExpediente {
                         propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
+            controles.anotar(
+                    dsl,
+                    new ControlEnListas.Nuevo(
+                            f.socioId(),
+                            r.cribadoId(),
+                            false,
+                            b.nombre(),
+                            b.documento(),
+                            null,
+                            r.resultado(),
+                            r.listasSimuladas()),
+                    ahora());
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (mismaEmpresa(f, actual) && !CU143AltaDeSocioConKyb.yaResuelto(actual)) {
                 carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado(), r.listasSimuladas());

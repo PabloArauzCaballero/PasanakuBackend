@@ -18,17 +18,27 @@ public final class MapeoDeCoincidencias {
 
     public static CoincidenciaDeSocio coincidencia(bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio c) {
         return new CoincidenciaDeSocio(
-                c.cribadoId(),
-                c.socioId(),
-                c.razonSocial(),
-                c.delNegocio() ? CoincidenciaDeSocio.SobreEnum.NEGOCIO : CoincidenciaDeSocio.SobreEnum.BENEFICIARIO,
-                c.nombre(),
-                c.documentoEnmascarado(),
-                c.esperaDatos()
-                        ? CoincidenciaDeSocio.EstadoEnum.ESPERA_DATOS
-                        : CoincidenciaDeSocio.EstadoEnum.POR_RESOLVER,
-                c.intervine(),
-                c.listasSimuladas(),
-                c.desde());
+                        c.cribadoId(),
+                        c.socioId(),
+                        c.razonSocial(),
+                        c.delNegocio()
+                                ? CoincidenciaDeSocio.SobreEnum.NEGOCIO
+                                : CoincidenciaDeSocio.SobreEnum.BENEFICIARIO,
+                        c.nombre(),
+                        c.documentoEnmascarado(),
+                        estado(c),
+                        c.intervine(),
+                        c.listasSimuladas(),
+                        c.desde())
+                .laConfirme(c.laConfirme());
+    }
+
+    private static CoincidenciaDeSocio.EstadoEnum estado(bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio c) {
+        if (c.confirmada()) {
+            return CoincidenciaDeSocio.EstadoEnum.CONFIRMADA;
+        }
+        return c.esperaDatos()
+                ? CoincidenciaDeSocio.EstadoEnum.ESPERA_DATOS
+                : CoincidenciaDeSocio.EstadoEnum.POR_RESOLVER;
     }
 }

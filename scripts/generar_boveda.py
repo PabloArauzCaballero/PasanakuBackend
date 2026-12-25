@@ -176,6 +176,8 @@ POR_MODULO = {
     ("14", "categoria_id"): "categoria_comercial",
     # MKT Ola 2 (CU-143): mismo mapa que modelo.py.
     ("14", "representante_legal_id"): "usuario",
+    ("14", "representante_id"): "usuario",
+    ("14", "usuario_dueno_id"): "usuario",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(

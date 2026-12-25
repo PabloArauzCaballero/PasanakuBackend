@@ -1002,8 +1002,12 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - resueltoEn: DateTime
     - claveIdempotencia: String
     - creadoEn: DateTime
+    - liberadoPor: UUID
+    - liberadoEn: DateTime
+    - motivoLiberacion: String
     --
     + resolver(oficial, decision)
+    + liberar(oficial, motivo)
   }
 
   ReglaCumplimiento "1" *-- "0..*" AlertaCumplimiento
@@ -2027,6 +2031,9 @@ entity "cribado_contraparte" as cribcon {
   resuelto_en : TIMESTAMPTZ <<NULL>>
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creado_en : TIMESTAMPTZ
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL>>
+  motivo_liberacion : VARCHAR(1000) <<NULL>>
 }
 
 note bottom of cribcon

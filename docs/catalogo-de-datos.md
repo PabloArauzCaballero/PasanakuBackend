@@ -2660,10 +2660,13 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 - `resuelto_en`: cuándo se resolvió.
 - `clave_idempotencia`: la clave del pedido; reintentar devuelve el mismo cribado.
 - `creado_en`: cuándo se cribó.
+- `liberado_por`: el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14).
+- `liberado_en`: cuándo; vacío mientras el negocio sigue frenado.
+- `motivo_liberacion`: por qué. Solo lo ve cumplimiento.
 
 **Casos de uso que la nombran.** CU-143 Dar de alta un socio comercial con su expediente KYB
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`, `ck_cribado_contraparte_liberado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2680,6 +2683,9 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `resuelto_en` | TIMESTAMPTZ | cuándo se resolvió. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | la clave del pedido; reintentar devuelve el mismo cribado. | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | cuándo se cribó. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `liberado_por` | UUID | el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14). | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `liberado_en` | TIMESTAMPTZ | cuándo; vacío mientras el negocio sigue frenado. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_liberacion` | VARCHAR(1000) | por qué. Solo lo ve cumplimiento. | VARCHAR(1000), opcional. | NINGUNA |
 
 ### `debida_diligencia`
 
@@ -3678,6 +3684,26 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `respuesta_url` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a respuesta. | VARCHAR(255), opcional. | NINGUNA |
 | `preparada_en` | TIMESTAMPTZ | Marca temporal o fecha de preparada en `requerimiento_autoridad`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `respondido_en` | TIMESTAMPTZ | Marca temporal o fecha de respondido en `requerimiento_autoridad`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `cumplimiento`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `revision_periodica_kyc`
 
@@ -10467,6 +10493,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
+- `usuario_dueno_id`: el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35).
 
 **Casos de uso que la nombran.** CU-143 Dar de alta un socio comercial con su expediente KYB
 
@@ -10487,6 +10514,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `declarado_por` | UUID | el operador que la cargó. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `declarado_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `sustituido_en` | TIMESTAMPTZ | cuándo dejó de valer; vacío mientras es parte de la declaración vigente. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `usuario_dueno_id` | UUID | el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35). | UUID, opcional, referencia a `usuario`. | NINGUNA |
 
 ### `campana_publicitaria`
 
@@ -10705,6 +10733,49 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
 | `referencia_id` | UUID | Identificador de referencia para el concepto de referencia en `conversion_anuncio`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `ocurrida_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrida en `conversion_anuncio`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `cribado_de_socio`
+
+**Qué es.** cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
+
+**Para qué sirve**: que una coincidencia no desaparezca. Sin resolver, o confirmada y sin liberar, frena al negocio aunque después cambien el dueño, el representante o los datos (R-PUB-35).
+
+**Por qué existe.** el expediente guarda un solo resultado, el del control vigente. Cambiar a la persona lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidencia confirmada.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `sobre`: `NEGOCIO` (con su representante) o `BENEFICIARIO`.
+- `nombre`: a quién se controló. Dato personal: no va a bitácoras.
+- `documento`: su documento o NIT; hacia afuera sale enmascarado.
+- `representante_id`: quién era el representante legal cuando se hizo; vacío en el de un beneficiario.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez.
+- `listas_simuladas`: si salió de listas inventadas para pruebas.
+- `resuelto_por`: el oficial de cumplimiento que la resolvió; no aprueba a este negocio.
+- `resuelto_en`: cuándo.
+- `liberado_por`: el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento.
+- `liberado_en`: cuándo; vacío mientras frena.
+- `creado_en`: cuándo se hizo el control.
+
+**Casos de uso que la nombran.** CU-143 Dar de alta un socio comercial con su expediente KYB
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `socio_comercial`. Reglas nombradas: `ck_cribado_de_socio_liberado`, `ix_cribado_de_socio_abiertos`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `socio_comercial_id` | UUID | el negocio. | UUID, obligatoria, referencia a `socio_comercial`, índice b-tree. | NINGUNA |
+| `cribado_id` | UUID | el cribado de cumplimiento, por valor; una fila por cada uno. | UUID, obligatoria, restricción única. | NINGUNA |
+| `sobre` | VARCHAR(12) | `NEGOCIO` (con su representante) o `BENEFICIARIO`. | VARCHAR(12), obligatoria. | NINGUNA |
+| `nombre` | VARCHAR(150) | a quién se controló. Dato personal: no va a bitácoras. | VARCHAR(150), obligatoria. | NINGUNA |
+| `documento` | VARCHAR(20) | su documento o NIT; hacia afuera sale enmascarado. | VARCHAR(20), obligatoria, sensibilidad personal. | PERSONAL |
+| `representante_id` | UUID | quién era el representante legal cuando se hizo; vacío en el de un beneficiario. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez. | VARCHAR(25), obligatoria. | NINGUNA |
+| `listas_simuladas` | BOOLEAN | si salió de listas inventadas para pruebas. | BOOLEAN, opcional. | NINGUNA |
+| `resuelto_por` | UUID | el oficial de cumplimiento que la resolvió; no aprueba a este negocio. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `liberado_por` | UUID | el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `liberado_en` | TIMESTAMPTZ | cuándo; vacío mientras frena. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | cuándo se hizo el control. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `cuenta_publicitaria`
 
@@ -11537,7 +11608,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-144 Cargar el catálogo de un socio · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`) · CU-147 Gestionar los productos del socio · CU-168 Administrar las sucursales del socio
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `actuacion_expediente_kyb`, `anunciante`, `beneficiario_final_socio`, `compra_a_aliado`, `documento_socio_comercial`, `expediente_kyb_socio`, `importacion_catalogo`, `paquete_asignado_socio`, `publicacion_comercial`, `representante_socio_comercial`, `resena_compra`, `sucursal_socio`, `sugerencia_socio`. Reglas nombradas: `ix_socio_comercial_busqueda`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `actuacion_expediente_kyb`, `anunciante`, `beneficiario_final_socio`, `compra_a_aliado`, `cribado_de_socio`, `documento_socio_comercial`, `expediente_kyb_socio`, `importacion_catalogo`, `paquete_asignado_socio`, `publicacion_comercial`, `representante_socio_comercial`, `resena_compra`, `sucursal_socio`, `sugerencia_socio`. Reglas nombradas: `ix_socio_comercial_busqueda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

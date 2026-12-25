@@ -31,7 +31,7 @@ public class CribadosRepositorio {
         return dsl.fetchOptional(
                         """
                         SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en
+                               resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE clave_idempotencia = ?
                         """,
@@ -43,7 +43,7 @@ public class CribadosRepositorio {
         return dsl.fetchOptional(
                         """
                         SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en
+                               resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE id = ?
                         """,
@@ -56,7 +56,7 @@ public class CribadosRepositorio {
         return dsl.fetchOptional(
                         """
                         SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en
+                               resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE id = ? FOR UPDATE
                         """,
@@ -113,6 +113,28 @@ public class CribadosRepositorio {
                 .map(f -> f.get("resuelto_por", UUID.class));
     }
 
+    /** Levanta el freno de una confirmada, una sola vez: la precondicion va en la escritura (y en R-UIF-14). */
+    public boolean liberar(DSLContext dsl, UUID id, String motivo, UUID oficial, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.cribado_contraparte
+                           SET liberado_por = ?, liberado_en = ?::timestamptz, motivo_liberacion = ?
+                         WHERE id = ? AND resultado = 'CONFIRMADA' AND liberado_en IS NULL
+                        """,
+                        oficial,
+                        ahora,
+                        motivo,
+                        id)
+                == 1;
+    }
+
+    public Optional<UUID> liberadoPor(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(
+                        "SELECT liberado_por FROM cumplimiento.cribado_contraparte WHERE id = ? AND liberado_por IS NOT NULL",
+                        id)
+                .map(f -> f.get("liberado_por", UUID.class));
+    }
+
     private static FichaDeCribado ficha(Record f) {
         return new FichaDeCribado(
                 f.get("id", UUID.class),
@@ -123,6 +145,7 @@ public class CribadosRepositorio {
                 // NULL = de antes de la marca: nunca hubo una fuente real, asi que se lee como simulado.
                 !Boolean.FALSE.equals(f.get("listas_simuladas", Boolean.class)),
                 f.get("resuelto_en", OffsetDateTime.class),
-                f.get("creado_en", OffsetDateTime.class));
+                f.get("creado_en", OffsetDateTime.class),
+                f.get("liberado_en", OffsetDateTime.class));
     }
 }

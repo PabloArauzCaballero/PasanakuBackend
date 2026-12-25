@@ -59,7 +59,8 @@ public interface AccesosDeIdentidad {
             String correoEnmascarado,
             String nivelKyc,
             EstadoDeAcceso acceso,
-            OffsetDateTime invitacionVenceEn) {
+            OffsetDateTime invitacionVenceEn,
+            boolean personalInterno) {
 
         /** «Maria Fernanda», «Quispe Rojas» → «Maria Q.»: lo minimo para reconocer a alguien (regla 90.1.8). */
         public String nombreCorto() {

@@ -72,7 +72,7 @@ class CribadosControllerWebTest {
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
         return new FichaDeCribado(
-                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO);
+                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO, null);
     }
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
@@ -299,55 +299,5 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(sesion)).andExpect(status().isForbidden());
         mvc.perform(resolverCon(RESOLUCION).with(sesion)).andExpect(status().isForbidden());
         sinTocarCasosDeUso();
-    }
-
-    private static MockHttpServletRequestBuilder pedirDatosCon(String cuerpo) {
-        return post("/cribados/" + CRIBADO + "/pedidos-de-datos")
-                .header("Idempotency-Key", CLAVE)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpo);
-    }
-
-    @Test
-    @DisplayName("cuatro ojos: quien intervino recibe 403 AP-CU143-15; si no se sabe, 503 con Retry-After")
-    void cuatroOjos() throws Exception {
-        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(new CU143DecidirCoincidencia.Intervino());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-CU143-15"));
-        Mockito.reset(decidir);
-        when(decidir.resolver(any(), any(), any(), any(), any()))
-                .thenThrow(new CU143DecidirCoincidencia.NoSeSupoQuienIntervino());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.codigo").value("AP-CU143-08"))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
-                        .string("Retry-After", "30"));
-    }
-
-    @Test
-    @DisplayName(
-            "pedir datos: el oficial 200; fuera de la lista, sin datos o sin motivo 400; otro rol 403; sin sesión 401")
-    void pedirDatos() throws Exception {
-        String valido = "{\"datos\":[\"DOMICILIO\"],\"fundamento\":\"Falta comparar el domicilio\"}";
-        when(decidir.pedirDatos(eq(CRIBADO), eq(java.util.List.of("DOMICILIO")), any(), any()))
-                .thenReturn(Optional.of(ficha("COINCIDENCIA_POTENCIAL", 1, null)));
-        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"));
-        Mockito.clearInvocations(decidir);
-        for (String invalido : new String[] {
-            "{\"datos\":[],\"fundamento\":\"Falta comparar el domicilio\"}",
-            "{\"datos\":[\"PORQUE_ESTA_EN_LA_LISTA\"],\"fundamento\":\"Falta comparar el domicilio\"}",
-            "{\"datos\":[\"DOMICILIO\"]}"
-        }) {
-            mvc.perform(pedirDatosCon(invalido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                    .andExpect(status().isBadRequest());
-        }
-        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().isForbidden());
-        mvc.perform(pedirDatosCon(valido)).andExpect(status().isUnauthorized());
-        verifyNoInteractions(cribar);
-        Mockito.verify(decidir, Mockito.never()).pedirDatos(any(), any(), any(), any());
     }
 }

@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_4744814
+PASS  7 crear un paquete -> 201 E7_2359573
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -101,9 +101,9 @@ PASS  12 mira las sucursales -> 200
 PASS  12 ve solo la suya 
 PASS  12 no toca la ajena -> 403 AP-CU168-01
 PASS  12 limitado a una sucursal no ve la billetera, aunque Ventas la incluya -> 403 AP-CU148-01
-PASS  12 no se le puede dar BILLETERA_VER -> 422 AP-CU145-16
-PASS  12 no se le puede dar BILLETERA_RETIRAR -> 422 AP-CU145-16
-PASS  12 no se le puede dar CUENTA_BANCARIA_GESTIONAR -> 422 AP-CU145-16
+PASS  12 no se le puede dar BILLETERA_VER -> 422 AP-CU145-17
+PASS  12 no se le puede dar BILLETERA_RETIRAR -> 422 AP-CU145-17
+PASS  12 no se le puede dar CUENTA_BANCARIA_GESTIONAR -> 422 AP-CU145-17
 PASS  12 no confirma la entrega de otra sucursal -> 404 AP-VAL-05
 PASS  12 la ruta anterior no admite la sesion del portal -> 403 AP-SEG-01
 PASS  12 ni la ve -> 404 AP-VAL-05
@@ -155,7 +155,7 @@ PASS  13 sigue en A con la misma sesion -> 200
 PASS  16 la bandeja dice que B quedo sin administrador 
 PASS  16 el operador la ve sin rol -> 200 
 PASS  16 con una version vieja no pasa -> 409 AP-CU145-12
-PASS  16 dinero con sucursales elegidas no pasa -> 422 AP-CU145-16
+PASS  16 dinero con sucursales elegidas no pasa -> 422 AP-CU145-17
 PASS  16 la administradora de A no puede hacerlo en B -> 404 AP-VAL-05
 PASS  16 un paso: rol y enlace -> 200 
 PASS  16 le mandamos el enlace 
@@ -197,6 +197,24 @@ PASS  14 ya no esta en la bandeja -> 404 AP-VAL-05
 PASS  14 fuente caida: falla cerrado -> 503 AP-CU143-08
 PASS  14 fuente caida: no queda ningun resultado y sigue faltando 
 
+### Freno por coincidencia confirmada
+PASS  18 el control encuentra a la duena declarada -> 200 
+PASS  18 el oficial la confirma -> 200 
+PASS  18 el negocio queda frenado 
+PASS  18 declaran a otra duena -> 200 
+PASS  18 y el control nuevo sale limpio -> 200 
+PASS  18 sigue frenado: la confirmada no se borra 
+PASS  18 no se aprueba -> 409 AP-CU143-05
+PASS  18 y dice por que 
+PASS  18 quien vende no lo libera -> 403 AP-SEG-01
+PASS  18 un oficial que administra ese negocio tampoco -> 403 AP-CU143-15
+PASS  18 el oficial la ve entre las que frenan 
+PASS  18 un oficial ajeno lo libera, con motivo -> 200 
+PASS  18 repetirlo no hace nada nuevo -> 200 
+PASS  18 sale un solo aviso, sin el motivo 
+PASS  18 deja de frenar y quien aprueba ve que hubo una 
+PASS  18 tres pedidos de datos con la misma clave son uno 
+
 ### El chat se entera por Kafka (servicio conversaciones real)
 PASS  15 la administradora ve la bandeja -> 200 
 PASS  15 pasar a ATENCION -> 200 
@@ -216,6 +234,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-195 de 195 PASS · fallas: ninguna
-
-Nota: despues de esta corrida el codigo AP-CU145-16 (dinero con sucursales) paso a ser AP-CU145-17, porque #977 ya usaba el 16.
+211 de 211 PASS · fallas: ninguna

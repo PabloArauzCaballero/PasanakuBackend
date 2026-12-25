@@ -112,7 +112,8 @@ public class CU143ResolverCribado {
                             Map.of(
                                     "cribadoId", cribadoId.toString(),
                                     "referenciaId", resuelto.referenciaId().toString(),
-                                    "resultado", resuelto.resultado()),
+                                    "resultado", resuelto.resultado(),
+                                    "resueltoPor", ctx.usuarioId().toString()),
                             BitacoraDeCribados.correlacion(ctx)));
             return Optional.of(resuelto);
         });

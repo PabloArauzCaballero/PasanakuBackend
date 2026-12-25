@@ -28,6 +28,7 @@ export 'package:aportaya_cliente_publicidad/src/model/categoria_resumida.dart';
 export 'package:aportaya_cliente_publicidad/src/model/cercania_de_la_oferta.dart';
 export 'package:aportaya_cliente_publicidad/src/model/codigo_de_entrega.dart';
 export 'package:aportaya_cliente_publicidad/src/model/coincidencia_de_socio.dart';
+export 'package:aportaya_cliente_publicidad/src/model/coincidencia_del_expediente.dart';
 export 'package:aportaya_cliente_publicidad/src/model/conjunto.dart';
 export 'package:aportaya_cliente_publicidad/src/model/criterio_de_beneficiario.dart';
 export 'package:aportaya_cliente_publicidad/src/model/dinero.dart';

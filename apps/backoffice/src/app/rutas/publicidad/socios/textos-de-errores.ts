@@ -6,7 +6,7 @@ export const erroresSocios: Readonly<Record<string, string>> = {
   'AP-CU143-03': 'Ese archivo no es un PDF, JPG ni PNG de verdad. Subí el documento escaneado o fotografiado.',
   'AP-CU143-04': 'La identidad de esa persona todavía no está verificada. Tiene que completarla en la app antes de representar al negocio.',
   'AP-CU143-05': 'Faltan requisitos para aprobar: revisá la lista de lo que falta.',
-  'AP-CU143-06': 'Vos cargaste datos de este expediente: lo tiene que aprobar otro operador.',
+  'AP-CU143-06': 'Cargaste datos de este alta, sos parte del negocio o resolviste una coincidencia suya: lo decide otra persona.',
   'AP-CU143-07': 'Ese expediente ya fue resuelto por otra persona. Actualizá la ficha.',
   'AP-CU143-08': 'Un servicio del que depende la decisión no respondió. No se cambió nada: probá de nuevo en un momento.',
   'AP-CU144-01': 'La planilla no se pudo leer: tiene que ser CSV o XLSX con los encabezados de la plantilla y hasta 500 filas.',

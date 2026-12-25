@@ -4512,6 +4512,7 @@ components:
         nivelKyc: { type: string, enum: [NINGUNO, BASICO, INTERMEDIO, COMPLETO] }
         estadoDeAcceso: { type: string, enum: [INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO, SIN_ACCESO] }
         invitacionVenceEn: { type: [string, 'null'], format: date-time }
+        personalInterno: { type: boolean, description: 'true = es del equipo de AportaYa: no se designa como representante. Solo en `consultarAccesosDeSocio`; `buscarPersonaParaSocio` no lo encuentra' }
     SalidaInvitacionDeSocio:
       type: object
       additionalProperties: false

@@ -14,7 +14,8 @@
  "campos": {
   "cribadoId": "uuid del cribado resuelto (Cribado.cribadoId)",
   "referenciaId": "uuid de lo cribado (el expediente o el socio que pidio publicidad)",
-  "resultado": "CONFIRMADA | DESCARTADA (nunca SIN_COINCIDENCIA ni COINCIDENCIA_POTENCIAL: esos no se publican)"
+  "resultado": "CONFIRMADA | DESCARTADA (nunca SIN_COINCIDENCIA ni COINCIDENCIA_POTENCIAL: esos no se publican)",
+  "resueltoPor": "uuid del oficial que resolvio: publicidad no lo deja aprobar a ese negocio (R-PUB-35)"
  },
  "consumidorExige": [
   "cribadoId",
@@ -24,13 +25,18 @@
  "ejemplo": {
   "cribadoId": "d0000000-0000-4000-8000-0000000000a1",
   "referenciaId": "d0000000-0000-4000-8000-0000000000a2",
-  "resultado": "CONFIRMADA"
+  "resultado": "CONFIRMADA",
+  "resueltoPor": "d0000000-0000-4000-8000-0000000000a3"
  },
  "garantias": [
-  "la carga es exactamente {cribadoId, referenciaId, resultado}: sin claves de mas (additionalProperties=false)",
+  "la carga es exactamente {cribadoId, referenciaId, resultado, resueltoPor}: sin claves de mas (additionalProperties=false)",
   "publicidad procesa UNA vez por event_id (entrega at-least-once, regla 98.3.4): el mismo evento dos veces no mueve el expediente dos veces",
   "un resultado fuera de {CONFIRMADA, DESCARTADA}, un uuid mal formado o una clave faltante se rechaza sin tocar la base y va a la cola muerta",
-  "el evento no lleva nombres, documentos ni el fundamento de la resolucion (deber de reserva, regla 90.2)"
+  "el evento no lleva nombres, documentos ni el fundamento de la resolucion (deber de reserva, regla 90.2)",
+  "resueltoPor es aditivo (E7, 2026-12-25): un aviso emitido antes no lo trae y publicidad lo aplica igual",
+  "CONFIRMADA frena al negocio hasta cumplimiento.cribado_liberado; un aviso resuelto por alguien del negocio lo rechaza la base y va a la cola muerta"
  ],
- "consumidorUsaSiViene": []
+ "consumidorUsaSiViene": [
+  "resueltoPor"
+ ]
 }

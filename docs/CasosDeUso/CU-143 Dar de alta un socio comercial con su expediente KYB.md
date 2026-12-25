@@ -73,12 +73,14 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
 | 6a | El cribado da `COINCIDENCIA_POTENCIAL` | El expediente queda `OBSERVADO`; el oficial la ve en su bandeja, mira el alta y la descarta o la confirma con motivo y evidencia (`resolverCribado`); el evento `cumplimiento.cribado_resuelto` lo actualiza |
 | 6a.1 | Al oficial no le alcanza lo que hay | Pide datos de una lista cerrada (`pedirDatosDeCribado`): la coincidencia sigue pendiente y el expediente queda `OBSERVADO` diciendo qué falta, nunca por qué |
-| 6a.2 | El oficial abrió, cargó o envió ese expediente | 403 `AP-CU143-15`; la resuelve otra persona. Si no se puede saber quién intervino, 503 y nada cambia |
+| 6a.2 | El oficial abrió, cargó o envió ese expediente, o es dueño, representante o usuario activo del negocio | 403 `AP-CU143-15`; la resuelve otra persona. Si no se puede saber quién intervino, 503 y nada cambia |
+| 6a.3 | El oficial la confirma | El negocio queda frenado (R-PUB-35): no se aprueba ni vende. Cambiar al dueño, al representante o los datos no la borra: el control nuevo se suma y quien aprueba ve los dos |
+| 6a.4 | El oficial levanta el freno (`liberarCribado`) | Con motivo y evidencia, y otra persona que la que la confirmó (si no, 403 `AP-CU143-15`); la coincidencia sigue confirmada y liberada, con quién y cuándo. Sin segunda persona, el negocio sigue frenado. Sin confirmar, o ya liberada por otro, 409 `AP-CU143-16` |
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
-| 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
+| 8b | Resuelve quien abrió el expediente o cargó algo en él, quien es parte del negocio, o quien resolvió o liberó una coincidencia suya | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30, R-PUB-35) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
 | 8d | Otra persona cambió el expediente, o reemplazó un documento, mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
 
@@ -95,7 +97,7 @@ Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpediente
 (`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
 `declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`).
 Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte` (`SERVICIO_PUBLICIDAD`), `consultarCribado`,
-`resolverCribado` y `pedirDatosDeCribado` (`OFICIAL_CUMPLIMIENTO`). Sus pruebas viven en ese servicio (`CU143DecidirCoincidenciaTest`):
+`resolverCribado`, `pedirDatosDeCribado` y `liberarCribado` (`OFICIAL_CUMPLIMIENTO`). Sus pruebas viven en ese servicio (`CU143DecidirCoincidenciaTest`):
 un oficial ajeno al expediente descarta y queda quién, cuándo, por qué y con qué evidencia; si pide datos, la
 coincidencia sigue pendiente y viaja qué falta, no por qué.
 
@@ -127,6 +129,7 @@ export const ErroresCU143 = {
   VERSION_DESACTUALIZADA: 'AP-CU143-13',
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
   INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-15',
+  NADA_QUE_LIBERAR: 'AP-CU143-16',
 } as const
 ```
 
@@ -137,7 +140,7 @@ export const ErroresCU143 = {
 | `ARCHIVO_NO_ADMITIDO` | El tipo real del archivo no es PDF, JPEG ni PNG |
 | `REPRESENTANTE_SIN_KYC` | El representante no tiene el KYC aprobado |
 | `EXPEDIENTE_INCOMPLETO` | Falta documento, KYC, cribado limpio o cuenta verificada para aprobar |
-| `APRUEBA_QUIEN_ABRIO` | Quien abrió el expediente o cargó algo en él intenta resolverlo |
+| `APRUEBA_QUIEN_ABRIO` | Lo resuelve quien lo abrió o cargó, quien es parte del negocio o quien resolvió su coincidencia |
 | `EXPEDIENTE_YA_RESUELTO` | El expediente ya está aprobado o rechazado |
 | `DEPENDENCIA_NO_DISPONIBLE` | identidad, cumplimiento o nucleo-financiero no respondieron |
 | `SOLO_SERVICIO` | `cribarContraparte` con un token que no es de servicio |
@@ -146,7 +149,8 @@ export const ErroresCU143 = {
 | `REPRESENTANTE_SIN_NOMBRE` | cumplimiento recibió a una persona sin nombre: no se da por limpio a quien no se cotejó |
 | `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
-| `INTERVINO_EN_EL_EXPEDIENTE` | Quien abrió, cargó o envió el expediente intenta resolver su coincidencia |
+| `INTERVINO_EN_EL_EXPEDIENTE` | Quien abrió, cargó o envió el expediente, o es parte del negocio, intenta resolver o liberar su coincidencia |
+| `NADA_QUE_LIBERAR` | La coincidencia no está confirmada o ya la liberó otra persona |
 
 ## Descomposición atómica
 
@@ -158,6 +162,9 @@ export const ErroresCU143 = {
 | Molécula | `KycPorHttp`, `CribadoPorHttp`, `CuentaDelNegocioPorHttp` | Clientes con timeout y circuit breaker; fallan cerrado |
 | Átomo | `BeneficiarioFinal`, `PasoDelAlta` | La cascada de beneficiarios y en qué paso está el alta |
 | Organismo | `CU143AltaDeSocioConKyb` | Abre y resuelve, con la activación en la misma transacción |
+| Átomo | `NombreDePersona` | Reconoce a un dueño declarado entre el personal: las mismas palabras, al menos dos |
+| Molécula | `ControlesEnListasRepositorio` | Todos los controles del negocio, no solo el vigente |
+| Organismo | `PartesDelNegocio` | Si quien va a decidir es dueño, representante o usuario del negocio |
 | Organismo | `CargarExpediente`, `CribarExpediente` | Editar, representante, beneficiarios, revisión y cribados |
 | Página | Backoffice «Socios · expedientes» | Bandeja, ficha, documentos, cribado y decisión |
 
@@ -165,7 +172,7 @@ export const ErroresCU143 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto` y `cumplimiento.cribado_datos_pedidos` (outbox, los consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
+| `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto`, `cumplimiento.cribado_liberado` y `cumplimiento.cribado_datos_pedidos` (outbox, los consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
 
 ## Interfaz
 
@@ -177,11 +184,11 @@ export const ErroresCU143 = {
 ## Restricciones aplicables
 
 `R-PUB-12` (activo solo con expediente aprobado, cuatro ojos) · `R-PUB-13` (un documento vigente
-por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios finales) · `R-UIF-14` (cribado resuelto con autor y fecha).
+por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios finales) · `R-PUB-35` (una confirmada frena al negocio; quien es parte no decide) · `R-UIF-14` (cribado resuelto con autor y fecha).
 
 ## Evidencia que deja
 
-[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[beneficiario_final_socio]] ·
+[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
 [[documento_socio_comercial]] · [[cribado_contraparte]] ·
 [[socio_comercial]] · [[representante_socio_comercial]].
 

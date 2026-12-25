@@ -4,6 +4,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import { AvisoDeListasSimuladas } from './aviso-de-listas-simuladas'
+import { CoincidenciasDelAlta } from './coincidencias-del-alta'
 import { accionesDeExpediente } from './dominio/expedientes'
 import { traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { ExpedienteDeSocio, ResultadoDeCribado } from './dominio/tipos'
@@ -19,7 +20,7 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
 @Component({
   selector: 'ap-seccion-de-cribado',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisoDeListasSimuladas, Boton, ChipEstado, ErrorDeEnvio],
+  imports: [AvisoDeListasSimuladas, CoincidenciasDelAlta, Boton, ChipEstado, ErrorDeEnvio],
   template: `
     <h2 class="titulo">{{ t.ficha.cribado }}</h2>
     <ap-aviso-de-listas-simuladas [expediente]="expediente()" />
@@ -33,6 +34,7 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
         }
       </ul>
     }
+    <ap-coincidencias-del-alta [expediente]="expediente()" />
     @if (conCoincidencia()) { <p class="nota">{{ t.ficha.reservaCribado }}</p> }
     @if (editable() && porCribar()) {
       <ap-error-de-envio [error]="error()" />

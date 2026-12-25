@@ -12,6 +12,7 @@ import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio.Tope;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.PartesDelNegocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -28,6 +29,7 @@ public class ApoyoDeUsuariosDelSocio {
 
     private final RolesDelSocio roles;
     private final UsuariosDelSocioRepositorio usuarios;
+    private final PartesDelNegocioRepositorio partes;
     private final AccesosDeIdentidad identidad;
     private final LimitesDelPaquete limites;
     private final BitacoraDelSocio bitacora;
@@ -36,12 +38,14 @@ public class ApoyoDeUsuariosDelSocio {
     public ApoyoDeUsuariosDelSocio(
             RolesDelSocio roles,
             UsuariosDelSocioRepositorio usuarios,
+            PartesDelNegocioRepositorio partes,
             AccesosDeIdentidad identidad,
             LimitesDelPaquete limites,
             BitacoraDelSocio bitacora,
             Reloj reloj) {
         this.roles = roles;
         this.usuarios = usuarios;
+        this.partes = partes;
         this.identidad = identidad;
         this.limites = limites;
         this.bitacora = bitacora;
@@ -53,7 +57,13 @@ public class ApoyoDeUsuariosDelSocio {
             VinculoDelSocio vinculo, Optional<Persona> persona, Optional<Boolean> enviada, boolean esMio) {}
 
     AccesoDelSocio administrador(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operador) {
-        return roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
+        AccesoDelSocio quien =
+                roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
+        if (quien.esOperador() && partes.esParte(dsl, socioId, ctx.usuarioId())) {
+            throw ErrorDeSocio.rolInsuficiente(
+                    "AP-CU145-03"); // R-PUB-35: desde AportaYa no se administra el negocio propio
+        }
+        return quien;
     }
 
     /** Igual, para sumar a alguien: el operador da accesos recien con el negocio aprobado y su paquete habilitado. */

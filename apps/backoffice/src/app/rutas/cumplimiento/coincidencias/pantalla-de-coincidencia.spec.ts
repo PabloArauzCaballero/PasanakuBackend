@@ -21,8 +21,8 @@ async function abrir(p: Record<string, unknown> = {}) {
   await asentar(fixture)
   return { fixture, http }
 }
-function llenar(f: ComponentFixture<unknown>, decision: string, textos: string[]) {
-  ;(el(f).querySelector(`input[type=radio][value=${decision}]`) as HTMLInputElement).click()
+function llenar(f: ComponentFixture<unknown>, decision: string | null, textos: string[]) {
+  if (decision) (el(f).querySelector(`input[type=radio][value=${decision}]`) as HTMLInputElement).click()
   f.detectChanges()
   el(f).querySelectorAll('textarea').forEach((t, i) => {
     t.value = textos[i] ?? ''
@@ -115,6 +115,42 @@ describe('Coincidencias de negocios · CU-143', () => {
     await asentar(fixture)
     expect(textoDe(fixture)).toContain(mensaje)
     expect(el(fixture).querySelector('textarea')!.value).toBe('Es la misma persona de la lista')
+  })
+
+  it('confirmada · solo ofrece liberar, con motivo, evidencia y confirmación, y lo manda a su operación', async () => {
+    const { fixture, http } = await abrir({ estado: 'CONFIRMADA' })
+    expect(textoDe(fixture)).toContain(T.estado.CONFIRMADA)
+    expect(el(fixture).querySelector('input[type=radio]')).toBeNull()
+    enviar(fixture)
+    for (const m of [T.errores.fundamento, T.errores.evidencia]) expect(textoDe(fixture)).toContain(m)
+    llenar(fixture, null, ['Resolución judicial sintética', 'Expediente sintético 1'])
+    enviar(fixture)
+    http.expectNone(`${GW}/cribados/${ID}/liberacion`)
+    confirmar(fixture, 'Liberar negocio')
+    const p = http.expectOne(`${GW}/cribados/${ID}/liberacion`)
+    expect(p.request.body).toEqual({ fundamento: 'Resolución judicial sintética', evidencia: 'Expediente sintético 1' })
+    rechazar(p, 409, 'AP-CU143-16')
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.errores.yaLiberada)
+  })
+
+  it('confirmada por quien la mira · dice que la libera otra persona y no ofrece hacerlo', async () => {
+    const { fixture } = await abrir({ estado: 'CONFIRMADA', laConfirme: true })
+    expect(textoDe(fixture)).toContain(T.errores.laConfirmaste)
+    expect(el(fixture).querySelector('form')).toBeNull()
+  })
+
+  it('bandeja · el filtro pide al servidor las que frenan a un negocio', async () => {
+    const { fixture, http } = montar(BandejaDeCoincidencias, ['OFICIAL_CUMPLIMIENTO'])
+    http.expectOne((r) => r.url === `${GW}/socios/coincidencias` && !r.params.has('frenan')).flush({ items: [], proximoCursor: null })
+    await asentar(fixture)
+    const filtro = [...el(fixture).querySelectorAll('select')].find((s) => s.textContent?.includes(T.lista.filtro.frenan))!
+    filtro.value = 'si'
+    filtro.dispatchEvent(new Event('change'))
+    await asentar(fixture)
+    http.expectOne((r) => r.url === `${GW}/socios/coincidencias` && r.params.get('frenan') === 'true').flush({ items: [coincidencia({ estado: 'CONFIRMADA' })], proximoCursor: null })
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.estado.CONFIRMADA)
   })
 
   it('ya resuelta (404) y sin permiso (403) se dicen; un 500 ofrece reintentar', async () => {

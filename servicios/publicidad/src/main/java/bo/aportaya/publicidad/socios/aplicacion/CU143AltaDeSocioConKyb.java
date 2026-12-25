@@ -13,6 +13,7 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -37,6 +38,8 @@ public class CU143AltaDeSocioConKyb {
     private final ExpedienteKybRepositorio expedientes;
     private final ExpedientesDeSocio lectura;
     private final CargaDelExpedienteRepositorio carga;
+    private final ControlesEnListasRepositorio controles;
+    private final PartesDelNegocio partes;
     private final CuentaDelNegocio cuentas;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -46,6 +49,8 @@ public class CU143AltaDeSocioConKyb {
             ExpedienteKybRepositorio expedientes,
             ExpedientesDeSocio lectura,
             CargaDelExpedienteRepositorio carga,
+            ControlesEnListasRepositorio controles,
+            PartesDelNegocio partes,
             CuentaDelNegocio cuentas,
             Outbox outbox,
             Reloj reloj) {
@@ -53,6 +58,8 @@ public class CU143AltaDeSocioConKyb {
         this.expedientes = expedientes;
         this.lectura = lectura;
         this.carga = carga;
+        this.controles = controles;
+        this.partes = partes;
         this.cuentas = cuentas;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -137,6 +144,9 @@ public class CU143AltaDeSocioConKyb {
             throw new ErrorDeSocio(
                     400, "AP-VAL-01", "El motivo es obligatorio para observar o rechazar.", Map.of("campo", "motivo"));
         }
+        if (partes.es(socioId, ctx.usuarioId(), ctx)) {
+            throw ErrorDeSocio.rolInsuficiente("AP-CU143-06"); // R-PUB-35: ni un dueno, ni quien administra el negocio
+        }
         Cuenta cuenta = "APROBADO".equals(destino) ? cuentas.deSocio(socioId) : Cuenta.sinCuenta();
         if (cuenta.desenlace() == CuentaDelNegocio.Desenlace.NO_DISPONIBLE) {
             throw dependenciaCaida();
@@ -147,8 +157,9 @@ public class CU143AltaDeSocioConKyb {
                 throw ErrorDeSocio.versionVieja("AP-CU143-13");
             }
             if ("APROBADO".equals(destino)) {
-                if (carga.cargo(dsl, socioId, ctx.usuarioId())) {
-                    throw ErrorDeSocio.rolInsuficiente("AP-CU143-06"); // R-PUB-30: quien cargo algo tampoco aprueba
+                if (carga.cargo(dsl, socioId, ctx.usuarioId()) || controles.resolvio(dsl, socioId, ctx.usuarioId())) {
+                    // R-PUB-30 y 35: tampoco quien cargo algo, ni quien resolvio o libero una coincidencia
+                    throw ErrorDeSocio.rolInsuficiente("AP-CU143-06");
                 }
                 List<String> faltan = lectura.faltantes(dsl, actual, cuenta.estadoVerificacion());
                 if (!faltan.isEmpty()) {

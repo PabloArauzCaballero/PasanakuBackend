@@ -57,6 +57,7 @@ final class VistaDeExpediente {
                 "20",
                 Optional.empty(),
                 "DOCUMENTOS",
-                true);
+                true,
+                List.of());
     }
 }

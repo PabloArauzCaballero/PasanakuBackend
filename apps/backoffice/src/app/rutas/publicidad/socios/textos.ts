@@ -73,6 +73,14 @@ export const textosSocios = {
     titulo: 'Listas simuladas: no sirve como control real',
     detalle: 'El resultado se comparó con nombres inventados para pruebas. Este negocio no fue controlado contra las listas de verdad.',
   },
+  coincidencias: {
+    frenado: 'Negocio frenado por Cumplimiento',
+    frenadoDetalle: 'Hay una coincidencia confirmada en listas. Solo Cumplimiento lo libera; cambiar al dueño o al representante no alcanza.',
+    anterior: 'control anterior',
+    titulo: 'Lo que encontraron los controles',
+    estados: { SIN_RESOLVER: 'En revisión', CONFIRMADA: 'Confirmada: frena al negocio', LIBERADA: 'Confirmada y liberada', DESCARTADA: 'Descartada' },
+    cuando: { SIN_RESOLVER: 'Encontrada el', CONFIRMADA: 'Confirmada el', LIBERADA: 'Liberada el', DESCARTADA: 'Descartada el' },
+  },
   cribados: {
     SIN_COINCIDENCIA: 'Sin coincidencias',
     COINCIDENCIA_POTENCIAL: 'Coincidencia en revisión',
@@ -114,6 +122,8 @@ export const textosSocios = {
     CRIBADO: 'Cribado limpio en listas restrictivas',
     BENEFICIARIOS_FINALES: 'Beneficiarios finales declarados',
     CRIBADO_BENEFICIARIOS: 'Cribado limpio de los beneficiarios finales',
+    COINCIDENCIA_SIN_RESOLVER: 'Coincidencias de controles anteriores resueltas',
+    COINCIDENCIA_CONFIRMADA: 'Sin freno de Cumplimiento',
     CUENTA_BANCARIA_VERIFICADA: 'Cuenta bancaria verificada',
   } satisfies Record<Faltante, string>,
   decision: {

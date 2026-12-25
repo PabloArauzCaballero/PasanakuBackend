@@ -8,7 +8,7 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearBandeja } from '../compartido/bandeja-por-cursor'
 import { ListadoDeBandeja } from '../compartido/listado-de-bandeja'
 import { MarcoDeCumplimiento } from '../compartido/marco'
-import { cargadorDeCoincidencias, type CoincidenciaDeSocio } from './dominio/coincidencias'
+import { cargadorDeCoincidencias, TONO_DE_ESTADO, type CoincidenciaDeSocio, type EstadoDeCoincidencia } from './dominio/coincidencias'
 import { textosCoincidencias } from './textos'
 
 const T = textosCoincidencias.lista
@@ -37,7 +37,7 @@ const EXPORTABLES: ColumnaExportable<CoincidenciaDeSocio>[] = [
         <ng-template #celda let-c let-columna="columna">
           @switch (columna.clave) {
             @case ('sobre') { {{ sobre[$any(c).sobre] }} }
-            @case ('estado') { <ap-chip-estado [tono]="$any(c).estado === 'ESPERA_DATOS' ? 'info' : 'aviso'">{{ estado[$any(c).estado] }}</ap-chip-estado> }
+            @case ('estado') { <ap-chip-estado [tono]="tonoDe($any(c).estado)">{{ estado[$any(c).estado] }}</ap-chip-estado> }
             @case ('desde') { {{ fecha($any(c).desde) }} }
             @default { {{ c[columna.clave] }} }
           }
@@ -56,7 +56,8 @@ export class BandejaDeCoincidencias {
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly sobre: Record<string, string> = textosCoincidencias.sobre
   protected readonly estado: Record<string, string> = textosCoincidencias.estado
-  protected readonly bandeja = crearBandeja<CoincidenciaDeSocio>({ cargador: cargadorDeCoincidencias(), camposDeBusqueda: ['nombre', 'razonSocial'], opcionesPorPagina: [10, 25, 50] })
+  protected readonly tonoDe = (e: EstadoDeCoincidencia) => TONO_DE_ESTADO[e]
+  protected readonly bandeja = crearBandeja<CoincidenciaDeSocio>({ cargador: cargadorDeCoincidencias(), camposDeBusqueda: ['nombre', 'razonSocial'], opcionesPorPagina: [10, 25, 50], filtros: [{ nombre: 'frenan', etiqueta: T.filtro.etiqueta, opciones: [{ valor: 'si', texto: T.filtro.frenan }], textoTodos: T.filtro.porResolver }] })
   protected readonly identidad = (c: CoincidenciaDeSocio) => c.cribadoId
   protected readonly fecha = (iso: string) => formatearFecha(iso)
 

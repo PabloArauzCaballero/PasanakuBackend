@@ -17,7 +17,9 @@ import org.junit.jupiter.api.Test;
 /** CU-143 paso 6a · la bandeja del oficial, quien intervino y el pedido de datos, contra PostgreSQL real. */
 class CU143CoincidenciasTest extends BaseDeSocios {
 
-    private final CoincidenciasDeSocio coincidencias = new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio());
+    private CoincidenciasDeSocio coincidencias() {
+        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes);
+    }
 
     /** Un negocio con coincidencia en la empresa y en su beneficiaria. */
     private UUID conCoincidencias(UUID operador) {
@@ -38,7 +40,7 @@ class CU143CoincidenciasTest extends BaseDeSocios {
         var todas = new java.util.ArrayList<CoincidenciaDeSocio>();
         String cursor = null;
         do {
-            var p = coincidencias.pendientes(1, cursor, sesionDe(quienMira));
+            var p = coincidencias().listar(false, 1, cursor, sesionDe(quienMira));
             assertThat(p.items()).hasSizeLessThanOrEqualTo(1);
             todas.addAll(p.items());
             cursor = p.proximoCursor().orElse(null);
@@ -62,25 +64,25 @@ class CU143CoincidenciasTest extends BaseDeSocios {
         assertThat(suyas).extracting(CoincidenciaDeSocio::delNegocio).containsExactlyInAnyOrder(true, false);
         assertThat(de(socio, operador)).allMatch(CoincidenciaDeSocio::intervine);
         UUID una = suyas.get(0).cribadoId();
-        assertThat(coincidencias.ver(una, sesionDe(usuario())).cribadoId()).isEqualTo(una);
-        fixturaDeResuelta(una);
-        assertThatThrownBy(() -> coincidencias.ver(una, sesionDe(usuario())))
+        assertThat(coincidencias().ver(una, sesionDe(usuario())).cribadoId()).isEqualTo(una);
+        fixturaDeResuelta(socio, una);
+        assertThatThrownBy(() -> coincidencias().ver(una, sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         assertThat(de(socio, usuario())).hasSize(1);
     }
 
-    private void fixturaDeResuelta(UUID cribado) {
-        tx.en(sesionDe(usuario()), dsl -> {
-            expedientesRepo.alResolverseCribado(dsl, cribado, "DESCARTADA", ahora());
-            return cargaRepo.alResolverseCribado(dsl, cribado, "DESCARTADA");
-        });
+    private void fixturaDeResuelta(UUID socio, UUID cribado) {
+        tx.en(
+                sesionDe(usuario()),
+                dsl -> controlesRepo.resolver(dsl, socio, cribado, "DESCARTADA", usuario(), ahora()));
     }
 
     @Test
     @DisplayName(
             "rechaza dar por ajeno a quien abrió, cargó, pidió el control o envió; quien solo decidió no cuenta, y sin expediente es 404")
     void quienIntervino() {
+        var coincidencias = coincidencias();
         UUID abrio = usuario();
         UUID socio = conCoincidencias(abrio);
         UUID envio = usuario();

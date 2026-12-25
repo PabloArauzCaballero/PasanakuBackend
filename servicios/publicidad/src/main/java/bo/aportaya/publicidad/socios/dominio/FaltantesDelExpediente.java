@@ -21,7 +21,8 @@ public final class FaltantesDelExpediente {
             String resultadoCribado,
             String verificacionDeCuenta,
             int beneficiarios,
-            boolean beneficiariosCribados) {}
+            boolean beneficiariosCribados,
+            List<ControlEnListas> controles) {}
 
     public static List<String> de(Estado e, List<String> documentosObligatorios) {
         List<String> faltan = new ArrayList<>();
@@ -43,6 +44,13 @@ public final class FaltantesDelExpediente {
             faltan.add("BENEFICIARIOS_FINALES");
         } else if (!e.beneficiariosCribados()) {
             faltan.add("CRIBADO_BENEFICIARIOS");
+        }
+        // R-PUB-35: lo encontrado sobre alguien que ya no figura tambien cuenta; el vigente ya lo dice CRIBADO.
+        if (e.controles().stream().anyMatch(c -> c.estado() == ControlEnListas.Estado.SIN_RESOLVER && !c.vigente())) {
+            faltan.add("COINCIDENCIA_SIN_RESOLVER");
+        }
+        if (e.controles().stream().anyMatch(c -> c.estado() == ControlEnListas.Estado.CONFIRMADA)) {
+            faltan.add("COINCIDENCIA_CONFIRMADA");
         }
         if (!"VERIFICADO".equals(e.verificacionDeCuenta())) {
             faltan.add("CUENTA_BANCARIA_VERIFICADA");

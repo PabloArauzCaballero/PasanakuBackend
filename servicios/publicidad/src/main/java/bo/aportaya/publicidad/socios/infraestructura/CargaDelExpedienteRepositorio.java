@@ -181,19 +181,6 @@ public class CargaDelExpedienteRepositorio {
                 beneficiarioId);
     }
 
-    /** El oficial resolvio una coincidencia: vale tambien para un beneficiario de un expediente sin resolver. */
-    public int alResolverseCribado(DSLContext dsl, UUID cribadoId, String resultado) {
-        return dsl.execute(
-                """
-                UPDATE publicidad.beneficiario_final_socio b SET resultado_cribado = ?
-                  FROM publicidad.expediente_kyb_socio e
-                 WHERE b.cribado_id = ?::uuid AND b.sustituido_en IS NULL AND e.socio_comercial_id = b.socio_comercial_id
-                   AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
-                """,
-                resultado,
-                cribadoId);
-    }
-
     /**
      * Si algun resultado del expediente, el de la empresa o el de un beneficiario, salio de listas inventadas (TEST). Uno
      * sin marca es de antes de que existiera, cuando no habia otra fuente: cuenta como simulado.

@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio.Cuenta;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
@@ -16,6 +17,7 @@ import bo.aportaya.publicidad.socios.dominio.FaltantesDelExpediente;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PasoDelAlta;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
 import java.util.HashSet;
@@ -42,6 +44,7 @@ public class ExpedientesDeSocio {
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final CargaDelExpedienteRepositorio carga;
+    private final ControlesEnListasRepositorio controles;
     private final PaquetesDeSocioRepositorio paquetes;
     private final AccesosDeIdentidad identidad;
     private final CuentaDelNegocio cuentas;
@@ -51,6 +54,7 @@ public class ExpedientesDeSocio {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             CargaDelExpedienteRepositorio carga,
+            ControlesEnListasRepositorio controles,
             PaquetesDeSocioRepositorio paquetes,
             AccesosDeIdentidad identidad,
             CuentaDelNegocio cuentas,
@@ -58,6 +62,7 @@ public class ExpedientesDeSocio {
         this.tx = tx;
         this.expedientes = expedientes;
         this.carga = carga;
+        this.controles = controles;
         this.paquetes = paquetes;
         this.identidad = identidad;
         this.cuentas = cuentas;
@@ -76,7 +81,8 @@ public class ExpedientesDeSocio {
             String umbralDeParticipacion,
             Optional<PaqueteDeSocio.Vigente> paquete,
             String pasoActual,
-            boolean listasSimuladas) {}
+            boolean listasSimuladas,
+            List<ControlEnListas> controles) {}
 
     public record Fila(Resumen resumen, int faltantes) {}
 
@@ -133,7 +139,8 @@ public class ExpedientesDeSocio {
                     config.umbralDeParticipacion().toPlainString(),
                     paquete,
                     PasoDelAlta.de(f.estado(), faltan, paquete),
-                    carga.conListasSimuladas(dsl, socioId));
+                    carga.conListasSimuladas(dsl, socioId),
+                    controles.conHallazgo(dsl, socioId));
         });
         return conNombre(vista);
     }
@@ -159,7 +166,8 @@ public class ExpedientesDeSocio {
                 v.umbralDeParticipacion(),
                 v.paquete(),
                 v.pasoActual(),
-                v.listasSimuladas());
+                v.listasSimuladas(),
+                v.controles());
     }
 
     public Pagina listar(
@@ -211,7 +219,8 @@ public class ExpedientesDeSocio {
                                 : null,
                         verificacionDeCuenta,
                         beneficiarios.size(),
-                        beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio)),
+                        beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio),
+                        controles.conHallazgo(dsl, f.socioId())),
                 config.documentosObligatorios());
     }
 

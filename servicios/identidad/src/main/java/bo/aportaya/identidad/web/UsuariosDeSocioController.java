@@ -112,6 +112,7 @@ public class UsuariosDeSocioController implements UsuariosDeSocioApi {
                 .nivelKyc(PersonaParaSocio.NivelKycEnum.fromValue(p.nivelKyc()))
                 .estadoDeAcceso(
                         PersonaParaSocio.EstadoDeAccesoEnum.fromValue(p.acceso().name()))
-                .invitacionVenceEn(p.invitacionVenceEn());
+                .invitacionVenceEn(p.invitacionVenceEn())
+                .personalInterno(p.personalInterno());
     }
 }

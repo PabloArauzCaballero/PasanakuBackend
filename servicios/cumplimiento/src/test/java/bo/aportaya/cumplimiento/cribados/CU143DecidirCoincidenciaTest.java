@@ -18,7 +18,7 @@ class CU143DecidirCoincidenciaTest extends BaseDeCribados {
 
     /** Doble declarado de publicidad: contesta siempre lo mismo. */
     private static CU143DecidirCoincidencia con(Respuesta r) {
-        return new CU143DecidirCoincidencia(consultar, (socio, usuario) -> r, resolver, pedirDatos);
+        return new CU143DecidirCoincidencia(consultar, (socio, usuario) -> r, resolver, pedirDatos, liberar);
     }
 
     private static Optional<FichaDeCribado> descartar(Respuesta r, UUID cribado, UUID quien) {
@@ -113,5 +113,66 @@ class CU143DecidirCoincidenciaTest extends BaseDeCribados {
                             CU143ResolverCribado.Conflicto.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo(caso.getValue()));
         }
+    }
+
+    private static Optional<FichaDeCribado> liberar(Respuesta r, UUID cribado, UUID quien) {
+        return transaccion.execute(t ->
+                con(r).liberar(cribado, "Resolucion judicial sintetica", "Expediente sintetico 1", oficial(quien)));
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una coincidencia confirmada · Cuando un oficial ajeno la libera con motivo · Entonces sigue confirmada, queda el rastro y sale un solo aviso sin el motivo")
+    void liberarUnaConfirmada() {
+        UUID confirmo = usuario();
+        UUID cribado = coincidencia().cribadoId();
+        transaccion.execute(t -> con(Respuesta.NO_INTERVINO)
+                .resolver(cribado, "CONFIRMADA", "Es la misma persona", "Cedula sintetica", oficial(confirmo)));
+        // Quien la confirmo no la libera: ni el servicio ni la base.
+        assertThatThrownBy(() -> liberar(Respuesta.NO_INTERVINO, cribado, confirmo))
+                .isInstanceOf(CU143DecidirCoincidencia.Intervino.class)
+                .hasMessageContaining("Vos confirmaste");
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE cumplimiento.cribado_contraparte SET liberado_por = resuelto_por, liberado_en = now(), motivo_liberacion = 'Motivo de prueba' WHERE id = ?",
+                        cribado))
+                .hasMessageContaining("ck_cribado_contraparte_liberado");
+        assertThat(leer(cribado).orElseThrow().liberadoEn()).isNull();
+        assertThatThrownBy(() -> liberar(Respuesta.INTERVINO, cribado, usuario()))
+                .isInstanceOf(CU143DecidirCoincidencia.Intervino.class);
+        UUID quien = usuario();
+        var libre = liberar(Respuesta.NO_INTERVINO, cribado, quien).orElseThrow();
+        assertThat(libre.resultado()).isEqualTo("CONFIRMADA");
+        assertThat(libre.liberadoEn()).isNotNull();
+        assertThat(liberar(Respuesta.NO_INTERVINO, cribado, quien)).isPresent();
+        assertThat(eventos(cribado, "cumplimiento.cribado_liberado")).isEqualTo(1);
+        assertThat(bitacora(cribado, "APROBACION")).isEqualTo(1);
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT payload::text FROM cumplimiento.evento_dominio WHERE agregado_id = ? AND tipo = 'cumplimiento.cribado_liberado'",
+                                cribado)
+                        .get(0, String.class))
+                .contains(quien.toString())
+                .doesNotContain("judicial");
+        assertThatThrownBy(() -> liberar(Respuesta.NO_INTERVINO, cribado, usuario()))
+                .isInstanceOfSatisfying(
+                        CU143ResolverCribado.Conflicto.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-16"));
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE cumplimiento.cribado_contraparte SET resultado = 'DESCARTADA' WHERE id = ?", cribado))
+                .hasMessageContaining("R-UIF-14");
+    }
+
+    @Test
+    @DisplayName("rechaza liberar una coincidencia sin resolver o descartada (409 AP-CU143-16)")
+    void nadaQueLiberar() {
+        UUID pendiente = coincidencia().cribadoId();
+        UUID descartada = coincidencia().cribadoId();
+        descartar(Respuesta.NO_INTERVINO, descartada, usuario());
+        for (UUID c : List.of(pendiente, descartada)) {
+            assertThatThrownBy(() -> liberar(Respuesta.NO_INTERVINO, c, usuario()))
+                    .isInstanceOf(CU143ResolverCribado.Conflicto.class);
+        }
+        assertThat(liberar(Respuesta.NO_INTERVINO, UUID.randomUUID(), usuario()))
+                .isEmpty();
     }
 }

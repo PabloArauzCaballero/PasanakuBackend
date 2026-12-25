@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.PartesDelNegocioRepositorio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -29,6 +30,7 @@ public class CU175PaquetesDeSocio {
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
     private final PaquetesDeSocioRepositorio paquetes;
+    private final PartesDelNegocioRepositorio partes;
     private final BitacoraDelSocio bitacora;
     private final DifusionDeMiembrosRepositorio difusion;
     private final Reloj reloj;
@@ -37,12 +39,14 @@ public class CU175PaquetesDeSocio {
             TransaccionDeSocios tx,
             RolesDelSocio roles,
             PaquetesDeSocioRepositorio paquetes,
+            PartesDelNegocioRepositorio partes,
             BitacoraDelSocio bitacora,
             DifusionDeMiembrosRepositorio difusion,
             Reloj reloj) {
         this.tx = tx;
         this.roles = roles;
         this.paquetes = paquetes;
+        this.partes = partes;
         this.bitacora = bitacora;
         this.difusion = difusion;
         this.reloj = reloj;
@@ -123,6 +127,9 @@ public class CU175PaquetesDeSocio {
                     throw new ErrorDeNegocio(CodigoError.de(143, 2), "Esa clave ya identifica otra operacion.");
                 }
                 return paquetes.vigente(dsl, socioId).orElseThrow();
+            }
+            if (partes.esParte(dsl, socioId, ctx.usuarioId())) {
+                throw ErrorDeSocio.rolInsuficiente("AP-CU143-06"); // R-PUB-35: nadie se habilita su propio paquete
             }
             if (!"ACTIVO".equals(estado) && !"SUSPENDIDO".equals(estado)) {
                 throw ErrorDeSocio.conflicto(

@@ -116,6 +116,10 @@ final class DoblesDeSocios {
         final Map<String, UUID> porClave = new java.util.concurrent.ConcurrentHashMap<>();
         final Map<String, UUID> porCorreo = new java.util.concurrent.ConcurrentHashMap<>();
         final Map<UUID, EstadoDeAcceso> estados = new java.util.concurrent.ConcurrentHashMap<>();
+        /** El equipo de AportaYa, y el nombre de pila de quien no es «Prueba Sintetica». */
+        final java.util.Set<UUID> internos = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+        final Map<UUID, String> nombres = new java.util.concurrent.ConcurrentHashMap<>();
         final List<String> correosEnviados = java.util.Collections.synchronizedList(new ArrayList<>());
         final List<UUID> revocados = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean caida;
@@ -199,12 +203,13 @@ final class DoblesDeSocios {
         private Persona persona(UUID u) {
             return new Persona(
                     u,
-                    "Prueba Sintetica",
+                    nombres.getOrDefault(u, "Prueba Sintetica"),
                     "Socios",
                     "p***@ejemplo.bo",
                     kyc.niveles.getOrDefault(u, "NINGUNO"),
                     estados.getOrDefault(u, EstadoDeAcceso.ACTIVO),
-                    null);
+                    null,
+                    internos.contains(u));
         }
     }
 }

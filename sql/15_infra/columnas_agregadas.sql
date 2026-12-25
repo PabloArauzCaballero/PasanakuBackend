@@ -48,8 +48,14 @@ ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS vencimiento_
 COMMENT ON COLUMN conversaciones.ticket_atencion.vencimiento_avisado IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS liberado_en TIMESTAMPTZ;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_en IS 'cuándo; vacío mientras el negocio sigue frenado.';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS liberado_por UUID;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_por IS 'el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14).';
 ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS 'si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS motivo_liberacion VARCHAR(1000);
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.motivo_liberacion IS 'por qué. Solo lo ve cumplimiento.';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);
@@ -187,6 +193,8 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
+ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.usuario_dueno_id IS 'el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35).';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS cancelacion_pedida_en TIMESTAMPTZ;

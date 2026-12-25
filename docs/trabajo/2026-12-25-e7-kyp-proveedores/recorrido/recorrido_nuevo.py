@@ -24,7 +24,8 @@ VERBOSO = "-v" in sys.argv
 c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
 c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
                 "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD"),
-                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO")}
+                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO"),
+                "cumplimiento2": ("SINT-E7-CU2", "+59170009704", "OFICIAL_CUMPLIMIENTO")}
 CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
 fallas, total = [], 0
 
@@ -190,6 +191,54 @@ def listas_simuladas(n):
         ver("14 ya no esta en la bandeja", c.http("GET", f"/socios/coincidencias/{cid}", of), 404)
 
 
+
+def espera(ruta, listo):
+    fin = time.time() + 40  # los avisos viajan por Kafka
+    while not listo(r := c.http("GET", ruta, CARGA)) and time.time() < fin:
+        time.sleep(1)
+    return r
+
+
+def freno_por_coincidencia(n):
+    """Lo que ejecuto R5: confirmar, cambiar al dueno y que alcanzara para aprobar."""
+    of, otro, estados = tok["cumplimiento"], tok["cumplimiento2"], lambda r: [x["estado"] for x in r["coincidencias"]]
+    e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": f"Negocio Frenado {n}", "nit": str(8 * 10**8 + n), "matriculaSeprec": f"FRE-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"fr{n}@ejemplo.invalid"}, idem=True)
+    ruta = f"/socios/expedientes/{e['socioId']}"
+    duena = lambda nombre, doc: c.http("PUT", f"{ruta}/beneficiarios", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "beneficiarios": [{"nombre": nombre, "documento": doc, "criterio": "PARTICIPACION", "porcentaje": "100", "expuestoPoliticamente": False}]}, idem=True)
+    c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": e["version"], "correo": REPRESENTANTE["correo"]}, idem=True)
+    duena("Comercial Ficticia de Prueba SA", "8800001")
+    r = ver("18 el control encuentra a la duena declarada", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
+    cid = r["coincidencias"][0]["cribadoId"]
+    ver("18 el oficial la confirma", c.http("POST", f"/cribados/{cid}/resolucion", of, {"decision": "CONFIRMADA", "fundamento": "Es la misma, caso sintetico", "evidencia": "Documento sintetico revisado"}, idem=True), 200)
+    r = espera(ruta, lambda r: "CONFIRMADA" in estados(r))
+    cierto("18 el negocio queda frenado", "COINCIDENCIA_CONFIRMADA" in r["faltantes"] and r["estado"] == "OBSERVADO")
+    ver("18 declaran a otra duena", duena("Persona Limpia Sintetica", "8800002"), 200)
+    r = ver("18 y el control nuevo sale limpio", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
+    cierto("18 sigue frenado: la confirmada no se borra", "COINCIDENCIA_CONFIRMADA" in r["faltantes"] and "CRIBADO_BENEFICIARIOS" not in r["faltantes"] and estados(r) == ["CONFIRMADA"] and r["coincidencias"][0]["vigente"] is False)
+    a = ver("18 no se aprueba", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 409, "AP-CU143-05")
+    cierto("18 y dice por que", "COINCIDENCIA_CONFIRMADA" in a["detalle"]["faltantes"])
+    libera = lambda quien, k=True: c.http("POST", f"/cribados/{cid}/liberacion", quien, {"fundamento": "Resolucion judicial sintetica", "evidencia": "Expediente sintetico 1"}, idem=k)
+    ver("18 quien vende no lo libera", libera(CARGA), 403)
+    yo = c.uno("SELECT id FROM identidad.usuario WHERE codigo_publico='SINT-E7-CU2'")
+    c.sql(f"INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por) VALUES ('{e['socioId']}', '{yo}', 'ACTIVO', 'ADMIN', '{yo}')")
+    ver("18 un oficial que administra ese negocio tampoco", libera(otro), 403, "AP-CU143-15")
+    c.sql(f"UPDATE publicidad.representante_socio_comercial SET estado='REVOCADO' WHERE usuario_id='{yo}'")
+    cierto("18 el oficial la ve entre las que frenan", any(x["cribadoId"] == cid for x in c.http("GET", "/socios/coincidencias?frenan=true&limite=50", of)["items"]))
+    ver("18 quien la confirmo no la libera", libera(of), 403, "AP-CU143-15")
+    k = str(uuid.uuid4())
+    ver("18 otro oficial lo libera, con motivo", libera(otro, k), 200)
+    ver("18 repetirlo no hace nada nuevo", libera(otro, k), 200)
+    cierto("18 sale un solo aviso, sin el motivo", c.uno(f"SELECT count(*) || '-' || bool_or(payload::text LIKE '%judicial%') FROM cumplimiento.evento_dominio WHERE agregado_id='{cid}' AND tipo='cumplimiento.cribado_liberado'") == "1-false")
+    r = espera(ruta, lambda r: "LIBERADA" in estados(r))
+    cierto("18 deja de frenar y quien aprueba ve que hubo una", "COINCIDENCIA_CONFIRMADA" not in r["faltantes"] and estados(r) == ["LIBERADA"])
+    pedido, k = {"datos": ["DOMICILIO"], "fundamento": "Falta comparar el domicilio"}, str(uuid.uuid4())
+    duena("Comercial Ficticia de Prueba SA", "8800003")
+    otra = next(x["cribadoId"] for x in c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True)["coincidencias"] if x["estado"] == "SIN_RESOLVER")
+    for _ in range(3):
+        c.http("POST", f"/cribados/{otra}/pedidos-de-datos", of, pedido, idem=k)
+    cierto("18 tres pedidos de datos con la misma clave son uno", c.uno(f"SELECT count(*) FROM cumplimiento.evento_dominio WHERE agregado_id='{otra}'") == "1")
+
+
 GENERAL = "e7000000-0000-4000-8000-000000000001"
 n = uuid.uuid4().int % 10**7
 print("\n### Una persona verificada de verdad por kyc")
@@ -319,6 +368,8 @@ cierto("17 con su tipologia y sin decir quien es", any("expuesta" in str(i) for 
 
 print("\n### Listas simuladas: los otros dos casos")
 listas_simuladas(n)
+print("\n### Freno por coincidencia confirmada")
+freno_por_coincidencia(n)
 print("\n### El chat se entera por Kafka (servicio conversaciones real)")
 bandeja = f"/conversaciones/socios/{A}/bandeja"
 def se_entera(que, token, estados):

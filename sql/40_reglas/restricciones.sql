@@ -2179,6 +2179,7 @@ ALTER TABLE oficial_cumplimiento
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_liberado;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
@@ -2187,7 +2188,11 @@ ALTER TABLE cumplimiento.cribado_contraparte
         tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
   -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
-        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
+  ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
+        (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
+     OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
+         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por));
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -2195,6 +2200,12 @@ ALTER TABLE cumplimiento.cribado_contraparte
 -- corrige con un cribado nuevo, que deja rastro.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
 BEGIN
+  -- E7: liberar no cambia el resultado. La coincidencia sigue confirmada; se levanta el freno, una vez y con motivo.
+  IF OLD.resultado = 'CONFIRMADA' AND OLD.liberado_en IS NULL AND NEW.liberado_en IS NOT NULL
+     AND (to_jsonb(NEW) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion')
+       = (to_jsonb(OLD) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion') THEN
+    RETURN NEW;
+  END IF;
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
   END IF;
@@ -6474,6 +6485,7 @@ CREATE TRIGGER tg_sucursal_usuario_socio_mismo_socio
 CREATE OR REPLACE FUNCTION publicidad.socio_verificado(p_socio UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
                   WHERE e.socio_comercial_id = p_socio AND e.estado = 'APROBADO')
+     AND NOT publicidad.negocio_frenado(p_socio) -- R-PUB-35 (E7): frenado por cumplimiento, no vende
 $$ LANGUAGE sql STABLE PARALLEL SAFE;
 
 -- R-PUB-08 · cancelar primero deja su pedido escrito: con el pedido hecho, la entrega no se confirma (E3, CU-139).

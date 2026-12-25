@@ -24944,6 +24944,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -24964,7 +24971,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -25151,6 +25159,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -25165,7 +25180,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -25211,7 +25227,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "El oficial de cumplimiento confirma o descarta una coincidencia potencial",
-    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente no la resuelve (403 AP-CU143-15); si publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.",
+    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado, resueltoPor}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente, o es dueno, representante o usuario del negocio, no la resuelve (403 AP-CU143-15); si publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `resolverCribado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -25320,6 +25336,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -25336,7 +25359,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -25496,6 +25520,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -25513,7 +25544,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -25544,6 +25576,189 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-liberarCribado",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/{cribadoId}/liberacion",
+    "operationId": "liberarCribado",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "El oficial levanta el freno de una coincidencia confirmada",
+    "explicacionNegocio": "Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`, y ademas no la libera quien la confirmo (403 AP-CU143-15). Sin confirmar, o ya liberada por otra persona → 409 AP-CU143-16.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `liberarCribado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `liberarCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeCribado",
+      "campos": [
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Por que se libera; no viaja a publicidad"
+        },
+        {
+          "nombre": "evidencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Que se reviso para decidir (documento, consulta, fecha)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Cribado",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fundamento": "Ejemplo de texto",
+      "evidencia": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "SIN_COINCIDENCIA",
+      "coincidencias": 0,
+      "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Liberada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-16 NADA_QUE_LIBERAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -58322,6 +58537,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo invitacionVenceEn de la operación"
+        },
+        {
+          "nombre": "personalInterno",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = es del equipo de AportaYa: no se designa como representante. Solo en `consultarAccesosDeSocio`; `buscarPersonaParaSocio` no lo encuentra"
         }
       ]
     },
@@ -58335,7 +58557,8 @@
       "correoEnmascarado": "valor",
       "nivelKyc": "NINGUNO",
       "estadoDeAcceso": "INVITACION_PENDIENTE",
-      "invitacionVenceEn": "2026-10-20T14:30:00Z"
+      "invitacionVenceEn": "2026-10-20T14:30:00Z",
+      "personalInterno": true
     },
     "decisiones": [
       {
@@ -58443,7 +58666,8 @@
         "correoEnmascarado": "valor",
         "nivelKyc": "NINGUNO",
         "estadoDeAcceso": "INVITACION_PENDIENTE",
-        "invitacionVenceEn": "2026-10-20T14:30:00Z"
+        "invitacionVenceEn": "2026-10-20T14:30:00Z",
+        "personalInterno": true
       }
     ],
     "decisiones": [
@@ -84694,6 +84918,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "cribado_de_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `emitirCodigoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
@@ -90340,17 +90572,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "importacion_catalogo",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `importacion_catalogo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "fila_importacion_catalogo",
+        "tabla": "importacion_catalogo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `fila_importacion_catalogo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `importacion_catalogo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -90781,6 +91013,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -90844,6 +91083,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -91032,8 +91274,8 @@
     "operationId": "listarCoincidenciasDeSocios",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva",
-    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.",
+    "proposito": "Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
+    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es duena, representante o usuaria del negocio, y no puede decidir.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCoincidenciasDeSocios`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -91053,6 +91295,13 @@
     "dtoEntrada": {
       "nombre": "Parametros_listarCoincidenciasDeSocios",
       "campos": [
+        {
+          "nombre": "frenan",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "true = las confirmadas sin liberar"
+        },
         {
           "nombre": "limite",
           "tipo": "integer",
@@ -91092,6 +91341,7 @@
       ]
     },
     "payloadEjemplo": {
+      "frenan": "1",
       "limite": "1",
       "null": "1"
     },
@@ -91144,8 +91394,8 @@
     "operationId": "verCoincidenciaDeSocio",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "Una coincidencia sin resolver, para decidirla",
-    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.",
+    "proposito": "Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
+    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Descartada, liberada o de un expediente rechazado → 404.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verCoincidenciaDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -91223,8 +91473,8 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS",
-          "descripcion": "Campo estado de la operación"
+          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS, CONFIRMADA",
+          "descripcion": "CONFIRMADA = el negocio esta frenado hasta que cumplimiento lo libere"
         },
         {
           "nombre": "intervine",
@@ -91232,6 +91482,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo intervine de la operación"
+        },
+        {
+          "nombre": "laConfirme",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = quien consulta la confirmo y por eso no la libera"
         },
         {
           "nombre": "listasSimuladas",
@@ -91245,7 +91502,7 @@
           "tipo": "string (date-time)",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Cuando se abrio el expediente"
+          "descripcion": "Cuando se hizo el control"
         }
       ]
     },
@@ -91261,6 +91518,7 @@
       "documentoEnmascarado": "Ejemplo de texto",
       "estado": "POR_RESOLVER",
       "intervine": true,
+      "laConfirme": true,
       "listasSimuladas": true,
       "desde": "2026-10-20T14:30:00Z"
     },
@@ -91307,8 +91565,8 @@
     "operationId": "consultarParticipacionEnExpediente",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio",
-    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.",
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
+    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarParticipacionEnExpediente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -91402,6 +91660,12 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 · no se pudo comprobar quien es",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -91651,6 +91915,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -91707,6 +91978,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -92046,6 +92320,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -92109,6 +92390,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -92406,6 +92690,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -92465,6 +92756,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -92761,6 +93055,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -92817,6 +93118,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -93359,6 +93663,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -93417,6 +93728,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -93487,9 +93801,9 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `solicitarCribadoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `solicitarCribadoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -93720,6 +94034,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -93776,6 +94097,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -94089,6 +94413,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -94147,6 +94478,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -101550,6 +101884,14 @@
         "tabla": "codigo_de_entrega",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "cribado_de_socio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

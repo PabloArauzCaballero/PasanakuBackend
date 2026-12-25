@@ -28,6 +28,10 @@ spring:
 
 aportaya:
   esquema: cumplimiento
+  # Idempotency-Key persistida (filtro de plataforma): sin esto la clave se descartaba y un pedido de datos repetido salia
+  # otra vez (E7, CU-143).
+  idempotencia:
+    persistida: true
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}

@@ -118,6 +118,12 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
+    # 2026-12-25 · E7 (CU-143): el usuario que resulto ser ese dueno, y la liberacion de una coincidencia confirmada. NULL en
+    # los de antes: nadie los habia comparado y no habia como liberar.
+    ("beneficiario_final_socio", "usuario_dueno_id"),
+    ("cribado_contraparte", "liberado_por"),
+    ("cribado_contraparte", "liberado_en"),
+    ("cribado_contraparte", "motivo_liberacion"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),

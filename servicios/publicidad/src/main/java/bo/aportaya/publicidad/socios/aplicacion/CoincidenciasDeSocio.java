@@ -19,24 +19,27 @@ public class CoincidenciasDeSocio {
 
     private final TransaccionDeSocios tx;
     private final CoincidenciasRepositorio coincidencias;
+    private final PartesDelNegocio partes;
 
-    public CoincidenciasDeSocio(TransaccionDeSocios tx, CoincidenciasRepositorio coincidencias) {
+    public CoincidenciasDeSocio(
+            TransaccionDeSocios tx, CoincidenciasRepositorio coincidencias, PartesDelNegocio partes) {
         this.tx = tx;
         this.coincidencias = coincidencias;
+        this.partes = partes;
     }
 
     public record Pagina(List<CoincidenciaDeSocio> items, Optional<String> proximoCursor) {}
 
     /** Como sistema, ya autorizado por la ruta: un oficial no es del area comercial y la politica de fila no lo conoce. */
-    public Pagina pendientes(Integer limite, String cursor, ContextoSesion ctx) {
+    public Pagina listar(boolean frenan, Integer limite, String cursor, ContextoSesion ctx) {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         List<CoincidenciaDeSocio> filas = tx.comoSistema(
                 ctx,
-                dsl -> coincidencias.pendientes(
+                dsl -> coincidencias.pagina(
                         dsl,
                         ctx.usuarioId(),
-                        null,
+                        frenan,
                         desde.map(Cursor::marca).orElse(null),
                         desde.map(Cursor::id).orElse(null),
                         n + 1));
@@ -47,17 +50,16 @@ public class CoincidenciasDeSocio {
         return new Pagina(filas.stream().limit(n).toList(), proximo);
     }
 
-    /** Una sin resolver; ya resuelta es un 404: no queda nada que decidir. */
+    /** Una sin resolver, o confirmada que frena al negocio; si no, 404: no queda nada que decidir. */
     public CoincidenciaDeSocio ver(UUID cribadoId, ContextoSesion ctx) {
-        return tx
-                .comoSistema(ctx, dsl -> coincidencias.pendientes(dsl, ctx.usuarioId(), cribadoId, null, null, 1))
-                .stream()
-                .findFirst()
+        return tx.comoSistema(ctx, dsl -> coincidencias.una(dsl, ctx.usuarioId(), cribadoId))
                 .orElseThrow(ErrorDeSocio::noEncontrado);
     }
 
+    /** Cargo o envio el alta, o es dueno, representante o administra el negocio (R-PUB-35). */
     public boolean intervino(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> coincidencias.intervino(dsl, socioId, usuarioId))
-                .orElseThrow(ErrorDeSocio::noEncontrado);
+                        .orElseThrow(ErrorDeSocio::noEncontrado)
+                || partes.es(socioId, usuarioId, ctx);
     }
 }
