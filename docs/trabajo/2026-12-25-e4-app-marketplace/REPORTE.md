@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 34 — 97,1 %.**
+> **AVANCE: 34 / 36 — 94,4 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -27,6 +27,7 @@
 | H6.S1.M9 | Compra completa tocando las pantallas en Chromium contra servicios reales, y siete pantallas en tres anchos y dos temas; sin errores de consola | <https://claude.ai/artifact/Lw4ZHqWpP1MiK5DEtuVnUb> (página privada) | PASS |
 | H6.S1.M10 | El aviso del servidor al abrir un chat va al medio, y el primer mensaje sugerido aparece | `flutter test test/conversaciones/widget/contexto_test.dart` | PASS |
 | H6.S1.M8 | Las fotos y audios del chat se bajan con la sesión; el audio va a un temporal que se borra al cerrar | `flutter test test/conversaciones` | PASS, contra un doble |
+| H7.S1.M1 | El reclamo del comercio en «Tu compra»: aviso con plazo, «No la recibí» y resultado | `flutter test test/alianzas/reclamo_test.dart` | PASS, contra un doble |
 
 ## A medias
 ### H6.S1.M1 — Segunda confirmación al comprar
@@ -37,7 +38,11 @@
 - **Dónde quedó:** en la rama de la parte 2; compila y sus pruebas pasan. **No se puede publicar sin ese componente.**
 
 ## Pendiente
-Ninguna microtarea sin empezar. El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H7.S1.M2 El reclamo contra el contrato publicado y el servidor | TODO | Que E3 publique `reclamo` y `responderReclamoDeEntrega`, después del #977 |
+
+El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
 antes de TEST. El 409 «en proceso» que soltaba la clave ya lo corrigió E2 en su rama.
 
 ## Hallazgo confirmado

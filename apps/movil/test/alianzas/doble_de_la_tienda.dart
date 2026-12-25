@@ -132,6 +132,7 @@ Map<String, dynamic> miCompra(
   String? venceEn,
   String? entregadaEn,
   Map<String, dynamic>? sucursal,
+  Map<String, dynamic>? reclamo,
 }) => {
   'compraId': idDe(0x900 + n),
   'publicacionId': idDe(n),
@@ -146,11 +147,26 @@ Map<String, dynamic> miCompra(
   'venceEn': ?venceEn,
   'entregadaEn': ?entregadaEn,
   'sucursal': ?sucursal,
+  'reclamo': ?reclamo,
   'monto': {'monto': '120.50', 'moneda': 'BOB'},
   'estado': estado,
   'creadaEn': '2026-12-01T15:00:00Z',
   'puedeCalificar': puedeCalificar,
   'resenaId': resenaId,
+};
+
+/// `reclamo` de `MiCompra`: la forma acordada con E3 el 2026-12-25, todavía SIN contrato publicado.
+Map<String, dynamic> reclamo({
+  String estado = 'ABIERTO',
+  String? resultado,
+  String? miRespuestaEn,
+}) => {
+  'reclamoId': idDe(0xe01),
+  'abiertoEn': '2026-12-02T15:00:00Z',
+  'venceEn': '2026-12-07T15:00:00Z',
+  'estado': estado,
+  'resultado': resultado,
+  'miRespuestaEn': miRespuestaEn,
 };
 
 /// `Sucursal` de publicidad 3.0.0 (E3). Direcciones y puntos SINTÉTICOS: ningún negocio está ahí.
