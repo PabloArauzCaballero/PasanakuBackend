@@ -1,0 +1,16 @@
+-h23, 7cb4fe73f2368e0c71b90bd474a88178d58cc64c: union con 8c647da7f y pasada visual
+Por servicio: integrationTest, test, testBarrido, webTest
+aportes  TOTAL 427 mal 0  TOTAL 132 mal 0  TOTAL 4 mal 0  TOTAL 154 mal 0 
+auditoria  TOTAL 182 mal 0  TOTAL 98 mal 0  TOTAL 2 mal 0  TOTAL 118 mal 0 
+entregas  TOTAL 305 mal 0  TOTAL 108 mal 0  TOTAL 2 mal 0  TOTAL 128 mal 0 
+garantia  TOTAL 281 mal 0  TOTAL 168 mal 0  TOTAL 2 mal 0  TOTAL 98 mal 0 
+grupos  TOTAL 456 mal 0  TOTAL 154 mal 0  TOTAL 2 mal 0  TOTAL 244 mal 0 
+identidad  TOTAL 563 mal 0  TOTAL 285 mal 0  TOTAL 3 mal 0  TOTAL 248 mal 0 
+inversiones  TOTAL 164 mal 0  TOTAL 36 mal 0  TOTAL 2 mal 0  TOTAL 38 mal 0 
+kyc  TOTAL 79 mal 0  TOTAL 25 mal 0  TOTAL 2 mal 0  TOTAL 101 mal 0 
+nucleo-financiero  TOTAL 1087 mal 0  TOTAL 176 mal 0  TOTAL 4 mal 0  TOTAL 196 mal 0 
+Primera corrida: no compilaba PersonasDeLaCuotaRepositorioTest (cambio un constructor en la base) y jOOQ tenia clases viejas. Corregido
+  y repetido desde cero: BUILD SUCCESSFUL en 20m 50s. Cobertura de auditoria, aportes y grupos: en regla
+esquema desde 8c647da7f y desde test, contra una base nueva: 0 lineas distintas; semillas dos veces: 0; humo 173 de 173
+backoffice 1987, packages/ui 275 (sin cambios nuevos), simulado 690: 0 fallas; typecheck y lint con salida 0; E2E de tableros 24 de 24
+Capturas: 360, 768 y 1280, claro y oscuro, con contraste y desborde medidos en cada una; miradas 6
