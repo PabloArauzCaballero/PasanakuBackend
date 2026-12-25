@@ -65,7 +65,18 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.deuda_abonada",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
-                "aportaya.garantia.fondo_cerrado"
+                "aportaya.garantia.fondo_cerrado",
+                // Los mismos hechos, vueltos a mandar desde la bandeja porque Kafka ya no los guardaba. Tema aparte: en
+                // el
+                // comun, notificaciones y transparencia los tomarian por nuevos.
+                "aportaya.entregas.desembolso_acreditado.atrasados",
+                "aportaya.garantia.fondo_devuelto.atrasados",
+                "aportaya.garantia.cobertura_aplicada.atrasados",
+                "aportaya.garantia.deuda_abonada.atrasados",
+                "aportaya.garantia.recargo_aplicado.atrasados",
+                "aportaya.garantia.recargo_anulado.atrasados",
+                "aportaya.garantia.fondo_cerrado.atrasados",
+                "aportaya.tarifas.comision_devengada.atrasados"
             },
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {

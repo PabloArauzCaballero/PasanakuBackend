@@ -39,4 +39,20 @@ class ReprocesoPorArranqueTest {
         assertThat(org.mockito.Mockito.mockingDetails(reproceso).getInvocations())
                 .isEmpty();
     }
+
+    @Test
+    @DisplayName("el tema de los atrasados tambien se reprocesa; con otro final, no")
+    void aceptaLosAtrasados() throws Exception {
+        var reproceso = mock(ReprocesoDeColaMuerta.class);
+        when(reproceso.reprocesar(any(), any())).thenReturn(new ReprocesoDeColaMuerta.Resultado(1, 0));
+        String tema = "aportaya.garantia.fondo_devuelto" + ReenvioDeAtrasados.SUFIJO;
+
+        new ReprocesoPorArranque(reproceso, tema, Duration.ofMinutes(2), false, null)
+                .run(new DefaultApplicationArguments());
+
+        verify(reproceso).reprocesar(eq(tema), any());
+        var otro = new ReprocesoPorArranque(reproceso, tema + ".DLT", Duration.ofMinutes(2), false, null);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> otro.run(new DefaultApplicationArguments()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

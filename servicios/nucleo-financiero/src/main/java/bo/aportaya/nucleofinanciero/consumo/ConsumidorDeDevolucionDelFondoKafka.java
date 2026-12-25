@@ -38,7 +38,7 @@ public class ConsumidorDeDevolucionDelFondoKafka {
     }
 
     @KafkaListener(
-            topics = "aportaya.garantia.fondo_devuelto",
+            topics = {"aportaya.garantia.fondo_devuelto", "aportaya.garantia.fondo_devuelto.atrasados"},
             groupId = "${spring.application.name}-fondo-devuelto-billeteras")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         DevolucionDelFondoEvento evento = leer(registro);

@@ -88,9 +88,9 @@
   {
    "nombre": "entregas",
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
-   "tablas": 20,
+   "tablas": 21,
    "tablasDeNegocio": 15,
-   "columnas": 211,
+   "columnas": 223,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -110,9 +110,9 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 37,
+   "tablas": 38,
    "tablasDeNegocio": 32,
-   "columnas": 398,
+   "columnas": 410,
    "relaciones": 89,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -209,9 +209,9 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 32,
+   "tablas": 33,
    "tablasDeNegocio": 27,
-   "columnas": 356,
+   "columnas": 368,
    "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -27554,6 +27554,132 @@
    ]
   },
   {
+   "tabla": "corrida_de_atrasados",
+   "esquema": "entregas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "entregas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Reenvios al mayor de hechos viejos que Kafka ya no guardaba.",
+    "negocio": "Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "persona",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipos",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cantidad",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicados",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_evento",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "iniciada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "terminada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio entregas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "cuenta_bancaria_beneficiario",
    "esquema": "entregas",
    "tipo": "NEGOCIO",
@@ -37165,6 +37291,132 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "corrida_de_atrasados",
+   "esquema": "garantia",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "garantia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Reenvios al mayor de hechos viejos que Kafka ya no guardaba.",
+    "negocio": "Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "persona",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipos",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cantidad",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicados",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_evento",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "iniciada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "terminada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio garantia, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "descargo_participante",
@@ -91759,6 +92011,132 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "corrida_de_atrasados",
+   "esquema": "tarifas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Reenvios al mayor de hechos viejos que Kafka ya no guardaba.",
+    "negocio": "Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "persona",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipos",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cantidad",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicados",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_evento",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "iniciada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "terminada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio tarifas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "costo_proveedor_operacion",

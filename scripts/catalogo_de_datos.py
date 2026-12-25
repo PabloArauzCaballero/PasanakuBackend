@@ -333,6 +333,8 @@ INFRA_NEGOCIO = {
     "guarda en la misma transacción que el cambio y un relevo lo publica después (regla 98.3.3).",
     "evento_consumido": "Hace idempotente el consumo: la entrega es al menos una vez y un mismo evento no puede "
     "producir dos efectos (regla 98.3.4).",
+    "corrida_de_atrasados": "Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, "
+    "cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó.",
     "respuesta_idempotente": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma "
     "respuesta y el efecto no ocurre dos veces (regla 91.1.4).",
     "shedlock": "Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018).",

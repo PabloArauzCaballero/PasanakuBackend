@@ -42,6 +42,15 @@ aportaya:
   esquema: garantia
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+    atrasados:
+      # Lo que se puede volver a mandar al mayor cuando Kafka ya no lo guarda (docs/operacion/asentar-atrasados.md).
+      permitidos: >-
+        garantia.fondo_devuelto,
+        garantia.cobertura_aplicada,
+        garantia.deuda_abonada,
+        garantia.recargo_aplicado,
+        garantia.recargo_anulado,
+        garantia.fondo_cerrado
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles

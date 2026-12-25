@@ -69,7 +69,9 @@ class ConsumidorDeAsientosKafkaTest {
         // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
         // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
         // estar.
+        // Y los mismos ocho, reenviados: AtrasadosContratoTest mira que cada uno tenga su tema propio.
         assertThat(escucha.topics())
+                .filteredOn(tema -> !tema.endsWith(".atrasados"))
                 .containsExactlyInAnyOrder(
                         "aportaya.entregas.desembolso_acreditado",
                         "aportaya.tarifas.comision_devengada",
