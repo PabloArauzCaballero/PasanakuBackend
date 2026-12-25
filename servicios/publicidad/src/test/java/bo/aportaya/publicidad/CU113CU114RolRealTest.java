@@ -1,9 +1,11 @@
 package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
+import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import java.time.YearMonth;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -84,5 +86,39 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
         var total = comoServicio(() -> liquidacionCU.consumoDelPeriodo(cuentaId, periodo, operaciones));
 
         assertThat(total).isEqualByComparingTo("0.02");
+    }
+
+    @Test
+    @DisplayName(
+            "CU-114 · liquidar factura lo consumido y cuadra con las impresiones; repetir el periodo no factura dos veces")
+    void liquidacion() {
+        campanaEnAire("500.00", "50.00", "20.00", "CPM");
+        for (int i = 0; i < 3; i++) {
+            comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
+        }
+        var pedido = new CU114LiquidarPublicidad.Entrada(
+                cuentaId, YearMonth.now(Reloj.ZONA).toString(), null, null);
+
+        var factura = comoServicio(() -> liquidacionCU.liquidar(pedido, operaciones));
+
+        assertThat(factura.montoTotal()).isEqualByComparingTo("0.06");
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM publicidad.factura_publicidad f
+                         WHERE f.id = ? AND f.monto_total = (
+                               SELECT ROUND(SUM(i.costo), 2) FROM publicidad.impresion_anuncio i
+                                 JOIN publicidad.anuncio a ON a.id = i.anuncio_id
+                                 JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                                 JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                                WHERE c.cuenta_publicitaria_id = f.cuenta_publicitaria_id)
+                        """,
+                        factura.facturaPublicidadId()))
+                .isEqualTo(1);
+        assertThatThrownBy(() -> comoServicio(() -> liquidacionCU.liquidar(pedido, operaciones)))
+                .hasMessageContaining("ya esta liquidado");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE cuenta_publicitaria_id = ?",
+                        cuentaId))
+                .isEqualTo(1);
     }
 }
