@@ -1534,6 +1534,16 @@ CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
 
+-- Lo que lee la alarma: cuántos precios nuevos están publicados y todavía no consta que se haya avisado a la gente, y desde
+-- cuándo. Mientras tanto su preaviso no corre, y nadie se entera si no se mira.
+CREATE OR REPLACE FUNCTION fn_ops_tarifarios_sin_aviso()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(c.publicado_en)
+    FROM tarifas.cambio_tarifario c JOIN catalogo.tarifario t ON t.id = c.tarifario_nuevo_id
+   WHERE t.estado = 'EN_PREAVISO' AND c.requiere_preaviso AND c.fecha_aviso IS NULL
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_tarifarios_sin_aviso() FROM PUBLIC;
+
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_correlativo;

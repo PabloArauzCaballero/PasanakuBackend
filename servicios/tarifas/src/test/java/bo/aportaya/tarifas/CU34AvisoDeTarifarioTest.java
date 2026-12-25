@@ -37,7 +37,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     @BeforeEach
     void publicar() {
         avisos = new AvisoDeTarifario(new Datos(dsl), new CambioTarifarioRepositorio(), Reloj.delSistema());
-        nuevo = publicado("INCREMENTO", DIAS);
+        nuevo = publicado("INCREMENTO", DIAS, 340);
     }
 
     @AfterEach
@@ -45,7 +45,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
         fixtura.limpiar();
     }
 
-    private UUID publicado(String tipoCambio, int dias) {
+    private UUID publicado(String tipoCambio, int dias, int impactados) {
         UUID base =
                 fixtura.tarifarioVigente("TAR-" + UUID.randomUUID().toString().substring(0, 8));
         fixtura.activar(base);
@@ -64,7 +64,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
                 "{}",
                 "{}",
                 new BigDecimal("1200.00"),
-                340);
+                impactados);
         return transaccion.execute(t -> tarifarioCU.publicar(entrada, ctx)).tarifarioNuevoId();
     }
 
@@ -89,6 +89,12 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
                 .get(0, OffsetDateTime.class);
     }
 
+    private static int sinAvisar() {
+        return dslFixtura
+                .fetchOne("SELECT cuantos FROM aportes.fn_ops_tarifarios_sin_aviso()")
+                .get(0, Integer.class);
+    }
+
     /** Como si todo hubiera pasado hace {@code dias}. */
     private void retroceder(int dias) {
         dslFixtura.execute(
@@ -108,6 +114,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     void sinAviso() {
         assertThat(fechaDelAviso()).isNull();
         retroceder(DIAS + 60);
+        assertThat(sinAvisar()).as("la alarma lo ve").isPositive();
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -146,8 +153,10 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     @DisplayName("evento duplicado: un segundo aviso no mueve la fecha ni la vigencia")
     void segundoAviso() {
         OffsetDateTime primero = ahora();
+        int esperando = sinAvisar();
         avisar(nuevo, primero, 10);
         OffsetDateTime vigencia = vigenteDesde();
+        assertThat(sinAvisar()).isEqualTo(esperando - 1);
 
         assertThat(avisar(nuevo, ahora(), 11)).isEqualTo(Resultado.YA_ANOTADO);
 
@@ -167,11 +176,18 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("cuadre: sin nadie a quien avisar el preaviso corre igual; una reduccion no lo espera")
+    @DisplayName(
+            "rechaza 0 avisados si el cambio alcanza a alguien; si no alcanza a nadie corre igual, y una reduccion no espera")
     void bordes() {
+        assertThatThrownBy(() -> avisar(nuevo, ahora(), 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("alcanza a personas");
+        assertThat(fechaDelAviso()).isNull();
+
+        nuevo = publicado("INCREMENTO", DIAS, 0);
         assertThat(avisar(nuevo, ahora(), 0)).isEqualTo(Resultado.ANOTADO);
 
-        UUID reduccion = publicado("REDUCCION", 0);
+        UUID reduccion = publicado("REDUCCION", 0, 340);
         assertThat(avisar(reduccion, ahora(), 5)).isEqualTo(Resultado.SIN_PREAVISO);
         transaccion.execute(t -> tarifarioCU.ponerVigente(reduccion, ctx));
     }

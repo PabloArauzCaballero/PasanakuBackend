@@ -66,6 +66,10 @@ public class AvisoDeTarifario {
                     || aviso.guardadoEn().toInstant().isAfter(reloj.ahora())) {
                 throw new IllegalArgumentException("La fecha del aviso no es posible para ese tarifario");
             }
+            // «Avisados 0 de 0» con gente alcanzada es una lista mal armada: el precio subiria sin que nadie se entere.
+            if (aviso.destinatarios() == 0 && tarifarios.impactados(dsl, aviso.tarifarioId()) > 0) {
+                throw new IllegalArgumentException("El aviso no tuvo destinatarios y el cambio alcanza a personas");
+            }
             if (!tarifarios.anotarAvisoGuardado(dsl, cambio.id(), aviso.guardados(), aviso.guardadoEn())) {
                 return Resultado.YA_ANOTADO;
             }
