@@ -1,0 +1,6 @@
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=448MB reinicios=0
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=465MB reinicios=0
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=470MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=472MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=472MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=474MB reinicios=0
