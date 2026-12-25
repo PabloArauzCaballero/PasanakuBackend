@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -170,30 +171,17 @@ class HomonimoAlTransferirRepositorioTest extends BaseDeCU60 {
 
     @Test
     @DisplayName(
-            "limite · la comparacion no depende de como se creo la base: con --locale=C, «Ángel» y «Angel» son el mismo")
-    void baseConLocaleC() throws Exception {
-        var pg = bo.aportaya.plataforma.pruebas.BaseDePrueba.contenedor();
-        String url = pg.getJdbcUrl();
-        try (var c = java.sql.DriverManager.getConnection(url, pg.getUsername(), pg.getPassword());
-                var s = c.createStatement()) {
-            s.execute("DROP DATABASE IF EXISTS con_locale_c");
-            s.execute("CREATE DATABASE con_locale_c ENCODING 'UTF8' LOCALE 'C' TEMPLATE template0");
-        }
-        try (var c = java.sql.DriverManager.getConnection(
-                        url.replaceFirst("/[^/?]+(\\?|$)", "/con_locale_c$1"), pg.getUsername(), pg.getPassword());
-                var s = c.prepareStatement("SELECT " + NombreVisible.comparable("?::text") + ", lower('Á')")) {
-            for (var caso : java.util.Map.of(
-                            "Ángel", "angel", "ANGEL", "angel", "PEÑA", "pena", "Peña", "pena", "Bjørn Łuk", "bjornluk")
-                    .entrySet()) {
-                s.setString(1, caso.getKey());
-                try (var r = s.executeQuery()) {
-                    r.next();
-                    assertThat(r.getString(1)).as(caso.getKey()).isEqualTo(caso.getValue());
-                    assertThat(r.getString(2))
-                            .as("de verdad es una base con locale C")
-                            .isEqualTo("Á");
-                }
-            }
+            "limite · da lo mismo en cualquier base: aca y con la comparacion «C», como se crea la del servidor, «Ángel» es «Angel»")
+    void cualquierBase() {
+        String consulta = "SELECT %s, %s, lower('Á' COLLATE \"C\")"
+                .formatted(NombreVisible.comparable("?::text"), NombreVisible.comparable("?::text COLLATE \"C\""));
+        for (var caso : Map.of(
+                        "Ángel", "angel", "ANGEL", "angel", "PEÑA", "pena", "Peña", "pena", "Bjørn Łuk", "bjornluk")
+                .entrySet()) {
+            var r = dslFixtura.fetchOne(consulta, caso.getKey(), caso.getKey());
+            assertThat(r.get(0)).as(caso.getKey()).isEqualTo(caso.getValue());
+            assertThat(r.get(1)).as(caso.getKey() + " en C").isEqualTo(caso.getValue());
+            assertThat(r.get(2)).as("en C, lower no toca la tilde").isEqualTo("Á");
         }
     }
 }

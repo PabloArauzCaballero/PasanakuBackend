@@ -3,17 +3,11 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 /** Una transferencia por HTTP, con el rol real y el validador real; {@code grupos} es un doble declarado. */
 abstract class BaseDeTransferenciaConfirmada extends BaseConRolReal {
