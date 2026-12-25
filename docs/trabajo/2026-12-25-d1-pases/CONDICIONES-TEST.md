@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:20 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:22 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -144,7 +144,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
-- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1; revisan R1 y R7)
+- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 72073f7fe; revisan R1 y R7)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:

@@ -179,6 +179,7 @@ piezas() {
     git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
+  mira "plazos de las compras, freno (E1, condicion 250)" docker-compose.coolify.yml 'APORTAYA_RETENCION_VENCIMIENTO_CRON'
   mira "devoluciones por QR apagadas (#1174)" servicios/nucleo-financiero/src/main/resources/application.yml 'REVERSO_DE_CUOTA_CON_QR_HABILITADO:false'
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "pago con saldo sin cadena, del otro lado (#1184)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/BilleteraController.java 'saldos\.soloLibro\('
@@ -570,7 +571,19 @@ sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JO
 
 Se espera `0`, o `1` con la persona de prueba de T2. Si hay más, avisar a la orquestadora; no quitar el rol sin su respuesta.
 
-**Compras con el plazo cumplido** (condición 250): **ningún pase a TEST sale sin ella** (R1), porque el marketplace nuevo (#1178) la necesita. Falta la consulta de E1. Al desplegar, esas compras se resuelven solas, por tandas, y la plata retenida vuelve a quien compró. Hay que contarlas antes, avisar la cantidad a la orquestadora y no asustarse si se mueven saldos al volver. **Sin esa consulta, no empezar el pase.**
+**Compras con el plazo cumplido** (condición 250). **Ningún pase a TEST sale sin la 250** (R1), porque el marketplace nuevo (#1178) la necesita. Al desplegar, las reservas de saldo vencidas se liberan solas y la plata vuelve a estar disponible para quien compró. No mueve plata entre cuentas ni crea asientos. Contarlas antes:
+
+```bash
+vencidas() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/compras-con-plazo-cumplido.sql | sql -X "$@"; }
+vencidas | tee respaldos/compras-vencidas-antes.txt
+n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); echo "se van a liberar: $n"; case $n in 'sin leer') echo PARAR;; *) [ "$n" -le 50 ] && echo SEGUIR || echo "ARRANCAR APAGADO";; esac
+```
+
+- `se_suelta` en `t`: las libera el sistema, hasta 200 por minuto. En `f`: quedan para que las mire una persona; avisar cuántas a la orquestadora.
+- **`SEGUIR`:** 50 o menos. No hay que hacer nada.
+- **`ARRANCAR APAGADO`:** más de 50. Cada compra avisa a quien compró y a quienes atienden el negocio, por la app y a veces por correo, y se puede agotar el tope del día. Antes de desplegar, cargar en Coolify `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-`, y avisar a E1 para soltarlas de a poco.
+- **Error de división por cero, o `PARAR`:** el usuario de la base no ve todas las filas. No sirve: volver al paso 2-B.
+- No copiar el archivo a un chat: tiene importes.
 
 **Días ya cerrados** (condición 238). Solo lee:
 
@@ -1381,6 +1394,14 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 3. **El correo**, recién con la campana comprobada (`POST /identidad/avisos/superusuarios` ya está en `dev`): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
+
+**Compras con el plazo cumplido** (condición 250). Cinco minutos después de abrir, si arrancó encendido, y con `publicidad` sano:
+
+```bash
+vencidas | tee respaldos/compras-vencidas-despues.txt; n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); [ "$n" = 0 ] && echo SEGUIR || echo "PARAR: $n"
+```
+
+Con `PARAR`, esperar un minuto y repetir una vez: puede haber vencido otra. Si se repite, avisar a E1.
 
 **Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 

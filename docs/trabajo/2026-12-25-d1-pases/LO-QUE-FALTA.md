@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 27
 
-Generado el 25/12, 23:21 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 23:22 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Generado el 25/12, 23:21 UTC, mirado contra GitHub ese día, con las correccione
 | 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5, R1 y R7 ya aprobaron | última (d430fcbb1, contiene la 219 y #1174); **frena** | T2 en ejecución sobre d430fcbb1. TEST no se abre sin esta rama. La función completa va después |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
-| 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, con E3 | R1 y R7 | última; **frena** | El arreglo, los vistos, y la consulta de E1 para contar antes del pase las compras que se van a resolver al desplegar |
+| 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, con E3 | R1 y R7 | última (72073f7fe); **frena** | La regresión, los vistos, y declarar el freno en el compose. La consulta previa ya está en la guía |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |

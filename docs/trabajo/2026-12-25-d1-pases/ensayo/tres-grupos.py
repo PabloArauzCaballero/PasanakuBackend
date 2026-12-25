@@ -136,7 +136,7 @@ ENVIADAS = {'38': 'E5 en d430fcbb1: R5, R1 y R7 aprobaron; falta T2 en ejecució
             '225': 'servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir',
             '243': 'E4, con un ajuste de pantalla en curso; revisan R2 y R4',
             '245': 'E2; revisa R1',
-            '250': 'E1; revisan R1 y R7',
+            '250': 'E1 en 72073f7fe; revisan R1 y R7',
             '258': 'E17; revisan R5 y R4; va con la 239'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',

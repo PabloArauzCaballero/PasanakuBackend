@@ -1,0 +1,9 @@
+2026-12-25, PostgreSQL 16 de ensayo, tablas de `test` 3e2d52360 (sin restricciones), datos sinteticos.
+consultas/compras-con-plazo-cumplido.sql:
+  vacia                                     -> 1 fila con ve_todo=1 y vencidas=0
+  2 vencidas de compra en billetera activa  -> se_suelta=t, 2, 25.00
+  1 con la billetera congelada              -> se_suelta=f
+  1 por orden de autoridad                  -> se_suelta=f
+  no vencida, de un retiro, y ya liberada   -> no aparecen
+  rol con politicas de fila                 -> ERROR: division by zero (no da 0)
+No cubierto: contra la base de TEST ni con el proceso de E1 corriendo.
