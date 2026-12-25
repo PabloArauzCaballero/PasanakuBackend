@@ -35,6 +35,9 @@
       "peticion": {
         "metodo": "GET",
         "ruta": "/billetera/f2100000-0000-4000-8000-0000000000a1/saldo",
+        "consulta": {
+          "soloLibro": "true"
+        },
         "identidad": "PERSONA",
         "cabeceras": [
           "Authorization"
