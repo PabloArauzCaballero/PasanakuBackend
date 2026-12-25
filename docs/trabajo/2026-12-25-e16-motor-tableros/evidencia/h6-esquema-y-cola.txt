@@ -1,0 +1,19 @@
+Rama -h6, commit 89e6b3720 (datos sinteticos)
+
+ESQUEMA. Base con el esquema de dev y 300 valores guardados, y encima el aplicar.sql nuevo, dos veces:
+errores 0 · filas antes 300, despues 300 · sin deriva contra una base creada de cero
+svc_auditoria: indicador_kpi INSERT, SELECT · indicador_sin_valor INSERT, SELECT, UPDATE
+
+COLA. CUIndicadoresPorKafkaTest, con Kafka 3.8.1, el servicio entero y SET ROLE svc_auditoria: 2 pruebas, 0 fallas
+mismo mensaje dos veces, uno ilegible, otra moneda y una correccion -> "BOB 10 0", "BOB 8 1", "USD 3 0"
+consumidor apagado, dos mensajes iguales, se enciende              -> "BOB 7 0"
+
+SUITES
+auditoria         test 93, webTest 101, integrationTest 128   0 fallas, check y cobertura en verde
+identidad         test 260, webTest 227, integrationTest 463  0 fallas
+comun-mensajeria  test 39, integrationTest 27                 0 fallas
+backoffice        15 archivos, 94 pruebas de tableros, tipos y lint en verde
+visual            5 de 5, tablero financiero, tres anchos y dos temas, capturas miradas
+
+SIN EL ARREGLO, personas activas de un dia recalculadas dos noches despues:
+CUIndicadoresDeIdentidadTest.activosEsUnaFoto   expected: null   but was: 2

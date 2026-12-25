@@ -1,0 +1,24 @@
+barra-en/control.fods        formulas=  8 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+barra-en/personas.fods       formulas=  0 []  numeros -1250.5: 0
+barra-en/sistemas.fods       formulas=  0 []  numeros -1250.5: 0
+barra-esBO/control.fods      formulas=  8 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+barra-esBO/personas.fods     formulas=  0 []  numeros -1250.5: 0
+barra-esBO/sistemas.fods     formulas=  0 []  numeros -1250.5: 0
+coma-en/control.fods         formulas=  2 ['of:=1+1']  numeros -1250.5: 44
+coma-en/personas.fods        formulas=  0 []  numeros -1250.5: 0
+coma-en/sistemas.fods        formulas=  0 []  numeros -1250.5: 44
+coma-esBO/control.fods       formulas=  2 ['of:=1+1']  numeros -1250.5: 0
+coma-esBO/personas.fods      formulas=  0 []  numeros -1250.5: 0
+coma-esBO/sistemas.fods      formulas=  0 []  numeros -1250.5: 0
+puntoycoma-en/control.fods   formulas= 16 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;&quot;&quot;']  numeros -1250.5: 0
+puntoycoma-en/personas.fods  formulas=  0 []  numeros -1250.5: 0
+puntoycoma-en/sistemas.fods  formulas=  0 []  numeros -1250.5: 0
+puntoycoma-esBO/control.fods formulas= 16 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;&quot;&quot;']  numeros -1250.5: 0
+puntoycoma-esBO/personas.fods formulas=  0 []  numeros -1250.5: 44
+puntoycoma-esBO/sistemas.fods formulas=  0 []  numeros -1250.5: 0
+tab-en/control.fods          formulas= 10 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+tab-en/personas.fods         formulas=  0 []  numeros -1250.5: 0
+tab-en/sistemas.fods         formulas=  0 []  numeros -1250.5: 0
+tab-esBO/control.fods        formulas= 10 ['of:=1+1', 'of:=1+1&quot;,&quot;', 'of:=1+1&quot;,&quot;pago;']  numeros -1250.5: 0
+tab-esBO/personas.fods       formulas=  0 []  numeros -1250.5: 0
+tab-esBO/sistemas.fods       formulas=  0 []  numeros -1250.5: 0

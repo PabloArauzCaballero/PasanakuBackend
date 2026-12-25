@@ -1,0 +1,3 @@
+Cruce de CATALOGO.md contra infra/seeders/minimos/23-indicadores-tableros.json (2026-12-25):
+78 filas, 78 codigos distintos: 26 igual, 9 v2, 40 nuevo, 3 espera
+faltan set()   marcados como existentes sin estarlo []   existentes marcados como nuevos []

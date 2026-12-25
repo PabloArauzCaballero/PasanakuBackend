@@ -1,0 +1,4 @@
+Rama -h5, commit 39c8d65c7, sobre -h2
+comun-dominio test 113 · comun-mensajeria test 38, integrationTest 27 · auditoria integrationTest 122 · kyc integrationTest 74 -> 374, 0 fallas
+check y testBarrido -> salida 0. test_generar_compose, limites_compose, boveda, seguridad, criterios -> salida 0
+Semilla 19 sobre la version de -h2, dos veces: 10 definiciones, sin la columna de variacion
