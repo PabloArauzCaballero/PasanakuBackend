@@ -31,6 +31,7 @@ Ninguna de este plan.
 ```text
 antes, con el rol real:  210 pruebas, 25 rojas
 despues:                 213 pruebas, 0 rojas
+con dev y #1097 unidos:  265 pruebas, 0 rojas
 :servicios:notificaciones:check  BUILD SUCCESSFUL
 notificaciones  operaciones= 20 con_rol_real= 20 huecos=  0 conexiones_sueltas= 0
 
