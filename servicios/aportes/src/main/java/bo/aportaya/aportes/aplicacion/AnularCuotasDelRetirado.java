@@ -104,8 +104,7 @@ public class AnularCuotasDelRetirado {
     public int retomar(int limite, Traza traza) {
         return datos.conContexto(
                 ContextoSesion.deSistema(PROCESO, traza),
-                dsl -> anular(
-                        dsl, cuotas.porAnular(dsl, MARCA_POR_ANULAR, limite), UUID.fromString(traza.id())));
+                dsl -> anular(dsl, cuotas.porAnular(dsl, MARCA_POR_ANULAR, limite), UUID.fromString(traza.id())));
     }
 
     private int anular(DSLContext dsl, List<UUID> ids, UUID correlationId) {

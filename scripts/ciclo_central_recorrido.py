@@ -359,6 +359,15 @@ def alta(prep: dict, quien: str) -> dict:
             "nombre": f"{cuerpo['nombres']} {cuerpo['apellidos']}", "doc": cuerpo["documento"]["numero"]}
 
 
+def pago_acreditado(pg) -> bool:
+    """aportes 3.0.0: el pago con saldo responde EN_PROCESO y la cuota queda pagada recien cuando el saldo se debito."""
+    if pg.estado not in (200, 201) or pg.get("estadoPago") not in ("EN_PROCESO", "ACREDITADO"):
+        return False
+    # `pago` es de solo agregar: su estado vigente esta en el historial.
+    return esperar(f"SELECT estado_nuevo FROM aportes.historial_estado_pago WHERE pago_id = '{pg.get('pagoId')}' AND estado_nuevo IN ('ACREDITADO', 'RECHAZADO')",
+                   tope_s=60) == "ACREDITADO"
+
+
 def esperar_s3(tope_s: float = 120) -> None:
     """Condicion real de 'el almacen volvio': el bucket responde por HTTP en la IP del contenedor (no un tiempo fijo)."""
     ip = subprocess.run(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "aportaya-s3-doble"],
@@ -627,6 +636,7 @@ def paso5_aportes(prep: dict) -> None:
                            etiqueta="INVALIDO aviso de una orden desconocida"))
         CTX["webhooks"] = sql("SELECT estado, count(*) FROM aportes.webhook_recibido WHERE recibido_en > now() - interval '5 minutes' GROUP BY 1") \
             if uno("SELECT to_regclass('aportes.webhook_recibido')") else []
+    acreditados = [pago_acreditado(pg) for _, _, pg in pagos]
     estados = sql(f"SELECT o.id, o.estado, o.saldo_pendiente FROM aportes.obligacion_aporte o WHERE o.periodo_id = '{per}' ORDER BY o.id")
     B.linea(f"  base: obligaciones (estado, pendiente) = {[(e[1], e[2]) for e in estados]}")
     CTX["traza_pago"] = pagos[0][2].traza if pagos else None
@@ -645,14 +655,14 @@ def paso5_aportes(prep: dict) -> None:
     p0, pdup, oid0 = dup
     filas_pago = uno(f"SELECT count(*) FROM aportes.pago WHERE obligacion_id = '{oid0}'")
     B.linea(f"  duplicado: 1er pagoId={p0.get('pagoId')} 2do pagoId={pdup.get('pagoId')} esNuevo={pdup.get('esNuevo')} · filas aportes.pago de esa obligacion={filas_pago}")
-    todos_ok = pagos and all(pg.estado in (200, 201) and pg.get("estadoObligacion") == "PAGADO" for _, _, pg in pagos)
+    todos_ok = pagos and all(acreditados)
     dup_ok = pdup.estado in (200, 201) and pdup.get("pagoId") == p0.get("pagoId") and pdup.get("esNuevo") is False and filas_pago == "1"
     cuadra = asientos and all(d == h for _, _, _, d, h in asientos)
     inval_ok = inv_canal.estado == 400 and inv_sin_clave.estado == 400 and CTX.get("pago_retirado") == 410
     limite_ok = len(estados) == len(pagos) and all(e[1] == "PAGADO" and e[2] == "0.00" for e in estados)
     det = (f"[real, sin dobles salvo las pasarelas de dev del producto] periodo 1 {est_per}; cuota 1 creada por grupo_iniciado, "
            f"{sum(1 for e in estados if e[1] == 'PAGADO')}/{len(estados)} obligaciones PAGADO en base; "
-           f"{sum(1 for *_, pg in pagos if pg.estado in (200, 201))}/{len(CTX['miembros'])} aportes PAGADO; duplicado mismo pagoId "
+           f"{sum(acreditados)}/{len(CTX['miembros'])} pagos ACREDITADO; duplicado mismo pagoId "
            f"esNuevo={pdup.get('esNuevo')} filas={filas_pago}; {len(asientos)} asientos, cuadran={bool(cuadra)}; invalidos: monto/canal dictados por el cliente "
            f"{inv_canal.estado} {inv_canal.get('codigo')}, sin clave {inv_sin_clave.estado}; avisos QR_INTEROP={[a.get('estado') or a.estado for a in avisos]}")
     B.veredicto("P5", "PASS" if (todos_ok and dup_ok and cuadra and inval_ok and limite_ok) else "FAIL", det)
@@ -1047,6 +1057,7 @@ def paso7_periodo2(prep: dict) -> None:
                   (SELECT 'Aporte cobrado, pago ' || p.id FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
                     WHERE o.periodo_id = '{per2}')""",
             lambda v: v is not None and int(v) >= len(pagos), 60)
+    acreditados = [pago_acreditado(pg) for _, _, pg in pagos]
     asientos = mayor_desde(marca, "asientos generados por P7 (cuota 2)")
     cobrado = uno(f"""SELECT coalesce(sum(m.haber),0) FROM nucleo_financiero.asiento_contable a
                         JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
@@ -1057,7 +1068,7 @@ def paso7_periodo2(prep: dict) -> None:
     p0, pdup, oid0 = dup if dup else (None, None, None)
     filas = uno(f"SELECT count(*) FROM aportes.pago WHERE obligacion_id = '{oid0}'") if oid0 else None
     est3 = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per3}'")
-    pagados = sum(1 for *_, pg in pagos if pg.estado in (200, 201) and pg.get("estadoObligacion") == "PAGADO")
+    pagados = sum(acreditados)
     ok = (evento == "PUBLICADO" and duplicado_real_ok and cuantas is not None and int(cuantas) == len(CTX["miembros"]) and consumido == "1"
           and pagados == len(CTX["miembros"]) and pdup is not None and pdup.get("pagoId") == p0.get("pagoId")
           and pdup.get("esNuevo") is False and filas == "1" and asientos and all(f[3] == f[4] for f in asientos)
