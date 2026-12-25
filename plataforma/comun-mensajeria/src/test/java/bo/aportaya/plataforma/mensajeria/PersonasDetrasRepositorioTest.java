@@ -30,26 +30,35 @@ class PersonasDetrasRepositorioTest extends BaseDePruebaMensajeria {
     @DisplayName("correcto: cuenta personas y no operaciones, y dice qué días no llegan y cuántas hay en todos juntos")
     void mes() {
         // El 2 (a, b) y el 3 (a) quedan ocultos: juntos son dos personas, no tres.
-        assertThat(contar("2026-09", 3)).isEqualTo(new PersonasDetras(3, List.of("2026-09-02", "2026-09-03"), 2));
+        assertThat(contar("2026-09", 3))
+                .isEqualTo(new PersonasDetras(3, List.of("2026-09-02", "2026-09-03"), 2, false));
     }
 
     @Test
     @DisplayName("límite: un año se parte en meses; un día no tiene partes; justo el mínimo no se oculta")
     void anioYDia() {
-        assertThat(contar("2026", 3)).isEqualTo(new PersonasDetras(5, List.of("2026-10"), 2));
-        assertThat(contar("2026-09-03", 3)).isEqualTo(new PersonasDetras(1, List.of(), 0));
-        assertThat(contar("2026-09", 1)).isEqualTo(new PersonasDetras(3, List.of(), 0));
+        assertThat(contar("2026", 3)).isEqualTo(new PersonasDetras(5, List.of("2026-10"), 2, false));
+        assertThat(contar("2026-09-03", 3)).isEqualTo(new PersonasDetras(1, List.of(), 0, false));
+        assertThat(contar("2026-09", 1)).isEqualTo(new PersonasDetras(3, List.of(), 0, false));
     }
 
     @Test
     @DisplayName("inválido: sin hechos, o con una operación sin dueño conocido, no inventa personas")
     void vacio() {
-        assertThat(contar("2001", 5)).isEqualTo(new PersonasDetras(0, List.of(), 0));
+        assertThat(contar("2001", 5)).isEqualTo(new PersonasDetras(0, List.of(), 0, false));
         assertThat(PersonasDetras.contar(
                         dsl,
                         PeriodoDeTablero.de("2026-09"),
                         5,
                         DSL.resultQuery("SELECT DATE '2026-09-01', NULL::uuid")))
-                .isEqualTo(new PersonasDetras(0, List.of(), 0));
+                .isEqualTo(new PersonasDetras(0, List.of(), 0, false));
+    }
+
+    @Test
+    @DisplayName("saldo: vale el menor entre quienes lo movieron y quienes lo tienen")
+    void saldo() {
+        assertThat(PersonasDetras.deSaldo(contar("2026-09", 3), 1).total()).isEqualTo(1);
+        assertThat(PersonasDetras.deSaldo(contar("2026-09", 3), 90))
+                .isEqualTo(new PersonasDetras(3, List.of("2026-09-02", "2026-09-03"), 2, true));
     }
 }

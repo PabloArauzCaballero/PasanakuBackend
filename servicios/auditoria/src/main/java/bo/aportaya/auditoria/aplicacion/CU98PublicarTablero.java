@@ -176,7 +176,8 @@ public class CU98PublicarTablero {
                         fila.minimoCasos(),
                         fila.personas().map(Integer::longValue).orElse(null),
                         Set.of(),
-                        0));
+                        0,
+                        false));
     }
 
     /**

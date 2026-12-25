@@ -25,6 +25,9 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     private static final Moneda MONEDA = Moneda.BOB;
 
+    /** El {@code minimo_casos} de estas definiciones. Si difiere del catalogo, auditoria retiene de mas, nunca de menos. */
+    private static final int MINIMO = 5;
+
     private final IndicadoresDelMayorRepositorio mayor;
 
     public IndicadoresFinancieros(IndicadoresDelMayorRepositorio mayor) {
@@ -33,15 +36,20 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        var rango = periodo.rango();
         return List.of(
-                dinero("SALDO_CARGADO", "Saldo cargado", mayor.porTipoDeTransaccion(dsl, "RECARGA", rango, MONEDA)),
-                dinero("SALDO_RETIRADO", "Saldo retirado", mayor.porTipoDeTransaccion(dsl, "RETIRO", rango, MONEDA)),
+                porTipo(dsl, periodo, "RECARGA", "SALDO_CARGADO", "Saldo cargado"),
+                porTipo(dsl, periodo, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"),
+                porTipo(dsl, periodo, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"),
                 dinero(
-                        "INTERESES_MORA_COBRADOS",
-                        "Intereses por mora cobrados",
-                        mayor.porTipoDeTransaccion(dsl, "RECARGO_MORA", rango, MONEDA)),
-                dinero("COMISIONES_COBRADAS", "Comisiones cobradas", mayor.ingresosPorComision(dsl, rango, MONEDA)));
+                                "COMISIONES_COBRADAS",
+                                "Comisiones cobradas",
+                                mayor.ingresosPorComision(dsl, periodo.rango(), MONEDA))
+                        .con(mayor.personasPorComision(dsl, periodo, MONEDA, MINIMO)));
+    }
+
+    private Calculado porTipo(DSLContext dsl, PeriodoDeTablero periodo, String tipo, String codigo, String nombre) {
+        return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), MONEDA))
+                .con(mayor.personasPorTipo(dsl, tipo, periodo, MONEDA, MINIMO));
     }
 
     private static Calculado dinero(String codigo, String nombre, Total total) {

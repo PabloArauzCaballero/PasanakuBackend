@@ -18,6 +18,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeEntregas implements CalculadorDeIndicadores {
 
+    /** El {@code minimo_casos} del tiempo medio. Si difiere del catalogo, auditoria retiene de mas, nunca de menos. */
+    private static final int MINIMO = 5;
+
     private final IndicadoresDeEntregasRepositorio repositorio;
 
     public IndicadoresDeEntregas(IndicadoresDeEntregasRepositorio repositorio) {
@@ -37,10 +40,11 @@ public class IndicadoresDeEntregas implements CalculadorDeIndicadores {
                                 null),
                         "Entregas pendientes"),
                 new Calculado(
-                        Indicador.publicar(
-                                new Definicion("TIEMPO_TURNO_DESEMBOLSO", Unidad.DIAS, 0, false),
-                                new Medicion(tiempo.dias(), null, null, tiempo.casos()),
-                                null),
-                        "Días del turno al desembolso"));
+                                Indicador.publicar(
+                                        new Definicion("TIEMPO_TURNO_DESEMBOLSO", Unidad.DIAS, 0, false),
+                                        new Medicion(tiempo.dias(), null, null, tiempo.casos()),
+                                        null),
+                                "Días del turno al desembolso")
+                        .con(repositorio.personas(dsl, periodo, MINIMO)));
     }
 }

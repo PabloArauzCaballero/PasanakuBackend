@@ -25,6 +25,7 @@ public final class VisibilidadDeIndicador {
      * @param personas distintas detras del valor; {@code null} si no las conto
      * @param partesOcultas los dias (o meses) que, segun el dueño, no llegan al minimo
      * @param enPartesOcultas personas distintas de todas esas partes juntas
+     * @param esSaldo una foto al cierre: no es la suma de sus dias, es el ultimo
      */
     public record Valor(
             PeriodoDeTablero periodo,
@@ -32,7 +33,8 @@ public final class VisibilidadDeIndicador {
             int minimo,
             Long personas,
             Set<String> partesOcultas,
-            long enPartesOcultas) {}
+            long enPartesOcultas,
+            boolean esSaldo) {}
 
     /**
      * Lo que ese publico ya puede ver del mismo indicador.
@@ -55,6 +57,10 @@ public final class VisibilidadDeIndicador {
         }
         if (antes.adentro().isEmpty()) {
             return true;
+        }
+        if (v.esSaldo()) {
+            // El cierre del mes ES el del ultimo dia: si ese dia quedo oculto, el mes lo contaria.
+            return antes.adentro().contains(v.periodo().rango().fin().toString());
         }
         Set<String> faltan = partes(v.periodo());
         faltan.removeAll(antes.adentro());

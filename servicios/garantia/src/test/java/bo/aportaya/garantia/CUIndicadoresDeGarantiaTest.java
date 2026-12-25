@@ -265,4 +265,22 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
         assertThat(recuperado.get(0).total()).isEqualByComparingTo("100.00");
         assertThat(recuperado.get(1).total()).isEqualByComparingTo("25.00");
     }
+
+    @Test
+    @DisplayName("privacidad: cada cobertura suma la persona que incumplió, y los cuatro indicadores dicen cuántas hay")
+    void personas() {
+        long antes = calcular(hoy().toString()).get(0).personas().total();
+
+        cubrir("5000.00", true);
+        cubrir("5000.00", true);
+        cubrir("5000.00", false);
+
+        var calculados = calcular(hoy().toString());
+        assertThat(calculados.get(0).personas().total() - antes).isEqualTo(2);
+        assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
+        assertThat(calculados)
+                .extracting(c -> c.personas().esSaldo())
+                .as("los dos acumulados son saldos")
+                .containsExactly(false, false, true, true);
+    }
 }

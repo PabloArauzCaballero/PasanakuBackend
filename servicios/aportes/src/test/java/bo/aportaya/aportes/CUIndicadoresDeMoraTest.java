@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.aplicacion.IndicadoresDeMora;
 import bo.aportaya.aportes.infraestructura.IndicadoresDeAportesRepositorio;
+import bo.aportaya.aportes.infraestructura.PersonasDeAportesRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -12,6 +13,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -24,9 +26,11 @@ import org.junit.jupiter.api.Test;
 class CUIndicadoresDeMoraTest extends BaseDeAportes {
 
     private final IndicadoresDeAportesRepositorio repositorio = new IndicadoresDeAportesRepositorio();
+    private final PersonasDeAportesRepositorio personas = new PersonasDeAportesRepositorio();
 
     @AfterEach
     void limpiar() {
+        dsl.execute("DELETE FROM aportes.orden_cobro WHERE referencia_unica LIKE 'personas-%'");
         fixtura.limpiar();
     }
 
@@ -92,7 +96,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     @Test
     @DisplayName("límite: un período viejo no publica dinero en mora (SIN_HISTORIA) y uno vacío no tiene valores")
     void sinHistoria() {
-        var calculador = new IndicadoresDeMora(repositorio, Reloj.delSistema());
+        var calculador = new IndicadoresDeMora(repositorio, personas, Reloj.delSistema());
 
         var viejo = leer(d -> calculador.calcular(d, PeriodoDeTablero.de("2001-01")));
 
@@ -114,5 +118,60 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         assertThat(leer(d -> repositorio.dineroEnMora(d, hoy().plusDays(1), "BOB"))
                         .total())
                 .isEqualByComparingTo(antes.total());
+    }
+
+    private void ordenDe(UUID obligacion, UUID pagador, UUID proveedor) {
+        dsl.execute(
+                """
+                INSERT INTO aportes.orden_cobro (id, obligacion_id, proveedor_id, monto_exacto, moneda, referencia_unica,
+                    estado, emitida_en, expira_en, clave_idempotencia, usuario_pagador_id)
+                VALUES (gen_random_uuid(), ?, ?, 500.00, 'BOB', ?, 'GENERADA', now(), now() + interval '1 hour', ?, ?)
+                """,
+                obligacion,
+                proveedor,
+                "personas-" + obligacion,
+                "clave-" + obligacion,
+                pagador);
+    }
+
+    @Test
+    @DisplayName("privacidad: la misma persona en dos grupos es una; quien nunca emitió una orden no se cuenta")
+    void personas() {
+        UUID persona = fixtura.usuario();
+        UUID proveedor = fixtura.proveedor("QR_PERSONAS", false, 1);
+        var una = fixtura.obligacion(persona, "500.00", -10);
+        var otra = fixtura.obligacion(persona, "500.00", -10);
+        fixtura.obligacion(fixtura.usuario(), "500.00", -10);
+        var gracia = PeriodoDeTablero.dia(finDeGracia(una.id()));
+        long antes =
+                leer(d -> personas.conObligacionExigible(d, gracia, "BOB", 20)).total();
+
+        ordenDe(una.id(), persona, proveedor);
+        ordenDe(otra.id(), persona, proveedor);
+
+        assertThat(leer(d -> personas.conObligacionExigible(d, gracia, "BOB", 20))
+                                .total()
+                        - antes)
+                .isEqualTo(1);
+        var entro = PeriodoDeTablero.dia(finDeGracia(una.id()).plusDays(1));
+        PersonasDetras alEntrar = leer(d -> personas.delDineroEnMora(d, entro, hoy().plusDays(1), "BOB", 5));
+        assertThat(alEntrar.total()).isPositive();
+        assertThat(alEntrar.esSaldo()).isTrue();
+        // Deben, pero ese dia nadie entro ni pago: no hay de que restar.
+        assertThat(leer(d -> personas.delDineroEnMora(
+                                d, PeriodoDeTablero.de("2001-01-01"), hoy().plusDays(1), "BOB", 5))
+                        .total())
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("privacidad: con el período de ayer, los tres indicadores dicen cuántas personas hay detrás")
+    void todosCuentanPersonas() {
+        var ayer = PeriodoDeTablero.dia(hoy().minusDays(1));
+        var c = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema()).calcular(d, ayer));
+
+        assertThat(c).filteredOn(x -> x.indicador().valor() != null).allSatisfy(x -> assertThat(x.personas())
+                .isNotNull());
+        assertThat(c.get(2).personas()).isNotNull();
     }
 }

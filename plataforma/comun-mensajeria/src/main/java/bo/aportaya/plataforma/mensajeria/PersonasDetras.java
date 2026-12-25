@@ -14,16 +14,16 @@ import org.jooq.impl.DSL;
  * @param total personas distintas de todo el periodo
  * @param partesOcultas los dias de un mes, o los meses de un año, con menos personas que el minimo
  * @param enPartesOcultas personas distintas de todas esas partes juntas: lo que se veria restando las demas al total
+ * @param esSaldo una foto al cierre: el valor del mes ES el de su ultimo dia
  */
-public record PersonasDetras(long total, List<String> partesOcultas, long enPartesOcultas) {
+public record PersonasDetras(long total, List<String> partesOcultas, long enPartesOcultas, boolean esSaldo) {
 
     public PersonasDetras {
         partesOcultas = List.copyOf(partesOcultas);
     }
 
     /**
-     * @param hechos dos columnas, en este orden: el dia de La Paz ({@code date}) y quien ({@code uuid}). En un saldo, quienes lo
-     *     MOVIERON en el periodo y no quienes lo tienen: restando dos cierres se ve a los primeros.
+     * @param hechos dos columnas, en este orden: el dia de La Paz ({@code date}) y quien ({@code uuid})
      */
     public static PersonasDetras contar(
             DSLContext dsl, PeriodoDeTablero periodo, int minimo, ResultQuery<? extends Record> hechos) {
@@ -43,6 +43,15 @@ public record PersonasDetras(long total, List<String> partesOcultas, long enPart
                        (SELECT count(DISTINCT quien) FROM detras WHERE parte IN (SELECT parte FROM ocultas))
                 """,
                 hechos, DSL.val(parte), DSL.val(minimo));
-        return new PersonasDetras(r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class));
+        return new PersonasDetras(r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class), false);
+    }
+
+    /**
+     * Un saldo se deduce de dos formas: restando dos cierres se ve a quienes lo MOVIERON, y mirando uno solo, a quienes lo
+     * tienen. Tienen que ser bastantes los dos.
+     */
+    public static PersonasDetras deSaldo(PersonasDetras loMovieron, long loTienen) {
+        return new PersonasDetras(
+                Math.min(loMovieron.total, loTienen), loMovieron.partesOcultas, loMovieron.enPartesOcultas, true);
     }
 }

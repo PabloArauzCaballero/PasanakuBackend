@@ -96,4 +96,26 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
                 .isNull();
         assertThat(c.get(0).indicador().motivo()).isEqualTo(Indicador.Motivo.NO_IMPLEMENTADO);
     }
+
+    private long personasDel(LocalDate dia) {
+        return tx.en(() -> datos.conContexto(sistema(), d -> repositorio.personas(d, PeriodoDeTablero.dia(dia), 5)))
+                .total();
+    }
+
+    @Test
+    @DisplayName(
+            "privacidad: dos posiciones de la misma persona son una persona, y un día sin movimientos no tiene ninguna")
+    void personas() {
+        conSaldo("5000.00");
+        LocalDate dia = constitucion(posicionConfirmada(PRODUCTO_DPF, "600.00"));
+        long conUna = personasDel(dia);
+
+        posicionConfirmada(PRODUCTO_DPF, "700.00");
+
+        assertThat(conUna).isPositive();
+        assertThat(personasDel(dia)).isEqualTo(conUna);
+        // Hay quien tiene saldo ese dia, pero nadie lo movio: restando dos cierres no se deduce a nadie, y no se
+        // cuenta.
+        assertThat(personasDel(dia.plusYears(50))).isZero();
+    }
 }

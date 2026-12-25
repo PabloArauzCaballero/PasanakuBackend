@@ -32,6 +32,11 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
     /** Desde cuando se acumula: antes no hay operacion (el escenario mas viejo sembrado es de 2025). */
     private static final LocalDate ORIGEN = LocalDate.of(2000, 1, 1);
 
+    /** Los {@code minimo_casos} de estas definiciones. Si difieren del catalogo, auditoria retiene de mas, nunca de menos. */
+    private static final int MINIMO = 5;
+
+    private static final int MINIMO_DE_TASA = 20;
+
     private final IndicadoresDeGarantiaRepositorio repositorio;
 
     public IndicadoresDeGarantia(IndicadoresDeGarantiaRepositorio repositorio) {
@@ -49,10 +54,14 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
         var fondos = repositorio.saldoDeLosFondos(dsl, hasta);
 
         return List.of(
-                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo),
-                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo),
-                recuperacion(cubiertoAcumulado, recuperadoAcumulado),
-                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado));
+                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo)
+                        .con(repositorio.personasCubiertas(dsl, periodo, MINIMO)),
+                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo)
+                        .con(repositorio.personasQueDevolvieron(dsl, periodo, MINIMO)),
+                recuperacion(cubiertoAcumulado, recuperadoAcumulado)
+                        .con(repositorio.personasDelAcumulado(dsl, periodo, MINIMO_DE_TASA)),
+                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado)
+                        .con(repositorio.personasDelAcumulado(dsl, periodo, MINIMO)));
     }
 
     private static Calculado dinero(String codigo, String nombre, List<Suma> sumas) {

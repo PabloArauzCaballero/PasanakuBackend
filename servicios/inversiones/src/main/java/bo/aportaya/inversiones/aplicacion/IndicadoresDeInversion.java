@@ -19,6 +19,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeInversion implements CalculadorDeIndicadores {
 
+    /** El {@code minimo_casos} de la definicion. Si difiere del catalogo, auditoria retiene de mas, nunca de menos. */
+    private static final int MINIMO = 5;
+
     private final IndicadoresDeInversionRepositorio repositorio;
 
     public IndicadoresDeInversion(IndicadoresDeInversionRepositorio repositorio) {
@@ -27,7 +30,8 @@ public class IndicadoresDeInversion implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        return List.of(saldoInvertido(repositorio.invertido(dsl, periodo.rango().fin())));
+        return List.of(saldoInvertido(repositorio.invertido(dsl, periodo.rango().fin()))
+                .con(repositorio.personas(dsl, periodo, MINIMO)));
     }
 
     /**

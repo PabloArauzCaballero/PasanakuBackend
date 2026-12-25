@@ -158,4 +158,36 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         hoy().codigo()))
                 .isGreaterThanOrEqualTo(1);
     }
+
+    private long personasDeHoy() {
+        return transaccion
+                .execute(t -> new Datos(dsl)
+                        .conContexto(sistema(), d -> mayor.personasPorTipo(d, "APORTE_A_GRUPO", hoy(), Moneda.BOB, 5)))
+                .total();
+    }
+
+    @Test
+    @DisplayName("privacidad: dos aportes de la misma persona son dos casos y una sola persona")
+    void personasYNoOperaciones() {
+        var casosAntes = aportesDeHoy().casos();
+        var personasAntes = personasDeHoy();
+        var a = aporte("1000.00");
+
+        procesar(cobrado(a, "100.00"));
+        procesar(cobrado(a, "50.00"));
+
+        assertThat(aportesDeHoy().casos() - casosAntes).isEqualTo(2);
+        assertThat(personasDeHoy() - personasAntes).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("privacidad: los cuatro indicadores dicen cuántas personas hay detrás, también en un mes")
+    void todosCuentanPersonas() {
+        var mes = PeriodoDeTablero.de(hoy().codigo().substring(0, 7));
+
+        var calculados = transaccion.execute(
+                t -> new Datos(dsl).conContexto(sistema(), d -> new IndicadoresFinancieros(mayor).calcular(d, mes)));
+
+        assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
+    }
 }

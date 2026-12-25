@@ -1,11 +1,14 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -51,6 +54,75 @@ public class IndicadoresDeGarantiaRepositorio {
                 """,
                 desde,
                 hasta));
+    }
+
+    /** De quienes eran los incumplimientos que el fondo cubrio (ADR-098). */
+    public PersonasDetras personasCubiertas(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
+        return contar(
+                dsl,
+                periodo,
+                minimo,
+                """
+                        SELECT h.* FROM (SELECT (c.aplicada_en AT TIME ZONE 'America/La_Paz')::date AS dia, r.usuario_id
+                          FROM garantia.cobertura_incumplimiento c
+                          JOIN garantia.registro_incumplimiento r ON r.id = c.registro_id
+                         WHERE c.aplicada_en IS NOT NULL AND c.estado NOT IN ('RECHAZADA', 'REVERSADA')) h WHERE h.dia BETWEEN ? AND ?
+                        """);
+    }
+
+    /** Quienes devolvieron algo de lo que el fondo cubrio. */
+    public PersonasDetras personasQueDevolvieron(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
+        return contar(
+                dsl,
+                periodo,
+                minimo,
+                """
+                        SELECT h.* FROM (SELECT (a.fecha AT TIME ZONE 'America/La_Paz')::date AS dia, d.usuario_id
+                          FROM garantia.abono_recuperacion a
+                          JOIN garantia.deuda_participante d ON d.id = a.deuda_id
+                         WHERE a.revertido_en IS NULL) h WHERE h.dia BETWEEN ? AND ?
+                        """);
+    }
+
+    /** Un acumulado: quienes lo movieron en el periodo, y como tope las personas cubiertas hasta el cierre. */
+    public PersonasDetras personasDelAcumulado(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
+        PersonasDetras loMovieron = contar(
+                dsl,
+                periodo,
+                minimo,
+                """
+                        SELECT h.* FROM (
+                          SELECT (c.aplicada_en AT TIME ZONE 'America/La_Paz')::date AS dia, r.usuario_id
+                          FROM garantia.cobertura_incumplimiento c
+                          JOIN garantia.registro_incumplimiento r ON r.id = c.registro_id
+                         WHERE c.aplicada_en IS NOT NULL AND c.estado NOT IN ('RECHAZADA', 'REVERSADA')
+                          UNION ALL
+                          SELECT (a.fecha AT TIME ZONE 'America/La_Paz')::date AS dia, d.usuario_id
+                          FROM garantia.abono_recuperacion a
+                          JOIN garantia.deuda_participante d ON d.id = a.deuda_id
+                         WHERE a.revertido_en IS NULL) h
+                         WHERE h.dia BETWEEN ? AND ?
+                        """);
+        long cubiertas = dsl.fetchSingle(
+                        """
+                        SELECT count(DISTINCT r.usuario_id)
+                          FROM garantia.cobertura_incumplimiento c
+                          JOIN garantia.registro_incumplimiento r ON r.id = c.registro_id
+                         WHERE c.estado NOT IN ('RECHAZADA', 'REVERSADA')
+                           AND (c.aplicada_en AT TIME ZONE 'America/La_Paz')::date <= ?
+                        """,
+                        periodo.rango().fin())
+                .get(0, Long.class);
+        return PersonasDetras.deSaldo(loMovieron, cubiertas);
+    }
+
+    private static PersonasDetras contar(DSLContext dsl, PeriodoDeTablero periodo, int minimo, String hechos) {
+        return PersonasDetras.contar(
+                dsl,
+                periodo,
+                minimo,
+                DSL.resultQuery(
+                        hechos, periodo.rango().inicio(), periodo.rango().fin()));
     }
 
     /** El saldo de todos los fondos al cierre del dia: el ultimo resultante de cada uno, por la moneda del fondo. */

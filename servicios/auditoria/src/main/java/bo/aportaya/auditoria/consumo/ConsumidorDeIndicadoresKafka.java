@@ -130,7 +130,8 @@ public class ConsumidorDeIndicadoresKafka {
         return new Detras(
                 cuerpo.get("personas").asLong(),
                 ocultas,
-                cuerpo.get("personasEnPartesOcultas").asLong());
+                cuerpo.get("personasEnPartesOcultas").asLong(),
+                cuerpo.path("esSaldo").asBoolean(false));
     }
 
     private static String texto(JsonNode cuerpo, String campo) {

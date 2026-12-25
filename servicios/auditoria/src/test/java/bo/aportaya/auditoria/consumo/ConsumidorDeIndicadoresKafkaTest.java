@@ -92,7 +92,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.valor()).isEqualByComparingTo(ejemplo.path("valor").asText());
         assertThat(e.unidad()).isEqualTo(ejemplo.path("unidad").asText());
         assertThat(e.casos()).isEqualTo(ejemplo.path("casos").asLong());
-        assertThat(e.detras()).isEqualTo(new Detras(6L, Set.of("2026-09-03"), 5));
+        assertThat(e.detras()).isEqualTo(new Detras(6L, Set.of("2026-09-03"), 5, false));
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
         }

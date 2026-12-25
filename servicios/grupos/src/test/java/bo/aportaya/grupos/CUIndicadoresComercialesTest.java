@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.IndicadoresComerciales;
 import bo.aportaya.grupos.infraestructura.IndicadoresComercialesRepositorio;
+import bo.aportaya.grupos.infraestructura.PersonasDeGruposRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Indicador.Motivo;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 class CUIndicadoresComercialesTest extends BaseDeCU60 {
 
     private final IndicadoresComercialesRepositorio repositorio = new IndicadoresComercialesRepositorio();
+    private final PersonasDeGruposRepositorio personas = new PersonasDeGruposRepositorio();
 
     private static ContextoSesion sistema() {
         return ContextoSesion.deSistema(
@@ -96,7 +98,7 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
     @Test
     @DisplayName("límite: un período viejo no publica activos ni volumen (SIN_HISTORIA); sin hechos, nada tiene valor")
     void sinHistoria() {
-        var c = leer(x -> new IndicadoresComerciales(repositorio, Reloj.delSistema())
+        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema())
                 .calcular(x, PeriodoDeTablero.de("1970-01-01")));
 
         assertThat(c)
@@ -135,5 +137,26 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
 
         assertThat(r.numerador()).isZero();
         assertThat(r.denominador()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("privacidad: la retención cuenta personas y los días de llenado, grupos")
+    void personas() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        transicion(grupo, "BORRADOR", "ABIERTO_A_INSCRIPCION", d);
+        transicion(grupo, "ABIERTO_A_INSCRIPCION", "CONFORMADO", d.plusDays(1));
+        transicion(grupo, "EN_CURSO", "FINALIZADO", d.plusDays(2));
+
+        assertThat(leer(x -> personas.gruposConformados(x, PeriodoDeTablero.dia(d.plusDays(1)), 3))
+                        .total())
+                .isEqualTo(1);
+        assertThat(leer(x -> personas.deGruposFinalizados(x, PeriodoDeTablero.dia(d.plusDays(2)), 20))
+                        .total())
+                .isEqualTo(3);
+        var volumen = leer(x -> personas.delVolumenComprometido(x, PeriodoDeTablero.dia(d), "BOB", 5));
+        assertThat(volumen.esSaldo()).isTrue();
+        assertThat(volumen.total()).isLessThanOrEqualTo(3);
     }
 }

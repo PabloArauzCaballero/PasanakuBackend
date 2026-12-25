@@ -68,8 +68,8 @@ public class RegistroDeIndicadores {
             Detras detras) {}
 
     /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. */
-    public record Detras(Long total, Set<String> partesOcultas, long enPartesOcultas) {
-        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0);
+    public record Detras(Long total, Set<String> partesOcultas, long enPartesOcultas, boolean esSaldo) {
+        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0, false);
     }
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
@@ -151,7 +151,8 @@ public class RegistroDeIndicadores {
                 minimo,
                 e.detras().total(),
                 e.detras().partesOcultas(),
-                e.detras().enPartesOcultas());
+                e.detras().enPartesOcultas(),
+                e.detras().esSaldo());
         for (Publico publico : Publico.values()) {
             boolean seMuestra = (corregido != null && visibles.seMuestra(dsl, corregido, publico))
                     || VisibilidadDeIndicador.seMuestra(

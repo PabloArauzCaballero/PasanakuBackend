@@ -48,6 +48,10 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
 
     private void llega(
             String periodo, String valor, String unidad, long personas, Set<String> ocultas, long enOcultas) {
+        llega(periodo, valor, unidad, new Detras(personas, ocultas, enOcultas, false));
+    }
+
+    private void llega(String periodo, String valor, String unidad, Detras detras) {
         transaccion.executeWithoutResult(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
             registro.registrar(new IndicadorCalculado(
@@ -61,7 +65,7 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
                     40,
                     false,
                     true,
-                    new Detras(personas, ocultas, enOcultas)));
+                    detras));
         });
     }
 
@@ -192,6 +196,20 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
         tasa("2044-02-02", "10", 2);
         tasa("2044-02-02", "12", 3);
         assertThat(ve(Publico.AREAS, "2044-02-02").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
+    }
+
+    @Test
+    @DisplayName("saldo: el cierre del mes es el del último día, y no se muestra si ese día quedó oculto")
+    void saldoDeCierre() {
+        dias(Set.of(28, 29));
+        var ocultas = Set.of("2044-02-28", "2044-02-29");
+        // Entre los dos dias ocultos hay cinco personas, pero al ultimo lo movio una sola.
+        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, true));
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
+
+        // El mismo caso en algo que se suma dia a dia si se muestra: faltan los dos juntos, y son cinco.
+        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, false));
+        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
     }
 
     @Test
