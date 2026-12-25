@@ -697,6 +697,15 @@ git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
 
 Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. Nada se corrige solo.
 
+**Reversos de cuotas que ya se deshicieron** (condición 178, de E11). También solo lee, y se repite después del pase:
+
+```bash
+git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h17
+( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reversar-un-reverso/evidencia/reversos-de-cuotas-deshechos.sql | sql -X | tee respaldos/reversos-178-antes.txt )
+```
+
+Sin filas, no hay ninguno. Con filas no frena el despliegue: avisar a Tesorería y a E11, para que una persona mire cada caso.
+
 **Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene** (condición 179). Son solo cantidades. La función se usa también en el paso 7:
 
 ```bash
