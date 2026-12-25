@@ -367,6 +367,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 219 | TEST | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | E5, R5 |
 | 220 | Antes de encender los retiros de negocios | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales (se suma a la 206) | E7, R4 |
 | 221 | Antes de encender los retiros de negocios | El portal reconoce el aviso de «retiro igual» y pide confirmación (se suma a la 206) | E3, E1, R7 |
+| 222 | PRODUCCIÓN | Alarma del fondo de garantía por recargos devueltos; quién cubre la diferencia lo decide el usuario | E6, R7 |
+| 223 | PRODUCCIÓN | Un solo aviso de mora por cuota | E11, R1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
