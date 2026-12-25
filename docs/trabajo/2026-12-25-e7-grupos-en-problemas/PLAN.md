@@ -86,6 +86,12 @@ Revisado con lo que contestaron E11 (`grupos`, `entregas`) y E1 (`aportes`, `nuc
 - Lo que aportó se le devuelve al cierre, neto de su deuda, como a quien se retira (**provisorio**).
 - El pago automático no se hereda. Estado nuevo en garantia: `EJECUTANDO`. `garantia.reemplazo_ejecutado` se retira: nadie lo escucha.
 
+**Antes de encender el interruptor (R6, P2):**
+- Al ejecutar se vuelve a preguntar por quien entra. Hoy se pregunta solo al proponer: si después sale del grupo, el reemplazo se
+  ejecuta igual. Con el paso 1, `grupos` lo comprueba en la misma transacción y contesta `grupos.reemplazo_rechazado`.
+- Quien entra acepta. Hoy **no existe** ningún paso donde diga que sí, y se le puede asignar parte de la deuda del que sale. Hace falta
+  su conformidad registrada en la app, con el importe a la vista, antes de aprobar. Mientras no exista, no se ejecuta ninguno.
+
 **Disolución**
 | Paso | Quién emite | Evento | Lleva | Quién actúa |
 |---|---|---|---|---|

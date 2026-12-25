@@ -68,6 +68,8 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 - **Los reemplazos de antes que estaban a medio camino pasan a `FALLIDO`** al actualizar: no guardaban quién los propuso ni quién entraba. Hay que proponerlos de nuevo.
 - La vista previa dice «Integrante 1, 2…»: `grupos` no informa qué participante ocupa cada cupo.
 - Los días de atraso se cuentan desde que se detectó: `dias_mora_actuales` no se actualiza en ningún lado.
+- **Quien entra no acepta en ningún lado, y al ejecutar no se vuelve a comprobar que siga en el grupo** (R6). No tiene efecto mientras
+  ejecutar esté apagado; las dos cosas son condición para encenderlo (PLAN, H4).
 
 ## Decisiones y ambigüedades
 | Pregunta | Supuesto | Confirma |
@@ -76,4 +78,5 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 | ¿Quién puede entrar? | Alguien de ese grupo, activo o aceptado a falta de firmar | Usuario |
 | ¿Quién descarta uno mal propuesto? | `RIESGOS_GESTIONAR`, con motivo | Usuario |
 | ¿Quién propone y quién aprueba? | Propone quien organiza; aprueba `RIESGOS_GESTIONAR` | Usuario |
+| ¿Quien entra puede asumir parte de la deuda? | Solo con su conformidad registrada, que todavía no existe | Usuario |
 | Si no alcanza, ¿se espera o se prorratea? | Hoy se rechaza | Usuario |
