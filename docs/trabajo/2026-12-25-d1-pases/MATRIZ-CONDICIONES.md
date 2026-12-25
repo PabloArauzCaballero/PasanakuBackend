@@ -74,7 +74,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
 | 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados | Abierta | No lo reproduje | E7 | TEST |
 | 64-B | El reemplazo cambia el titular del cupo y la disolución le paga a cada integrante, probado de punta a punta | Abierta | No lo reproduje | E7, E11, E1 | Producción |
-| 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | No lo reproduje | E1 | TEST |
+| 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | Servidor en E1 `-h15` y app en E2 `-h7`. La guía para si falta una. No lo reproduje | E1, E2 | TEST |
 | 66-A | A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme | Abierta | No lo reproduje | E12, E4 | TEST |
 | 66-B | Quien queda en mora ve su expediente, presenta su descargo y apela desde la app | Abierta | No lo reproduje | E4 | Producción |
 | 67 | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | Preparada | Leído: #1053 está en `dev` (04113f779). No lo reproduje; se mira en el ensayo final | E15 | TEST |

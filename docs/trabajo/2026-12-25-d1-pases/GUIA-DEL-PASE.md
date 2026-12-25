@@ -56,13 +56,15 @@ piezas() {
   mira "app, transferir (E2)" apps/movil/lib/dominio/cu12_transferir_saldo.dart "'evidenciaMfa'"
   mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
   mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
+  mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
+  git -C "$r" grep -q CAMBIO_CUENTA "$c" -- apps/movil/lib && echo "bien   cuenta destino, app (E2)" || { echo "FALTA  cuenta destino, app (E2)"; f=1; }
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
 ```
 
-Tiene que salir `SEGUIR`. Con los dos interruptores en `true` y una pieza de menos, nadie podría transferir o comprar. **No se resuelve apagándolos**: se para
+Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir, comprar o registrar su cuenta para retirar. **No se resuelve apagándolos**: se para
 y se avisa.
 
 ## Paso 1 · Cargar las variables
@@ -74,6 +76,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan quedan en `false`. Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
   nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
@@ -605,6 +608,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] Pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
+- [ ] Registrar o cambiar la cuenta para retirar **sin código** (con una app sin actualizar): tiene que rechazarla y no guardar nada. Con código, entra.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
