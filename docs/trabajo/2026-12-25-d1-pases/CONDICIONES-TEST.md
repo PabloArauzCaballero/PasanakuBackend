@@ -1,14 +1,14 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:54 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:56 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 65 |
 | 2. Aprobada, esperando CI y fusión | 32 |
-| 3. Todavía sin aprobar | 27: 20 en revisión, 1 en trabajo y 6 esperando al usuario |
-| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
+| 3. Todavía sin aprobar | 26: 19 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 14 |
 | **Total** | **137** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
@@ -125,7 +125,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
 - **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (E5 en d430fcbb1; revisan R5, R7 y R1)
-- **70** · En TEST nadie suspende cuentas, salvo una persona de prueba, y ninguna suspensión ocurre sola (E17 confirma que ninguna suspensión ocurre sola en TEST)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160, #1169 y #1151 en `dev`, con los vistos de R4; falta la app de E2 `-h4`)
@@ -168,6 +167,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **41** · El dueño del esquema tiene `BYPASSRLS` o es superusuario (mirar el permiso)
 - **59** · Transferir y comprar exigen segundo factor en TEST (cargar las dos variables)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados en TEST, con error claro; lo cubre la 185 (la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción)
+- **70** · En TEST nadie suspende cuentas, salvo una persona de prueba, y ninguna suspensión ocurre sola (E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol)
 - **99** · Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa (lanzar la corrida completa)
 - **144** · Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios (crear y comparar los canales, paso 5-B)
 - **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados (correr las comprobaciones de los pasos 1-D, 3, 7 y 8)

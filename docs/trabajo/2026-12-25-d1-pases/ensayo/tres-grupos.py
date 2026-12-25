@@ -100,7 +100,8 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '227': '#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
-SERVIDOR = {'64-A': 'la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción',
+SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol',
+            '64-A': 'la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción',
             '144': 'crear y comparar los canales, paso 5-B',
             '2': 'cargar las dos variables',
             '3': 'recorrido de T2',
@@ -117,7 +118,6 @@ SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not
 ENVIADAS = {'38': 'E5 en d430fcbb1; revisan R5, R7 y R1',
             '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '65': '#1073, falta la app',
-            '70': 'E17 confirma que ninguna suspensión ocurre sola en TEST',
             '116': 'la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario',
             '181': '#1160, #1169 y #1151 en `dev`, con los vistos de R4; falta la app de E2 `-h4`',
             '120': 'E7 (b9f1ae2f5), la revisa R4',

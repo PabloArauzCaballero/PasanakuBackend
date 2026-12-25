@@ -24,7 +24,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el pase que trae la condición 238: un día cerrado no se corrige.
 
-**Nadie suspende cuentas en TEST** (condición 70), salvo la persona de prueba que use T2.
+**Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. El rol `FRAUD_ANALYST` no se le asigna a nadie. Ninguna suspensión ocurre sola (E17, leído en el código).
 
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
@@ -533,7 +533,13 @@ archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa desp
 sql -tAc "SELECT count(*) FROM identidad.usuario u WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') AND u.eliminado_en IS NULL AND NOT EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)"
 ```
 
-Tiene que dar `0`, o `1` si es la persona de prueba de T2. Si hay más, el pase sigue, pero avisar cuántas a la orquestadora y a E17.
+Tiene que dar `0`, o `1` si es la persona de prueba de T2. Si hay más, el pase sigue, pero avisar cuántas a la orquestadora y a E17. Y cuántas personas tienen hoy el rol que las suspende:
+
+```bash
+sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE r.codigo = 'FRAUD_ANALYST' AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())"
+```
+
+Se espera `0`. Si hay alguna, avisar a la orquestadora; no quitar el rol sin su respuesta.
 
 **Días ya cerrados** (condición 238). Solo lee:
 
