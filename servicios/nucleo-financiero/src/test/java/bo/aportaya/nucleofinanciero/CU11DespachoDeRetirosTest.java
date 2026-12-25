@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentaDeCobro;
 import bo.aportaya.nucleofinanciero.infraestructura.ColaDeRetirosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoDeCobroRepositorio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -40,7 +41,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
                 transaccion.getTransactionManager(),
                 new ColaDeRetirosRepositorio(),
                 FlujosDePrueba.retiros(proveedor),
-                proveedor);
+                proveedor,
+                new BanderaDeRetirosDeSocio(true));
     }
 
     @AfterEach

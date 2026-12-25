@@ -2995,6 +2995,8 @@ COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.cuenta_contable_id IS '[NEG
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.nivel_debida_diligencia IS '[NEGOCIO] Atributo que representa nivel debida diligencia en el modelo de `cuenta_billetera`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.freno_version IS '[NEGOCIO] Atributo que representa freno version en el modelo de `cuenta_billetera`. [SISTEMA] bigint, opcional.';
+COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.frenada_en IS '[NEGOCIO] Marca temporal o fecha de frenada en `cuenta_billetera`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.saldo_disponible IS '[NEGOCIO] Atributo que representa saldo disponible en el modelo de `cuenta_billetera`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.saldo_retenido IS '[NEGOCIO] Atributo que representa saldo retenido en el modelo de `cuenta_billetera`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.saldo_total IS '[NEGOCIO] Atributo que representa saldo total en el modelo de `cuenta_billetera`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), calculada por la base de datos, sensibilidad FINANCIERO.';
@@ -3169,6 +3171,10 @@ COMMENT ON COLUMN nucleo_financiero.orden_retiro.referencia_proveedor IS '[NEGOC
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `orden_retiro`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.pagada_en IS '[NEGOCIO] Marca temporal o fecha de pagada en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_por IS '[NEGOCIO] Atributo que representa liberacion propuesta por en el modelo de `orden_retiro`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_en IS '[NEGOCIO] Marca temporal o fecha de liberacion propuesta en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_por IS '[NEGOCIO] Atributo que representa liberada por en el modelo de `orden_retiro`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_en IS '[NEGOCIO] Marca temporal o fecha de liberada en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.transferencia_p2p IS '[NEGOCIO] Movimiento de saldo entre dos billeteras.. Es el mecanismo por el que **el aporte al pasanaku se vuelve instantáneo y gratuito**: el participante ya tiene saldo, el grupo tiene cuenta, y el aporte es una transferencia interna que no toca la red bancaria, no paga comisión de pasarela y se acredita en el acto. Ese es el argumento comercial central de la billetera.
 
 `obligacion_id` enlaza la transferencia con la [[obligacion_aporte]] que salda, para que un aporte hecho desde saldo tenga exactamente la misma trazabilidad que uno hecho por QR. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';

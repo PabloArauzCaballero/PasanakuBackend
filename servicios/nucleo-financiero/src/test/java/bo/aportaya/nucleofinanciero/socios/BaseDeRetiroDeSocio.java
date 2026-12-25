@@ -2,8 +2,11 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
@@ -15,6 +18,8 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeS
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeRetiroDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
@@ -34,9 +39,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * El armado comun de las pruebas del retiro del socio (CU-149): dobles, casos de uso y una cuenta del negocio lista.
@@ -54,6 +60,9 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /** Los limites del catalogo que ESTA prueba inserto (H9 de R0 #636): se borran en {@link #limpiarLimites()}. */
     final List<UUID> limitesInsertados = new ArrayList<>();
 
+    /** Lo que contesta publicidad (E7) si se le pregunta por el negocio; vacio = no contesta. */
+    final AtomicReference<Optional<Freno>> enPublicidad = new AtomicReference<>(Optional.of(new Freno(false, 0)));
+
     UUID socio;
     UUID cuentaDelSocio;
     UUID puente;
@@ -63,12 +72,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /** Invariante 6 (ADR-022): cierto si el step-up se verifico (y consumio) con una transaccion de base abierta. */
     final AtomicBoolean stepUpConTransaccion = new AtomicBoolean();
 
-    final SegundoFactor segundoFactor = (usuario, evidencia) -> {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            stepUpConTransaccion.set(true);
-        }
-        return STEP_UP_VALIDO.equals(evidencia);
-    };
+    final SegundoFactor segundoFactor = new SegundoFactorDoble(STEP_UP_VALIDO, stepUpConTransaccion);
 
     @BeforeEach
     void preparar() {
@@ -117,6 +121,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new BilleteraDeSocioRepositorio(),
                 new CuentaDelNegocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
+                new FrenoDeSocioRepositorio(),
                 Reloj.delSistema());
         cuentaCU = new CU149CuentaDelNegocioDeSocio(
                 new Datos(dsl),
@@ -188,7 +193,24 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
         limitesInsertados.clear();
     }
 
+    FrenoDelNegocio frenos() {
+        return frenosSegun(enPublicidad::get);
+    }
+
+    static FrenoDelNegocio frenosSegun(Supplier<Optional<Freno>> publicidad) {
+        return new FrenoDelNegocio(
+                new Datos(dsl),
+                transaccion.getTransactionManager(),
+                new FrenoDeSocioRepositorio(),
+                id -> publicidad.get(),
+                Reloj.delSistema());
+    }
+
     CU149RetirarSaldoDelSocio retiros(boolean habilitados) {
+        return retiros(habilitados, segundoFactor, true);
+    }
+
+    CU149RetirarSaldoDelSocio retiros(boolean habilitados, SegundoFactor factor, boolean exigirLigada) {
         var limites = new CU40EvaluarLimites(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
@@ -200,7 +222,14 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 new BanderaDeRetirosDeSocio(habilitados),
-                segundoFactor,
+                new ConfirmacionDeRetiroDeSocio(
+                        factor,
+                        new OrdenRetiroRepositorio(),
+                        new EvidenciaMfaConsumidaRepositorio(),
+                        Reloj.delSistema(),
+                        new SimpleMeterRegistry(),
+                        exigirLigada),
+                frenos(),
                 new CuentaBilleteraRepositorio(),
                 new CuentaDelNegocioRepositorio(),
                 new BilleteraDeSocioRepositorio(),

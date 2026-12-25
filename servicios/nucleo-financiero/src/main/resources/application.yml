@@ -111,8 +111,13 @@ aportaya:
       # hasta el dictamen L-11; el compose de TEST lo enciende. Las reglas son configuracion a confirmar con
       # Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del negocio, sin comision ni minimo.
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
+      # Los pedidos desde aca salen solos (fecha con zona). Los anteriores, o todos si falta, esperan dos firmas de Tesoreria.
+      despacho-desde: ${SOCIOS_RETIROS_DESPACHO_DESDE:}
       # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
       # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      # El codigo confirma ESTE retiro (billetera, cuenta bancaria, importe y clave). En false admite uno sin ligar: solo en
+      # un perfil de prueba y mientras el portal no lo mande (GuardiaDeSimulaciones).
+      exigir-confirmacion-ligada: ${SOCIOS_RETIRO_EXIGIR_LIGADO:true}
       dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
@@ -262,6 +267,14 @@ resilience4j:
     instances:
       # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
       representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # publicidad.consultarFrenoDelSocio: abierto o sin respuesta, no sale plata de un negocio.
+      freno:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
         minimum-number-of-calls: 5

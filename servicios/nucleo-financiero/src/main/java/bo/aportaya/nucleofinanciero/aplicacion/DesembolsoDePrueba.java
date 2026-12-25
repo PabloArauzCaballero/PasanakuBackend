@@ -24,14 +24,17 @@ public class DesembolsoDePrueba {
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000014");
 
     private final ConsultarMisRetiros consulta;
+    private final RetiroDeUnNegocio negocios;
     private final RetirosConProveedor retiros;
     private final Optional<SimuladorDeDesembolso> simulador;
 
     public DesembolsoDePrueba(
             ConsultarMisRetiros consulta,
+            RetiroDeUnNegocio negocios,
             RetirosConProveedor retiros,
             ObjectProvider<SimuladorDeDesembolso> simulador) {
         this.consulta = consulta;
+        this.negocios = negocios;
         this.retiros = retiros;
         this.simulador = Optional.ofNullable(simulador.getIfAvailable());
     }
@@ -43,14 +46,15 @@ public class DesembolsoDePrueba {
 
     public MiRetiro terminar(UUID ordenId, boolean pagado, ContextoSesion ctx) {
         var proveedor = simulador.orElseThrow(() -> new IllegalStateException("Sin proveedor de prueba."));
-        var retiro = consulta.verPropio(ordenId, ctx);
+        var delNegocio = negocios.exigirAdmin(ordenId, ctx);
+        var retiro = delNegocio ? negocios.ver(ordenId, ctx) : consulta.verPropio(ordenId, ctx);
         String pedido = pagado ? "PAGADA" : "RECHAZADA";
         if ("AUTORIZADA".equals(retiro.estado()) || "EN_PROCESO".equals(retiro.estado())) {
             ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
             retiros.despachar(ordenId, sistema);
             proveedor.terminar(ordenId, pagado);
             retiros.resolver(ordenId, sistema);
-            retiro = consulta.verPropio(ordenId, ctx);
+            retiro = delNegocio ? negocios.ver(ordenId, ctx) : consulta.verPropio(ordenId, ctx);
         }
         if (!pedido.equals(retiro.estado())) {
             throw new ErrorDeNegocio(
