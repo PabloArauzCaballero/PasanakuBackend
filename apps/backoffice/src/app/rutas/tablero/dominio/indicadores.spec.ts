@@ -60,7 +60,7 @@ describe('tarjetas · null no es cero', () => {
   it('correcto: un importe va con su moneda y la variación en palabras', () => {
     const [t] = tarjetas(
       salida(indicador('SALDO_CARGADO', { variacionPeriodoAnterior: '12.50' })),
-      ESPERADOS_FINANCIERO.slice(0, 1),
+      ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'),
     )
     // NUMERIC(16,4) → dos decimales exactos para `ap-monto`: solo se recortan ceros.
     expect(t).toMatchObject({ estado: 'valor', valor: '1500.00', moneda: 'BOB', casos: 6 })
@@ -68,7 +68,7 @@ describe('tarjetas · null no es cero', () => {
   })
 
   it('límite: un código que no llegó se muestra «sin datos», nunca como cero', () => {
-    const [t] = tarjetas(salida(), ESPERADOS_FINANCIERO.slice(0, 1))
+    const [t] = tarjetas(salida(), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ codigo: 'SALDO_CARGADO', estado: 'sinDatos' })
     expect(t!.valor).toBeUndefined()
   })
@@ -76,7 +76,7 @@ describe('tarjetas · null no es cero', () => {
   it('límite: suprimido por privacidad no trae valor y dice el mínimo de casos', () => {
     const [t] = tarjetas(
       salida(indicador('SALDO_CARGADO', { suprimidoPorPrivacidad: true, valor: undefined, minimoCasos: 5 })),
-      ESPERADOS_FINANCIERO.slice(0, 1),
+      ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'),
     )
     expect(t).toMatchObject({ estado: 'suprimido', minimoCasos: 5, oculto: 'POCAS_PERSONAS' })
     expect(t!.valor).toBeUndefined()
@@ -106,7 +106,7 @@ describe('montoExacto · dos decimales sin redondear', () => {
   })
 
   it('límite: un importe sin exactitud de dos decimales se muestra como texto con su moneda, nunca redondeado', () => {
-    const [t] = tarjetas(salida(indicador('SALDO_CARGADO', { valor: '10.1234' })), ESPERADOS_FINANCIERO.slice(0, 1))
+    const [t] = tarjetas(salida(indicador('SALDO_CARGADO', { valor: '10.1234' })), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ estado: 'valor', texto: '10,1234 BOB' })
     expect(t!.moneda).toBeUndefined()
   })

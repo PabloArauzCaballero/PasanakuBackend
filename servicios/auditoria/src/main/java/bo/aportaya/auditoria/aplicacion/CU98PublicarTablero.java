@@ -1,11 +1,11 @@
 package bo.aportaya.auditoria.aplicacion;
 
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas;
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.SentidoDeMeta;
 import bo.aportaya.auditoria.dominio.Variacion;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -13,8 +13,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.PublicacionDeIndicadores;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -48,11 +46,8 @@ public class CU98PublicarTablero {
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
-    private final Reloj reloj;
 
-    public CU98PublicarTablero(
-            Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos, Reloj reloj) {
-        this.reloj = reloj;
+    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
@@ -97,14 +92,17 @@ public class CU98PublicarTablero {
                     entrada.dimensionId(),
                     provisorio,
                     publicados,
-                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), familias) : List.of());
+                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), familias, publicados) : List.of());
         });
     }
 
     /** Los huecos del periodo con su motivo, solo de las familias que quien pregunta puede ver. */
-    private List<SinValor> sinValor(org.jooq.DSLContext dsl, String periodo, Set<String> familias) {
+    private List<SinValor> sinValor(
+            org.jooq.DSLContext dsl, String periodo, Set<String> familias, List<Indicador> publicados) {
         return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
                 .filter(s -> familias.contains(s.familia()))
+                // Lo ya publicado a las areas no se retira: el hueco no se dice al lado del valor.
+                .filter(s -> publicados.stream().noneMatch(p -> p.codigo().equals(s.codigo())))
                 .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn(), s.corregido()))
                 .toList();
     }
@@ -120,6 +118,7 @@ public class CU98PublicarTablero {
         // Sin meta no hay semaforo. `Optional` vacio y no `false`: decir «no cumple»
         // sobre un indicador que nadie se comprometio a mover es inventar un rojo.
         Optional<Boolean> cumpleMeta = fila.meta()
+                .filter(meta -> fila.visible())
                 .map(meta -> SentidoDeMeta.valueOf(fila.sentidoMeta()).cumple(fila.valor(), meta));
 
         boolean suprimido = !fila.visible();
@@ -158,7 +157,14 @@ public class CU98PublicarTablero {
                 suprimido ? Optional.empty() : cumpleMeta,
                 variacion,
                 serie,
-                suprimido ? Optional.of(motivoDe(fila, entrada.periodo(), publico)) : Optional.empty(),
+                suprimido
+                        ? Optional.of(PublicacionParaLasAreas.motivo(
+                                entrada.periodo(),
+                                fila.minimoCasos(),
+                                fila.personas(),
+                                fila.soloLibro(),
+                                RegistroDeIndicadores.aTiempo(entrada.periodo(), fila.calculadoEn())))
+                        : Optional.empty(),
                 // En un conteo, los casos SON el valor: decirlos seria mostrar lo que se oculto.
                 suprimido ? Optional.empty() : fila.casos(),
                 fila.minimoCasos(),
@@ -169,28 +175,6 @@ public class CU98PublicarTablero {
                 // Que se corrigio se dice; el valor anterior, no: restando se veria la operacion que lo cambio.
                 fila.cantidadCorrecciones() > 0,
                 fila.calculadoEn());
-    }
-
-    /** Un promedio de tres personas identifica a las tres ({@code R-SEG-03}). Si se ve ya esta decidido; aca se explica. */
-    private MotivoOculto motivoDe(IndicadorRepositorio.Fila fila, String codigoDelPeriodo, Publico publico) {
-        var periodo = PeriodoDeTablero.de(codigoDelPeriodo);
-        boolean importe = IndicadorRepositorio.esImporte(fila.unidad());
-        var yaNoCambia = periodo.rango().fin().plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA);
-        return VisibilidadDeIndicador.motivo(
-                publico,
-                new VisibilidadDeIndicador.Valor(
-                        periodo,
-                        importe,
-                        false,
-                        fila.minimoCasos(),
-                        fila.personas().map(Integer::longValue).orElse(null),
-                        Set.of(),
-                        0,
-                        false,
-                        importe
-                                && fila.cantidadCorrecciones() == 0
-                                && !reloj.hoy().isAfter(yaNoCambia),
-                        null));
     }
 
     /**

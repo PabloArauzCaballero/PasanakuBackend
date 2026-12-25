@@ -206,16 +206,15 @@ class FixturaDeAuditoria {
                         casos,
                         OffsetDateTime.now())
                 .execute();
-        // Como la migracion con los valores de antes: visibles si llegaban al minimo de casos.
+        // Lo que haria el registro una semana despues del cierre.
         dsl.execute(
                 """
-                INSERT INTO auditoria.indicador_visible (indicador_kpi_id, publico, visible_desde)
-                SELECT ?, p.publico, now()
-                  FROM auditoria.definicion_indicador d CROSS JOIN (VALUES ('LIBRO'), ('AREAS')) AS p (publico)
-                 WHERE d.id = ? AND ? >= d.minimo_casos
+                INSERT INTO auditoria.indicador_publicado
+                       (definicion_indicador_id, codigo, unidad, periodo, valor, casos, publicado_en)
+                SELECT k.definicion_indicador_id, k.codigo, k.unidad, k.periodo, k.valor, k.casos, now()
+                  FROM auditoria.indicador_kpi k JOIN auditoria.definicion_indicador d ON d.id = k.definicion_indicador_id
+                 WHERE k.id = ? AND d.minimo_casos > 0 AND k.casos >= d.minimo_casos
                 """,
-                id,
-                definicionId,
-                casos);
+                id);
     }
 }

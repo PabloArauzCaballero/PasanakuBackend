@@ -1772,13 +1772,14 @@ components:
             `motivoOculto` dice por que.
         motivoOculto:
           type: string
-          enum: [POCAS_PERSONAS, IMPORTE_DIARIO, TODAVIA_CAMBIA, SE_DEDUCE]
+          enum: [SOLO_LIBRO, SOLO_POR_MES, FALTAN_MESES, POCAS_PERSONAS, TODAVIA_NO, FUERA_DE_PLAZO]
           description: >-
-            Solo si `suprimidoPorPrivacidad`. POCAS_PERSONAS: detras hay menos personas
-            distintas que `minimoCasos`. IMPORTE_DIARIO: los importes de un dia solo los
-            ven los cargos que ya ven el libro contable. TODAVIA_CAMBIA: el periodo se
-            recalcula una semana y se muestra al terminar. SE_DEDUCE: restandole lo que ya
-            se publico se descubriria un periodo oculto.
+            Solo si `suprimidoPorPrivacidad`. SOLO_LIBRO: combina saldos y lo ven los cargos
+            que ya ven el libro contable. SOLO_POR_MES: el dia no se publica, el mes si.
+            FALTAN_MESES: el año sale con sus doce meses publicados. POCAS_PERSONAS: detras hay
+            menos personas distintas que `minimoCasos`. TODAVIA_NO: se publica una semana
+            despues del cierre. FUERA_DE_PLAZO: se calculo despues de esa semana, y lo que se
+            decidio al publicar no cambia.
         casos:
           type: integer
           description: >-

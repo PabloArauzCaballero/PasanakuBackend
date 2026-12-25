@@ -1,6 +1,5 @@
 package bo.aportaya.grupos.infraestructura;
 
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
 import org.jooq.DSLContext;
@@ -12,76 +11,68 @@ import org.springframework.stereotype.Repository;
 public class PersonasDeGruposRepositorio {
 
     /** Aca se cuentan grupos: los dias que tardo en llenarse uno son de ese grupo, no de una persona. */
-    public PersonasDetras gruposConformados(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
+    public PersonasDetras gruposConformados(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return PersonasDetras.contar(
                 dsl,
-                periodo,
-                minimo,
                 DSL.resultQuery(
                         """
-                        SELECT (c.conformado AT TIME ZONE 'America/La_Paz')::date, c.grupo_id
+                        SELECT c.grupo_id
                           FROM (SELECT grupo_id, min(fecha_hora) AS creado,
                                        min(fecha_hora) FILTER (WHERE estado_nuevo = 'CONFORMADO') AS conformado
                                   FROM grupos.historial_estado_grupo GROUP BY grupo_id) c
                          WHERE c.conformado IS NOT NULL AND c.creado < c.conformado
                            AND (c.conformado AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
-                        periodo.rango().inicio(),
-                        periodo.rango().fin()));
+                        desde,
+                        hasta));
     }
 
-    /** Las que estaban en un grupo que finalizo en el periodo. */
-    public PersonasDetras deGruposFinalizados(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
-        return PersonasDetras.contar(
+    /** Las que volvieron a otro grupo dentro de los 60 dias, y como tope las que estaban en uno que finalizo en el periodo. */
+    public PersonasDetras deLaRetencion(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        PersonasDetras estaban = PersonasDetras.contar(
                 dsl,
-                periodo,
-                minimo,
                 DSL.resultQuery(
                         """
-                        SELECT (f.fin AT TIME ZONE 'America/La_Paz')::date, p.usuario_id
+                        SELECT p.usuario_id
                           FROM (SELECT grupo_id, min(fecha_hora) AS fin FROM grupos.historial_estado_grupo
                                  WHERE estado_nuevo = 'FINALIZADO' GROUP BY grupo_id) f
                           JOIN grupos.participante p ON p.grupo_id = f.grupo_id
                          WHERE (f.fin AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
-                        periodo.rango().inicio(),
-                        periodo.rango().fin()));
-    }
-
-    /**
-     * Un saldo: las que entraron, salieron o estan en un grupo que cambio de estado en el periodo, y como tope las que tienen
-     * cupo en un grupo en curso.
-     */
-    public PersonasDetras delVolumenComprometido(DSLContext dsl, PeriodoDeTablero periodo, String moneda, int minimo) {
-        LocalDate desde = periodo.rango().inicio();
-        LocalDate hasta = periodo.rango().fin();
-        PersonasDetras loMovieron = PersonasDetras.contar(
-                dsl,
-                periodo,
-                minimo,
-                DSL.resultQuery(
-                        """
-                        SELECT (m.cuando AT TIME ZONE 'America/La_Paz')::date, m.usuario_id
-                          FROM (SELECT grupo_id, usuario_id, fecha_ingreso AS cuando FROM grupos.participante
-                                UNION ALL
-                                SELECT grupo_id, usuario_id, fecha_salida FROM grupos.participante
-                                UNION ALL
-                                SELECT h.grupo_id, p.usuario_id, h.fecha_hora FROM grupos.historial_estado_grupo h
-                                  JOIN grupos.participante p ON p.grupo_id = h.grupo_id) m
-                          JOIN grupos.grupo g ON g.id = m.grupo_id AND g.moneda = ?
-                         WHERE (m.cuando AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
-                        """,
-                        moneda,
                         desde,
                         hasta));
-        long tienenCupo = dsl.fetchSingle(
+        PersonasDetras volvieron = PersonasDetras.contar(
+                dsl,
+                DSL.resultQuery(
                         """
-                        SELECT count(DISTINCT p.usuario_id) FROM grupos.participante p
-                          JOIN grupos.grupo g ON g.id = p.grupo_id
-                         WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
+                        SELECT p.usuario_id
+                          FROM (SELECT grupo_id, min(fecha_hora) AS fin FROM grupos.historial_estado_grupo
+                                 WHERE estado_nuevo = 'FINALIZADO' GROUP BY grupo_id) f
+                          JOIN grupos.participante p ON p.grupo_id = f.grupo_id
+                          JOIN grupos.participante p2 ON p2.usuario_id = p.usuario_id AND p2.grupo_id <> p.grupo_id
+                           AND p2.fecha_ingreso >= f.fin AND p2.fecha_ingreso < f.fin + interval '60 days'
+                         WHERE (f.fin AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
-                        moneda)
-                .get(0, Long.class);
-        return PersonasDetras.deSaldo(loMovieron, tienenCupo);
+                        desde,
+                        hasta));
+        return PersonasDetras.deTasa(volvieron, estaban);
+    }
+
+    /** Un saldo: las que empezaron a comprometer en el periodo (entraron, o su grupo arranco) y siguen con cupo. */
+    public PersonasDetras delVolumenComprometido(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+        return PersonasDetras.contar(
+                        dsl,
+                        DSL.resultQuery(
+                                """
+                                SELECT p.usuario_id FROM grupos.participante p JOIN grupos.grupo g ON g.id = p.grupo_id
+                                  LEFT JOIN LATERAL (SELECT min(h.fecha_hora) AS cuando FROM grupos.historial_estado_grupo h
+                                                      WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
+                                 WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
+                                   AND (GREATEST(p.fecha_ingreso, a.cuando) AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                                """,
+                                moneda,
+                                desde,
+                                hasta))
+                .deUnSaldo();
     }
 }

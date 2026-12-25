@@ -1,6 +1,5 @@
 package bo.aportaya.aportes.infraestructura;
 
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
 import org.jooq.DSLContext;
@@ -15,98 +14,83 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PersonasDeAportesRepositorio {
 
-    /** Las de las obligaciones cuya gracia vencio en el periodo: el denominador de la tasa. */
-    public PersonasDetras conObligacionExigible(DSLContext dsl, PeriodoDeTablero periodo, String moneda, int minimo) {
-        return PersonasDetras.contar(
+    private static final String QUIEN =
+            """
+            WITH quien AS (SELECT DISTINCT ON (o.participante_id) o.participante_id, c.usuario_pagador_id
+                             FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
+                                WHERE c.usuario_pagador_id IS NOT NULL)
+            """;
+
+    /** En la tasa de mora: las que no pagaron a tiempo, y como tope las que tenian algo que pagar. */
+    public PersonasDetras deLaTasaDeMora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+        PersonasDetras debian = contar(
                 dsl,
-                periodo,
-                minimo,
-                DSL.resultQuery(
-                        """
-                        WITH quien AS (SELECT DISTINCT ON (o.participante_id) o.participante_id, c.usuario_pagador_id
-                                         FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
-                                        WHERE c.usuario_pagador_id IS NOT NULL)
-                        SELECT o.fecha_fin_gracia, q.usuario_pagador_id
-                          FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
-                         WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
-                           AND o.fecha_fin_gracia BETWEEN ? AND ?
-                        """,
-                        moneda,
-                        periodo.rango().inicio(),
-                        periodo.rango().fin()));
+                """
+                SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
+                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
+                   AND o.fecha_fin_gracia BETWEEN ? AND ?
+                """,
+                moneda,
+                desde,
+                hasta);
+        PersonasDetras noPagaron = contar(
+                dsl,
+                """
+                SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
+                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
+                   AND o.fecha_fin_gracia BETWEEN ? AND ?
+                   AND (o.fecha_pago_efectivo IS NULL
+                        OR (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date > o.fecha_fin_gracia)
+                """,
+                moneda,
+                desde,
+                hasta);
+        return PersonasDetras.deTasa(noPagaron, debian);
     }
 
-    /** Las que pagaron en el periodo una obligacion que ya estaba vencida. */
-    public PersonasDetras quePagaronTarde(DSLContext dsl, PeriodoDeTablero periodo, String moneda, int minimo) {
-        return PersonasDetras.contar(
+    /** Las que pagaron en el periodo una obligacion ya vencida, sin los pagos que se reversaron dentro de el. */
+    public PersonasDetras quePagaronTarde(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+        return contar(
                 dsl,
-                periodo,
-                minimo,
-                DSL.resultQuery(
-                        """
-                        WITH quien AS (SELECT DISTINCT ON (o.participante_id) o.participante_id, c.usuario_pagador_id
-                                         FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
-                                        WHERE c.usuario_pagador_id IS NOT NULL),
-                             pagos AS (SELECT (COALESCE(p.fecha_hora_acreditacion, p.fecha_hora_pago)
-                                                AT TIME ZONE 'America/La_Paz')::date AS dia, o.participante_id, o.fecha_fin_gracia
-                                         FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
-                                        WHERE COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
-                                                         WHERE h.pago_id = p.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                                       p.estado) = 'ACREDITADO'
-                                          AND p.moneda = ? AND o.tipo = 'APORTE_PERIODICO')
-                        SELECT p.dia, q.usuario_pagador_id FROM pagos p JOIN quien q ON q.participante_id = p.participante_id
-                         WHERE p.dia BETWEEN ? AND ? AND p.dia > p.fecha_fin_gracia
-                        """,
-                        moneda,
-                        periodo.rango().inicio(),
-                        periodo.rango().fin()));
+                """
+                SELECT q.usuario_pagador_id
+                  FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id AND o.tipo = 'APORTE_PERIODICO'
+                  JOIN quien q ON q.participante_id = o.participante_id
+                 WHERE p.moneda = ?
+                   AND (COALESCE(p.fecha_hora_acreditacion, p.fecha_hora_pago) AT TIME ZONE 'America/La_Paz')::date
+                       > o.fecha_fin_gracia
+                   AND (COALESCE(p.fecha_hora_acreditacion, p.fecha_hora_pago) AT TIME ZONE 'America/La_Paz')::date
+                       BETWEEN ? AND ?
+                   AND (p.estado = 'ACREDITADO' OR EXISTS (SELECT 1 FROM aportes.historial_estado_pago h
+                                                            WHERE h.pago_id = p.id AND h.estado_nuevo = 'ACREDITADO'))
+                   AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_pago h
+                                    WHERE h.pago_id = p.id AND h.estado_nuevo IN ('REVERSADO', 'ANULADO')
+                                      AND (h.fecha_hora AT TIME ZONE 'America/La_Paz')::date <= ?)
+                """,
+                moneda,
+                desde,
+                hasta,
+                hasta);
     }
 
-    /** Un saldo: las que entraron en mora o pagaron tarde en el periodo, y como tope las que deben hoy. */
-    public PersonasDetras delDineroEnMora(
-            DSLContext dsl, PeriodoDeTablero periodo, LocalDate hoy, String moneda, int minimo) {
-        LocalDate desde = periodo.rango().inicio();
-        LocalDate hasta = periodo.rango().fin();
-        PersonasDetras loMovieron = PersonasDetras.contar(
-                dsl,
-                periodo,
-                minimo,
-                DSL.resultQuery(
+    /** Un saldo: las que entraron en mora en el periodo y todavia deben. */
+    public PersonasDetras delDineroEnMora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+        return contar(
+                        dsl,
                         """
-                        WITH quien AS (SELECT DISTINCT ON (o.participante_id) o.participante_id, c.usuario_pagador_id
-                                         FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
-                                        WHERE c.usuario_pagador_id IS NOT NULL)
-                        SELECT o.fecha_fin_gracia + 1, q.usuario_pagador_id
-                          FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
-                         WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.fecha_fin_gracia + 1 BETWEEN ? AND ?
-                           AND (o.fecha_pago_efectivo IS NULL
-                                OR (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date > o.fecha_fin_gracia)
-                        UNION ALL
-                        SELECT (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date, q.usuario_pagador_id
-                          FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
-                         WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ?
-                           AND (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
-                           AND (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date > o.fecha_fin_gracia
-                        """,
-                        moneda,
-                        desde,
-                        hasta,
-                        moneda,
-                        desde,
-                        hasta));
-        long deben = dsl.fetchSingle(
-                        """
-                        SELECT count(DISTINCT c.usuario_pagador_id)
-                          FROM aportes.obligacion_aporte o
-                          JOIN aportes.obligacion_aporte suya ON suya.participante_id = o.participante_id
-                          JOIN aportes.orden_cobro c ON c.obligacion_id = suya.id
+                        SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o
+                          JOIN quien q ON q.participante_id = o.participante_id
                          WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.saldo_pendiente > 0
-                           AND o.fecha_fin_gracia < ?
+                           AND o.fecha_fin_gracia + 1 BETWEEN ? AND ?
                            AND o.estado NOT IN ('ANULADO', 'EXONERADO', 'CONDONADO', 'PAGADO', 'CUBIERTO_POR_GARANTIA')
                         """,
                         moneda,
-                        hoy)
-                .get(0, Long.class);
-        return PersonasDetras.deSaldo(loMovieron, deben);
+                        desde,
+                        hasta)
+                .deUnSaldo();
+    }
+
+    private static PersonasDetras contar(DSLContext dsl, String cuales, Object... valores) {
+        return PersonasDetras.contar(dsl, DSL.resultQuery("{0} {1}", DSL.sql(QUIEN), DSL.sql(cuales, valores)));
     }
 }

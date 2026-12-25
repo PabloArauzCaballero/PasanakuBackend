@@ -1,75 +1,39 @@
 package bo.aportaya.plataforma.mensajeria;
 
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
-import java.util.Arrays;
-import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.ResultQuery;
-import org.jooq.impl.DSL;
 
 /**
  * Cuantas personas DISTINTAS hay detras de un valor (ADR-098): cinco retiros de una persona son una. Solo el dueño puede
- * contarlas: tres del lunes y tres del martes pueden ser las mismas tres, y {@code auditoria} no recibe quienes son.
+ * contarlas: {@code auditoria} no recibe quienes son.
  *
- * @param total personas distintas de todo el periodo
- * @param partesOcultas los dias de un mes, o los meses de un año, con menos personas que el minimo
- * @param enPartesOcultas personas distintas de todas esas partes juntas: lo que se veria restando las demas al total
- * @param esSaldo una foto al cierre: el valor del mes ES el de su ultimo dia
- * @param deImportes una razon entre importes: quien ya ve cada movimiento en el libro la puede calcular
+ * <p>Se cuenta a quienes operaron en ESE periodo y no se les deshizo dentro de el. A quien solo se le reverso algo de otro mes no:
+ * sumando los dos meses su operacion se cancela, y quedarian a la vista los pocos que no se cancelan. Contando asi, en
+ * cualquier cuenta con varios meses, el ultimo aporta cinco personas que ningun otro mes puede cancelar.
+ *
+ * @param esSaldo una foto al cierre: el valor del año es el de su ultimo mes, no la suma
  */
-public record PersonasDetras(
-        long total, List<String> partesOcultas, long enPartesOcultas, boolean esSaldo, boolean deImportes) {
+public record PersonasDetras(long total, boolean esSaldo) {
 
-    public PersonasDetras {
-        partesOcultas = List.copyOf(partesOcultas);
-    }
-
-    /**
-     * @param hechos dos columnas, en este orden: el dia de La Paz ({@code date}) y quien ({@code uuid})
-     */
-    public static PersonasDetras contar(
-            DSLContext dsl, PeriodoDeTablero periodo, int minimo, ResultQuery<? extends Record> hechos) {
-        String parte =
-                switch (periodo.codigo().length()) {
-                    case 4 -> "YYYY-MM";
-                    case 7 -> "YYYY-MM-DD";
-                    default -> null; // un dia no tiene partes
-                };
-        Record r = dsl.fetchOne(
-                """
-                WITH hechos (dia, quien) AS ({0}),
-                     detras AS (SELECT DISTINCT to_char(dia, {1}::text) AS parte, quien FROM hechos WHERE quien IS NOT NULL),
-                     ocultas AS (SELECT parte FROM detras WHERE parte IS NOT NULL GROUP BY parte HAVING count(*) < {2})
-                SELECT (SELECT count(DISTINCT quien) FROM detras),
-                       ARRAY(SELECT parte FROM ocultas ORDER BY parte)::text[],
-                       (SELECT count(DISTINCT quien) FROM detras WHERE parte IN (SELECT parte FROM ocultas))
-                """,
-                hechos, DSL.val(parte), DSL.val(minimo));
+    /** @param quienes una columna {@code uuid}; las filas sin dueño conocido no se cuentan */
+    public static PersonasDetras contar(DSLContext dsl, ResultQuery<? extends Record> quienes) {
         return new PersonasDetras(
-                r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class), false, false);
-    }
-
-    /**
-     * Un saldo se deduce de dos formas: restando dos cierres se ve a quienes lo MOVIERON, y mirando uno solo, a quienes lo
-     * tienen. Tienen que ser bastantes los dos.
-     */
-    public static PersonasDetras deSaldo(PersonasDetras loMovieron, long loTienen) {
-        return new PersonasDetras(
-                Math.min(loMovieron.total, loTienen),
-                loMovieron.partesOcultas,
-                loMovieron.enPartesOcultas,
-                true,
+                dsl.fetchSingle("SELECT count(DISTINCT quien) FROM ({0}) AS h (quien)", quienes)
+                        .get(0, Long.class),
                 false);
     }
 
+    /** Es de una foto al cierre: aca se cuenta a quienes ENTRARON en el periodo y siguen, no a todos los que estan. */
+    public PersonasDetras deUnSaldo() {
+        return new PersonasDetras(total, true);
+    }
+
     /**
-     * Una razon entre saldos: quien conoce uno despeja el otro. Por eso el minimo se cumple en CADA uno y no en la union: 25
-     * personas cubiertas no protegen a la unica que devolvio.
+     * Una tasa por su denominador da el numerador, y la resta da a los demas: 1 de 25 en mora habla de una persona, y 24 de 25
+     * tambien. Tienen que ser bastantes los dos grupos.
      */
-    public static PersonasDetras deRazon(PersonasDetras... saldos) {
-        long total =
-                Arrays.stream(saldos).mapToLong(PersonasDetras::total).min().orElse(0);
-        return new PersonasDetras(total, List.of(), 0, true, true);
+    public static PersonasDetras deTasa(PersonasDetras numerador, PersonasDetras denominador) {
+        return new PersonasDetras(Math.min(numerador.total, denominador.total - numerador.total), false);
     }
 }

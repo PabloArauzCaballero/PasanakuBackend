@@ -88,8 +88,11 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
   })
 
   it.each([
-    [IndicadorMotivoOcultoEnum.ImporteDiario, 'Elegí un mes cerrado'],
-    [IndicadorMotivoOcultoEnum.SeDeduce, 'se descubriría un período oculto'],
+    [IndicadorMotivoOcultoEnum.SoloLibro, 'Lo ven solo Tesorería'],
+    [IndicadorMotivoOcultoEnum.SoloPorMes, 'Se publica por mes, no por día'],
+    [IndicadorMotivoOcultoEnum.FaltanMeses, 'sus doce meses'],
+    [IndicadorMotivoOcultoEnum.TodaviaNo, 'una semana después del cierre'],
+    [IndicadorMotivoOcultoEnum.FueraDePlazo, 'Lo publicado no cambia después'],
   ])('límite: oculto por %s explica ese motivo y no habla de pocas personas', async (motivoOculto, texto) => {
     const fixture = await montar('financiero')
     await responder(fixture, salida(indicador('TASA_MORA', { valor: undefined, suprimidoPorPrivacidad: true, motivoOculto, minimoCasos: 20 })))

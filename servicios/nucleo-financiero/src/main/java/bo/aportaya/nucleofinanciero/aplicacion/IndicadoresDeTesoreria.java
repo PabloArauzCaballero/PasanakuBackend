@@ -11,8 +11,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,7 +21,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tableros · Tesoreria: cuanto se debe a los clientes, cuanto hay en custodia para responder, y lo que espera atencion. Los
- * saldos salen del mayor (regla 91.1.5), uno por moneda y sin sumarlas.
+ * saldos salen del mayor (regla 91.1.5), uno por moneda y sin sumarlas, y los ve solo quien ya ve el libro (ADR-098).
  */
 @Component
 public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
@@ -34,12 +32,10 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
     private static final String CUSTODIA = "1.1.01";
 
     private final SaldosDelMayorRepositorio saldos;
-    private final MinimosDeIndicadores minimos;
     private final Reloj reloj;
 
-    public IndicadoresDeTesoreria(SaldosDelMayorRepositorio saldos, MinimosDeIndicadores minimos, Reloj reloj) {
+    public IndicadoresDeTesoreria(SaldosDelMayorRepositorio saldos, Reloj reloj) {
         this.saldos = saldos;
-        this.minimos = minimos;
         this.reloj = reloj;
     }
 
@@ -71,13 +67,12 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                                 Medicion.de(s.monto(), s.asientos()),
                                 null),
                         nombre)
-                .con(saldos.personas(dsl, periodo, moneda, minimos.de(codigo), cuentas));
+                .soloParaElLibro();
     }
 
     /** En veces: 1 es que hay exactamente lo que se debe. Con deuda en mas de una moneda no hay un solo numero honesto. */
     private Calculado cobertura(DSLContext dsl, PeriodoDeTablero periodo) {
-        String codigo = "COBERTURA_DE_CUSTODIA";
-        var definicion = new Definicion(codigo, Unidad.RAZON, 0, false);
+        var definicion = new Definicion("COBERTURA_DE_CUSTODIA", Unidad.RAZON, 0, false);
         LocalDate cierre = periodo.rango().fin();
         List<Moneda> conDeuda = Arrays.stream(Moneda.values())
                 .filter(m -> !saldos.al(dsl, cierre, m, DE_CLIENTES).monto().esCero())
@@ -95,9 +90,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                                 new Medicion(custodia, deuda.monto().monto(), null, deuda.asientos()),
                                 null),
                         "Cobertura de custodia")
-                .con(PersonasDetras.deRazon(
-                        saldos.personas(dsl, periodo, moneda, minimos.de(codigo), CUSTODIA),
-                        saldos.personas(dsl, periodo, moneda, minimos.de(codigo), DE_CLIENTES)));
+                .soloParaElLibro();
     }
 
     private Calculado retirosPendientes(DSLContext dsl, LocalDate cierre) {

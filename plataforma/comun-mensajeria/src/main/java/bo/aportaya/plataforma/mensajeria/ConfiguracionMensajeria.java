@@ -181,21 +181,6 @@ public class ConfiguracionMensajeria {
                 .conBroker(broker.getIfAvailable(() -> BrokerDisponible.SIEMPRE));
     }
 
-    /** ADR-098: el minimo de personas de los indicadores que calcula este servicio. */
-    @Bean
-    @ConditionalOnMissingBean
-    public MinimosDeIndicadores minimosDeIndicadores(org.springframework.core.env.ConfigurableEnvironment entorno) {
-        return minimosDe(entorno);
-    }
-
-    static MinimosDeIndicadores minimosDe(org.springframework.core.env.ConfigurableEnvironment entorno) {
-        return new MinimosDeIndicadores(org.springframework.boot.context.properties.bind.Binder.get(entorno)
-                .bind(
-                        "aportaya.indicadores.minimos",
-                        org.springframework.boot.context.properties.bind.Bindable.mapOf(String.class, Integer.class))
-                .orElse(java.util.Map.of()));
-    }
-
     /**
      * Tableros (CU-98): el disparo diario y el relleno de los indicadores, SOLO donde el servicio declaro un
      * {@link CalculadorDeIndicadores}. Se apaga con {@code aportaya.indicadores.habilitado=false}.

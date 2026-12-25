@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -25,8 +24,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeMora implements CalculadorDeIndicadores {
 
-    private final MinimosDeIndicadores minimos;
-
     private static final Moneda MONEDA = Moneda.BOB;
 
     private final IndicadoresDeAportesRepositorio repositorio;
@@ -34,11 +31,7 @@ public class IndicadoresDeMora implements CalculadorDeIndicadores {
     private final Reloj reloj;
 
     public IndicadoresDeMora(
-            IndicadoresDeAportesRepositorio repositorio,
-            PersonasDeAportesRepositorio personas,
-            Reloj reloj,
-            MinimosDeIndicadores minimos) {
-        this.minimos = minimos;
+            IndicadoresDeAportesRepositorio repositorio, PersonasDeAportesRepositorio personas, Reloj reloj) {
         this.repositorio = repositorio;
         this.personas = personas;
         this.reloj = reloj;
@@ -63,25 +56,19 @@ public class IndicadoresDeMora implements CalculadorDeIndicadores {
                                         Medicion.tasa(tasa.enMora(), tasa.exigibles()),
                                         null),
                                 "Tasa de mora")
-                        .con(personas.conObligacionExigible(dsl, periodo, MONEDA.name(), minimos.de("TASA_MORA"))),
+                        .con(personas.deLaTasaDeMora(dsl, desde, hasta, MONEDA.name())),
                 new Calculado(enMora, "Dinero en mora")
                         .con(
                                 enMora.valor() == null
                                         ? null
-                                        : personas.delDineroEnMora(
-                                                dsl,
-                                                periodo,
-                                                reloj.hoy(),
-                                                MONEDA.name(),
-                                                minimos.de("DINERO_EN_MORA"))),
+                                        : personas.delDineroEnMora(dsl, desde, hasta, MONEDA.name())),
                 Calculado.reconstruible(
                                 Indicador.publicar(
                                         new Definicion("PENDIENTES_COBRADOS_PROPIO", Unidad.DINERO, 0, false),
                                         Medicion.de(Dinero.de(tarde.total(), MONEDA), tarde.casos()),
                                         null),
                                 "Pendientes cobrados (pagó tarde)")
-                        .con(personas.quePagaronTarde(
-                                dsl, periodo, MONEDA.name(), minimos.de("PENDIENTES_COBRADOS_PROPIO"))));
+                        .con(personas.quePagaronTarde(dsl, desde, hasta, MONEDA.name())));
     }
 
     private static Indicador enMora(Definicion d, IndicadoresDeAportesRepositorio.Suma s) {

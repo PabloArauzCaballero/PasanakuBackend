@@ -2,73 +2,93 @@ package bo.aportaya.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
-import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
-import java.time.OffsetDateTime;
-import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** ADR-098 · los totales contra sus partes: reversos tardios, huecos viejos y razones entre importes. Datos sinteticos. */
+/** ADR-098 · el año de las areas es la cuenta de sus meses publicados, nunca otro calculo. Datos sinteticos. */
 class CUOcultamientoDeTotalesTest extends BaseDeOcultamiento {
 
-    private void doceMeses(String importe) {
-        for (int m = 1; m <= 12; m++) {
-            llega("2044-%02d".formatted(m), importe, "BOB", 8, Set.of(), 0);
+    private void meses(String unidad, String valor, int hasta) {
+        for (int m = 1; m <= hasta; m++) {
+            llega("2044-%02d".formatted(m), valor, unidad, 8);
         }
     }
 
+    private void anioDeLasAreas(String valor) {
+        assertThat(ve(Publico.AREAS, "2044").valor())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo(valor));
+    }
+
     @Test
-    @DisplayName("año con todos sus meses a la vista: sale si suman; si algo se reversó después, la resta lo delataría")
-    void elAnioTieneQueCuadrar() {
-        doceMeses("1000.00");
-        casos = 479;
-        llega("2044", "11862.50", "BOB", 90, Set.of(), 0);
-        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.SE_DEDUCE);
-        assertThat(ve(Publico.LIBRO, "2044").valor()).isPresent();
+    @DisplayName("importe: si algo se reversó después, el año que calculó el dueño lo ve el libro; las áreas, la suma")
+    void sumaDeLosMeses() {
+        meses("BOB", "1000.00", 12);
+        llega("2044", "11862.50", "BOB", 90);
+
+        anioDeLasAreas("12000");
+        assertThat(ve(Publico.LIBRO, "2044").valor())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("11862.50"));
+    }
+
+    @Test
+    @DisplayName("un mes con pocas personas deja el año sin publicar, aunque el año entero tenga noventa")
+    void faltaUnMes() {
+        meses("BOB", "1000.00", 11);
+        llega("2044-12", "275.00", "BOB", 1);
+        llega("2044", "11275.00", "BOB", 90);
+
+        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.FALTAN_MESES);
+    }
+
+    @Test
+    @DisplayName("un mes sin nada no frena el año; uno que no llegó, sí, y tampoco vale el vacío de otra moneda")
+    void mesesVacios() {
+        meses("BOB", "1000.00", 11);
+        llega("2044", "11000.00", "BOB", 90);
+        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.FALTAN_MESES);
+        sinDatos("2044-12", "USD");
+        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.FALTAN_MESES);
+
+        sinDatos("2044-12", "BOB");
+        anioDeLasAreas("11000");
+    }
+
+    @Test
+    @DisplayName("un «sin datos» viejo no vale si después llegó el valor de una sola persona")
+    void elHuecoViejoNoVale() {
+        meses("BOB", "1000.00", 11);
+        sinDatos("2044-12", "BOB");
+        llega("2044", "11000.00", "BOB", 90);
+        anioDeLasAreas("11000");
 
         definicion();
-        casos = 40;
-        doceMeses("1000.00");
-        casos = 480;
-        llega("2044", "12000.00", "BOB", 90, Set.of(), 0);
-        assertThat(ve(Publico.AREAS, "2044").valor()).isPresent();
+        calculo = java.time.OffsetDateTime.parse("2045-01-02T06:15:00Z");
+        sinDatos("2044-12", "BOB");
+        calculo = null;
+        llega("2044-12", "275.00", "BOB", 1);
+        meses("BOB", "1000.00", 11);
+        llega("2044", "11275.00", "BOB", 90);
+        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.FALTAN_MESES);
     }
 
     @Test
-    @DisplayName("un «sin datos» viejo no destapa al valor que llegó después de una sola persona, ni el de otra moneda")
-    void elHuecoViejoNoVale() {
-        for (String moneda : new String[] {"BOB", "USD"}) {
-            definicion();
-            casos = 40;
-            calculo = OffsetDateTime.parse("2046-01-01T06:15:00Z");
-            transaccion.executeWithoutResult(
-                    t -> registro.registrarSinValor(new RegistroDeIndicadores.IndicadorSinValor(
-                            UUID.randomUUID(),
-                            UUID.randomUUID(),
-                            new IndicadorSinValorRepositorio.Hueco(
-                                    codigo, "2044-03", moneda, "SIN_DATOS", true, calculo))));
-            calculo = calculo.plusDays(1);
-            for (int m = 1; m <= 12; m++) {
-                llega("2044-%02d".formatted(m), m == 3 ? "275.00" : "1000.00", "BOB", m == 3 ? 1 : 8, Set.of(), 0);
-            }
-            casos = 480;
-            llega("2044", "11275.00", "BOB", 90, Set.of("2044-03"), 1);
+    @DisplayName("tasa: el año pondera por los casos de cada mes; saldo: el año es el cierre de diciembre")
+    void tasaYSaldo() {
+        meses("PORCENTAJE", "10", 11);
+        casos = 440;
+        llega("2044-12", "30", "PORCENTAJE", 8);
+        llega("2044", "19", "PORCENTAJE", 90);
+        // (11 meses x 40 casos x 10 + 440 x 30) / 880
+        anioDeLasAreas("20");
 
-            assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.SE_DEDUCE);
+        definicion();
+        for (int m = 1; m <= 12; m++) {
+            llega("2044-%02d".formatted(m), String.valueOf(m * 100), "BOB", new Detras(8L, true), false);
         }
-    }
-
-    @Test
-    @DisplayName("razón entre importes: las áreas la ven con el mínimo; quien ve el libro la puede calcular solo")
-    void razonEntreImportes() {
-        llega("2044-02-01", "4.25", "PORCENTAJE", new Detras(1L, Set.of(), 0, true, true));
-
-        assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
-        assertThat(ve(Publico.LIBRO, "2044-02-01").valor()).isPresent();
+        llega("2044", "1234", "BOB", new Detras(90L, true), false);
+        anioDeLasAreas("1200");
     }
 }

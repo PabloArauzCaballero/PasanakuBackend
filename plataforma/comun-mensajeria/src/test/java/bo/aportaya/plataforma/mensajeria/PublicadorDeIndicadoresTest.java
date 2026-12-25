@@ -34,8 +34,7 @@ class PublicadorDeIndicadoresTest {
     }
 
     private static Calculado de(Indicador indicador, String nombre) {
-        return Calculado.reconstruible(indicador, nombre)
-                .con(new PersonasDetras(6, List.of("2026-09-03"), 5, false, false));
+        return Calculado.reconstruible(indicador, nombre).con(new PersonasDetras(6, false));
     }
 
     @Test
@@ -149,8 +148,8 @@ class PublicadorDeIndicadoresTest {
         assertThat(((Number) e.carga().get("casos")).longValue())
                 .isEqualTo(ejemplo.path("casos").asLong());
         assertThat(e.carga()).containsEntry("provisorio", false);
-        assertThat(new ObjectMapper().valueToTree(e.carga()).<JsonNode>path("partesOcultas"))
-                .isEqualTo(ejemplo.path("partesOcultas"));
+        assertThat(((Number) e.carga().get("personas")).longValue())
+                .isEqualTo(ejemplo.path("personas").asLong());
         assertThat(e.tipo()).endsWith(".indicador_calculado");
     }
 
@@ -170,7 +169,6 @@ class PublicadorDeIndicadoresTest {
                         "x_y", new Calculado(cargado("1.00", 1), "N"), "2026", false, CORRELACION)
                 .orElseThrow();
 
-        assertThat(e.carga())
-                .doesNotContainKeys("personas", "partesOcultas", "personasEnPartesOcultas", "esSaldo", "deImportes");
+        assertThat(e.carga()).doesNotContainKeys("personas", "esSaldo");
     }
 }

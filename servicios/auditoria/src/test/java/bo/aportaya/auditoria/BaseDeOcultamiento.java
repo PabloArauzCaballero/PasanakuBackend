@@ -1,24 +1,25 @@
 package bo.aportaya.auditoria;
 
-import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.EntradaTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
-import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
-import bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,16 +28,16 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeOcultamiento extends BaseDeAuditoria {
 
     protected static final AtomicInteger SECUENCIA = new AtomicInteger();
-    protected static final YearMonth MES = YearMonth.of(2044, 2);
 
     protected final RegistroDeIndicadores registro = new RegistroDeIndicadores(
             new Datos(dsl),
             new IndicadorGuardadoRepositorio(),
             new IndicadorSinValorRepositorio(),
-            new IndicadorVisibleRepositorio(),
+            new IndicadorPublicadoRepositorio(),
             Reloj.delSistema());
-    /** Cuando ya no se recalcula nada de lo que usan estas pruebas. */
-    protected OffsetDateTime calculo = OffsetDateTime.parse("2046-01-01T06:15:00Z");
+
+    /** Cuando se calculo lo que llega; nulo: la ultima noche en que ese periodo se recalcula. */
+    protected OffsetDateTime calculo;
 
     /** Cuantas operaciones trae cada valor, salvo que la prueba diga otra cosa. */
     protected long casos = 40;
@@ -49,12 +50,11 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
         fixtura.definicion(codigo, "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
     }
 
-    protected void llega(
-            String periodo, String valor, String unidad, long personas, Set<String> ocultas, long enOcultas) {
-        llega(periodo, valor, unidad, new Detras(personas, ocultas, enOcultas, false, false));
+    protected void llega(String periodo, String valor, String unidad, long personas) {
+        llega(periodo, valor, unidad, new Detras(personas, false), false);
     }
 
-    protected void llega(String periodo, String valor, String unidad, Detras detras) {
+    protected void llega(String periodo, String valor, String unidad, Detras detras, boolean soloLibro) {
         transaccion.executeWithoutResult(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
             registro.registrar(new IndicadorCalculado(
@@ -68,40 +68,61 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
                     casos,
                     false,
                     true,
-                    calculo,
-                    detras));
+                    cuando(periodo),
+                    detras,
+                    soloLibro));
         });
+        pasaLaSemana(periodo);
     }
 
-    protected void tasa(String periodo, String valor, long personas) {
-        llega(periodo, valor, "PORCENTAJE", personas, Set.of(), 0);
+    protected void sinDatos(String periodo, String unidad) {
+        transaccion.executeWithoutResult(t -> {
+            dsl.execute("SET LOCAL ROLE svc_auditoria");
+            registro.registrarSinValor(new IndicadorSinValor(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    new Hueco(codigo, periodo, unidad, "SIN_DATOS", true, cuando(periodo))));
+        });
+        pasaLaSemana(periodo);
     }
 
-    /** Todos los dias del mes con ocho personas, menos los que se piden con pocas. */
-    protected void dias(Set<Integer> conPocas) {
-        for (int d = 1; d <= MES.lengthOfMonth(); d++) {
-            tasa(MES.atDay(d).toString(), "10", conPocas.contains(d) ? 1 : 8);
+    /** La noche siguiente a la ultima en que el periodo se recalcula llega cualquier otra cosa del indicador. */
+    private void pasaLaSemana(String periodo) {
+        if (calculo == null) {
+            calculo = cuando(periodo).plusDays(1);
+            sinDatos(calculo.toLocalDate().minusDays(1).toString(), "USD");
+            calculo = null;
         }
     }
 
+    private OffsetDateTime cuando(String periodo) {
+        return calculo != null
+                ? calculo
+                : PeriodoDeTablero.de(periodo)
+                        .rango()
+                        .fin()
+                        .plusDays(7)
+                        .atTime(6, 15)
+                        .atOffset(ZoneOffset.UTC);
+    }
+
     protected Indicador ve(Publico publico, String periodo) {
+        return tablero(publico, periodo).stream()
+                .filter(i -> i.codigo().equals(codigo))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    protected List<Indicador> tablero(Publico publico, String periodo) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
-            return new CU98PublicarTablero(
-                            new Datos(dsl),
-                            new IndicadorRepositorio(),
-                            new IndicadorSinValorRepositorio(),
-                            Reloj.fijo(calculo.toInstant()))
-                            .ejecutar(
-                                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6),
-                                    contexto(),
-                                    FamiliasVisibles.TODAS,
-                                    publico)
-                            .indicadores()
-                            .stream()
-                            .filter(i -> i.codigo().equals(codigo))
-                            .findFirst()
-                            .orElseThrow();
+            return tableroCU
+                    .ejecutar(
+                            new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 24),
+                            contexto(),
+                            FamiliasVisibles.TODAS,
+                            publico)
+                    .indicadores();
         });
     }
 }

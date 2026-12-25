@@ -316,6 +316,8 @@ package "Reportes y Explotacion" {
     - provisorio: Boolean
     - casos: Integer
     - personas: Integer
+    - esSaldo: Boolean
+    - soloLibro: Boolean
     - cantidadCorrecciones: Integer
     - calculadoEn: DateTime
     --
@@ -325,20 +327,18 @@ package "Reportes y Explotacion" {
 
   DefinicionIndicador "1" --> "0..*" IndicadorKPI : define
 
-  class IndicadorVisible {
+  class IndicadorPublicado {
     - id: UUID
-    - indicadorKpiId: UUID
-    - publico: PublicoDeIndicador
-    - visibleDesde: DateTime
+    - definicionIndicadorId: UUID
+    - codigo: String
+    - unidad: String
+    - periodo: String
+    - valor: Decimal
+    - casos: Integer
+    - publicadoEn: DateTime
   }
 
-  enum PublicoDeIndicador {
-    LIBRO
-    AREAS
-  }
-
-  IndicadorKPI "1" --> "0..2" IndicadorVisible : se muestra a
-  IndicadorVisible --> PublicoDeIndicador
+  DefinicionIndicador "1" --> "0..*" IndicadorPublicado : define
 
   class IndicadorSinValor {
     - id: UUID
@@ -770,6 +770,8 @@ entity "indicador_kpi" as kpi {
   provisorio : BOOLEAN
   casos : INTEGER <<NULL>>
   personas : INTEGER <<NULL>>
+  es_saldo : BOOLEAN
+  solo_libro : BOOLEAN
   cantidad_correcciones : SMALLINT
   calculado_en : TIMESTAMPTZ
 }
@@ -786,6 +788,9 @@ note bottom of kpi
   `personas` son las personas (o grupos) DISTINTAS detras del valor, y es lo que cuenta el
   minimo: cinco retiros de una persona son una. Vacia si el dueno no las conto, y entonces
   un indicador con minimo no se muestra.
+
+  `solo_libro` marca lo que combina saldos: conociendo uno se despeja el otro, asi que lo ve
+  solo quien ya ve cada movimiento en el libro.
 
   La tabla es APPEND-ONLY: un indicador corregido no pisa al anterior, entra como
   fila nueva con la version de definicion con que se recalculo. Por eso la unicidad
@@ -805,22 +810,24 @@ note bottom of kpi
   modulo, y la FK habria resuelto silenciosamente a la tabla equivocada.
 end note
 
-entity "indicador_visible" as kpivisible {
+entity "indicador_publicado" as kpipublicado {
   * id : UUID <<PK>>
   --
-  # indicador_kpi_id : UUID <<FK, IDX>>
-  publico : VARCHAR(10) <<CK, UQ+indicador_kpi_id>>
-  visible_desde : TIMESTAMPTZ
+  # definicion_indicador_id : UUID <<FK, IDX>>
+  codigo : VARCHAR(40) <<UQ+unidad+periodo>>
+  unidad : VARCHAR(15)
+  periodo : VARCHAR(10)
+  valor : DECIMAL(16,4)
+  casos : INTEGER
+  publicado_en : TIMESTAMPTZ
 }
 
-kpi ||--o{ kpivisible
+note bottom of kpipublicado
+  Lo que ven las areas de un indicador con minimo de personas: UNA publicacion por mes, una
+  semana despues del cierre, y la del anio, que es la suma de los meses ya publicados.
 
-note bottom of kpivisible
-  Que haya fila ES el permiso de mostrar el valor a ese publico. `LIBRO`: los cargos que ya
-  ven cada movimiento en el mayor. `AREAS`: los demas.
-
-  APPEND-ONLY a proposito: quien vio un numero lo pudo bajar, asi que ocultarlo despues no
-  protege a nadie. Lo que se retiene es siempre lo que todavia no salio (ADR-098).
+  Una sola fila por indicador, unidad y periodo, y APPEND-ONLY: que lo publicado no cambie lo
+  garantiza la base. Un reverso tardio cuenta en el mes en que ocurre (ADR-098).
 end note
 
 entity "indicador_sin_valor" as kpisinvalor {

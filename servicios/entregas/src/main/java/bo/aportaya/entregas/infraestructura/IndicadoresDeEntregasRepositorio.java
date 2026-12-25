@@ -1,6 +1,5 @@
 package bo.aportaya.entregas.infraestructura;
 
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -52,14 +51,12 @@ public class IndicadoresDeEntregasRepositorio {
     }
 
     /** A quienes se les entrego en el periodo (ADR-098). Un turno que todavia no dice de que persona es no se cuenta. */
-    public PersonasDetras personas(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
+    public PersonasDetras personas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return PersonasDetras.contar(
                 dsl,
-                periodo,
-                minimo,
                 DSL.resultQuery(
                         """
-                        SELECT (h.fecha_hora AT TIME ZONE 'America/La_Paz')::date, t.titular_usuario_id
+                        SELECT t.titular_usuario_id
                           FROM entregas.entrega_fondo e
                           JOIN LATERAL (SELECT min(fecha_hora) AS fecha_hora FROM entregas.historial_estado_entrega
                                          WHERE entrega_id = e.id AND estado_nuevo = 'ENTREGADA') h
@@ -68,7 +65,7 @@ public class IndicadoresDeEntregasRepositorio {
                             ON t.turno_id = e.turno_id AND t.titular_participante_id = e.beneficiario_participante_id
                          WHERE (h.fecha_hora AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
-                        periodo.rango().inicio(),
-                        periodo.rango().fin()));
+                        desde,
+                        hasta));
     }
 }

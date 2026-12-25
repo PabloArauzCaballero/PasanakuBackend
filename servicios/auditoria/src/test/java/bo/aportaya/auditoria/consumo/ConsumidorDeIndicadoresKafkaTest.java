@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -71,12 +70,10 @@ class ConsumidorDeIndicadoresKafkaTest {
     }
 
     @Test
-    @DisplayName("inválido: personas sin sus partes, o que no son un número, se rechazan")
+    @DisplayName("inválido: personas que no son un número, o «solo para el libro» mal escrito, se rechazan")
     void personasMalFormadas() {
         for (String mal : List.of(
-                "\"personas\":6}",
-                "\"personas\":\"seis\",\"partesOcultas\":[],\"personasEnPartesOcultas\":0}",
-                "\"personas\":6,\"partesOcultas\":\"2026-09-03\",\"personasEnPartesOcultas\":5}")) {
+                "\"personas\":\"seis\"}", "\"personas\":6,\"soloLibro\":\"si\"}", "\"personas\":6,\"esSaldo\":1}")) {
             assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leer(registro(BUENO.replace("}", "," + mal))))
                     .isInstanceOf(IllegalArgumentException.class);
         }
@@ -94,7 +91,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.valor()).isEqualByComparingTo(ejemplo.path("valor").asText());
         assertThat(e.unidad()).isEqualTo(ejemplo.path("unidad").asText());
         assertThat(e.casos()).isEqualTo(ejemplo.path("casos").asLong());
-        assertThat(e.detras()).isEqualTo(new Detras(6L, Set.of("2026-09-03"), 5, false, false));
+        assertThat(e.detras()).isEqualTo(new Detras(6L, false));
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
         }

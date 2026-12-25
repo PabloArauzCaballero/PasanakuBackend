@@ -27,13 +27,13 @@ const salida = (...indicadores: IndicadorPublicado[]): SalidaTablero => ({
 describe('tarjetas sin cifra: retiradas y ocultas', () => {
   it('límite: un día cuyas operaciones se reversaron no tiene valor, y dice que antes lo tuvo', () => {
     const sinValor = [{ codigo: 'SALDO_CARGADO', motivo: IndicadorSinValorMotivoEnum.SinDatos, calculadoEn: '2026-12-01T06:15:00Z', corregido: true }]
-    const [t] = tarjetas({ ...salida(), sinValor }, ESPERADOS_FINANCIERO.slice(0, 1))
+    const [t] = tarjetas({ ...salida(), sinValor }, ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ estado: 'sinDatos', motivo: 'SIN_DATOS', corregido: true })
   })
 
   it('límite: dos monedas ocultas se distinguen', () => {
     const oculta = (unidad: string) => indicador('SALDO_CARGADO', { suprimidoPorPrivacidad: true, valor: undefined, unidad })
-    const t = tarjetas(salida(oculta('BOB'), oculta('USD')), ESPERADOS_FINANCIERO.slice(0, 1))
+    const t = tarjetas(salida(oculta('BOB'), oculta('USD')), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t.map((k) => [k.estado, k.moneda])).toEqual([['suprimido', 'BOB'], ['suprimido', 'USD']])
   })
 })

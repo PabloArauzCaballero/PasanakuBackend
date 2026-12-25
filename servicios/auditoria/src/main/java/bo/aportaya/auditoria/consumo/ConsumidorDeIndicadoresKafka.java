@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
-import java.util.HashSet;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -119,30 +118,30 @@ public class ConsumidorDeIndicadoresKafka {
                     cuerpo.path("provisorio").asBoolean(false),
                     cuerpo.path("reconstruible").asBoolean(false),
                     calculadoEn(mensaje),
-                    detras(cuerpo));
+                    detras(cuerpo),
+                    siONo(cuerpo, "soloLibro"));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
     }
 
-    /** Un servicio que todavia no cuenta personas no manda el campo: se guarda igual, y si hay un minimo no se muestra. */
+    /** Un servicio que todavia no cuenta personas no manda el campo: se guarda igual, y si hay un minimo las areas no lo ven. */
     private static Detras detras(JsonNode cuerpo) {
         if (!cuerpo.hasNonNull("personas")) {
             return Detras.SIN_CONTAR;
         }
-        if (!cuerpo.get("personas").canConvertToInt()
-                || !cuerpo.path("personasEnPartesOcultas").canConvertToInt()
-                || !cuerpo.path("partesOcultas").isArray()) {
+        if (!cuerpo.get("personas").canConvertToInt()) {
             throw new IllegalArgumentException("El evento cuenta personas de una forma que no se entiende");
         }
-        var ocultas = new HashSet<String>();
-        cuerpo.get("partesOcultas").forEach(p -> ocultas.add(p.asText()));
-        return new Detras(
-                cuerpo.get("personas").asLong(),
-                ocultas,
-                cuerpo.get("personasEnPartesOcultas").asLong(),
-                cuerpo.path("esSaldo").asBoolean(false),
-                cuerpo.path("deImportes").asBoolean(false));
+        return new Detras(cuerpo.get("personas").asLong(), siONo(cuerpo, "esSaldo"));
+    }
+
+    /** Ausente es no. Mal escrito se rechaza: leerlo como «no» mostraria a las areas algo que es solo para el libro. */
+    private static boolean siONo(JsonNode cuerpo, String campo) {
+        if (cuerpo.hasNonNull(campo) && !cuerpo.get(campo).isBoolean()) {
+            throw new IllegalArgumentException(campo + " no es verdadero ni falso");
+        }
+        return cuerpo.path(campo).asBoolean(false);
     }
 
     private static String texto(JsonNode cuerpo, String campo) {

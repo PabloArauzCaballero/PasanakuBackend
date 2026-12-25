@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -10,7 +11,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -31,6 +34,14 @@ public class IndicadorRepositorio {
     private static final org.jooq.Field<String> UNIDAD = DSL.field("k.unidad", String.class);
     private static final org.jooq.Field<Integer> CORRECCIONES = DSL.field("k.cantidad_correcciones", Integer.class);
 
+    private static final org.jooq.Name PUBLICADOS = DSL.name("auditoria", "indicador_publicado");
+    private static final Condition PUBLICADO = DSL.field("p.id").isNotNull();
+    private static final Condition ES_SU_PUBLICACION = DSL.field("p.codigo")
+            .eq(DSL.field("k.codigo"))
+            .and(DSL.field("p.unidad").eq(DSL.field("k.unidad")))
+            .and(DSL.field("p.periodo").eq(DSL.field("k.periodo")))
+            .and(DSL.field("k.dimension", String.class).eq("GLOBAL"));
+
     /** Un indicador tal como quedo guardado, con la definicion que lo explica. */
     public record Fila(
             String codigo,
@@ -42,6 +53,7 @@ public class IndicadorRepositorio {
             boolean provisorio,
             Optional<Integer> casos,
             Optional<Integer> personas,
+            boolean soloLibro,
             boolean visible,
             String familia,
             String duenoFamilia,
@@ -66,33 +78,43 @@ public class IndicadorRepositorio {
         List<Fila> filas = dsl.select(
                         DSL.field("k.codigo", String.class).as("codigo"),
                         DSL.field("k.nombre", String.class).as("nombre"),
-                        DSL.field("k.valor", BigDecimal.class).as("valor"),
+                        loQueVe(publico, "valor", BigDecimal.class).as("valor"),
                         UNIDAD.as("unidad"),
                         DSL.field("k.meta", BigDecimal.class).as("meta"),
-                        DSL.field("k.variacion_periodo_anterior", BigDecimal.class)
+                        DSL.when(directo(publico), DSL.field("k.variacion_periodo_anterior", BigDecimal.class))
                                 .as("variacion_periodo_anterior"),
                         DSL.field("k.provisorio", Boolean.class).as("provisorio"),
-                        DSL.field("k.casos", Integer.class).as("casos"),
+                        loQueVe(publico, "casos", Integer.class).as("casos"),
                         DSL.field("k.personas", Integer.class).as("personas"),
-                        visiblePara(publico).as("visible"),
+                        DSL.field("k.solo_libro", Boolean.class).as("solo_libro"),
+                        DSL.field(directo(publico).or(PUBLICADO)).as("visible"),
                         DSL.field("d.familia", String.class).as("familia"),
                         DSL.field("d.dueno_familia", String.class).as("dueno_familia"),
                         DSL.field("d.sentido_meta", String.class).as("sentido_meta"),
                         DSL.field("d.version", String.class).as("version"),
                         DSL.field("d.minimo_casos", Integer.class).as("minimo_casos"),
-                        CORRECCIONES.as("cantidad_correcciones"),
-                        DSL.field("k.calculado_en", OffsetDateTime.class).as("calculado_en"))
+                        DSL.when(directo(publico), CORRECCIONES).otherwise(0).as("cantidad_correcciones"),
+                        DSL.when(directo(publico), DSL.field("k.calculado_en", OffsetDateTime.class))
+                                .otherwise(DSL.coalesce(
+                                        DSL.field("p.publicado_en", OffsetDateTime.class),
+                                        DSL.field("k.calculado_en", OffsetDateTime.class)))
+                                .as("calculado_en"))
                 // La tabla es append-only: un indicador recalculado o corregido deja fila
                 // nueva. Se publica la ULTIMA por codigo y unidad —un importe tiene una fila por
                 // moneda—, y las anteriores siguen ahi para explicar el corte.
                 .distinctOn(DSL.field("k.codigo"), UNIDAD)
                 .from(DSL.table(TABLA).as("k"))
+                .join(DSL.table(DEFINICION).as("dk"))
+                .on(DSL.field("dk.id").eq(DSL.field("k.definicion_indicador_id")))
+                .leftJoin(DSL.table(PUBLICADOS).as("p"))
+                .on(ES_SU_PUBLICACION)
                 .join(DSL.table(DEFINICION).as("d"))
-                .on(DSL.field("k.definicion_indicador_id").eq(DSL.field("d.id")))
+                .on(DSL.field("d.id", UUID.class).eq(definicionQueVe(publico)))
                 .where(DSL.field("k.periodo").eq(periodo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
-                .andNot(IndicadorSinValorRepositorio.RETIRADO)
+                .andNot(IndicadorSinValorRepositorio.RETIRADO.and(
+                        directo(publico).or(DSL.not(PUBLICADO))))
                 .orderBy(
                         DSL.field("k.codigo").asc(),
                         UNIDAD.asc(),
@@ -141,17 +163,22 @@ public class IndicadorRepositorio {
                 DSL.when(DSL.field("d.version", String.class).eq(version), 0).otherwise(1);
         List<PuntoDeSerie> descendente = dsl.select(
                         periodo.as("periodo"),
-                        DSL.field("k.valor", BigDecimal.class).as("valor"),
+                        loQueVe(publico, "valor", BigDecimal.class).as("valor"),
                         DSL.field("d.version", String.class).as("version"),
-                        visiblePara(publico).as("visible"))
+                        DSL.field(directo(publico).or(PUBLICADO)).as("visible"))
                 .distinctOn(periodo)
                 .from(DSL.table(TABLA).as("k"))
+                .join(DSL.table(DEFINICION).as("dk"))
+                .on(DSL.field("dk.id").eq(DSL.field("k.definicion_indicador_id")))
+                .leftJoin(DSL.table(PUBLICADOS).as("p"))
+                .on(ES_SU_PUBLICACION)
                 .join(DSL.table(DEFINICION).as("d"))
-                .on(DSL.field("k.definicion_indicador_id").eq(DSL.field("d.id")))
+                .on(DSL.field("d.id", UUID.class).eq(definicionQueVe(publico)))
                 .where(DSL.field("k.codigo").eq(codigo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
-                .andNot(IndicadorSinValorRepositorio.RETIRADO)
+                .andNot(IndicadorSinValorRepositorio.RETIRADO.and(
+                        directo(publico).or(DSL.not(PUBLICADO))))
                 .and(UNIDAD.eq(unidad))
                 .and(periodo.lessThan(hastaPeriodo))
                 .and(DSL.length(periodo).eq(hastaPeriodo.length()))
@@ -195,15 +222,25 @@ public class IndicadorRepositorio {
                 : DSL.field("dimension_id").eq(dimensionId);
     }
 
-    /** La decision ya esta tomada, al guardar: aca solo se lee. Un indicador sin minimo (una cantidad total) se ve siempre. */
-    private static org.jooq.Field<Boolean> visiblePara(Publico publico) {
-        return DSL.field(DSL.field("d.minimo_casos", Integer.class)
-                .le(0)
-                .or(DSL.exists(DSL.selectOne()
-                        .from(DSL.table(DSL.name("auditoria", "indicador_visible"))
-                                .as("v"))
-                        .where(DSL.field("v.indicador_kpi_id").eq(DSL.field("k.id")))
-                        .and(DSL.field("v.publico", String.class).eq(publico.name())))));
+    /** Lo que ese publico ve sin pasar por la publicacion de las areas. La regla es de {@link PublicacionParaLasAreas}. */
+    private static Condition directo(Publico publico) {
+        Condition directo = DSL.field("dk.minimo_casos", Integer.class).le(0);
+        return publico == Publico.LIBRO
+                ? directo.or(UNIDAD.in(
+                                Arrays.stream(Moneda.values()).map(Enum::name).toList()))
+                        .or(DSL.field("k.solo_libro", Boolean.class))
+                : directo;
+    }
+
+    /** El valor calculado, o el publicado: nunca el calculado a quien solo puede ver el publicado. */
+    private static <T> Field<T> loQueVe(Publico publico, String columna, Class<T> tipo) {
+        return DSL.when(directo(publico), DSL.field("k." + columna, tipo)).otherwise(DSL.field("p." + columna, tipo));
+    }
+
+    private static Field<UUID> definicionQueVe(Publico publico) {
+        Field<UUID> calculada = DSL.field("k.definicion_indicador_id", UUID.class);
+        return DSL.when(directo(publico), calculada)
+                .otherwise(DSL.coalesce(DSL.field("p.definicion_indicador_id", UUID.class), calculada));
     }
 
     /** La unidad de un importe es su moneda. */
@@ -222,6 +259,7 @@ public class IndicadorRepositorio {
                 Boolean.TRUE.equals(f.get("provisorio", Boolean.class)),
                 Optional.ofNullable(f.get("casos", Integer.class)),
                 Optional.ofNullable(f.get("personas", Integer.class)),
+                f.get("solo_libro", Boolean.class),
                 f.get("visible", Boolean.class),
                 f.get("familia", String.class),
                 f.get("dueno_familia", String.class),

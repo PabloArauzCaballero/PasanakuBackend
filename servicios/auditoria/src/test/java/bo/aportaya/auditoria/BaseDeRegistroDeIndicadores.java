@@ -28,7 +28,7 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
             new Datos(dsl),
             new IndicadorGuardadoRepositorio(),
             new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
-            new bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio(),
             bo.aportaya.plataforma.dominio.Reloj.delSistema());
 
     /** Cada calculo es un segundo mas nuevo que el anterior. */
@@ -58,7 +58,8 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
                 false,
                 reconstruible,
                 AHORA.plusSeconds(PASO.incrementAndGet()),
-                Detras.SIN_CONTAR);
+                Detras.SIN_CONTAR,
+                false);
     }
 
     protected void sinValor(String codigo, String periodo, String motivo) {

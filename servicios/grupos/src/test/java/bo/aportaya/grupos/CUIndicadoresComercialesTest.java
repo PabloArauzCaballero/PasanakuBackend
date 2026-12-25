@@ -11,7 +11,6 @@ import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -23,9 +22,6 @@ import org.junit.jupiter.api.Test;
  * contenedor se comparte y asi el conteo es solo el de la prueba.
  */
 class CUIndicadoresComercialesTest extends BaseDeCU60 {
-
-    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(
-            java.util.Map.of("DIAS_LLENADO_GRUPO", 3, "RETENCION_60D", 20, "VOLUMEN_COMPROMETIDO", 5));
 
     private final IndicadoresComercialesRepositorio repositorio = new IndicadoresComercialesRepositorio();
     private final PersonasDeGruposRepositorio personas = new PersonasDeGruposRepositorio();
@@ -102,7 +98,7 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
     @Test
     @DisplayName("límite: un período viejo no publica activos ni volumen (SIN_HISTORIA); sin hechos, nada tiene valor")
     void sinHistoria() {
-        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema(), MINIMOS)
+        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema())
                 .calcular(x, PeriodoDeTablero.de("1970-01-01")));
 
         assertThat(c)
@@ -153,13 +149,14 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
         transicion(grupo, "ABIERTO_A_INSCRIPCION", "CONFORMADO", d.plusDays(1));
         transicion(grupo, "EN_CURSO", "FINALIZADO", d.plusDays(2));
 
-        assertThat(leer(x -> personas.gruposConformados(x, PeriodoDeTablero.dia(d.plusDays(1)), 3))
+        assertThat(leer(x -> personas.gruposConformados(x, d.plusDays(1), d.plusDays(1)))
                         .total())
                 .isEqualTo(1);
-        assertThat(leer(x -> personas.deGruposFinalizados(x, PeriodoDeTablero.dia(d.plusDays(2)), 20))
+        assertThat(leer(x -> personas.deLaRetencion(x, d.plusDays(2), d.plusDays(2)))
                         .total())
-                .isEqualTo(3);
-        var volumen = leer(x -> personas.delVolumenComprometido(x, PeriodoDeTablero.dia(d), "BOB", 5));
+                .as("nadie volvió: «0 % de retención» hablaría de los tres")
+                .isZero();
+        var volumen = leer(x -> personas.delVolumenComprometido(x, d, d, "BOB"));
         assertThat(volumen.esSaldo()).isTrue();
         assertThat(volumen.total()).isLessThanOrEqualTo(3);
     }

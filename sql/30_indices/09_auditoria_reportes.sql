@@ -87,11 +87,11 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_kpi_dimension_dimension_id_periodo_defini_c77a35
   ON auditoria.indicador_kpi (dimension, dimension_id, periodo, definicion_indicador_id, unidad, cantidad_correcciones, codigo) NULLS NOT DISTINCT;
 
-CREATE INDEX IF NOT EXISTS ix_indicador_visible_indicador_kpi_id
-  ON auditoria.indicador_visible (indicador_kpi_id);
+CREATE INDEX IF NOT EXISTS ix_indicador_publicado_definicion_indicador_id
+  ON auditoria.indicador_publicado (definicion_indicador_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_visible_indicador_kpi_id_publico
-  ON auditoria.indicador_visible (indicador_kpi_id, publico);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_publicado_unidad_periodo_codigo
+  ON auditoria.indicador_publicado (unidad, periodo, codigo);
 
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid

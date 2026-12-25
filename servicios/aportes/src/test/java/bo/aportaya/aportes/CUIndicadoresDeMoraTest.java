@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -25,9 +24,6 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M3 — tasa de mora, dinero en mora y lo cobrado tarde. Se mide el DELTA de cada prueba. */
 class CUIndicadoresDeMoraTest extends BaseDeAportes {
-
-    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(
-            java.util.Map.of("TASA_MORA", 20, "DINERO_EN_MORA", 5, "PENDIENTES_COBRADOS_PROPIO", 5));
 
     private final IndicadoresDeAportesRepositorio repositorio = new IndicadoresDeAportesRepositorio();
     private final PersonasDeAportesRepositorio personas = new PersonasDeAportesRepositorio();
@@ -52,6 +48,22 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
                 .get(0, LocalDate.class);
     }
 
+    private UUID pagarTarde(UUID obligacion, UUID usuario) {
+        transaccion.execute(t -> cobroCU.acreditar(
+                new EntradaCobro(
+                        "tarde-" + obligacion,
+                        obligacion,
+                        Dinero.de("500.00", Moneda.BOB),
+                        Dinero.de("0.00", Moneda.BOB),
+                        "BILLETERA_MOVIL",
+                        "ref-tarde",
+                        Optional.empty(),
+                        true),
+                contextoDe(usuario)));
+        return dsl.fetchOne("SELECT id FROM aportes.pago WHERE obligacion_id = ?", obligacion)
+                .get(0, UUID.class);
+    }
+
     private static LocalDate hoy() {
         return LocalDate.now(ZoneId.of("America/La_Paz"));
     }
@@ -72,35 +84,42 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("cuadre: pagar hoy una obligación vencida suma a lo cobrado tarde y la saca del dinero en mora")
+    @DisplayName(
+            "cuadre: pagar hoy una obligación vencida suma a lo cobrado tarde y la saca del dinero en mora; reversarlo lo quita")
     void pagoTarde() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
         var tardeAntes = leer(d -> repositorio.cobradoTarde(d, hoy().minusDays(1), hoy().plusDays(1), "BOB"));
         var moraAntes = leer(d -> repositorio.dineroEnMora(d, hoy().plusDays(1), "BOB"));
 
-        transaccion.execute(t -> cobroCU.acreditar(
-                new EntradaCobro(
-                        "tarde-" + o.id(),
-                        o.id(),
-                        Dinero.de("500.00", Moneda.BOB),
-                        Dinero.de("0.00", Moneda.BOB),
-                        "BILLETERA_MOVIL",
-                        "ref-tarde",
-                        Optional.empty(),
-                        true),
-                contextoDe(usuario)));
+        pagarTarde(o.id(), usuario);
 
         var tardeDespues = leer(d -> repositorio.cobradoTarde(d, hoy().minusDays(1), hoy().plusDays(1), "BOB"));
         var moraDespues = leer(d -> repositorio.dineroEnMora(d, hoy().plusDays(1), "BOB"));
         assertThat(tardeDespues.total().subtract(tardeAntes.total())).isEqualByComparingTo("500.00");
         assertThat(moraAntes.total().subtract(moraDespues.total())).isEqualByComparingTo("500.00");
+
+        dsl.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                SELECT id, 'ACREDITADO', 'REVERSADO', 'prueba de tablero', now() + interval '1 second'
+                  FROM aportes.pago WHERE obligacion_id = ?
+                """,
+                o.id());
+        assertThat(leer(d -> repositorio.cobradoTarde(d, hoy().minusDays(1), hoy().plusDays(1), "BOB"))
+                        .total())
+                .isEqualByComparingTo(tardeAntes.total());
+        var calculado = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema())
+                        .calcular(d, PeriodoDeTablero.dia(hoy())))
+                .get(2);
+        assertThat(calculado.indicador().codigo()).isEqualTo("PENDIENTES_COBRADOS_PROPIO");
+        assertThat(calculado.reconstruible()).as("corrige lo ya publicado").isTrue();
     }
 
     @Test
     @DisplayName("límite: un período viejo no publica dinero en mora (SIN_HISTORIA) y uno vacío no tiene valores")
     void sinHistoria() {
-        var calculador = new IndicadoresDeMora(repositorio, personas, Reloj.delSistema(), MINIMOS);
+        var calculador = new IndicadoresDeMora(repositorio, personas, Reloj.delSistema());
 
         var viejo = leer(d -> calculador.calcular(d, PeriodoDeTablero.de("2001-01")));
 
@@ -146,25 +165,22 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         var una = fixtura.obligacion(persona, "500.00", -10);
         var otra = fixtura.obligacion(persona, "500.00", -10);
         fixtura.obligacion(fixtura.usuario(), "500.00", -10);
-        var gracia = PeriodoDeTablero.dia(finDeGracia(una.id()));
-        long antes =
-                leer(d -> personas.conObligacionExigible(d, gracia, "BOB", 20)).total();
+        var gracia = finDeGracia(una.id());
+        var entro = gracia.plusDays(1);
+        long antes = leer(d -> personas.delDineroEnMora(d, entro, entro, "BOB")).total();
 
         ordenDe(una.id(), persona, proveedor);
         ordenDe(otra.id(), persona, proveedor);
 
-        assertThat(leer(d -> personas.conObligacionExigible(d, gracia, "BOB", 20))
-                                .total()
-                        - antes)
-                .isEqualTo(1);
-        var entro = PeriodoDeTablero.dia(finDeGracia(una.id()).plusDays(1));
-        PersonasDetras alEntrar = leer(d -> personas.delDineroEnMora(d, entro, hoy().plusDays(1), "BOB", 5));
-        assertThat(alEntrar.total()).isPositive();
+        PersonasDetras alEntrar = leer(d -> personas.delDineroEnMora(d, entro, entro, "BOB"));
+        assertThat(alEntrar.total() - antes).isEqualTo(1);
         assertThat(alEntrar.esSaldo()).isTrue();
-        // Deben, pero ese dia nadie entro ni pago: no hay de que restar.
-        assertThat(leer(d -> personas.delDineroEnMora(
-                                d, PeriodoDeTablero.de("2001-01-01"), hoy().plusDays(1), "BOB", 5))
-                        .total())
+        // Todas las que tenian que pagar ese dia estan en mora: la tasa no puede decir que son todas.
+        assertThat(leer(d -> personas.deLaTasaDeMora(d, gracia, gracia, "BOB")).total())
+                .isZero();
+        // Deben, pero ese dia no entro nadie.
+        var viejo = java.time.LocalDate.parse("2001-01-01");
+        assertThat(leer(d -> personas.delDineroEnMora(d, viejo, viejo, "BOB")).total())
                 .isZero();
     }
 
@@ -172,10 +188,40 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     @DisplayName("privacidad: con el período de ayer, los tres indicadores dicen cuántas personas hay detrás")
     void todosCuentanPersonas() {
         var ayer = PeriodoDeTablero.dia(hoy().minusDays(1));
-        var c = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema(), MINIMOS).calcular(d, ayer));
+        var c = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema()).calcular(d, ayer));
 
         assertThat(c).filteredOn(x -> x.indicador().valor() != null).allSatisfy(x -> assertThat(x.personas())
                 .isNotNull());
         assertThat(c.get(2).personas()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("reverso tardío: lo cobrado queda en su día, resta en el que se reversó, y ahí la persona no cuenta")
+    void reversoEnOtroPeriodo() {
+        UUID usuario = fixtura.usuario();
+        var o = fixtura.obligacion(usuario, "500.00", -10);
+        ordenDe(o.id(), usuario, fixtura.proveedor("QR_REVERSO", false, 1));
+        LocalDate despues = hoy().plusDays(40);
+        long personasAntes =
+                leer(d -> personas.quePagaronTarde(d, hoy(), hoy(), "BOB")).total();
+        dsl.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                VALUES (?, 'ACREDITADO', 'REVERSADO', 'prueba de tablero', CAST(? AS date) + interval '12 hours')
+                """,
+                pagarTarde(o.id(), usuario),
+                despues);
+
+        assertThat(leer(d -> personas.quePagaronTarde(d, hoy(), hoy(), "BOB")).total() - personasAntes)
+                .isEqualTo(1);
+        assertThat(leer(d -> repositorio.cobradoTarde(d, despues, despues, "BOB"))
+                        .total())
+                .isEqualByComparingTo("-500.00");
+        assertThat(leer(d -> personas.quePagaronTarde(d, despues, despues, "BOB"))
+                        .total())
+                .isZero();
+        assertThat(leer(d -> personas.quePagaronTarde(d, hoy(), despues, "BOB")).total() - personasAntes)
+                .as("dentro del mismo período se deshizo")
+                .isZero();
     }
 }

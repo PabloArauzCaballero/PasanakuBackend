@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -25,18 +24,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresComerciales implements CalculadorDeIndicadores {
 
-    private final MinimosDeIndicadores minimos;
-
     private final IndicadoresComercialesRepositorio repositorio;
     private final PersonasDeGruposRepositorio personas;
     private final Reloj reloj;
 
     public IndicadoresComerciales(
-            IndicadoresComercialesRepositorio repositorio,
-            PersonasDeGruposRepositorio personas,
-            Reloj reloj,
-            MinimosDeIndicadores minimos) {
-        this.minimos = minimos;
+            IndicadoresComercialesRepositorio repositorio, PersonasDeGruposRepositorio personas, Reloj reloj) {
         this.repositorio = repositorio;
         this.personas = personas;
         this.reloj = reloj;
@@ -74,20 +67,16 @@ public class IndicadoresComerciales implements CalculadorDeIndicadores {
                                         new Medicion(llenado.total(), null, null, llenado.casos()),
                                         null),
                                 "Días hasta llenar un grupo")
-                        .con(personas.gruposConformados(dsl, periodo, minimos.de("DIAS_LLENADO_GRUPO"))),
+                        .con(personas.gruposConformados(dsl, desde, hasta)),
                 new Calculado(
                                 Indicador.publicar(
                                         new Definicion("RETENCION_60D", Unidad.PORCENTAJE, 0, false),
                                         Medicion.tasa(retencion.numerador(), retencion.denominador()),
                                         null),
                                 "Retención a 60 días")
-                        .con(personas.deGruposFinalizados(dsl, periodo, minimos.de("RETENCION_60D"))),
+                        .con(personas.deLaRetencion(dsl, desde, hasta)),
                 new Calculado(volumenHoy, "Volumen comprometido")
-                        .con(
-                                vigente
-                                        ? personas.delVolumenComprometido(
-                                                dsl, periodo, Moneda.BOB.name(), minimos.de("VOLUMEN_COMPROMETIDO"))
-                                        : null));
+                        .con(vigente ? personas.delVolumenComprometido(dsl, desde, hasta, Moneda.BOB.name()) : null));
     }
 
     private static Calculado conteo(String codigo, String nombre, long cuantos) {

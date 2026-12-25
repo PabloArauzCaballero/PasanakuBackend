@@ -87,17 +87,22 @@ class CUIndicadoresPorKafkaTest {
     private static String calculado(String periodo, String valor, String unidad) {
         return """
                 {"codigo":"%s","nombre":"Por Kafka","valor":"%s","unidad":"%s","periodo":"%s","casos":6,\
-                "provisorio":false,"dimension":"GLOBAL","reconstruible":true,"personas":6,\
-                "partesOcultas":[],"personasEnPartesOcultas":0}"""
+                "provisorio":false,"dimension":"GLOBAL","reconstruible":true,"personas":6}"""
                 .formatted(CODIGO, valor, unidad, periodo);
     }
 
     private static void enviar(KafkaProducer<String, String> productor, String topico, String cuerpo, UUID evento)
             throws Exception {
+        enviar(productor, topico, cuerpo, evento, Instant.now());
+    }
+
+    private static void enviar(
+            KafkaProducer<String, String> productor, String topico, String cuerpo, UUID evento, Instant calculado)
+            throws Exception {
         var mensaje = new ProducerRecord<>(topico, CODIGO, cuerpo);
         mensaje.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));
         mensaje.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
-        mensaje.headers().add("occurred_at", Instant.now().toString().getBytes(StandardCharsets.UTF_8));
+        mensaje.headers().add("occurred_at", calculado.toString().getBytes(StandardCharsets.UTF_8));
         productor.send(mensaje).get();
     }
 
@@ -110,6 +115,11 @@ class CUIndicadoresPorKafkaTest {
                 String.class,
                 CODIGO,
                 periodo);
+    }
+
+    private List<String> publicados() {
+        return base.queryForList(
+                "SELECT periodo FROM auditoria.indicador_publicado WHERE codigo = ?", String.class, CODIGO);
     }
 
     @Test
@@ -142,15 +152,20 @@ class CUIndicadoresPorKafkaTest {
 
         assertThat(guardados("2046-01-01")).containsExactly("BOB 10 0", "BOB 8 1", "USD 3 0");
         assertThat(guardados("2046-01-02")).isEmpty();
-        // Un importe del dia: con seis personas detras lo ve quien ya ve el libro, y las demas areas no.
-        assertThat(base.queryForList(
-                        """
-                        SELECT DISTINCT v.publico FROM auditoria.indicador_visible v
-                          JOIN auditoria.indicador_kpi k ON k.id = v.indicador_kpi_id WHERE k.codigo = ? AND k.personas = 6
-                        """,
-                        String.class,
-                        CODIGO))
-                .containsExactly("LIBRO");
+        // El dia no se publica a las areas, aunque tenga seis personas. El mes, si.
+        assertThat(publicados()).isEmpty();
+        try (var productor = productor()) {
+            enviar(
+                    productor,
+                    CALCULADO,
+                    calculado("2026-05", "80.00", "BOB"),
+                    UUID.randomUUID(),
+                    Instant.parse("2026-06-07T06:15:00Z"));
+            enviar(productor, CALCULADO, calculado("2026-12-01", "1.00", "BOB"), UUID.randomUUID());
+        }
+        Espera.hasta(Duration.ofSeconds(60), Duration.ofMillis(200), "el mes cerrado se publica", () -> !publicados()
+                .isEmpty());
+        assertThat(publicados()).containsExactly("2026-05");
     }
 
     @Test

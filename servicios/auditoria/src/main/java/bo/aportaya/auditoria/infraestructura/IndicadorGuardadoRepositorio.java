@@ -26,6 +26,8 @@ public class IndicadorGuardadoRepositorio {
             String periodo,
             long casos,
             Long personas,
+            boolean esSaldo,
+            boolean soloLibro,
             boolean provisorio,
             OffsetDateTime calculadoEn) {}
 
@@ -43,7 +45,11 @@ public class IndicadorGuardadoRepositorio {
                 .and(DSL.field("vigente_hasta")
                         .isNull()
                         .or(DSL.field("vigente_hasta", OffsetDateTime.class).gt(inicioDelPeriodo)))
-                .orderBy(DSL.field("vigente_desde").desc())
+                // Dos versiones desde la misma fecha: rige la mas nueva para todo lo que se calcule de ahora en mas.
+                .orderBy(
+                        DSL.field("vigente_desde").desc(),
+                        DSL.length(DSL.field("version", String.class)).desc(),
+                        DSL.field("version").desc())
                 .limit(1)
                 .fetchOptional(f -> new DefinicionVigente(f.value1(), f.value2()));
     }
@@ -98,6 +104,8 @@ public class IndicadorGuardadoRepositorio {
                 .set(DSL.field("provisorio", Boolean.class), c.provisorio())
                 .set(DSL.field("casos", Integer.class), Math.toIntExact(c.casos()))
                 .set(DSL.field("personas", Integer.class), c.personas() == null ? null : Math.toIntExact(c.personas()))
+                .set(DSL.field("es_saldo", Boolean.class), c.esSaldo())
+                .set(DSL.field("solo_libro", Boolean.class), c.soloLibro())
                 .set(DSL.field("cantidad_correcciones", Integer.class), cantidadCorrecciones)
                 .set(DSL.field("calculado_en", OffsetDateTime.class), c.calculadoEn())
                 .returningResult(DSL.field("id", UUID.class))

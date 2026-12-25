@@ -21,11 +21,9 @@
   "provisorio": "booleano; ausente = definitivo",
   "dimension": "GLOBAL",
   "reconstruible": "booleano; ausente = false. true: si un recálculo da otro valor, auditoria guarda la corrección",
-  "personas": "entero: personas (o grupos, si el indicador cuenta grupos) DISTINTAS detrás del valor; en un saldo, el menor entre quienes lo movieron y quienes lo tienen; en una razón entre saldos, el menor de sus componentes. Ausente = no se contaron, y con un mínimo declarado auditoria no lo muestra",
-  "partesOcultas": "lista: los días de un mes, o los meses de un año, con menos personas que el mínimo. Vacía en un día",
-  "personasEnPartesOcultas": "entero: personas distintas de todas esas partes juntas",
-  "esSaldo": "booleano; ausente = false. true: es una foto al cierre, el valor del mes es el de su último día",
-  "deImportes": "booleano; ausente = false. true: razón entre importes, la ven los cargos que ya ven el libro"
+  "personas": "entero: personas (o grupos, si el indicador cuenta grupos) DISTINTAS que operaron en el período y a quienes no se les deshizo dentro de él; quien solo tuvo un reverso de otro mes no cuenta. En un saldo, quienes entraron en el período y siguen al cierre; en una tasa, el menor entre los que sí y los que no. Ausente = no se contaron, y con un mínimo declarado las áreas no lo ven",
+  "esSaldo": "booleano; ausente = false. true: es una foto al cierre, el valor del año es el de su último mes",
+  "soloLibro": "booleano; ausente = false. true: combina saldos y lo ven solo los cargos que ya ven el libro"
  },
  "consumidorExige": [
   "codigo",
@@ -46,12 +44,8 @@
   "dimension": "GLOBAL",
   "reconstruible": true,
   "personas": 6,
-  "partesOcultas": [
-   "2026-09-03"
-  ],
-  "personasEnPartesOcultas": 5,
   "esSaldo": false,
-  "deImportes": false
+  "soloLibro": false
  },
  "garantias": [
   "un indicador sin valor NO se emite por aquí (null no es cero): va por <esquema>.indicador_sin_valor",

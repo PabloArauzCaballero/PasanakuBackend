@@ -1,200 +1,155 @@
 package bo.aportaya.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.PuntoDeSerie;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
-import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** ADR-098 · nadie deduce lo que hizo una persona, tampoco restando. Con el rol real de la base. Datos sinteticos. */
+/** ADR-098 · que ve cada publico: las areas, una publicacion por mes que no cambia; el libro, sus importes. Datos sinteticos. */
 class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
 
-    @Test
-    @DisplayName("cuenta personas y no operaciones: cuarenta operaciones de dos personas no se muestran")
-    void personasYNoOperaciones() {
-        tasa("2044-02-01", "10", 2);
-
-        assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
-        assertThat(ve(Publico.LIBRO, "2044-02-01").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
-        assertThat(ve(Publico.LIBRO, "2044-02-01").casos()).isEmpty();
+    private static void vale(Indicador i, String valor) {
+        assertThat(i.valor()).hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo(valor));
+        assertThat(i.oculto()).isEmpty();
     }
 
     @Test
     @DisplayName("importes: el libro ve el día con una sola persona; las áreas, solo el mes cerrado y con el mínimo")
     void importesDelDia() {
-        llega("2044-02-01", "900.00", "BOB", 1, Set.of(), 0);
-        llega("2044-02-02", "900.00", "BOB", 50, Set.of(), 0);
-        llega("2044-02", "1800.00", "BOB", 50, Set.of("2044-02-01"), 1);
-        llega("2044-03", "70.00", "BOB", 4, Set.of("2044-03-09"), 4);
+        llega("2044-02-01", "900.00", "BOB", 1);
+        llega("2044-02-02", "900.00", "BOB", 50);
+        llega("2044-02", "1800.00", "BOB", 5);
+        llega("2044-03", "70.00", "BOB", 4);
 
-        assertThat(ve(Publico.LIBRO, "2044-02-01").valor()).isPresent();
-        assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.IMPORTE_DIARIO);
-        assertThat(ve(Publico.AREAS, "2044-02-02").oculto()).contains(MotivoOculto.IMPORTE_DIARIO);
-        // No ve ningun dia: no tiene de que restar.
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
+        vale(ve(Publico.LIBRO, "2044-02-01"), "900");
+        assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.SOLO_POR_MES);
+        assertThat(ve(Publico.AREAS, "2044-02-02").oculto()).contains(MotivoOculto.SOLO_POR_MES);
+        vale(ve(Publico.AREAS, "2044-02"), "1800");
         assertThat(ve(Publico.AREAS, "2044-03").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
-        assertThat(ve(Publico.LIBRO, "2044-03").valor()).isPresent();
+        assertThat(ve(Publico.AREAS, "2044-03").casos()).isEmpty();
+        vale(ve(Publico.LIBRO, "2044-03"), "70");
     }
 
     @Test
-    @DisplayName("mes menos los días visibles: con un día oculto de una persona, el que se retiene es el mes")
-    void mesMenosDias() {
-        dias(Set.of(9));
-        llega("2044-02", "10", "PORCENTAJE", 80, Set.of("2044-02-09"), 1);
+    @DisplayName("tasas: ni las áreas ni el libro ven la de un día; las dos ven la del mes")
+    void tasas() {
+        llega("2044-02-01", "10", "PORCENTAJE", 50);
+        llega("2044-02", "12", "PORCENTAJE", 50);
 
-        assertThat(ve(Publico.AREAS, "2044-02-08").valor()).isPresent();
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
-    }
-
-    @Test
-    @DisplayName("dos días ocultos con las mismas personas no suman: manda lo que contó el dueño, no la suma")
-    void lasMismasPersonas() {
-        dias(Set.of(9, 10));
-        llega("2044-02", "10", "PORCENTAJE", 80, Set.of("2044-02-09", "2044-02-10"), 4);
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
-
-        // El dueño vuelve a contar y son cinco distintas: ya no se deduce a nadie.
-        llega("2044-02", "10", "PORCENTAJE", 80, Set.of("2044-02-09", "2044-02-10"), 5);
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
-    }
-
-    @Test
-    @DisplayName("un día que no llegó retiene el mes; cuando llega, el mes sale")
-    void diaQueFalta() {
-        for (int d = 2; d <= MES.lengthOfMonth(); d++) {
-            tasa(MES.atDay(d).toString(), "10", 8);
+        for (Publico publico : Publico.values()) {
+            assertThat(ve(publico, "2044-02-01").oculto()).contains(MotivoOculto.SOLO_POR_MES);
+            vale(ve(publico, "2044-02"), "12");
         }
-        tasa("2044-02", "10", 80);
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
-
-        tasa("2044-02-01", "10", 8);
-        casos = 40L * MES.lengthOfMonth();
-        tasa("2044-02", "10", 80);
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
     }
 
     @Test
-    @DisplayName("llegada en desorden: si el mes ya salió, el día que llega después no se muestra")
-    void elMesPrimero() {
-        tasa("2044-02", "10", 80);
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
+    @DisplayName("lo publicado no cambia: si después se corrige, el libro ve la corrección y las áreas el mismo número")
+    void congelado() {
+        llega("2044-02", "10.00", "BOB", 8);
+        llega("2044-02", "12.00", "BOB", 9);
+        vale(ve(Publico.LIBRO, "2044-02"), "12");
+        assertThat(ve(Publico.LIBRO, "2044-02").corregido()).isTrue();
+        vale(ve(Publico.AREAS, "2044-02"), "10");
+        assertThat(ve(Publico.AREAS, "2044-02").corregido())
+                .as("decirlo ya diría que algo cambió")
+                .isFalse();
 
-        tasa("2044-02-03", "10", 8);
-        assertThat(ve(Publico.AREAS, "2044-02-03").oculto()).contains(MotivoOculto.SE_DEDUCE);
+        // Tampoco si despues se quedo sin nada, ni si baja del minimo.
+        llega("2044-02", "3.00", "BOB", 1);
+        vale(ve(Publico.AREAS, "2044-02"), "10");
+        calculo = OffsetDateTime.parse("2044-04-20T06:15:00Z");
+        sinDatos("2044-02", "BOB");
+        vale(ve(Publico.AREAS, "2044-02"), "10");
+        assertThat(tablero(Publico.LIBRO, "2044-02")).noneMatch(i -> i.codigo().equals(codigo));
     }
 
     @Test
-    @DisplayName("año: un mes retenido retiene el año, aunque el dueño no lo cuente entre sus partes ocultas")
-    void anioMenosMeses() {
-        dias(Set.of(9));
-        for (int m = 1; m <= 12; m++) {
-            if (m != 2) {
-                tasa("2044-%02d".formatted(m), "10", 80);
-            }
-        }
-        llega("2044-02", "10", "PORCENTAJE", 80, Set.of("2044-02-09"), 1);
-        tasa("2044", "10", 500);
-
-        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.SE_DEDUCE);
-    }
-
-    @Test
-    @DisplayName(
-            "corrección ya vista: quien ve el libro la ve; las áreas no, porque restando sabrían qué operación la cambió")
-    void correccion() {
-        llega("2044-02", "10.00", "BOB", 8, Set.of(), 0);
-        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
-
-        assertThat(ve(Publico.LIBRO, "2044-02").valor())
-                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("12"));
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
-        assertThat(ve(Publico.AREAS, "2044-02").corregido()).isTrue();
-    }
-
-    @Test
-    @DisplayName(
-            "mientras se recalcula cada noche, las áreas no lo ven; a la semana del cierre sale el definitivo, ya corregido")
+    @DisplayName("espera: mientras se recalcula cada noche no se publica; a la semana del cierre sale, ya corregido")
     void esperaALaSemana() {
         calculo = OffsetDateTime.parse("2044-03-01T06:15:00Z");
-        llega("2044-02", "10.00", "BOB", 8, Set.of(), 0);
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.TODAVIA_CAMBIA);
-        assertThat(ve(Publico.LIBRO, "2044-02").valor()).isPresent();
+        llega("2044-02", "10.00", "BOB", 8);
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.TODAVIA_NO);
+        vale(ve(Publico.LIBRO, "2044-02"), "10");
 
         calculo = OffsetDateTime.parse("2044-03-06T06:15:00Z");
-        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
+        llega("2044-02", "12.00", "BOB", 9);
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.TODAVIA_NO);
 
-        calculo = OffsetDateTime.parse("2044-03-07T06:15:00Z");
-        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
-        assertThat(ve(Publico.AREAS, "2044-02").valor())
-                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("12"));
+        // La noche siguiente a la septima ya no llega el mes: alcanza con cualquier dia del mismo indicador.
+        calculo = OffsetDateTime.parse("2044-03-08T06:15:00Z");
+        llega("2044-03-07", "1.00", "BOB", 1);
+        vale(ve(Publico.AREAS, "2044-02"), "12");
     }
 
     @Test
-    @DisplayName("saldo: el cierre del mes es el del último día, y no se muestra si ese día quedó oculto")
-    void saldoDeCierre() {
-        dias(Set.of(28, 29));
-        var ocultas = Set.of("2044-02-28", "2044-02-29");
-        // Entre los dos dias ocultos hay cinco personas, pero al ultimo lo movio una sola.
-        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, true, false));
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
+    @DisplayName(
+            "fuera de plazo: un mes que pasó su semana con pocas personas no sale después, aunque lleguen cincuenta")
+    void fueraDePlazo() {
+        llega("2044-02", "10.00", "BOB", 2);
+        calculo = OffsetDateTime.parse("2044-04-20T06:15:00Z");
+        llega("2044-02", "500.00", "BOB", 50);
 
-        // El mismo caso en algo que se suma dia a dia si se muestra: faltan los dos juntos, y son cinco.
-        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, false, false));
-        assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.FUERA_DE_PLAZO);
+        vale(ve(Publico.LIBRO, "2044-02"), "500");
     }
 
     @Test
-    @DisplayName("la serie y la variación leen la misma decisión: el día oculto no aparece ni se compara")
+    @DisplayName("solo para el libro: lo que combina saldos no lo ven las áreas ni por mes, aunque haya mil personas")
+    void soloLibro() {
+        llega("2044-02", "85", "PORCENTAJE", new Detras(1000L, true), true);
+
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SOLO_LIBRO);
+        vale(ve(Publico.LIBRO, "2044-02"), "85");
+    }
+
+    @Test
+    @DisplayName("la serie y la variación salen de lo publicado: ni el mes oculto ni la corrección aparecen")
     void serieYVariacion() {
-        tasa("2044-02-01", "10", 8);
-        tasa("2044-02-02", "99", 2);
-        tasa("2044-02-03", "10", 8);
+        llega("2044-01", "10", "BOB", 8);
+        llega("2044-02", "99", "BOB", 2);
+        llega("2044-03", "10", "BOB", 8);
+        llega("2044-04", "15", "BOB", 8);
+        llega("2044-03", "77", "BOB", 8);
 
-        var tercero = ve(Publico.AREAS, "2044-02-03");
-        assertThat(tercero.serie()).extracting(PuntoDeSerie::periodo).containsExactly("2044-02-01");
-        assertThat(tercero.variacionPeriodoAnterior()).isEmpty();
+        var marzo = ve(Publico.AREAS, "2044-03");
+        assertThat(marzo.serie()).extracting(PuntoDeSerie::periodo).containsExactly("2044-01");
+        assertThat(marzo.variacionPeriodoAnterior()).isEmpty();
+        var abril = ve(Publico.AREAS, "2044-04");
+        assertThat(abril.variacionPeriodoAnterior())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("50"));
+        assertThat(abril.serie())
+                .extracting(p -> p.valor().stripTrailingZeros().toPlainString())
+                .containsExactly("10", "10");
     }
 
     @Test
-    @DisplayName("un servicio que no cuenta personas no se muestra, aunque diga cuarenta casos")
+    @DisplayName("un servicio que no cuenta personas no se publica, aunque diga cuarenta casos")
     void sinContar() {
-        transaccion.executeWithoutResult(t -> registro.registrar(new IndicadorCalculado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                codigo,
-                "Prueba",
-                BigDecimal.TEN,
-                "PORCENTAJE",
-                "2044-02-01",
-                40,
-                false,
-                true,
-                calculo,
-                Detras.SIN_CONTAR)));
+        llega("2044-02", "10", "PORCENTAJE", Detras.SIN_CONTAR, false);
 
-        assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
     }
 
     @Test
-    @DisplayName("append-only: con el rol del servicio, un permiso de mostrar no se puede quitar")
-    void noSeQuita() {
-        tasa("2044-02-01", "10", 8);
+    @DisplayName("append-only: con el rol del servicio, lo publicado no se cambia ni se borra")
+    void noSeCambia() {
+        llega("2044-02", "10", "BOB", 8);
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.executeWithoutResult(t -> {
-                    dsl.execute("SET LOCAL ROLE svc_auditoria");
-                    dsl.execute("DELETE FROM auditoria.indicador_visible");
-                }))
-                .hasStackTraceContaining("permission denied");
+        for (String sentencia : new String[] {
+            "DELETE FROM auditoria.indicador_publicado", "UPDATE auditoria.indicador_publicado SET valor = 1"
+        }) {
+            assertThatThrownBy(() -> transaccion.executeWithoutResult(t -> {
+                        dsl.execute("SET LOCAL ROLE svc_auditoria");
+                        dsl.execute(sentencia);
+                    }))
+                    .hasStackTraceContaining("permission denied");
+        }
     }
 }

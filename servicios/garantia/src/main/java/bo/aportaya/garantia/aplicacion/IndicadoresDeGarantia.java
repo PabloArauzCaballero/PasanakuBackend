@@ -10,7 +10,6 @@ import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -30,15 +29,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
 
-    private final MinimosDeIndicadores minimos;
-
     /** Desde cuando se acumula: antes no hay operacion (el escenario mas viejo sembrado es de 2025). */
     private static final LocalDate ORIGEN = LocalDate.of(2000, 1, 1);
 
     private final IndicadoresDeGarantiaRepositorio repositorio;
 
-    public IndicadoresDeGarantia(IndicadoresDeGarantiaRepositorio repositorio, MinimosDeIndicadores minimos) {
-        this.minimos = minimos;
+    public IndicadoresDeGarantia(IndicadoresDeGarantiaRepositorio repositorio) {
         this.repositorio = repositorio;
     }
 
@@ -54,14 +50,11 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
 
         return List.of(
                 dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo)
-                        .con(repositorio.personasCubiertas(dsl, periodo, minimos.de("IMPAGOS_CUBIERTOS"))),
+                        .con(repositorio.personasCubiertas(dsl, desde, hasta)),
                 dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo)
-                        .con(repositorio.personasQueDevolvieron(
-                                dsl, periodo, minimos.de("PENDIENTES_COBRADOS_RECUPERADO"))),
-                recuperacion(cubiertoAcumulado, recuperadoAcumulado)
-                        .con(repositorio.personasDeLaRecuperacion(dsl, periodo, minimos.de("RECUPERACION_CUBIERTO"))),
-                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado)
-                        .con(repositorio.personasDeLaCobertura(dsl, periodo, minimos.de("COBERTURA_FONDO"))));
+                        .con(repositorio.personasQueDevolvieron(dsl, desde, hasta)),
+                recuperacion(cubiertoAcumulado, recuperadoAcumulado).soloParaElLibro(),
+                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado).soloParaElLibro());
     }
 
     /** Lo reversado sale de la suma, asi que recalcular el periodo da su valor verdadero y corrige lo publicado. */

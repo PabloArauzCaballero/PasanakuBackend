@@ -398,6 +398,72 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "SALDO_CARGADO",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Suma del DEBE de los asientos cuya transacción es RECARGA, menos la de sus contra-asientos, en el período. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "SALDO_RETIRADO",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Suma del DEBE de los asientos cuya transacción es RETIRO, menos la de sus contra-asientos, en el período. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "INTERESES_MORA_COBRADOS",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Suma del DEBE de los asientos cuya transacción es RECARGO_MORA (va al fondo de garantía), menos la de sus contra-asientos. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "COMISIONES_COBRADAS",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "HABER menos DEBE de las cuentas 4.1 en el período, contra-asientos incluidos. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "PENDIENTES_COBRADOS_PROPIO",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Pagos acreditados en el período sobre obligaciones ya vencidas (pagó tarde quien debía), menos los reversados. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "aportes.pago + obligacion_aporte (fecha de pago > fin de gracia)",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "PENDIENTES_COBRADOS_RECUPERADO",
+          "version": "v2",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Abonos de recuperación del período sobre deudas que cubrió el fondo, menos los revertidos. Un reverso resta el día en que ocurre, no el de la operación. Rige para todo lo calculado desde que se despliega",
+          "fuente": "garantia.abono_recuperacion",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "DINERO_DE_CLIENTES",
           "version": "v1",
           "familia": "FINANZAS",
@@ -436,7 +502,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Suma del DEBE de los asientos cuya transacción es APORTE_A_GRUPO aplicada y no reversada, en el período",
+          "formula": "Suma del DEBE de los asientos cuya transacción es APORTE_A_GRUPO, menos la de sus contra-asientos, en el período. Un reverso resta el día en que ocurre, no el de la operación",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"

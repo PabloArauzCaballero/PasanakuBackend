@@ -330,16 +330,17 @@ temporal no hay tendencia — solo fotos sueltas.
 
 ---
 
-### `IndicadorVisible` / `indicador_visible`
+### `IndicadorPublicado` / `indicador_publicado`
 
-**Qué es.** A qué público se le muestra cada valor de un indicador, y desde cuándo. Hay dos:
-los cargos que ya ven cada movimiento en el libro contable, y las demás áreas.
+**Qué es.** Lo que ven las áreas de cada indicador que tiene personas detrás: un valor por mes,
+publicado una semana después del cierre, y el del año, que es la suma de esos meses.
 
 **Para qué sirve (negocio).** Que ningún tablero, reporte o descarga delate lo que hizo una
-persona, tampoco restando: si un día quedó oculto, el mes que lo descubriría se retiene.
+persona, tampoco restando. Tesorería, Contabilidad y Auditoría no pasan por acá: ya ven cada
+movimiento en el libro.
 
-**Por qué debe existir.** La decisión se toma una sola vez, al guardar, y todas las salidas la
-leen. Solo agrega: lo que alguien ya vio no se puede volver a ocultar.
+**Por qué debe existir.** Lo publicado no cambia nunca. Si después se reversa una operación,
+cuenta en el mes en que se reversó.
 
 ---
 

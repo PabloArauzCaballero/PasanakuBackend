@@ -180,7 +180,7 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
--- 69 → 70 al sellar auditoria.indicador_visible (ADR-098): lo que ya se mostró no se vuelve a ocultar.
+-- 69 → 70 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
 SELECT CASE WHEN count(*) = 70
             THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END

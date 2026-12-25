@@ -12,10 +12,8 @@ import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,11 +25,8 @@ import org.junit.jupiter.api.Test;
  */
 class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
 
-    private final IndicadoresDeTesoreria calculador = new IndicadoresDeTesoreria(
-            new SaldosDelMayorRepositorio(),
-            new MinimosDeIndicadores(
-                    Map.of("DINERO_DE_CLIENTES", 5, "DINERO_EN_CUSTODIA", 5, "COBERTURA_DE_CUSTODIA", 5)),
-            Reloj.delSistema());
+    private final IndicadoresDeTesoreria calculador =
+            new IndicadoresDeTesoreria(new SaldosDelMayorRepositorio(), Reloj.delSistema());
 
     @BeforeEach
     void cuentas() {
@@ -160,43 +155,24 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
         assertThat(valor(calcular("1901-05-05"), "DIFERENCIAS_CON_PROVEEDOR")).isEqualByComparingTo("1");
         assertThat(valor(calcular("1901-05-06"), "DIFERENCIAS_CON_PROVEEDOR")).isEqualByComparingTo("0");
 
-        int pendientes = contar("SELECT count(*) FROM nucleo_financiero.orden_retiro"
-                + " WHERE estado IN ('PENDIENTE', 'AUTORIZADA', 'EN_PROCESO')");
+        int pendientes = contar(
+                """
+                SELECT count(*) FROM nucleo_financiero.orden_retiro
+                 WHERE estado IN ('PENDIENTE', 'AUTORIZADA', 'EN_PROCESO')
+                """);
         String ayer = Reloj.delSistema().hoy().minusDays(1).toString();
         assertThat(valor(calcular(ayer), "RETIROS_PENDIENTES")).isEqualByComparingTo(BigDecimal.valueOf(pendientes));
     }
 
-    private long personas(List<Calculado> calculados, String codigo) {
-        return calculados.stream()
-                .filter(c ->
-                        c.indicador().codigo().equals(codigo) && c.indicador().moneda() != Moneda.USD)
-                .findFirst()
-                .orElseThrow()
-                .personas()
-                .total();
-    }
-
     @Test
-    @DisplayName("privacidad: cuenta a quien cambió ese saldo; un traspaso interno no, y la cobertura toma el menor")
-    void personas() {
-        UUID recarga =
-                procesar(cobrado(aporte("1000.00"), "100.00")).transaccionId().orElseThrow();
-        UUID traspaso =
-                procesar(cobrado(aporte("1000.00"), "50.00")).transaccionId().orElseThrow();
-        asiento("1901-07-01", "1.1.01", "2.1.01", "100.00", null, recarga);
-        asiento("1901-07-02", "2.1.01", "2.1.02", "50.00", null, traspaso);
+    @DisplayName("privacidad: los saldos y la cobertura van solo para quien ve el libro; las cantidades, para todos")
+    void soloParaElLibro() {
+        asiento("1901-07-01", "1.1.01", "2.1.01", "100.00", null);
 
-        var uno = calcular("1901-07-01");
-        assertThat(personas(uno, "DINERO_DE_CLIENTES")).isEqualTo(1);
-        assertThat(personas(uno, "DINERO_EN_CUSTODIA")).isEqualTo(1);
-        assertThat(personas(uno, "COBERTURA_DE_CUSTODIA")).isEqualTo(1);
-
-        var dos = calcular("1901-07-02");
-        assertThat(personas(dos, "DINERO_DE_CLIENTES")).isZero();
-        assertThat(personas(dos, "COBERTURA_DE_CUSTODIA")).isZero();
-        assertThat(dos)
-                .filteredOn(c -> c.indicador().codigo().equals("COBERTURA_DE_CUSTODIA"))
-                .singleElement()
-                .satisfies(c -> assertThat(c.personas().deImportes()).isTrue());
+        assertThat(calcular("1901-07-01"))
+                .filteredOn(Calculado::soloLibro)
+                .extracting(c -> c.indicador().codigo())
+                .containsOnly("DINERO_DE_CLIENTES", "DINERO_EN_CUSTODIA", "COBERTURA_DE_CUSTODIA")
+                .hasSize(5);
     }
 }

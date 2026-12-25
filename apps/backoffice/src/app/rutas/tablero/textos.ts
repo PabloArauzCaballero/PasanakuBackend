@@ -68,9 +68,11 @@ export const textosTablero = {
     ocultoPor: {
       POCAS_PERSONAS: (minimo?: number) =>
         minimo ? `Hay menos de ${minimo} personas detrás: mostrarlo las identificaría.` : 'Hay muy pocas personas detrás: mostrarlo las identificaría.',
-      IMPORTE_DIARIO: () => 'Los importes de un día los ven Tesorería, Contabilidad y Auditoría. Elegí un mes cerrado.',
-      TODAVIA_CAMBIA: () => 'Se muestra una semana después del cierre, cuando ya no cambia.',
-      SE_DEDUCE: () => 'Restando lo que ya se publicó se descubriría un período oculto.',
+      SOLO_LIBRO: () => 'Lo ven solo Tesorería, Contabilidad y Auditoría.',
+      SOLO_POR_MES: () => 'Se publica por mes, no por día. Elegí un mes que haya cerrado hace más de una semana.',
+      FALTAN_MESES: () => 'El año se muestra cuando están publicados sus doce meses.',
+      TODAVIA_NO: () => 'Se publica una semana después del cierre, y desde ahí no cambia.',
+      FUERA_DE_PLAZO: () => 'No estaba listo cuando se publicó el mes. Lo publicado no cambia después.',
     },
     casos: (n: number) => (n === 1 ? 'Sobre 1 caso' : `Sobre ${n} casos`),
     embudo: {
