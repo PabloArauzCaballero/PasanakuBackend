@@ -7,6 +7,7 @@ import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarAtrasosDelGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
+import bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes;
 import bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
@@ -18,7 +19,9 @@ import bo.aportaya.garantia.web.generado.modelo.EntradaReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
+import bo.aportaya.garantia.web.generado.modelo.MiExpediente;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeMisExpedientes;
 import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
 import bo.aportaya.garantia.web.generado.modelo.SalidaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
@@ -28,12 +31,11 @@ import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaRestriccion;
-import bo.aportaya.garantia.web.generado.modelo.VistaDeDescargo;
-import bo.aportaya.garantia.web.generado.modelo.VistaDeEvidencia;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeExpediente;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.Duration;
@@ -51,6 +53,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final CU25DeclararIncumplimiento cu25;
     private final ConsultarExpediente lectura;
     private final ApelacionDelDescargo apelacion;
+    private final ConsultarMisExpedientes mios;
     private final CU27RestringirDeudor cu27;
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
@@ -63,6 +66,7 @@ public class IncumplimientosController implements IncumplimientosApi {
             CU25DeclararIncumplimiento cu25,
             ConsultarExpediente lectura,
             ApelacionDelDescargo apelacion,
+            ConsultarMisExpedientes mios,
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
@@ -73,6 +77,7 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
+        this.mios = mios;
         this.cu27 = cu27;
         this.cu66 = cu66;
         this.reclamos = reclamos;
@@ -108,8 +113,28 @@ public class IncumplimientosController implements IncumplimientosApi {
         return ResponseEntity.status(estado).body(respuesta);
     }
 
+    /** Condicion 66 · lo que se le imputa a quien pregunta. Una cuenta suspendida tambien se defiende (CU-134). */
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
+    public ResponseEntity<PaginaDeMisExpedientes> listarMisExpedientes(Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-25", "mis-expedientes");
+        var p = mios.listar(pagina, limite, sesion.actual());
+        return ResponseEntity.ok(new PaginaDeMisExpedientes(
+                p.items().stream().map(MapeoDeMisExpedientes::de).toList(), pagina, limite, p.total()));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
+    public ResponseEntity<MiExpediente> consultarMiExpediente(UUID expedienteId) {
+        Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
+        return ResponseEntity.ok(MapeoDeMisExpedientes.de(mios.uno(expedienteId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
     public ResponseEntity<SalidaDescargo> presentarDescargo(UUID expedienteId, EntradaDescargo cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
 
@@ -156,37 +181,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     public ResponseEntity<VistaDeExpediente> consultarExpediente(UUID expedienteId) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
         var v = lectura.expediente(expedienteId, sesion.actual(), OrigenDeLaPeticion.ip());
-        var salida = new VistaDeExpediente(
-                v.expedienteId(),
-                v.codigoExpediente(),
-                v.tipo(),
-                v.severidad(),
-                v.estado(),
-                MapeoDeGarantia.dinero(v.montoInvolucrado()),
-                v.diasMoraAlDetectar(),
-                v.numeroReincidencia(),
-                v.notificadoEn(),
-                v.fechaLimiteSubsanacion(),
-                v.descargo()
-                        .map(d -> new VistaDeDescargo(
-                                d.id(),
-                                VistaDeDescargo.EstadoEnum.fromValue(d.estado()),
-                                d.argumento(),
-                                d.evidenciasJson(),
-                                d.presentadoEn(),
-                                d.resolucion(),
-                                d.resueltoEn()))
-                        .orElse(null),
-                v.evidencias().stream()
-                        .map(x -> new VistaDeEvidencia(
-                                x.id(),
-                                VistaDeEvidencia.TipoEnum.fromValue(x.tipo()),
-                                x.descripcion(),
-                                x.urlArchivo(),
-                                x.hashArchivo(),
-                                x.fechaHora()))
-                        .toList());
-        return ResponseEntity.ok(salida);
+        return ResponseEntity.ok(MapeoDeExpediente.vista(v));
     }
 
     /**
@@ -217,6 +212,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     /** H3.S6.M2 · el imputado apela el rechazo de su descargo. */
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
     public ResponseEntity<SalidaApelacion> apelarDescargo(UUID expedienteId, EntradaApelacion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
         var entrada = new ApelacionDelDescargo.EntradaApelacion(expedienteId, cuerpo.getArgumento());

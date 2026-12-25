@@ -1,0 +1,31 @@
+{
+  "productor": "notificaciones",
+  "consumidor": "garantia",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (condicion 66). El productor lo hace E12; garantia ya lo escucha.",
+  "descripcion": "Constancia de que un aviso quedo guardado en la bandeja de la persona. garantia hace correr el plazo de descargo o de apelacion desde guardadoEn (R-GAR-21, regla 91.4): sin esta constancia el plazo no corre y el expediente nunca queda firme. Sale aunque el correo y el push se supriman. Un tipo que no es de garantia se deja pasar.",
+  "topico": "aportaya.notificaciones.aviso_guardado",
+  "tipo": "notificaciones.aviso_guardado",
+  "agregado": "referenciaId",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "tipo": "DESCARGO_HABILITADO (se abrio el expediente) o DESCARGO_RESUELTO (se resolvio el descargo); otros se ignoran",
+    "referenciaId": "uuid del expediente, en los dos tipos",
+    "usuarioId": "uuid de la persona a la que se le guardo el aviso",
+    "guardadoEn": "instante ISO-8601 con zona, hasta microsegundos",
+    "fechaLimite": "opcional: la fecha limite que se le mostro a la persona; si es mas tarde que la cuenta de garantia, vale esa"
+  },
+  "consumidorExige": ["tipo", "referenciaId", "usuarioId", "guardadoEn"],
+  "ejemplo": {
+    "tipo": "DESCARGO_HABILITADO",
+    "referenciaId": "e4000000-0000-4000-8000-000000000001",
+    "usuarioId": "e4000000-0000-4000-8000-0000000000a1",
+    "guardadoEn": "2026-12-28T14:00:00.123456Z",
+    "fechaLimite": "2027-01-06T03:59:59Z"
+  },
+  "garantias": [
+    "notificaciones publica el evento en la misma transaccion que guarda el aviso (outbox)",
+    "puede llegar mas de una vez: la primera constancia de cada tipo fija la fecha y las demas no la mueven",
+    "los dos servicios cuentan dias habiles desde guardadoEn con el mismo calendario (CalendarioDelCatalogo) y el plazo vence a las 23:59:59 de La Paz"
+  ]
+}

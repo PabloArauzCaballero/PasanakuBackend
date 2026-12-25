@@ -104,7 +104,8 @@ public class ApelacionDelDescargo {
         if (firmeza.de(dsl, expediente, ahora) != Situacion.EN_PLAZO_DE_APELACION) {
             throw new ErrorDeNegocio(
                     CodigoError.de(25, 7),
-                    "El plazo para apelar vencio el " + descargo.resueltoEn().plus(firmeza.plazoDeApelacion()) + ".");
+                    "El plazo para apelar vencio el "
+                            + firmeza.limiteDeApelacion(dsl, expediente.id()).orElse(null) + ".");
         }
         UUID sancionId = apelaciones.abrirSancion(
                 dsl,

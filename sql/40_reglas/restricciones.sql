@@ -3710,6 +3710,26 @@ DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-GAR-21 · sin constancia del aviso el plazo no corre (regla 91.4). La escribe solo el sistema, al recibir de
+-- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. La primera fija la
+-- fecha: el único impide una segunda y la tabla es append-only (scripts/modelo.py).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_tipo
+  ON constancia_aviso_expediente (registro_id, tipo);
+ALTER TABLE constancia_aviso_expediente DROP CONSTRAINT IF EXISTS ck_constancia_aviso_limite_posterior;
+ALTER TABLE constancia_aviso_expediente
+  ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en);
+ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE constancia_aviso_expediente FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_constancia_aviso_expediente_lectura ON constancia_aviso_expediente;
+CREATE POLICY pol_constancia_aviso_expediente_lectura ON constancia_aviso_expediente
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = constancia_aviso_expediente.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+DROP POLICY IF EXISTS pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente;
+CREATE POLICY pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
 -- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del

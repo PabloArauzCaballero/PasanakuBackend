@@ -1,5 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
+import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
@@ -31,6 +33,7 @@ public class ConsultarExpediente {
     private final ExpedienteRepositorio expedientes;
     private final LecturaDeExpedientes lecturas;
     private final Reloj reloj;
+    private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public ConsultarExpediente(
             Datos datos, ExpedienteRepositorio expedientes, LecturaDeExpedientes lecturas, Reloj reloj) {
@@ -70,7 +73,8 @@ public class ConsultarExpediente {
                     e.diasMoraAlDetectar(),
                     e.numeroReincidencia(),
                     e.notificadoEn(),
-                    e.fechaLimiteSubsanacion(),
+                    // El que vale es el que corre desde el aviso (R-GAR-21); null: todavia no corre.
+                    constancias.limite(dsl, e.id(), Tipo.DESCARGO_HABILITADO).orElse(null),
                     lecturas.descargoCompleto(dsl, e.id())
                             .map(d -> new Descargo(
                                     d.id(),

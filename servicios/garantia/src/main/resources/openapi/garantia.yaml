@@ -28,6 +28,7 @@
 #   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
 #   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
 #   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
+#   AP-CU25-13  EVIDENCIA_ILEGIBLE    · descargo: evidenciasJson no es un arreglo JSON (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -88,7 +89,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.0.0
+  version: 5.1.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -231,6 +232,55 @@ paths:
           description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
         '422':
           description: La identidad no es la de transparencia (AP-CU74-22)
+
+  /incumplimientos/mios:
+    get:
+      operationId: listarMisExpedientes
+      summary: Los expedientes abiertos a quien tiene la sesion
+      description: >-
+        Lo que se le imputa a quien pregunta, del mas nuevo al mas viejo (notificado_en, id), con hasta cuando puede
+        responder y en que quedo (regla 91.4). Solo los propios: no recibe ningun identificador de persona. Admite la
+        sesion restringida de una cuenta suspendida (CU-134).
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de expedientes propios
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisExpedientes' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el rol PARTICIPANTE }
+
+  /incumplimientos/mios/{expedienteId}:
+    get:
+      operationId: consultarMiExpediente
+      summary: Un expediente propio, con sus plazos, su descargo y su apelacion
+      description: >-
+        Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta
+        suspendida (CU-134).
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El expediente propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiExpediente' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el rol PARTICIPANTE }
+        '404': { description: El expediente no existe o no es de quien pregunta (AP-CU25-02) }
 
   /incumplimientos/{expedienteId}:
     get:
@@ -788,8 +838,8 @@ components:
       additionalProperties: false
       required: [argumento, evidenciasJson]
       properties:
-        argumento:      { type: string }
-        evidenciasJson: { type: string }
+        argumento:      { type: string, minLength: 1, maxLength: 2000 }
+        evidenciasJson: { type: string, maxLength: 4000, description: 'Un arreglo JSON de referencias; [] si no hay. Otra cosa es 422 AP-CU25-13.' }
     SalidaDescargo:
       type: object
       additionalProperties: false
@@ -866,6 +916,82 @@ components:
         resolucion:
           type: string
           enum: [EN_PROCESO, FIRME, A_FAVOR_DE_LA_PERSONA, CERRADO_CON_ATRASO]
+    PaginaDeMisExpedientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/MiExpediente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer, format: int64 }
+
+    MiExpediente:
+      type: object
+      additionalProperties: false
+      required:
+        [expedienteId, codigoExpediente, tipo, montoInvolucrado, abiertoEn, obligacionId, situacion, descargoHasta,
+         apelarHasta, evidencias, descargo, apelacion]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        codigoExpediente: { type: string, description: El numero con que soporte lo encuentra. }
+        tipo: { type: string }
+        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
+        abiertoEn: { type: string, format: date-time }
+        obligacionId: { type: [string, 'null'], format: uuid, description: 'La cuota, para poder pagarla.' }
+        situacion:
+          type: string
+          description: Se deduce de los hechos guardados (regla 91.4); nunca es un campo que alguien escribe.
+          enum: [EN_PLAZO_DE_DESCARGO, DESCARGO_SIN_RESOLVER, EN_PLAZO_DE_APELACION, EN_APELACION, TERMINADO, FIRME]
+        descargoHasta:
+          type: [string, 'null']
+          format: date-time
+          description: >-
+            Hasta cuando puede presentar su descargo. Es null mientras no conste que el aviso se guardo: el plazo todavia
+            no corre (R-GAR-21) y puede responder igual.
+        apelarHasta:
+          type: [string, 'null']
+          format: date-time
+          description: Hasta cuando puede apelar un rechazo. Es null si no hay rechazo o si su aviso todavia no consta.
+        evidencias:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/EvidenciaDeMiExpediente' }
+        descargo:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        apelacion:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeMiApelacion' }
+            - { type: 'null' }
+
+    EvidenciaDeMiExpediente:
+      type: object
+      additionalProperties: false
+      required: [tipo, descripcion, fechaHora]
+      properties:
+        tipo: { type: string }
+        descripcion: { type: string }
+        fechaHora: { type: string, format: date-time }
+
+    VistaDeMiApelacion:
+      type: object
+      additionalProperties: false
+      required: [estado, argumento, presentadaEn, resolverAntesDe, resolucion, resueltaEn]
+      properties:
+        estado:
+          type: string
+          enum: [PRESENTADA, ADMITIDA, EN_REVISION, ACEPTADA, RECHAZADA, DESISTIDA]
+        argumento: { type: string }
+        presentadaEn: { type: string, format: date-time }
+        resolverAntesDe: { type: string, format: date-time }
+        resolucion: { type: [string, 'null'] }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+
     VistaDeExpediente:
       type: object
       additionalProperties: false

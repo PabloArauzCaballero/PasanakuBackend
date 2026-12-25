@@ -540,6 +540,8 @@ APPEND_ONLY = {
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     # R-GAR-19 · el reverso que llego antes que su recargo es un hecho recibido: borrarlo o editarlo reabre el error.
     "reverso_sin_recargo",
+    # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
+    "constancia_aviso_expediente",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",

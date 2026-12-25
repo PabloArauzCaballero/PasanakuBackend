@@ -78,11 +78,12 @@ aportaya:
       # EXPEDIENTE_AUTOMATICO_HABILITADO=false.
       habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:true}
   incumplimiento:
-    # Lo que tiene el participante para presentar su descargo antes de que la
-    # declaracion quede firme. Es debido proceso, no un parametro tecnico.
-    plazo-de-descargo: P5D
+    # Lo que tiene el participante para presentar su descargo antes de que la declaracion quede firme. Es debido
+    # proceso, no un parametro tecnico. En dias HABILES y desde que consta que el aviso se guardo (R-GAR-21): decision
+    # provisoria de la orquestadora (2026-12-25), igual que las medidas de cuenta; a confirmar con Pablo.
+    dias-habiles-de-descargo: 5
     # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
-    plazo-de-apelacion: P5D
+    dias-habiles-de-apelacion: 5
 
   modelo-a:
     # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Sus parametros

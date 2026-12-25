@@ -40,8 +40,7 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     }
 
     private static ConsultarAtrasosDelGrupo consulta(Reloj reloj) {
-        var firmeza =
-                new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio(), PLAZO_DE_APELACION);
+        var firmeza = new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio());
         return new ConsultarAtrasosDelGrupo(
                 new Datos(dsl), new ExpedientesDeAtrasoRepositorio(new ExpedienteRepositorio()), firmeza, reloj);
     }
