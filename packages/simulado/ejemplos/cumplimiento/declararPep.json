@@ -7,33 +7,33 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "declaracionId": "e102dda2-7cdd-44aa-8622-056f85de0524",
+        "declaracionId": "e102dda2-7cdd-44aa-8ddf-a9085de0524c",
         "exigeDiligenciaReforzada": true,
-        "nivelRiesgo": "BAJO"
+        "nivelRiesgo": "nivelRiesgo"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "declaracionId": "e102dda2-7cdd-44aa-8622-056f85de0524",
+        "declaracionId": "e102dda2-7cdd-44aa-8ddf-a9085de0524c",
         "exigeDiligenciaReforzada": false,
-        "nivelRiesgo": "BAJO"
+        "nivelRiesgo": "nivelRiesgo"
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "declaracionId": "e102dda2-7cdd-44aa-8622-056f85de0524",
+        "declaracionId": "e102dda2-7cdd-44aa-8ddf-a9085de0524c",
         "exigeDiligenciaReforzada": true,
-        "nivelRiesgo": "BAJO"
+        "nivelRiesgo": "nivelRiesgo"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "declaracionId": "e102dda2-7cdd-44aa-8622-056f85de0524",
+        "declaracionId": "e102dda2-7cdd-44aa-8ddf-a9085de0524c",
         "exigeDiligenciaReforzada": true,
-        "nivelRiesgo": "BAJO"
+        "nivelRiesgo": "nivelRiesgo"
       }
     },
     "intermitente": {
