@@ -226,7 +226,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Podés pedir otro código en 30 s'), findsOneWidget);
+      expect(find.text('Podés pedir otro código en 60 s'), findsOneWidget);
       // Una app de autenticación no tiene nada que reenviar.
     });
 
@@ -261,11 +261,11 @@ void main() {
     });
 
     testWidgets(
-      'el reenvío se habilita a los 30 s y abre OTRO desafío con otra clave',
+      'el reenvío se habilita al minuto y abre OTRO desafío con otra clave',
       (tester) async {
         await montar(tester, tipoDeFactor: 'CORREO');
         await pedirElCodigo(tester);
-        ahora = ahora.add(const Duration(seconds: 31));
+        ahora = ahora.add(const Duration(seconds: 61));
         await tester.pump(const Duration(seconds: 1));
         await tester.tap(find.text('Reenviar código'));
         await asentar(tester);
