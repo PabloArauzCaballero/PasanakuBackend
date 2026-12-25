@@ -6,6 +6,8 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -24,11 +26,32 @@ public class DespachoDeRetiros {
         this.despacho = despacho;
     }
 
+    /**
+     * Una fecha de encendido vieja manda lo acumulado sin firmas: al arrancar queda escrito cuantos esperan y cuantos salen, para
+     * que quien despliega lo vea antes de que terminen de salir.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void alArrancar() {
+        try {
+            despacho.acumulados(sistema())
+                    .ifPresent(a -> LOG.warn(
+                            "CU-149 despacho encendido · retiros de negocio sin mandar: {} esperan dos firmas, {} salen solos",
+                            a.esperanFirmas(),
+                            a.salenSolos()));
+        } catch (RuntimeException fallo) {
+            LOG.error(
+                    "CU-149 no se pudo contar lo acumulado: {}", fallo.getClass().getSimpleName());
+        }
+    }
+
+    private static ContextoSesion sistema() {
+        return ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+    }
+
     @Scheduled(cron = "${aportaya.retiro.despacho.cron:*/30 * * * * *}", zone = "America/La_Paz")
     public void correr() {
         try {
-            var corrida = despacho.correr(ContextoSesion.deSistema(
-                    PROCESO, new Traza(UUID.randomUUID().toString())));
+            var corrida = despacho.correr(sistema());
             if (corrida.resueltas() > 0 || corrida.fallidas() > 0) {
                 LOG.info(
                         "CU-11 despacho · {} resuelta(s), {} en proceso, {} con fallo",

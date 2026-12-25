@@ -90,5 +90,13 @@ public class DespacharRetiros {
         return new Corrida(resueltas, enProceso, fallidas);
     }
 
+    /** Lo que habia sin mandar al arrancar; vacio con los retiros de negocio apagados. */
+    public Optional<ColaDeRetirosRepositorio.Acumulados> acumulados(ContextoSesion sistema) {
+        return negocios.habilitados()
+                ? Optional.ofNullable(lectura.execute(
+                        t -> datos.conContexto(sistema, dsl -> cola.deNegocios(dsl, negocios.salenDesde()))))
+                : Optional.empty();
+    }
+
     public record Corrida(int resueltas, int enProceso, int fallidas) {}
 }
