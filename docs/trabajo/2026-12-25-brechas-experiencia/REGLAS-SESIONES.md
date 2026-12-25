@@ -266,6 +266,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 118 | TEST | Un producto aprobado que se corrige puede volver a revisarse | E16 |
 | 119 | TEST | Los topes diario y mensual se aplican a todas las salidas de dinero | E1 |
 | 120 | TEST | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | E7 |
+| 121 | TEST / PRODUCCIÓN | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (TEST); el mayor los asienta una sola vez (PRODUCCIÓN) | E14, E15 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
