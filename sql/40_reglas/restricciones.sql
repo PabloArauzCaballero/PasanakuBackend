@@ -1782,25 +1782,35 @@ BEGIN
   -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
   -- problema— y aunque lo definiera, el UUID menor no es el más antiguo.
   -- Parte de los movimientos de la persona y no de las operaciones de la plataforma: el costo no crece con las ajenas.
-  -- Los MATERIALIZED fijan ese orden; el titular, que es lo caro, se pregunta solo por las de su ventana.
+  -- Una sola consulta, sin preguntar función por función en cada operación: corre con el candado de la cadena tomado. El
+  -- concepto se resuelve una vez por tipo y la cotización una vez por moneda y día; el titular, con la regla de
+  -- fn_uif_titular: la persona de la primera cuenta debitada o, si no hay, de la acreditada.
   WITH suyas AS MATERIALIZED (
     SELECT DISTINCT m.transaccion_id
       FROM cuenta_billetera c JOIN movimiento_billetera m ON m.cuenta_billetera_id = c.id
      WHERE c.usuario_id = p_usuario
   ), en_ventana AS MATERIALIZED (
-    SELECT t.id, t.ocurrida_en, t.secuencia, t.monto_total, t.moneda
+    SELECT t.id, t.tipo, t.ocurrida_en, t.secuencia, t.monto_total, t.moneda, t.ocurrida_en::date AS dia
       FROM suyas s JOIN transaccion_billetera t ON t.id = s.transaccion_id
      WHERE t.estado = 'APLICADA'
-       AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
        AND t.secuencia > COALESCE(v_ultima, 0) AND t.secuencia <= p_secuencia
        AND t.ocurrida_en::date BETWEEN v_inicio AND p_fecha
+  ), tipos AS MATERIALIZED (
+    SELECT d.tipo FROM (SELECT DISTINCT v.tipo FROM en_ventana v) d WHERE fn_uif_concepto(d.tipo) = v_u.concepto_operacion
+  ), propias AS MATERIALIZED (
+    SELECT v.* FROM en_ventana v JOIN tipos USING (tipo)
+     WHERE (SELECT c.usuario_id
+              FROM movimiento_billetera m JOIN cuenta_billetera c ON c.id = m.cuenta_billetera_id
+             WHERE m.transaccion_id = v.id AND c.usuario_id IS NOT NULL
+             ORDER BY (m.sentido = 'DEBITO') DESC, m.orden LIMIT 1) = p_usuario
+  ), cotizaciones AS MATERIALIZED (
+    SELECT d.moneda, d.dia, (fn_fx_a_usd(1, d.moneda, d.dia)).tipo_cambio AS tasa
+      FROM (SELECT DISTINCT q.moneda, q.dia FROM propias q) d
   )
-  SELECT COALESCE(sum(x.usd), 0), (array_agg(x.id ORDER BY x.ocurrida_en, x.secuencia))[1]
+  SELECT COALESCE(sum(CASE WHEN q.moneda = 'USD' THEN q.monto_total ELSE round(q.monto_total * k.tasa, 2) END), 0),
+         (array_agg(q.id ORDER BY q.ocurrida_en, q.secuencia))[1]
     INTO monto, inicio_id
-    FROM (SELECT v.id, v.ocurrida_en, v.secuencia,
-                 (fn_fx_a_usd(v.monto_total, v.moneda, v.ocurrida_en::date)).monto_usd AS usd
-            FROM en_ventana v
-           WHERE fn_uif_titular(v.id) = p_usuario) x;
+    FROM propias q JOIN cotizaciones k ON k.moneda = q.moneda AND k.dia = q.dia;
 END $$ LANGUAGE plpgsql STABLE;
 
 -- R-UIF-02 · registra la operación relevante en la misma transacción del hecho
@@ -1930,7 +1940,8 @@ DROP TRIGGER IF EXISTS tg_movimiento_umbrales_uif ON movimiento_billetera;
 CREATE CONSTRAINT TRIGGER tg_movimiento_umbrales_uif
   AFTER INSERT ON movimiento_billetera
   DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION fn_uif_disparar_registro();
+  -- Una vez por transacción: al confirmar ya están todos sus movimientos, y el primero existe siempre.
+  FOR EACH ROW WHEN (NEW.orden = 1) EXECUTE FUNCTION fn_uif_disparar_registro();
 
 -- R-UIF-06 · reporte en cero coherente
 ALTER TABLE reporte_regulatorio DROP CONSTRAINT IF EXISTS ck_reporte_en_cero;

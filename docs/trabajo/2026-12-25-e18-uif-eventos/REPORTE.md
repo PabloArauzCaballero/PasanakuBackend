@@ -67,8 +67,8 @@ No cambia ningún importe, asiento ni redondeo: cambia lo que se escribe en el r
 - El plan empezaba por el motor en cumplimiento. La orquestadora pidió este PR primero.
 
 ## Riesgos residuales
-- La evaluación corre todavía dentro de la transacción de la operación y le suma unos 13 ms (una por vez). La entrega 2 la
-  separa.
+- La evaluación corre dentro de la transacción, con el turno del libro tomado. Con 64 personas distintas a la vez y 5
+  conexiones el servidor confirma 136 operaciones por segundo; sin ella, 444. La entrega 2 la saca de la transacción.
 - El reintento de las pendientes lo corre una persona según `ALR-05`; la entrega 2 lo hace solo.
 - La secuencia del libro puede saltar números, como ya pasaba con una transacción deshecha.
 

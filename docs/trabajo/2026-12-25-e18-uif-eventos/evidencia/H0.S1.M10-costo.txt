@@ -7,3 +7,11 @@ AcumuladoDeUnaPersonaRepositorioTest -> PASS: con 20.000 operaciones ajenas lee 
 CU41MuchasALaVezTest con 200 vueltas -> PASS en 74 s: 1.600 operaciones de cuatro tipos, ocho a la vez, cada una en su conexion;
   registros exactos en todas las vueltas, ninguna fallida y ninguna pendiente. En el repositorio queda con 50 vueltas.
 # Regresion: nucleo-financiero integrationTest 944, cumplimiento 423, 0 fallos
+# Personas DISTINTAS a la vez, 5 conexiones (como TEST), 4 nucleos, 320 transferencias por medicion, estadisticas al dia.
+personas   sin control              con control
+   1       212 op/s, p95 6 ms       26 op/s, p95 50 ms    (la persona llega con cientos de operaciones en su ventana)
+   8       363 op/s, p95 59 ms      69 op/s, p95 327 ms
+  32       416 op/s, p95 377 ms     117 op/s, p95 1160 ms
+  64       444 op/s, p95 508 ms     136 op/s, p95 1554 ms
+# El libro ya confirma de a una para todas las personas (cadena de hash); el control alarga ese turno.
+# La funcion reescrita contra la anterior, datos al azar: 24.000 comparaciones, 0 distintas.
