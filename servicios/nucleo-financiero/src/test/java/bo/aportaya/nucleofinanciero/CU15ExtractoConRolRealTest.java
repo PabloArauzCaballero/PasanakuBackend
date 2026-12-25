@@ -36,11 +36,13 @@ class CU15ExtractoConRolRealTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("cuadre: la persona emite su extracto, con saldo retenido y todo, y el total coincide con el cierre del dia")
+    @DisplayName(
+            "cuadre: la persona emite su extracto, con saldo retenido y todo, y el total coincide con el cierre del dia")
     void elTitularEmiteElSuyo() {
         transaccion.execute(t -> retencionCU.retener(
                 EntradaRetencion.simple(billetera, Dinero.de("250.00", Moneda.BOB), "DISPUTA"), contextoDe(persona)));
-        // Lo retenido sigue siendo de la persona: el cierre guarda 750 disponibles y 250 retenidos, y el extracto dice 1000.
+        // Lo retenido sigue siendo de la persona: el cierre guarda 750 disponibles y 250 retenidos, y el extracto dice
+        // 1000.
         fixtura.cierreDelDia(billetera, hoy, new BigDecimal("750.00"), new BigDecimal("250.00"), 1);
 
         var r = extracto(persona, "PARTICIPANTE", "BILLETERA_VER");

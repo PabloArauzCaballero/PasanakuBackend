@@ -163,6 +163,18 @@ abstract class BaseDeExtracto {
                         glosa,
                         cuando);
             }
+            if ("REVERSO".equals(tipo)) {
+                // R-BIL-51: un reverso dice de que movimiento sale, en la misma transaccion.
+                tx.execute(
+                        """
+                        INSERT INTO nucleo_financiero.devolucion_de_movimiento
+                            (transaccion_original_id, via, monto, moneda, transaccion_id)
+                        VALUES (?, 'REVERSO', ?, 'BOB', ?)
+                        """,
+                        origenId,
+                        new BigDecimal(monto),
+                        id);
+            }
         });
         return id;
     }

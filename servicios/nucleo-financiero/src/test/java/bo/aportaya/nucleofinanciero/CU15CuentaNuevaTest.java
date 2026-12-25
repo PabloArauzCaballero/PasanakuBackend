@@ -57,8 +57,7 @@ class CU15CuentaNuevaTest extends BaseDeExtracto {
                 .extracting("codigo.valor")
                 .isEqualTo("AP-CU15-03");
 
-        var deSoporte =
-                pedido(p.cuenta(), "2026-11-01", "2026-11-30", Formato.CSV, Optional.of(Motivo.RECLAMO), true);
+        var deSoporte = pedido(p.cuenta(), "2026-11-01", "2026-11-30", Formato.CSV, Optional.of(Motivo.RECLAMO), true);
         assertThatThrownBy(() -> descarga.descargar(deSoporte, sesion(UUID.randomUUID(), "BACKOFFICE")))
                 .hasMessage("La cuenta no existía en esas fechas. Se abrió el 10/12/2026.");
     }
