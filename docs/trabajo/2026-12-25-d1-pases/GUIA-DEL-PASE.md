@@ -607,6 +607,15 @@ queda apartado: **no se paga hasta reprocesarlo**, en el paso 7.
 git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
 ```
 
+**Políticas de mora sin moneda, si el pase trae #1137.** Solo lee. Cuenta el texto, no el código de salida:
+
+```bash
+git -C repo fetch -q origin refs/pull/1137/head
+git -C repo show FETCH_HEAD:despliegue/diagnosticos/politicas_de_mora_sin_moneda.sql | sql -X | tee respaldos/mora-sin-moneda.txt; grep -qx ' *SEGUIR *' respaldos/mora-sin-moneda.txt && echo "=> SEGUIR" || echo "=> PARAR"
+```
+
+Si dice `=> PARAR`, cada política listada deja de generar recargos hasta que quien la definió le cargue la moneda. No suponer que son bolivianos. Avisar antes de seguir.
+
 **Medición de operaciones, si el pase trae la entrega de E18.** Con los umbrales y la cotización que van a regir ya cargados. Solo lee y da solo números:
 
 ```bash

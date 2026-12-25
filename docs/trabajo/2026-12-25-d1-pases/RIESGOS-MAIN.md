@@ -122,6 +122,7 @@ v=$(sql -X -tA < despliegue/diagnosticos/tarifario_vigente_incompleto.sql | tail
 ```
 
 - **Aviso de un precio nuevo** (condición 137, E15 y E12): `tarifas` y `notificaciones` salen juntas. Antes, `despliegue/diagnosticos/tarifarios_con_aviso_sin_constancia.sql`, que solo lee; con alguna fila decide Cumplimiento.
+- **Políticas de mora sin moneda** (condición 156, #1137): correr antes la consulta del paso 3 de la guía. Con filas, no se despliega hasta que tengan su moneda.
 - **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 
 ## 9. Recargas con dinero real (condición 123)
