@@ -258,7 +258,7 @@ desarrollo, con los mismos parámetros que usa identidad (`m=65536, t=3, p=4`).
 
 | Cuenta | Correo | Rol | Para qué |
 | --- | --- | --- | --- |
-| `USR000090` | `a2020115468@estudiantes.upsa.edu.bo` | `PARTICIPANTE` | Entrar a la app móvil |
+| `USR000090` | `participante.dev@example.com` | `PARTICIPANTE` | Entrar a la app móvil |
 | `USR000091` | `operador.dev@example.com` | `ADMIN_PLATAFORMA` | Entrar al backoffice |
 
 Las dos traen canal `CORREO` verificado y canal `IN_APP`, que son los dos canales

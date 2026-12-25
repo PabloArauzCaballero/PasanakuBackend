@@ -118,7 +118,7 @@ class CUVerificarTitularidadTest {
         UUID titular = titularConDocumento("7654322");
         UUID sinDocumento = titulares.conocido(UUID.randomUUID(), "Ana", "Quispe");
 
-        assertThat(comoServicio(titular, "Pablo Arauz", "7654322")).isFalse();
+        assertThat(comoServicio(titular, "Bruno Prueba", "7654322")).isFalse();
         assertThat(comoServicio(titular, "Ana Quispe", "1111111")).isFalse();
         assertThat(comoServicio(sinDocumento, "Ana Quispe", "7654322")).isFalse();
         assertThat(comoServicio(UUID.randomUUID(), "Ana Quispe", "7654322")).isFalse();

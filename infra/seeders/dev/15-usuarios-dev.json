@@ -18,11 +18,11 @@
       "filas": [
         {
           "codigo_publico": "USR000090",
-          "nombres": "Pablo",
-          "apellidos": "Arauz Caballero",
+          "nombres": "Ana",
+          "apellidos": "Prueba Participante",
           "telefono_e164": "+59171000090",
-          "correo": "a2020115468@estudiantes.upsa.edu.bo",
-          "fecha_nacimiento": "1998-06-15",
+          "correo": "participante.dev@example.com",
+          "fecha_nacimiento": "1990-01-01",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -33,11 +33,11 @@
         },
         {
           "codigo_publico": "USR000091",
-          "nombres": "Pablo",
-          "apellidos": "Arauz Caballero (plataforma)",
+          "nombres": "Ana",
+          "apellidos": "Prueba Plataforma",
           "telefono_e164": "+59171000091",
           "correo": "operador.dev@example.com",
-          "fecha_nacimiento": "1998-06-15",
+          "fecha_nacimiento": "1990-01-01",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -191,7 +191,7 @@
             "codigo_publico": "USR000090"
           },
           "tipo": "CORREO",
-          "identificador": "a2020115468@estudiantes.upsa.edu.bo",
+          "identificador": "participante.dev@example.com",
           "verificado": true,
           "verificado_en": {
             "$sql": "now() - interval '30 days'"

@@ -16,3 +16,13 @@
 | H1.S1.M1 | Reemplazar en el seeder y regenerar el SQL | sin edición a mano del SQL | `generar_semillas.py` | HECHO |
 | H1.S1.M2 | Reemplazar en el resto de los archivos | 0 archivos | `git grep` | HECHO |
 | H1.S1.M3 | Correr la semilla dos veces | mismos conteos | `sembrar_dev.sql` | HECHO |
+
+## Ampliación (2026-12-25, autorizada por el usuario a las 04:08 UTC)
+Reemplazar también el correo de `USR000090` y el nombre de las dos cuentas, que es el de una persona real. Se conservan los
+códigos y la clave. OUT: el historial de git, y los documentos donde ese nombre figura como autor de una decisión.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M4 | Correo, nombre y fecha de nacimiento inventados en el seeder, el SQL y el README | ningún archivo conserva el correo | `git grep` → 0 | HECHO |
+| H1.S1.M5 | El mismo nombre fuera de las pruebas de kyc, entregas y comun-web | ninguna prueba lo usa | `git grep` en `servicios` y `plataforma` → 0; pruebas en verde | HECHO |
+| H1.S1.M6 | Semilla dos veces | mismos conteos | `sembrar_dev.sql` × 2 | HECHO |
