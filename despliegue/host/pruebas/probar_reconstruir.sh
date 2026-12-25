@@ -129,7 +129,17 @@ correr
 exigir "con la exigencia apagada despliega y avisa" en_log "AVISO: EXIGIR_CUENTA_DE_SERVICIO=false"
 exigir "y quedo desplegado" igual "$(cat "$H/ultimo-construido")" "$SHA"
 UNO=$SHA
-cuentas "${CASI[@]}" CON_VALOR=ERP_SERVICIO_TOTP_SEMILLA CUENTAS_LEIDAS
+TODAS=("${CASI[@]}" CON_VALOR=ERP_SERVICIO_TOTP_SEMILLA)
+printf 'u: "${KYC_ARCHIVOS_USUARIO}"\nc: "${KYC_ARCHIVOS_CLAVE}"\n' >>"$ORIGEN/docker-compose.coolify.yml"
+: >"$REG"; cuentas "${TODAS[@]}" CON_VALOR=KYC_ARCHIVOS_USUARIO CUENTAS_LEIDAS
+commit servicios/identidad/version identidad-archivos; correr
+exigir "tambien exige la cuenta del almacen de archivos" en_log "cuentas de servicio: KYC_ARCHIVOS_CLAVE; no se toco"
+sin_tocar "falta la del almacen"
+: >"$REG"; cuentas EXIGENCIA_APAGADA PERFIL_DE_PRUEBA CON_VALOR=KYC_ARCHIVOS_USUARIO CUENTAS_LEIDAS; correr
+sin_tocar "la del almacen se exige aunque la otra exigencia este apagada"
+: >"$REG"; cuentas "${TODAS[@]}" CON_VALOR=KYC_ARCHIVOS_{USUARIO,CLAVE} CUENTAS_LEIDAS; correr
+exigir "con la del almacen, despliega" igual "$(cat "$H/ultimo-construido")" "$SHA"
+UNO=$SHA
 
 caso "lock de Gradle pasajero: se espera y reintenta sin marcar nada"
 docker run -d --name "corre-aportes-$$" aportaya/aportes:test >/dev/null   # "lo que esta corriendo"

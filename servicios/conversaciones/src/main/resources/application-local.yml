@@ -12,3 +12,4 @@ aportaya:
     usuario: ${ARCHIVOS_USUARIO}
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: chat    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)

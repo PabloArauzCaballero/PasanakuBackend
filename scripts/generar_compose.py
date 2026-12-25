@@ -454,8 +454,6 @@ DE_ENTORNO = {
     # viven en la red `aportaya-interna`, igual que el compose local.
     "ARCHIVOS_URL": "http://minio:9000",
     "ARCHIVOS_BUCKET": "aportaya-archivos",
-    "ARCHIVOS_USUARIO": "${ARCHIVOS_USUARIO}",
-    "ARCHIVOS_CLAVE": "${ARCHIVOS_CLAVE}",
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
     # Vacia = registrar la cuenta de un negocio responde 503 y no escribe (falla cerrado); el resto del servicio arranca.
     "SOCIOS_CUENTAS_PIMIENTA": "${SOCIOS_CUENTAS_PIMIENTA:-}",
@@ -1234,6 +1232,14 @@ SOLO_LOCAL = {
 }
 
 
+def cuenta_del_almacen(servicio, variable):
+    """Desplegado, cada servicio entra al almacen de archivos con SU cuenta (condicion 117), que crea
+    `despliegue/host/cuentas-del-almacen.sh` y solo alcanza su carpeta. Sin omision: nunca cae a la cuenta de otro."""
+    if variable not in ("ARCHIVOS_USUARIO", "ARCHIVOS_CLAVE"):
+        return None
+    return "${" + servicio.upper().replace("-", "_") + "_" + variable + "}"
+
+
 def valor_de_entorno(valor):
     """El valor de una variable de entorno como TEXTO de YAML, entre comillas dobles (H3.S2.M9, P-F6-1).
 
@@ -1300,7 +1306,7 @@ def main():
             # Con `is not None` y no con `or`: una cadena vacia es un valor legitimo
             # —la clave de firma que se genera sola— y `or` la trataria como ausente.
             if desplegado:
-                valor = COMUNES_DESPLEGADO.get(variable)
+                valor = cuenta_del_almacen(servicio, variable) or COMUNES_DESPLEGADO.get(variable)
                 if valor is None:
                     valor = DE_ENTORNO.get(variable)
             else:

@@ -216,6 +216,28 @@ class MemoriaDeIdentidadTest(unittest.TestCase):
         self.assertGreaterEqual(memoria * (100 - porcentaje) // 100, a_la_vez * 64 + 200)
 
 
+class CuentasDelAlmacenTest(unittest.TestCase):
+    """Condicion 117: cada servicio entra al almacen de archivos con su cuenta, sin caer a la de otro."""
+
+    def test_correcto_cada_servicio_con_la_suya_y_la_principal_con_nadie(self):
+        servicios = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]
+        usan = {n: s["environment"] for n, s in servicios.items() if "ARCHIVOS_URL" in (s.get("environment") or {})}
+        self.assertEqual(sorted(usan), ["conversaciones", "identidad", "kyc", "publicidad"])
+        for nombre, ambiente in usan.items():
+            for que in ("USUARIO", "CLAVE"):
+                self.assertEqual(ambiente[f"ARCHIVOS_{que}"], "${" + f"{nombre.upper()}_ARCHIVOS_{que}" + "}")
+
+    def test_limite_un_nombre_con_guion_y_una_variable_que_no_es_de_cuenta(self):
+        self.assertEqual(gc.cuenta_del_almacen("nucleo-financiero", "ARCHIVOS_CLAVE"), "${NUCLEO_FINANCIERO_ARCHIVOS_CLAVE}")
+        self.assertIsNone(gc.cuenta_del_almacen("kyc", "ARCHIVOS_URL"))
+
+    def test_invalido_un_servicio_del_compose_que_el_guion_no_conoce(self):
+        guion = (RAIZ / "despliegue/host/cuentas-del-almacen.sh").read_text(encoding="utf-8")
+        conocidos = {c.split(":")[0] for c in re.search(r'^CUENTAS="([^"]*)"', guion, re.M).group(1).split()}
+        pedidos = set(re.findall(r"\$\{([A-Z_]+)_ARCHIVOS_CLAVE", (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")))
+        self.assertEqual({c.upper().replace("-", "_") for c in conocidos}, pedidos)
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

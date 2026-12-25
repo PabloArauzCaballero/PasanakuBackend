@@ -126,6 +126,7 @@ aportaya:
     usuario: ${ARCHIVOS_USUARIO}
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: perfil    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   acceso:
     # MKT Ola 2 (CU-145): a donde apunta el enlace de la invitacion del socio (proposito INVITACION_SOCIO). No es un
     # secreto; en TEST lo pone el compose. Lo lee el lote L3 (EmisorDeInvitaciones / InvitacionesDeSocio).

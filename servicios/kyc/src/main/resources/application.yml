@@ -54,6 +54,7 @@ aportaya:
     usuario: ${ARCHIVOS_USUARIO}
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: identidad    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
