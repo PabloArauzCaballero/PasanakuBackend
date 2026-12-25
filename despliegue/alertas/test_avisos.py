@@ -123,6 +123,18 @@ class VueltaTest(unittest.TestCase):
             self.vuelta(1, 1, config)
             self.assertEqual(self.titulos(), ["Alarma"], rid)
 
+    def test_limite_una_regla_apagada_no_se_evalua_y_al_encenderla_empieza_de_cero(self):
+        apagada = CONFIG | {"reglas": [REGLA | {"apagada": "en revision"}]}
+        self.vuelta(1, 3)
+        self.assertEqual(self.titulos(), ["Alarma"])
+        self.assertEqual(self.vuelta(ev.ErrorDeEjecucion("no se tiene que consultar"), 400, apagada), [])
+        self.assertEqual(self.titulos(), ["Alarma"])
+        self.assertEqual(self.estado, {})
+        self.vuelta(1, 1)
+        self.assertEqual(self.titulos(), ["Alarma"])
+        self.vuelta(1, 1)
+        self.assertEqual(self.titulos(), ["Alarma", "Alarma"])
+
     def test_invalido_no_poder_leer_no_suma_minutos_ni_los_borra(self):
         config = CONFIG | {"reglas": [REGLA | {"avisos": {"vueltas_positivas": 15, "de_las_ultimas": 15}}]}
         self.vuelta(1, 14, config), self.vuelta(ev.ErrorDeEjecucion("base caida"), 30, config)

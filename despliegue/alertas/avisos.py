@@ -202,6 +202,9 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
     problemas = []
     for regla in config["reglas"]:
         rid = regla["id"]
+        if regla.get("apagada"):
+            estado.pop(rid, None)  # al encenderla empieza de cero: no recuerda ni «resuelve» lo de antes
+            continue
         try:
             conteo = contar(regla)
         except ev.ErrorDeEjecucion as e:
@@ -252,6 +255,9 @@ def correr(psql, prometheus, cada, carpeta):
     archivo, latido = carpeta / "alarmas.json", carpeta / "latido"
     correo = os.environ.get("ALARMAS_CORREO_HABILITADO", "false").strip().lower() == "true"
     print(f"alarmas: {len(config['reglas'])} reglas cada {cada} s; las criticas {'tambien' if correo else 'NO'} salen por correo", flush=True)
+    for regla in config["reglas"]:
+        if regla.get("apagada"):
+            print(f"[{regla['id']}] {regla['nombre']}: APAGADA: {regla['apagada']}", flush=True)
     while True:
         inicio = time.monotonic()
         estado = leer(archivo)

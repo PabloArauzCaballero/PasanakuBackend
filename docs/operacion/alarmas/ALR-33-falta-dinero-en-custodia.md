@@ -3,6 +3,8 @@
 Regla: `despliegue/alertas/reglas.yml` (`ALR-33`, severidad CRITICA). Responsable: rol `TESORERIA`.
 Escala a: `CONTABILIDAD`. Los dos reciben el aviso en la campana del backoffice.
 
+**Hoy está apagada** (`apagada` en la regla) hasta que se apruebe el cálculo de la función. Mientras tanto no avisa nadie.
+
 ## Síntomas
 
 - Desde hace 15 minutos, en una o más monedas la cuenta de custodia tiene menos que lo que se debe a las personas, los grupos, los

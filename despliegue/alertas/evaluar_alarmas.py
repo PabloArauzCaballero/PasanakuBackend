@@ -182,6 +182,9 @@ def evaluar(psql, ruta_registro, prometheus=None):
     disparadas = []
     sin_destinatario = 0
     for regla in config["reglas"]:
+        if regla.get("apagada"):
+            print(f"[{regla['id']}] {regla['nombre']}: APAGADA: {regla['apagada']}")
+            continue
         if regla.get("fuente") == "prometheus" and not prometheus:
             print(f"[{regla['id']}] {regla['nombre']}: sin evaluar (falta --prometheus)")
             continue

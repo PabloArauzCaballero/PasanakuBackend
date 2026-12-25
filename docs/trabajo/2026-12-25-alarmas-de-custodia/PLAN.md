@@ -25,6 +25,7 @@
 | H1.S1.M2 | Lo que va en camino respalda solo donde se enciende | sin la variable, o con un valor raro, rige lo estricto | `python3 despliegue/alertas/test_avisos.py` → OK | HECHO |
 | H1.S1.M3 | ALR-33 y ALR-34 con su procedimiento | el contrato de alarmas las acepta | `./gradlew :plataforma:comun-pruebas:test --tests '*Alarmas*'` → 0 fallas | HECHO |
 | H1.S1.M4 | Suenan y se resuelven contra la base real | cuadrado, faltante, en camino y sobrante dan lo esperado con `rol_alarmas` | `bash despliegue/ensayos/alarmas/ensayo_custodia.sh` → PASS | HECHO |
+| H1.S1.M5 | Se pueden dejar apagadas con su motivo (pedido de la orquestadora) | apagada no consulta ni avisa; al encenderla empieza de cero | `python3 despliegue/alertas/test_avisos.py` → OK | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
