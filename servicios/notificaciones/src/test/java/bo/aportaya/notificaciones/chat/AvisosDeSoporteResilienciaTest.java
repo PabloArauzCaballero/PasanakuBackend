@@ -17,7 +17,7 @@ import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,7 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -51,12 +50,17 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
                         .resolve("../../sql/60_semillas/15-eventos-y-plantillas.sql")
                         .normalize(),
                 StandardCharsets.UTF_8));
-        var c = BaseDePrueba.contenedor();
-        String url = c.getJdbcUrl();
-        DataSource fuente = new DriverManagerDataSource(
-                url + (url.contains("?") ? "&" : "?") + "options=-c%20role=svc_notificaciones",
-                c.getUsername(),
-                c.getPassword());
+        // Como en la semilla 14: la bandeja es un proveedor mas; otra clase pudo borrarlo.
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.proveedor_mensajeria
+                    (codigo, nombre, canales_soportados, url_base, referencia_credenciales,
+                     costo_por_mensaje, limite_mensajes_por_segundo, prioridad, activo, salud_porcentaje)
+                VALUES ('BANDEJA_INTERNA', 'Bandeja de la app', 'IN_APP', 'interno://bandeja', 'no-aplica',
+                        0, 1000, 1, true, 100)
+                ON CONFLICT (codigo) DO UPDATE SET activo = true, salud_porcentaje = 100
+                """);
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         var dslDelServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         assertThat(dslDelServicio.fetchOne("SELECT current_user").get(0, String.class))
                 .isEqualTo("svc_notificaciones");
@@ -97,6 +101,25 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
         despacharCola();
         assertThat(pushesA(tokenSintetico)).isEqualTo(1);
         assertThat(PROVEEDOR.avisos.getFirst().cuerpo()).doesNotContain("SOP-");
+        assertThat(enBandeja(destinatario)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("limite: sin un telefono verificado no hay push, y el aviso queda igual en su bandeja, una vez")
+    void sinPush() {
+        UUID sinTelefono = usuario();
+        UUID ticket = UUID.randomUUID();
+        soporte.alResponder(respuesta(UUID.randomUUID(), ticket, 2, sinTelefono));
+        soporte.alResponder(respuesta(UUID.randomUUID(), ticket, 2, sinTelefono));
+        assertThat(enBandeja(sinTelefono)).isEqualTo(1);
+        soporte.alResponder(respuesta(UUID.randomUUID(), ticket, 4, sinTelefono));
+        assertThat(enBandeja(sinTelefono)).isEqualTo(2);
+    }
+
+    private int enBandeja(UUID persona) {
+        return dslFixtura
+                .fetchOne("SELECT count(*) FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                .get(0, int.class);
     }
 
     @Test
@@ -137,11 +160,15 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
     }
 
     private ConsumerRecord<String, String> respuesta(UUID evento, UUID ticket, int secuencia) {
+        return respuesta(evento, ticket, secuencia, destinatario);
+    }
+
+    private ConsumerRecord<String, String> respuesta(UUID evento, UUID ticket, int secuencia, UUID persona) {
         return sobre(
                 evento,
                 "conversaciones.ticket_respondido",
                 "{\"ticketId\":\"%s\",\"personaId\":\"%s\",\"codigo\":\"SOP-ABCD2345\",\"secuencia\":\"%d\"}"
-                        .formatted(ticket, destinatario, secuencia));
+                        .formatted(ticket, persona, secuencia));
     }
 
     private static ConsumerRecord<String, String> vencimiento(UUID evento, UUID ticket, String operador) {

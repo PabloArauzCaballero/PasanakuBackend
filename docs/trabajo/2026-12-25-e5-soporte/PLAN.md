@@ -161,7 +161,9 @@
 | H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`); acá se prueba con Kafka y el rol real | integración con Kafka, después de su PR | TODO |
 | H6.S1.M3 | Revocar corta el chat abierto | el socket se cierra | ídem | TODO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
-| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | TODO |
+| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | HECHO |
+| H6.S1.M11 | Lectura adelantada de R3 y T2: rol real en la prueba de avisos, bandeja además del push, tope total al confirmar la operación, rutas de tickets en el inventario de capturas | quien no tiene push se entera igual; cuatro lecturas lentas no se suman | integración de `notificaciones`, `*OperacionesDeLaPersona*`, `inventario_test.dart` | HECHO |
+| H6.S1.M12 | Los avisos de soporte cruzan por Kafka entre los dos servicios | el evento real llega a la bandeja | recorrido con los dos servicios | TODO |
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
 
 ## Riesgos y bloqueos previstos

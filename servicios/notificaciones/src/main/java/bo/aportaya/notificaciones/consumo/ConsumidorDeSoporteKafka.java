@@ -30,7 +30,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Los avisos de soporte (ADR-075): a la persona, un push cuando le responden (CU-80, plantilla {@code
+ * Los avisos de soporte (ADR-075): a la persona, su bandeja y un push cuando le responden (CU-80, plantilla {@code
  * TICKET_ACTUALIZADO}); al equipo, un aviso en la campana del backoffice cuando un ticket pasa su plazo.
  *
  * <p>Ninguno lleva el texto del ticket: solo su codigo. <b>Idempotente por {@code event_id}</b> y, si el mismo hecho
@@ -46,6 +46,8 @@ public class ConsumidorDeSoporteKafka {
     static final String CONSUMIDOR = "notificaciones.soporte";
     /** Los roles con {@code TICKET_ATENDER} (semilla 10): si nadie tomo el ticket, el aviso es para todos ellos. */
     static final List<String> ROLES = List.of("SOPORTE", "SUPPORT_AGENT");
+    /** La bandeja primero: quien no tiene un telefono verificado igual se entera (D-15: una fila por hecho). */
+    static final List<Canal> CANALES = List.of(Canal.IN_APP, Canal.PUSH);
     /** El proceso del sistema que avisa lo de soporte. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000001612");
 
@@ -81,24 +83,26 @@ public class ConsumidorDeSoporteKafka {
     public void alResponder(ConsumerRecord<String, String> mensaje) {
         JsonNode carga = leer(mensaje, RESPONDIDO);
         UUID persona = UUID.fromString(texto(carga, "personaId"));
-        String clave = "soporte:" + texto(carga, "ticketId") + ":" + texto(carga, "secuencia") + ":" + persona;
+        String clave = "soporte:" + texto(carga, "ticketId") + ":" + texto(carga, "secuencia") + ":" + persona + ":";
         String codigo = texto(carga, "codigo");
         unaVez(mensaje, contexto -> {
             UUID evento = notificaciones
                     .eventoPorTipo(contexto.dsl(), EVENTO)
                     .orElseThrow(() -> new IllegalStateException(
                             "El catalogo no tiene el evento notificable " + EVENTO + " activo (semilla 15)"));
-            cu80.despacharEn(
-                    contexto.dsl(),
-                    new EntradaDespacho(
-                            evento,
-                            persona,
-                            Canal.PUSH.name(),
-                            EVENTO + "_" + Canal.PUSH.name(),
-                            Map.of("codigo", codigo, "estado", "respondido", "detalle", "Abrí la app para leerlo."),
-                            false,
-                            clave),
-                    contexto.sesion());
+            for (Canal canal : CANALES) {
+                cu80.despacharEn(
+                        contexto.dsl(),
+                        new EntradaDespacho(
+                                evento,
+                                persona,
+                                canal.name(),
+                                EVENTO + "_" + canal.name(),
+                                Map.of("codigo", codigo, "estado", "respondido", "detalle", "Abrí la app para leerlo."),
+                                false,
+                                clave + canal.name()),
+                        contexto.sesion());
+            }
         });
     }
 

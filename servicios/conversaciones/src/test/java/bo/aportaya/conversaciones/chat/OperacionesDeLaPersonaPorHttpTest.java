@@ -97,6 +97,21 @@ class OperacionesDeLaPersonaPorHttpTest {
     }
 
     @Test
+    @DisplayName("limite: cuatro lecturas lentas pero vivas no se suman: hay un tope para todas juntas")
+    void topeTotal() {
+        for (String moneda : List.of("BOB", "USD")) {
+            cuerpos.put("/billetera/cuentas/propia?moneda=" + moneda, "{\"cuentaId\":\"" + CUENTA + "\"}");
+        }
+        cuerpos.put("/billetera/" + CUENTA + "/movimientos?limite=100", "{\"movimientos\":[]}");
+        demoraMs = 250;
+        long antes = System.nanoTime();
+        assertThat(adaptador(Optional.of("t")).confirma("MOVIMIENTO", SUYA, PERSONA))
+                .isFalse();
+        assertThat(Duration.ofNanos(System.nanoTime() - antes)).isLessThan(Duration.ofMillis(850));
+        assertThat(pedidos).hasSizeLessThan(4);
+    }
+
+    @Test
     @DisplayName("invalido: dueno caido, lento o sin token no se confirma, y el circuito deja de llamarlo")
     void caido() {
         assertThat(adaptador(Optional.empty()).confirma("COMPRA", SUYA, PERSONA))
