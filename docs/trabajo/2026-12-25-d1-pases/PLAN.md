@@ -84,6 +84,9 @@
 | H3.S2.M25 | #1034 no viola datos viejos | filas iguales e índice válido | `ensayo/cotizaciones-viejas.sh` termina sin FAIL en el esquema nuevo | HECHO |
 | H3.S2.M26 | La guía cuenta los expedientes abiertos y firmes | siete casos bien clasificados | `ensayo/expedientes-de-mora.sql` | HECHO |
 | H3.S2.M27 | Orden de #1034 a #1036 sin retiros a medias | rechaza sin retener si falta alguien | `CU11RetiroRechazadoTest` y `CU11DespachoDeRetirosTest`: 18 de 18 | HECHO |
+| H3.S2.M28 | Repetidos que harían fallar los índices de #1043 | la consulta los ve antes del corte | sembrados dos: la consulta da 1 y el esquema falla | HECHO |
+| H3.S2.M29 | Probar la lectura de Coolify antes del corte | SEGUIR o PARAR con motivo, sin desplegar | `ensayo/mirar-cuentas.sh`, cinco casos con Coolify simulado | HECHO |
+| H3.S2.M30 | P2 de R6 en #1051: la excepción solo vale si `PERFIL_SPRING` es `local` o `test` | con otro perfil, frena | `probar_reconstruir.sh` con ese caso | TODO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

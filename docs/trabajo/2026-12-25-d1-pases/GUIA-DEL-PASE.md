@@ -63,6 +63,33 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
+## Paso 1-B · Probar la lectura de Coolify (no cambia nada)
+
+El guion nuevo mira en Coolify si están las once cuentas de servicio, y eso nunca se probó contra un Coolify real. Se prueba ahora, con la entrada
+todavía abierta:
+
+```bash
+mirar_cuentas() (
+  T=$(mktemp -d); git -C "$1" show "$2:docker-compose.coolify.yml" > "$T/compose.yml"
+  git -C "$1" show "$2:despliegue/host/reconstruir-si-cambio.sh" | sed -n '/^leer_cuentas_de_coolify() {/,/^}/p; /^revisar_cuentas() {/,/^}/p' > "$T/control.sh"
+  marca() { echo "$*"; }
+  . "$T/control.sh" && type revisar_cuentas >/dev/null 2>&1 || { echo "PARAR: el pase no trae este control"; exit 1; }
+  docker exec coolify php artisan tinker --execute='echo "aplicacion 13: ".(\App\Models\Application::find(13)?->name ?? "NO EXISTE");'; echo
+  e=$(revisar_cuentas "$T/compose.yml") && [ -z "$e" ] && echo SEGUIR || echo "PARAR: $e"
+)
+git -C repo fetch -q origin refs/pull/NUMERO/head && mirar_cuentas repo FETCH_HEAD
+```
+
+Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR`. No muestra ninguna clave. Si dice `PARAR`:
+
+| Dice | Qué hacer |
+|---|---|
+| `faltan en Coolify…` | Cargar las que nombra y repetir |
+| `no se pudieron leer…`, u otra aplicación | **No empezar el pase** y avisar: el guion lee mal este Coolify |
+| `EXIGIR_CUENTA_DE_SERVICIO=false` | Borrar esa variable en Coolify y repetir |
+
+**Para volver atrás acá no hace falta nada:** TEST sigue andando igual, porque no se tocó.
+
 ## Paso 2 · Frenar lo automático
 
 ```bash
@@ -163,7 +190,7 @@ Q
 **Grupos con plata que ya se entregó.** Guardar el resultado antes del pase. Incluye las coberturas del fondo:
 
 ```bash
-git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h4
+git -C repo fetch -q origin dev
 ( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-antes-del-pase.txt ); grep -c . respaldos/grupos-antes-del-pase.txt; tail -3 respaldos/grupos-antes-del-pase.txt
 ```
 
@@ -226,6 +253,19 @@ sql -tAc "SELECT count(*) FROM aportes.preferencia_pago_automatico WHERE activo"
 
 Si no da `0`, avisar cuántas. Hoy figura encendido y no cobra nada. Con #1040 se apaga solo a las 00:30; ese día hay que correr la segunda consulta de
 `docs/operacion/pago-automatico-apagado.md`, que muestra si alguna quedó debiendo. **A esas personas hay que avisarles por otro medio.**
+
+**Movimientos repetidos.** El pase impide que una entrega o una cobertura salga dos veces. Si ya hay alguna repetida, el cambio de la base falla a mitad:
+
+```bash
+sql -X <<'Q' | tee respaldos/repetidos-antes-del-pase.txt
+SELECT tipo, count(*) AS origenes_repetidos, sum(n) AS movimientos, string_agg(origen_id::text, ' ' ORDER BY origen_id) AS origenes
+  FROM (SELECT tipo, origen_id, count(*) AS n FROM nucleo_financiero.transaccion_billetera
+         WHERE tipo IN ('ENTREGA_DE_FONDO', 'COBERTURA_GARANTIA') AND origen_id IS NOT NULL
+         GROUP BY 1, 2 HAVING count(*) > 1) r GROUP BY 1 ORDER BY 1;
+Q
+```
+
+Tiene que salir `(0 rows)`. Si hay filas, **parar**: no borrar ni corregir nada a mano. Se avisa a la orquestadora y E15 lo resuelve con un contra-asiento.
 
 **Retiros sin terminar.** Hasta ahora nadie los mandaba a pagar y el saldo quedaba retenido:
 
@@ -396,11 +436,21 @@ servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar ser
 (`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
+Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
+prender lo automático **solo después** de que la orquestadora deshaga la fusión en `test`. Sirve únicamente con ese mensaje: con cualquier otro, ver abajo.
 
 Si dice `SIN DESPLEGAR`: **no abrir el gateway**. La base ya puede tener el esquema nuevo y el código viejo falla con él. Corregir
 la causa y repetir, o volver atrás.
 
-Después, la consulta de fondos de garantía, que no cambia nada:
+Después, otra vez la comparación de grupos contra el libro. Tiene importes: se guarda en el servidor y no se copia a ningún lado.
+
+```bash
+( umask 077; sql -X < /opt/aportaya/repo/despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql > respaldos/grupos-despues-del-pase.txt ); tail -3 respaldos/grupos-despues-del-pase.txt
+```
+
+Tiene que dar las mismas filas que antes del pase, o menos. Si hay más, avisar a E15.
+
+Y la consulta de fondos de garantía, que no cambia nada:
 
 ```bash
 sql -X < /opt/aportaya/repo/despliegue/diagnosticos/fondos_con_recargo_ya_devuelto.sql

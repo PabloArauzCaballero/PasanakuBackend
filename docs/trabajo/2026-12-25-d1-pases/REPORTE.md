@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 41 / 46 — 89,1 %.** Hoy no se puede fusionar: 73 de las 84 condiciones siguen abiertas.
+> **AVANCE: 43 / 49 — 87,8 %.** Hoy no se puede fusionar: 73 de las 84 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -25,6 +25,8 @@
 | H3.S2.M25 | #1034 sobre 5.000 cotizaciones viejas | `ensayo/cotizaciones-viejas.sh` | PASS: ninguna fila cambia, índice válido |
 | H3.S2.M26 | Consulta de expedientes de mora para la guía | siete casos sintéticos en una transacción deshecha | PASS: 2 firmes, 3 abiertos, 2 cerrados |
 | H3.S2.M27 | Orden de #1034, #1035 y #1036, y retiros a medias | 18 pruebas de retiro sobre `dev` e49132030; consulta en el banco | PASS: con `entregas` o el proveedor caídos se rechaza sin retener |
+| H3.S2.M28 | Repetidos que harían fallar #1043 | `ensayo/movimientos-repetidos.sql` | PASS: los detecta, y sin mirarlos el esquema falla |
+| H3.S2.M29 | Lectura de Coolify antes del corte | `ensayo/mirar-cuentas.sh` | PASS con Coolify simulado |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -52,6 +54,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H4.S1.M1 a M3 | BLOQUEADO (`DECISION_REQUIRED`) | La orquestadora declara `dev` completo |
+| H3.S2.M30 | TODO | Que #1038 entre a `dev`: la punta de #1051 está aprobada y se mueve una sola vez |
 | H4.S1.M4 | TODO | Este reporte se cierra con los pases |
 
 ## Evidencia

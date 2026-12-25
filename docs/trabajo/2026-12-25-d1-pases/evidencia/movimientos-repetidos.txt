@@ -1,0 +1,18 @@
+== viejo
+esquema: listo
+== sin repetidos
+ tipo | origenes_repetidos | movimientos | origenes 
+------+--------------------+-------------+----------
+(0 rows)
+
+SET
+INSERT 0 2
+== con dos del mismo origen
+       tipo       | origenes_repetidos | movimientos |               origenes               
+------------------+--------------------+-------------+--------------------------------------
+ ENTREGA_DE_FONDO |                  1 |           2 | 00000000-0000-4000-8000-0000000000aa
+(1 row)
+
+== nuevo
+psql:/sql/40_reglas/restricciones.sql:791: ERROR:  could not create unique index "uq_tx_entrega_origen"
+DETAIL:  Key (origen_id)=(00000000-0000-4000-8000-0000000000aa) is duplicated.
