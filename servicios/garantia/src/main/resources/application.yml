@@ -84,6 +84,12 @@ aportaya:
     dias-habiles-de-descargo: 5
     # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
     dias-habiles-de-apelacion: 5
+    # Recordatorio del plazo y aviso de que quedo firme. La fecha es la que consta en la constancia del aviso (R-GAR-21).
+    avisos-de-plazo:
+      habilitado: ${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:true}
+      cron: "0 10 9-19 * * *"     # cada hora, de dia (America/La_Paz)
+      anticipacion: PT40H          # el limite es a las 23:59:59: el recordatorio sale el dia ANTERIOR desde las 9:10
+      tanda: 200                   # expedientes por pagina de lectura
     # Expedientes abiertos sin constancia de su aviso (anteriores a R-GAR-21, o con el mensaje perdido): se publica el hecho
     # otra vez, una por expediente. Los que ya habrian vencido con la cuenta anterior los revisa una persona.
     avisar-de-nuevo:

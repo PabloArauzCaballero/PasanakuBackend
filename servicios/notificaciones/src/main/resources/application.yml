@@ -43,6 +43,13 @@ aportaya:
       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
       # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
       habilitado: true
+    # E12 (2026-12-25): la persona se entera cuando su plata se mueve y en cada paso de una compra.
+    avisos-de-movimientos:
+      habilitado: true
+      # SINTÉTICO, a confirmar: un hecho mas viejo queda en la app con su fecha y no sale al telefono ni al correo, salvo
+      # los de seguridad (el grupo lee desde el principio).
+      antiguedad-maxima: PT24H
+      max-avisos-por-hecho: 40      # el hecho con mas gente: los turnos de un grupo (grupos.yaml, hasta 40 cupos)
     # D-16 (decisión TÉCNICA de la orquestadora, CONFIRMADA por Pablo el 2026-12-03; R12-25): GRUPO_COMPLETO, SORTEO_REALIZADO y
     # ENTREGA_ACREDITADA se avisan consultando al dueño (ConsumidorDeHechosConsultadosKafka). APAGADO: los endpoints
     # que consulta no existen todavía en grupos/entregas/nucleo-financiero (pactos *-notificaciones-*-consulta.json).
@@ -79,7 +86,8 @@ aportaya:
       habilitado: false
       proveedor: simulado
       tiempo-maximo: PT5S
-      # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
+      # Texto de RESPALDO, sin datos de nadie (C4): sale solo si el hecho todavia no tiene el suyo en
+      # dominio/AvisoEnPantallaBloqueada (o no se pudo leer). Abre la bandeja.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
     # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del

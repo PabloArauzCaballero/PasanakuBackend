@@ -135,7 +135,7 @@ public class CU134GestionarMedida {
                         dsl, id, "EVIDENCIA_OPERADOR", ev.descripcion(), ev.referenciaId(), ctx.usuarioId(), ahora);
             }
             if (cautelar) {
-                efectos.aplicarMedida(dsl, usuarioId, causal, p.medida(), ahora);
+                efectos.aplicarMedida(dsl, usuarioId, causal, p.medida(), ctx, ahora);
             }
             efectos.emitir(dsl, "identidad.medida_cuenta_propuesta", id, usuarioId, ctx);
             return efectos.vista(dsl, id);
@@ -199,7 +199,7 @@ public class CU134GestionarMedida {
             medidas.decidir(dsl, e.id(), ctx.usuarioId(), resultado, fundamento, ahora, limite);
             if ("DESESTIMADA".equals(resultado)) {
                 medidas.transicion(dsl, e, "DESESTIMADA", ctx.usuarioId(), "Decision: desestimada", ahora);
-                efectos.revertir(dsl, e, ctx.usuarioId(), ahora);
+                efectos.revertir(dsl, e, ctx.usuarioId(), ctx, ahora);
             } else {
                 medidas.transicion(dsl, e, "DECIDIDA", ctx.usuarioId(), "Decision: confirmada", ahora);
             }
@@ -252,7 +252,7 @@ public class CU134GestionarMedida {
             medidas.resolverApelacion(dsl, apelacion.id(), resultado, ctx.usuarioId(), resolucion, ahora);
             if ("ACEPTADA".equals(resultado)) {
                 medidas.transicion(dsl, e, "REVOCADA", ctx.usuarioId(), "Apelacion aceptada", ahora);
-                efectos.revertir(dsl, e, ctx.usuarioId(), ahora);
+                efectos.revertir(dsl, e, ctx.usuarioId(), ctx, ahora);
                 efectos.emitir(dsl, "identidad.medida_cuenta_revocada", e.id(), e.usuarioId(), ctx);
             } else {
                 efectos.quedaFirme(dsl, e, ctx, ahora);

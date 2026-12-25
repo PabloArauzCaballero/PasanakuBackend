@@ -50,7 +50,13 @@ public class BitacoraDeCuenta {
         RECUPERACION_EMITIDA("identidad.usuario_interno_recuperacion_emitida"),
         CLAVE_RESTABLECIDA("identidad.usuario_interno_clave_restablecida"),
         FACTOR_REINSCRITO("identidad.usuario_interno_factor_reinscrito"),
-        CLAVE_CAMBIADA("identidad.usuario_interno_clave_cambiada");
+        CLAVE_CAMBIADA("identidad.usuario_interno_clave_cambiada"),
+        INVITACION_REENVIADA("identidad.usuario_interno_invitacion_reenviada"),
+        ENROLAMIENTO_INICIADO("identidad.usuario_interno_enrolamiento_iniciado"),
+        FACTOR_ACTIVADO("identidad.usuario_interno_factor_activado"),
+        RESPALDO_USADO("identidad.usuario_interno_respaldo_usado"),
+        RESPALDO_REGENERADO("identidad.usuario_interno_respaldo_regenerado"),
+        RECUPERACION_CANCELADA("identidad.usuario_interno_recuperacion_cancelada");
 
         private final String tipoDeEvento;
 
@@ -65,6 +71,11 @@ public class BitacoraDeCuenta {
 
     /** Quien actuo y desde donde: lo que el consumidor de auditoria lee de la carga. */
     public record Actor(UUID id, String rol, String origen) {}
+
+    /** La propia persona, sin sesion: el ingreso y los enlaces de un solo uso. */
+    public static Actor titular(UUID usuarioId) {
+        return new Actor(usuarioId, ROL_DEL_TITULAR, ORIGEN_PUBLICO);
+    }
 
     private final Outbox outbox;
 

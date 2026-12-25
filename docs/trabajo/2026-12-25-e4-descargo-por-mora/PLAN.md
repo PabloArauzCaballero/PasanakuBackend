@@ -118,7 +118,7 @@ MiExpediente:
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S3.M1 | El destino `/pasanaku/expedientes`, ejercitado contra el contrato de #978 en tres niveles (correcto, límite, inválido) | Las 11 rutas del servidor abren; el caso de alguien o una ruta ajena, no | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test`, `evidencia/destino-del-aviso.txt` | HECHO |
-| H2.S3.M2 | Aplicar `evidencia/destino-del-aviso.patch` al unir con `dev` | El mismo resultado sobre la unión real | ídem, sobre la rama unida | TODO |
+| H2.S3.M2 | Aplicar `evidencia/destino-del-aviso.patch` al unir con `dev` | El mismo resultado sobre la unión real | ídem, sobre la rama unida | HECHO |
 
 M1 se cerró contra un doble: una copia de la rama de E12, que ya trae #978. M2 sigue pendiente porque los archivos que cambia no están en `dev`.
 

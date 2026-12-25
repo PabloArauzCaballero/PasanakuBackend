@@ -33,7 +33,9 @@ class CU125Test extends BaseDeLiquidacion {
 
         VistaRescate r = cu124.solicitar(pedir(posicion, null), ctx);
 
-        assertThat(r.estado()).isEqualTo("LIQUIDADO");
+        assertThat(r.estado())
+                .as("el capital volvio; la ganancia espera a que el aliado la entregue")
+                .isEqualTo("POR_ACREDITAR");
         var conciliacion = dslFixtura.fetchOne(
                 "select estado, interes_devengado, interes_externo, retencion_calculada, retencion_externa, periodo_desde, periodo_hasta"
                         + " from inversiones.conciliacion_interes where rescate_inversion_id = ?",
@@ -52,9 +54,10 @@ class CU125Test extends BaseDeLiquidacion {
         assertThat(comprobante.d().interes()).isEqualByComparingTo("197.26");
         assertThat(comprobante.d().impuesto()).isEqualByComparingTo("19.73");
         assertThat(comprobante.d().neto()).isEqualByComparingTo("10177.53");
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20177.53");
-        assertThat(libro.asientos()).hasSize(2); // el debito de la suscripcion y el credito del rescate
-        assertThat(libro.sumaDeDebe()).isEqualByComparingTo("20177.53");
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00");
+        assertThat(libro.asientos()).hasSize(2); // el debito de la suscripcion y el credito del capital
+        assertThat(libro.sumaDeDebe()).isEqualByComparingTo("20000.00");
+        assertThat(rendimientoPendiente(r.rescateId())).isEqualByComparingTo("177.53");
     }
 
     @Test

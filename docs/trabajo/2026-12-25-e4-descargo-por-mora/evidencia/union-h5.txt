@@ -1,0 +1,5 @@
+Esta rama sobre la union de #1065 (48d9ff831).
+Chocaron solo cifras: 235 restricciones, 342 entidades, 387 tablas; recalculadas.
+Dos ajustes: una prueba de E12 usa el constructor nuevo, y los campos opcionales de tres pactos pasan a `camposOpcionales`.
+garantia 551 pruebas, notificaciones 490, 0 fallas. Backoffice 1854, a11y 107, E2E 1 contra doble.
+Esquema sobre la base con #1065, dos veces: rc=0. Humo en base nueva: 161 OK, 0 FALLA.

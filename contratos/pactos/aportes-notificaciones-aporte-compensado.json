@@ -1,0 +1,43 @@
+{
+ "productor": "aportes",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-21: el saldo no alcanzo y el pago se revirtio. notificaciones avisa APORTE_RECHAZADO: sin este aviso la persona cree que pago y entra en mora. Productor: CU21CompensarAporte.",
+ "topico": "aportaya.aportes.aporte_compensado",
+ "tipo": "aportes.aporte_compensado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "pagoId": "uuid del pago revertido",
+  "obligacionId": "uuid",
+  "monto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)",
+  "motivo": "codigo interno; no se le muestra a la persona",
+  "estadoDeLaObligacion": "PENDIENTE | PAGADO_PARCIAL | EN_MORA",
+  "usuarioId": "uuid de quien pago; vacio en el pago automatico (aditivo)"
+ },
+ "consumidorExige": [
+  "pagoId",
+  "monto",
+  "moneda",
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "pagoId": "ea000000-0000-4000-8000-000000000081",
+  "obligacionId": "ea000000-0000-4000-8000-000000000082",
+  "monto": "500.00",
+  "moneda": "BOB",
+  "motivo": "SALDO_INSUFICIENTE",
+  "estadoDeLaObligacion": "PENDIENTE",
+  "usuarioId": "ea000000-0000-4000-8000-000000000083"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima queda en la app y no sale al telefono ni al correo",
+  "sin quien pago no se avisa a nadie: no se adivina"
+ ]
+}

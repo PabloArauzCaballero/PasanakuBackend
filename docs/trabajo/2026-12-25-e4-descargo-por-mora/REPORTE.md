@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 35 — 94,3 %.**
+> **AVANCE: 34 / 35 — 97,1 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -28,7 +28,6 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S2.M4 | TODO | «Anular», con motivo y segunda persona; la orquestadora dijo que puede ir después |
-| H2.S3.M2 | TODO | Aplicar `evidencia/destino-del-aviso.patch` al unir: los archivos llegan a `dev` con #978 (E8) |
 
 ## Evidencia
 - `evidencia/recorrido-real.txt`, `evidencia/suites.txt`, `evidencia/freno-del-plazo.txt` y `evidencia/destino-del-aviso.txt`.
@@ -50,6 +49,9 @@ Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y
 ### Dinero (regla 91.6)
 No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
 
+## Unión con E12 y E8
+Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suites pasan. El aviso ya abre «Tus casos».
+
 ## No cubierto
 - El freno con servicios reales no cubrió menos días al volver ni la apelación rechazada: eso está en las pruebas con el reloj corrido.
 - Si identidad tarda en avisar un bloqueo, en ese lapso una restricción puede entrar; al llegar el mensaje se levanta sola.
@@ -65,6 +67,7 @@ No se genera ningún asiento ni cambia ningún importe: el monto del expediente 
 - El acceso solo estaba en «mi estado», que no es a donde lleva tocar un grupo. Se vio en el recorrido y se agregó en «Tus grupos».
 
 ## Riesgos residuales
+- «Por vencer» y «quedó firme» se avisan una vez por expediente (E12): si después el plazo se reabre, no se repiten. El aviso con la fecha nueva sí sale.
 - Quien estaba restringido desde antes de R-GAR-21, sin aviso, deja de estarlo cuando se le avisa o abre su caso: empieza su plazo. Conviene avisarlo a Cobranzas.
 - «Expedientes sin aviso» no pone primero a las cuentas suspendidas: ese dato es de identidad y garantia no lo tiene. Muestra la antigüedad y la restricción propia.
 - Esta rama sola no hace correr ningún plazo: quien guarda el aviso y manda la constancia es la rama -h9 de E12. Van juntas.

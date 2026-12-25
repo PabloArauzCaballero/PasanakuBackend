@@ -67,6 +67,11 @@ public class ConfiguracionDePush {
         return new CanalesDePush(datos, transacciones);
     }
 
+    @Bean
+    public HechoDelEnvio hechoDelEnvio(Datos datos, PlatformTransactionManager transacciones) {
+        return new HechoDelEnvio(datos, transacciones);
+    }
+
     /**
      * El adaptador que usa CU-83: PUSH por el proveedor push; el resto, por el enrutador de correo (L4), que manda el
      * CORREO de {@code CORREO_GMAIL_API} por Gmail y lo demas por el simulador de siempre.
@@ -77,8 +82,9 @@ public class ConfiguracionDePush {
             EnrutadorDeCorreo otrosCanales,
             ProveedorDePush proveedor,
             CanalesDePush canales,
+            HechoDelEnvio hechos,
             @Value("${aportaya.notificaciones.push.titulo}") String titulo,
             @Value("${aportaya.notificaciones.push.cuerpo}") String cuerpo) {
-        return new EnrutadorDePush(otrosCanales, proveedor, canales, titulo, cuerpo);
+        return new EnrutadorDePush(otrosCanales, proveedor, canales, hechos, titulo, cuerpo);
     }
 }

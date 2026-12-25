@@ -17,7 +17,9 @@
   "usuarioId": "uuid de la persona del expediente",
   "aceptado": "true | false",
   "estadoDelExpediente": "no se le muestra",
-  "diasHabilesDeApelacion": "entero (aditivo)",
+  "diasHabilesDeApelacion": "entero (aditivo)"
+ },
+ "camposOpcionales": {
   "motivoDelAviso": "solo si la persona recupero el acceso a su cuenta: ACCESO_RECUPERADO; avisar SIEMPRE, con fecha nueva (R-GAR-22) (aditivo)",
   "accesoDesde": "ISO-8601 UTC, solo junto con motivoDelAviso: el mismo instante que el desde de identidad.cuenta_restringida que devolvio el acceso (aditivo)"
  },

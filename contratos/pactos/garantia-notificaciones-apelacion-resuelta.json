@@ -16,7 +16,9 @@
   "codigoExpediente": "lo que la persona ve",
   "usuarioId": "uuid de la persona del expediente",
   "aceptada": "true | false",
-  "estadoDelExpediente": "no se le muestra",
+  "estadoDelExpediente": "no se le muestra"
+ },
+ "camposOpcionales": {
   "motivoDelAviso": "solo si la persona recupero el acceso a su cuenta: ACCESO_RECUPERADO; avisar SIEMPRE, con fecha nueva (R-GAR-22) (aditivo)",
   "accesoDesde": "ISO-8601 UTC, solo junto con motivoDelAviso: el mismo instante que el desde de identidad.cuenta_restringida que devolvio el acceso (aditivo)"
  },

@@ -4,6 +4,22 @@ import 'retorno_de_invitacion.dart';
 const int _largoMaximo = 300;
 const String _prefijoDeInvitacion = '/pasanaku/unirse';
 
+/// Los destinos de los avisos push que no son también un enlace externo. Es la misma lista
+/// que cierra el servidor (`AvisoEnPantallaBloqueada.DESTINOS`): uno nuevo va en los dos
+/// lados. Solo pantallas para mirar; ninguna mueve dinero (pagar, retirar o transferir).
+/// Coinciden **exactos**: nada que cuelgue de ellos se acepta.
+const Set<String> destinosDeAvisos = {
+  '/conversaciones',
+  '/billetera/extracto',
+  '/pasanaku',
+  '/pasanaku/expedientes',
+  '/pasanaku/mi-puntaje',
+  '/identidad/perfil',
+  '/identidad/dispositivos',
+  '/identidad/contrasena',
+  '/soporte/ayuda',
+};
+
 /// **De lo que trae un aviso push a una ruta interna, o a nada.**
 ///
 /// El contenido de un push lo controla quien tenga el token del dispositivo, así que se
@@ -12,7 +28,7 @@ const String _prefijoDeInvitacion = '/pasanaku/unirse';
 /// - un enlace del esquema propio (`aportaya://billetera`), traducido por la misma tabla
 ///   que los enlaces externos (`rutaInternaDesde`), o
 /// - una ruta interna absoluta, sin consulta ni fragmento, que caiga en uno de esos
-///   mismos destinos.
+///   mismos destinos o sea exactamente uno de [destinosDeAvisos].
 /// Una invitación pasa además por el validador estricto del retorno del ingreso.
 ///
 /// Un aviso solo **lleva** a una pantalla: nada se da por pagado ni por hecho porque
@@ -43,9 +59,11 @@ String? rutaDelAviso(String? valor) {
   final destino = ruta;
   if (destino.split('/').contains('..')) return null;
 
-  final permitida = rutasBaseDeEnlaces.any(
-    (base) => destino == base || destino.startsWith('$base/'),
-  );
+  final permitida =
+      destinosDeAvisos.contains(destino) ||
+      rutasBaseDeEnlaces.any(
+        (base) => destino == base || destino.startsWith('$base/'),
+      );
   if (!permitida) return null;
   if (destino == _prefijoDeInvitacion ||
       destino.startsWith('$_prefijoDeInvitacion/')) {

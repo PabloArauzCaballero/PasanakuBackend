@@ -194,4 +194,25 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
         assertThat(diasDelAvisoPorVolver(c)).as("los dias 4 y 5").isEqualTo("2");
         assertThat(diasDelAvisoPorVolver(bloqueada)).isEqualTo("5");
     }
+
+    @Test
+    @DisplayName(
+            "pacto con notificaciones · productor: el aviso por volver lleva los campos del pacto y los dos opcionales")
+    void pactoAlVolver() throws Exception {
+        Caso c = conPlazoCorriendo();
+        cambia(c, Acceso.NINGUNO, Duration.ofDays(1));
+        cambia(c, Acceso.COMPLETO, Duration.ofDays(2));
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var carga = json.readTree((String) dslFixtura.fetchValue(
+                "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.incumplimiento_declarado' AND payload::jsonb->>'expedienteId' = ? AND payload::jsonb->>'motivoDelAviso' IS NOT NULL",
+                c.expedienteId().toString()));
+        var pacto = json.readTree(java.nio.file.Files.readString(java.nio.file.Path.of("")
+                .toAbsolutePath()
+                .resolve("../../contratos/pactos/garantia-notificaciones-incumplimiento-declarado.json")
+                .normalize()));
+        var esperados = new java.util.ArrayList<String>();
+        pacto.path("campos").fieldNames().forEachRemaining(esperados::add);
+        pacto.path("camposOpcionales").fieldNames().forEachRemaining(esperados::add);
+        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(esperados);
+    }
 }
