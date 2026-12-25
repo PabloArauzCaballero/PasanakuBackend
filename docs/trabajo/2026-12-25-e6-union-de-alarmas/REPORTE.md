@@ -42,10 +42,15 @@ Lo único nuevo en código de producción es el nombre del esquema: ni mueve pla
 - El recorrido con contenedores reales sobre esta punta.
 
 ## Desvíos del plan
+- R4 encontró dos controles del CI en rojo que las guardias locales no corrían: el evento sin oyente, declarado con dueña E13, y el vigía del host, que no miraba los
+  contenedores `alarmas` y `grafana`. Corregidos. Ahora se corren todos los pasos de «La boveda y el esquema no divergen» antes de entregar.
 - El plan se escribió con la unión ya hecha: hasta entonces regía el de cada rama.
 
 ## Riesgos residuales
 - **ALR-12 no suena en TEST.** La medida que mira la publica #1032, que entra en PRODUCCIÓN. Mientras tanto, una entrega sin asiento la avisa ALR-11.
+- El vigía del silencio de las alarmas (ALR-44) cuenta desde que arrancó `notificaciones`. Si ese servicio se reinicia cada menos de 10 minutos, no llega a avisar
+  por la campana. Un servicio que reinicia en bucle lo avisa el vigía del host.
+- `notificaciones.alarmas_sin_revisar` no tiene oyente en esta rama: el correo es de E13 y entra con la corrida de E12. La campana ya avisa.
 - Con ALR-33 y ALR-34 apagadas, nadie avisa solo si falta plata en custodia. La brecha contra el extracto (ALR-01) sí avisa.
 
 ## Decisiones y ambigüedades
