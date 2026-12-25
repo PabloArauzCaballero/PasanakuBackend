@@ -78,8 +78,8 @@ class PdfDeDocumentoTest {
                         "Titular: Ñandú Peña Güiraldes",
                         "Descripción",
                         "Movimiento 1",
-                        "-1250.00",
-                        "Total BOB: -110.50",
+                        "-1250,00",
+                        "Total BOB: -110,50",
                         "Página 1 de 1");
     }
 
@@ -195,7 +195,7 @@ class PdfDeDocumentoTest {
     @ValueSource(strings = {"Regalo \uD83C\uDF81 listo", "a\r\nb\tc", "", "\u202E00.001", "中文"})
     void textoRaro(String raro) throws IOException {
         assertThat(texto(escribir(extracto(), f -> f.accept(List.of(raro, "1.00"))), 1))
-                .contains("1.00")
+                .contains("1,00")
                 .doesNotContain("\u202E");
     }
 
@@ -205,7 +205,7 @@ class PdfDeDocumentoTest {
         var angosta = List.of(new Columna("D", Tipo.TEXTO, 9), new Columna("I", Tipo.NUMERO, 1));
         var d = new Documento("T", List.of(), angosta, List.of());
         assertThat(texto(escribir(d, f -> f.accept(List.of("x", "-1234567890.50"))), 1))
-                .contains("-1234567890.50");
+                .contains("-1234567890,50");
         assertThatThrownBy(() -> escribir(d, f -> f.accept(List.of("x", "9".repeat(40)))))
                 .hasMessage("El numero de la celda 2 de la fila 1 no entra en su columna.");
     }
@@ -260,5 +260,29 @@ class PdfDeDocumentoTest {
                     .hasMessageContaining("no es un numero");
         }
         assertThat(escribir(extracto(), filas(1))).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("límite: un texto más alto que la página sigue en la próxima, entero, y el resto del documento sale")
+    void filaMasAltaQueLaPagina() throws IOException {
+        var largo = new StringBuilder();
+        for (int i = 1; i <= 2000; i++) {
+            largo.append("p").append(i).append(' ');
+        }
+        byte[] pdf = escribir(extracto(), f -> {
+            f.accept(List.of(largo.toString(), "7.00"));
+            f.accept(List.of("La que sigue", "8.00"));
+        });
+        var todo = new StringBuilder();
+        try (PDDocument d = Loader.loadPDF(pdf)) {
+            assertThat(d.getNumberOfPages()).isGreaterThan(1);
+            for (int p = 1; p <= d.getNumberOfPages(); p++) {
+                todo.append(texto(pdf, p));
+            }
+        }
+        for (int i = 1; i <= 2000; i++) {
+            assertThat(todo).containsPattern("\\bp" + i + "\\b");
+        }
+        assertThat(todo).containsOnlyOnce("7,00").contains("La que sigue", "Total BOB: -110,50");
     }
 }

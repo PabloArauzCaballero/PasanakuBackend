@@ -99,7 +99,7 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
 
     private static void renglones(LienzoPdf lienzo, List<Dato> datos) throws IOException {
         for (Dato d : datos) {
-            parrafo(lienzo, StandardStructureTypes.P, d.etiqueta() + ": " + d.valor(), LETRA);
+            parrafo(lienzo, StandardStructureTypes.P, d.etiqueta() + ": " + Celdas.paraPersonas(d.valor()), LETRA);
         }
     }
 
@@ -187,24 +187,46 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
                 for (int i = 0; i < anchos.length; i++) {
                     boolean numero = columnas.get(i).tipo() == Tipo.NUMERO;
                     letras[i] = numero ? letraParaElNumero(fila.get(i), i) : LETRA;
-                    textos.add(numero ? List.of(fila.get(i)) : lienzo.fuente().lineas(fila.get(i), LETRA, util(i)));
+                    textos.add(
+                            numero
+                                    ? List.of(Celdas.paraPersonas(fila.get(i)))
+                                    : lienzo.fuente().lineas(fila.get(i), LETRA, util(i)));
                 }
-                float alto = alto(textos);
-                if (!lienzo.entra(alto)) {
+                if (!lienzo.entra(alto(textos))) {
                     lienzo.nuevaPagina();
                     encabezado(null);
-                    if (!lienzo.entra(alto)) {
-                        throw new IllegalArgumentException("La fila " + escritas + " no entra en una pagina.");
-                    }
                 }
-                var renglon = lienzo.hijo(cuerpo, StandardStructureTypes.TR);
-                for (int i = 0; i < anchos.length; i++) {
-                    escribir(lienzo.hijo(renglon, StandardStructureTypes.TD), i, textos.get(i), letras[i]);
-                }
-                lienzo.bajar(alto);
+                renglon(textos, letras);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
+        }
+
+        /** Un renglon mas alto que la pagina sigue en la proxima: un texto larguisimo no puede impedir bajar el resto. */
+        private void renglon(List<List<String>> textos, float[] letras) throws IOException {
+            List<List<String>> falta = textos;
+            while (!lienzo.entra(alto(falta))) {
+                int entran = (int) ((lienzo.libre() - 2 * AIRE) / INTERLINEA);
+                escribir(tramo(falta, 0, entran), letras);
+                falta = tramo(falta, entran, Integer.MAX_VALUE);
+                lienzo.nuevaPagina();
+                encabezado(null);
+            }
+            escribir(falta, letras);
+        }
+
+        private void escribir(List<List<String>> textos, float[] letras) throws IOException {
+            var renglon = lienzo.hijo(cuerpo, StandardStructureTypes.TR);
+            for (int i = 0; i < anchos.length; i++) {
+                escribir(lienzo.hijo(renglon, StandardStructureTypes.TD), i, textos.get(i), letras[i]);
+            }
+            lienzo.bajar(alto(textos));
+        }
+
+        private static List<List<String>> tramo(List<List<String>> celdas, int desde, int hasta) {
+            return celdas.stream()
+                    .map(c -> c.subList(Math.min(desde, c.size()), Math.min(hasta, c.size())))
+                    .toList();
         }
 
         private void escribir(PDStructureElement celda, int i, List<String> lineas, float letra) throws IOException {

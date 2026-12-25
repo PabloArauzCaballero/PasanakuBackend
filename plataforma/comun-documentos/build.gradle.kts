@@ -6,8 +6,14 @@
 plugins { id("aportaya.libreria") }
 
 dependencies {
-    implementation(libs.pdfbox)
+    implementation(libs.pdfbox) {
+        // Trae las mismas clases que `spring-jcl`, que ya esta en todos los servicios: con los dos, cual gana depende del
+        // orden de los jar. Los avisos de PDFBox salen por el de Spring, al log estructurado.
+        exclude(group = "commons-logging")
+    }
 
     testImplementation(libs.bundles.pruebas)
     testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly(platform(libs.spring.boot.bom))
+    testRuntimeOnly(libs.spring.jcl)
 }

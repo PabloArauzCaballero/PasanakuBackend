@@ -92,7 +92,12 @@ final class LienzoPdf implements AutoCloseable {
     }
 
     boolean entra(float alto) {
-        return y - alto >= MARGEN + ALTO_DEL_PIE;
+        return alto <= libre();
+    }
+
+    /** Lo que queda libre en la pagina. */
+    float libre() {
+        return y - MARGEN - ALTO_DEL_PIE;
     }
 
     void bajar(float cuanto) {

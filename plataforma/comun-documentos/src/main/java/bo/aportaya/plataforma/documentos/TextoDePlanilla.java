@@ -9,8 +9,14 @@ package bo.aportaya.plataforma.documentos;
  */
 final class TextoDePlanilla {
 
-    /** Los que ofrece una planilla al importar, y los saltos de linea. */
+    /** Los que vienen marcados o se marcan seguido al importar, y los saltos de linea. */
     private static final String SEPARADORES = ";,|\t\r\n";
+    /**
+     * Tambien se pueden elegir, pero son parte de cualquier frase: solo cuentan si el signo va pegado a lo que sigue. Asi
+     * «pago =1+1» se marca y «Retiro - orden 1» queda como se escribio.
+     */
+    private static final String SEPARADORES_COMUNES = " :";
+
     /** Los cuatro ultimos son los signos de ancho completo, que hay planillas que leen como los comunes. */
     private static final String SIGNOS = "=+-@\uFF1D\uFF0B\uFF0D\uFF20";
     /** Letras que se ven vacias y no son espacios para Unicode: los rellenos del coreano. */
@@ -29,23 +35,32 @@ final class TextoDePlanilla {
             salida.append(TEXTO);
         }
         boolean comienzo = true;
+        boolean comienzoComun = false;
         for (int i = 0; i < valor.length(); ) {
             int c = valor.codePointAt(i);
             if (SEPARADORES.indexOf(c) >= 0) {
                 comienzo = true;
+            } else if (SEPARADORES_COMUNES.indexOf(c) >= 0) {
+                comienzoComun = true;
             } else if (SIGNOS.indexOf(c) >= 0) {
-                if (comienzo) {
+                if (comienzo || comienzoComun && pegadoALoQueSigue(valor, i + 1)) {
                     // Pegada al signo y no antes de los invisibles: entre ellos puede haber otro separador.
                     salida.append(TEXTO);
                 }
                 comienzo = false;
+                comienzoComun = false;
             } else if (!noSeVe(c)) {
                 comienzo = false;
+                comienzoComun = false;
             }
             salida.appendCodePoint(c);
             i += Character.charCount(c);
         }
         return salida.toString();
+    }
+
+    private static boolean pegadoALoQueSigue(String valor, int i) {
+        return i < valor.length() && !noSeVe(valor.codePointAt(i));
     }
 
     /** Lo que una planilla puede saltear antes del signo. Las comillas dobles tambien: segun el separador, las quita. */

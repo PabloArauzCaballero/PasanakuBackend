@@ -27,6 +27,11 @@ final class Celdas {
         }
     }
 
+    /** Un numero con coma decimal, como se escribe en Bolivia y como sale en el CSV para personas; un texto, igual. */
+    static String paraPersonas(String valor) {
+        return esNumero(valor) ? valor.replace('.', ',') : valor;
+    }
+
     static boolean esNumero(String valor) {
         return NUMERO.matcher(valor).matches();
     }

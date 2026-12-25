@@ -60,6 +60,8 @@ spring-boot-bom        = { module = "org.springframework.boot:spring-boot-depend
 minio                = { module = "io.minio:minio", version.ref = "minio" }
 # Solo para GENERAR (plataforma/comun-documentos): abrir un PDF ajeno abre otra superficie.
 pdfbox               = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+# La salida de avisos de PDFBox: la trae Spring en cada servicio; aca solo hace falta para las pruebas.
+spring-jcl           = { module = "org.springframework:spring-jcl" }
 # El jar de MinIO referencia anotaciones de SpotBugs que no trae. Sin esto el
 # compilador avisa que no las encuentra y `-Werror` tumba el build por un aviso
 # sobre codigo que no escribimos nosotros.

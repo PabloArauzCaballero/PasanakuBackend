@@ -38,7 +38,9 @@ class TextoDePlanillaTest {
                 Arguments.of("pago\t=1+1", "pago\t'=1+1"),
                 Arguments.of("pago;\n\u200B=1+1", "pago;\n\u200B'=1+1"),
                 Arguments.of("pago;\"=1+1\"", "pago;\"'=1+1\""),
-                Arguments.of("a|@x,+1", "a|'@x,'+1"));
+                Arguments.of("a|@x,+1", "a|'@x,'+1"),
+                Arguments.of("pago =1+1 fin", "pago '=1+1 fin"),
+                Arguments.of("a:=1+1:b", "a:'=1+1:b"));
     }
 
     @ParameterizedTest
@@ -50,7 +52,18 @@ class TextoDePlanillaTest {
 
     @ParameterizedTest
     @DisplayName("un texto común no se toca, aunque lleve signos o separadores adentro")
-    @ValueSource(strings = {"Retiro de saldo - orden 1", " Recarga", "A=B", "", "Año 2026", "uno; dos, tres", "'=ya"})
+    @ValueSource(
+            strings = {
+                "Retiro de saldo - orden 1",
+                " Recarga",
+                "A=B",
+                "",
+                "Año 2026",
+                "uno; dos, tres",
+                "'=ya",
+                "Nota: a - b",
+                "de 10:30 a 11"
+            })
     void respeta(String texto) {
         assertThat(TextoDePlanilla.neutralizar(texto)).isEqualTo(texto);
     }
@@ -77,7 +90,10 @@ class TextoDePlanillaTest {
             ";;=1+1",
             "a;\u0001=1+1",
             "a;\u3164=1+1",
-            "a; ' ;=1+1");
+            "a; ' ;=1+1",
+            "pago =1+1 fin",
+            "a:=1+1:b",
+            "a: \u200B=1+1");
 
     @Test
     @DisplayName("rechaza · se abra con el separador que se abra, ninguna celda empieza como fórmula")
@@ -91,7 +107,7 @@ class TextoDePlanillaTest {
                     f -> HOSTILES.forEach(h -> f.accept(List.of("1.00", h, h))),
                     salida);
             String archivo = salida.toString(StandardCharsets.UTF_8).substring(1);
-            for (char separador : new char[] {',', ';', '\t', '|'}) {
+            for (char separador : new char[] {',', ';', '\t', '|', ' ', ':'}) {
                 for (boolean conComillas : new boolean[] {true, false}) {
                     assertThat(leer(archivo, separador, conComillas))
                             .as("separador «%s», comillas %s", separador, conComillas)
