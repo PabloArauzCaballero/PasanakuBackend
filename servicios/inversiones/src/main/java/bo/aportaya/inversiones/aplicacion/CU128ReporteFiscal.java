@@ -175,21 +175,6 @@ public class CU128ReporteFiscal {
                 .orElse("?"));
     }
 
-    /**
-     * Lo que el libro hizo por UN comprobante. Un rescate con ganancia tiene dos instrucciones (capital y rendimiento): se
-     * informa como aplicado solo lo aplicado, y la linea sigue pendiente mientras falte una.
-     */
-    private record EnElLibro(String estado, BigDecimal aplicado) {
-
-        static EnElLibro de(Instruccion i) {
-            return new EnElLibro(i.estado(), "APLICADA".equals(i.estado()) ? i.monto() : BigDecimal.ZERO.setScale(2));
-        }
-
-        EnElLibro junto(EnElLibro otra) {
-            return new EnElLibro("APLICADA".equals(estado) ? otra.estado : estado, aplicado.add(otra.aplicado));
-        }
-    }
-
     private static Linea linea(Comprobante c, EnElLibro i, String codigo) {
         var d = c.d();
         BigDecimal esperado = "SUSCRIPCION".equals(c.tipo()) ? d.principal() : d.neto();

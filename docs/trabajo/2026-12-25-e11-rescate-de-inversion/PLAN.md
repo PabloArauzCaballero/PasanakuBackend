@@ -27,21 +27,21 @@
 **DoD:** pruebas con PostgreSQL en los dos servicios, pacto entre ambos, regresión. **Estado:** TODO
 
 ### H1.S1 — El libro (`nucleo-financiero`)
-**CA:** ningún rescate supera el capital de su orden, tampoco en simultáneo. **DoD:** `integrationTest --tests '*CU12*Rescate*'`. **Estado:** TODO
+**CA:** ningún rescate supera el capital de su orden, tampoco en simultáneo. **DoD:** `integrationTest --tests '*CU12*Rescate*'`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducir con dos personas y el rol real | La segunda no cobra | prueba en rojo en `evidencia/` | TODO |
-| H1.S1.M2 | Columna `orden_inversion_id` y regla R-BIL-39 en la base | La base rechaza el exceso y el rescate sin orden | `integrationTest` | TODO |
-| H1.S1.M3 | `CU12AcreditarRescate`: orden obligatoria, del mismo titular, hasta su capital | Rechazos con código propio | ídem | TODO |
+| H1.S1.M1 | Reproducir con dos personas y el rol real | La segunda no cobra | prueba en rojo en `evidencia/` | HECHO |
+| H1.S1.M2 | Columna `orden_inversion_id` y regla R-BIL-39 en la base | La base rechaza el exceso y el rescate sin orden | `integrationTest` | HECHO |
+| H1.S1.M3 | `CU12AcreditarRescate`: orden obligatoria, del mismo titular, hasta su capital | Rechazos con código propio | ídem | HECHO |
 
 ### H1.S2 — El servicio (`inversiones`)
-**CA:** capital y rendimiento son dos instrucciones. **DoD:** `:servicios:inversiones:integrationTest`. **Estado:** TODO
+**CA:** capital y rendimiento son dos instrucciones. **DoD:** `:servicios:inversiones:integrationTest`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Separar capital y rendimiento al liquidar | Suman el neto del comprobante | `integrationTest --tests '*CU125*'` | TODO |
-| H1.S2.M2 | El rendimiento queda pendiente con motivo y la persona lo lee | Mensaje con los dos importes | ídem | TODO |
-| H1.S2.M3 | Mandar la orden al libro; pacto actualizado | Los dos lados pasan el mismo pacto | `contractTest` y `*Pacto*` | TODO |
-| H1.S2.M4 | Interruptor de invertir, apagado por omisión | Orden nueva rechazada; rescates y órdenes ya creadas siguen | `*CU121*` | TODO |
+| H1.S2.M1 | Separar capital y rendimiento al liquidar | Suman el neto del comprobante | `integrationTest --tests '*CU125*'` | HECHO |
+| H1.S2.M2 | El rendimiento queda pendiente con motivo y la persona lo lee | Mensaje con los dos importes | ídem | HECHO |
+| H1.S2.M3 | Mandar la orden al libro; pacto actualizado | Los dos lados pasan el mismo pacto | `contractTest` y `*Pacto*` | HECHO |
+| H1.S2.M4 | Interruptor de invertir, apagado por omisión | Orden nueva rechazada; rescates y órdenes ya creadas siguen | `*CU121*` | HECHO |
 
 ## H2 — Entrega
 **CA:** nada existente se rompe. **DoD:** regresión y PR. **Estado:** TODO
@@ -49,8 +49,8 @@
 **CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR para Contabilidad con las opciones | Sin inventar cuentas | `verificar_boveda.py` | TODO |
-| H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | TODO |
+| H2.S1.M1 | ADR para Contabilidad con las opciones | Sin inventar cuentas | `verificar_boveda.py` | HECHO |
+| H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | EN CURSO |
 | H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | TODO |
 
 ## Riesgos y bloqueos previstos

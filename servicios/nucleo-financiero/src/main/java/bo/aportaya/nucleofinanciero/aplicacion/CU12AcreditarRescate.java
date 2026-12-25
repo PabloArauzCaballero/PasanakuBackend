@@ -138,7 +138,7 @@ public class CU12AcreditarRescate {
                     List.of(
                             Pata.debito(custodia, e.monto(), "Rescate de inversion"),
                             Pata.credito(destino.id(), e.monto(), "Rescate de inversion")),
-                    Vinculos.deInversion(ordenInversionId),
+                    new Vinculos(Optional.empty(), Optional.empty(), Optional.of(ordenInversionId)),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(
