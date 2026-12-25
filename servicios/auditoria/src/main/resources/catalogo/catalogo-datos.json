@@ -79,8 +79,8 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 54,
    "tablasDeNegocio": 51,
-   "columnas": 625,
-   "relaciones": 112,
+   "columnas": 628,
+   "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -26954,6 +26954,30 @@
      "esquemaReferencia": "nucleo_financiero"
     },
     {
+     "nombre": "registrado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "preparada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "respondido_por",
      "tipo": "UUID",
      "nulable": true,
@@ -27057,6 +27081,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "preparada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de preparada en requerimiento_autoridad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "respondido_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -27085,6 +27119,26 @@
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
       "restriccion": "fk_requerimiento_autoridad_bloqueo_saldo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "registrado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_registrado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "preparada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_preparada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -60948,6 +61002,26 @@
       "esquema": "cumplimiento",
       "columnaDestino": "id",
       "restriccion": "fk_requerimiento_autoridad_usuario_afectado_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "registrado_por",
+      "tabla": "requerimiento_autoridad",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_registrado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "preparada_por",
+      "tabla": "requerimiento_autoridad",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_preparada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
