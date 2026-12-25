@@ -10,7 +10,7 @@ import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { accionesDePaquetes, recursoDePaquetes, resumenDePaquete } from './dominio/paquetes'
+import { accionesDePaquetes, contenidoDe, recursoDePaquetes, resumenDePaquete } from './dominio/paquetes'
 import { traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { Paquete } from './dominio/tipos'
 import { FormularioDePaquete } from './formulario-de-paquete'
@@ -104,8 +104,7 @@ export class PantallaDePaquetes {
     this.rechazo.set(null)
     this.aviso.set(false)
     try {
-      const { paqueteId, version, codigo: _c, negocios: _n, estado: _e, ...contenido } = p
-      await this.acciones.editar({ paqueteId, version, estado }, contenido)
+      await this.acciones.editar({ paqueteId: p.paqueteId, version: p.version, estado }, contenidoDe(p))
       this.aviso.set(true)
     } catch (e) {
       this.rechazo.set(traducirRechazo(e))

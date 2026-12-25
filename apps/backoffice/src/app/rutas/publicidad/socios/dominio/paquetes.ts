@@ -38,6 +38,12 @@ export function accionesDePaquetes() {
   }
 }
 
+/** Solo lo editable: el servidor rechaza campos que no son de la entrada. */
+export function contenidoDe(p: Paquete): ContenidoDePaquete {
+  const { nombre, descripcion, maxProductos, maxSucursales, maxUsuarios, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias } = p
+  return { nombre, descripcion, maxProductos, maxSucursales, maxUsuarios, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias }
+}
+
 /** Lo que incluye, en frases: se lee igual en la lista, al elegirlo y ya habilitado. */
 export function resumenDePaquete(p: ContenidoDePaquete, nombres: ReadonlyMap<string, string>): string[] {
   const tope = (n: number | null | undefined, uno: string, varios: string) => (n == null ? `${varios[0]!.toUpperCase()}${varios.slice(1)} sin tope` : n === 1 ? `Hasta 1 ${uno}` : `Hasta ${n} ${varios}`)

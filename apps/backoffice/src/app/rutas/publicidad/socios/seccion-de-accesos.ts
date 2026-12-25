@@ -38,7 +38,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
         <ul>
           @for (u of activos(); track u.representanteId) {
             <li>
-              <div class="quien"><strong>{{ u.nombre }}</strong><span class="nota">{{ textos.plantillas[u.rol] }} · {{ u.correoEnmascarado }}</span></div>
+              <div class="quien"><strong>{{ u.nombre }}</strong><span class="nota">{{ textos.plantillas[u.plantilla ?? u.rol] }} · {{ u.correoEnmascarado }}</span></div>
               <div class="estado"><ap-chip-estado [tono]="tono[acceso(u)]">{{ textos.accesos[acceso(u)] }}</ap-chip-estado>@if (u.acceso?.invitacionVenceEn; as v) { <span class="nota">vence <ap-fecha [iso]="v" /></span> }</div>
               <div class="acciones">
                 @if (pendiente(u)) { <ap-boton tamano="sm" icono="enviar" [cargando]="ocupado() === u.representanteId" [deshabilitado]="!!ocupado()" (pulsado)="reenviar(u)">{{ t.reenviar }}</ap-boton> }

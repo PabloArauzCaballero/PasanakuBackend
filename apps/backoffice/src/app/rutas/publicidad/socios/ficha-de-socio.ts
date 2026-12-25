@@ -54,9 +54,9 @@ const t = textosSocios
         </ap-cabecera-de-pagina>
         @if (e.pasoActual === 'LISTO') { <ap-alerta tono="ok">{{ t.pasos.terminado }}</ap-alerta> }
         <div class="asistente">
-          <ap-pasos-del-alta [pasos]="pasos()" [actual]="paso()" (elegido)="ir($event)" />
-          <div class="panel" #panel tabindex="-1" role="region" [attr.aria-label]="t.pasos[paso()]">
-            @switch (paso()) {
+          <ap-pasos-del-alta [pasos]="pasos()" [actual]="abierto()" (elegido)="ir($event)" />
+          <div class="panel" #panel tabindex="-1" role="region" [attr.aria-label]="t.pasos[abierto()]">
+            @switch (abierto()) {
               @case ('datos') {
                 <h2 class="titulo">{{ t.pasos.datos }}</h2>
                 @if (resuelto()) { <p class="nota">{{ t.datos.soloLectura }}</p><dl>@for (d of datos(); track d.nombre) { <div><dt>{{ d.nombre }}</dt><dd>{{ d.valor }}</dd></div> }</dl> }
@@ -108,7 +108,7 @@ export class FichaDeSocio {
   /** De la ruta (`withComponentInputBinding`). */
   readonly socioId = input.required<string>()
   /** De la URL: `?paso=documentos`. */
-  readonly pasoPedido = input<string | undefined>(undefined, { alias: 'paso' })
+  readonly paso = input<string>()
   private readonly router = inject(Router)
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
   protected readonly t = t
@@ -128,12 +128,12 @@ export class FichaDeSocio {
    * El abierto: el de la URL o, sin uno, donde quedó el alta. Se fija UNA vez por socio: completar algo no salta solo de paso
    * bajo los pies de quien está mirando.
    */
-  protected readonly paso = linkedSignal<{ socio: string | undefined; pedido: string | undefined }, Paso>({
-    source: () => ({ socio: this.valor()?.socioId, pedido: this.pasoPedido() }),
+  protected readonly abierto = linkedSignal<{ socio: string | undefined; pedido: string | undefined }, Paso>({
+    source: () => ({ socio: this.valor()?.socioId, pedido: this.paso() }),
     computation: ({ pedido }) => (esPaso(pedido) ? pedido : this.valor() ? pasoParaRetomar(this.valor()!) : 'datos'),
     equal: (a, b) => a === b,
   })
-  protected readonly vecino = (salto: 1 | -1): Paso | undefined => PASOS[PASOS.indexOf(this.paso()) + salto]
+  protected readonly vecino = (salto: 1 | -1): Paso | undefined => PASOS[PASOS.indexOf(this.abierto()) + salto]
   protected readonly datos = computed(() => {
     const e = this.valor()
     const d = t.datos
@@ -149,7 +149,7 @@ export class FichaDeSocio {
   })
 
   protected ir(p: Paso): void {
-    this.paso.set(p)
+    this.abierto.set(p)
     void this.router.navigate([], { queryParams: { paso: p }, queryParamsHandling: 'merge' })
     // El foco acompaña al contenido: quien usa teclado o lector no se queda en el botón de un paso que ya no está.
     this.panel()?.nativeElement.focus()

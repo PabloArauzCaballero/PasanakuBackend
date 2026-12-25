@@ -141,7 +141,9 @@ export type UsuarioDelSocio = {
   usuarioId: string
   nombre: string
   correoEnmascarado?: string | null
+  /** El rol de 1.4.0; para mostrar vale `plantilla`, que distingue «a medida». */
   rol: PlantillaDeAcceso
+  plantilla?: PlantillaDeAcceso
   estado: 'ACTIVO' | 'REVOCADO'
   creadoEn: string
   version?: number
