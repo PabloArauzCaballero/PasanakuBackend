@@ -39,6 +39,8 @@ public class ArmarExtracto {
     /** Lo que entra comodo en memoria en un servicio de 512 MB. Pasarlo es un rechazo, nunca un corte. */
     static final int MAXIMO_DE_MOVIMIENTOS = 50_000;
 
+    private static final int SEGUNDOS_DE_LECTURA = 20;
+
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final ExtractoDelLibroRepositorio libro;
@@ -63,7 +65,7 @@ public class ArmarExtracto {
      *
      * <p>El descuadre se devuelve y no se lanza: lanzar revierte la transaccion y con ella el aviso que lo deja registrado.
      */
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    @Transactional(isolation = Isolation.REPEATABLE_READ, timeout = SEGUNDOS_DE_LECTURA)
     public Armado armar(UUID cuentaId, LocalDate desde, LocalDate hasta, boolean delegado, ContextoSesion ctx) {
         LocalDate hoy = reloj.hoy();
         validarRango(desde, hasta, hoy);

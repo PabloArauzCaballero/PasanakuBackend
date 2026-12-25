@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.documentos.CsvDeDocumento;
 import bo.aportaya.plataforma.documentos.DemasiadosDocumentosALaVez;
 import bo.aportaya.plataforma.documentos.DocumentoDemasiadoLargo;
 import bo.aportaya.plataforma.documentos.EscritorDeDocumento;
+import bo.aportaya.plataforma.documentos.GeneracionDemasiadoLenta;
 import bo.aportaya.plataforma.documentos.PdfDeDocumento;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -84,7 +85,7 @@ public class CU15DescargarExtracto {
         Instant ahora = reloj.ahora();
         var codigo = CodigoDeComprobacion.nuevo(azar);
         var salida = new ByteArrayOutputStream();
-        var resumen = escribir(pedido.formato(), armado, codigo, ahora, salida);
+        var resumen = escribir(pedido.formato(), ctx.usuarioId(), armado, codigo, ahora, salida);
 
         var emision = new Emision(
                 armado.cuentaId(),
@@ -108,19 +109,24 @@ public class CU15DescargarExtracto {
     }
 
     private EscritorDeDocumento.Resumen escribir(
-            Formato formato, Armado armado, CodigoDeComprobacion codigo, Instant ahora, ByteArrayOutputStream salida) {
+            Formato formato,
+            UUID solicitante,
+            Armado armado,
+            CodigoDeComprobacion codigo,
+            Instant ahora,
+            ByteArrayOutputStream salida) {
         var documento = DocumentoDeExtracto.de(armado, codigo, qr.dibujar(codigo), ahora);
-        var escritor = formato == Formato.PDF ? new PdfDeDocumento() : CsvDeDocumento.paraPersonas();
+        var escritor = formato == Formato.PDF ? PdfDeDocumento.para(solicitante) : CsvDeDocumento.paraPersonas();
         try {
             return escritor.escribir(documento, DocumentoDeExtracto.filas(armado.extracto()), salida);
-        } catch (DocumentoDemasiadoLargo largo) {
+        } catch (DocumentoDemasiadoLargo | GeneracionDemasiadoLenta largo) {
             throw new ErrorDeNegocio(
                     CodigoError.de(15, 5),
                     "El período no entra en un PDF: pedilo por mes, o bajalo completo en planilla (CSV).");
         } catch (DemasiadosDocumentosALaVez ocupado) {
             throw new ServicioNoDisponible(
                     CodigoError.de(15, 7),
-                    "Estamos preparando otros extractos. Probá de nuevo en unos segundos.",
+                    "Ya estamos preparando otro extracto. Probá de nuevo en unos segundos.",
                     REINTENTAR_EN_SEGUNDOS);
         }
     }
