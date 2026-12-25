@@ -1229,6 +1229,8 @@ def paso8_alguien_se_va(prep: dict) -> None:
     esperar_cuotas_confirmadas(gid)
     ret = http("POST", f"/grupos/{gid}/retiros", token=tk3, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 se va sin haber cobrado")
     suya = esperar(f"SELECT estado FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}' AND participante_id = '{part3}'", lambda v: v == "ANULADO", 60, 2)
+    mis = http("GET", "/grupos/mis-retiros", token=tk3, etiqueta="CU-65 que pasa con lo que aporte").get("items") or []
+    CTX["mientras_espera"] = [(m.get("estado"), m.get("estimado", {}).get("monto"), bool(m.get("desde"))) for m in mis if m.get("grupoId") == gid]
     sol = ret.get("solicitudId")
     al_irse = uno(f"SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = '{sol}' AND tipo = 'grupos.retiro_liquidado'") if sol else "-"
     CTX["miembros"] = [m for m in CTX["miembros"] if m[2] != uid3]
@@ -1304,9 +1306,10 @@ def reparto_del_cierre(gid: str, corto: str, retirado: str) -> None:
     B.linea(f"  reparto={[(f[0], f[2], f[3]) for f in filas]}; asientos={asientos}; queda en el grupo={queda}")
     ok = (filas == [["COMPLETA_BOLSA", corto, "100.00", "PAGADO"], ["DEVOLUCION", retirado, "100.00", "PAGADO"]]
           and len(asientos) == 2 and all(d == h == "100.00" for _, d, h in asientos) and queda == "0.00"
-          and [m.get("monto", {}).get("monto") for m in mios if m.get("grupoId") == gid] == ["100.00"] and ajeno.estado == 403)
+          and [m.get("monto", {}).get("monto") for m in mios if m.get("grupoId") == gid] == ["100.00"] and ajeno.estado == 403
+          and CTX["mientras_espera"] == [("ESPERA_AL_CIERRE", "100.00", True)])
     B.veredicto("P8·reparto", "PASS" if ok else "FAIL",
-                f"{[(f[0], f[2], f[3]) for f in filas]}; {len(asientos)} asientos; queda en el grupo {queda}; lista ajena {ajeno.estado}")
+                f"{[(f[0], f[2], f[3]) for f in filas]}; {len(asientos)} asientos; queda en el grupo {queda}; lista ajena {ajeno.estado}; mientras esperaba veia {CTX['mientras_espera']}")
 
 
 # E11 · con --ciclo-completo: hasta P7 y despues los turnos que faltan. Sin la reversa: devolver una cuota ya entregada es otro caso.

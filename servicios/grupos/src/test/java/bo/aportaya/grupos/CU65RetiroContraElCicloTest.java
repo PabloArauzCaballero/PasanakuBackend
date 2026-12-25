@@ -151,6 +151,33 @@ class CU65RetiroContraElCicloTest extends BaseDeCicloCompleto {
         assertThat(uno("SELECT estado FROM grupos.grupo WHERE id = ?", enCurso)).isEqualTo("CONFORMADO");
     }
 
+    @Test
+    @DisplayName(
+            "concurrencia: cuatro pedidos de retiro a la vez dejan uno solo, y los demás reciben que ya no está activo")
+    void cuatroPedidosALaVez() throws Exception {
+        UUID grupo = iniciado();
+        Turno ultimo = turnos(grupo).get(2);
+        confirmarCuotas(ultimo, java.time.OffsetDateTime.now().minusMinutes(1));
+        var salidas = new java.util.concurrent.ConcurrentLinkedQueue<String>();
+        var juntos = new java.util.concurrent.CyclicBarrier(4);
+        try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            for (int i = 0; i < 4; i++) {
+                hilos.submit(() -> {
+                    try {
+                        juntos.await(20, java.util.concurrent.TimeUnit.SECONDS);
+                        pedirRetiroSinConfirmar(ultimo, "100.00");
+                        salidas.add("CREADO");
+                    } catch (ErrorDeNegocio e) {
+                        salidas.add(e.codigo().toString());
+                    } catch (Exception e) {
+                        salidas.add(e.getClass().getSimpleName());
+                    }
+                });
+            }
+        }
+        assertThat(salidas).containsExactlyInAnyOrder("CREADO", "AP-CU65-01", "AP-CU65-01", "AP-CU65-01");
+    }
+
     private Optional<Optional<UUID>> dueno(UUID turno) {
         var consultas = new Consultas(new Datos(dsl), new ConsultasRepositorio(), new CalendarioDeAportesRepositorio());
         return comoServicio(() -> consultas.titularDelTurno(turno, sistema()));

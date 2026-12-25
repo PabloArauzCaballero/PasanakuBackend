@@ -31037,6 +31037,97 @@
     }
   },
   {
+    "id": "grupos-listarMisRetirosDeGrupos",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/mis-retiros",
+    "operationId": "listarMisRetirosDeGrupos",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Los grupos de los que me fui y que pasa con lo que aporte",
+    "explicacionNegocio": "Solo lo propio, el mas reciente primero. ESPERA_AL_CIERRE = se devuelve cuando el grupo termine; `desde` es la fecha prevista de la ultima entrega, no una promesa: si alguien se atrasa, se corre. EN_REPARTO = el grupo termino y el pago se sigue en `listarMisRepartos` de nucleo-financiero. SIN_DEVOLUCION = no quedo nada a favor. `estimado` es lo calculado al irse; el importe final sale del libro y puede ser menor, nunca mayor.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarMisRetirosDeGrupos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisRetirosDeGrupos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "La solicitudId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisRetirosDeGrupos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si nunca se fue de un grupo)",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-listarMisParticipaciones",
     "servicio": "grupos",
     "metodo": "GET",

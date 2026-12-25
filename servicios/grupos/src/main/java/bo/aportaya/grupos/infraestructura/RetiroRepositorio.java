@@ -14,6 +14,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RetiroRepositorio {
 
+    /** Toma su fila y dice si sigue activo, leido con la fila ya tomada. */
+    public boolean tomarSiSigueActivo(DSLContext dsl, UUID participanteId) {
+        return dsl.fetchOptional("SELECT estado FROM grupos.participante WHERE id = ? FOR UPDATE", participanteId)
+                .map(f -> "ACTIVO".equals(f.get(0, String.class)))
+                .orElse(false);
+    }
+
     public Optional<String> estadoDelParticipante(DSLContext dsl, UUID participanteId) {
         return dsl.select(PARTICIPANTE.ESTADO)
                 .from(PARTICIPANTE)

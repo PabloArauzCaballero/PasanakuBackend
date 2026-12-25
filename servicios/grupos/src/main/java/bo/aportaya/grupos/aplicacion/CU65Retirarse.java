@@ -72,10 +72,15 @@ public class CU65Retirarse {
             }
 
             // Como sistema: la persona lee sus turnos y no los escribe, y tomar la fila exige poder escribirla.
-            Datos.comoSistema(dsl, () -> {
+            // Despues de los turnos, su propia fila: dos pedidos a la vez pasan de a uno y el segundo ya la ve
+            // retirada.
+            boolean sigueActivo = Datos.comoSistema(dsl, () -> {
                 retiros.tomarSusTurnos(dsl, entrada.participanteId());
-                return true;
+                return retiros.tomarSiSigueActivo(dsl, entrada.participanteId());
             });
+            if (!sigueActivo) {
+                throw new ErrorDeNegocio(CodigoError.de(65, 1), "Ese participante ya no esta activo en el grupo.");
+            }
             var ciclo = retiros.cicloDe(dsl, entrada.participanteId(), entrada.aportesLeidosEn());
             boolean arranco = ciclo.arranco();
             // Mientras su turno se esta entregando no se sabe si es acreedor o deudor: la plata puede estar saliendo
