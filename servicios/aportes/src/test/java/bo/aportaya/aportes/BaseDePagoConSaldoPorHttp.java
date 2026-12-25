@@ -45,6 +45,8 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = {
             "spring.datasource.hikari.connection-init-sql=SET ROLE svc_aportes",
             "spring.datasource.hikari.minimum-idle=1",
+            // El segundo factor se prueba en CU21CuotaConfirmadaTest: aca, la convivencia que lo admite ausente.
+            "aportaya.pago-con-saldo.exigir-segundo-factor=false",
             "aportaya.resiliencia.circuito.ventana=100000"
         })
 @AutoConfigureMockMvc

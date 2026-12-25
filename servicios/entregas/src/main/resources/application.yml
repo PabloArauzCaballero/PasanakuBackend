@@ -88,6 +88,9 @@ aportaya:
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
     maximo-por-usuario: 3
+    # Condicion 65: registrar la cuenta donde se cobra, o elegir la principal, pide el segundo factor de la persona. Se
+    # apaga SOLO en un perfil de prueba, mientras la app no lo manda; en produccion apagado no arranca.
+    exigir-segundo-factor: ${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:true}
     # El enfriamiento tras verificar una cuenta (la ventana en la que el titular real alcanza a darse cuenta si
     # alguien registro una que no es suya) NO vive aca: es el parametro ENFRIAMIENTO_DE_CUENTA_DESTINO del registro
     # central de tarifas (F3.S8.M2). Sin cargar, verificar y desembolsar fallan nombrandolo.

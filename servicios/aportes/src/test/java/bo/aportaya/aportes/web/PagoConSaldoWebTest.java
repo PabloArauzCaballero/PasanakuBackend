@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * F1.L1.M11 (ANF-DEFECTO-001, ANF-FLUJO-QR-001): el cobro de la cuota no toma del cliente ni el monto, ni el canal,
- * ni la referencia, ni el recargo, ni el proveedor. {@code pagarCuotaConSaldo} no admite campos;
+ * ni la referencia, ni el recargo, ni el proveedor. {@code pagarCuotaConSaldo} solo admite la confirmacion de la persona;
  * {@code cobrarAporte}, que se retira, solo acepta lo que el servidor habria fijado.
  */
 @PruebaWeb(AportesController.class)
@@ -58,10 +58,7 @@ class PagoConSaldoWebTest {
     private CU21CobrarAporte cu21;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
-
-    @MockitoBean
-    private bo.aportaya.aportes.aplicacion.SaldoParaLaCuota saldos;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private HechosDeGrupos grupos;
@@ -87,10 +84,13 @@ class PagoConSaldoWebTest {
                 .thenReturn(Optional.of(new CU21CobrarAporte.ContextoDeObligacion(DUENO, PERIODO)));
         when(grupos.admisibilidad(DUENO, PERIODO))
                 .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
-        when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
+        when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(new CU21CobrarAporte.SalidaCobro(
                         PAGO, OBLIGACION, "PAGADO", Dinero.cero(Moneda.BOB), true, "ACREDITADO"));
     }
+
+    private static final String CONFIRMADO =
+            "{\"cuentaBilleteraId\":\"c1100000-0000-4000-8000-000000000005\",\"evidenciaMfa\":\"evidencia\"}";
 
     private static MockHttpServletRequestBuilder conSaldo() {
         return post("/aportes/obligaciones/{id}/pago-con-saldo", OBLIGACION)
@@ -99,7 +99,7 @@ class PagoConSaldoWebTest {
     }
 
     private void nuncaSeCobro() {
-        verify(conSaldo, never()).pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
+        verify(conSaldo, never()).pagar(anyString(), any(), any(), anyBoolean(), any(), any());
         verify(cu21, never()).acreditar(any(), any());
     }
 
@@ -108,15 +108,15 @@ class PagoConSaldoWebTest {
     class PagarConSaldo {
 
         @Test
-        @DisplayName("correcto · sin cuerpo: 201 y el caso de uso recibe la clave, sin monto declarado")
+        @DisplayName(
+                "correcto · sin cuerpo: el caso de uso recibe la clave y que falta la confirmacion, que es quien la exige")
         void sinCuerpo() throws Exception {
             mvc.perform(conSaldo().with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.pagoId").value(PAGO.toString()))
                     .andExpect(jsonPath("$.estadoObligacion").value("PAGADO"));
             verify(conSaldo)
-                    .pagarConSaldo(
-                            eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
+                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
         }
 
         @Test
@@ -131,8 +131,7 @@ class PagoConSaldoWebTest {
                     .andExpect(status().isCreated());
 
             verify(conSaldo)
-                    .pagarConSaldo(
-                            eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.of(rotulo)), any());
+                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.of(rotulo)), any());
         }
 
         @Test
@@ -143,12 +142,42 @@ class PagoConSaldoWebTest {
         }
 
         @Test
-        @DisplayName("limite · cuerpo {} vacio: 201, es lo mismo que no mandar nada")
+        @DisplayName("limite · `{}`, lo que manda la app anterior, es lo mismo que no mandar nada: «sin confirmar»")
         void cuerpoVacio() throws Exception {
             mvc.perform(conSaldo()
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                             .content("{}"))
                     .andExpect(status().isCreated());
+            verify(conSaldo)
+                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
+        }
+
+        @Test
+        @DisplayName("invalido · una evidencia vacia es 400 y no se cobra")
+        void evidenciaVacia() throws Exception {
+            mvc.perform(conSaldo()
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .content(CONFIRMADO.replace(":\"evidencia\"", ":\"\"")))
+                    .andExpect(status().isBadRequest());
+            nuncaSeCobro();
+        }
+
+        @Test
+        @DisplayName("correcto · con la confirmacion: 201 y llega tal cual al caso de uso")
+        void confirmado() throws Exception {
+            mvc.perform(conSaldo()
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .content(CONFIRMADO))
+                    .andExpect(status().isCreated());
+            verify(conSaldo)
+                    .pagar(
+                            eq(CLAVE),
+                            eq(OBLIGACION),
+                            eq(Optional.of(new bo.aportaya.aportes.aplicacion.ConfirmacionDePago.Presentada(
+                                    UUID.fromString("c1100000-0000-4000-8000-000000000005"), "evidencia"))),
+                            eq(true),
+                            eq(Optional.empty()),
+                            any());
         }
 
         @ParameterizedTest(name = "invalido · cuerpo {0} → 400 y no se cobra")

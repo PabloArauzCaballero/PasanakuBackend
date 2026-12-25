@@ -17,6 +17,18 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
+    2.9.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `CUENTA_DESTINO` (registrar la cuenta donde se cobra, o elegir la
+    principal). Lleva `ligadura` OBLIGATORIA: los cinco campos los entrega entregas 6.0.0 (`prepararCuentaDestino`,
+    `prepararCuentaPrincipal`) y se copian sin tocarlos; la evidencia va dirigida a `aportaya-entregas`. Se despliega ANTES que
+    entregas 6.0.0.
+
+
+    2.8.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `PAGO_CUOTA` (la cuota pagada con saldo; `instrumentoDestinoId` =
+    la obligacion; la evidencia va dirigida a `aportaya-aportes`), `PAGO_AUTOMATICO` (encender el pago automatico; el participante, monto 0.00 y
+    clave "encender"; tambien para aportes) y `COMPRA_EN_MERCADO` (`instrumentoDestinoId` = la oferta).
+    Las tres llevan `ligadura` OBLIGATORIA. Se despliega ANTES que aportes 3.0.0 y nucleo-financiero 3.1.0.
+
+
     2.7.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite los propositos `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (decision
     del usuario: cada uno de esos actos se confirma siempre con segundo factor). Llevan `ligadura` OBLIGATORIA (sin ella, 422
     AP-CU04-12), con `instrumentoDestinoId` = el `destinoDeConfirmacion` que entrega nucleo-financiero 3.0.0. RETIRO,
@@ -3381,7 +3393,7 @@ components:
       example:
         proposito: RETIRO
       properties:
-        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CAMBIO_CUENTA, ADMIN] }
+        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, PAGO_CUOTA, PAGO_AUTOMATICO, COMPRA_EN_MERCADO, CUENTA_DESTINO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
           enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones]
@@ -3448,7 +3460,8 @@ components:
       additionalProperties: false
       description: >-
         F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi
-        es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la
+        es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante) y
+        COMPRA_EN_MERCADO (la oferta); con CUENTA_DESTINO (2.9.0), los cinco los entrega entregas. Liga la evidencia a UN retiro: la cuenta de la
         billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
         enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
         recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un
@@ -3466,7 +3479,7 @@ components:
         claveIdempotencia:
           type: string
           maxLength: 80
-          description: La misma `Idempotency-Key` con que se enviara el retiro, el pago, la transferencia o la compra.
+          description: La misma `Idempotency-Key` con que se enviara el retiro, el pago, la transferencia, la compra o la cuota.
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false

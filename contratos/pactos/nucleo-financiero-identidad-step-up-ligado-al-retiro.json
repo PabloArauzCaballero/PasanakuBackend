@@ -1,8 +1,8 @@
 {
   "consumidor": "nucleo-financiero",
   "productor": "identidad",
-  "version": 2,
-  "descripcion": "Pacto del step-up LIGADO AL RETIRO (F1.L4.M17, IDCU-SEG-059, 2026-12-10). identidad firma en la evidencia step-up de un retiro el claim `ligadura` = huella SHA-256 de (cuenta, destino, monto, moneda, clave de idempotencia) que el titular vio al abrir el desafio (POST /sesiones/desafios con `ligadura`, aditivo desde identidad 2.1.0); nucleo-financiero recalcula la huella con el retiro que va a ejecutar y rechaza la evidencia si no coincide (otro monto, otro destino, otra cuenta u otra clave), sin consumir el jti. El algoritmo y el vector son EL MISMO en los dos lados: la prueba del productor (CU04DesafiosEntreReplicasTest, identidad) y la del consumidor (SegundoFactorStepUpLigaduraTest, nucleo-financiero) leen este archivo. Convivencia (regla 96.4.1): sin `ligadura` la evidencia es la v1 de siempre y nucleo-financiero la acepta solo si aportaya.retiro.exigir-step-up-ligado=false (por omision es true: la evidencia sin ligadura se rechaza). Una evidencia ligada NO sirve en rutas donde el servidor fija cuenta y destino (retiro del socio): ahi no hay retiro que comparar. NO existe todavia una prueba contra el proceso real de identidad emitiendo y nucleo-financiero verificando en el mismo entorno; la verificacion de punta a punta con ambos servicios levantados queda pendiente de ese entorno. VERSION 2 (2026-12-25, aditiva): el mismo mecanismo sirve a los propositos PAGO_QR, TRANSFERENCIA y COMPRA (identidad 2.7.0, nucleo-financiero 3.0.0). Cada proposito tiene su propio primer campo en el texto canonico, y nucleo-financiero compara tambien el claim `proposito`: la evidencia de un acto no sirve para otro. En los tres nuevos la ligadura es OBLIGATORIA y `instrumentoDestinoId` es el `destinoDeConfirmacion` que entrega nucleo-financiero. identidad se despliega antes.",
+  "version": 4,
+  "descripcion": "Pacto del step-up LIGADO AL RETIRO (F1.L4.M17, IDCU-SEG-059, 2026-12-10). identidad firma en la evidencia step-up de un retiro el claim `ligadura` = huella SHA-256 de (cuenta, destino, monto, moneda, clave de idempotencia) que el titular vio al abrir el desafio (POST /sesiones/desafios con `ligadura`, aditivo desde identidad 2.1.0); nucleo-financiero recalcula la huella con el retiro que va a ejecutar y rechaza la evidencia si no coincide (otro monto, otro destino, otra cuenta u otra clave), sin consumir el jti. El algoritmo y el vector son EL MISMO en los dos lados: la prueba del productor (CU04DesafiosEntreReplicasTest, identidad) y la del consumidor (SegundoFactorStepUpLigaduraTest, nucleo-financiero) leen este archivo. Convivencia (regla 96.4.1): sin `ligadura` la evidencia es la v1 de siempre y nucleo-financiero la acepta solo si aportaya.retiro.exigir-step-up-ligado=false (por omision es true: la evidencia sin ligadura se rechaza). Una evidencia ligada NO sirve en rutas donde el servidor fija cuenta y destino (retiro del socio): ahi no hay retiro que comparar. NO existe todavia una prueba contra el proceso real de identidad emitiendo y nucleo-financiero verificando en el mismo entorno; la verificacion de punta a punta con ambos servicios levantados queda pendiente de ese entorno. VERSION 2 (2026-12-25, aditiva): el mismo mecanismo sirve a los propositos PAGO_QR, TRANSFERENCIA y COMPRA (identidad 2.7.0, nucleo-financiero 3.0.0). Cada proposito tiene su propio primer campo en el texto canonico, y nucleo-financiero compara tambien el claim `proposito`: la evidencia de un acto no sirve para otro. En los tres nuevos la ligadura es OBLIGATORIA y `instrumentoDestinoId` es el `destinoDeConfirmacion` que entrega nucleo-financiero. identidad se despliega antes. VERSION 3 (2026-12-25, aditiva): suma COMPRA_EN_MERCADO, que verifica nucleo-financiero 3.1.0 (`instrumentoDestinoId` = la oferta), y PAGO_CUOTA (`instrumentoDestinoId` = la obligacion), y PAGO_AUTOMATICO (`instrumentoDestinoId` = el participante, monto 0.00 y clave \"encender\"), que verifica aportes 3.0.0: van dirigidas a `aportaya-aportes`. VERSION 4 (2026-12-25, aditiva): suma CUENTA_DESTINO (la persona dice en que cuenta cobra), que verifica entregas 6.0.0 y va dirigida a `aportaya-entregas`. Los cinco campos los arma entregas: `cuentaBilleteraId` = la persona, `instrumentoDestinoId` = la cuenta (al registrarla, un resumen con la pimienta del servicio), monto 0.00, y clave `registrar` o `principal-en-vez-de:<la anterior o ninguna>`.",
   "algoritmo": {
     "version": "retiro-v1",
     "textoCanonico": "retiro-v1|<cuentaBilleteraId>|<instrumentoDestinoId>|<monto con dos decimales>|<moneda ISO-4217>|<Idempotency-Key>",
@@ -42,6 +42,33 @@
       "version": "compra-v1",
       "textoCanonico": "compra-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
       "huella": "9e3221a720290ee493f7cecbe0552561cbe0b5d74c4c140c4cdca5ad46f5d7fd"
+    },
+    {
+      "proposito": "PAGO_CUOTA",
+      "version": "cuota-v1",
+      "textoCanonico": "cuota-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
+      "huella": "f6dd9ad7ec81337af8ef9c0ae7d64e696dcb701004a78eaf56fc32dd92fbb2bf",
+      "audiencia": "aportaya-aportes"
+    },
+    {
+      "proposito": "COMPRA_EN_MERCADO",
+      "version": "mercado-v1",
+      "textoCanonico": "mercado-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
+      "huella": "facd0c96537b8b403cb441bfad5d0491e67bf5dcdde3f7da488bd27d42e75fef"
+    },
+    {
+      "proposito": "PAGO_AUTOMATICO",
+      "version": "pago-automatico-v1",
+      "textoCanonico": "pago-automatico-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
+      "huella": "aa63591235c86f642b6704444888375f2ff128686193ebb90eb4f803806b5494",
+      "audiencia": "aportaya-aportes"
+    },
+    {
+      "proposito": "CUENTA_DESTINO",
+      "version": "cuenta-destino-v1",
+      "textoCanonico": "cuenta-destino-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
+      "huella": "1f370d267e07444c51f1b94b29d9f12ea66aa51a600d418dc55f844c3332bf43",
+      "audiencia": "aportaya-entregas"
     }
   ],
   "interacciones": [
@@ -132,5 +159,12 @@
         "consecuencia": "rechazada (jti de un solo uso)"
       }
     }
-  ]
+  ],
+  "vectorDeCuentaDestino": {
+    "usuarioId": "11111111-1111-4111-8111-111111111111",
+    "cuentaId": "22222222-2222-4222-8222-222222222222",
+    "moneda": "BOB",
+    "textoCanonico": "cuenta-destino-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|0.00|BOB|principal-en-vez-de:ninguna",
+    "huella": "30b890554745efac1ec2edfc16421196331ba593f776f891862d4c8a803938b8"
+  }
 }

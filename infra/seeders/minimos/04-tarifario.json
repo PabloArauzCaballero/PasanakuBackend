@@ -56,6 +56,15 @@
           "activo": true
         },
         {
+          "codigo": "COMPRA_A_ALIADO",
+          "descripcion": "Una compra en la tienda se entregó y se le paga al negocio",
+          "entidad_evento": "retencion_saldo",
+          "campo_monto_base": "monto",
+          "unidad_conteo": "COMPRA",
+          "modulo_origen": "10",
+          "activo": true
+        },
+        {
           "codigo": "CICLO_INICIADO",
           "descripcion": "Arrancó un ciclo del grupo",
           "entidad_evento": "periodo",

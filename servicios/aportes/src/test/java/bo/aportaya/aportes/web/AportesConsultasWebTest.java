@@ -163,5 +163,5 @@ class AportesConsultasWebTest {
 
     // El controlador tambien responde el pago con saldo (F1.L1.M11): sin este doble no carga.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada pagoConSaldo;
 }

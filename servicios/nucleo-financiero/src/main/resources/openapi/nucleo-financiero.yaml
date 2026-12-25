@@ -75,6 +75,12 @@ info:
     otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
     mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
     AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07.
+    3.1.0 (2026-12-25) · COMPRAR EN EL MERCADO ENTRE PERSONAS PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). `retenerSaldo` con
+    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.8.0 con `proposito`
+    COMPRA_EN_MERCADO y `ligadura` con `instrumentoDestinoId` = la oferta (`referenciaId`, ahora obligatoria con ese motivo) y
+    `claveIdempotencia` = la `Idempotency-Key` de la retencion. Sin ella AP-CU13-12; si no vale, AP-CU13-13; no se aparta nada.
+    Repetir la misma clave devuelve la misma retencion. Ningun cliente usaba ese motivo; no tiene interruptor.
+    El motivo de la version menor: el resto del contrato no cambia y nadie llama a esa variante.
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
@@ -933,6 +939,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-01 SALDO_INSUFICIENTE          · AP-CU11-02 MFA_REQUERIDO
           # AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO · AP-CU11-04 TITULAR_NO_COINCIDE
+          #   (AP-CU11-03 por la espera de seguridad trae `detalle.disponibleDesde`, ISO-8601 en UTC: desde cuando se puede)
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)
@@ -2887,6 +2894,15 @@ components:
         confirmacionDeCompra:
           description: 3.0.0 · obligatoria con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05.
           $ref: '#/components/schemas/ConfirmacionDeCompra'
+        confirmacionDeMercado:
+          description: 3.1.0 · obligatoria con motivo COMPRA_EN_MERCADO; con otro motivo → 422 AP-CU13-05.
+          $ref: '#/components/schemas/ConfirmacionDeMercado'
+    ConfirmacionDeMercado:
+      type: object
+      additionalProperties: false
+      required: [evidenciaMfa]
+      properties:
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: COMPRA_EN_MERCADO`)' }
     ConfirmacionDeCompra:
       type: object
       additionalProperties: false

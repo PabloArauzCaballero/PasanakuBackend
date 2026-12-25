@@ -45,7 +45,7 @@ class CobroRetiradoWebTest {
     private CU21CobrarAporte cu21;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private HechosDeGrupos grupos;

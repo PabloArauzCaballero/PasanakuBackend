@@ -64,6 +64,7 @@ abstract class RutasDeConfirmacion extends RutasDeRetirosDeOperacion implements 
                         Optional.ofNullable(cuerpo.getConfirmacionDeCompra())
                                 .map(c -> new RetencionConfirmada.Compra(
                                         c.getPublicacionId(), c.getClaveDeCompra(), c.getEvidenciaMfa())),
+                        Optional.ofNullable(cuerpo.getConfirmacionDeMercado()).map(c -> c.getEvidenciaMfa()),
                         sesionDeConfirmacion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeBilletera.retencion(salida));
     }

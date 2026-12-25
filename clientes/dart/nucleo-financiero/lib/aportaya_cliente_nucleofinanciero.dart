@@ -20,6 +20,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lis
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_mercado.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limite.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limites.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conteo_de_hechos.dart';
