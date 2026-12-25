@@ -23,7 +23,7 @@ import org.springframework.web.client.RestClient;
  * contesta, tiene el circuito abierto, responde 4xx/5xx, o el cuerpo no es el del contrato (campo
  * faltante, importe mal formado, moneda desconocida), el resultado es vacio y {@code GenerarObligacionesDelPeriodo}
  * rechaza con {@code PERIODO_NO_CONFIRMADO}: para dinero no se inventa un cupo ni un importe. El token de quien
- * dispara la generacion viaja en la llamada; `grupos` decide con SU permiso ({@code ADMIN_PLATAFORMA}).
+ * dispara la generacion viaja en la llamada; `grupos` decide con SU permiso ({@code OBLIGACIONES_GENERAR}).
  */
 @Component
 public class CalendarioDelPeriodoPorHttp implements CalendarioDelPeriodo {

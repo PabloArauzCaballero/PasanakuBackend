@@ -5,7 +5,6 @@ import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * La politica con la que se arman los casos de uso en las pruebas.
@@ -39,7 +38,6 @@ final class PoliticaDeCarril {
     static final CalendarioHabil TODOS_HABILES = fecha -> false;
 
     /** Roles operativos incompatibles con ser oficial de cumplimiento (R-SEG-04). */
-    static final Set<String> ROLES_INCOMPATIBLES = Set.of("TESORERIA", "OPERACIONES", "COMERCIAL");
 
     /** Plazo de investigacion de un caso segun su severidad (R-UIF-08). */
     static final Map<String, Duration> PLAZOS_DE_CASO = Map.of(

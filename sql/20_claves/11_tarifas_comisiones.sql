@@ -319,6 +319,11 @@ ALTER TABLE catalogo.tarifario
   ADD CONSTRAINT fk_tarifario_aprobado_por
   FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS fk_tarifario_puesto_vigente_por;
+ALTER TABLE catalogo.tarifario
+  ADD CONSTRAINT fk_tarifario_puesto_vigente_por
+  FOREIGN KEY (puesto_vigente_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS fk_tarifario_tarifario_anterior_id;
 ALTER TABLE catalogo.tarifario
   ADD CONSTRAINT fk_tarifario_tarifario_anterior_id

@@ -39,6 +39,16 @@ ALTER TABLE organizador.organizador
   ADD CONSTRAINT fk_organizador_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE organizador.regla_automatizacion DROP CONSTRAINT IF EXISTS fk_regla_automatizacion_activada_por;
+ALTER TABLE organizador.regla_automatizacion
+  ADD CONSTRAINT fk_regla_automatizacion_activada_por
+  FOREIGN KEY (activada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE organizador.regla_automatizacion DROP CONSTRAINT IF EXISTS fk_regla_automatizacion_definida_por;
+ALTER TABLE organizador.regla_automatizacion
+  ADD CONSTRAINT fk_regla_automatizacion_definida_por
+  FOREIGN KEY (definida_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE organizador.sancion_organizador DROP CONSTRAINT IF EXISTS fk_sancion_organizador_aplicada_por;
 ALTER TABLE organizador.sancion_organizador
   ADD CONSTRAINT fk_sancion_organizador_aplicada_por

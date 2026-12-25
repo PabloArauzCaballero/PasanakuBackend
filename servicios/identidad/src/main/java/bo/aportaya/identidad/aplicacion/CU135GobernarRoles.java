@@ -38,8 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU135GobernarRoles {
 
-    private static final int FILAS_DE_SOLICITUDES = 100;
-
     private final Datos datos;
     private final RolesPersonalizadosRepositorio roles;
     private final AccesosRepositorio accesos;
@@ -49,6 +47,7 @@ public class CU135GobernarRoles {
     private final CambiosDeRoles cambios;
     private final AsignacionesPedidas asignaciones;
     private final ReglasDeSegundaPersona segunda;
+    private final BandejaDeSolicitudes bandeja;
     private final Reloj reloj;
 
     public CU135GobernarRoles(
@@ -66,6 +65,7 @@ public class CU135GobernarRoles {
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
         this.cambios = new CambiosDeRoles(roles);
         this.segunda = new ReglasDeSegundaPersona(roles);
+        this.bandeja = new BandejaDeSolicitudes(roles, accesos);
         this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
@@ -90,7 +90,8 @@ public class CU135GobernarRoles {
             String motivo,
             UUID propuestaPor,
             OffsetDateTime propuestaEn,
-            Optional<AsignacionPedida> asignacion) {}
+            Optional<AsignacionPedida> asignacion,
+            List<UUID> titulares) {}
 
     // ---------------------------------------------------------------- crear
 
@@ -156,7 +157,7 @@ public class CU135GobernarRoles {
                         dsl,
                         "EDITAR",
                         rolId,
-                        PropuestaDeRol.serializar(rol.codigo(), p.nombre(), p.descripcion(), p.permisos()),
+                        PropuestaDeRol.deEdicion(rol.codigo(), p, roles.titularesVigentes(dsl, rolId, ahora)),
                         p.motivo(),
                         ctx.usuarioId(),
                         ahora);
@@ -207,10 +208,8 @@ public class CU135GobernarRoles {
     // ------------------------------------------------------------ cuatro ojos
 
     @Transactional(readOnly = true)
-    public List<Solicitud> solicitudesPendientes(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> roles.solicitudesPendientes(dsl, FILAS_DE_SOLICITUDES).stream()
-                .map(PropuestaDeRol::leer)
-                .toList());
+    public List<SolicitudPendiente> solicitudesPendientes(ContextoSesion ctx) {
+        return datos.conContexto(ctx, bandeja::listar);
     }
 
     @Transactional
@@ -254,6 +253,7 @@ public class CU135GobernarRoles {
             segunda.exigirQueNoSeaTitular(dsl, s.rolId(), agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, s.rolId(), s.permisos(), ahora);
             cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados);
+            segunda.exigirLosMismosTitulares(dsl, s, agregados, ahora);
             eventos.emitir(
                     dsl,
                     "identidad.rol_editado",

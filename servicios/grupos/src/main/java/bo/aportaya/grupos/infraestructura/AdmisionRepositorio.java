@@ -45,6 +45,27 @@ public class AdmisionRepositorio {
                 != null;
     }
 
+    /**
+     * ¿Participa u organiza este grupo, o pidió entrar y espera respuesta? Quien resuelve por la plataforma no puede ser
+     * parte, ni competir por el mismo cupo con la solicitud que resuelve.
+     */
+    public static boolean perteneceAlGrupo(DSLContext dsl, UUID grupo, UUID usuario) {
+        return dsl.fetchOne(
+                        """
+                        SELECT 1 FROM grupos.participante
+                         WHERE grupo_id=? AND usuario_id=? AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO')
+                        UNION ALL
+                        SELECT 1 FROM grupos.solicitud_ingreso
+                         WHERE grupo_id=? AND usuario_id=? AND estado='PENDIENTE'
+                        LIMIT 1
+                        """,
+                        grupo,
+                        usuario,
+                        grupo,
+                        usuario)
+                != null;
+    }
+
     public Optional<DecisionDeIngreso> porClave(DSLContext dsl, UUID clave) {
         return Optional.ofNullable(
                         dsl.fetchOne("SELECT * FROM grupos.decision_ingreso WHERE clave_idempotencia=?", clave))

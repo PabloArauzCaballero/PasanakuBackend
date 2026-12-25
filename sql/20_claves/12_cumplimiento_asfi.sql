@@ -549,6 +549,16 @@ ALTER TABLE cumplimiento.requerimiento_autoridad
   ADD CONSTRAINT fk_requerimiento_autoridad_bloqueo_saldo_id
   FOREIGN KEY (bloqueo_saldo_id) REFERENCES nucleo_financiero.bloqueo_saldo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.requerimiento_autoridad DROP CONSTRAINT IF EXISTS fk_requerimiento_autoridad_preparada_por;
+ALTER TABLE cumplimiento.requerimiento_autoridad
+  ADD CONSTRAINT fk_requerimiento_autoridad_preparada_por
+  FOREIGN KEY (preparada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.requerimiento_autoridad DROP CONSTRAINT IF EXISTS fk_requerimiento_autoridad_registrado_por;
+ALTER TABLE cumplimiento.requerimiento_autoridad
+  ADD CONSTRAINT fk_requerimiento_autoridad_registrado_por
+  FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.requerimiento_autoridad DROP CONSTRAINT IF EXISTS fk_requerimiento_autoridad_respondido_por;
 ALTER TABLE cumplimiento.requerimiento_autoridad
   ADD CONSTRAINT fk_requerimiento_autoridad_respondido_por

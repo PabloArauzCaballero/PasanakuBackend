@@ -118,7 +118,7 @@ export const ErroresCU49 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `TITULAR_YA_ACTIVO` | Ya hay un titular activo; primero la baja (`R-UIF-12`) |
-| `INCOMPATIBILIDAD_DE_FUNCIONES` | El designado tiene roles operativos incompatibles (`R-SEG-04`) |
+| `INCOMPATIBILIDAD_DE_FUNCIONES` | El designado puede ejecutar funciones operativas: mover fondos, fijar precios u operar grupos (`R-SEG-04`) |
 | `SIN_ACTA` | Falta el respaldo del directorio (`R-LIC-03`) |
 | `SIN_SUPLENTE` | Se da de baja al titular sin suplente que asuma |
 | `COMUNICACION_VENCIDA` | Se cierra el trámite sin evidencia de comunicación en plazo |
@@ -128,7 +128,7 @@ export const ErroresCU49 = {
 
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
-| Átomo | `tieneIncompatibilidad(rolesActuales)` | Cruza contra la tabla de pares incompatibles; puro |
+| Átomo | `tieneIncompatibilidad(permisosActuales)` | Cruza lo que la persona puede hacer contra las funciones operativas; puro |
 | Átomo | `coberturaDePeriodo(personal, capacitaciones, periodo)` | Devuelve la lista nominal de pendientes; puro |
 | Molécula | `OficialCumplimientoRepositorio` | Unicidad de titular activo y baja encadenada |
 | Molécula | `CapacitacionRepositorio` | Persistencia y consulta por período |

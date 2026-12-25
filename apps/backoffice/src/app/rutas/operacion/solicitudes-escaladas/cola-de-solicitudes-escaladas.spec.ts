@@ -25,7 +25,7 @@ describe('ColaDeSolicitudesEscaladas · sin contrato de cola (D-15)', () => {
   })
 
   it('aceptado: con acceso a Admisiones, un identificador válido abre /admisiones/:id (en minúsculas y sin espacios)', async () => {
-    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'])
+    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER'])
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     f.componentInstance['solicitud'].set(`  ${ID.toUpperCase()} `)
     boton(f, 'Abrir en Admisiones')!.click()
@@ -40,7 +40,7 @@ describe('ColaDeSolicitudesEscaladas · sin contrato de cola (D-15)', () => {
   })
 
   it('error: un identificador mal formado se marca en el campo, conserva lo escrito y no navega', async () => {
-    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'])
+    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER'])
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     f.componentInstance['solicitud'].set('s-1')
     boton(f, 'Abrir en Admisiones')!.click()

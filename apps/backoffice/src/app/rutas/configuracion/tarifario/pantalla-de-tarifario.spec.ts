@@ -146,4 +146,17 @@ describe('PantallaDeTarifario · poner en vigencia (CU-34, contra HTTP simulado)
     expect(raiz.textContent).not.toContain('crudo del backend')
     http.expectOne((r) => r.url === URL).flush({ items: [FILA] })
   })
+
+  it('inválido: si la pone en vigencia quien la publicó (AP-CU34-08) dice que tiene que hacerlo otra persona', async () => {
+    const { fixture, http, raiz } = await montarConPermiso(['TARIFARIO_PUBLICAR'])
+    pantalla(fixture).pedirConfirmacion(FILA)
+    pantalla(fixture).activar(FILA)
+    http
+      .expectOne(`${URL}/t-1/vigencia`)
+      .flush({ codigo: 'AP-CU34-08', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await pintar(fixture)
+    expect(raiz.textContent).toContain('Lo tiene que poner en vigencia otra persona')
+    expect(raiz.textContent).not.toContain('crudo del backend')
+    http.expectOne((r) => r.url === URL).flush({ items: [FILA] })
+  })
 })

@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutori
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
+import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRequerimientoDeAutoridad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -49,17 +50,30 @@ public class UifController implements UifApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("REQUERIMIENTO_AUTORIDAD_GESTIONAR")
     public ResponseEntity<SalidaRequerimientoDeAutoridad> registrarRequerimientoDeAutoridad(
             UUID idempotencyKey, EntradaRequerimientoDeAutoridad cuerpo) {
         return acciones.registrar(cuerpo);
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
-    public ResponseEntity<SalidaRequerimientoDeAutoridad> responderRequerimientoDeAutoridad(
+    @Permiso("REQUERIMIENTO_AUTORIDAD_GESTIONAR")
+    public ResponseEntity<SalidaRequerimientoDeAutoridad> prepararRespuestaDeRequerimiento(
             UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
-        return acciones.responder(requerimientoId, cuerpo);
+        return acciones.preparar(requerimientoId, cuerpo);
+    }
+
+    @Override
+    @Permiso("REQUERIMIENTO_AUTORIDAD_APROBAR")
+    public ResponseEntity<RespuestaPreparada> consultarRespuestaDeRequerimiento(UUID requerimientoId) {
+        return acciones.respuestaPreparada(requerimientoId);
+    }
+
+    @Override
+    @Permiso("REQUERIMIENTO_AUTORIDAD_APROBAR")
+    public ResponseEntity<SalidaRequerimientoDeAutoridad> aprobarRespuestaDeRequerimiento(
+            UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
+        return acciones.aprobar(requerimientoId, cuerpo);
     }
 
     @Override
@@ -70,9 +84,8 @@ public class UifController implements UifApi {
         return tablero.reportes(estados, limite, antesDe, antesDeId);
     }
 
-    // El area legal opera por rol (OFICIAL_CUMPLIMIENTO, que el token trae como codigo de rol vigente).
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("REQUERIMIENTO_AUTORIDAD_VER")
     @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeRequerimientos> listarRequerimientosDeAutoridad(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {

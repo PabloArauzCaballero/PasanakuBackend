@@ -196,7 +196,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         var salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "INCREMENTO", 30, "ACTA-1"), b.ctx()));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("preaviso");
         assertThat(rechazaLaBase("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = '%s'"

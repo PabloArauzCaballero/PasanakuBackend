@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class ParticipantesWebTest {
 
     private static final UUID PARTICIPANTE = UUID.fromString("33333333-4444-4555-8666-777777777777");
-    private static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
+    static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
     private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-11-25T10:00:00-04:00");
 
     @Autowired
@@ -255,7 +255,7 @@ class ParticipantesWebTest {
                 PARTICIPANTE, "AY-33333333", "Juana", "Perez", "ACTIVO", "BASICO", AHORA, false, false, false);
     }
 
-    private static CU134GestionarMedida.Vista vista(String estado) {
+    static CU134GestionarMedida.Vista vista(String estado) {
         var e = new RegistroDeMedida.Expediente(
                 EXPEDIENTE,
                 PARTICIPANTE,

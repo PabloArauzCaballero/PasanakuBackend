@@ -1534,6 +1534,46 @@ CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
 
+-- R-TAR-30 · dos personas: quien publica un tarifario no lo pone en vigencia. La semilla inserta el primero ya VIGENTE
+-- (no hay a quien cobrarle antes); un servicio no puede insertar uno vigente. Quien lo publico queda fijo al salir de
+-- BORRADOR: cambiarlo despues haria que la comparacion no dijera nada. Solo la clave foranea lo vacia, si la cuenta se
+-- borra (ON DELETE SET NULL, que corre como el dueno de la tabla).
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-30: %', TG_ARGV[0]; END IF;
+  IF OLD.estado <> 'BORRADOR' AND NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-30: quien publicó el tarifario no se cambia después de publicarlo';
+  END IF;
+  IF NEW.estado = 'VIGENTE' AND OLD.estado <> 'VIGENTE' THEN
+    IF NEW.aprobado_por IS NULL OR NEW.puesto_vigente_por IS NULL OR NEW.puesto_vigente_por = NEW.aprobado_por THEN
+      RAISE EXCEPTION 'R-TAR-30: el tarifario lo pone en vigencia otra persona que quien lo publicó';
+    END IF;
+  ELSIF NEW.puesto_vigente_por IS DISTINCT FROM OLD.puesto_vigente_por AND NEW.puesto_vigente_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-30: quién puso en vigencia el tarifario se escribe al ponerlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_tarifario_segunda_persona ON tarifario;
+CREATE TRIGGER tg_tarifario_segunda_persona
+  BEFORE UPDATE OF estado, aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona();
+
+-- Lo que solo se le prohibe a un servicio va en el WHEN: la funcion corre como su dueno y adentro no se ve quien escribe.
+DROP TRIGGER IF EXISTS tg_tarifario_no_nace_vigente ON tarifario;
+CREATE TRIGGER tg_tarifario_no_nace_vigente
+  BEFORE INSERT ON tarifario
+  FOR EACH ROW WHEN (NEW.estado = 'VIGENTE' AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona('un tarifario no nace vigente, lo pone en vigencia otra persona');
+
+DROP TRIGGER IF EXISTS tg_tarifario_personas_no_se_borran ON tarifario;
+CREATE TRIGGER tg_tarifario_personas_no_se_borran
+  BEFORE UPDATE OF aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.aprobado_por IS NOT NULL AND NEW.aprobado_por IS NULL)
+     OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
+  EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
+
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_correlativo;
@@ -2013,6 +2053,91 @@ DROP TRIGGER IF EXISTS tg_ddd_pep ON debida_diligencia;
 CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
+
+-- R-UIF-15 · la respuesta a una autoridad lleva informacion reservada de un cliente: una persona la prepara y OTRA la aprueba, en dos
+-- escrituras. Cada una firma con la identidad de su sesion. Un oficio anterior a la regla, sin quien lo registro, tambien pasa por las dos.
+CREATE OR REPLACE FUNCTION fn_uif_respuesta_con_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.registrado_por IS NULL OR (v_actor IS NOT NULL AND NEW.registrado_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento guarda quien lo registro';
+    END IF;
+    IF NEW.estado IN ('RESPONDIDO', 'ARCHIVADO') OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido ni archivado';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.registrado_por IS DISTINCT FROM OLD.registrado_por THEN
+    RAISE EXCEPTION 'R-UIF-15: quien registro el requerimiento no cambia';
+  END IF;
+  -- Correr el plazo o archivar sin responder apagaria la alarma ALR-20 y nadie veria el oficio vencido.
+  IF NEW.plazo_respuesta IS DISTINCT FROM OLD.plazo_respuesta THEN
+    RAISE EXCEPTION 'R-UIF-15: el plazo que fijo la autoridad no cambia';
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado NOT IN ('RESPONDIDO', 'ARCHIVADO') THEN
+    RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
+  END IF;
+  IF OLD.estado = 'RESPONDIDO' THEN
+    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+       IS DISTINCT FROM
+       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.estado = 'RESPONDIDO' THEN
+    IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
+    END IF;
+    IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
+       OR NEW.respondido_por = OLD.preparada_por
+       OR (v_actor IS NOT NULL AND NEW.respondido_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta la aprueba una persona distinta de quien la preparo';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
+  END IF;
+  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+          OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
+    RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_requerimiento_dos_personas ON requerimiento_autoridad;
+CREATE TRIGGER tg_requerimiento_dos_personas
+  BEFORE INSERT OR UPDATE ON requerimiento_autoridad
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_respuesta_con_dos_personas();
+
+-- ALR-20 · cuantos requerimientos sin responder vencen pronto o ya vencieron, y que firma falta. Las alarmas ven el conteo; el
+-- contenido es reservado y no sale de aca.
+CREATE OR REPLACE FUNCTION fn_ops_requerimientos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, falta_preparar BIGINT, falta_aprobar BIGINT, vence TIMESTAMPTZ) AS $$
+  SELECT count(*), count(*) FILTER (WHERE r.preparada_por IS NULL), count(*) FILTER (WHERE r.preparada_por IS NOT NULL),
+         min(r.plazo_respuesta)
+    FROM cumplimiento.requerimiento_autoridad r
+   WHERE r.estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+     AND r.plazo_respuesta < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
 -- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
@@ -2739,7 +2864,8 @@ ALTER TABLE solicitud_cambio_rol
   ADD CONSTRAINT ck_solicitud_cambio_rol_cuatro_ojos CHECK (resuelta_por IS NULL OR resuelta_por <> propuesta_por),
   ADD CONSTRAINT ck_solicitud_cambio_rol_resolucion CHECK (
         (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
-     OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)),
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL)),
   ADD CONSTRAINT ck_solicitud_cambio_rol_rol_requerido CHECK (tipo = 'CREAR' OR rol_id IS NOT NULL);
 -- ADR-095 · un solo pedido en espera por persona y rol: dos iguales a la vez no quedan los dos
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
@@ -4441,6 +4567,58 @@ ALTER TABLE regla_automatizacion
 CREATE UNIQUE INDEX IF NOT EXISTS uq_regla_automatizacion_prioridad
   ON regla_automatizacion (disparador, prioridad)
   WHERE (activa);
+
+-- R-ORG-09 · dos personas: quien define una regla automatica no la enciende. Las de la semilla nacen encendidas y sin
+-- autor; un servicio no puede insertar una encendida. Una regla apagada sin autor (de antes de esta columna) no se
+-- enciende: se vuelve a definir.
+CREATE OR REPLACE FUNCTION fn_org_segunda_persona_de_regla() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-ORG-09: %', TG_ARGV[0]; END IF;
+  IF NEW.definida_por IS DISTINCT FROM OLD.definida_por AND NEW.definida_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quien definió la regla no se cambia';
+  END IF;
+  IF NEW.activa AND NOT OLD.activa THEN
+    IF NEW.definida_por IS NULL OR NEW.activada_por IS NULL OR NEW.activada_por = NEW.definida_por THEN
+      RAISE EXCEPTION 'R-ORG-09: la regla la enciende otra persona que quien la definió';
+    END IF;
+  ELSIF NEW.activada_por IS DISTINCT FROM OLD.activada_por AND NEW.activada_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quién encendió la regla se escribe al encenderla, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_regla_automatizacion_segunda_persona ON regla_automatizacion;
+CREATE TRIGGER tg_regla_automatizacion_segunda_persona
+  BEFORE UPDATE OF activa, definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW EXECUTE FUNCTION fn_org_segunda_persona_de_regla();
+
+DROP TRIGGER IF EXISTS tg_regla_automatizacion_no_nace_encendida ON regla_automatizacion;
+CREATE TRIGGER tg_regla_automatizacion_no_nace_encendida
+  BEFORE INSERT ON regla_automatizacion
+  FOR EACH ROW WHEN (NEW.activa AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('una regla no nace encendida, la enciende otra persona');
+
+DROP TRIGGER IF EXISTS tg_regla_automatizacion_personas_no_se_borran ON regla_automatizacion;
+CREATE TRIGGER tg_regla_automatizacion_personas_no_se_borran
+  BEFORE UPDATE OF definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.definida_por IS NOT NULL AND NEW.definida_por IS NULL)
+     OR (OLD.activada_por IS NOT NULL AND NEW.activada_por IS NULL)))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('quién definió y quién encendió la regla no se borran');
+
+-- Lo que la regla hace queda fijo desde que se define: si pudiera cambiar despues, quien la enciende aprobaria otra cosa.
+-- Para cambiarla se define otra.
+DROP TRIGGER IF EXISTS tg_regla_automatizacion_contenido_fijo ON regla_automatizacion;
+CREATE TRIGGER tg_regla_automatizacion_contenido_fijo
+  BEFORE UPDATE OF codigo, disparador, expresion_disparo, condicion, accion, requiere_confirmacion_humana, prioridad
+  ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND
+        (NEW.codigo, NEW.disparador, NEW.expresion_disparo, NEW.condicion, NEW.accion,
+         NEW.requiere_confirmacion_humana, NEW.prioridad)
+        IS DISTINCT FROM
+        (OLD.codigo, OLD.disparador, OLD.expresion_disparo, OLD.condicion, OLD.accion,
+         OLD.requiere_confirmacion_humana, OLD.prioridad))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('lo que hace una regla no se cambia después de definirla; se define otra');
 
 -- R-ORG-07 · una tarea por hecho disparador
 -- La clave se ampara en la regla y el grupo, no es global (R-BIL-06).

@@ -11,22 +11,24 @@ const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:s
 const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4))
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
+// 2026-12-25: AUDITORIA_LEER abre Configuración, por Reportes: once roles podían correrlos y no llegaban.
 const ESPERADO: Record<string, string[]> = {
   // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
   ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
   // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
-  SUPERVISOR_CUMPLIMIENTO: ['cumplimiento'],
+  SUPERVISOR_CUMPLIMIENTO: ['cumplimiento', 'configuracion'],
   ANALISTA_CUMPLIMIENTO: ['operacion', 'cumplimiento'],
   AUDITOR_INTERNO: ['operacion', 'cumplimiento', 'contabilidad', 'configuracion'],
   RESPONSABLE_RIESGOS: ['operacion', 'cumplimiento', 'configuracion'],
-  RESPONSABLE_SEGURIDAD: ['cumplimiento', 'sistemas'],
-  TESORERIA: ['operacion', 'contabilidad'],
-  CONTABILIDAD: ['operacion', 'contabilidad'],
+  RESPONSABLE_SEGURIDAD: ['cumplimiento', 'sistemas', 'configuracion'],
+  TESORERIA: ['operacion', 'contabilidad', 'configuracion'],
+  CONTABILIDAD: ['operacion', 'contabilidad', 'configuracion'],
   // CU-134 (2026-11-25): soporte busca participantes y abre su ficha justificada (PARTICIPANTES_LEER), que vive en Cumplimiento.
   SOPORTE: ['operacion', 'cumplimiento'],
-  PUNTO_RECLAMO: ['operacion'],
+  // 2026-12-25: quien puede revelar un dato puede abrir la ficha enmascarada donde se pide (PUNTO_RECLAMO, RISK_ANALYST y los analistas).
+  PUNTO_RECLAMO: ['operacion', 'cumplimiento'],
   OPERADOR_PUBLICIDAD: ['publicidad'],
   // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
@@ -45,13 +47,13 @@ const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'publicidad', 'configuracion'],
-  RISK_MANAGER: ['operacion', 'cumplimiento'],
-  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
+  RISK_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
+  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
-  FINANCE_MANAGER: ['operacion', 'contabilidad'],
+  FINANCE_MANAGER: ['operacion', 'contabilidad', 'configuracion'],
   MERCHANT_OPERATIONS: [],
-  AUDITOR_READONLY: ['operacion', 'contabilidad'],
+  AUDITOR_READONLY: ['operacion', 'contabilidad', 'configuracion'],
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_APORTES: [],
@@ -69,12 +71,14 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_PUBLICIDAD: [],
   SERVICIO_TRANSPARENCIA: [],
   // Roles internos de Atlas adaptados a Pasanaku (H6):
-  INTERNAL_IDENTITY_ADMIN: ['sistemas'],
-  SYSTEMS_ADMIN: [],
-  OPERATIONS_MANAGER: ['operacion'],
+  INTERNAL_IDENTITY_ADMIN: ['sistemas', 'configuracion'],
+  // 2026-12-25: gestiona incidentes de plataforma y ya podía leer toda la sección en el servidor.
+  SYSTEMS_ADMIN: ['sistemas', 'configuracion'],
+  // 2026-12-25: resuelve solicitudes de ingreso; el servidor ya acepta su permiso (antes, solo el cargo del administrador).
+  OPERATIONS_MANAGER: ['operacion', 'admisiones'],
   OPERATIONS_ANALYST: ['operacion'],
-  RISK_ANALYST: [],
-  FRAUD_ANALYST: ['cumplimiento'],
+  RISK_ANALYST: ['cumplimiento'],
+  FRAUD_ANALYST: ['cumplimiento', 'configuracion'],
   COLLECTIONS_MANAGER: ['operacion'],
   COLLECTIONS_AGENT: ['operacion'],
   DATA_GOVERNANCE_MANAGER: [],
@@ -110,12 +114,12 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
     for (const rol of CATALOGO.roles) for (const s of [...SECCIONES, 'ver:tablero', 'ver:ayuda']) expect(alcanza(s, tokenDe(rol), false)).toBe(false)
   })
 
-  it('segregación de funciones: quien resuelve admisiones (ADMIN_PLATAFORMA) no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
+  it('segregación de funciones: el administrador de la plataforma resuelve admisiones y no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
     const admin = tokenDe('ADMIN_PLATAFORMA')
-    expect(alcanza('ADMIN_PLATAFORMA', admin, true)).toBe(true)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', admin, true)).toBe(true)
     expect(alcanza('RECLAMO_ATENDER', admin, true)).toBe(false)
     expect(alcanza('BILLETERA_VER_TERCEROS', admin, true)).toBe(false)
-    expect(alcanza('ADMIN_PLATAFORMA', tokenDe('SOPORTE'), true)).toBe(false)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:admisiones', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:grupos', admin, true)).toBe(true)
     expect(alcanza('ver:grupos', tokenDe('SOPORTE'), true)).toBe(false)

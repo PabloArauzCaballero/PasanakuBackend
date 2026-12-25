@@ -2350,7 +2350,7 @@
     "modulo": "aportes",
     "cu": "CU-51",
     "proposito": "Lo recaudado, conciliado y en excepcion de un dia, por moneda",
-    "explicacionNegocio": "Lo que nucleo-financiero necesita para cerrar el dia (CU-51) sin leer este esquema (invariante 11) y sin que el operador afirme cuanto se recaudo. El dia es el de America/La_Paz (Reloj.ZONA). Cuenta los pagos ACREDITADOS con acreditacion en ese dia; conciliado es la parte con conciliacion CONCILIADO_AUTOMATICO o CONCILIADO_MANUAL; excepciones son las no RESUELTAS de esos pagos, por el valor absoluto de su diferencia. Un total por moneda: sumar monedas distintas esta prohibido. Exige CONTABILIDAD o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lo que nucleo-financiero necesita para cerrar el dia (CU-51) sin leer este esquema (invariante 11) y sin que el operador afirme cuanto se recaudo. El dia es el de America/La_Paz (Reloj.ZONA). Cuenta los pagos ACREDITADOS con acreditacion en ese dia; conciliado es la parte con conciliacion CONCILIADO_AUTOMATICO o CONCILIADO_MANUAL; excepciones son las no RESUELTAS de esos pagos, por el valor absoluto de su diferencia. Un total por moneda: sumar monedas distintas esta prohibido. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarRecaudoDiario`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -2439,7 +2439,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin CONTABILIDAD ni AUDITORIA_LEER",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -3122,7 +3122,7 @@
     "modulo": "aportes",
     "cu": "CU-100",
     "proposito": "Disparar el aviso de pago de una orden de la pasarela SIMULADA",
-    "explicacionNegocio": "SOLO existe en los perfiles `local` y `test` con `aportaya.aportes.pasarela.modo=simulada`: en cualquier otro entorno la ruta no esta mapeada (404, fail-closed). Exige sesion y el permiso `ADMIN_PLATAFORMA`.\nEl doble de la pasarela firma el aviso con el secreto de verificacion del entorno y se entrega a CU-100 por el camino REAL: se verifica la firma y la ventana, se deduplica por `(proveedor_id, clave_idempotencia)` y se concilia contra el pago. No se saltea ninguna verificacion. Repetir la llamada devuelve DUPLICADO. Es un DOBLE: no prueba ningun proveedor real. El proveedor del doble (`QR_INTEROP`) tiene que estar activo con webhook en `proveedor_pago`.",
+    "explicacionNegocio": "SOLO existe en los perfiles `local` y `test` con `aportaya.aportes.pasarela.modo=simulada`: en cualquier otro entorno la ruta no esta mapeada (404, fail-closed). Exige sesion y el permiso `PAGO_SIMULAR`.\nEl doble de la pasarela firma el aviso con el secreto de verificacion del entorno y se entrega a CU-100 por el camino REAL: se verifica la firma y la ventana, se deduplica por `(proveedor_id, clave_idempotencia)` y se concilia contra el pago. No se saltea ninguna verificacion. Repetir la llamada devuelve DUPLICADO. Es un DOBLE: no prueba ningun proveedor real. El proveedor del doble (`QR_INTEROP`) tiene que estar activo con webhook en `proveedor_pago`.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `emitirAvisoDePagoSimulado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -3233,7 +3233,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el permiso ADMIN_PLATAFORMA",
+        "condicion": "Sin el permiso PAGO_SIMULAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -3538,7 +3538,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Los pagos de un grupo cuya orden esta en la pasarela SIMULADA, con el estado de su aviso",
-    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Respuesta minima: ids, periodo, monto con su moneda y estado del aviso; nada de la persona. Hasta 500, ordenados por (periodo, pago). Filtrable por periodo.",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `PAGO_SIMULAR`. Respuesta minima: ids, periodo, monto con su moneda y estado del aviso; nada de la persona. Hasta 500, ordenados por (periodo, pago). Filtrable por periodo.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarPagosSimuladosDelGrupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -3619,7 +3619,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el permiso ADMIN_PLATAFORMA",
+        "condicion": "Sin el permiso PAGO_SIMULAR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -3641,7 +3641,7 @@
     "modulo": "aportes",
     "cu": "CU-100",
     "proposito": "Simular el aviso de pago de uno, varios o todos los pagos de un periodo del grupo",
-    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Cada pago va por el MISMO camino que `emitirAvisoDePagoSimulado` (aviso firmado → CU-100 → conciliacion), uno por uno, con la clave de idempotencia de SU orden: dos clics no acreditan dos veces (el segundo devuelve DUPLICADO por pago). Con `alcance: TODOS` se avisan todos los del periodo que todavia no tienen aviso PROCESADO. Un `pagoId` que no es del grupo y periodo pedidos, o sin orden simulada, se informa como `NO_ES_DEL_PERIODO` y no se avisa. Cada aviso deja bitacora.",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `PAGO_SIMULAR`. Cada pago va por el MISMO camino que `emitirAvisoDePagoSimulado` (aviso firmado → CU-100 → conciliacion), uno por uno, con la clave de idempotencia de SU orden: dos clics no acreditan dos veces (el segundo devuelve DUPLICADO por pago). Con `alcance: TODOS` se avisan todos los del periodo que todavia no tienen aviso PROCESADO. Un `pagoId` que no es del grupo y periodo pedidos, o sin orden simulada, se informa como `NO_ES_DEL_PERIODO` y no se avisa. Cada aviso deja bitacora.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `emitirAvisosSimuladosDelGrupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -3748,7 +3748,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el permiso ADMIN_PLATAFORMA",
+        "condicion": "Sin el permiso PAGO_SIMULAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -16093,7 +16093,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Requerimientos de autoridad, del recibido mas reciente al mas antiguo",
-    "explicacionNegocio": "Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.",
+    "explicacionNegocio": "Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige REQUERIMIENTO_AUTORIDAD_VER o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarRequerimientosDeAutoridad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -16198,7 +16198,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_VER ni AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -16226,7 +16226,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Registrar un requerimiento de autoridad",
-    "explicacionNegocio": "Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige el rol OFICIAL_CUMPLIMIENTO.",
+    "explicacionNegocio": "Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `registrarRequerimientoDeAutoridad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16359,7 +16359,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -17296,16 +17296,179 @@
     }
   },
   {
-    "id": "cumplimiento-responderRequerimientoDeAutoridad",
+    "id": "cumplimiento-consultarRespuestaDeRequerimiento",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
+    "operationId": "consultarRespuestaDeRequerimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "La respuesta preparada, para aprobarla",
+    "explicacionNegocio": "El alcance pedido, el oficio y la respuesta que preparo otra persona. Es informacion reservada: cada consulta queda en la bitacora. Exige REQUERIMIENTO_AUTORIDAD_APROBAR; AUDITORIA_LEER no alcanza.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarRespuestaDeRequerimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRespuestaDeRequerimiento",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro requerimientoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RespuestaPreparada",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requerimientoId de la operación"
+        },
+        {
+          "nombre": "autoridad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ASFI, FISCALIA, JUZGADO, POLICIA",
+          "descripcion": "Campo autoridad de la operación"
+        },
+        {
+          "nombre": "numeroOficio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroOficio de la operación"
+        },
+        {
+          "nombre": "plazoRespuesta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plazoRespuesta de la operación"
+        },
+        {
+          "nombre": "alcance",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo alcance de la operación"
+        },
+        {
+          "nombre": "documentoUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentoUrl de la operación"
+        },
+        {
+          "nombre": "respuestaUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo respuestaUrl de la operación"
+        },
+        {
+          "nombre": "preparadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo preparadaPor de la operación"
+        },
+        {
+          "nombre": "preparadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo preparadaEn de la operación"
+        },
+        {
+          "nombre": "laPreparoQuienConsulta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si es true"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "requerimientoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autoridad": "ASFI",
+      "numeroOficio": "Ejemplo de texto",
+      "plazoRespuesta": "2026-10-20T14:30:00Z",
+      "alcance": "Ejemplo de texto",
+      "documentoUrl": "Ejemplo de texto",
+      "respuestaUrl": "Ejemplo de texto",
+      "preparadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "preparadaEn": "2026-10-20T14:30:00Z",
+      "laPreparoQuienConsulta": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La respuesta preparada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-prepararRespuestaDeRequerimiento",
     "servicio": "cumplimiento",
     "metodo": "POST",
     "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
-    "operationId": "responderRequerimientoDeAutoridad",
+    "operationId": "prepararRespuestaDeRequerimiento",
     "modulo": "cumplimiento",
     "cu": null,
-    "proposito": "Responder un requerimiento de autoridad",
-    "explicacionNegocio": "Se responde siempre, dentro o fuera de plazo; el plazo y el numero de oficio son los registrados, nunca los del cliente. Fuera de plazo abre hallazgo. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige el rol OFICIAL_CUMPLIMIENTO.",
-    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `responderRequerimientoDeAutoridad`.",
+    "proposito": "Preparar la respuesta a un requerimiento de autoridad",
+    "explicacionNegocio": "Deja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `prepararRespuestaDeRequerimiento`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
     "sensible": false,
@@ -17316,7 +17479,7 @@
         "esquema": "cumplimiento",
         "tabla": "umbral_reporte_uif",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `responderRequerimientoDeAutoridad`.",
+        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `prepararRespuestaDeRequerimiento`.",
         "principal": true,
         "auditoria": false
       },
@@ -17381,7 +17544,112 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-aprobarRespuestaDeRequerimiento",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/uif/requerimientos/{requerimientoId}/respuesta/aprobacion",
+    "operationId": "aprobarRespuestaDeRequerimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Aprobar la respuesta que preparo otra persona",
+    "explicacionNegocio": "La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `aprobarRespuestaDeRequerimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `aprobarRespuestaDeRequerimiento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRespuestaRequerimiento",
+      "campos": [
+        {
+          "nombre": "respuestaUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 255",
+          "descripcion": "Campo respuestaUrl de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRequerimientoDeAutoridad",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requerimientoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "respuestaUrl": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Ya estaba registrado (reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Registrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_APROBAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -29874,7 +30142,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Todos los grupos, para el backoffice",
-    "explicacionNegocio": "Solo lectura. Para quien opera la plataforma (ADMIN_PLATAFORMA) o la audita (AUDITORIA_LEER). Datos del grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200). Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).",
+    "explicacionNegocio": "Solo lectura. Exige AUDITORIA_LEER, que tiene quien opera la plataforma y quien la audita. Datos del grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200). Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarGruposDeBackoffice`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -33010,7 +33278,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)",
-    "explicacionNegocio": "[CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo), cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige `ADMIN_PLATAFORMA`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos) y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.",
+    "explicacionNegocio": "[CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo), cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige `OBLIGACIONES_GENERAR`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos) y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarCalendarioDeAportes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -33814,7 +34082,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Aceptar o rechazar una solicitud de ingreso",
-    "explicacionNegocio": "Quien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.",
+    "explicacionNegocio": "Quien decide es el organizador del grupo o backoffice (SOLICITUD_INGRESO_RESOLVER), si no participa ni organiza ese grupo: sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `decidirSolicitudDeIngreso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -41794,7 +42062,15 @@
         ],
         "motivo": "Ejemplo de texto",
         "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "propuestaEn": "2026-10-20T14:30:00Z"
+        "propuestaPorNombre": "Ejemplo de texto",
+        "propuestaEn": "2026-10-20T14:30:00Z",
+        "venceEn": "2026-10-20T14:30:00Z",
+        "recibirian": [
+          {}
+        ],
+        "permisosDeRiesgo": [
+          {}
+        ]
       }
     ],
     "decisiones": [
@@ -41835,7 +42111,7 @@
     "modulo": "Roles",
     "cu": null,
     "proposito": "Aprobar la solicitud de otra persona y aplicar el cambio",
-    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.",
+    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol, y que quienes lo tienen sean los mismos que en `recibirian`: si cambiaron, se rechaza con AP-CU135-15 y hay que pedirlo de nuevo.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarSolicitudDeRol`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -44358,7 +44634,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
-    "explicacionNegocio": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
+    "explicacionNegocio": "`motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo al titular y a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. Los demas operadores ven la medida, su causal, su etapa y sus plazos.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarExpedienteDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -64243,7 +64519,7 @@
     "modulo": "organizador",
     "cu": null,
     "proposito": "Encender la regla",
-    "explicacionNegocio": "Se revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas.",
+    "explicacionNegocio": "Se revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas. La enciende otra persona que quien la definio (R-ORG-09): si es la misma, 422 AP-CU95-07 y la regla sigue apagada.",
     "explicacionSistema": "Servicio `organizador`; contrato `servicios/organizador/src/main/resources/openapi/organizador.yaml`, operación `activarRegla`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -79171,7 +79447,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Poner en vigencia un tarifario cuyo preaviso ya se cumplio",
-    "explicacionNegocio": "Poner en vigencia un tarifario cuyo preaviso ya se cumplio",
+    "explicacionNegocio": "Lo hace otra persona que quien lo publico (R-TAR-30): si es la misma, 422 AP-CU34-08 y nada cambia.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `ponerTarifarioVigente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

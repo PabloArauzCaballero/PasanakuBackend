@@ -110,7 +110,7 @@ final class ArmadoDeOla3 {
                 Reloj.delSistema(),
                 DIAS_PARA_COMUNICAR,
                 PLAZO_DE_CAPACITACION,
-                PoliticaDeCarril.ROLES_INCOMPATIBLES);
+                bo.aportaya.cumplimiento.dominio.FuncionesOperativas.QUE_NO_EJERCE_EL_OFICIAL);
         BaseDeCumplimiento.reclamoCU = new CU52AtenderReclamo(
                 datos,
                 reclamos,

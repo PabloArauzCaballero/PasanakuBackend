@@ -179,7 +179,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     }
 
     @Override
-    @Permiso("ANALISTA_CUMPLIMIENTO")
+    @Permiso("DILIGENCIA_ELEVAR")
     public ResponseEntity<bo.aportaya.cumplimiento.web.generado.modelo.SalidaDiligencia> elevarDiligencia(
             UUID idempotencyKey,
             UUID usuarioId,
@@ -188,7 +188,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     }
 
     @Override
-    @Permiso("ANALISTA_CUMPLIMIENTO")
+    @Permiso("DILIGENCIA_CONFIRMAR")
     public ResponseEntity<bo.aportaya.cumplimiento.web.generado.modelo.SalidaDiligencia>
             confirmarSegundaRevisionDiligencia(UUID idempotencyKey, UUID diligenciaId) {
         return adhesion.confirmarSegundaRevision(diligenciaId);
@@ -274,7 +274,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     }
 
     @Override
-    @Permiso("RESPONSABLE_SEGURIDAD")
+    @Permiso("INCIDENTE_TITULARES_NOTIFICAR")
     public ResponseEntity<Void> notificarTitulares(UUID incidenteId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
         cu55.notificarTitulares(incidenteId, sesion.actual());

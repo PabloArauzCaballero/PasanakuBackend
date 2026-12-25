@@ -57,7 +57,7 @@ class FixturaDeTarifas {
         return tarifarioBorrador(codigo, monedaBase);
     }
 
-    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado exige. */
+    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado y R-TAR-30 exigen. */
     void activar(UUID tarifarioId) {
         dsl.execute(
                 """
@@ -66,9 +66,13 @@ class FixturaDeTarifas {
                        vigente_desde = now() - interval '1 day',
                        publicado_en = now() - interval '1 day',
                        url_publicacion = 'https://aportaya.test/tarifario',
-                       hash_documento = repeat('a', 64)
+                       hash_documento = repeat('a', 64),
+                       aprobado_por = ?,
+                       puesto_vigente_por = ?
                  WHERE id = ?
                 """,
+                usuario(),
+                usuario(),
                 tarifarioId);
     }
 

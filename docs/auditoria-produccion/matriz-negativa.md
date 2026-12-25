@@ -106,7 +106,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
 | cumplimiento | reportarIncidente | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona |
 | cumplimiento | notificarTitulares | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona) |
-| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
+| cumplimiento | prepararRespuestaDeRequerimiento | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
 | cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
 | cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
 | erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |

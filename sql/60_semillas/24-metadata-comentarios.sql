@@ -2093,6 +2093,9 @@ COMMENT ON COLUMN organizador.regla_automatizacion.accion IS '[NEGOCIO] Atributo
 COMMENT ON COLUMN organizador.regla_automatizacion.requiere_confirmacion_humana IS '[NEGOCIO] Atributo que representa requiere confirmacion humana en el modelo de `regla_automatizacion`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.regla_automatizacion.prioridad IS '[NEGOCIO] Atributo que representa prioridad en el modelo de `regla_automatizacion`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.regla_automatizacion.activa IS '[NEGOCIO] Indicador booleano que determina si la entidad se encuentra actualmente operativa. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN organizador.regla_automatizacion.definida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN organizador.regla_automatizacion.activada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN organizador.regla_automatizacion.activada_en IS '[NEGOCIO] Marca temporal o fecha de activada en `regla_automatizacion`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE organizador.tarea_automatizada IS '[NEGOCIO] Una instancia concreta de trabajo programada por una regla.. Hace visible lo que el sistema va a hacer **antes de hacerlo**. `tareasPendientes()` es la agenda del organizador digital, y en modo `SOLO_SUGIERE` es literalmente la lista de sugerencias que el humano revisa.
 
 `REQUIERE_APROBACION` como estado materializa el freno: la tarea está lista, sabe qué hacer, y espera el visto bueno. [SISTEMA] Esquema `organizador`, servicio dueño `organizador`.';
@@ -3407,6 +3410,7 @@ COMMENT ON COLUMN catalogo.tarifario.hash_documento IS '[NEGOCIO] Resumen cripto
 COMMENT ON COLUMN catalogo.tarifario.tarifario_anterior_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `tarifario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `tarifario`.';
 COMMENT ON COLUMN catalogo.tarifario.aprobado_por IS '[NEGOCIO] Identificador del usuario con facultades que autorizó la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN catalogo.tarifario.acta_aprobacion IS '[NEGOCIO] Atributo que representa acta aprobacion en el modelo de `tarifario`. [SISTEMA] varchar(80), opcional.';
+COMMENT ON COLUMN catalogo.tarifario.puesto_vigente_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE tarifas.politica_redondeo IS '[NEGOCIO] Cómo se redondea el resultado del cálculo.. En Bolivia el circulante mínimo práctico es Bs 0,10. Un cálculo de 0,3 % sobre Bs 5.437 da Bs 16,311, y hay que decidir —una vez, de forma explícita y auditable— si eso es 16,30 o 16,40. Sin política, cada desarrollador redondea distinto y aparecen diferencias de centavos que rompen conciliaciones. [SISTEMA] Esquema `tarifas`, servicio dueño `tarifas`.';
 COMMENT ON COLUMN tarifas.politica_redondeo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
@@ -4131,6 +4135,8 @@ COMMENT ON TABLE cumplimiento.requerimiento_autoridad IS '[NEGOCIO] Cada oficio 
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.usuario_afectado_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.bloqueo_saldo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `bloqueo_saldo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `bloqueo_saldo`, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respondido_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.autoridad IS '[NEGOCIO] Atributo que representa autoridad en el modelo de `requerimiento_autoridad`. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.numero_oficio IS '[NEGOCIO] Numeración secuencial o identificador numérico de oficio. [SISTEMA] varchar(60), obligatoria (NOT NULL), restricción UNIQUE.';
@@ -4141,6 +4147,7 @@ COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.documento_url IS '[NEGOCI
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.hash_documento IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de documento. [SISTEMA] varchar(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respuesta_url IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a respuesta. [SISTEMA] varchar(255), opcional.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_en IS '[NEGOCIO] Marca temporal o fecha de preparada en `requerimiento_autoridad`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respondido_en IS '[NEGOCIO] Marca temporal o fecha de respondido en `requerimiento_autoridad`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE cumplimiento.contrato_adhesion IS '[NEGOCIO] El contrato modelo y la prueba de que cada usuario lo aceptó.. Los contratos de adhesión de servicios financieros tienen forma reglada y suelen requerir registro previo ante el supervisor. El modelo guarda versión, hash, número de registro y vigencia.
 

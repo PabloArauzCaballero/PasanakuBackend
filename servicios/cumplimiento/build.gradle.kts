@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.micrometer)
 
     testImplementation(project(":plataforma:comun-pruebas"))
+    testImplementation(testFixtures(project(":plataforma:comun-web")))
     testImplementation(libs.spring.boot.jdbc)
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
 }

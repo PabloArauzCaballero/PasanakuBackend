@@ -46,7 +46,7 @@ describe('menú del backoffice', () => {
   it('límite: la entrada lleva a la primera pestaña que la sesión puede abrir, no a una fija', () => {
     expect(destinoDe(entrada('publicidad'), sesion(['PUBLICIDAD_MODERAR']))).toBe('/publicidad/moderacion')
     expect(destinoDe(entrada('operacion'), sesion(['RECLAMO_VER']))).toBe('/operacion/reclamos')
-    expect(destinoDe(entrada('operacion'), sesion(['ADMIN_PLATAFORMA']))).toBe('/admisiones')
+    expect(destinoDe(entrada('operacion'), sesion(['SOLICITUD_INGRESO_RESOLVER']))).toBe('/admisiones')
     // Un grupo con una sola pantalla posible queda con esa sola.
     const riesgo = pantallasVisibles(entrada('cumplimiento'), sesion(['RESPONSABLE_SEGURIDAD'], 'RESPONSABLE_SEGURIDAD')).find((p) => p.grupo)
     expect(riesgo?.grupo?.map((h) => h.texto)).toEqual(['Incidentes de seguridad'])
@@ -67,7 +67,8 @@ describe('menú del backoffice', () => {
     // `ver:operacion` por CUSTODIA_CONCILIAR, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
     expect(textos(sesion(['CUSTODIA_CONCILIAR']))).toEqual([])
     // Con AUDITORIA_LEER abre custodia y cierres, que son de Operación: no aparece una «Contabilidad» que no tiene.
-    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación'])
+    // Y Configuración, por Reportes.
+    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación', 'Configuración'])
     expect(cumple([{ permisos: [], roles: [] }], sesion(['CUSTODIA_CONCILIAR']))).toBe(false)
     expect(cumple([{ roles: ['PLATAFORMA'] }], sesion([], ''))).toBe(false)
   })

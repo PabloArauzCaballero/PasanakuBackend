@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS organizador.regla_automatizacion (
   requiere_confirmacion_humana       BOOLEAN DEFAULT FALSE NOT NULL,
   prioridad                          SMALLINT NOT NULL,
   activa                             BOOLEAN DEFAULT FALSE NOT NULL,
+  definida_por                       UUID,
+  activada_por                       UUID,
+  activada_en                        TIMESTAMPTZ,
   CONSTRAINT pk_regla_automatizacion PRIMARY KEY (id),
   CONSTRAINT ck_regla_automatizacion_disparador CHECK (disparador IN ('CRON', 'EVENTO')),
   CONSTRAINT ck_regla_automatizacion_accion CHECK (accion IN ('APLICAR_MORA', 'EJECUTAR_ENTREGA', 'ENVIAR_RECORDATORIO', 'ESCALAR_COBRANZA', 'GENERAR_COBROS', 'LIQUIDAR_PERIODO'))

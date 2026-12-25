@@ -46,7 +46,9 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 4. Si algún permiso es de riesgo `ALTO` o `CRÍTICO`, **no** crea el rol: escribe una
    solicitud `PENDIENTE` y deja `identidad.rol_solicitado`. Responde 202.
 5. Otra persona abre la solicitud, la aprueba o la rechaza con su segundo factor y su motivo.
-   Al aprobar se vuelven a comprobar todas las reglas y recién ahí se escribe el rol.
+   Al aprobar se vuelven a comprobar todas las reglas y recién ahí se escribe el rol. La bandeja dice quién
+   lo pide, qué personas recibirían los permisos y cuáles son de riesgo alto; si esas personas cambiaron desde
+   el pedido, la aprobación se rechaza y se pide de nuevo.
 6. Editar sigue el mismo camino: el nombre, la descripción y los permisos cambian; el código
    no. Solo **agregar** permisos de riesgo `ALTO` o `CRÍTICO` exige cuatro ojos; quitar
    permisos nunca.
@@ -66,6 +68,8 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | El rol tiene titulares vigentes y se quiere retirar | 422 `CON_ASIGNACIONES_VIGENTES`: se revocan primero |
 | Quien propuso intenta resolver su propia solicitud | 422 `APROBADOR_ES_EL_PROPONENTE`; la base también lo impide |
 | Sin evidencia de step-up válida o ya usada | 422 `STEP_UP_REQUERIDO`; no se escribe nada |
+| Alguien recibe o pierde el rol mientras se espera la aprobación de un permiso nuevo | 422 `SOLICITUD_DESACTUALIZADA`; no se escribe nada |
+| Un pedido de asignación venció y se vuelve a pedir | El viejo queda `VENCIDA` y el nuevo lo reemplaza |
 | Dos personas resuelven la misma solicitud a la vez | Gana una; la otra recibe `SOLICITUD_YA_RESUELTA` |
 
 ## Postcondiciones
@@ -124,8 +128,8 @@ const ERRORES_CU135 = {
 | `APROBADOR_ES_EL_PROPONENTE` | Quien propuso intentó resolver |
 | `ASIGNADO_QUEDARIA_EN_CONFLICTO` | Un titular vigente quedaría con un par incompatible |
 | `SOLICITUD_YA_RESUELTA` | La solicitud ya no está pendiente |
-| `SOLICITUD_DESACTUALIZADA` | Pasaron siete días, quien lo pidió ya no está activo, cambiaron los permisos del rol, venció el plazo o la persona ya no está activa |
-| `YA_HAY_OTRA_SOLICITUD` | Hay un pedido del mismo rol para la misma persona con otro plazo u otra justificación, o vencido |
+| `SOLICITUD_DESACTUALIZADA` | Pasaron siete días, quien lo pidió ya no está activo, cambiaron los permisos del rol o quienes lo tienen, venció el plazo o la persona ya no está activa |
+| `YA_HAY_OTRA_SOLICITUD` | Hay un pedido del mismo rol para la misma persona con otro plazo u otra justificación |
 | `TITULAR_DEL_ROL` | Quien tiene el rol propone o aprueba sumarle permisos |
 | `APROBADOR_SIN_CONFIRMAR` | Quien aprueba debe su acceso solo a quien pide, y ningún tercero lo confirmó |
 
@@ -198,6 +202,31 @@ Entonces se rechaza con ASIGNADO_QUEDARIA_EN_CONFLICTO
 Dado un rol personalizado con un titular vigente
 Cuando se intenta retirarlo
 Entonces se rechaza con CON_ASIGNACIONES_VIGENTES y sin titulares queda retirado y no se asigna mas
+
+# Accesos y segregación de funciones (ADR-095)
+Dado un rol con una persona
+Cuando se pide sumarle un permiso critico
+Entonces el pedido dice quien lo pide, quien lo recibe y cual es
+
+Dado un permiso pedido para un rol
+Cuando otra persona recibe el rol en la espera
+Entonces no se aprueba; con los mismos titulares, si
+
+Dado un pedido con un titular
+Cuando a esa persona le revocan el rol
+Entonces tampoco se aprueba
+
+Dado un pedido vencido
+Cuando la misma persona lo vuelve a pedir
+Entonces lo reemplaza sin esperar a nadie
+
+Dada una aprobacion en curso
+Cuando a la vez se da ese rol en el acto
+Entonces no lo recibe nadie que quien aprueba no vio
+
+Dado el rol que se esta dando
+Cuando a la vez se aprueba sumarle un permiso critico
+Entonces la aprobacion se rechaza entera
 ```
 
 ## Ver también

@@ -632,7 +632,8 @@ PARTICIONADAS = {
 # fila existente queda invalida.
 CK_AMPLIADOS = {
     # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
-    "solicitud_cambio_rol": ["tipo"],
+    # VENCIDA: nadie la resolvio a tiempo y un pedido nuevo la reemplazo.
+    "solicitud_cambio_rol": ["tipo", "estado"],
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
     "reconfirmacion_de_autor": ["documento_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta

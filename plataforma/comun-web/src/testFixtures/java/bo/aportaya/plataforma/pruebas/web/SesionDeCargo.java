@@ -27,7 +27,8 @@ public final class SesionDeCargo {
         return Sesiones.de(Sesiones.USUARIO, "BACKOFFICE", permisosDe(cargo).toArray(String[]::new));
     }
 
-    private static List<String> permisosDe(String cargo) {
+    /** Lo que la siembra le da a ese cargo, con su propio codigo. */
+    public static List<String> permisosDe(String cargo) {
         List<String> permisos = new ArrayList<>();
         try {
             for (JsonNode bloque :

@@ -179,11 +179,14 @@ final class TarifasReal {
     static String tarifario(DSLContext dsl, String hecho, String tasa) {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         UUID tarifario = UUID.randomUUID();
+        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-30).
         dsl.execute(
                 """
                 INSERT INTO catalogo.tarifario
-                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso)
-                VALUES (?, ?, 1, 'Sintetico', 'BORRADOR', 'BOB', now(), 30)
+                    (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso, publicado_en,
+                     url_publicacion, hash_documento)
+                VALUES (?, ?, 1, 'Sintetico', 'VIGENTE', 'BOB', now() - interval '1 day', 30,
+                        now() - interval '1 day', 'https://aportaya.test/tarifario', repeat('a', 64))
                 """,
                 tarifario,
                 "REAL-" + sufijo);
@@ -228,15 +231,6 @@ final class TarifasReal {
                 "REAL-" + sufijo,
                 "4R" + sufijo,
                 tasa);
-        dsl.execute(
-                """
-                UPDATE catalogo.tarifario
-                   SET estado = 'VIGENTE', vigente_desde = now() - interval '1 day',
-                       publicado_en = now() - interval '1 day', url_publicacion = 'https://aportaya.test/tarifario',
-                       hash_documento = repeat('a', 64)
-                 WHERE id = ?
-                """,
-                tarifario);
         return "REAL-" + sufijo;
     }
 

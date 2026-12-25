@@ -381,6 +381,9 @@ entity "regla_automatizacion" as reglaauto {
   requiere_confirmacion_humana : BOOLEAN
   prioridad : SMALLINT
   activa : BOOLEAN
+  # definida_por : UUID <<FK, NULL>>
+  # activada_por : UUID <<FK, NULL>>
+  activada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "tarea_automatizada" as tarea {

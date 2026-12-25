@@ -156,18 +156,18 @@ class AccionesDeCumplimientoWebTest {
     }
 
     @Test
-    @DisplayName("201: el oficial responde un requerimiento solo con la URL de la respuesta")
+    @DisplayName("201: se prepara la respuesta de un requerimiento solo con su URL")
     void responde() throws Exception {
-        when(acciones.responderRequerimiento(eq(ID), eq("https://oficios.bo/r/1"), any()))
+        when(acciones.prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any()))
                 .thenReturn(new Resultado<>(ID, true));
 
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.requerimientoId").value(ID.toString()));
-        verify(acciones).responderRequerimiento(eq(ID), eq("https://oficios.bo/r/1"), any());
+        verify(acciones).prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any());
     }
 
     @Test
@@ -176,7 +176,7 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"plazoRespuesta\":\"2099-01-01T00:00:00Z\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(acciones);
     }

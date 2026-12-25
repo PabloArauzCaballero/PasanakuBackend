@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RequerimientoEnLista } from 'clientes/angular/cumplimiento'
 import type { Bandeja } from '../compartido/bandeja-por-cursor'
 import { asentar, bandejaDe, filasDe, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
+import { avisoDePlazo } from '../dominio/cu45-requerimientos'
 import { BandejaDeRequerimientos } from './bandeja-de-requerimientos'
 
 const URL = `${GW}/uif/requerimientos`
@@ -17,8 +18,8 @@ const REQ = {
 }
 
 describe('BandejaDeRequerimientos · CU-45 listarRequerimientosDeAutoridad', () => {
-  it('correcto: filas del contrato; la persona alcanzada no se muestra; acciones solo para el rol OFICIAL_CUMPLIMIENTO', async () => {
-    const { fixture, http } = montar(BandejaDeRequerimientos, ['AUDITORIA_LEER'], 'OFICIAL_CUMPLIMIENTO')
+  it('correcto: filas del contrato; la persona alcanzada no se muestra; acciones solo con su permiso', async () => {
+    const { fixture, http } = montar(BandejaDeRequerimientos, ['AUDITORIA_LEER', 'REQUERIMIENTO_AUTORIDAD_GESTIONAR'], 'OFICIAL_CUMPLIMIENTO')
     const pedido = http.expectOne((r) => r.url === URL)
     expect(pedido.request.params.get('limite')).toBe('25')
     pedido.flush({ items: [REQ], proximoAntesDe: REQ.fechaRecepcion, proximoAntesDeId: REQ.requerimientoId })
@@ -29,12 +30,12 @@ describe('BandejaDeRequerimientos · CU-45 listarRequerimientosDeAutoridad', () 
     http.verify()
   })
 
-  it('con AUDITORIA_LEER sin el rol, se lee pero no se registra ni se responde', async () => {
+  it('con AUDITORIA_LEER se lee, pero no se registra, ni se prepara, ni se aprueba', async () => {
     const { fixture, http } = montar(BandejaDeRequerimientos, ['AUDITORIA_LEER'], 'AUDITOR_INTERNO')
     http.expectOne((r) => r.url === URL).flush({ items: [REQ] })
     await asentar(fixture)
     expect(textoDe(fixture)).not.toContain('Registrar un requerimiento')
-    expect(fixture.nativeElement.querySelector('ap-responder-requerimiento')).toBeNull()
+    expect(fixture.nativeElement.querySelector('ap-preparar-respuesta, ap-aprobar-respuesta')).toBeNull()
   })
 
   it('límite: vacío con su porqué; el filtro de estado viaja al servidor', async () => {
@@ -62,14 +63,32 @@ describe('BandejaDeRequerimientos · CU-45 listarRequerimientosDeAutoridad', () 
     expect(textoDe(fixture)).toContain('El filtro de la lista no es válido')
   })
 
-  it('acción de fila «Responder»: abre la respuesta del oficio; un oficio respondido no la ofrece', async () => {
-    const { fixture, http } = montar(BandejaDeRequerimientos, [], 'OFICIAL_CUMPLIMIENTO')
-    http.expectOne((r) => r.url === URL).flush({ items: [REQ, { ...REQ, requerimientoId: 'r-2', numeroOficio: 'OF-2026-115', estado: 'RESPONDIDO' }] })
+  const boton = (f: { nativeElement: HTMLElement }, nombre: string) => f.nativeElement.querySelector<HTMLButtonElement>(`[aria-label="${nombre}"]`)
+
+  it('acciones de fila: sin respuesta se prepara; preparada se aprueba o se cambia; respondida, nada', async () => {
+    const { fixture, http } = montar(BandejaDeRequerimientos, ['REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'REQUERIMIENTO_AUTORIDAD_APROBAR'], 'OFICIAL_CUMPLIMIENTO')
+    http.expectOne((r) => r.url === URL).flush({
+      items: [REQ, { ...REQ, requerimientoId: 'r-2', numeroOficio: 'OF-2', estado: 'EN_PROCESO', preparadaPor: 'usr-9' }, { ...REQ, requerimientoId: 'r-3', numeroOficio: 'OF-3', estado: 'RESPONDIDO', preparadaPor: 'usr-9' }],
+    })
     await asentar(fixture)
-    expect(fixture.nativeElement.querySelector('[aria-label="Responder el oficio OF-2026-115"]')).toBeNull()
-    ;(fixture.nativeElement.querySelector('[aria-label="Responder el oficio OF-2026-114"]') as HTMLButtonElement).click()
+    expect(textoDe(fixture)).toContain('Falta aprobar')
+    expect(boton(fixture, 'Revisar y aprobar la respuesta al oficio OF-2026-114')).toBeNull()
+    expect(boton(fixture, 'Revisar y aprobar la respuesta al oficio OF-2')).not.toBeNull()
+    expect(boton(fixture, 'Cambiar respuesta al oficio OF-2')).not.toBeNull()
+    expect(boton(fixture, 'Cambiar respuesta al oficio OF-3')).toBeNull()
+    boton(fixture, 'Preparar respuesta al oficio OF-2026-114')!.click()
     fixture.detectChanges()
     expect(fixture.componentInstance['elegido']()?.numeroOficio).toBe('OF-2026-114')
     expect(textoDe(fixture)).not.toMatch(/Editar|Eliminar/)
+  })
+
+  it('el plazo avisa: vencido, menos de un día, dos días; lejos o respondido no dice nada', () => {
+    const ahora = Date.parse('2026-12-25T12:00:00Z')
+    const con = (plazoRespuesta: string, estado = 'RECIBIDO') => avisoDePlazo({ ...REQ, plazoRespuesta, estado } as RequerimientoEnLista, ahora)?.texto
+    expect(con('2026-12-25T11:59:00Z')).toBe('Vencido')
+    expect(con('2026-12-26T11:59:00Z')).toBe('Vence en menos de un día')
+    expect(con('2026-12-27T12:00:00Z')).toBe('Vence en 2 días')
+    expect(con('2026-12-30T12:00:00Z')).toBeUndefined()
+    expect(con('2026-12-20T12:00:00Z', 'RESPONDIDO')).toBeUndefined()
   })
 })

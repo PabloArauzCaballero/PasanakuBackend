@@ -68,13 +68,14 @@ class CU45RechazosTest extends BaseDeCumplimiento {
                         """
                         INSERT INTO cumplimiento.requerimiento_autoridad
                             (usuario_afectado_id, autoridad, numero_oficio, plazo_respuesta, alcance,
-                             documento_url, hash_documento, estado)
-                        VALUES (?, 'FISCALIA', ?, now() + interval '5 days', ?, 'https://x', ?, 'RECIBIDO')
+                             documento_url, hash_documento, estado, registrado_por)
+                        VALUES (?, 'FISCALIA', ?, now() + interval '5 days', ?, 'https://x', ?, 'RECIBIDO', ?)
                         """,
                         afectado,
                         oficio,
                         ALCANCE,
-                        HASH))
+                        HASH,
+                        ctx.usuarioId()))
                 .contains("uq_requerimiento_autoridad_numero_oficio");
 
         assertThat(contar(
