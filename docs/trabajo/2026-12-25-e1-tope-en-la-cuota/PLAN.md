@@ -9,11 +9,11 @@
 - Ambigüedades: ninguna.
 
 ## H1 — La cuota también se corta
-**CA:** Dado un pedido que pasó su plazo, cuando la cuota se destraba o la billetera contesta, entonces no hay pago, y repetir con la misma clave paga una vez. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un pedido que pasó su plazo, cuando la cuota se destraba o la billetera contesta, entonces no hay pago, y repetir con la misma clave paga una vez. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La prueba
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Cuota trabada y saldo lento | Ningún pago; repetir paga una vez | `*CU21TopeDeDuracion*` | TODO |
-| H1.S1.M2 | Regresión | 0 fallas | `aportes`, `testBarrido` | TODO |
+| H1.S1.M1 | Cuota trabada y saldo lento | Ningún pago; repetir paga una vez | `*CU21TopeDeDuracion*` | HECHO |
+| H1.S1.M2 | Regresión | 0 fallas | `aportes`, `testBarrido` | HECHO |
