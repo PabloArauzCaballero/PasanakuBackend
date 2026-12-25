@@ -8,7 +8,7 @@ import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { montoComoSeVe } from '../comun/como-se-ve'
-import { pendientesDe, seRechaza, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
+import { esMia, pendientesDe, seRetira, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
 import { TarjetaDePendiente } from './tarjeta-de-pendiente'
 import { textosPorAutorizar, type TextosDeClase } from './textos'
 
@@ -31,15 +31,15 @@ const MOTIVO_MINIMO = 20
     } @else {
       <ul>
         @for (p of items(); track p.id) {
-          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRechazo]="seRechaza()" [conRetiro]="clase() === 'reversos'" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
+          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRetiro]="seRetira()" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
         }
       </ul>
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }
     }
     <ap-dialogo-de-confirmacion [titulo]="c().confirmar?.titulo ?? t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
-    <ap-dialogo [titulo]="t.rechazo.titulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
-      <p class="separado">{{ c().alRechazar ?? t.rechazo.texto }}</p>
-      <ap-area-de-texto [etiqueta]="t.rechazo.motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
+    <ap-dialogo [titulo]="r().titulo" [textoDeConfirmar]="r().boton" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
+      <p class="separado">{{ c().alRechazar }}</p>
+      <ap-area-de-texto [etiqueta]="r().motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
     </ap-dialogo>
   `,
   styles: `
@@ -59,7 +59,7 @@ export class SeccionDePendientes implements OnInit {
   private servicio!: ReturnType<typeof pendientesDe>
   protected readonly t = textosPorAutorizar
   protected readonly c = computed((): TextosDeClase => this.t.clases[this.clase()])
-  protected readonly seRechaza = computed(() => seRechaza(this.clase()))
+  protected readonly seRetira = computed(() => seRetira(this.clase()))
   protected readonly items = signal<readonly Pendiente[] | null>(null)
   protected readonly siguiente = signal<Cursor | null>(null)
   protected readonly fallo = signal<ErrorTraducido | null>(null)
@@ -72,6 +72,8 @@ export class SeccionDePendientes implements OnInit {
   protected readonly motivo = signal('')
   protected readonly faltaMotivo = signal(false)
   private readonly elegido = signal<Pendiente | null>(null)
+  /** Retirar lo propio y rechazar lo ajeno son el mismo acto con otras palabras. */
+  protected readonly r = computed(() => (esMia(this.elegido()) ? this.t.retiro : this.t.rechazo))
   protected readonly descripcion = computed(() => {
     const p = this.elegido()
     if (!p) return ''
@@ -128,7 +130,7 @@ export class SeccionDePendientes implements OnInit {
   protected async rechazar(): Promise<void> {
     const motivo = this.motivo().trim()
     this.faltaMotivo.set(motivo.length < MOTIVO_MINIMO)
-    if (!this.faltaMotivo()) await this.resolver((p) => this.servicio.rechazar(p, motivo), this.t.rechazado)
+    if (!this.faltaMotivo()) await this.resolver((p) => this.servicio.rechazar(p, motivo), this.r().listo)
   }
 
   /** Un acto por vez. Si falla, la tarjeta dice por qué y sigue ahí; si sale, se va de la lista. */

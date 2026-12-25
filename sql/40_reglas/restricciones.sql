@@ -1285,6 +1285,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_pago_salida
   ON historial_estado_pago (pago_id, estado_anterior);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
+
+-- R-BIL-52 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez.
+ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
+ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
+ALTER TABLE historial_estado_reembolso
+  ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
+      estado_anterior <> 'RECHAZADO' AND (estado_nuevo <> 'RECHAZADO' OR motivo IS NOT NULL)
+  );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_webhook_salida
@@ -1781,6 +1790,27 @@ DROP TRIGGER IF EXISTS tg_devolucion_ajena ON devolucion_comision;
 CREATE TRIGGER tg_devolucion_ajena
   BEFORE INSERT OR UPDATE ON devolucion_comision
   FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_devolucion_ajena();
+
+-- R-TAR-25 · una devolución rechazada dice quién y por qué, y no cambia más (condición 160). Se puede pedir otra.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_rechazo;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_rechazo;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_rechazo CHECK (
+      (estado = 'RECHAZADA') = (rechazada_por IS NOT NULL)
+      AND (estado <> 'RECHAZADA'
+           OR (motivo_rechazo IS NOT NULL AND rechazada_en IS NOT NULL AND autorizada_por IS NULL))
+  );
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_rechazada_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-TAR-25: la devolucion % esta rechazada y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_rechazada_final ON devolucion_comision;
+DROP TRIGGER IF EXISTS tg_devolucion_rechazada_final ON devolucion_comision;
+CREATE TRIGGER tg_devolucion_rechazada_final
+  BEFORE UPDATE ON devolucion_comision
+  FOR EACH ROW WHEN (OLD.estado = 'RECHAZADA')
+  EXECUTE FUNCTION tarifas.fn_tar_devolucion_rechazada_final();
 
 -- R-TAR-12 · consumidor final: precio con impuestos incluidos
 ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_precio_final;

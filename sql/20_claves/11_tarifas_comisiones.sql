@@ -204,6 +204,11 @@ ALTER TABLE tarifas.devolucion_comision
   ADD CONSTRAINT fk_devolucion_comision_devengo_id
   FOREIGN KEY (devengo_id) REFERENCES tarifas.devengo_comision (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_rechazada_por;
+ALTER TABLE tarifas.devolucion_comision
+  ADD CONSTRAINT fk_devolucion_comision_rechazada_por
+  FOREIGN KEY (rechazada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_reclamo_id;
 ALTER TABLE tarifas.devolucion_comision
   ADD CONSTRAINT fk_devolucion_comision_reclamo_id

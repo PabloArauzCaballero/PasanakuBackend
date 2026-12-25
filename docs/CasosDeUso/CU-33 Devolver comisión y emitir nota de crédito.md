@@ -54,6 +54,9 @@ normas: [SIN, ASFI atención de reclamos]
 | :-: | --- | --- |
 | 2a | Se intenta devolver más de lo cobrado | Rechazo por `R-TAR-11`, al solicitar y otra vez al autorizar |
 | 1a | Quien solicitó intenta autorizar | Rechazo `AP-CU33-04` (`R-TAR-22`); sigue `SOLICITADA` |
+| 1b | La persona del cargo no la aprueba | La rechaza con su motivo: queda `RECHAZADA`, sin plata ni documento, y no cambia más (`R-TAR-25`). Se puede pedir otra |
+| 1c | Quien la pidió se arrepiente | La retira mientras está `SOLICITADA`; no cuenta como firma |
+| 1d | Se autoriza y se rechaza a la vez | Gana una sola; la otra recibe `AP-CU33-05` |
 | 4a | La factura estaba `EMITIDA_OFFLINE` sin enviar | Se envía primero y luego se emite la nota de crédito |
 | 3a | El usuario cerró su billetera | Se devuelve por transferencia bancaria y se documenta |
 | — | Error masivo de tarifa | Se procesa por lote, se abre hallazgo y se comunica proactivamente a los afectados |
@@ -65,6 +68,7 @@ normas: [SIN, ASFI atención de reclamos]
 ## Contrato · `openapi/tarifas.yaml`
 
 `listarDevolucionesPendientes` (5.5.0): lo que espera la segunda firma, con lo cobrado, lo ya devuelto y lo que queda. No autoriza nada: al autorizar se comprueba todo otra vez.
+`rechazarDevolucionDeComision` (5.5.0): la otra salida de `SOLICITADA`, con motivo de 20 letras o más.
 
 ```ts
 export const EntradaCU33 = z.object({
@@ -95,6 +99,7 @@ export const ErroresCU33 = {
   MISMA_PERSONA: 'AP-CU33-04',
   DEVOLUCION_NO_AUTORIZABLE: 'AP-CU33-05',
   BENEFICIARIO_NO_DECIDE: 'AP-CU33-06',
+  MOTIVO_INSUFICIENTE: 'AP-CU33-07',
 } as const
 ```
 
@@ -106,6 +111,7 @@ export const ErroresCU33 = {
 | `MISMA_PERSONA` | Quien solicitó la devolución no la autoriza (`R-TAR-22`) |
 | `BENEFICIARIO_NO_DECIDE` | Quien pagó la comisión recibe la devolución: no la pide ni la autoriza (`R-TAR-24`) |
 | `DEVOLUCION_NO_AUTORIZABLE` | No existe o ya no está `SOLICITADA` |
+| `MOTIVO_INSUFICIENTE` | El rechazo no explica qué pasó |
 
 ## Descomposición atómica
 
@@ -115,6 +121,7 @@ export const ErroresCU33 = {
 | Molécula | `DevolucionRepositorio` | Expediente de la devolución |
 | Molécula | `NotaCreditoRepositorio` | Documento fiscal de corrección |
 | Organismo | `CU33DevolverComision` | Transacción: devolución, asiento de reversa y nota de crédito |
+| Organismo | `CU33RechazarDevolucion` | Transacción: rechazo con motivo y rastro |
 | Página | `POST /comisiones/:devengoId/devoluciones` (solicitar) y `POST /comisiones/devoluciones/:devolucionId/autorizacion` (autorizar) | Traducen y delegan, sin lógica |
 
 ## Eventos, trabajos y permisos
@@ -131,7 +138,7 @@ export const ErroresCU33 = {
 
 ## Restricciones aplicables
 
-`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04` · `R-TAR-18` · `R-TAR-22`
+`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04` · `R-TAR-18` · `R-TAR-22` · `R-TAR-25`
 
 ## Evidencia que deja
 
@@ -169,6 +176,10 @@ Entonces la segunda se rechaza (R-TAR-11) y sigue SOLICITADA
 Dado un devengo cobrado a una persona
 Cuando esa persona pide o autoriza su devolución
 Entonces se rechaza con AP-CU33-06 y no sale plata ni nota de crédito
+
+Dado una devolución SOLICITADA
+Cuando otra persona del cargo la rechaza con su motivo
+Entonces queda RECHAZADA sin nota de crédito ni evento y no cambia más
 ```
 
 ## Ver también

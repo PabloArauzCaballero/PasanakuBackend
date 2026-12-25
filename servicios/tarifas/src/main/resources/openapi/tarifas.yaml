@@ -43,6 +43,7 @@
 #   AP-CU33-04  MISMA_PERSONA          · quien solicito la devolucion no la autoriza (cuatro ojos, R-TAR-22)
 #   AP-CU33-05  DEVOLUCION_NO_AUTORIZABLE · no existe o no esta SOLICITADA
 #   AP-CU33-06  BENEFICIARIO_NO_DECIDE · quien pago la comision no pide ni autoriza su devolucion (R-TAR-24)
+#   AP-CU33-07  MOTIVO_INSUFICIENTE    · el rechazo no explica que paso
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
 #   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
@@ -83,7 +84,7 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes`. Nada de lo existente cambia.
+    5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
 
 
     5.4.0 (2026-12-25) · Quien pago una comision no pide ni autoriza su devolucion: 422 AP-CU33-06 (condicion 105, R-TAR-24). Sin
@@ -329,6 +330,35 @@ paths:
           description: AP-VAL-02 · limite fuera de rango o cursor a medias
         '403':
           description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /comisiones/devoluciones/{devolucionId}/rechazo:
+    post:
+      operationId: rechazarDevolucionDeComision    # CU-33, la otra salida
+      summary: Rechazar o retirar una devolucion de comision pedida
+      description: >-
+        No devuelve plata ni emite documento: queda RECHAZADA con quien, cuando y por que. La rechaza cualquiera con REVERSO_AUTORIZAR
+        que no haya pagado esa comision; quien la pidio puede retirarla y no cuenta como firma. Es final: se pide otra. Repetir el
+        pedido la misma persona responde lo mismo.
+      parameters:
+        - name: devolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '204':
+          description: Rechazada
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU33-05 DEVOLUCION_NO_AUTORIZABLE (inexistente o ya resuelta) · AP-CU33-06 BENEFICIARIO_NO_DECIDE · AP-CU33-07 MOTIVO_INSUFICIENTE
+        '403':
+          description: Sin permiso
         '401':
           description: Sin sesion
 
@@ -876,6 +906,12 @@ components:
           type: [string, 'null']
           format: uuid
           description: presente si se emitio bajo contingencia; lleva su plazo guardado
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
     PaginaDeDevolucionesPendientes:
       type: object
       additionalProperties: false

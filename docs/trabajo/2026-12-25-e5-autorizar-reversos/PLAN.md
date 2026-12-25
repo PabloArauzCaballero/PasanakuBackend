@@ -19,14 +19,16 @@
   de una compra entregada va solo por Soporte, y la de un pago QR espera la confirmación de la persona: sin botón.
 - Ambigüedades: ¿esas dos también las rechaza el servidor? Supuesto: sí debería, porque la pantalla no es barrera (95.6.1).
   Confirmado: también las rechaza el servidor (condición 132, `-h14`).
-- El reembolso y la devolución de comisión no tienen cómo rechazarse: solo se autorizan. A confirmar: orquestadora.
+- El reembolso y la devolución de comisión no tenían cómo rechazarse. Decidido por la orquestadora (condición 160): se agrega acá.
+- El aviso al reclamo o caso de origen cruza servicios: va en rama aparte, con el dato de origen del reembolso. La pantalla lo dice
+  mientras tanto. A confirmar: orquestadora.
 - Lo ya devuelto de una transacción de billetera sale del cálculo único de E11 (condición 135). Falta sumarlo acá cuando suba.
 
 ## H1 — Lo pendiente se ve y se resuelve
 **CA:** Dada una solicitud pendiente, cuando otra persona del cargo abre Reversos, entonces la ve con su importe, motivo,
 solicitante y asiento, y la autoriza o la rechaza.
 **DoD:** suites de los tres servicios y del backoffice, E2E completos, controles; capturas miradas.
-**Estado:** TODO
+**Estado:** A MEDIAS — falta sumar lo ya devuelto por todas las vías (condición 135)
 
 ### H1.S1 — Lecturas
 **CA:** solo con el permiso, paginadas, las más viejas primero, con el motivo por el que esta sesión no puede decidir.
@@ -38,18 +40,21 @@ solicitante y asiento, y la autoriza o la rechaza.
 | H1.S1.M1 | Reversos pendientes con la vista previa del asiento | la vista previa es igual al contra-asiento que se escribe después | prueba de integración → PASS | HECHO |
 | H1.S1.M2 | Devoluciones de comisión pendientes | importe, moneda, motivo y solicitante | prueba de integración → PASS | HECHO |
 | H1.S1.M3 | Reembolsos solicitados | igual | prueba de integración → PASS | HECHO |
+| H1.S1.M4 | Rechazar o retirar un reembolso | final, con motivo y rastro, libera el tope; contra una aprobación simultánea gana uno | `CU19RechazoTest` → PASS | HECHO |
+| H1.S1.M5 | Rechazar o retirar una devolución de comisión | igual | `CU33RechazoTest` → PASS | HECHO |
 
 ### H1.S2 — Pantalla
 **CA:** cargando, vacío, error, sin permiso y «no podés, porque…» resueltos.
 **DoD:** unitarias, axe y E2E.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Lista de pendientes con las tres clases | cada fila dice de qué clase es | unitaria → PASS | TODO |
-| H1.S2.M2 | Autorizar y rechazar con confirmación y sin doble envío | un solo pedido por acto | unitaria + E2E → PASS | TODO |
-| H1.S2.M3 | Pedir un reverso desde una transacción | sin escribir identificadores | unitaria + E2E → PASS | TODO |
-| H1.S2.M4 | Prueba visual | sin recortes, consola limpia | 3 anchos × 2 temas, miradas | TODO |
+| H1.S2.M1 | Lista de pendientes con las tres clases | cada fila dice de qué clase es | unitaria → PASS | HECHO |
+| H1.S2.M2 | Autorizar y rechazar con confirmación y sin doble envío | un solo pedido por acto | unitaria + E2E → PASS | HECHO |
+| H1.S2.M3 | Pedir un reverso desde una transacción | sin escribir identificadores | unitaria + E2E → PASS | DESCARTADO: el backoffice no tiene ninguna lista de transacciones ni el libro de asientos; es una pantalla nueva y va en rama aparte. Lo decidió E5, a confirmar con la orquestadora |
+| H1.S2.M5 | Mostrar lo ya devuelto y lo que queda de una transacción | sale del cálculo único, sin recalcular | unitaria → PASS | TODO: espera la función única (condición 135), que no está en la rama publicada de E11. Tampoco se simuló |
+| H1.S2.M4 | Prueba visual | sin recortes, consola limpia | 3 anchos × 2 temas, miradas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

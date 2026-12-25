@@ -21,7 +21,7 @@ export type TextosDeClase = {
   readonly explica: string
   readonly vacio: string
   readonly confirmar?: { readonly titulo: string; readonly texto: (que: string) => string }
-  readonly alRechazar?: string
+  readonly alRechazar: string
 }
 
 /** Lo que espera a una segunda persona (CU-14, CU-19, CU-33, CU-68, CU-99 y CU-123). */
@@ -29,9 +29,9 @@ export const textosPorAutorizar = {
   titulo: 'Esperan una segunda persona',
   proposito: 'Lo que una persona pidió y no ocurre hasta que otra lo autoriza. Autorizar no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
   clases: {
-    reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.' },
-    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.' },
-    reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.' },
+    reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.', alRechazar: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.' },
+    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.', alRechazar: 'No se devuelve plata ni sale nota de crédito. Es definitivo, pero se puede pedir otra. Si venía de un reclamo, avisá a quien lo atiende: hoy no se entera solo.' },
+    reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.', alRechazar: 'No se devuelve plata y la cuota sigue como está. Es definitivo, pero se puede pedir otro.' },
     proveedores: {
       titulo: 'Proveedores de pago',
       explica: 'Empiezan a recibir cobros cuando los autoriza otra persona.',
@@ -85,8 +85,8 @@ export const textosPorAutorizar = {
     texto: (importe: string) => `Vas a autorizar ${importe}. Queda registrado con tu nombre y no se puede deshacer.`,
     boton: 'Autorizar',
   },
-  rechazo: { titulo: 'Rechazar la solicitud', texto: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.', motivo: 'Por qué la rechazás', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
+  rechazo: { titulo: 'Rechazar la solicitud', boton: 'Rechazar', motivo: 'Por qué la rechazás', listo: 'Listo: quedó rechazado.', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
+  retiro: { titulo: 'Retirar mi pedido', boton: 'Retirar', motivo: 'Por qué lo retirás', listo: 'Listo: retiraste tu pedido.' },
   autorizado: 'Listo: quedó autorizado.',
-  rechazado: 'Listo: quedó rechazado.',
   mas: 'Ver más',
 } as const

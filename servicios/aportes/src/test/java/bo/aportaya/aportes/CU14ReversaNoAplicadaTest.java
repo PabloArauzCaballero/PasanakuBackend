@@ -4,8 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.Resultado;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.TransaccionReversada;
+import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
 import bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafka;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.charset.StandardCharsets;
@@ -110,15 +115,17 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
                 .isEqualTo(c.pago().toString());
         assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
 
-        // Doble de datos: operaciones rechaza el reembolso (no hay caso de uso de rechazo en aportes todavia).
-        dslFixtura.execute(
-                """
-                INSERT INTO aportes.historial_estado_reembolso
-                    (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
-                VALUES (gen_random_uuid(), ?, 'SOLICITADO', 'RECHAZADO', ?, clock_timestamp())
-                """,
+        var rechazo = new CU19RechazarReembolso(
+                new Datos(dsl),
+                new PagoRepositorio(),
+                new RechazoDeReembolsoRepositorio(),
+                new AuditoriaRepositorio(),
+                Reloj.delSistema());
+        transaccion.executeWithoutResult(t -> rechazo.rechazar(
                 solicitud.reembolsoId(),
-                fixtura.usuario());
+                "La transaccion ya se reverso: el reembolso no corresponde.",
+                true,
+                contextoDe(fixtura.usuario())));
         var reentrega = new TransaccionReversada(
                 UUID.randomUUID(),
                 UUID.randomUUID(),

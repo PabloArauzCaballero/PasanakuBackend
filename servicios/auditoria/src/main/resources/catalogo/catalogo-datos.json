@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 259,
+   "columnas": 260,
    "relaciones": 43,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -211,8 +211,8 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 27,
-   "columnas": 356,
-   "relaciones": 61,
+   "columnas": 359,
+   "relaciones": 62,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -1902,7 +1902,8 @@
     "porQue": "La devolución es la única salida legítima de plata que ya entró. Si la aprobación se escribe con UPDATE, una segunda escritura puede cambiar quién aprobó sin dejar rastro. Con el historial append-only y una sola salida por estado (uq_historial_estado_reembolso_salida), dos aprobaciones simultáneas no devuelven la plata dos veces."
    },
    "reglas": [
-    "uq_historial_estado_reembolso_salida"
+    "uq_historial_estado_reembolso_salida",
+    "ck_historial_estado_reembolso_rechazo"
    ],
    "columnas": [
     {
@@ -1968,6 +1969,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -1995,7 +2006,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, reembolso. Reglas nombradas: uq_historial_estado_reembolso_salida.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, reembolso. Reglas nombradas: uq_historial_estado_reembolso_salida, ck_historial_estado_reembolso_rechazo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -62182,6 +62193,16 @@
       "obligatoria": false
      },
      {
+      "columna": "rechazada_por",
+      "tabla": "devolucion_comision",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "usuario_id",
       "tabla": "cuenta_por_cobrar_comision",
       "esquema": "tarifas",
@@ -92445,6 +92466,7 @@
    "reglas": [
     "ck_devolucion_comision_cuatro_ojos",
     "ck_devolucion_comision_autorizante",
+    "ck_devolucion_comision_rechazo",
     "uq_devolucion_comision_clave"
    ],
    "columnas": [
@@ -92597,6 +92619,38 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(100), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de devolucion_comision.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de rechazada en devolucion_comision.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -92650,6 +92704,16 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "rechazada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -92675,7 +92739,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: ck_devolucion_comision_cuatro_ojos, ck_devolucion_comision_autorizante, uq_devolucion_comision_clave.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: ck_devolucion_comision_cuatro_ojos, ck_devolucion_comision_autorizante, ck_devolucion_comision_rechazo, uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

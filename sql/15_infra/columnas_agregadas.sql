@@ -13,6 +13,8 @@ ALTER TABLE aportes.excepcion_conciliacion ADD COLUMN IF NOT EXISTS moneda CHAR(
 COMMENT ON COLUMN aportes.excepcion_conciliacion.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE aportes.extracto_bancario ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.extracto_bancario.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE aportes.historial_estado_reembolso ADD COLUMN IF NOT EXISTS motivo VARCHAR(300);
+COMMENT ON COLUMN aportes.historial_estado_reembolso.motivo IS 'NULL';
 ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS cotizacion_comision_id UUID;
 COMMENT ON COLUMN aportes.orden_cobro.cotizacion_comision_id IS 'NULL';
 ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS monto_comision NUMERIC(14,2) DEFAULT 0 NOT NULL;
@@ -209,6 +211,12 @@ ALTER TABLE tarifas.cotizacion_comision ADD COLUMN IF NOT EXISTS huella_pedido C
 COMMENT ON COLUMN tarifas.cotizacion_comision.huella_pedido IS 'NULL';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS motivo_rechazo VARCHAR(300);
+COMMENT ON COLUMN tarifas.devolucion_comision.motivo_rechazo IS 'NULL';
+ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS rechazada_en TIMESTAMPTZ;
+COMMENT ON COLUMN tarifas.devolucion_comision.rechazada_en IS 'NULL';
+ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS rechazada_por UUID;
+COMMENT ON COLUMN tarifas.devolucion_comision.rechazada_por IS 'FK, NULL';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS solicitada_por UUID;
 COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS 'FK, NULL';
 ALTER TABLE tarifas.liquidacion_ingresos ADD COLUMN IF NOT EXISTS moneda CHAR(3);

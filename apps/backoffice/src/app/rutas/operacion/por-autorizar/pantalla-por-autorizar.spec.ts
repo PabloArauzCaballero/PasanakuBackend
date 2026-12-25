@@ -102,34 +102,64 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
   })
 
   it('límite · con parte en la operación, ni autorizar ni rechazar', async () => {
-    const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'NO_QUEDA' })] })
+    const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'TENES_PARTE' })] })
     expect(texto(f)).toContain('Tenés parte en esta operación')
-    expect(texto(f)).toContain('Este importe es más de lo que queda por devolver.')
     expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
     expect(enTarjeta(f, 'Rechazar')).toBeUndefined()
   })
 
-  it('rechazar exige un motivo de 20 letras; un reembolso y una comisión no lo ofrecen', async () => {
-    const f = await abrir({ reversos: [reverso()], comisiones: [comision()], reembolsos: [reembolso()] })
-    expect([...f.nativeElement.querySelectorAll('ap-tarjeta-de-pendiente button')].filter((b: Element) => b.textContent?.trim() === 'Rechazar')).toHaveLength(1)
+  it('límite · si no queda nada por devolver no se autoriza, pero sí se puede rechazar', async () => {
+    const f = await abrir({ comisiones: [comision({ impedimento: 'NO_QUEDA' })] })
+    expect(texto(f)).toContain('Este importe es más de lo que queda por devolver.')
+    expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
+    expect(enTarjeta(f, 'Rechazar')).toBeDefined()
+  })
+
+  const escribir = (f: ComponentFixture<unknown>, motivo: string) => {
+    const area = (f.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>('dialog[open] textarea')!
+    area.value = motivo
+    area.dispatchEvent(new Event('input'))
+  }
+  const MOTIVO = 'El cobro estaba bien hecho, no corresponde.'
+
+  it.each([
+    ['reversos', { reversos: [reverso()] }, `/billetera/reversos/${ID(1)}/rechazo`, 'se puede volver a pedir'],
+    ['comisiones', { comisiones: [comision()] }, `/comisiones/devoluciones/${ID(4)}/rechazo`, 'avisá a quien lo atiende'],
+    ['reembolsos', { reembolsos: [reembolso()] }, `/pagos/reembolsos/${ID(6)}/rechazo`, 'la cuota sigue como está'],
+  ] as const)('rechazar %s · exige un motivo de 20 letras, dice qué pasa y manda un solo pedido', async (_, cuerpos, ruta, explica) => {
+    const f = await abrir(cuerpos as never)
     enTarjeta(f, 'Rechazar')!.click()
     await asentar(f)
-    const area = f.nativeElement.querySelector('dialog[open] textarea') as HTMLTextAreaElement
-    area.value = 'no va'
-    area.dispatchEvent(new Event('input'))
+    expect(f.nativeElement.querySelector('dialog[open]').textContent).toContain(explica)
+    escribir(f, 'no va')
     enDialogo(f, 'Rechazar').click()
     await asentar(f)
     http.expectNone((r) => r.method === 'POST')
     expect(texto(f)).toContain('Contá por qué, con al menos 20 letras.')
-    area.value = 'El cobro estaba bien hecho, no corresponde.'
-    area.dispatchEvent(new Event('input'))
+    escribir(f, MOTIVO)
+    enDialogo(f, 'Rechazar').click()
     enDialogo(f, 'Rechazar').click()
     await asentar(f)
-    const p = http.expectOne((r) => r.url === `${GW}/billetera/reversos/${ID(1)}/rechazo`)
-    expect(p.request.body).toEqual({ motivo: 'El cobro estaba bien hecho, no corresponde.' })
-    p.flush({ solicitudId: ID(1), estado: 'RECHAZADA' })
+    const p = http.expectOne((r) => r.method === 'POST' && r.url === `${GW}${ruta}`)
+    expect(p.request.body).toEqual({ motivo: MOTIVO })
+    p.flush(null, { status: 204, statusText: 'x' })
     await asentar(f)
     expect(texto(f)).toContain('Listo: quedó rechazado.')
+    expect(f.nativeElement.querySelectorAll('ap-tarjeta-de-pendiente')).toHaveLength(0)
+  })
+
+  it('correcto · lo propio se retira con sus palabras, y si otra persona ganó, lo dice', async () => {
+    const f = await abrir({ reembolsos: [reembolso({ impedimento: 'LA_PEDISTE' })] })
+    expect(enTarjeta(f, 'Rechazar')).toBeUndefined()
+    enTarjeta(f, 'Retirar mi pedido')!.click()
+    await asentar(f)
+    expect(f.nativeElement.querySelector('dialog[open]').textContent).toContain('Por qué lo retirás')
+    escribir(f, MOTIVO)
+    enDialogo(f, 'Retirar').click()
+    await asentar(f)
+    http.expectOne((r) => r.url === `${GW}/pagos/reembolsos/${ID(6)}/rechazo`).flush({ codigo: 'AP-CU19-03', mensaje: 'interno' }, { status: 422, statusText: 'x' })
+    await asentar(f)
+    expect(texto(f)).toContain('Ese reembolso ya se resolvió. Actualizá la lista.')
   })
 
   it('ver más sigue desde el cursor y suma filas', async () => {

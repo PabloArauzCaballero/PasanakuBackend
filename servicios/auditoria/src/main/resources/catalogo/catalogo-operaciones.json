@@ -484,6 +484,100 @@
     }
   },
   {
+    "id": "aportes-rechazarReembolso",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/reembolsos/{reembolsoId}/rechazo",
+    "operationId": "rechazarReembolso",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Rechazar o retirar un reembolso pedido",
+    "explicacionNegocio": "No mueve plata: queda RECHAZADO con quien, cuando y por que, y libera lo que tomaba del pago. Lo rechaza cualquiera con REVERSO_AUTORIZAR; quien lo pidio puede retirarlo con BILLETERA_OPERAR y no cuenta como firma. Es final: se pide otro. Repetir el pedido la misma persona responde lo mismo.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `rechazarReembolso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `rechazarReembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "reembolso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reembolso` al invocar `rechazarReembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Rechazado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-aprobarReembolso",
     "servicio": "aportes",
     "metodo": "POST",
@@ -1288,7 +1382,7 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "EntradaRechazo",
+      "nombre": "EntradaRechazoDeProveedor",
       "campos": [
         {
           "nombre": "motivo",
@@ -80701,6 +80795,92 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin REVERSO_AUTORIZAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-rechazarDevolucionDeComision",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/comisiones/devoluciones/{devolucionId}/rechazo",
+    "operationId": "rechazarDevolucionDeComision",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Rechazar o retirar una devolucion de comision pedida",
+    "explicacionNegocio": "No devuelve plata ni emite documento: queda RECHAZADA con quien, cuando y por que. La rechaza cualquiera con REVERSO_AUTORIZAR que no haya pagado esa comision; quien la pidio puede retirarla y no cuenta como firma. Es final: se pide otra. Repetir el pedido la misma persona responde lo mismo.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `rechazarDevolucionDeComision`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `rechazarDevolucionDeComision`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

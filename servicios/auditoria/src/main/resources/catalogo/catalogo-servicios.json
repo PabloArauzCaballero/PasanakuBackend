@@ -27,7 +27,7 @@
         "titulo": "aportes",
         "version": "4.0.0",
         "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 32
+        "rutas": 33
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -594,7 +594,7 @@
         "titulo": "tarifas",
         "version": "5.5.0",
         "descripcion": "Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 18
+        "rutas": 19
       },
       "fuentes": {
         "contrato": "openapi info",

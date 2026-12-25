@@ -45,6 +45,7 @@ export type Pendiente = {
   readonly asiento?: readonly Linea[]
   readonly dejaRestitucion?: boolean
 }
+export const esMia = (p: Pendiente | null) => p?.impedimento === 'LA_PEDISTE'
 export type Cursor = { a: string; b: string }
 export type Pagina = { readonly items: readonly Pendiente[]; readonly siguiente: Cursor | null }
 
@@ -63,19 +64,20 @@ const deReembolso = (r: ReembolsoPendiente): Pendiente => ({
   cifras: [{ nombre: T.cifras.pago, monto: r.montoDelPago }, { nombre: T.cifras.otros, monto: r.otrosReembolsos }, { nombre: T.cifras.conEste, monto: r.queda }],
 })
 
-type Acto = { readonly lista: string; readonly leer: (r: unknown) => Pendiente; readonly firma: (p: Pendiente) => string; readonly rechazo?: (p: Pendiente) => string }
-/** Cada ruta devuelve su propio tipo: la clase dice cuál. Sin `rechazo`, el servidor todavía no lo ofrece. */
+type Acto = { readonly lista: string; readonly leer: (r: unknown) => Pendiente; readonly firma: (p: Pendiente) => string; readonly rechazo: (p: Pendiente) => string; readonly soloOtraPersona?: true }
+/** Cada ruta devuelve su propio tipo: la clase dice cuál. `soloOtraPersona`: quien lo pidió tampoco lo rechaza. */
 const ACTOS: Record<Clase, Acto> = {
   reversos: { lista: '/billetera/reversos/pendientes', leer: (r) => deReverso(r as ReversoPendiente), firma: (p) => `/billetera/reversos/${p.id}/autorizacion`, rechazo: (p) => `/billetera/reversos/${p.id}/rechazo` },
-  comisiones: { lista: '/comisiones/devoluciones/pendientes', leer: (r) => deComision(r as DevolucionPendiente), firma: (p) => `/comisiones/devoluciones/${p.id}/autorizacion` },
-  reembolsos: { lista: '/pagos/reembolsos/pendientes', leer: (r) => deReembolso(r as ReembolsoPendiente), firma: (p) => `/pagos/reembolsos/${p.id}/aprobacion` },
-  proveedores: { lista: '/pagos/proveedores/pendientes', leer: (r) => deProveedor(r as ProveedorPorActivar), firma: (p) => `/pagos/proveedores/${p.id}/activacion`, rechazo: (p) => `/pagos/proveedores/${p.id}/rechazo` },
-  inversiones: { lista: '/inversiones/corridas/pendientes', leer: (r) => deCorrida(r as CorridaPorAprobar), firma: (p) => `/inversiones/corridas/${p.id}/aprobacion`, rechazo: (p) => `/inversiones/corridas/${p.id}/rechazo` },
-  administradores: { lista: '/grupos/administrador/sustituciones-pendientes', leer: (r) => deSustitucion(r as SustitucionPendiente), firma: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/aprobacion`, rechazo: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/rechazo` },
+  comisiones: { lista: '/comisiones/devoluciones/pendientes', leer: (r) => deComision(r as DevolucionPendiente), firma: (p) => `/comisiones/devoluciones/${p.id}/autorizacion`, rechazo: (p) => `/comisiones/devoluciones/${p.id}/rechazo` },
+  reembolsos: { lista: '/pagos/reembolsos/pendientes', leer: (r) => deReembolso(r as ReembolsoPendiente), firma: (p) => `/pagos/reembolsos/${p.id}/aprobacion`, rechazo: (p) => `/pagos/reembolsos/${p.id}/rechazo` },
+  proveedores: { lista: '/pagos/proveedores/pendientes', leer: (r) => deProveedor(r as ProveedorPorActivar), firma: (p) => `/pagos/proveedores/${p.id}/activacion`, rechazo: (p) => `/pagos/proveedores/${p.id}/rechazo`, soloOtraPersona: true },
+  inversiones: { lista: '/inversiones/corridas/pendientes', leer: (r) => deCorrida(r as CorridaPorAprobar), firma: (p) => `/inversiones/corridas/${p.id}/aprobacion`, rechazo: (p) => `/inversiones/corridas/${p.id}/rechazo`, soloOtraPersona: true },
+  administradores: { lista: '/grupos/administrador/sustituciones-pendientes', leer: (r) => deSustitucion(r as SustitucionPendiente), firma: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/aprobacion`, rechazo: (p) => `/grupos/${p.dentroDe}/administrador/sustitucion/${p.id}/rechazo`, soloOtraPersona: true },
 }
-export const seRechaza = (clase: Clase): boolean => !!ACTOS[clase].rechazo
+/** Retirar el pedido propio, solo donde el servidor lo acepta. */
+export const seRetira = (clase: Clase): boolean => !ACTOS[clase].soloOtraPersona
 
-/** Fábrica en contexto de inyección: leer lo pendiente de una clase, firmarlo y rechazarlo. Cada acto lleva su propia clave. */
+/** Fábrica en contexto de inyección: leer lo pendiente de una clase, firmarlo o rechazarlo. Cada acto lleva su propia clave. */
 export function pendientesDe(clase: Clase) {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
@@ -88,6 +90,6 @@ export function pendientesDe(clase: Clase) {
       return { items, siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
     },
     firmar: (p: Pendiente) => firstValueFrom(http.post<unknown>(`${gateway}${acto.firma(p)}`, null, { context: contextoIdempotente() })),
-    rechazar: (p: Pendiente, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${acto.rechazo!(p)}`, { motivo }, { context: contextoIdempotente() })),
+    rechazar: (p: Pendiente, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${acto.rechazo(p)}`, { motivo }, { context: contextoIdempotente() })),
   }
 }

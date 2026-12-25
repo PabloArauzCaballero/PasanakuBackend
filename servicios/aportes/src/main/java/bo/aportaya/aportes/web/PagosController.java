@@ -5,15 +5,10 @@ import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99ActivarProveedor;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
-import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
-import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
-import bo.aportaya.aportes.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
-import bo.aportaya.aportes.web.generado.modelo.PaginaDeProveedoresPorActivar;
-import bo.aportaya.aportes.web.generado.modelo.PaginaDeReembolsosPendientes;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
 import bo.aportaya.aportes.web.generado.modelo.SalidaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEjecucionReembolso;
@@ -22,29 +17,24 @@ import bo.aportaya.aportes.web.generado.modelo.SalidaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.SalidaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.SalidaWebhook;
 import bo.aportaya.aportes.web.generado.modelo.WebhookRecibido;
-import bo.aportaya.plataforma.web.CursorDePagina;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Las paginas de {@code /pagos}: reembolsos, disputas, enrutado de proveedores y el webhook. */
 @RestController
-public class PagosController implements PagosApi {
+public class PagosController extends RutasDeLaSegundaPersona {
 
     private final CU19ReembolsarPago cu19;
     private final CU99EnrutarProveedor cu99;
-    private final CU99ActivarProveedor activacion;
     private final CU100RecibirWebhookPasarela cu100;
     private final ConsultarPlataformaDePagos plataforma;
     private final SesionDeLaPeticion sesion;
@@ -56,9 +46,9 @@ public class PagosController implements PagosApi {
             CU100RecibirWebhookPasarela cu100,
             ConsultarPlataformaDePagos plataforma,
             SesionDeLaPeticion sesion) {
+        super(activacion, sesion);
         this.cu19 = cu19;
         this.cu99 = cu99;
-        this.activacion = activacion;
         this.cu100 = cu100;
         this.plataforma = plataforma;
         this.sesion = sesion;
@@ -155,39 +145,6 @@ public class PagosController implements PagosApi {
     }
 
     @Override
-    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
-    public ResponseEntity<SalidaProveedor> activarProveedorDePago(UUID idempotencyKey, UUID proveedorId) {
-        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
-        return ResponseEntity.ok(proveedor(activacion.activar(proveedorId, sesion.actual())));
-    }
-
-    @Override
-    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
-    public ResponseEntity<SalidaProveedor> rechazarProveedorDePago(
-            UUID idempotencyKey, UUID proveedorId, EntradaRechazo cuerpo) {
-        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
-        return ResponseEntity.ok(proveedor(activacion.rechazar(proveedorId, cuerpo.getMotivo(), sesion.actual())));
-    }
-
-    @Override
-    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
-    public ResponseEntity<PaginaDeProveedoresPorActivar> listarProveedoresPorActivar(
-            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
-        var cursor = new CursorDePagina(despuesDe, despuesDeId);
-        var ctx = sesion.actual();
-        var filas = activacion.pendientes(cursor.fecha(), cursor.id(), limite + 1, ctx);
-        return ResponseEntity.ok(MapeoDeProveedoresPorActivar.pagina(filas, limite, ctx.usuarioId()));
-    }
-
-    private static SalidaProveedor proveedor(CU99EnrutarProveedor.SalidaAlta salida) {
-        var respuesta = new SalidaProveedor();
-        respuesta.setProveedorId(salida.proveedorId());
-        respuesta.setCodigo(salida.codigo());
-        respuesta.setActivo(salida.activo());
-        return respuesta;
-    }
-
-    @Override
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<SalidaEnrutamiento> enrutarCobro(EntradaEnrutamiento cuerpo) {
         Traza.marcarCasoDeUso("CU-99", cuerpo.getClaveIdempotencia());
@@ -272,26 +229,5 @@ public class PagosController implements PagosApi {
                     return salida;
                 })
                 .toList());
-    }
-
-    private ObjectProvider<ReembolsosPendientes> pendientes;
-
-    /** Por setter: el constructor no cambia. */
-    @Autowired
-    void conPendientes(ObjectProvider<ReembolsosPendientes> pendientes) {
-        this.pendientes = pendientes;
-    }
-
-    @Override
-    @Permiso("REVERSO_AUTORIZAR")
-    public ResponseEntity<PaginaDeReembolsosPendientes> listarReembolsosPendientes(
-            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
-        Traza.marcarCasoDeUso("CU-19", "pendientes");
-        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
-        if ((despuesDe == null) != (despuesDeId == null)) {
-            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
-        }
-        return ResponseEntity.ok(MapeoDeReembolsosPendientes.pagina(
-                pendientes.getObject().listar(despuesDe, despuesDeId, limite, sesion.actual())));
     }
 }

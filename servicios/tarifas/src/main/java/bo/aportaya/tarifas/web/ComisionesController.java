@@ -9,11 +9,13 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
+import bo.aportaya.tarifas.aplicacion.CU33RechazarDevolucion;
 import bo.aportaya.tarifas.aplicacion.DevolucionesPendientes;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.tarifas.web.generado.modelo.LineaDesglose;
 import bo.aportaya.tarifas.web.generado.modelo.PaginaDeDevolucionesPendientes;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
@@ -167,11 +169,23 @@ public class ComisionesController implements ComisionesApi {
     }
 
     private ObjectProvider<DevolucionesPendientes> pendientes;
+    private ObjectProvider<CU33RechazarDevolucion> rechazo;
 
     /** Por setter: el constructor no cambia. */
     @Autowired
-    void conPendientes(ObjectProvider<DevolucionesPendientes> pendientes) {
+    void conPendientes(
+            ObjectProvider<DevolucionesPendientes> pendientes, ObjectProvider<CU33RechazarDevolucion> rechazo) {
         this.pendientes = pendientes;
+        this.rechazo = rechazo;
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<Void> rechazarDevolucionDeComision(UUID devolucionId, EntradaRechazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-33", devolucionId.toString());
+        cuatroOjos.actor();
+        rechazo.getObject().rechazar(devolucionId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 
     @Override
