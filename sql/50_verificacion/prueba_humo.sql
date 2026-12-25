@@ -804,6 +804,22 @@ SELECT pg_temp.debe_fallar('R-SEG-12 permiso APROBAR sin segundo factor', $q$
   VALUES ('ZZ_APROBAR_SIN_MFA', 'prueba', 'zz', 'APROBAR', FALSE, 'ALTO')
 $q$);
 
+-- R-SEG-32 · los pares del auditor se calculan al sembrar: un permiso creado despues de ese bloque quedaria sin el suyo.
+-- La lista de lecturas y de permisos de cliente es la de infra/seeders/minimos/10-roles-y-permisos.json: cambian juntas.
+-- Va antes del permiso ZZ_ de abajo. En una base sin sembrar no hay permisos y no comprueba nada.
+SELECT CASE WHEN count(*) = 0
+            THEN 'OK    · R-SEG-32 todo permiso que no lee es incompatible con auditar'
+            ELSE 'FALLA · R-SEG-32 sin par con el auditor: ' || string_agg(p.codigo, ', ' ORDER BY p.codigo) END
+  FROM permiso p
+ WHERE p.codigo <> 'AUDITORIA_INTERNA_EJERCER'
+   AND p.accion NOT IN ('ACCEDER', 'COMPARTIR', 'EXPORTAR', 'LEER', 'LEER_TERCEROS', 'VER')
+   AND p.accion NOT LIKE 'VER\_%'
+   AND p.codigo NOT IN ('BILLETERA_OPERAR', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'INVERSION_OPERAR', 'PORTAL_SOCIO',
+                        'PUBLICIDAD_CAMPANA_GESTIONAR')
+   AND NOT EXISTS (SELECT 1 FROM par_incompatible pi
+                     JOIN permiso m ON m.codigo = 'AUDITORIA_INTERNA_EJERCER'
+                    WHERE (pi.permiso_a_id, pi.permiso_b_id) = (LEAST(m.id, p.id), GREATEST(m.id, p.id)));
+
 SELECT pg_temp.debe_pasar('R-SEG-12 el mismo permiso con segundo factor entra', $q$
   INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo)
   VALUES ('ZZ_APROBAR_CON_MFA', 'prueba', 'zz', 'APROBAR', TRUE, 'ALTO')
