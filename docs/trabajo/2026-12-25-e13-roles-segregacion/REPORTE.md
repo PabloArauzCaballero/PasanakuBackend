@@ -1,4 +1,4 @@
-> **AVANCE: 44 / 62 — 71,0 %.**
+> **AVANCE: 46 / 63 — 73,0 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -32,8 +32,9 @@
 | `-h28` (sobre `-h27`) | ba9946974 | Al administrador de un grupo lo cambian dos personas | Sin pedir |
 | `-h29` (sobre `-h28`) | d1f1be72b | Generar cuotas a mano pide un motivo y queda en la bitácora | Sin pedir |
 | `-h30` (sobre `-h29`) | d40b47eb7 | Listas, rechazo y motivo para las tres segundas personas; permiso de compra grande, sin cargo | Sin pedir |
-| `-h31` (`-h30` y `-h16` de E5) | 243671f1e | La bandeja única, y las observaciones de R6 sobre `-h29`, que había rechazado | Pedida |
+| `-h31` (`-h30` y `-h16` de E5) | 243671f1e | La bandeja única, y las observaciones de R6 sobre `-h29`, que había rechazado | **Aprobada** |
 | `-h32` (sobre `-h31`, con el `-h16` nuevo de E5) | 6dba41eb8 | Revocar o quitar un permiso cierra las sesiones; rechazo de reembolsos y comisiones en la bandeja | Pedida |
+| `-h33` (sobre `-h32`, con E5 en b224b895e) | 7d98c8e87 | Vencimiento de los pedidos, antigüedad en la bandeja y siembra de TEST corregida | Pedida |
 | `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
@@ -102,13 +103,14 @@ Octava tanda, 2026-12-25 (salidas en `evidencia/octava-tanda.txt`):
 | H1.S3.M21 | Un pedido viejo no revive | `integrationTest` de grupos | PASS, 464 |
 | H3.S1.M4 | Una alarma crítica llega una sola vez a cada superusuario | recorrido local con Kafka real y un doble de Gmail | PASS; evidencia en su rama |
 
-## A medias
-### H4.S1.M2 — Revocar corta siempre la sesión
-- Qué anda: revocar una asignación, o quitarle un permiso a un cargo, cierra las sesiones en la misma transacción. Probado contra la base con el rol del servicio.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: el recorrido con los servicios levantados que muestre el 401 en la petición siguiente.
-- Dónde quedó: `-h32`, compila y pasa.
+Novena tanda, 2026-12-25 (salidas en `evidencia/novena-tanda.txt`):
 
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H4.S1.M2 | Un acceso ya emitido deja de valer en 0,2 s como mucho; con Kafka detenido, al vencer: 15 minutos como máximo | `evidencia/corte-de-sesiones.py` con los servicios reales | PASS |
+| H1.S3.M22 | Un pedido vencido no se decide y se avisa una vez | `integrationTest` de grupos y notificaciones | PASS, 468 y 211 |
+
+## A medias
 ### H1.S1.M2 — Permisos nuevos, pares y concesiones corregidas
 - Qué anda: 12 permisos y 5 pares nuevos; ningún rol junta un par.
 - Qué no anda: los pares de accesos, credenciales, técnicos y tarifas contra dinero no están sembrados. Los dos superadministradores los juntan.
@@ -141,7 +143,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 ## No cubierto
 - `-h15`, `-h16` y `-h18`: no se corrió el backoffice completo ni los servicios juntos.
 - `-h21` y `-h22`: no se probaron con los servicios juntos. El backoffice completo pasó en `-h12`; en `-h22` se corrió con el cambio de `-h23` puesto.
-- `-h24` a `-h32`: no se probaron con los servicios juntos. La bandeja se miró contra un servidor simulado.
+- `-h24` a `-h33`: no se probaron con los 17 servicios juntos; de `-h33`, solo identidad y notificaciones. El aviso de pedido vencido no se recorrió con Kafka. La bandeja se miró contra un servidor simulado.
 - La app móvil: no hay Flutter en este contenedor.
 - La bitácora de TEST no se miró: la corrida real fue sobre una base local con datos de prueba.
 - Un correo real. El recorrido identidad → Kafka → notificaciones se hizo solo para el aviso de alarmas.
@@ -170,7 +172,8 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 
 ## Riesgos residuales
 - Con las tres segundas personas, el pedido y la aprobación los tiene el mismo cargo: hacen falta dos personas con ese cargo para completar cualquiera.
-- Un pedido de cambiar al administrador no vence, y si vence es una decisión de negocio. Otra persona lo puede rechazar, y deja de servir si el grupo cambia de administrador.
+- Con Kafka detenido, una sesión cerrada puede seguir usándose hasta 15 minutos.
+- El entorno de TEST necesita `-h33`: de `-h26` a `-h32` su siembra falla.
 - Si se asigna un cargo a los permisos de confirmar cobros, recargas y desembolsos o de aprobar compras grandes, hay que sumarlos a `FuncionesOperativas`: ninguna prueba lo recuerda.
 - `aportes` 4.0.0, `inversiones` 2.0.0 y `grupos` 4.0.0 cambian una respuesta o un cuerpo que ya existía; las versiones son provisorias.
 - Quien registra un requerimiento puede preparar su respuesta; aprobarla, no. De los oficios anteriores no se sabe quién los registró.
@@ -186,6 +189,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
 
 ## Decisiones y ambigüedades
+- Los 7 días del vencimiento son provisionales y configurables (`GRUPOS_VIGENCIA_DEL_PEDIDO`): los fijó la orquestadora y los confirma el usuario.
 - `FONDO_ADMINISTRAR` y `PROVEEDORES_ADMINISTRAR` siguen en los superadministradores, aunque ninguna operación los pide: quitarlos es parte de D-1 y D-2, sin respuesta.
 - Los tres permisos de aprobar no los hereda `SUPER_ADMIN`, igual que los de pedir, por la misma razón.
 - `MERCHANT_OPERATIONS` sigue sin permisos: lo confirmó Pablo el 2026-12-10 (D6). La orquestadora había pedido darle lecturas, lo retiró y lo consulta.

@@ -83,6 +83,7 @@ superadministradores sin el sí del usuario.
 | H1.S3.M19 | Generar cuotas a mano: se repite sin duplicar, pide un motivo y queda registrado (PRODUCCIÓN) | Dos pedidos dejan las mismas cuotas y dos filas en la bitácora; sin motivo, 400 | `CU21CalendarioTest` y `CalendarioWebTest` | HECHO (`-h29`) |
 | H1.S3.M20 | Una sola bandeja para lo que espera a otra persona, con rechazo y motivo | Seis clases; tres anchos y dos temas; sin permiso, la sección no aparece | `visual-segunda-persona.e2e.ts` y capturas miradas | HECHO |
 | H1.S3.M21 | Un pedido viejo de cambio de administrador no revive | Tras ir y volver, no se lista ni se aprueba, tampoco en la base | `CU68SustitucionRechazadaTest` | HECHO |
+| H1.S3.M22 | Un pedido de cambio de administrador vence a los 7 días (provisional), se avisa a quien lo pidió y cada pedido muestra su antigüedad | Vencido no se decide, tampoco en la base; un solo aviso | `CU68PedidoVencidoTest`, `CU80PedidoVencidoTest` | HECHO |
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -147,7 +148,7 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO |
-| H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | A MEDIAS (`-h32`: el servidor cierra las sesiones siempre; falta el recorrido que muestre el 401) |
+| H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | HECHO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | TODO |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |
