@@ -1,0 +1,98 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "escribirEnMiTicket",
+  "metodo": "post",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/mensajes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "3fee349b-491d-4b4f-86f3-0fd4890b6fea",
+        "ticketId": "cc0450dc-ba4b-46b0-864f-b66c8650378c",
+        "secuencia": 1,
+        "lado": "PERSONA",
+        "esMio": true,
+        "idCliente": "796aa282-5764-438e-8e0e-210cd0cf2610",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "1666a7bc-d733-48ea-8155-bf56ed99c0a6",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1
+        },
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "3fee349b-491d-4b4f-86f3-0fd4890b6fea",
+        "ticketId": "cc0450dc-ba4b-46b0-864f-b66c8650378c",
+        "secuencia": 1,
+        "lado": "PERSONA",
+        "esMio": false,
+        "idCliente": "796aa282-5764-438e-8e0e-210cd0cf2610",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "1666a7bc-d733-48ea-8155-bf56ed99c0a6",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1
+        },
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "3fee349b-491d-4b4f-86f3-0fd4890b6fea",
+        "ticketId": "cc0450dc-ba4b-46b0-864f-b66c8650378c",
+        "secuencia": 1,
+        "lado": "PERSONA",
+        "esMio": true,
+        "idCliente": "796aa282-5764-438e-8e0e-210cd0cf2610",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "1666a7bc-d733-48ea-8155-bf56ed99c0a6",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1
+        },
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "mensajeId": "3fee349b-491d-4b4f-86f3-0fd4890b6fea",
+        "ticketId": "cc0450dc-ba4b-46b0-864f-b66c8650378c",
+        "secuencia": 1,
+        "lado": "PERSONA",
+        "esMio": true,
+        "idCliente": "796aa282-5764-438e-8e0e-210cd0cf2610",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "1666a7bc-d733-48ea-8155-bf56ed99c0a6",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1
+        },
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU160-03",
+        "mensaje": "Ticket cerrado",
+        "detalle": {},
+        "trazaId": "traza-escribirEnMiTicket-rechazo"
+      }
+    }
+  }
+}

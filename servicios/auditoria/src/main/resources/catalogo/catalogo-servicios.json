@@ -25,7 +25,7 @@
       "contrato": {
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
-        "version": "3.3.0",
+        "version": "4.2.0",
         "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 32
       },
@@ -100,9 +100,9 @@
       "contrato": {
         "ruta": "servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml",
         "titulo": "conversaciones",
-        "version": "0.1.0",
+        "version": "0.3.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
-        "rutas": 20
+        "rutas": 44
       },
       "fuentes": {
         "contrato": "openapi info",

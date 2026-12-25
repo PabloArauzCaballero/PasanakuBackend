@@ -92,6 +92,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
     # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
     ("orden_cobro", "monto_comision"),
+    # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
+    ("ticket_atencion", "cuenta_suspendida"),
 }
 
 COLUMNAS_AGREGADAS = {
@@ -101,6 +103,9 @@ COLUMNAS_AGREGADAS = {
     ("incidente_operativo", "origen_id"),
     # 2026-12-25 · condicion 173: quien vio el aviso de la campana. NULL en los de antes y en los que nadie marco.
     ("aviso_interno", "leido_por"),
+    # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
+    # los del chat del marketplace, que siguen valiendo solo para el chat.
+    ("boleto_tiempo_real", "ambito"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
