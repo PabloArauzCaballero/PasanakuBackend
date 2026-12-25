@@ -50,7 +50,12 @@ abstract class BaseDeExtracto {
         dueno = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         fixtura = new FixturaDeBilletera(dueno);
         puente = fixtura.puenteDeCustodia();
-        fixtura.tipoDeCambioDeHoy();
+        // Los movimientos de estas pruebas son de meses pasados: R-UIF-04 pide una cotizacion anterior a cada uno.
+        dueno.execute(
+                """
+                INSERT INTO catalogo.tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
+                VALUES ('BOB', 'USD', DATE '2026-01-01', 6.96, 'MANUAL', now()) ON CONFLICT DO NOTHING
+                """);
 
         DataSource fuente = ComoElServicio.conRol("svc_nucleo_financiero");
         var dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
@@ -121,7 +126,8 @@ abstract class BaseDeExtracto {
                     INSERT INTO nucleo_financiero.transaccion_billetera
                         (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
                          clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
-                    VALUES (?, ?, 'APLICADA', 'BOB', ?, ?, ?, 'API', ?, repeat('a', 64), ?, ?)
+                    VALUES (?, ?, 'APLICADA', 'BOB', ?, ?, ?, 'API', ?, repeat('a', 64), CAST(? AS timestamptz),
+                            CAST(? AS timestamptz))
                     """,
                     id,
                     tipo,
@@ -136,7 +142,7 @@ abstract class BaseDeExtracto {
                         """
                         INSERT INTO nucleo_financiero.movimiento_billetera
                             (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto, glosa, registrado_en)
-                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, CAST(? AS timestamptz))
                         """,
                         id,
                         propia ? cuenta : puente,

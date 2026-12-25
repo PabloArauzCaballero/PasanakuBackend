@@ -53,7 +53,8 @@ class ExtractoTest {
                         asentado("RECARGA", true, "9.99", "")));
 
         assertThat(e.lineas()).extracting(Extracto.Linea::saldo).containsExactly(bob("0.30"), bob("0.00"), bob("9.99"));
-        assertThat(e.saldoFinal()).isEqualTo(e.saldoInicial().mas(e.totalCreditos()).menos(e.totalDebitos()));
+        assertThat(e.saldoFinal())
+                .isEqualTo(e.saldoInicial().mas(e.totalCreditos()).menos(e.totalDebitos()));
     }
 
     @Test
@@ -82,7 +83,8 @@ class ExtractoTest {
         String ddl = java.nio.file.Files.readString(
                 raiz.resolve("sql/10_tablas/10_billetera_custodia/transaccion_billetera.sql"));
         String lista = ddl.substring(ddl.indexOf("CHECK (tipo IN (") + 16);
-        for (String tipo : lista.substring(0, lista.indexOf(")")).replace("'", "").split(", ")) {
+        for (String tipo :
+                lista.substring(0, lista.indexOf(")")).replace("'", "").split(", ")) {
             assertThat(descripcion(tipo, true, "")).as(tipo).isNotEqualTo("Ingreso");
         }
     }

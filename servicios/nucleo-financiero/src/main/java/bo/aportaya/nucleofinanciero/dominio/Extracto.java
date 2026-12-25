@@ -51,8 +51,7 @@ public record Extracto(
             boolean simulado) {}
 
     /** @param asentados los del periodo, del mas viejo al mas nuevo */
-    public static Extracto componer(
-            LocalDate desde, LocalDate hasta, Dinero saldoInicial, List<Asentado> asentados) {
+    public static Extracto componer(LocalDate desde, LocalDate hasta, Dinero saldoInicial, List<Asentado> asentados) {
         Dinero saldo = saldoInicial;
         Dinero debitos = Dinero.cero(saldoInicial.moneda());
         Dinero creditos = debitos;

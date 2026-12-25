@@ -14,10 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Archivo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Comprobado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Formato;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Motivo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Pedido;
-import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio.Comprobado;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;

@@ -70,11 +70,12 @@ public class ExtractosController implements ExtractosApi {
     }
 
     @Override
-    @Publico("CU-15: el banco que recibe el extracto lo comprueba sin tener cuenta; no se le dice de quien es ni cuanto")
+    @Publico(
+            "CU-15: el banco que recibe el extracto lo comprueba sin tener cuenta; no se le dice de quien es ni cuanto")
     public ResponseEntity<SalidaComprobacionDeExtracto> comprobarExtracto(EntradaComprobacionDeExtracto cuerpo) {
         Traza.marcarCasoDeUso("CU-15", "comprobacion");
-        var sistema = ContextoSesion.deSistema(
-                PROCESO_PUBLICO, new bo.aportaya.plataforma.dominio.Traza(Traza.actual()));
+        var sistema =
+                ContextoSesion.deSistema(PROCESO_PUBLICO, new bo.aportaya.plataforma.dominio.Traza(Traza.actual()));
         var respuesta = new SalidaComprobacionDeExtracto();
         respuesta.setAutentico(false);
         cu15.comprobar(cuerpo.getCodigo(), sistema).ifPresent(c -> {

@@ -100,7 +100,9 @@ public class ArmarExtracto {
                     cuenta.usuarioId(),
                     guardada.enmascarada(),
                     extracto,
-                    llegaAHoy ? Optional.of(new SaldoDeHoy(guardada.disponible(), guardada.retenido())) : Optional.empty(),
+                    llegaAHoy
+                            ? Optional.of(new SaldoDeHoy(guardada.disponible(), guardada.retenido()))
+                            : Optional.empty(),
                     contradiccion);
         });
     }

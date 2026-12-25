@@ -14,7 +14,8 @@ final class DescripcionDeMovimiento {
             case "RETIRO" -> "Retiro a tu banco";
             case "APORTE_A_GRUPO" -> credito ? "Aporte recibido" : "Cuota de tu pasanaku";
             case "ENTREGA_DE_FONDO" -> "Entrega de tu turno";
-            case "TRANSFERENCIA_P2P" -> conConcepto(credito ? "Transferencia recibida" : "Transferencia enviada", glosa);
+            case "TRANSFERENCIA_P2P" ->
+                conConcepto(credito ? "Transferencia recibida" : "Transferencia enviada", glosa);
             case "DEVOLUCION" -> credito ? "Devolución" : "Devolución enviada";
             case "REVERSO" -> "Corrección de una operación anterior";
             case "COBRO_COMISION" -> "Comisión";

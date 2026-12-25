@@ -34,7 +34,7 @@ public class ExtractoDelLibroRepositorio {
                                         """
                                         SELECT COALESCE(SUM(CASE WHEN sentido = 'CREDITO' THEN monto ELSE -monto END), 0)
                                           FROM nucleo_financiero.movimiento_billetera
-                                         WHERE cuenta_billetera_id = ? AND registrado_en < ?
+                                         WHERE cuenta_billetera_id = ? AND registrado_en < CAST(? AS timestamptz)
                                         """,
                                         cuentaId,
                                         inicio)
@@ -45,49 +45,46 @@ public class ExtractoDelLibroRepositorio {
     /** Los del periodo, del mas viejo al mas nuevo; {@code fin} no entra. */
     public List<Asentado> entre(
             DSLContext dsl, UUID cuentaId, OffsetDateTime inicio, OffsetDateTime fin, Moneda moneda, int tope) {
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.fetch(
-                                """
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
                                 SELECT m.transaccion_id, t.tipo, m.sentido, m.monto, m.glosa, m.registrado_en,
                                        COALESCE(r.qr_origen = ?, FALSE) AS simulado
                                   FROM nucleo_financiero.movimiento_billetera m
                                   JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
                                   LEFT JOIN nucleo_financiero.orden_recarga r
                                     ON t.origen_tipo = 'ORDEN_RECARGA' AND r.id = t.origen_id
-                                 WHERE m.cuenta_billetera_id = ? AND m.registrado_en >= ? AND m.registrado_en < ?
+                                 WHERE m.cuenta_billetera_id = ? AND m.registrado_en >= CAST(? AS timestamptz)
+                                   AND m.registrado_en < CAST(? AS timestamptz)
                                  ORDER BY m.registrado_en, t.secuencia, m.orden, m.id
                                  LIMIT ?
                                 """,
-                                ORIGEN_DE_PRUEBA,
-                                cuentaId,
-                                inicio,
-                                fin,
-                                tope)
-                        .map(f -> new Asentado(
-                                f.get("transaccion_id", UUID.class),
-                                f.get("tipo", String.class),
-                                "CREDITO".equals(f.get("sentido", String.class)),
-                                Dinero.de(f.get("monto", BigDecimal.class), moneda),
-                                f.get("glosa", String.class),
-                                f.get("simulado", Boolean.class),
-                                f.get("registrado_en", OffsetDateTime.class))));
+                        ORIGEN_DE_PRUEBA,
+                        cuentaId,
+                        inicio,
+                        fin,
+                        tope)
+                .map(f -> new Asentado(
+                        f.get("transaccion_id", UUID.class),
+                        f.get("tipo", String.class),
+                        "CREDITO".equals(f.get("sentido", String.class)),
+                        Dinero.de(f.get("monto", BigDecimal.class), moneda),
+                        f.get("glosa", String.class),
+                        f.get("simulado", Boolean.class),
+                        f.get("registrado_en", OffsetDateTime.class))));
     }
 
     /** La cuenta como la ve la app: lo guardado en su fila, no lo que da sumar el libro. */
     public Cuenta cuenta(DSLContext dsl, UUID cuentaId, Moneda moneda) {
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.fetchOne(
-                                """
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
                                 SELECT numero_cuenta, saldo_disponible, saldo_retenido
                                   FROM nucleo_financiero.cuenta_billetera WHERE id = ?
                                 """,
-                                cuentaId)
-                        .map(f -> new Cuenta(
-                                f.get(0, String.class),
-                                Dinero.de(f.get(1, BigDecimal.class), moneda),
-                                Dinero.de(f.get(2, BigDecimal.class), moneda))));
+                        cuentaId)
+                .map(f -> new Cuenta(
+                        f.get(0, String.class),
+                        Dinero.de(f.get(1, BigDecimal.class), moneda),
+                        Dinero.de(f.get(2, BigDecimal.class), moneda))));
     }
 
     /**
@@ -97,14 +94,12 @@ public class ExtractoDelLibroRepositorio {
      * compara contra el libro de ese momento, no contra el del fin del dia.
      */
     public Optional<Dinero> cierreQueContradice(DSLContext dsl, UUID cuentaId, LocalDate fecha, Moneda moneda) {
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.fetchOptional(
-                                """
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
                                 WITH cierre AS (
                                     SELECT saldo_disponible + saldo_retenido AS total, cerrado_en
                                       FROM nucleo_financiero.saldo_diario_billetera
-                                     WHERE cuenta_billetera_id = ? AND fecha = ?
+                                     WHERE cuenta_billetera_id = ? AND fecha = CAST(? AS date)
                                 ), libro AS (
                                     SELECT m.registrado_en,
                                            CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END AS monto,
@@ -124,13 +119,13 @@ public class ExtractoDelLibroRepositorio {
                                               AND l.registrado_en BETWEEN c.cerrado_en - make_interval(mins => ?)
                                                                       AND c.cerrado_en + make_interval(mins => ?))
                                 """,
-                                cuentaId,
-                                fecha,
-                                cuentaId,
-                                MINUTOS_DEL_CIERRE,
-                                MINUTOS_DEL_CIERRE,
-                                MINUTOS_DEL_CIERRE)
-                        .map(f -> Dinero.de(f.get(0, BigDecimal.class), moneda)));
+                        cuentaId,
+                        fecha,
+                        cuentaId,
+                        MINUTOS_DEL_CIERRE,
+                        MINUTOS_DEL_CIERRE,
+                        MINUTOS_DEL_CIERRE)
+                .map(f -> Dinero.de(f.get(0, BigDecimal.class), moneda)));
     }
 
     public record Cuenta(String numero, Dinero disponible, Dinero retenido) {

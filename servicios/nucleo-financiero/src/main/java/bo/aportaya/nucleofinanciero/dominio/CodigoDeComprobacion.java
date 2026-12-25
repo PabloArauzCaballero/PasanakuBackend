@@ -44,9 +44,7 @@ public record CodigoDeComprobacion(String valor) {
                 return Optional.empty();
             }
         }
-        return limpio.length() == LARGO
-                ? Optional.of(new CodigoDeComprobacion(limpio.toString()))
-                : Optional.empty();
+        return limpio.length() == LARGO ? Optional.of(new CodigoDeComprobacion(limpio.toString())) : Optional.empty();
     }
 
     /** Como va impreso: XXXXX-XXXXX-XXXXX-XXXXX. */

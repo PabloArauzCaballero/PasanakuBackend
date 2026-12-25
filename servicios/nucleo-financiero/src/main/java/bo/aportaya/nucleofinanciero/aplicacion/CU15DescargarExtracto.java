@@ -4,7 +4,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto.Armado;
 import bo.aportaya.nucleofinanciero.dominio.CodigoDeComprobacion;
 import bo.aportaya.nucleofinanciero.dominio.puertos.DibujanteDeQr;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio.Comprobado;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio.Emision;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.documentos.CsvDeDocumento;
@@ -23,6 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
@@ -101,8 +101,10 @@ public class CU15DescargarExtracto {
 
     /** Sin sesion: quien trae el codigo solo sabe si lo emitimos, cuando y de que periodo. */
     public Optional<Comprobado> comprobar(String texto, ContextoSesion sistema) {
-        return CodigoDeComprobacion.leido(texto).flatMap(codigo -> transaccion.execute(
-                t -> datos.conContexto(sistema, dsl -> emisiones.porCodigo(dsl, codigo))));
+        return CodigoDeComprobacion.leido(texto)
+                .flatMap(codigo ->
+                        transaccion.execute(t -> datos.conContexto(sistema, dsl -> emisiones.porCodigo(dsl, codigo))))
+                .map(e -> new Comprobado(e.emitidoEn(), e.desde(), e.hasta(), e.huellaDelArchivo()));
     }
 
     private EscritorDeDocumento.Resumen escribir(
@@ -181,4 +183,7 @@ public class CU15DescargarExtracto {
 
     @SuppressWarnings("ArrayRecordComponent")
     public record Archivo(String nombre, Formato formato, byte[] contenido) {}
+
+    /** Lo que se le dice a quien trae un codigo que emitimos. */
+    public record Comprobado(OffsetDateTime emitidoEn, LocalDate desde, LocalDate hasta, String huellaDelArchivo) {}
 }

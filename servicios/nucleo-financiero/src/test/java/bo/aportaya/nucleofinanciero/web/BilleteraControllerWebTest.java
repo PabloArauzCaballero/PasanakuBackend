@@ -218,10 +218,7 @@ class BilleteraControllerWebTest {
             return new CU15EmitirExtracto.SalidaExtracto(
                     CUENTA,
                     bo.aportaya.nucleofinanciero.dominio.Extracto.componer(
-                            LocalDate.of(2026, 3, 1),
-                            LocalDate.of(2026, 3, 31),
-                            bob("1234.56"),
-                            java.util.List.of()),
+                            LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), bob("1234.56"), java.util.List.of()),
                     bob("1234.56"),
                     "0f".repeat(32),
                     true,

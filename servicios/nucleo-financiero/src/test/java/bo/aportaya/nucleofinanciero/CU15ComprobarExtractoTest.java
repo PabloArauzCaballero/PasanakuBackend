@@ -33,7 +33,8 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
     void autentico() {
         var csv = bajar(conSaldo(), "2026-11-01", "2026-11-30", Formato.CSV);
 
-        var visto = descarga.comprobar(codigoDe(csv).toLowerCase(java.util.Locale.ROOT).replace("-", " "), PUBLICO);
+        var visto = descarga.comprobar(
+                codigoDe(csv).toLowerCase(java.util.Locale.ROOT).replace("-", " "), PUBLICO);
 
         assertThat(visto).hasValueSatisfying(c -> {
             assertThat(c.desde()).isEqualTo(LocalDate.parse("2026-11-01"));
@@ -58,13 +59,7 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
         var otra = persona();
         for (UUID cuenta : new UUID[] {dueña.cuenta(), UUID.randomUUID()}) {
             assertThatThrownBy(() -> descarga.descargar(
-                            pedido(
-                                    cuenta,
-                                    "2026-11-01",
-                                    "2026-11-30",
-                                    Formato.CSV,
-                                    Optional.of(Motivo.RECLAMO),
-                                    false),
+                            pedido(cuenta, "2026-11-01", "2026-11-30", Formato.CSV, Optional.of(Motivo.RECLAMO), false),
                             otra.ctx()))
                     .hasMessage("No hay permiso para emitir el extracto de esa cuenta.");
         }

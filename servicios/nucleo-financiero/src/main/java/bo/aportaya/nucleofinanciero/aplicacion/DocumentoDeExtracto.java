@@ -3,15 +3,15 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto.Armado;
 import bo.aportaya.nucleofinanciero.dominio.CodigoDeComprobacion;
 import bo.aportaya.nucleofinanciero.dominio.Extracto;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.documentos.Documento;
 import bo.aportaya.plataforma.documentos.Documento.Columna;
 import bo.aportaya.plataforma.documentos.Documento.Dato;
 import bo.aportaya.plataforma.documentos.Documento.Tipo;
 import bo.aportaya.plataforma.documentos.Documento.Verificacion;
 import bo.aportaya.plataforma.documentos.Filas;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -45,7 +45,6 @@ final class DocumentoDeExtracto {
         if (e.incluyeSimulados()) {
             datos.add(new Dato("Aviso", "los movimientos marcados como simulados son de prueba y no son dinero real."));
         }
-        datos.add(importe("Saldo inicial", e.saldoInicial()));
         if (e.lineas().isEmpty()) {
             datos.add(new Dato("Movimientos", "no hubo en este período."));
         }
@@ -55,8 +54,8 @@ final class DocumentoDeExtracto {
         totales.add(importe("Total de créditos", e.totalCreditos()));
         totales.add(importe("Saldo final", e.saldoFinal()));
         armado.saldoDeHoy().filter(s -> !s.retenido().esCero()).ifPresent(s -> {
-            totales.add(importe("Del saldo final, retenido", s.retenido()));
-            totales.add(importe("Del saldo final, disponible", s.disponible()));
+            totales.add(importe("Retenido dentro del saldo final", s.retenido()));
+            totales.add(importe("Disponible dentro del saldo final", s.disponible()));
         });
         return new Documento(
                 "AportaYa · Extracto de cuenta",
@@ -67,14 +66,18 @@ final class DocumentoDeExtracto {
     }
 
     static Filas filas(Extracto e) {
-        return escribir -> e.lineas()
-                .forEach(l -> escribir.accept(List.of(
-                        DIA_Y_HORA.format(l.cuando()),
-                        (l.simulado() ? MARCA_DE_PRUEBA : "") + l.descripcion(),
-                        l.referencia(),
-                        l.debito().map(DocumentoDeExtracto::numero).orElse(""),
-                        l.credito().map(DocumentoDeExtracto::numero).orElse(""),
-                        numero(l.saldo()))));
+        return escribir -> {
+            // Como en el extracto de un banco: el saldo que venia es el primer renglon de la tabla.
+            escribir.accept(List.of(DIA.format(e.desde()), "Saldo inicial", "", "", "", numero(e.saldoInicial())));
+            e.lineas()
+                    .forEach(l -> escribir.accept(List.of(
+                            DIA_Y_HORA.format(l.cuando()),
+                            (l.simulado() ? MARCA_DE_PRUEBA : "") + l.descripcion(),
+                            l.referencia(),
+                            l.debito().map(DocumentoDeExtracto::numero).orElse(""),
+                            l.credito().map(DocumentoDeExtracto::numero).orElse(""),
+                            numero(l.saldo()))));
+        };
     }
 
     private static Dato importe(String etiqueta, Dinero monto) {

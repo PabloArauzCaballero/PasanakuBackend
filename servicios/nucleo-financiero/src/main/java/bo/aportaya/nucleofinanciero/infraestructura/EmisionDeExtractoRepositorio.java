@@ -20,7 +20,13 @@ public class EmisionDeExtractoRepositorio {
 
     /** El rastro no lleva nada que haya escrito el operador: el motivo sale de una lista cerrada. */
     public void registrarDescargaAjena(
-            DSLContext dsl, UUID operador, UUID titular, String motivo, int movimientos, String ip, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID operador,
+            UUID titular,
+            String motivo,
+            int movimientos,
+            String ip,
+            OffsetDateTime ahora) {
         if (ip == null || ip.isBlank()) {
             throw new IllegalArgumentException("El rastro de una descarga ajena exige el origen de la peticion.");
         }
@@ -41,12 +47,13 @@ public class EmisionDeExtractoRepositorio {
     }
 
     public void registrar(DSLContext dsl, Emision e) {
-        Datos.comoSistema(dsl, () -> dsl.insertInto(
-                        DSL.table(DSL.name(ESQUEMA, "estado_cuenta_billetera")))
+        Datos.comoSistema(dsl, () -> dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "estado_cuenta_billetera")))
                 .set(DSL.field("id", UUID.class), UUID.randomUUID())
                 .set(DSL.field("cuenta_billetera_id", UUID.class), e.cuentaId())
                 .set(DSL.field("solicitado_por", UUID.class), e.solicitadoPor())
-                .set(DSL.field("motivo_tercero", String.class), e.motivoDeTercero().orElse(null))
+                .set(
+                        DSL.field("motivo_tercero", String.class),
+                        e.motivoDeTercero().orElse(null))
                 .set(DSL.field("periodo_desde", LocalDate.class), e.extracto().desde())
                 .set(DSL.field("periodo_hasta", LocalDate.class), e.extracto().hasta())
                 .set(DSL.field("moneda", String.class), e.extracto().moneda().name())
@@ -75,16 +82,14 @@ public class EmisionDeExtractoRepositorio {
 
     /** Lo unico que se le dice a quien trae el codigo: ni de quien es, ni cuanto. */
     public Optional<Comprobado> porCodigo(DSLContext dsl, CodigoDeComprobacion codigo) {
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.select(
-                                DSL.field("emitido_en", OffsetDateTime.class),
-                                DSL.field("periodo_desde", LocalDate.class),
-                                DSL.field("periodo_hasta", LocalDate.class),
-                                DSL.field("hash_archivo", String.class))
-                        .from(DSL.table(DSL.name(ESQUEMA, "estado_cuenta_billetera")))
-                        .where(DSL.field("huella_codigo", String.class).eq(codigo.huella()))
-                        .fetchOptional(f -> new Comprobado(f.value1(), f.value2(), f.value3(), f.value4())));
+        return Datos.comoSistema(dsl, () -> dsl.select(
+                        DSL.field("emitido_en", OffsetDateTime.class),
+                        DSL.field("periodo_desde", LocalDate.class),
+                        DSL.field("periodo_hasta", LocalDate.class),
+                        DSL.field("hash_archivo", String.class))
+                .from(DSL.table(DSL.name(ESQUEMA, "estado_cuenta_billetera")))
+                .where(DSL.field("huella_codigo", String.class).eq(codigo.huella()))
+                .fetchOptional(f -> new Comprobado(f.value1(), f.value2(), f.value3(), f.value4())));
     }
 
     public record Emision(

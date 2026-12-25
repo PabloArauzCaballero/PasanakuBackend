@@ -71,7 +71,8 @@ public class CU15EmitirExtracto {
         var armado = armar.armar(
                 entrada.cuentaBilleteraId(), entrada.desde(), entrada.hasta(), entrada.tienePermisoDelegado(), ctx);
         return datos.conContexto(ctx, dsl -> {
-            // D9 (regla 90.2.7): leer el extracto de OTRA persona deja rastro de lectura, en la misma transaccion: si el
+            // D9 (regla 90.2.7): leer el extracto de OTRA persona deja rastro de lectura, en la misma transaccion: si
+            // el
             // rastro no se escribe, no se devuelve el extracto. Dice quien, de quien y desde donde; nunca los importes.
             if (!armado.titularId().equals(ctx.usuarioId())) {
                 extractos.registrarLecturaAjena(

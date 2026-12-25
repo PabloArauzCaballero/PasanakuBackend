@@ -63,3 +63,11 @@ ve gente que no conocemos, así que comprobarlo no puede contar nada de ella.
 - El extracto no lleva el nombre del titular: lo tiene `identidad`, y sumarlo es una llamada entre servicios que se decide
   aparte.
 - Un PDF tiene hasta 100 páginas (ADR-098). Lo que no entra se rechaza y se sugiere pedirlo por mes o en CSV.
+
+## Cómo se verifica
+
+- `ExtractoTest` y `CodigoDeComprobacionTest`: la cuenta y el código, sin base.
+- `CU15DescargarExtractoTest`: que cierre en el cambio de día, un mes vacío, con plata retenida y con 5000 movimientos.
+- `CU15ComprobarExtractoTest`: quién puede bajarlo, el rastro y la comprobación, con el rol real de la base.
+- `DibujanteDeQrZxingTest`: el QR se vuelve a leer y lleva solo el código.
+- `rechaza por R-CTB-21`: la base no admite una constancia incompleta.
