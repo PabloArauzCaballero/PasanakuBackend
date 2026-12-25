@@ -305,13 +305,13 @@ fi
 
 # TEST tiene que ofrecer «Simular carga». Este guion solo mira la rama `test`, asi que la bandera no puede
 # llegar a produccion desde aca; ademas la app no arranca con ella contra un host de produccion
-# (`validarGateway`). `construir-movil-web.sh` no esta en el repositorio: si no la reenvia como
-# `--build-arg PAGOS_DE_PRUEBA`, la imagen sale sin el boton y nadie se entera. Se mira la imagen y se
+# (`validarGateway`). `construir-movil-web.sh` no esta en el repositorio: si no se la pasa
+# al Dockerfile, la imagen sale sin el boton y nadie se entera. Se mira la imagen y se
 # avisa; no frena el despliegue, porque la app funciona igual.
 avisar_sin_pagos_de_prueba() {
   docker run --rm --network none --entrypoint sh aportaya/movil-web:test \
     -c 'grep -q "Simular carga" /usr/share/nginx/html/main.dart*.js' >/dev/null 2>&1 \
-    || marca "AVISO: la app web quedo SIN «Simular carga»; construir-movil-web.sh tiene que pasar --build-arg PAGOS_DE_PRUEBA (despliegue/TEST.md)"
+    || marca "AVISO: la app web quedo SIN «Simular carga»; construir-movil-web.sh tiene que pasarle PAGOS_DE_PRUEBA al Dockerfile (despliegue/TEST.md)"
 }
 # El movil va por su guion, NO por `docker build` pelado: el Dockerfile trae los clientes
 # con `COPY clientes/dart clientes/dart` desde el clon, y esa carpeta no esta versionada
