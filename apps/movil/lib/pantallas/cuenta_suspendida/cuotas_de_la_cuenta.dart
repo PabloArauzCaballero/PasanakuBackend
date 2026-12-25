@@ -48,12 +48,16 @@ class CuotasDeLaCuenta extends ConsumerWidget {
   }
 }
 
-class _Pagar extends StatelessWidget {
+class _Pagar extends ConsumerWidget {
   const _Pagar(this.o);
   final ObligacionAbierta o;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final grupo = [
+      for (final g in ref.watch(misGruposProvider).value ?? const <GrupoMio>[])
+        if (g.grupoId == o.grupoId) g.nombre,
+    ].nonNulls.firstOrNull;
     final importe = formatearMonto(
       monto: o.pendiente.monto,
       moneda: o.pendiente.moneda,
@@ -61,15 +65,25 @@ class _Pagar extends StatelessWidget {
     final fecha = Fecha.formatearDia(o.vence);
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacio.s2),
-      child: Boton(
-        key: ValueKey('cuota-${o.obligacionId}'),
-        texto: o.vencida
-            ? TextosDeCuentaSuspendida.pagarVencida(importe, fecha)
-            : TextosDeCuentaSuspendida.pagar(importe, fecha),
-        variante: BotonVariante.secundario,
-        expandido: true,
-        onPressed: () =>
-            context.push('/pasanaku/obligaciones/${o.obligacionId}/aportar'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (grupo != null) ...[
+            Text(grupo, style: Tipo.cuerpoFuerte),
+            const SizedBox(height: Espacio.s1),
+          ],
+          Boton(
+            key: ValueKey('cuota-${o.obligacionId}'),
+            texto: o.vencida
+                ? TextosDeCuentaSuspendida.pagarVencida(importe, fecha)
+                : TextosDeCuentaSuspendida.pagar(importe, fecha),
+            variante: BotonVariante.secundario,
+            expandido: true,
+            onPressed: () => context.push(
+              '/pasanaku/obligaciones/${o.obligacionId}/aportar',
+            ),
+          ),
+        ],
       ),
     );
   }

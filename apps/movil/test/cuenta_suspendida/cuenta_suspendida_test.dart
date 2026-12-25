@@ -73,6 +73,7 @@ void main() {
         findsOneWidget,
       );
       expect(responder, findsOneWidget);
+      expect(find.text('Grupo de prueba'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('cuota-$cuotaDePrueba')),
         findsOneWidget,
