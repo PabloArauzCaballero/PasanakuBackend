@@ -133,6 +133,12 @@ Decisión del usuario: estos tres actos también piden siempre segundo factor. i
 - **`PAGO_AUTOMATICO`** (`pago-automatico-v1`): encenderlo. `instrumentoDestinoId` es la participación, `monto` va en `0.00` y
   `claveIdempotencia` es `encender`, porque no cobra nada en el momento. También la verifica `aportes`. Solo vale si es posterior
   al último cambio de la preferencia: la que se usó antes de apagarlo no lo vuelve a encender.
+- **Dentro de las 24 horas posteriores a recuperar la clave (CU-09)** identidad no firma ningún acto que saque plata, salvo
+  `PAGO_CUOTA`, y esa evidencia lleva un claim más: **`claveRecuperadaEn`**, entero, segundos desde la época, redondeado hacia
+  abajo; si hubo varias recuperaciones en el plazo, la primera. Quien la verifica (`aportes`) la acepta solo si la persona
+  participaba del grupo desde **antes** de ese instante (`participaDesde` de `consultarAdmisibilidadDePago`, grupos 3.1.0); si es
+  igual, posterior, falta o no se puede leer, rechaza. Fuera del plazo el claim no viaja. Orden de despliegue: grupos →
+  aportes → identidad, porque un `aportes` anterior ignoraría el claim.
 - `aportes` no lleva una tabla de `jti` gastados. No hace falta: la evidencia de una cuota nombra una obligación y una `Idempotency-Key`, y
   esa pareja identifica un solo pago. Presentarla otra vez devuelve ese mismo pago, incluso si después se revirtió.
 

@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.0.0
+  version: 3.1.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -31,6 +31,8 @@ info:
 
     2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
     (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
+
+    3.1.0 (2026-12-25, CU-09, compatible): `AdmisibilidadDePago` suma `participaDesde`, opcional.
 
     2.3.0 (2026-12-09, D26, compatible; previo a 3.0.0): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
     `Retry-After`): si `identidad` no contesta al verificar el KYC del entrante, el traspaso falla cerrado y se puede
@@ -1593,6 +1595,12 @@ components:
           type: integer
           minimum: 1
           description: B-58 (1.1.0, campo sumado y opcional). El numero del periodo, con la misma condicion que grupoNombre.
+        participaDesde:
+          type: string
+          format: date-time
+          description: >-
+            CU-09 (3.1.0, campo sumado y opcional): desde cuando la persona participa, en UTC. Solo viene cuando esDelUsuario es
+            true. Tras recuperar la clave, `aportes` cobra unicamente la cuota de un grupo en el que la persona ya estaba.
     CupoDelCalendario:
       type: object
       additionalProperties: false
