@@ -37,7 +37,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | 3a | La plata del grupo no alcanza | Ese pago y los que siguen quedan `PENDIENTE` por `SIN_PLATA_EN_EL_GRUPO`; no hay pagos a medias |
 | 3b | La persona no tiene billetera donde recibir | Queda `PENDIENTE` por `SIN_BILLETERA`; su parte se aparta y los demás cobran |
 | 3c | Se resuelve lo que faltaba | La vuelta siguiente lo paga, una sola vez |
-| — | Después del cierre se ejecuta un reembolso, o se pide un reverso, de una cuota de quien se fue | Se rechaza: esa cuota se devuelve una sola vez (`R-BIL-51`). El reembolso queda `RECHAZADO` en `aportes`; el reverso, `AP-CU14-11` |
+| — | Después del cierre se ejecuta un reembolso, o se pide un reverso, de una cuota de quien se fue | Se rechaza: esa cuota se devuelve una sola vez (`R-BIL-51`). El reembolso queda `RECHAZADO` en `aportes`; el reverso, `AP-CU14-01` |
 | — | Un reembolso se ejecutó antes del cierre | Se descuenta: vuelve solo lo que quedaba de cada cuota |
 | — | El aviso llega dos veces | No se anota ni se paga nada nuevo |
 | — | Hay recargos por mora de quien esperó | No entran en este reparto: se apartan |

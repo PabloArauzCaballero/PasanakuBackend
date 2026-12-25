@@ -182,11 +182,11 @@ public class CU14ReversarTransaccion {
         return original;
     }
 
-    /** AP-CU14-11 · R-BIL-51: la cuota ya volvio a su dueño (o es ese pago). Reversarla saldria de la plata de los demas. */
+    /** AP-CU14-01 · R-BIL-51: la cuota ya volvio a su dueño (o es ese pago). Reversarla saldria de la plata de los demas. */
     private void exigirSinDevolverAlCierre(DSLContext dsl, UUID transaccionId) {
         if (devoluciones.yaSeCerro(dsl, transaccionId)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(14, 11), "Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
+                    CodigoError.de(14, 1), "Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
         }
     }
 

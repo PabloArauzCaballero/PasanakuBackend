@@ -22,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>El JWT nunca viaja en la URL del socket ni en sus cabeceras (un navegador no puede ponerlas): se canjea aca, con
  * el JWT en {@code Authorization}, por un boleto que vale una vez y {@code boleto-vigencia} (60 s). La base guarda solo
  * su SHA-256 y la sesion del token, para cerrar el socket cuando esa sesion se revoque.
+ *
+ * <p>La politica de fila de {@code boleto_tiempo_real} solo deja escribir al sistema. No hay recurso ajeno que autorizar:
+ * todo se escribe y se cuenta con el usuario del token ({@code ctx.usuarioId()}), nunca con uno que venga de afuera.
  */
 @Service
 public class CU153EmitirBoleto {

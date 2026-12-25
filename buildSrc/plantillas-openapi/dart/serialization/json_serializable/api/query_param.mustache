@@ -1,0 +1,1 @@
+{{{paramName}}}{{#isDate}}{{#isNullable}}?{{/isNullable}}.toIso8601String().substring(0, 10){{/isDate}}{{#isDateTime}}{{#isNullable}}?{{/isNullable}}.toUtc().toIso8601String(){{/isDateTime}}

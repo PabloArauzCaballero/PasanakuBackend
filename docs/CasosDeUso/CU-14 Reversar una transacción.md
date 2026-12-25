@@ -61,7 +61,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
-| 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-11`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
+| 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
@@ -101,7 +101,6 @@ export const ErroresCU14 = {
   SOLICITUD_NO_PENDIENTE: 'AP-CU14-05',
   CONTRA_ASIENTO_NO_INVERSO: 'AP-CU14-06',
   INVERSION_YA_RESCATADA: 'AP-CU14-07',
-  APORTE_YA_REPARTIDO: 'AP-CU14-11',
 } as const
 ```
 
@@ -113,7 +112,6 @@ export const ErroresCU14 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `SOLICITUD_NO_PENDIENTE` | La solicitud no existe o ya fue resuelta: autorizarla de nuevo no ejecuta otra vez |
 | `CONTRA_ASIENTO_NO_INVERSO` | El asiento ya tiene un contra-asiento (escrito por otro camino) que no es su inverso exacto: no se adopta, nada se escribe y la solicitud sigue pendiente hasta que se corrija el mayor (R7-18) |
-| `APORTE_YA_REPARTIDO` | Esa plata ya se repartió al terminar el grupo |
 | `INVERSION_YA_RESCATADA` | Esa inversión ya se rescató: devolverla otra vez saldría del capital de otra persona |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,

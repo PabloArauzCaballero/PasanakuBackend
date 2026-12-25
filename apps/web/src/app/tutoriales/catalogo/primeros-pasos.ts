@@ -31,7 +31,7 @@ export const queEsAportaYa: TutorialDefinicion = {
     {
       id: 'menu',
       titulo: 'Todo lo que promete está escrito',
-      descripcion: 'Cómo funciona, qué cobra, cómo custodia tu plata y cómo se verifica un sorteo. Cada cosa tiene su página, y ninguna necesita que te crees una cuenta.',
+      descripcion: 'Cómo funciona, qué cobra, cómo custodia tu plata y cómo se decide el orden de los turnos. Cada cosa tiene su página, y ninguna necesita que te crees una cuenta.',
       objetivo: 'sitio-menu',
       posicion: 'abajo',
     },
@@ -49,7 +49,7 @@ export const comoFunciona: TutorialDefinicion = {
   id: 'sitio-como-funciona',
   version: '1.0.0',
   titulo: 'Cómo funciona un pasanaku digital',
-  descripcion: 'Grupos, aportes, turnos por sorteo y entrega del fondo, en orden.',
+  descripcion: 'Grupos, aportes, turnos por calificación y entrega del fondo, en orden.',
   categoria: ENTENDER,
   ruta: '/como-funciona',
   minutos: 3,
@@ -69,7 +69,7 @@ export const comoFunciona: TutorialDefinicion = {
     {
       id: 'el-sorteo',
       titulo: 'El orden no lo elige nadie a dedo',
-      descripcion: 'Los turnos salen de un sorteo que después cualquiera puede repetir y comprobar. Eso se mira en Transparencia, sin cuenta y sin permiso.',
+      descripcion: 'Cobra primero quien tiene mejor calificación. Entre quienes no tienen historial se sortea, y ese sorteo lo puede repetir cualquiera. Está explicado en Transparencia.',
       objetivo: 'sitio-menu',
       posicion: 'abajo',
     },

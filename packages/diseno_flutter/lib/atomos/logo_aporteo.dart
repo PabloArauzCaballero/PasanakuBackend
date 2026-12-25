@@ -16,6 +16,7 @@ class LogoAporteo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ImagenDeMarca(
     ruta: 'assets/marca/logo_aporteo.png',
+    proporcion: 240 / 204,
     ancho: ancho,
     etiqueta: 'Aporteo. Juntos aportamos, juntos avanzamos.',
   );
@@ -31,6 +32,7 @@ class IsotipoAporteo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _ImagenDeMarca(
     ruta: 'assets/marca/isotipo_aporteo.png',
+    proporcion: 96 / 84,
     ancho: ancho,
     etiqueta: 'Aporteo',
   );
@@ -39,11 +41,16 @@ class IsotipoAporteo extends StatelessWidget {
 class _ImagenDeMarca extends StatelessWidget {
   const _ImagenDeMarca({
     required this.ruta,
+    required this.proporcion,
     required this.ancho,
     required this.etiqueta,
   });
 
   final String ruta;
+
+  /// Ancho sobre alto de la imagen. Reserva el alto desde el primer cuadro: sin esto lo que está
+  /// debajo saltaba cuando la imagen terminaba de cargar.
+  final double proporcion;
   final double ancho;
   final String etiqueta;
 
@@ -54,10 +61,12 @@ class _ImagenDeMarca extends StatelessWidget {
     child: Image(
       image: AssetImage(ruta, package: 'aportaya_diseno'),
       width: ancho,
+      height: ancho / proporcion,
       fit: BoxFit.contain,
       excludeFromSemantics: true,
       // Si el recurso faltara, la banda no se rompe: queda el espacio, sin texto crudo.
-      errorBuilder: (_, _, _) => SizedBox(width: ancho, height: ancho * 0.85),
+      errorBuilder: (_, _, _) =>
+          SizedBox(width: ancho, height: ancho / proporcion),
     ),
   );
 }
