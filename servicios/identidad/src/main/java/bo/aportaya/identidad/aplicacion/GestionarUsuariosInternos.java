@@ -98,6 +98,8 @@ public class GestionarUsuariosInternos {
             if (rolPendiente) {
                 var pedida = new AsignacionPedida(detalle.getUsuarioId(), "GLOBAL", Optional.empty(), motivo);
                 pedidas.pedirSiHaceFalta(dsl, rolId, pedida, ctx, ahora);
+            } else {
+                pedidas.exigirQueSigaSinHacerFalta(dsl, rolId);
             }
             registrar(
                     dsl,

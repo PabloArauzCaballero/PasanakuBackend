@@ -100,6 +100,7 @@ export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_enrolamiento.dart';
 export 'package:aportaya_cliente_identidad/src/model/permisos_de_avisos_vigentes.dart';
+export 'package:aportaya_cliente_identidad/src/model/persona_de_solicitud_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/persona_para_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';

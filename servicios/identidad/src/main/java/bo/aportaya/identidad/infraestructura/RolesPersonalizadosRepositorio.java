@@ -19,6 +19,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
+import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
@@ -204,32 +205,6 @@ public class RolesPersonalizadosRepositorio {
                 .get(S_ID);
     }
 
-    /**
-     * Si todos los accesos de riesgo alto vigentes de una persona se los dio {@code otorgante} por si solo. Un acceso que
-     * paso por una solicitud aprobada lo confirmo otra persona: con uno asi alcanza.
-     */
-    public boolean debeSuAccesoSoloA(DSLContext dsl, UUID persona, UUID otorgante, OffsetDateTime ahora) {
-        return dsl.fetchSingle(
-                        """
-                        SELECT count(*) > 0 AND bool_and(a.otorgada_por = ? AND NOT EXISTS (
-                                 SELECT 1 FROM identidad.solicitud_cambio_rol s
-                                  WHERE s.tipo = 'ASIGNAR' AND s.estado = 'APROBADA' AND s.rol_id = a.rol_id
-                                    AND s.propuesta ->> 'usuarioId' = a.usuario_id::text))
-                          FROM identidad.asignacion_rol a
-                         WHERE a.usuario_id = ? AND a.revocada_en IS NULL
-                           AND (a.vigente_hasta IS NULL OR a.vigente_hasta > ?::timestamptz)
-                           AND EXISTS (SELECT 1 FROM identidad.rol_permiso rp
-                                         JOIN identidad.permiso p ON p.id = rp.permiso_id
-                                        WHERE rp.rol_id = a.rol_id AND p.nivel_riesgo IN ('ALTO', 'CRITICO')
-                                          AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > ?::timestamptz))
-                        """,
-                        otorgante,
-                        persona,
-                        ahora,
-                        ahora)
-                .get(0, Boolean.class);
-    }
-
     /** La solicitud que ya espera por el mismo rol para la misma persona. */
     public Optional<UUID> asignacionPendiente(DSLContext dsl, UUID rolId, UUID usuarioId) {
         return dsl.select(S_ID)
@@ -247,15 +222,7 @@ public class RolesPersonalizadosRepositorio {
                 .from(SOLICITUD)
                 .where(S_ID.eq(id))
                 .fetchOptional()
-                .map(r -> new FilaDeSolicitud(
-                        r.get(S_ID),
-                        r.get(S_TIPO),
-                        Optional.ofNullable(r.get(S_ROL)),
-                        r.get(S_PROPUESTA).data(),
-                        r.get(S_MOTIVO),
-                        r.get(S_ESTADO),
-                        r.get(S_PROPUESTA_POR),
-                        r.get(S_PROPUESTA_EN)));
+                .map(RolesPersonalizadosRepositorio::fila);
     }
 
     public List<FilaDeSolicitud> solicitudesPendientes(DSLContext dsl, int limite) {
@@ -265,15 +232,29 @@ public class RolesPersonalizadosRepositorio {
                 .orderBy(S_PROPUESTA_EN.asc(), S_ID.asc())
                 .limit(limite)
                 .fetch()
-                .map(r -> new FilaDeSolicitud(
-                        r.get(S_ID),
-                        r.get(S_TIPO),
-                        Optional.ofNullable(r.get(S_ROL)),
-                        r.get(S_PROPUESTA).data(),
-                        r.get(S_MOTIVO),
-                        r.get(S_ESTADO),
-                        r.get(S_PROPUESTA_POR),
-                        r.get(S_PROPUESTA_EN)));
+                .map(RolesPersonalizadosRepositorio::fila);
+    }
+
+    private static FilaDeSolicitud fila(Record r) {
+        return new FilaDeSolicitud(
+                r.get(S_ID),
+                r.get(S_TIPO),
+                Optional.ofNullable(r.get(S_ROL)),
+                r.get(S_PROPUESTA).data(),
+                r.get(S_MOTIVO),
+                r.get(S_ESTADO),
+                r.get(S_PROPUESTA_POR),
+                r.get(S_PROPUESTA_EN));
+    }
+
+    /** Nadie la resolvio a tiempo: queda VENCIDA, sin persona que la haya resuelto. */
+    public void vencer(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        dsl.update(SOLICITUD)
+                .set(S_ESTADO, "VENCIDA")
+                .set(S_RESUELTA_EN, ahora)
+                .where(S_ID.eq(id))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .execute();
     }
 
     /** {@code true} solo si seguia PENDIENTE: la precondicion va en la escritura (dos resolutores, uno gana). */
