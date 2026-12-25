@@ -3,7 +3,6 @@ package bo.aportaya.plataforma.mensajeria;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -12,7 +11,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicLong;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -60,7 +58,7 @@ public class Relevo {
     private final Duration backoffTope;
     private final Duration timeoutPublicacion;
 
-    private final AtomicLong edadDelMasViejo = new AtomicLong();
+    private final EdadDelAtraso edadDelMasViejo;
     private BrokerDisponible broker = BrokerDisponible.SIEMPRE;
     private final Counter publicacionesOk;
     private final Counter publicacionesError;
@@ -81,7 +79,7 @@ public class Relevo {
         this.backoffBase = Objects.requireNonNull(backoffBase, "backoffBase");
         this.backoffTope = Objects.requireNonNull(backoffTope, "backoffTope");
         this.timeoutPublicacion = Objects.requireNonNull(timeoutPublicacion, "timeoutPublicacion");
-        metricas.gauge("aportaya.outbox.edad_mas_viejo_segundos", edadDelMasViejo);
+        this.edadDelMasViejo = new EdadDelAtraso(metricas);
         metricas.gauge("aportaya.outbox.pendientes", this, r -> r.contarPorEstado("PENDIENTE")
                 .doubleValue());
         metricas.gauge("aportaya.outbox.fallidos", this, r -> r.contarPorEstado("FALLIDO")
@@ -106,11 +104,11 @@ public class Relevo {
         if (!broker.disponible()) {
             // Sin broker no se toma nada: las filas siguen PENDIENTE y no gastan intentos. Contandolos, un corte de
             // unos ocho minutos las dejaba FALLIDO a la espera del barrido de rescate.
-            edadDelMasViejo.set(SinBroker.edadDeLoPendiente(dsl, esquema));
+            edadDelMasViejo.fijar(SinBroker.edadDeLoPendiente(dsl, esquema));
             return;
         }
         List<Record> tomados = tomarTanda();
-        medirEdad(tomados);
+        edadDelMasViejo.medir(tomados);
         for (int i = 0; i < tomados.size(); i++) {
             if (!publicarYMarcar(tomados.get(i))) {
                 SinBroker.devolver(dsl, esquema, tomados.subList(i, tomados.size()));
@@ -273,19 +271,6 @@ public class Relevo {
         double factorJitter = 1.0 + (ThreadLocalRandom.current().nextDouble(-0.2, 0.2));
         long conJitterMs = Math.max(1, Math.round(acotadoMs * factorJitter));
         return Duration.ofMillis(Math.min(conJitterMs, topeMs));
-    }
-
-    private void medirEdad(List<Record> tomados) {
-        // La edad se mide sobre lo que se ACABA de tomar, no sobre todo lo PENDIENTE: es
-        // una aproximacion barata (sin otra consulta) que igual detecta un outbox atascado,
-        // porque un atasco real deja tandas viejas en cada corrida.
-        if (tomados.isEmpty()) {
-            edadDelMasViejo.set(0);
-            return;
-        }
-        OffsetDateTime masViejo = tomados.get(0).get("ocurrido_en", OffsetDateTime.class);
-        edadDelMasViejo.set(
-                Duration.between(masViejo.toInstant(), Instant.now()).toSeconds());
     }
 
     private Integer contarPorEstado(String estado) {
