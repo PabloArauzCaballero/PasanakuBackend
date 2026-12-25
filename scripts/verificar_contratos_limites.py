@@ -43,6 +43,8 @@ SERVICIOS = RAIZ / "servicios"
 FORMATOS_YA_ACOTADOS = {"uuid", "date", "date-time", "duration"}
 
 # Servicios cuyo contrato este carril corrige de verdad. El resto es hallazgo.
+# Lo que ya estaba en los servicios que no bloquean. Solo puede bajar: uno nuevo, en cualquier servicio, es rojo.
+TOPE_PENDIENTES = 88
 CORRIGE_ESTE_CARRIL = {"aportes"}
 
 
@@ -185,6 +187,9 @@ def main(argv: list[str] | None = None) -> int:
         return _self_test()
 
     por_servicio = relevar()
+    if not por_servicio:
+        print("FALLA no se encontro ningun contrato en servicios/: este control no miro nada.")
+        return 1
     total = sum(len(v) for v in por_servicio.values())
     print(f"servicios revisados con contrato OpenAPI · hallazgos totales: {total}")
 
@@ -198,6 +203,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{len(pendientes)} hallazgos en servicios sin dueño de este gate todavia (no bloquean):")
         for h in pendientes:
             print(f"  - {h}")
+
+    if len(pendientes) > TOPE_PENDIENTES:
+        bloquean.append(f"{len(pendientes)} pendientes y el tope es {TOPE_PENDIENTES}: hay uno nuevo, ponele limites")
+    elif len(pendientes) < TOPE_PENDIENTES:
+        print(f"AVISO quedan {len(pendientes)} pendientes: baja TOPE_PENDIENTES")
 
     if bloquean:
         print(f"\n{len(bloquean)} FALLAS (bloquean):")

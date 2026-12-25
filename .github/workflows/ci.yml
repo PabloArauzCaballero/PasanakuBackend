@@ -209,6 +209,12 @@ jobs:
           python3 scripts/verificar_eventos_sin_oyente.py --self-test
           python3 scripts/verificar_eventos_sin_oyente.py
 
+      # Un control que da verde sin mirar es peor que no tenerlo: a cada uno se le pone una falla y tiene que dar rojo.
+      - name: 6b7 · test_controles_en_rojo.py — cada control ve la falla que busca
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/test_controles_en_rojo.py
+
       - name: 6c · verificar_carriles.py
         run: python3 scripts/verificar_carriles.py
 
@@ -697,7 +703,9 @@ jobs:
           if [ -z "$BASE_SHA" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          # Aparte del if: ahi adentro, un git que no puede comparar se lee como «no cambio nada» y el job da verde.
+          cambios=$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")
+          if grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)' <<< "$cambios"; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."

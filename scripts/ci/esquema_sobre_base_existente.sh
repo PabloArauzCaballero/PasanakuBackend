@@ -2,6 +2,10 @@
 # El esquema de este cambio se aplica sobre una base que YA existe, con datos: es lo que pasa en TEST y en produccion.
 #
 #   PGHOST=... PGUSER=... PGPASSWORD=... bash scripts/ci/esquema_sobre_base_existente.sh <commit>
+#   PGHOST=... PGUSER=... PGPASSWORD=... bash scripts/ci/esquema_sobre_base_existente.sh --comparar <base> <otra base>
+#
+# Es el UNICO comparador de esquemas del repositorio: no hagas una copia. Con --comparar no escribe nada; muestra toda
+# diferencia entre dos bases que ya existen y sale 1 si hay alguna. Que ve cada pieza: test_esquema_comparar.sh.
 #
 # El resto de CI arma siempre una base nueva, y ahi un CREATE TABLE IF NOT EXISTS nunca tropieza con la tabla vieja.
 #   1. arma una base con el SQL de <commit>, sus semillas y sus datos de desarrollo;
@@ -14,14 +18,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-base=${1:?falta el commit con el que se arma la base vieja}
+base=${1:?falta el commit con el que se arma la base vieja, o --comparar y dos bases}
 export PGDATABASE=postgres PGOPTIONS="-c client_min_messages=warning"
 tmp=$(mktemp -d)
 limpiar() {
+  rm -rf "$tmp"
+  [ "$base" != --comparar ] || return 0
   for b in ci_vieja ci_vieja_ref ci_nueva ci_directa; do
     psql -d postgres -qc "DROP DATABASE IF EXISTS $b WITH (FORCE)" > /dev/null 2>&1 || true
   done
-  rm -rf "$tmp"
 }
 trap limpiar EXIT
 fallo() { echo "::error title=Esquema sobre una base existente::$1"; exit 1; }
@@ -100,6 +105,21 @@ SELECT pieza || ' => ' || regexp_replace(regexp_replace(definicion, '::(characte
   FROM piezas;
 SQL
 }
+
+if [ "$base" = --comparar ]; then
+  una=${2:?falta la primera base} otra=${3:?falta la segunda base}
+  piezas "$una" > "$tmp/una"
+  piezas "$otra" > "$tmp/otra"
+  [ -s "$tmp/una" ] && [ -s "$tmp/otra" ] || fallo "una de las dos bases no tiene ninguna pieza: no hay que comparar."
+  comm -23 "$tmp/una" "$tmp/otra" > "$tmp/solo-una"
+  comm -13 "$tmp/una" "$tmp/otra" > "$tmp/solo-otra"
+  sed "s/^/  solo en $una: /" "$tmp/solo-una" | cut -c1-300
+  sed "s/^/  solo en $otra: /" "$tmp/solo-otra" | cut -c1-300
+  echo "$una: $(wc -l < "$tmp/una") piezas, $(wc -l < "$tmp/solo-una") que no estan igual en $otra · $otra: $(wc -l < "$tmp/otra") piezas, $(wc -l < "$tmp/solo-otra") que no estan igual en $una"
+  if [ -s "$tmp/solo-una" ] || [ -s "$tmp/solo-otra" ]; then fallo "$una y $otra son distintas."; fi
+  echo "OK · $una y $otra son iguales."
+  exit 0
+fi
 
 echo "· base vieja: el esquema de ${base:0:9} con sus datos de desarrollo"
 git archive "$base" sql | tar -x -C "$tmp"
