@@ -76,7 +76,7 @@ class TarjetaDelVendedor extends ConsumerWidget {
                 ],
               ),
             ),
-            Icon(IconosDeMarca.siguiente, size: Espacio.s5, color: t.text2),
+            Icon(IconosDeMarca.seguir, size: Espacio.s5, color: t.text2),
           ],
         ),
       ),

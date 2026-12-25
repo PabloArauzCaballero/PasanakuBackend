@@ -63,7 +63,8 @@ Map<String, dynamic> _oferta(
     i + 1,
     titulo: titulo,
     monto: monto,
-    imagenUrl: i == 5 ? null : _foto(icono),
+    categoria: icono.toUpperCase(),
+    imagenUrl: i == 1 || i == 5 ? null : _foto(icono),
     guardada: i == 1,
     cercania: conZona ? cercania(km) : null,
     fotos: ficha

@@ -1,8 +1,10 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -36,10 +38,56 @@ class FilaDeMiCompra extends StatelessWidget {
     MiCompraEstadoEnum.RECHAZADA || MiCompraEstadoEnum.LIBERADA => Tono.neutro,
   };
 
+  /// Lo que pasó, dibujado: «Para retirar» y «Sin terminar» comparten color y no se confunden.
+  static IconData iconoDe(MiCompraEstadoEnum e) => switch (e) {
+    MiCompraEstadoEnum.PENDIENTE_RETENCION ||
+    MiCompraEstadoEnum.PAGO_FALLIDO => IconosDeMarca.enEspera,
+    MiCompraEstadoEnum.RETENIDA => IconosDeMarca.inventario,
+    MiCompraEstadoEnum.ENTREGA_CONFIRMADA ||
+    MiCompraEstadoEnum.PAGADA => IconosDeMarca.listo,
+    MiCompraEstadoEnum.RECHAZADA => IconosDeMarca.rechazado,
+    MiCompraEstadoEnum.LIBERADA => IconosDeMarca.reverso,
+  };
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final c = compra.base;
+    final grande = esTextoGrande(context);
+    final foto = SizedBox(
+      width: Espacio.s7 * 2,
+      child: FotoDeLaOferta(url: c.imagenUrl, etiqueta: null),
+    );
+    final flecha = Icon(IconosDeMarca.seguir, size: Espacio.s5, color: t.text3);
+    final textos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ChipEstado(
+          texto: TextosDeMisCompras.estado(c.estado),
+          tono: tonoDe(c.estado),
+          icono: iconoDe(c.estado),
+        ),
+        const SizedBox(height: Espacio.s1),
+        Text(
+          c.titulo,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Tipo.cuerpoFuerte.copyWith(color: t.text),
+        ),
+        Monto(
+          monto: c.monto.monto,
+          moneda: c.monto.moneda.value,
+          etiqueta: TextosDeLaTienda.precio,
+          estilo: Tipo.cuerpo.copyWith(color: t.text),
+        ),
+        const SizedBox(height: Espacio.s1),
+        DatoConIcono(
+          icono: IconosDeMarca.tienda,
+          texto: c.socio.nombre,
+          lineas: 1,
+        ),
+      ],
+    );
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -50,47 +98,30 @@ class FilaDeMiCompra extends StatelessWidget {
           borderRadius: BorderRadius.circular(Radios.md),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Espacio.s3),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  // Con letra grande el texto necesita el ancho más que la foto.
-                  width: Espacio.s7 * (esTextoGrande(context) ? 1 : 2),
-                  child: FotoDeLaOferta(url: c.imagenUrl, etiqueta: null),
-                ),
-                const SizedBox(width: Espacio.s3),
-                Expanded(
-                  child: Column(
+            // Con letra grande el estado se partía por el medio: la foto pasa arriba y el
+            // texto toma todo el ancho.
+            child: grande
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ChipEstado(
-                        texto: TextosDeMisCompras.estado(c.estado),
-                        tono: tonoDe(c.estado),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [foto, flecha],
                       ),
-                      const SizedBox(height: Espacio.s1),
-                      Text(
-                        c.titulo,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Tipo.cuerpoFuerte.copyWith(color: t.text),
-                      ),
-                      Monto(
-                        monto: c.monto.monto,
-                        moneda: c.monto.moneda.value,
-                        etiqueta: TextosDeLaTienda.precio,
-                        estilo: Tipo.cuerpo.copyWith(color: t.text),
-                      ),
-                      Text(
-                        TextosDeLaTienda.de(c.socio.nombre),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                      ),
+                      const SizedBox(height: Espacio.s2),
+                      textos,
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      foto,
+                      const SizedBox(width: Espacio.s3),
+                      Expanded(child: textos),
+                      const SizedBox(width: Espacio.s1),
+                      flecha,
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

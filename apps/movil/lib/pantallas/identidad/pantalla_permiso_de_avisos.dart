@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/interruptor.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/moleculas/seccion.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -74,7 +75,9 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
             titulo: TextosDelPermisoDeAvisos.intro,
             explicacion: permiso.texto,
           ),
+          const TituloDeSeccion(titulo: TextosDelPermisoDeAvisos.seEligen),
           Tarjeta(
+            nivel: NivelDeTarjeta.plana,
             child: Interruptor(
               etiqueta: TextosDelPermisoDeAvisos.interruptor,
               detalle: _guardando
@@ -86,14 +89,52 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
               onChanged: _guardando ? null : _cambiar,
             ),
           ),
-          const SizedBox(height: Espacio.s4),
           if (_resultado != null) ...[
+            const SizedBox(height: Espacio.s3),
             Semantics(liveRegion: true, child: _aviso(permiso)),
-            const SizedBox(height: Espacio.s4),
           ],
-          Text(
-            TextosDelPermisoDeAvisos.loOtro,
-            style: Tipo.cuerpo.copyWith(color: t.text2),
+          const SizedBox(height: Espacio.s5),
+          const TituloDeSeccion(titulo: TextosDelPermisoDeAvisos.llegan),
+          Tarjeta(
+            nivel: NivelDeTarjeta.plana,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (icono, texto) in const [
+                  (
+                    IconosDeMarca.billetera,
+                    TextosDelPermisoDeAvisos.deLaCuenta,
+                  ),
+                  (
+                    IconosDeMarca.aportar,
+                    TextosDelPermisoDeAvisos.deLosAportes,
+                  ),
+                  (
+                    IconosDeMarca.custodia,
+                    TextosDelPermisoDeAvisos.deLaSeguridad,
+                  ),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Espacio.s3),
+                    child: Row(
+                      children: [
+                        Icon(icono, size: Espacio.s5, color: t.brandTexto),
+                        const SizedBox(width: Espacio.s3),
+                        Expanded(
+                          child: Text(
+                            texto,
+                            style: Tipo.cuerpoFuerte.copyWith(color: t.text),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Text(
+                  TextosDelPermisoDeAvisos.loOtro,
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
+              ],
+            ),
           ),
         ],
       ),
