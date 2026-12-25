@@ -31,5 +31,3 @@ COMMENT ON COLUMN auditoria.incidente_operativo.estado IS 'CK';
 COMMENT ON COLUMN auditoria.incidente_operativo.resuelto_en IS 'NULL';
 COMMENT ON COLUMN auditoria.incidente_operativo.causa_raiz IS 'NULL';
 COMMENT ON COLUMN auditoria.incidente_operativo.acciones_correctivas IS 'NULL';
-COMMENT ON COLUMN auditoria.incidente_operativo.origen_evento IS 'NULL';
-COMMENT ON COLUMN auditoria.incidente_operativo.origen_id IS 'NULL';
