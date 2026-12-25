@@ -32,6 +32,12 @@ function indicador(i: Ind) {
 const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }[] = []) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador), sinValor })
 
 export const FINANCIERO = salida([
+  { codigo: 'DINERO_DE_CLIENTES', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DINERO_EN_CUSTODIA', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'COBERTURA_DE_CUSTODIA', valor: '1.0000', unidad: 'VECES', familia: 'FINANZAS' },
+  { codigo: 'APORTES_COBRADOS', valor: '240000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '3.00' },
+  { codigo: 'RETIROS_PENDIENTES', valor: '4', unidad: 'CONTEO', familia: 'FINANZAS' },
+  { codigo: 'DIFERENCIAS_CON_PROVEEDOR', valor: '0', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'SALDO_CARGADO', valor: '184500.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '12.50' },
   { codigo: 'SALDO_CARGADO', valor: '1200.0000', unidad: 'USD', familia: 'FINANZAS' },
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', valor: '7350.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '-4.00' },

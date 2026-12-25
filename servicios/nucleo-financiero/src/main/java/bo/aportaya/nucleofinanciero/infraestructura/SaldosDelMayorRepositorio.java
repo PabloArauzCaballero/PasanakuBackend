@@ -41,20 +41,35 @@ public class SaldosDelMayorRepositorio {
         return new Saldo(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
     }
 
-    /** Las personas cuya billetera se movio en el periodo, y como tope las que tienen saldo hoy (ADR-098). */
-    public PersonasDetras personas(DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, int minimo) {
+    /**
+     * Las personas que cambiaron ese saldo en el periodo, y como tope las que tienen dinero hoy (ADR-098). Una transferencia
+     * entre dos personas no cambia el total: contarla taparia a la unica que recargo.
+     */
+    public PersonasDetras personas(
+            DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, int minimo, String... cuentas) {
         PersonasDetras loMovieron = PersonasDetras.contar(
                 dsl,
                 periodo,
                 minimo,
                 DSL.resultQuery(
                         """
-                        SELECT (b.registrado_en AT TIME ZONE 'America/La_Paz')::date, c.usuario_id
-                          FROM nucleo_financiero.movimiento_billetera b
+                        WITH cambios AS (
+                            SELECT a.id, a.origen_id, (a.fecha AT TIME ZONE 'America/La_Paz')::date AS dia
+                              FROM nucleo_financiero.asiento_contable a
+                              JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id AND m.moneda = ?
+                              JOIN nucleo_financiero.cuenta_contable cc ON cc.id = m.cuenta_id
+                             WHERE a.estado <> 'BORRADOR' AND cc.codigo = ANY(?::varchar[])
+                               AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                             GROUP BY a.id
+                            HAVING SUM(m.debe) <> SUM(m.haber))
+                        SELECT x.dia, c.usuario_id
+                          FROM cambios x
+                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = x.origen_id OR t.asiento_contable_id = x.id
+                          JOIN nucleo_financiero.movimiento_billetera b ON b.transaccion_id = t.id
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = b.cuenta_billetera_id
-                         WHERE c.moneda = ? AND (b.registrado_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
                         moneda.name(),
+                        cuentas,
                         periodo.rango().inicio(),
                         periodo.rango().fin()));
         long tienenSaldo = dsl.fetchSingle(

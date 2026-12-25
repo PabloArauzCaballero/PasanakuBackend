@@ -101,6 +101,7 @@ public final class PublicadorDeIndicadores {
             carga.put("partesOcultas", personas.partesOcultas());
             carga.put("personasEnPartesOcultas", personas.enPartesOcultas());
             carga.put("esSaldo", personas.esSaldo());
+            carga.put("deImportes", personas.deImportes());
         }
         return Optional.of(new EventoDominio(
                 modulo + ".indicador_calculado",

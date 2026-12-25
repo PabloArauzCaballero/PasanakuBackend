@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,18 +48,8 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         LocalDate cierre = periodo.rango().fin();
         var calculados = new ArrayList<Calculado>();
         for (Moneda moneda : Moneda.values()) {
-            calculados.add(saldo(
-                    dsl,
-                    periodo,
-                    "DINERO_DE_CLIENTES",
-                    "Dinero de clientes",
-                    saldos.al(dsl, cierre, moneda, DE_CLIENTES)));
-            calculados.add(saldo(
-                    dsl,
-                    periodo,
-                    "DINERO_EN_CUSTODIA",
-                    "Dinero en custodia",
-                    saldos.al(dsl, cierre, moneda, CUSTODIA)));
+            calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_CLIENTES", "Dinero de clientes", DE_CLIENTES));
+            calculados.add(saldo(dsl, periodo, moneda, "DINERO_EN_CUSTODIA", "Dinero en custodia", CUSTODIA));
         }
         calculados.add(cobertura(dsl, periodo));
         calculados.add(retirosPendientes(dsl, cierre));
@@ -71,14 +62,16 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         return List.copyOf(calculados);
     }
 
-    private Calculado saldo(DSLContext dsl, PeriodoDeTablero periodo, String codigo, String nombre, Saldo s) {
+    private Calculado saldo(
+            DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... cuentas) {
+        Saldo s = saldos.al(dsl, periodo.rango().fin(), moneda, cuentas);
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion(codigo, Unidad.DINERO, 0, false),
                                 Medicion.de(s.monto(), s.asientos()),
                                 null),
                         nombre)
-                .con(saldos.personas(dsl, periodo, s.monto().moneda(), minimos.de(codigo)));
+                .con(saldos.personas(dsl, periodo, moneda, minimos.de(codigo), cuentas));
     }
 
     /** En veces: 1 es que hay exactamente lo que se debe. Con deuda en mas de una moneda no hay un solo numero honesto. */
@@ -102,7 +95,9 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                                 new Medicion(custodia, deuda.monto().monto(), null, deuda.asientos()),
                                 null),
                         "Cobertura de custodia")
-                .con(saldos.personas(dsl, periodo, moneda, minimos.de(codigo)));
+                .con(PersonasDetras.deRazon(
+                        saldos.personas(dsl, periodo, moneda, minimos.de(codigo), CUSTODIA),
+                        saldos.personas(dsl, periodo, moneda, minimos.de(codigo), DE_CLIENTES)));
     }
 
     private Calculado retirosPendientes(DSLContext dsl, LocalDate cierre) {

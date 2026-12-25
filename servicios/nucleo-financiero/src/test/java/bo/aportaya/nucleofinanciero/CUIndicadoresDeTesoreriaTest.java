@@ -45,16 +45,21 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
     }
 
     private UUID asiento(String fecha, String debe, String haber, String monto, UUID reversaA) {
+        return asiento(fecha, debe, haber, monto, reversaA, UUID.randomUUID());
+    }
+
+    private UUID asiento(String fecha, String debe, String haber, String monto, UUID reversaA, UUID origen) {
         UUID id = UUID.randomUUID();
         transaccion.executeWithoutResult(t -> {
             dsl.execute(
                     """
                     INSERT INTO nucleo_financiero.asiento_contable
                            (id, fecha, glosa, origen_tipo, origen_id, estado, asiento_reversa_id)
-                    VALUES (?, CAST(? AS timestamptz), 'Prueba de tablero', 'AJUSTE', gen_random_uuid(), ?, ?)
+                    VALUES (?, CAST(? AS timestamptz), 'Prueba de tablero', 'AJUSTE', ?, ?, ?)
                     """,
                     id,
                     fecha + " 12:00:00-04",
+                    origen,
                     reversaA == null ? "CONFIRMADO" : "REVERSADO",
                     reversaA);
             linea(id, debe, monto, "0.00");
@@ -161,19 +166,37 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
         assertThat(valor(calcular(ayer), "RETIROS_PENDIENTES")).isEqualByComparingTo(BigDecimal.valueOf(pendientes));
     }
 
-    @Test
-    @DisplayName("privacidad: los saldos dicen cuántas personas los movieron, como saldo y no como suma")
-    void personas() {
-        procesar(cobrado(aporte("1000.00"), "100.00"));
-        String hoy = Reloj.delSistema().hoy().toString();
+    private long personas(List<Calculado> calculados, String codigo) {
+        return calculados.stream()
+                .filter(c ->
+                        c.indicador().codigo().equals(codigo) && c.indicador().moneda() != Moneda.USD)
+                .findFirst()
+                .orElseThrow()
+                .personas()
+                .total();
+    }
 
-        assertThat(calcular(hoy))
-                .filteredOn(c -> c.indicador().codigo().startsWith("DINERO")
-                        && c.indicador().moneda() == Moneda.BOB)
-                .hasSize(2)
-                .allSatisfy(c -> {
-                    assertThat(c.personas().total()).isPositive();
-                    assertThat(c.personas().esSaldo()).isTrue();
-                });
+    @Test
+    @DisplayName("privacidad: cuenta a quien cambió ese saldo; un traspaso interno no, y la cobertura toma el menor")
+    void personas() {
+        UUID recarga =
+                procesar(cobrado(aporte("1000.00"), "100.00")).transaccionId().orElseThrow();
+        UUID traspaso =
+                procesar(cobrado(aporte("1000.00"), "50.00")).transaccionId().orElseThrow();
+        asiento("1901-07-01", "1.1.01", "2.1.01", "100.00", null, recarga);
+        asiento("1901-07-02", "2.1.01", "2.1.02", "50.00", null, traspaso);
+
+        var uno = calcular("1901-07-01");
+        assertThat(personas(uno, "DINERO_DE_CLIENTES")).isEqualTo(1);
+        assertThat(personas(uno, "DINERO_EN_CUSTODIA")).isEqualTo(1);
+        assertThat(personas(uno, "COBERTURA_DE_CUSTODIA")).isEqualTo(1);
+
+        var dos = calcular("1901-07-02");
+        assertThat(personas(dos, "DINERO_DE_CLIENTES")).isZero();
+        assertThat(personas(dos, "COBERTURA_DE_CUSTODIA")).isZero();
+        assertThat(dos)
+                .filteredOn(c -> c.indicador().codigo().equals("COBERTURA_DE_CUSTODIA"))
+                .singleElement()
+                .satisfies(c -> assertThat(c.personas().deImportes()).isTrue());
     }
 }

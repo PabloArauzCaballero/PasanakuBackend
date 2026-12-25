@@ -59,21 +59,22 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
                         .con(repositorio.personasQueDevolvieron(
                                 dsl, periodo, minimos.de("PENDIENTES_COBRADOS_RECUPERADO"))),
                 recuperacion(cubiertoAcumulado, recuperadoAcumulado)
-                        .con(repositorio.personasDelAcumulado(dsl, periodo, minimos.de("RECUPERACION_CUBIERTO"))),
+                        .con(repositorio.personasDeLaRecuperacion(dsl, periodo, minimos.de("RECUPERACION_CUBIERTO"))),
                 cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado)
-                        .con(repositorio.personasDelAcumulado(dsl, periodo, minimos.de("COBERTURA_FONDO"))));
+                        .con(repositorio.personasDeLaCobertura(dsl, periodo, minimos.de("COBERTURA_FONDO"))));
     }
 
+    /** Lo reversado sale de la suma, asi que recalcular el periodo da su valor verdadero y corrige lo publicado. */
     private static Calculado dinero(String codigo, String nombre, List<Suma> sumas) {
         var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
         if (sumas.isEmpty()) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
         }
         if (sumas.size() > 1) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
         }
         Suma s = sumas.get(0);
-        return new Calculado(
+        return Calculado.reconstruible(
                 Indicador.publicar(definicion, Medicion.de(Dinero.de(s.total(), s.moneda()), s.casos()), null), nombre);
     }
 

@@ -74,7 +74,7 @@ public class IndicadoresDeMora implements CalculadorDeIndicadores {
                                                 reloj.hoy(),
                                                 MONEDA.name(),
                                                 minimos.de("DINERO_EN_MORA"))),
-                new Calculado(
+                Calculado.reconstruible(
                                 Indicador.publicar(
                                         new Definicion("PENDIENTES_COBRADOS_PROPIO", Unidad.DINERO, 0, false),
                                         Medicion.de(Dinero.de(tarde.total(), MONEDA), tarde.casos()),

@@ -34,7 +34,8 @@ class PublicadorDeIndicadoresTest {
     }
 
     private static Calculado de(Indicador indicador, String nombre) {
-        return Calculado.reconstruible(indicador, nombre).con(new PersonasDetras(6, List.of("2026-09-03"), 5, false));
+        return Calculado.reconstruible(indicador, nombre)
+                .con(new PersonasDetras(6, List.of("2026-09-03"), 5, false, false));
     }
 
     @Test
@@ -169,6 +170,7 @@ class PublicadorDeIndicadoresTest {
                         "x_y", new Calculado(cargado("1.00", 1), "N"), "2026", false, CORRELACION)
                 .orElseThrow();
 
-        assertThat(e.carga()).doesNotContainKeys("personas", "partesOcultas", "personasEnPartesOcultas", "esSaldo");
+        assertThat(e.carga())
+                .doesNotContainKeys("personas", "partesOcultas", "personasEnPartesOcultas", "esSaldo", "deImportes");
     }
 }
