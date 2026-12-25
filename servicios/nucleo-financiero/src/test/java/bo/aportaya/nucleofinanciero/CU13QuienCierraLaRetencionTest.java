@@ -19,7 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** R-BIL-51: la base decide quien cierra cada retencion. Con SQL directo y el dueño del esquema: no ayuda ninguna fila oculta. */
+/** R-BIL-55: la base decide quien cierra cada retencion. Con SQL directo y el dueño del esquema: no ayuda ninguna fila oculta. */
 class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
 
     private UUID titular;
@@ -106,7 +106,7 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
     void elTitularNoCierraLoQueNoPuso(String motivo, String referencia, String estado) {
         UUID retencion = retener(motivo, referencia, "1 day");
 
-        assertThatThrownBy(() -> cerrar(retencion, estado, titular)).hasMessageContaining("R-BIL-51");
+        assertThatThrownBy(() -> cerrar(retencion, estado, titular)).hasMessageContaining("R-BIL-55");
         assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
 
         assertThat(cerrar(retencion, estado, otraPersona)).isEqualTo(1);
@@ -127,7 +127,7 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
         UUID retencion = retencionDe(bloqueo);
         for (String estado : new String[] {"LIBERADA", "EJECUTADA", "VENCIDA"}) {
             for (UUID quien : new UUID[] {titular, otraPersona, null}) {
-                assertThatThrownBy(() -> cerrar(retencion, estado, quien)).hasMessageContaining("R-BIL-51");
+                assertThatThrownBy(() -> cerrar(retencion, estado, quien)).hasMessageContaining("R-BIL-55");
             }
         }
         assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
@@ -140,7 +140,7 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
     @DisplayName("rechaza cerrar una de autoridad que no tiene ningun bloqueo: no hay prueba de que se haya levantado")
     void sinBloqueoNoSeCierra() {
         UUID retencion = retener("ORDEN_AUTORIDAD", null, "1 day");
-        assertThatThrownBy(() -> cerrar(retencion, "LIBERADA", otraPersona)).hasMessageContaining("R-BIL-51");
+        assertThatThrownBy(() -> cerrar(retencion, "LIBERADA", otraPersona)).hasMessageContaining("R-BIL-55");
     }
 
     @Test
@@ -153,20 +153,20 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE nucleo_financiero.retencion_saldo SET motivo = 'COMISION_PENDIENTE' WHERE id = ?",
                         disputa))
-                .hasMessageContaining("R-BIL-51");
+                .hasMessageContaining("R-BIL-55");
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE nucleo_financiero.retencion_saldo SET motivo = 'COMISION_PENDIENTE', estado = 'LIBERADA', liberada_por = ? WHERE id = ?",
                         titular,
                         disputa))
-                .hasMessageContaining("R-BIL-51");
+                .hasMessageContaining("R-BIL-55");
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE nucleo_financiero.retencion_saldo SET referencia_tipo = NULL WHERE id = ?", inversion))
-                .hasMessageContaining("R-BIL-51");
+                .hasMessageContaining("R-BIL-55");
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE nucleo_financiero.retencion_saldo SET cuenta_billetera_id = ? WHERE id = ?",
                         otraCuenta,
                         disputa))
-                .hasMessageContaining("R-BIL-51");
+                .hasMessageContaining("R-BIL-55");
     }
 
     @Test

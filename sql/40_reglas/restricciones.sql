@@ -1367,7 +1367,7 @@ CREATE TRIGGER tg_retencion_de_retiro
   BEFORE UPDATE OF estado ON retencion_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
 
--- R-BIL-51 · quién puede cerrar una retención que el titular no puso
+-- R-BIL-55 · quién puede cerrar una retención que el titular no puso
 --
 -- La orden de una autoridad la cierra su levantamiento; la de antifraude o disputa, quien la revisa; la de una
 -- inversión, el servicio de inversiones. El vencimiento programado escribe sin liberada_por y sigue igual.
@@ -1378,7 +1378,7 @@ CREATE OR REPLACE FUNCTION fn_bil_quien_cierra_la_retencion() RETURNS trigger AS
 BEGIN
   IF (NEW.motivo, NEW.cuenta_billetera_id, NEW.referencia_tipo)
      IS DISTINCT FROM (OLD.motivo, OLD.cuenta_billetera_id, OLD.referencia_tipo) THEN
-    RAISE EXCEPTION 'R-BIL-51: el motivo, la cuenta y la referencia de una retencion no cambian';
+    RAISE EXCEPTION 'R-BIL-55: el motivo, la cuenta y la referencia de una retencion no cambian';
   END IF;
   IF OLD.estado <> 'VIGENTE' OR NEW.estado = 'VIGENTE' THEN
     RETURN NEW;
@@ -1386,12 +1386,12 @@ BEGIN
   -- Sin un bloqueo ya terminado no hay prueba de que la orden se haya levantado: se rechaza.
   IF OLD.motivo = 'ORDEN_AUTORIDAD' AND NOT COALESCE(
        (SELECT bool_and(b.estado <> 'VIGENTE') FROM bloqueo_saldo b WHERE b.retencion_id = OLD.id), FALSE) THEN
-    RAISE EXCEPTION 'R-BIL-51: la retencion por orden de autoridad se cierra al levantar su bloqueo';
+    RAISE EXCEPTION 'R-BIL-55: la retencion por orden de autoridad se cierra al levantar su bloqueo';
   END IF;
   IF (OLD.motivo IN ('ANTIFRAUDE', 'DISPUTA') OR OLD.referencia_tipo = 'ORDEN_INVERSION')
      AND EXISTS (SELECT 1 FROM cuenta_billetera c
                   WHERE c.id = OLD.cuenta_billetera_id AND c.usuario_id = NEW.liberada_por) THEN
-    RAISE EXCEPTION 'R-BIL-51: esa retencion no la cierra el titular de la cuenta';
+    RAISE EXCEPTION 'R-BIL-55: esa retencion no la cierra el titular de la cuenta';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;

@@ -177,7 +177,7 @@ public class RetencionRepositorio {
     /** El motivo cuyas retenciones no cierra el titular (revision F1-bis). */
     public static final String MOTIVO_DE_FLUJO_DUENO = "COMPRA_A_ALIADO";
 
-    /** El motivo que no vence por politica: lo cierra el levantamiento del bloqueo (R-BIL-51). */
+    /** El motivo que no vence por politica: lo cierra el levantamiento del bloqueo (R-BIL-55). */
     private static final String MOTIVO_DE_AUTORIDAD = "ORDEN_AUTORIDAD";
 
     /** Por que {@link #cerrar} no toco la fila: otra operacion gano, o la entrega ya se confirmo (F1). */
@@ -215,7 +215,7 @@ public class RetencionRepositorio {
                 .and(DSL.field("ejecucion_pendiente", Boolean.class).isFalse())
                 // F1.L4.M21: la retencion de un retiro no vence por politica; la cierra su orden (R-BIL-38).
                 .and(DSL.field("referencia_tipo", String.class).isDistinctFrom(REFERENCIA_DE_RETIRO))
-                // R-BIL-51: la de una autoridad la cierra su levantamiento. Aunque tenga fecha, no se intenta: la base
+                // R-BIL-55: la de una autoridad la cierra su levantamiento. Aunque tenga fecha, no se intenta: la base
                 // la
                 // rechazaria y con ella caerian todas las demas de la misma vuelta.
                 .and(DSL.field("motivo", String.class).ne(MOTIVO_DE_AUTORIDAD))
