@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/abrir_destino.dart';
 import '../../navegacion/ruta_del_aviso.dart';
 import '../alianzas/pie_del_catalogo.dart';
 import 'dominio.dart';
@@ -62,7 +63,7 @@ class _PantallaDeBandejaState extends ConsumerState<PantallaDeBandeja> {
   void _abrir(Notificacion a) {
     unawaited(ref.read(bandejaProvider(_grupo).notifier).marcarLeida(a.id));
     final ruta = rutaDelAviso(a.ruta);
-    if (ruta != null) context.push(ruta);
+    if (ruta != null) abrirDestino(GoRouter.of(context), ruta);
   }
 
   @override
