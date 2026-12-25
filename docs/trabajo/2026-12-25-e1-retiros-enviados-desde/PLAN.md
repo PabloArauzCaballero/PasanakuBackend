@@ -19,7 +19,7 @@
 7. El rastro va a `comun.bitacora_evento` (`ACCESO_DATOS`, como los cribados): quién, qué negocio, desde cuándo y cuántos vio. Ni el motivo ni la cuenta de destino aparecen en ningún lado.
 
 ## Alcance
-- IN: la columna, su escritura y la lectura (contrato 3.36.0); y los dos P3 de R1 sobre las firmas, para no mover una punta que está revisando.
+- IN: la columna, su escritura y la lectura (contrato 3.34.0); y los dos P3 de R1 sobre las firmas, para no mover una punta que está revisando.
 - OUT: la pantalla, de E7.
 - Ambigüedades: ninguna. Permiso, margen y forma los confirmó E7; F1 dio el número.
 

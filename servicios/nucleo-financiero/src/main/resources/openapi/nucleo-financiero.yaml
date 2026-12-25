@@ -59,13 +59,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.36.0
+  version: 3.34.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.36.0 (2026-12-25) · ADITIVO. `consultarRetirosEnviadosDesde` (nueva, CUMPLIMIENTO_CASOS_DECIDIR): los retiros de un negocio que
+    3.34.0 (2026-12-25) · ADITIVO. `consultarRetirosEnviadosDesde` (nueva, CUMPLIMIENTO_CASOS_DECIDIR): los retiros de un negocio que
     pudieron salir desde una hora, con la hora en que se mandaron al banco. Los de antes de guardarla la traen nula: no se sabe.
 
     3.33.0 (2026-12-25) · ADITIVO (condiciones 175 y 181). `solicitarRetiroDeSocio`: repetir la clave de un retiro ya pedido lo devuelve
@@ -2288,7 +2288,7 @@ paths:
 
   /billeteras-de-socio/{socioId}/retiros/enviados:
     get:
-      operationId: consultarRetirosEnviadosDesde  # CU-149 (3.36.0)
+      operationId: consultarRetirosEnviadosDesde  # CU-149 (3.34.0)
       summary: Los retiros de un negocio que pudieron salir al banco desde una hora
       description: >-
         Para quien decide casos en Cumplimiento. Trae los mandados en `desde` o despues, los que siguen en curso y los pagados desde
