@@ -15,3 +15,10 @@ nucleo-financiero: test 175, webTest 189, integrationTest 968, 0 fallas
 aplicar.sql dos veces en base nueva: salida 0
 Sin el minimo cero: BUILD FAILED, 2 pruebas en rojo ("se deben 999,99 y hay 999,98" y la de dos monedas)
 extraer_sql.py: el .sql generado es igual; verificar_seguridad, verificar_criterios y verificar_boveda: salida 0
+
+--- H1.S1.M7, la deuda del moroso solo contra el fondo ---
+nucleo-financiero: test 175, webTest 189, integrationTest 970, 0 fallas (antes de unir -h17 de E6, que solo trae esquema)
+Despues de unir 5c25eb906: integrationTest --tests '*Custodia*', 0 fallas
+aplicar.sql, salida 0 dos veces en cada caso: sobre 10786ff59, sobre f2afe1541 y sobre dev b5a47bbe8 (este ultimo, ya unido)
+verificar_seguridad, verificar_criterios, verificar_boveda: salida 0
+No probado: el esquema sobre el de test.
