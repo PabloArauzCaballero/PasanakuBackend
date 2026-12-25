@@ -77,4 +77,4 @@ Esquema y semillas dos veces sobre bases creadas con dev 6bbe43ddd, dev 971a29d0
 base nueva es la posición de transaccion_billetera.orden_inversion_id. Ningún INSERT ni SELECT * del repositorio usa esa tabla por posición.
 Humo: 160 OK, 0 FALLA, sobre base limpia, nueva sembrada y la que viene de test.
 notificaciones 402 · publicidad 546 · auditoria test · contractTest de todos los servicios: 0 fallas, 0 salteadas · verificar_rol_real.py: 0
-No se repitieron backoffice ni app: estas uniones no tocan apps/.
+De apps/ solo cambia operaciones.json (generado, una operación de grupos): las specs de sistemas y ayuda, 375 en verde. La app no cambia.
