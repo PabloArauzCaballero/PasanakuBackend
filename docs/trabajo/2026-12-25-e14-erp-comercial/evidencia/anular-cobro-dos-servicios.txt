@@ -1,0 +1,30 @@
+proveedor e44c46fa-e441-482e-8035-575307b2c4d7
+== 1. Cuenta abierta y cobrada en parte
+{"cobroId":"18b62b9b-f8cf-4a79-9928-95d2decf96c1","cuentaPorCobrarId":"2a789cab-32f2-48ce-b357-23802b148c17","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
+   asientos 2 | enlaces 2 | debe-haber 130.00 = 130.00 | repetidos 0
+   cuenta: COBRADA_PARCIAL cobrado 40.00 saldo 50.00
+== 2. Se pide anular el cobro; no confirma quien lo pidio, quien cobro ni quien abrio
+{"anulacionId":"9055aa62-dda0-4abc-a95f-0c729084c786"} [201]
+{"codigo":"AP-CU210-04","mensaje":"La confirma otra persona que quien la pidio o intervino en el documento.","detalle":{},"trazaId":"7e6c65ff-87f4-4779-a9c2-ad6e18ad3d59"} [422]
+{"codigo":"AP-CU210-04","mensaje":"La confirma otra persona que quien la pidio o intervino en el documento.","detalle":{},"trazaId":"011c9be9-06d4-4fcf-ad0c-e199a536b609"} [422]
+{"codigo":"AP-CU210-04","mensaje":"La confirma otra persona que quien la pidio o intervino en el documento.","detalle":{},"trazaId":"e16d6326-7308-418e-8eca-3870ccb1c30e"} [422]
+   cuenta: COBRADA_PARCIAL cobrado 40.00 saldo 50.00
+== 3. El libro apagado; confirma otra persona
+nucleo-financiero apagado (kill -9)
+ [204]
+   cuenta: PENDIENTE cobrado 0.00 saldo 90.00
+{"items":[{"cobroId":"18b62b9b-f8cf-4a79-9928-95d2decf96c1","monto":{"monto":"40.00","moneda":"BOB"},"formaCobro":"TRANSFERENCIA","fechaCobro":"2026-12-25T14:09:37.524411Z","estado":"ANULADO","asientoContableId":"c9a35b2b-8b8b-418c-bad0-b3a3c9a21048","anulacionSinAsentar":true}]} [200]
+== 4. El libro vuelve: su contra-asiento
+nucleo-financiero arriba
+   asientos 3 | enlaces 3 | debe-haber 170.00 = 170.00 | repetidos 0
+COBRO_ERP original | 1.1.04 debe 40.00 haber 0.00
+COBRO_ERP original | 1.2.03 debe 0.00 haber 40.00
+COBRO_ERP reverso | 1.1.04 debe 0.00 haber 40.00
+COBRO_ERP reverso | 1.2.03 debe 40.00 haber 0.00
+{"items":[{"cobroId":"18b62b9b-f8cf-4a79-9928-95d2decf96c1","monto":{"monto":"40.00","moneda":"BOB"},"formaCobro":"TRANSFERENCIA","fechaCobro":"2026-12-25T14:09:37.524411Z","estado":"ANULADO","asientoContableId":"c9a35b2b-8b8b-418c-bad0-b3a3c9a21048","anulacionSinAsentar":false}]} [200]
+== 5. El mismo aviso, otra vez: ni un asiento mas
+   asientos 3 | enlaces 3 | debe-haber 170.00 = 170.00 | repetidos 0
+== 6. Se cobra de nuevo, por el total
+{"cobroId":"1d359f52-9953-449d-b32e-a85de34f0aa0","cuentaPorCobrarId":"2a789cab-32f2-48ce-b357-23802b148c17","estado":"COBRADA","cobrado":"90.00","saldoPendiente":"0.00"} [201]
+   asientos 4 | enlaces 4 | debe-haber 260.00 = 260.00 | repetidos 0
+   cuenta: COBRADA cobrado 90.00 saldo 0.00

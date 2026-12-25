@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 45 / 53 — 84,9 %.**
+> **AVANCE: 49 / 56 — 87,5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -47,6 +47,10 @@
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
 | H2.S3.M14 | Con un cobro registrado, la fila dice que no se anula desde ahí y que se avise a Contabilidad | `pantalla-de-cobros.spec.ts` y `visual-gasto-y-cobro.e2e.ts`, rama -h8 17498b358 | PASS: 286 pruebas de contabilidad, 6 visuales |
 | H2.S3.M15 | Los estados financieros generados se listan y se descargan sin generarlos; cada lectura y cada descarga queda en la bitácora | `CU106ListadoTest`, `ErpPeriodosWebTest`, `visual-estados-generados.e2e.ts` (red simulada), rama -h10 | PASS: 2024 pruebas de pantalla, 3 anchos × 2 temas con sus cuatro estados |
+| H2.S3.M11 | La orden elige su centro; la factura muestra el de la orden o lo elige, y elige su cuenta de gasto. Si el libro no contesta, se carga igual y va a la cuenta general | `CU103OpcionesDeGastoTest`, `CU24CuentasDeGastoTest`, `elegir-gasto.spec.ts`, `visual-altas.e2e.ts` (red simulada), rama -h11 26568f443 | PASS: ERP completo, 2062 pruebas de pantalla, 3 anchos × 2 temas |
+| H2.S2.M30 | Dar de alta un proveedor que ya estaba deja una fila en la bitácora | `CU102AltaYSaldoDeOrdenTest`, rama -h11 | PASS |
+| H2.S2.M34 | El balance provisorio ya no impide el definitivo. La situación va adentro de lo sellado y en el documento; los guardados antes no se tocan. Si el mes cierra mientras se lee el libro, se relee | `CU106DefinitivoTest`, rama `claude/e14-estado-definitivo-20261225` 28953535a | PASS, en rojo antes. Esquema viejo con un provisorio → nuevo, dos veces, sin errores |
+| H2.S2.M32 | Un cobro se anula entre dos personas: la cuenta vuelve a deberlo y el libro hace su contra-asiento | `CU210AnularCobroTest` y dos servicios reales, [salida](./evidencia/anular-cobro-dos-servicios.txt), rama `claude/e14-anular-cobro-20261225` 1a9507706 | PASS: debe = haber en cada paso; el aviso repetido no suma asientos; no confirman quien pidió, quien cobró ni quien abrió la cuenta |
 
 ## A medias
 ninguna
@@ -54,7 +58,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (9 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (7 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -65,11 +69,10 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 
 ## No cubierto
 - Los problemas 1, 2 y 5 a 11 salen de leer el código, sin reproducir. El 3, el 4 y el 6 (órdenes) se reprodujeron y se corrigieron.
-- El asiento se probó contra un doble: sin el motor de E15, sin Kafka real y sin el campo `hecho` que E15 suma a su aviso.
-- No se generaron asientos todavía: faltan las cinco evidencias de la regla 91.6.
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
-- La factura cargada desde la pantalla no lleva cuenta de gasto, así que no suma al presupuesto: no hay una lista de cuentas ni de centros para elegir (H2.S3.M11).
+- El centro, la cuenta de gasto y la anulación del cobro se vieron en pantalla con red simulada; contra los servicios reales se probaron por HTTP, no desde el navegador.
+- El recorrido con dos servicios corrió en una base de ensayo, con un emisor de sesiones propio y sin el gateway.
 - Contra el ERP real se recorrieron las anulaciones de facturas y pagos, y el aviso de ambiente sin pagos. El ingreso lo da un emisor de ensayo: identidad, el gateway y el libro no participan. También el ciclo de cada rol sembrado y la cuenta por cobrar. Y el ciclo completo desde la pantalla, del proveedor nuevo al pago.
 - El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Un asiento cuyo mes no existe hace que el cierre se rechace y lo diga; probado con #1029 y esa rama, repitiendo la consulta del libro en la prueba ([cierre-unido-con-e15-29.txt](./evidencia/cierre-unido-con-e15-29.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
 - `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano, y el control del CI falla si no coinciden.
@@ -86,13 +89,17 @@ Una función de la base que usa el pago no la veía el servicio desplegado. Se c
 ## Riesgos residuales
 **Nadie puede cerrar un mes real antes de que entre el cambio de E15.** Sin él, los asientos automáticos nacen sin período y el mes se sellaría en cero, sin vuelta atrás. #1029 y ese cambio entran juntos.
 La base no compara el total sellado con el del libro: son de servicios distintos. Lo controla `erp` al cerrar, pidiéndole los totales al libro.
-Los contra-asientos esperan el motor de E15: `erp` ya informa la anulación, pero nadie la escucha todavía. Las cuentas por cobrar aún no informan su apertura al libro, así que anularlas no genera contra-asiento.
+Los asientos automáticos dependen de que entren juntas las ramas del ERP y la del libro (E15).
 Si un cierre de mes no termina porque el libro no responde, los asientos que entraron mientras tanto quedan en el mes siguiente. No se pierden; Contabilidad tiene que saberlo.
 Las órdenes en borrador anteriores a este cambio no dicen quién las creó y no se pueden aprobar: hay que cargarlas de nuevo.
 
-Hasta conectar los asientos, el balance y el cierre del mes no incluyen compras, pagos, cobros de clientes ni depreciación.
+Hasta que esas ramas entren, el balance no incluye compras, pagos ni cobros. La depreciación sigue sin asiento.
 
-Un cobro mal cargado no se puede anular todavía: CU-210 cubre facturas, pagos y cuentas por cobrar. Va en la entrega 2, con su contra-asiento.
+Durante el despliegue, el ERP viejo contra el esquema nuevo no puede generar estados financieros hasta que se actualice: la base exige que digan su situación.
+
+Si Contabilidad revierte a mano el asiento de un documento vigente, el ERP no lo avisa todavía (H2.S2.M35).
+
+Una cuenta vieja con dinero anotado y sin la fila de su cobro devuelve un «cobrado» menor al repetir un cobro (P3 de R5).
 
 La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efectivo; está corregido en `-h5`.
 
@@ -102,6 +109,8 @@ La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos 
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
 
 ## Decisiones y ambigüedades
+- Al anular un cobro se dice si el dinero nunca entró o si se devolvió, con el número de la devolución. Es el mismo criterio del pago; a confirmar con Contabilidad.
+- El IVA de una compra se guardará como lo diga la factura, sin calcularlo: lo decidieron E1 y la orquestadora (condición 155).
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
 - Una factura con fecha de un mes cerrado se carga y cuenta en el primer mes abierto. Lo decidió la orquestadora de forma provisional; a confirmar con Contabilidad.
 - Las siete preguntas de la propuesta son del usuario; cuentas e impuestos, de Contabilidad.

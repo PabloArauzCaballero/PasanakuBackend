@@ -69,10 +69,13 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M27 | Puesta al día: informar lo aprobado, pagado, abierto y cobrado antes | Dos corridas → un solo hecho por documento | `CU104PuestaAlDiaTest` → verde | HECHO |
 | H2.S2.M28 | Control diario del ERP contra el libro: cuántos documentos siguen sin asiento | Falta un asiento → lo cuenta; no falta → calla | `CU104PuestaAlDiaTest` → verde | HECHO |
 | H2.S2.M29 | La cuenta de gasto queda en la factura y viaja al libro | El hecho la lleva | `CU103HechoContableTest` → verde | HECHO |
-| H2.S2.M30 | Dar de alta un proveedor que ya existe no revela su razón social sin dejar rastro (P2 de R6) | El intento queda en la bitácora | prueba dirigida → verde | TODO |
+| H2.S2.M30 | Dar de alta un proveedor que ya existe no revela su razón social sin dejar rastro (P2 de R6) | El intento queda en la bitácora | prueba dirigida → verde | HECHO |
 | H2.S2.M31 | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso; E8 dice mes, anunciante e importe (PRODUCCIÓN) | Baja el saldo, una vez, entre dos personas | prueba dirigida → verde | TODO |
-| H2.S2.M32 | Anular un cobro, pedido por una persona y confirmado por otra, con su contra-asiento (PRODUCCIÓN) | El saldo vuelve; repetirlo no hace nada | prueba dirigida → verde | TODO |
+| H2.S2.M32 | Anular un cobro, pedido por una persona y confirmado por otra, con su contra-asiento (PRODUCCIÓN) | El saldo vuelve; repetirlo no hace nada | prueba dirigida → verde | HECHO |
 | H2.S2.M33 | Una anulación sin contra-asiento se cuenta, se reenvía y se ve (P1 de R5) | Con el original asentado y la anulación sin respuesta: la cuenta y la vuelve a mandar | `CU210AnulacionEnElLibroTest` → verde, en rojo antes | HECHO |
+| H2.S2.M34 | El balance provisorio no impide el definitivo, y el documento dice cuál es (P1 de R6) | Con un provisorio guardado, tras el cierre sale el definitivo, uno solo, sin tocar el otro | `CU106DefinitivoTest` → verde, en rojo antes | HECHO |
+| H2.S2.M35 | Un documento vigente cuyo asiento Contabilidad revirtió a mano se ve y se cuenta (P3 de R5) | Reverso sin anulación en el ERP → el control diario lo cuenta | prueba dirigida → verde | TODO |
+| H2.S2.M36 | Guardar el IVA que dice la factura del proveedor, como dato cargado y sin calcularlo (condición 155, PRODUCCIÓN; la función es de E1) | Se carga y se ve; el ERP no lo deduce del total | prueba dirigida → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
@@ -92,7 +95,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M8 | Decir que el ambiente no registra pagos ni cobros (#1018) | El servidor lo informa; sin botón y con qué hacer | `playwright test -c playwright.erp-real.config.ts dinero` → verde | HECHO |
 | H2.S3.M9 | Recorrer cargar, aprobar, pagar, cobrar y anular con los permisos de cada rol sembrado | Contabilidad, Tesorería y Finance Manager completan lo suyo; los demás no entran | `playwright test -c playwright.erp-real.config.ts roles` → verde | HECHO |
 | H2.S3.M10 | Controlar en CI que el ERP y Kong digan lo mismo sobre pagos y cobros | Si difieren, falla y dice qué perfil | `verificar_dinero_del_erp.py` → OK con la lista de #1018 | HECHO |
-| H2.S3.M11 | Elegir centro y cuenta de gasto al cargar una orden o una factura | La factura cargada en pantalla suma a su presupuesto | prueba de la pantalla → verde; falta una lista de centros y cuentas para elegir | TODO |
+| H2.S3.M11 | Elegir centro y cuenta de gasto al cargar una orden o una factura | La factura cargada en pantalla suma a su presupuesto | prueba de la pantalla → verde; falta una lista de centros y cuentas para elegir | HECHO |
 | H2.S3.M12 | Adjuntar el archivo de la factura, y no perder el borrador al cerrar | Se ve el adjunto en la ficha; al volver, lo escrito sigue | prueba de la pantalla → verde | TODO |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cobros mientras no haya asiento | Sin enlace lo dice; con enlace no | pruebas de `contabilidad/` y `visual-gasto-y-cobro.e2e.ts` → verde | HECHO |
 | H2.S3.M14 | La cuenta con un cobro dice a quién acudir si está mal | Con cobros lo dice; sin cobros no | `pantalla-de-cobros.spec.ts` → verde | HECHO |
