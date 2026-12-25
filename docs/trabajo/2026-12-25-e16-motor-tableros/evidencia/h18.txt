@@ -1,0 +1,8 @@
+1d58a6a05
+auditoria: test 95, webTest 116, integrationTest 172, 0 fallas. Las pruebas de CU-240 y CU-241 corren con el rol svc_auditoria
+backoffice: test:front, typecheck y lint con salida 0
+aplicar.sql dos veces en base nueva: salida 0
+verificar_boveda, seguridad, criterios, matriz_negativa, contratos_limites, pruebas_web, narrativas: salida 0
+inventario_endpoints --check, generar_gateway --verificar, validar_flujos: salida 0
+Primera corrida con el rol del servicio: «permission denied for table tarjeta_de_tablero» al borrar. Se agregaron las tres tablas a
+BORRABLES de generar_ddl.py, con su motivo.
