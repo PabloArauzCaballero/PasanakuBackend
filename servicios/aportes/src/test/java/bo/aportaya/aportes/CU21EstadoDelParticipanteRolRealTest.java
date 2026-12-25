@@ -35,7 +35,8 @@ class CU21EstadoDelParticipanteRolRealTest extends BaseDeObligacionesDelParticip
     }
 
     @Test
-    @DisplayName("limite · de una cuota pagada en parte falta su saldo: cuota de 500 con 200 pagados, por aportar 300")
+    @DisplayName(
+            "Dada una cuota de Bs 500 con Bs 200 pagados · Cuando otro servicio pregunta cuánto le falta aportar a esa persona · Entonces la respuesta es Bs 300, y no figura como deuda vencida")
     void loQueFaltaDeUnaCuotaAMedias() {
         Caso c = caso();
         dslFixtura.execute(

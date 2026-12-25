@@ -1,0 +1,41 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarTitularDelTurno",
+  "metodo": "get",
+  "ruta": "/grupos/turnos/{turnoId}/titular",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "turnoId": "49c52723-83d8-488f-8a1d-4faccd9d8fb2",
+        "tieneTitular": true,
+        "participanteId": "cd1ac3af-0d8f-411f-8095-e2b0daa9e4ce"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "turnoId": "49c52723-83d8-488f-8a1d-4faccd9d8fb2",
+        "tieneTitular": false,
+        "participanteId": "cd1ac3af-0d8f-411f-8095-e2b0daa9e4ce"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "turnoId": "49c52723-83d8-488f-8a1d-4faccd9d8fb2",
+        "tieneTitular": true,
+        "participanteId": "cd1ac3af-0d8f-411f-8095-e2b0daa9e4ce"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU65-04",
+        "mensaje": "Turno en curso",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularDelTurno-rechazo"
+      }
+    }
+  }
+}

@@ -1105,6 +1105,12 @@ def pagar_cuota(nombre: str, tk: str, oid: str) -> bool:
     return pg.estado in (200, 201)
 
 
+def esperar_cuotas_confirmadas(gid: str) -> None:
+    """AP-CU65-05: con un periodo abierto sin sus cuotas confirmadas el retiro espera. El stack las confirma cada minuto."""
+    esperar(f"SELECT count(*) = 0 FROM grupos.periodo WHERE grupo_id = '{gid}' AND estado = 'ABIERTO' AND cuotas_confirmadas IS NULL",
+            lambda v: v in ("t", "true", "True"), 240, 3)
+
+
 def paso8_ciclo_completo(prep: dict) -> None:
     """P8 · E11: los turnos 2 y 3 se entregan y el grupo TERMINA. Lo que se comprueba es de `grupos`: cada turno COBRADO, cada
     periodo LIQUIDADO, el grupo FINALIZADO y UN solo `grupos.ciclo_cerrado`; y que quien ya cobro no se retira como acreedor.
@@ -1124,6 +1130,7 @@ def paso8_ciclo_completo(prep: dict) -> None:
     uid1 = uno(f"SELECT p.usuario_id FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id JOIN grupos.participante p "
                f"ON p.id = c.participante_id WHERE t.id = '{t1}'")
     tk1 = next(tk for _, tk, u in CTX["miembros"] if u == uid1)
+    esperar_cuotas_confirmadas(gid)
     ret = http("POST", f"/grupos/{gid}/retiros", token=tk1, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 quien ya cobro pide irse")
     sigue = uno(f"SELECT estado FROM grupos.participante WHERE id = '{part_por_usuario[uid1]}'")
     B.veredicto("P8·ya cobro", "PASS" if cobrado == "COBRADO" and ret.estado == 422 and ret.get("codigo") == "AP-CU65-02" and sigue == "ACTIVO" else "FAIL",
@@ -1192,13 +1199,15 @@ PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", pas
 
 def paso8_alguien_se_va(prep: dict) -> None:
     """P8 · E11: quien tiene el turno 3 se va sin haber cobrado, a mitad de ciclo. No se le promete nada al instante: el grupo
-    sigue, su turno cierra sin entrega al pasar su fecha, el grupo termina y RECIEN AHI se anuncia su devolucion."""
+    sigue; los otros dos PAGAN el periodo de su turno y esa plata no se le entrega a nadie (R2, #1048: se le ordenaba el pago a
+    quien se fue); al pasar la fecha el periodo cierra sin entrega, el grupo termina y RECIEN AHI se anuncia su devolucion."""
     B.linea("\n## P8 · alguien se va a mitad de ciclo")
     gid = CTX["grupo"]
     renovar_sesiones(prep)
     t3, _, cupo3, per3 = CTX["turnos"][2]
     part3, uid3 = sql(f"SELECT p.id, p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id WHERE c.id = '{cupo3}'")[0]
     tk3 = next(tk for _, tk, u in CTX["miembros"] if u == uid3)
+    esperar_cuotas_confirmadas(gid)
     ret = http("POST", f"/grupos/{gid}/retiros", token=tk3, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 se va sin haber cobrado")
     sol = ret.get("solicitudId")
     al_irse = uno(f"SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = '{sol}' AND tipo = 'grupos.retiro_liquidado'") if sol else "-"
@@ -1208,7 +1217,32 @@ def paso8_alguien_se_va(prep: dict) -> None:
     uid2 = uno(f"SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id WHERE c.id = '{cupo2}'")
     cuenta_de_destino(uid2, next(tk for _, tk, u in CTX["miembros"] if u == uid2))
     ent2 = esperar(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{t2}'", lambda v: v == "ENTREGADA", 600, 5)
-    # DOBLE del reloj: el periodo 3 abre y pasa su fecha de entrega.
+    # DOBLE del reloj: el periodo 3 empieza hoy. Los otros dos pagan su cuota y el periodo queda recaudado.
+    sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
+                   fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
+              FROM (SELECT fecha_inicio - (now() AT TIME ZONE 'America/La_Paz')::date AS dias
+                      FROM grupos.periodo WHERE id = '{per3}') d WHERE p.grupo_id = '{gid}'""")
+    esperar(f"SELECT estado FROM grupos.periodo WHERE id = '{per3}'", lambda v: v == "ABIERTO", 150)
+    esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per3}'", lambda v: v is not None and int(v) >= 2, 90)
+    renovar_sesiones(prep)
+    for nombre, tk, uid in CTX["miembros"]:
+        oid = uno(f"SELECT o.id FROM aportes.obligacion_aporte o JOIN grupos.participante p ON p.id = o.participante_id "
+                  f"WHERE o.periodo_id = '{per3}' AND o.tipo = 'APORTE_PERIODICO' AND p.usuario_id = '{uid}'")
+        if not pagar_cuota(nombre, tk, oid):
+            B.veredicto("P8·cuotas", "FAIL", f"{nombre} no pudo pagar la cuota del periodo 3")
+            raise Detener()
+    recaudado = esperar(f"SELECT payload->>'motivo' FROM aportes.evento_dominio WHERE tipo = 'aportes.periodo_recaudado' AND payload->>'periodoId' = '{per3}'",
+                        tope_s=120, cada=3)
+    retenida = esperar(f"SELECT datos->>'retenida' FROM entregas.estado_saga WHERE clave_negocio = '{per3}'", tope_s=120, cada=3)
+    # Otra vuelta del barrido: sigue retenida y nadie ordeno nada.
+    antes = uno(f"SELECT actualizado_en FROM entregas.estado_saga WHERE clave_negocio = '{per3}'")
+    esperar(f"SELECT actualizado_en FROM entregas.estado_saga WHERE clave_negocio = '{per3}'", lambda v: v not in (None, antes), 180, 5)
+    pagos3 = sql(f"SELECT (SELECT count(*) FROM entregas.entrega_fondo WHERE turno_id = '{t3}'), "
+                 f"(SELECT count(*) FROM entregas.orden_desembolso o JOIN entregas.entrega_fondo e ON e.id = o.entrega_id WHERE e.turno_id = '{t3}')")
+    B.linea(f"  periodo 3 recaudado={recaudado}; saga={retenida}; entregas y ordenes del turno 3={pagos3}")
+    B.veredicto("P8·nadie cobra el turno sin dueño", "PASS" if recaudado and retenida == "TURNO_SIN_TITULAR" and pagos3 == [["0", "0"]] else "FAIL",
+                f"recaudado {recaudado}; {retenida}; entregas y ordenes {pagos3}")
+    # DOBLE del reloj: pasa la fecha de entrega del periodo 3.
     sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
                    fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
               FROM (SELECT fecha_entrega_prevista - (now() AT TIME ZONE 'America/La_Paz')::date + 1 AS dias

@@ -65,7 +65,8 @@ public class RetiroRepositorio {
 
     /**
      * Los retiros ACREEDORES que esperan, de grupos cuyo ciclo cerro: el grupo esta en un estado terminal, o tiene
-     * periodos y todos estan liquidados, cerrados o cancelados.
+     * periodos y todos estan liquidados, cerrados o cancelados. Quien termino cobrando su turno no: se le devolveria lo que ya
+     * recibio.
      */
     public java.util.List<RetiroPendiente> pendientesDeGruposCerrados(DSLContext dsl, int limite) {
         return dsl.fetch(
@@ -77,6 +78,8 @@ public class RetiroRepositorio {
                           JOIN grupos.grupo g ON g.id = p.grupo_id
                          WHERE s.estado = 'PENDIENTE'
                            AND s.posicion = 'ACREEDORA'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_consumido c
+                                            WHERE c.consumidor = ? AND c.id_evento = s.participante_id)
                            AND (g.estado IN ('FINALIZADO', 'DISUELTO_ANTICIPADAMENTE', 'CANCELADO')
                                 OR (EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id)
                                     AND NOT EXISTS (SELECT 1 FROM grupos.periodo pe
@@ -86,6 +89,7 @@ public class RetiroRepositorio {
                          LIMIT ?
                          FOR UPDATE OF s SKIP LOCKED
                         """,
+                        TurnoRepositorio.MARCA_DE_COBRO,
                         limite)
                 .map(r -> new RetiroPendiente(
                         r.get("solicitud_id", UUID.class),

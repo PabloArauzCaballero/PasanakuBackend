@@ -1,5 +1,10 @@
 package bo.aportaya.grupos.infraestructura;
 
+import static bo.aportaya.grupos.generado.Tables.CUPO;
+import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
+import static bo.aportaya.grupos.generado.Tables.TURNO;
+
+import bo.aportaya.grupos.dominio.EstadoDeParticipante;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +15,26 @@ import org.springframework.stereotype.Component;
 /** Lo que le pasa a un turno y a su periodo al final: se cobra, se liquida, o cierra sin que nadie lo cobre. */
 @Component
 public class TurnoRepositorio {
+
+    /** En {@code evento_consumido}, con el id del participante: esa persona ya cobro un turno del grupo. */
+    public static final String MARCA_DE_COBRO = "grupos.turno-entregado.cobro";
+
+    /**
+     * Quien es HOY el dueño de un turno: el titular de su cupo, si sigue vinculado al grupo. {@code empty} = el turno no existe;
+     * adentro, vacio = existe y no tiene dueño.
+     */
+    public Optional<Optional<UUID>> titularDelTurno(DSLContext dsl, UUID turnoId) {
+        return dsl.select(PARTICIPANTE.ID)
+                .from(TURNO)
+                .join(CUPO)
+                .on(CUPO.ID.eq(TURNO.CUPO_ID))
+                .leftJoin(PARTICIPANTE)
+                .on(PARTICIPANTE.ID.eq(CUPO.PARTICIPANTE_ID))
+                .and(PARTICIPANTE.ESTADO.in(
+                        EstadoDeParticipante.VINCULADOS.stream().map(Enum::name).toList()))
+                .where(TURNO.ID.eq(turnoId))
+                .fetchOptional(f -> Optional.ofNullable(f.value1()));
+    }
 
     /** El estado del turno, bloqueado, solo si es de ESE periodo y ESE grupo. */
     public Optional<String> bloquear(DSLContext dsl, UUID turnoId, UUID periodoId, UUID grupoId) {

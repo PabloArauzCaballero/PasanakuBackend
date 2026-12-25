@@ -15,6 +15,8 @@ import bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica.Pendiente;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
 import bo.aportaya.entregas.dominio.puertos.MetodoDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno.Respuesta;
 import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio.Saga;
 import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio.Turno;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -37,6 +39,10 @@ import org.mockito.ArgumentCaptor;
  * {@code CU133EntregaAutomaticaTest} y {@code CU133DesembolsoAutomatico*Test}.
  */
 class EntregaAutomaticaTest {
+
+    private static final UUID TITULAR = UUID.randomUUID();
+
+    private static final TitularDelTurno CON_DUENO = turno -> Optional.of(new Respuesta(Optional.of(TITULAR)));
 
     private static final UUID GRUPO = UUID.randomUUID();
     private static final UUID PERIODO = UUID.randomUUID();
@@ -73,8 +79,8 @@ class EntregaAutomaticaTest {
     /** DOBLE del paso que sigue al fondeo (se prueba en CU133DesembolsoAutomatico*Test). */
     private final DesembolsoAutomatico desembolso = mock(DesembolsoAutomatico.class);
 
-    private final EntregaAutomatica automatica =
-            new EntregaAutomatica(pasos, new CU22EntregarPozoCompleto(aportes, registro), RELOJ, metodo, desembolso);
+    private final EntregaAutomatica automatica = new EntregaAutomatica(
+            pasos, new CU22EntregarPozoCompleto(aportes, registro, CON_DUENO), RELOJ, metodo, desembolso);
 
     private void elDesembolsoDa(DesembolsoAutomatico.Resultado resultado) {
         when(desembolso.avanzar(any(), eq(PERIODO), eq("BILLETERA_MOVIL"), eq(CORRELACION)))
@@ -91,7 +97,7 @@ class EntregaAutomaticaTest {
     }
 
     private static Optional<Turno> turnoDe(UUID grupo) {
-        return Optional.of(new Turno(TURNO, grupo, PERIODO, UUID.randomUUID(), UUID.randomUUID(), 1));
+        return Optional.of(new Turno(TURNO, grupo, PERIODO, UUID.randomUUID(), TITULAR, 1));
     }
 
     private void aportesConfirma(UUID grupo, String confirmado) {

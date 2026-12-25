@@ -15,7 +15,8 @@ info:
 
     3.1.0 (2026-12-25, compatible): solicitarRetiro agrega AP-CU65-04 (su turno se esta entregando), AP-CU65-05 (un
     periodo recien abierto sin sus cuotas confirmadas) y AP-CU65-02 cuenta
-    tambien las cuotas de los periodos que todavia no abrieron. No cambia ningun campo.
+    tambien las cuotas de los periodos que todavia no abrieron. Se AGREGA consultarTitularDelTurno, solo
+    servicio (SERVICIO_ENTREGAS): entregas confirma que el turno tiene dueño antes de pagarlo. No cambia ningun campo.
 
     2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): el orden de cobro lo fija la calificacion
     al iniciar el grupo (CU-137) y es inamovible. Por decision de Pablo (2026-12-02: estamos en DEV y no hay grupos
@@ -1274,6 +1275,30 @@ paths:
         '404':
           description: El participante no existe; sin cuerpo
 
+  /grupos/turnos/{turnoId}/titular:
+    get:
+      operationId: consultarTitularDelTurno
+      summary: Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia
+        de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto.
+        Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el
+        participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno
+        inexistente es 404 sin cuerpo.
+      parameters:
+        - name: turnoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El dueño del turno, o que no lo tiene
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularDelTurno' }
+        '404':
+          description: El turno no existe; sin cuerpo
+
   /grupos/sorteos/{sorteoId}/paquete:
     get:
       operationId: consultarPaqueteDelSorteo
@@ -1935,6 +1960,14 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    TitularDelTurno:
+      type: object
+      additionalProperties: false
+      required: [turnoId, tieneTitular]
+      properties:
+        turnoId:        { type: string, format: uuid }
+        tieneTitular:   { type: boolean, description: Falso si se retiro, fue expulsado o el cupo quedo libre }
+        participanteId: { type: [string, 'null'], format: uuid, description: Solo si `tieneTitular` }
     CreadorDeGrupo:
       type: object
       additionalProperties: false
