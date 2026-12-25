@@ -94,7 +94,7 @@ public class CupoDeCorreo {
                 .get(0, Integer.class)));
         leidoEn = ahora;
         if (enviados * 100L >= (long) tope * avisoPorCiento) {
-            LOG.warn("Correo: {} de {} en las ultimas 24 horas (aviso al {} %)", enviados, tope, avisoPorCiento);
+            LOG.warn("Tope diario de envios: van {} de {} en 24 horas (avisa al {} %)", enviados, tope, avisoPorCiento);
         }
     }
 
