@@ -357,6 +357,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 209 | TEST | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales | E10, E3, R3, E8 |
 | 210 | TEST | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios | T1, R4, E8 |
 | 211 | PRODUCCIÓN | El teléfono de un integrante se comparte solo con la forma de permiso que elija el usuario, escrita en el reglamento y en la política; hasta entonces, apagado | T1, R4 |
+| 212 | PRODUCCIÓN | Una defensa, una apelación o una medida sin aviso confirmado que nadie atiende hace sonar un aviso a Cumplimiento por antigüedad | E6, E17, A1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
