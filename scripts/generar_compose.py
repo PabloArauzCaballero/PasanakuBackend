@@ -219,7 +219,6 @@ DE_DESARROLLO = {
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
     # CU-185 (ADR-088): el dominio de los enlaces esta sin decidir. Vacias = sin QR, y todo destino lo aprueba otra persona.
     "ENLACES_URL_BASE": "",
@@ -596,7 +595,6 @@ DE_ENTORNO = {
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
     "ENLACES_URL_BASE": "${ENLACES_URL_BASE:-}",
     "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",

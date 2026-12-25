@@ -1,0 +1,53 @@
+# Recorridos y roturas de la vuelta 5 (datos sinteticos; consumo de asientos ENCENDIDO)
+
+## a-c-b-d
+[a] ANDA (11s) saldo 0.00 -> 500.00; repetida no duplica; n.º 26 BILLETERA debe 500.00 = haber 500.00
+[c] ANDA (6s) sin confirmar -> 422 AP-CU11-02; PAGADA; saldo ('500.00', '0.00') -> ('400.00', '0.00'); n.º 27 BILLETERA debe 100.00 = haber 100.00
+[b] ANDA (28s) sin confirmar -> 422 AP-CU12-15; saldo 400.00 -> 364.50; n.º 28 BILLETERA debe 35.50 = haber 35.50; destino True
+[d] FALLA (6s) representante por correo: HTTP 400 {"codigo": "AP-VAL-01", "mensaje": "Revisa los datos del formulario.", "detalle": {"version": "must not be null"}, "trazaId": "883c4b2b-f1cc-4c03-a58a-c5651a399e64"} (X-Request-Id 883c4b2b-f1cc-4c03-a58a-c5651a399e64)
+asientos descuadrados: [['0']]
+
+## d
+[d] ANDA (39s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+asientos descuadrados: [['0']]
+
+## e-conf-inv-f-g-k
+[e] ANDA (22s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('364.50', '0.00') -> ('284.50', '0.00'); negocio disponible 80.00 · asiento: n.º 29 debe 80.00 = haber 80.00
+[conf] ANDA (29s) sin evidencia 422 AP-CU13-12; de otra compra 422 AP-CU13-13; buena 201 RETENIDA; repetida 201; saldo ('284.50', '0.00') -> ('284.50', '0.00') -> ('204.50', '80.00')
+[inv] ANDA (36s) custodia 0.00 · invierten 1000 cada una: custodia 2000.00 · rescata ana: POR_ACREDITAR neto 1005.63 saldo 204.50 -> 1204.50, custodia 1000.00 · rescata dueno: POR_ACREDITAR neto 1005.63 saldo 0.00 -> 1000.00, custodia 0.00 · [['BILLETERA', 'Recarga de saldo, orden 3e938f5f-30d9-478f-a287-4764bde119ce', '31'], ['BILLETERA', 'Recarga de saldo, orden add1cc28-f4ff-4b1e-90fe-8d288a863c99', '30'], ['BILLETERA', 'Pago al socio, transaccion e6d3d498-64ba-4c7f-b99d-4192f36fa', '29'], ['BILLETERA', 'Pago en un negocio por QR, cobro 97116ccd-d8bd-44b4-a86a-52f', '28']]
+[f] ANDA (1s) CERRADO; ticket ajeno 404; la nota interna no se filtra
+[g] ANDA (1s) sin codigo 422 AP-CU04-03; codigo malo 422 AP-CU04-04; con codigo entra
+[k] ANDA (1s) operador 200 con la imagen por el servicio; otra persona 403
+asientos descuadrados: [['0']]
+
+## r1-r2-r3-r4
+[r1] ANDA (114s) caido: comprar 503 AP-CU139-09, entregar 503 AP-CU139-09; al volver: misma clave 201 RETENIDA, entrega PAGADA; bajo 160.0 por 2 compra(s)
+[r2] ANDA (25s) stock 4/20 -> compra 5/20 -> cancelada 4/20 -> duplicado 4/20; saldo ('964.50', '240.00') -> ('1044.50', '160.00') -> ('1044.50', '160.00'); fin del topico ['aportaya.nucleo_financiero.retencion_liberada:0:2']
+[r3] ANDA (17s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 201] -> 1 cobro
+[r4] ANDA (30s) token vencido 401; sesion cerrada 401; saldo intacto
+asientos descuadrados: [['0']]
+
+## r5-r6-r7-r8-r9
+[r5] FALLA (118s) publicidad muere: primero 502 AP-BOR-01 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; reintento 503 AP-BOR-02 (esperas 8); otra vez 503 AP-BOR-02; {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 5/20 -> 6/20
+[r6] ANDA (31s) nucleo muere: primero 503 AP-BOR-02 {'compras': 0, 'estado': '-', 'retenciones': 0, 'vigentes': 0}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 6/20 -> 7/20
+[r7] ANDA (13s) respuesta perdida: primero 503 AP-CU139-09 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 7/20 -> 8/20
+[r8] ANDA (89s) cotizaciones antes de morir 1; primero 503 AP-CU139-09, compra ENTREGA_CONFIRMADA; al volver PAGADA en 48 s; transacciones 1; negocio 160.0 -> 238.4; n.º 34 debe 80.00 = haber 80.00
+[r9] ANDA (378s) original 201, con otra evidencia 201 misma=True; saldo ('634.50', '480.00') -> ('554.50', '560.00'); vencida (duraba 300 s) 422 AP-CU13-13, saldo ('554.50', '560.00'), {'compras': 1, 'estado': 'RECHAZADA', 'retenciones': 0, 'vigentes': 0}
+asientos descuadrados: [['0']]
+
+## r6-r10-r5
+[r6] ANDA (59s) nucleo muere: primero 503 AP-CU139-09 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 0, 'vigentes': 0}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 13/20 -> 14/20
+[r10] FALLA (1s) solicitar reverso: 503 AP-BOR-02 Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.
+[r5] FALLA (0s) pedir recarga: HTTP 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "523882f5-9b01-494f-befd-92a8bfb40bae"} (X-Request-Id 523882f5-9b01-494f-befd-92a8bfb40bae)
+asientos descuadrados: [['0']]
+gateway: ['nucleo-financiero: ultimo 503 a los 14 s de estar sano']
+
+## r10-r5
+[r10] ANDA (13s) misma persona 422 AP-CU14-02; otra 201 None; otra vez 422 AP-CU14-05; ana 754.50 -> 834.50; negocio 395.20 -> 316.80; original [['USUARIO', 'DEBITO', '80.00'], ['SOCIO_COMERCIAL', 'CREDITO', '78.40'], ['PLATAFORMA_INGRESOS', 'CREDITO', '1.60']] mayor [['2.1.01', '80.00', '0.00'], ['2.3.02', '78.40', '0.00'], ['4.1.01', '1.60', '0.00'], ['2.1.01', '0.00', '80.00'], ['2.3.02', '0.00', '78.40'], ['4.1.01', '0.00', '1.60']]; reverso [['USUARIO', 'CREDITO', '80.00'], ['SOCIO_COMERCIAL', 'DEBITO', '78.40'], ['PLATAFORMA_INGRESOS', 'DEBITO', '1.60']] mayor []; compra queda PAGADA
+[r5] FALLA (98s) publicidad muere: primero 502 AP-BOR-01 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; reintento 409 AP-CU00-02 (esperas 0); otra vez 409 AP-CU00-02; {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 16/20 -> 17/20
+asientos descuadrados: [['0']]
+gateway: ['publicidad: ultimo 503 a los 50 s de estar sano']
+
+## r11
+[r11] ANDA (46s) saldo 0.00 · recargo y reverso: saldo 0.00, movimientos +2 · reverso y recargo: saldo 0.00, movimientos +2 · reverso y recargo, todo dos veces: saldo 0.00, movimientos +2
+asientos descuadrados: [['0']]

@@ -16,6 +16,7 @@ c.OPERADORES = {k: (f"SINT-T2-{i}{k[:3].upper()}", f"+5917000981{i}", rol) for i
     "cumplimiento": "OFICIAL_CUMPLIMIENTO", "contable": "CONTABILIDAD", "carga": "OPERADOR_PUBLICIDAD",
     "aprueba": "OPERADOR_PUBLICIDAD", "modera": "MODERADOR_CONTENIDO", "soporte": "SOPORTE", "tesoreria": "TESORERIA",
     "admin1": "ADMIN_PLATAFORMA", "admin2": "ADMIN_PLATAFORMA"}.items())}
+c.OPERADORES |= {"riesgo1": ("SINT-T2-RI1", "+59170009831", "RESPONSABLE_RIESGOS"), "riesgo2": ("SINT-T2-RI2", "+59170009832", "RESPONSABLE_RIESGOS")}
 EST = TMP / "t2-estado.json"; E = json.loads(EST.read_text()) if EST.exists() else {}
 RES, LAT = {}, {}
 
@@ -157,8 +158,8 @@ def d():
     s = e["socioId"]; x = f"/socios/expedientes/{s}"
     for t in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"):
         ok(http("POST", x + "/documentos", ca, idem=True, multipart=({"tipo": t}, ("d.png", c.png_sintetico(1), "image/png"))), "documento " + t)
-    ok(http("PUT", x + "/representante-legal", ca, {"correo": dueno["correo"]}, idem=True), "representante por correo")
     v = lambda: ok(http("GET", x, ca), "ver expediente").get("version", 0)
+    ok(http("PUT", x + "/representante-legal", ca, {"version": v(), "correo": dueno["correo"]}, idem=True), "representante por correo")
     ok(http("PUT", x + "/beneficiarios", ca, {"version": v(), "beneficiarios": [{"nombre": "Persona Sintetica", "documento": "7654321", "criterio": "PARTICIPACION", "porcentaje": "60.00", "expuestoPoliticamente": False}]}, idem=True), "beneficiarios")
     ok(http("POST", x + "/cribado", ca, {}, idem=True), "cribado")
     ok(http("PUT", f"/billeteras-de-socio/{s}/cuenta-bancaria", ca, {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + n), "titularNombre": f"Negocio Sintetico {n}", "titularDocumento": str(10**8 + n)}, idem=True), "cuenta del negocio")
@@ -373,7 +374,119 @@ def inv():
     pasos.append(str(c.sql("SELECT origen_tipo, left(glosa,60), numero FROM nucleo_financiero.asiento_contable ORDER BY numero DESC LIMIT 4")))
     return " · ".join(pasos)
 
-F = {"inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+# --- vuelta 5: caidas entre el pedido y el reintento ---
+import threading
+NF, PU = "aportaya-nucleo-financiero", "aportaya-publicidad"
+def arriba(n):
+    """Levanta el servicio y espera a que Kong lo vuelva a encontrar; guarda cuanto tardo cada cosa."""
+    t = tok("ana"); docker("start", n); sano(n); t0 = time.time(); ruta = "/billetera/" + E["ana"]["cta"] + "/saldo" if n == NF else "/socios/mios"
+    bien, fin = 0, 0.0
+    while bien < 3 and time.time() - t0 < 150:  # cada proceso de Kong tiene su cache: se exige que respondan todos
+        if any(http("GET", ruta, t).estado >= 500 for _ in range(10)): bien, fin = 0, time.time() - t0
+        else: bien += 1
+        time.sleep(1)
+    KONG.append(f"{n.split('-', 1)[1]}: ultimo 503 a los {fin:.0f} s de estar sano")
+KONG = []
+def pedido_de_compra(suc):
+    k = str(uuid.uuid4()); dd = ok(http("POST", "/billetera/compras/destino", tok("ana"), {"publicacionId": E["prod"], "socioComercialId": E["socio"]["id"]}), "destino")
+    return k, evidencia("ana", dd["destinoDeConfirmacion"], "80.00", k, "COMPRA")
+def cuentas_de(k):
+    """compras con la clave, retenciones de esas compras (todas/vigentes) y lo retenido de la persona."""
+    q = f"SELECT count(*), coalesce(string_agg(estado, ','), '-') FROM publicidad.compra_a_aliado WHERE clave_idempotencia='{k}'"
+    n, est = c.sql(q)[0]
+    r = c.sql(f"SELECT count(*), count(*) FILTER (WHERE r.estado='VIGENTE') FROM nucleo_financiero.retencion_saldo r WHERE r.referencia_id IN (SELECT id FROM publicidad.compra_a_aliado WHERE clave_idempotencia='{k}')")[0]
+    return {"compras": int(n), "estado": est, "retenciones": int(r[0]), "vigentes": int(r[1])}
+def stock(): return c.uno(f"SELECT coalesce(stock_reservado, 0) || '/' || stock_total FROM publicidad.publicacion_comercial WHERE id='{E['prod']}'")
+def en_hilo(fn):
+    res = {}; h = threading.Thread(target=lambda: res.update(r=fn())); h.start(); return h, res
+def una_sola(titulo, k, ev, suc, a0, s0, primero):
+    z = comprar(suc, clave=k, ev=ev); n = 0
+    while z.estado >= 500 and n < 30: time.sleep(5); z = comprar(suc, clave=k, ev=ev); n += 1
+    time.sleep(3); otra = comprar(suc, clave=k, ev=ev); m = cuentas_de(k); a1 = saldo("ana"); s1 = stock()
+    baja = round(float(a0[0]) - float(a1[0]), 2); sube = round(float(a1[1]) - float(a0[1]), 2)
+    d = f"{titulo}: primero {primero}; reintento {z.estado} {z.get('codigo') or z.get('estado')} (esperas {n}); otra vez {otra.estado} {otra.get('codigo') or otra.get('estado')}; {m}; disponible -{baja}, retenido +{sube}; stock {s0} -> {s1}"
+    if m["compras"] != 1 or m["retenciones"] != 1 or m["vigentes"] != 1 or m["estado"] != "RETENIDA" or baja != 80 or sube != 80: raise Corte(d)
+    return d
+def listo(min_=250):
+    if float(saldo("ana")[0]) < min_: recargar("ana", "600.00")
+    return E["socio"]["suc"][0]
+def dicho(r): return "sin respuesta" if not r else f"{r['r'].estado} {r['r'].get('codigo') or r['r'].get('estado')}"
+def intento(fn):
+    try: return fn()
+    except Exception as x: return type("X", (), {"estado": 0, "get": lambda self, q, d=None: type(x).__name__, "cuerpo": str(x)})()
+
+def r5():
+    """Publicidad muere despues de pedir la retencion y antes de saber la respuesta."""
+    suc = listo(); k, ev = pedido_de_compra(suc); a0, s0 = saldo("ana"), stock(); tok("ana")
+    docker("pause", NF); h, r = en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))); time.sleep(1.5); docker("kill", PU); docker("unpause", NF); h.join(40); time.sleep(4)
+    medio = cuentas_de(k); arriba(PU)
+    return una_sola("publicidad muere", k, ev, suc, a0, s0, dicho(r) + f" {medio}")
+def r6():
+    """Nucleo muere con la retencion a medias (bloqueada en la base) y vuelve."""
+    suc = listo(); k, ev = pedido_de_compra(suc); a0, s0 = saldo("ana"), stock()
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", f"BEGIN; SELECT 1 FROM nucleo_financiero.cuenta_billetera WHERE id='{E['ana']['cta']}' FOR NO KEY UPDATE; SELECT pg_sleep(6); ROLLBACK"], stdout=subprocess.DEVNULL)
+    time.sleep(1); h, r = en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))); time.sleep(1.5); docker("kill", NF); b.wait(); h.join(40); medio = cuentas_de(k); arriba(NF)
+    return una_sola("nucleo muere", k, ev, suc, a0, s0, dicho(r) + f" {medio}")
+def r7():
+    """Sin reiniciar nada: nucleo hace la retencion pero publicidad ya se canso de esperar; se repite segundos despues."""
+    suc = listo(); k, ev = pedido_de_compra(suc); a0, s0 = saldo("ana"), stock()
+    docker("pause", NF); r = intento(lambda: comprar(suc, clave=k, ev=ev)); docker("unpause", NF); time.sleep(6)
+    return una_sola("respuesta perdida", k, ev, suc, a0, s0, f"{r.estado} {r.get('codigo')} {cuentas_de(k)}")
+def r8():
+    """El cobro al negocio cotiza, nucleo muere antes de pagar, y el trabajo programado lo termina. Un asiento, un pago."""
+    suc = listo(); s = E["socio"]["id"]; co = ok(comprar(suc), "comprar"); i = co["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; td = tok("dueno")
+    bi = lambda: float(ok(http("GET", f"/billeteras-de-socio/{s}", tok("dueno")), "billetera del negocio")["disponible"]["monto"])
+    b0 = bi(); q = "SELECT count(*) FROM tarifas.respuesta_idempotente"; t0 = int(c.uno(q))
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", f"BEGIN; SELECT 1 FROM nucleo_financiero.cuenta_billetera WHERE socio_comercial_id='{s}' OR id='{E['ana']['cta']}' FOR NO KEY UPDATE; SELECT pg_sleep(8); ROLLBACK"], stdout=subprocess.DEVNULL)
+    time.sleep(1); h, r = en_hilo(lambda: intento(lambda: http("POST", f"/socios/{s}/ventas/{i}/entrega", td, {"codigo": cod}, idem=True))); time.sleep(3); cotizo = int(c.uno(q)) - t0; docker("kill", NF); b.wait(); h.join(40)
+    medio = c.uno(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'"); arriba(NF); t = time.time()
+    est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: v == "PAGADA", 200); t = time.time() - t
+    n = c.uno(f"SELECT count(*) FROM nucleo_financiero.transaccion_billetera t JOIN nucleo_financiero.retencion_saldo r ON r.id = t.origen_id OR t.origen_id = r.referencia_id WHERE r.referencia_id='{i}'"); b1 = bi()
+    d = f"cotizaciones antes de morir {cotizo}; primero {dicho(r)}, compra {medio}; al volver {est} en {t:.0f} s; transacciones {n}; negocio {b0} -> {b1}; {asiento_del_pago(i)}"
+    if est != "PAGADA" or n != "1" or b1 <= b0: raise Corte(d)
+    return d
+def r9():
+    """Repetir una compra hecha con OTRA evidencia devuelve la original; y una evidencia vencida no compra."""
+    suc = listo(); k, ev = pedido_de_compra(suc); a0 = saldo("ana"); x = comprar(suc, clave=k, ev=ev)
+    dd = ok(http("POST", "/billetera/compras/destino", tok("ana"), {"publicacionId": E["prod"], "socioComercialId": E["socio"]["id"]}), "destino"); ev2 = evidencia("ana", dd["destinoDeConfirmacion"], "80.00", k, "COMPRA")
+    y = comprar(suc, clave=k, ev=ev2); a1 = saldo("ana"); k3, ev3 = pedido_de_compra(suc)
+    import base64 as b64; exp = json.loads(b64.urlsafe_b64decode(ev3.split(".")[1] + "=="))["exp"]; falta = exp - time.time(); time.sleep(max(0, falta) + 35)
+    v = comprar(suc, clave=k3, ev=ev3); a2 = saldo("ana"); m = cuentas_de(k3)
+    d = f"original {x.estado}, con otra evidencia {y.estado} misma={y.get('compraId') == x.get('compraId')}; saldo {a0} -> {a1}; vencida (duraba {falta:.0f} s) {v.estado} {v.get('codigo')}, saldo {a2}, {m}"
+    if y.get("compraId") != x.get("compraId") or round(float(a0[0]) - float(a1[0]), 2) != 80 or v.estado < 400 or a1 != a2: raise Corte(d)
+    return d
+
+def r10():
+    """Reversa (cuatro ojos) de una compra YA PAGADA con comision: contra-asiento, saldos de las tres partes."""
+    suc = listo(); s = E["socio"]["id"]; co = ok(comprar(suc), "comprar"); i = co["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]
+    ok(http("POST", f"/socios/{s}/ventas/{i}/entrega", tok("dueno"), {"codigo": cod}, idem=True), "entregar")
+    tx = c.esperar(f"SELECT coalesce(transaccion_pago_id::text,'') FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: bool(v), 40)
+    neg = lambda: c.uno(f"SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE socio_comercial_id='{s}'")
+    mov = lambda t: c.sql(f"SELECT coalesce(b.tipo,'?'), m.sentido, m.monto FROM nucleo_financiero.movimiento_billetera m JOIN nucleo_financiero.cuenta_billetera b ON b.id=m.cuenta_billetera_id WHERE m.transaccion_id='{t}' ORDER BY m.orden")
+    may = lambda t: c.sql(f"SELECT cc.codigo, m.debe, m.haber FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id=a.id JOIN nucleo_financiero.cuenta_contable cc ON cc.id=m.cuenta_id WHERE a.origen_id='{t}' ORDER BY m.debe DESC, 1")
+    a0, n0 = saldo("ana")[0], neg(); r = http("POST", "/billetera/reversos", op("riesgo1"), {"transaccionOriginalId": tx, "tipo": "ERROR_OPERATIVO", "motivo": "Prueba de reversa de una compra (datos sinteticos)"}, idem=True)
+    if r.estado != 201: raise Corte(f"solicitar reverso: {r.estado} {r.get('codigo')} {r.get('mensaje')}")
+    misma = http("POST", f"/billetera/reversos/{r['solicitudId']}/autorizacion", op("riesgo1"), idem=True); aut = http("POST", f"/billetera/reversos/{r['solicitudId']}/autorizacion", op("riesgo2"), idem=True); otra = http("POST", f"/billetera/reversos/{r['solicitudId']}/autorizacion", op("riesgo2"), idem=True); time.sleep(5)
+    rx = c.uno(f"SELECT coalesce(max(transaccion_reverso_id::text),'') FROM nucleo_financiero.reverso_transaccion WHERE transaccion_original_id='{tx}'"); a1, n1 = saldo("ana")[0], neg(); est = c.uno(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'")
+    d = f"misma persona {misma.estado} {misma.get('codigo')}; otra {aut.estado} {aut.get('codigo') or aut.get('estado')}; otra vez {otra.estado} {otra.get('codigo')}; ana {a0} -> {a1}; negocio {n0} -> {n1}; original {mov(tx)} mayor {may(tx)}; reverso {mov(rx) if rx else None} mayor {may(rx) if rx else None}; compra queda {est}"
+    if aut.estado not in (200, 201) or round(float(a1) - float(a0), 2) != 80 or round(float(n0) - float(n1), 2) != 78.4: raise Corte(d)
+    return d
+def publicar_kafka(tema, clave, cuerpo, eid=None):
+    h = f"event_id:{eid or uuid.uuid4()},correlation_id:{uuid.uuid4()},type:{tema.split('.', 1)[1]}"
+    subprocess.run(["docker", "exec", "-i", "aportaya-kafka", "kafka-console-producer", "--bootstrap-server", "kafka:9092", "--topic", tema, "--property", "parse.key=true", "--property", "parse.headers=true", "--property", "key.separator=~", "--property", "headers.delimiter=~"], input=f"{h}~{clave}~{json.dumps(cuerpo)}\n", text=True, capture_output=True)
+def r11():
+    """Recargo por mora y su reverso por Kafka, en los dos ordenes y repetidos: el fondo queda igual. Mensajes sinteticos."""
+    g, f_ = c.sql("SELECT grupo_id, id FROM garantia.fondo_garantia WHERE estado='ACTIVO' LIMIT 1")[0]; A, R = "aportaya.nucleo_financiero.aporte_aplicado", "aportaya.nucleo_financiero.transaccion_reversada"
+    s_ = lambda: c.uno(f"SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id='{f_}'"); m_ = lambda: c.uno(f"SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id='{f_}'"); out = [f"saldo {s_()}"]; ini = s_()
+    for nombre, orden in (("recargo y reverso", "AR"), ("reverso y recargo", "RA"), ("reverso y recargo, todo dos veces", "RRAA")):
+        t, t2, ea, er = (str(uuid.uuid4()) for _ in range(4)); n = int(m_())
+        for x in orden:
+            publicar_kafka(A, t, {"transaccionId": t, "grupoId": g, "monto": "25.00", "moneda": "BOB", "destino": "FONDO_GARANTIA"}, ea) if x == "A" else publicar_kafka(R, t, {"transaccionOriginalId": t, "transaccionReversoId": t2, "origenTipo": "OBLIGACION_APORTE"}, er); time.sleep(3)
+        time.sleep(2); out.append(f"{nombre}: saldo {s_()}, movimientos +{int(m_()) - n}")
+        if s_() != ini or int(m_()) - n != 2: raise Corte(" · ".join(out))
+    return " · ".join(out)
+
+F = {"r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
@@ -385,3 +498,4 @@ for k, v in sorted(LAT.items(), key=lambda z: -sorted(z[1])[len(z[1]) // 2])[:8]
     v = sorted(v); print(f"  {k}: {v[len(v) // 2]:.0f} / {v[-1]:.0f} / {len(v)}")
 desc = c.sql("SELECT count(*) FROM (SELECT asiento_id FROM nucleo_financiero.movimiento_contable GROUP BY 1 HAVING sum(debe) <> sum(haber)) x") if c.uno("SELECT to_regclass('nucleo_financiero.movimiento_contable')") else "tabla en otro esquema"
 print("asientos descuadrados:", desc)
+if "KONG" in globals() and KONG: print("gateway:", KONG)

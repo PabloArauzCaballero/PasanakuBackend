@@ -1,0 +1,14 @@
+P1 · Si publicidad muere en medio de una compra, el dinero queda apartado y la persona no puede hacer nada
+Datos sinteticos. #977 en d6e7bb5c2, #1006 en e3fe29506. Reproducido 3 de 3 (recorrido r5).
+
+1. nucleo en pausa; la app manda la compra con la clave K; se mata publicidad; nucleo sigue y APARTA los 80,00.
+2. publicidad vuelve sana. Base: compra PENDIENTE_RETENCION, 1 retencion VIGENTE, stock reservado.
+3. Reintento con la MISMA clave K -> 409 AP-CU00-02 «sigue en proceso», siempre.
+4. Cancelar -> 422 AP-CU139-06 «Esta compra ya esta PENDIENTE_RETENCION».
+5. El trabajo programado no la toca hasta dias-de-retencion (7) + 1 de margen; una lleva mas de 12 minutos igual.
+
+Causa: Idempotencia.exigirNueva reserva la clave con codigo 202 en su propia transaccion y solo la suelta el mismo
+proceso al terminar (guardarRespuesta/liberar). Si el proceso muere, la reserva vale 24 h (VIGENCIA_POR_DEFECTO).
+No hay cobro doble ni perdida: la retencion vence sola a los 7 dias. Con una clave nueva se apartarian otros 80,00.
+
+En nucleo NO pasa: matado a mitad de la retencion (r6) o del pago (r8), el reintento termina una sola vez.
