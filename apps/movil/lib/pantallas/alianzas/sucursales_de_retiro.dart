@@ -25,7 +25,7 @@ class SucursalesDelComercio extends ConsumerWidget {
 
   final String socioId;
   final String? elegida;
-  final ValueChanged<Sucursal>? alElegir;
+  final ValueChanged<SucursalDeRetiro>? alElegir;
 
   /// Sin mapa ni horario completo: para elegir en la hoja de compra.
   final bool compacta;
@@ -82,13 +82,13 @@ class SucursalesDeRetiro extends ConsumerStatefulWidget {
     this.ahora,
   });
 
-  final List<Sucursal> sucursales;
+  final List<SucursalDeRetiro> sucursales;
 
   /// La marcada, o `null` si todavía no se eligió (el mapa muestra la primera).
   final String? elegida;
 
   /// `null` si no hay nada que elegir (el seguimiento de una compra).
-  final ValueChanged<Sucursal>? alElegir;
+  final ValueChanged<SucursalDeRetiro>? alElegir;
 
   /// Sin mapa ni horario completo: para elegir en la hoja de compra.
   final bool compacta;

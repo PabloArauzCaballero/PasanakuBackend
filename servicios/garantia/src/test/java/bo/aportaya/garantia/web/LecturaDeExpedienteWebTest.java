@@ -149,7 +149,15 @@ class LecturaDeExpedienteWebTest {
         when(lectura.sinAviso(eq(1), eq(25), any(), any()))
                 .thenReturn(new ConsultarExpediente.PaginaSinAviso(
                         List.of(new ConsultarExpediente.CasoSinAviso(
-                                EXPEDIENTE, "EXP-TEST-0001", "DESCARGO_HABILITADO", T, T.plusDays(5), true)),
+                                EXPEDIENTE,
+                                "EXP-TEST-0001",
+                                "DESCARGO_HABILITADO",
+                                T,
+                                T.plusDays(5),
+                                true,
+                                Optional.of(T),
+                                Optional.of("SIN_ACCESO"),
+                                2)),
                         1));
 
         listaCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), "/sin-aviso")
@@ -157,6 +165,9 @@ class LecturaDeExpedienteWebTest {
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.items[0].avisoQueFalta").value("DESCARGO_HABILITADO"))
                 .andExpect(jsonPath("$.items[0].restringida").value(true))
+                .andExpect(jsonPath("$.items[0].frenadoDesde").isNotEmpty())
+                .andExpect(jsonPath("$.items[0].frenadoPor").value("SIN_ACCESO"))
+                .andExpect(jsonPath("$.items[0].vecesFrenado").value(2))
                 .andExpect(jsonPath("$.items[0].usuarioId").doesNotExist());
         listaCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), "/sin-aviso?limite=101")
                 .andExpect(status().isBadRequest());

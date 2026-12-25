@@ -4,10 +4,16 @@
   "description": "Carga de aportaya.garantia.apelacion_resuelta. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/EventosDelExpediente.java",
   "type": "object",
   "properties": {
+    "accesoDesde": {
+      "type": "string"
+    },
     "aceptada": {},
     "codigoExpediente": {},
     "estadoDelExpediente": {},
     "expedienteId": {
+      "type": "string"
+    },
+    "motivoDelAviso": {
       "type": "string"
     },
     "usuarioId": {

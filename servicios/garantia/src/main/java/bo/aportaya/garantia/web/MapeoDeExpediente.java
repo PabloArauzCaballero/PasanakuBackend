@@ -63,7 +63,12 @@ final class MapeoDeExpediente {
                         ExpedienteSinAviso.AvisoQueFaltaEnum.fromValue(x.avisoQueFalta()),
                         x.desde(),
                         x.vencia(),
-                        x.restringida()))
+                        x.restringida(),
+                        x.frenadoDesde().orElse(null),
+                        x.frenadoPor()
+                                .map(ExpedienteSinAviso.FrenadoPorEnum::fromValue)
+                                .orElse(null),
+                        x.vecesFrenado()))
                 .toList();
         return new PaginaDeExpedientesSinAviso(items, pagina, limite, p.total());
     }

@@ -1213,7 +1213,7 @@
       "description": "Humo de `consultarMiExpediente`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "listarExpedientesSinAviso · Expedientes vencidos a los que nunca les consto el aviso",
+      "name": "listarExpedientesSinAviso · Expedientes abiertos a los que no les consta el aviso",
       "item": [
         {
           "name": "1 · valido",

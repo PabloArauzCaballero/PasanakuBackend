@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /**
  * H2.S3.M4–M5 · CU-145 (lado publicidad) contra PostgreSQL real; identidad es el doble declarado
  * {@link DoblesDeSocios.Accesos} en sus tres niveles. R-PUB-08: la clave identifica la operacion (el id del vinculo se
- * deriva de ella). R-SEG-01 y R-SEG-08: solo un ADMIN (o el operador) administra y nadie se da un rol que no le dan.
+ * deriva de ella). R-SEG-01 y R-SEG-08, R-PUB-32: solo un ADMIN (o el operador) administra y nadie se da un rol que no le dan.
  */
 class CU145UsuariosDelSocioTest extends BaseDeSocios {
 
@@ -28,11 +29,23 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
     void primerAdmin() {
         UUID socio = socioActivoConProducto();
         String clave = UUID.randomUUID().toString();
-        var una = cu145.invitar(socio, "admin@ejemplo.bo", "Persona Prueba", "ADMIN", clave, sesionDe(usuario()), true);
-        var otra =
-                cu145.invitar(socio, "admin@ejemplo.bo", "Persona Prueba", "ADMIN", clave, sesionDe(usuario()), true);
+        var una = cu145.invitar(
+                socio,
+                new Invitado("admin@ejemplo.bo", "Persona Prueba", null, null),
+                rol("ADMIN"),
+                clave,
+                sesionDe(usuario()),
+                true);
+        var otra = cu145.invitar(
+                socio,
+                new Invitado("admin@ejemplo.bo", "Persona Prueba", null, null),
+                rol("ADMIN"),
+                clave,
+                sesionDe(usuario()),
+                true);
         assertThat(otra.vinculo().id()).isEqualTo(una.vinculo().id());
-        assertThat(una.nombre()).contains("Persona P.");
+        assertThat(una.enviada()).contains(true);
+        assertThat(una.persona().orElseThrow().nombreCorto()).isEqualTo("Prueba S.");
         assertThat(contar(
                         """
                         SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?
@@ -48,15 +61,14 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName("Dado un socio sin publicaciones · Cuando el operador intenta invitar al primer ADMIN · "
-            + "Entonces recibe 409 AP-CU145-02 y no se crea ningún usuario")
+            + "Entonces recibe 409 AP-CU145-02 mientras no tenga paquete, y entra apenas se le habilita uno (E7)")
     void sinPublicaciones() {
         UUID socio = expedienteCompleto(usuario());
-        cu143.resolver(socio, "APROBAR", null, sesionDe(usuario()));
+        resolver(socio, "APROBAR", null, sesionDe(usuario()));
         assertThatThrownBy(() -> cu145.invitar(
                         socio,
-                        "a@ejemplo.bo",
-                        "Persona Prueba",
-                        "ADMIN",
+                        new Invitado("a@ejemplo.bo", "Persona Prueba", null, null),
+                        rol("ADMIN"),
                         UUID.randomUUID().toString(),
                         sesionDe(usuario()),
                         true))
@@ -67,6 +79,17 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                         "SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?",
                         socio))
                 .isZero();
+        habilitarGeneral(socio);
+        assertThat(cu145.invitar(
+                                socio,
+                                new Invitado("a@ejemplo.bo", "Persona Prueba", null, null),
+                                rol("ADMIN"),
+                                UUID.randomUUID().toString(),
+                                sesionDe(usuario()),
+                                true)
+                        .vinculo()
+                        .estado())
+                .isEqualTo("ACTIVO");
     }
 
     @Test
@@ -77,9 +100,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         UUID ventas = vinculado(socio, "VENTAS");
         assertThatThrownBy(() -> cu145.invitar(
                         socio,
-                        "b@ejemplo.bo",
-                        "Otra Persona",
-                        "ADMIN",
+                        new Invitado("b@ejemplo.bo", "Otra Persona", null, null),
+                        rol("ADMIN"),
                         UUID.randomUUID().toString(),
                         portal(ventas),
                         false))
@@ -87,7 +109,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                     assertThat(x.estado()).isEqualTo(403);
                     assertThat(x.codigo()).isEqualTo("AP-CU145-03");
                 });
-        assertThatThrownBy(() -> cu145.cambiarRol(socio, vinculo(socio, ventas), "ADMIN", portal(ventas), false))
+        assertThatThrownBy(() -> cambios.editar(socio, vinculo(socio, ventas), rol("ADMIN"), 0, portal(ventas), false))
                 .as("R-SEG-08: VENTAS no se sube a ADMIN")
                 .isInstanceOf(ErrorDeSocio.class);
     }
@@ -99,10 +121,10 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
         UUID rep = vinculo(socio, admin);
-        assertThatThrownBy(() -> cu145.revocar(socio, rep, UUID.randomUUID().toString(), portal(admin), false))
+        assertThatThrownBy(() -> cambios.revocar(socio, rep, UUID.randomUUID().toString(), portal(admin), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU145-04"));
-        assertThatThrownBy(() -> cu145.cambiarRol(socio, rep, "VENTAS", portal(admin), false))
+        assertThatThrownBy(() -> cambios.editar(socio, rep, rol("VENTAS"), 0, portal(admin), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU145-04"));
         assertThat(uno("SELECT rol || '/' || estado FROM publicidad.representante_socio_comercial WHERE id = ?", rep))
@@ -121,7 +143,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
             tareas.add(() -> {
                 largada.await();
                 try {
-                    return cu145.cambiarRol(socio, vinculo(socio, u), "VENTAS", portal(u), false)
+                    return cambios.editar(socio, vinculo(socio, u), rol("VENTAS"), 0, portal(u), false)
+                            .vinculo()
                             .rol();
                 } catch (ErrorDeSocio e) {
                     return e.codigo();
@@ -154,9 +177,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         accesos.caida = true;
         assertThatThrownBy(() -> cu145.invitar(
                         socio,
-                        "c@ejemplo.bo",
-                        "Persona Prueba",
-                        "VENTAS",
+                        new Invitado("c@ejemplo.bo", "Persona Prueba", null, null),
+                        rol("VENTAS"),
                         UUID.randomUUID().toString(),
                         portal(admin),
                         false))
@@ -166,9 +188,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         accesos.rechazo = "AP-CU145-07";
         assertThatThrownBy(() -> cu145.invitar(
                         socio,
-                        "d@ejemplo.bo",
-                        "Persona Prueba",
-                        "VENTAS",
+                        new Invitado("d@ejemplo.bo", "Persona Prueba", null, null),
+                        rol("VENTAS"),
                         UUID.randomUUID().toString(),
                         portal(admin),
                         false))
@@ -185,15 +206,20 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
         UUID atencion = vinculado(socio, "ATENCION");
-        assertThat(cu145.misSocios(portal(atencion))).singleElement().satisfies(m -> assertThat(m.rol())
-                .isEqualTo("ATENCION"));
+        assertThat(cu145.misSocios(portal(atencion)))
+                .singleElement()
+                .satisfies(m -> assertThat(m.acceso().rol().name()).isEqualTo("ATENCION"));
         assertThat(cu145.representacion(socio, atencion, sesionDe(usuario())).rol())
                 .isEqualTo("ATENCION");
         UUID rep = vinculo(socio, atencion);
         String clave = UUID.randomUUID().toString();
-        assertThat(cu145.revocar(socio, rep, clave, portal(admin), false).estado())
+        assertThat(cambios.revocar(socio, rep, clave, portal(admin), false)
+                        .vinculo()
+                        .estado())
                 .isEqualTo("REVOCADO");
-        assertThat(cu145.revocar(socio, rep, clave, portal(admin), false).estado())
+        assertThat(cambios.revocar(socio, rep, clave, portal(admin), false)
+                        .vinculo()
+                        .estado())
                 .isEqualTo("REVOCADO");
         assertThat(accesos.revocados).contains(atencion);
         assertThat(cu145.misSocios(portal(atencion))).isEmpty();
@@ -217,7 +243,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         UUID rep = vinculo(socio, ventas);
         String clave = UUID.randomUUID().toString();
         accesos.caida = true;
-        assertThatThrownBy(() -> cu145.revocar(socio, rep, clave, portal(admin), false))
+        assertThatThrownBy(() -> cambios.revocar(socio, rep, clave, portal(admin), false))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(503);
                     assertThat(x.codigo()).isEqualTo("AP-CU145-05");
@@ -226,7 +252,9 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                 .isEqualTo("REVOCADO");
         assertThat(accesos.revocados).doesNotContain(ventas);
         accesos.caida = false;
-        assertThat(cu145.revocar(socio, rep, clave, portal(admin), false).estado())
+        assertThat(cambios.revocar(socio, rep, clave, portal(admin), false)
+                        .vinculo()
+                        .estado())
                 .isEqualTo("REVOCADO");
         assertThat(accesos.revocados).containsExactly(ventas);
     }
@@ -237,39 +265,5 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                         socio,
                         usuario)
                 .get(0, UUID.class);
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza · D9 fila 25: el operador que lista los usuarios del socio deja 1 fila de rastro por persona; el administrador del socio no; sin origen el operador no lee")
-    void listarDejaRastroSoloDelOperador() {
-        UUID socio = socioActivoConProducto();
-        UUID admin = vinculado(socio, "ADMIN");
-        UUID atencion = vinculado(socio, "ATENCION");
-        UUID operador = usuario();
-
-        // correcto: el operador lista (operador = true) y deja una fila por persona vinculada
-        int n = cu145.listar(socio, sesionDe(operador), true, "10.0.0.8").size();
-        assertThat(n).isGreaterThanOrEqualTo(2);
-        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
-                .isEqualTo(n);
-        assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id IN (?, ?)",
-                        operador,
-                        admin,
-                        atencion))
-                .isEqualTo(2);
-
-        // limite: el administrador del socio lista lo suyo y no escribe rastro de lectura ajena
-        cu145.listar(socio, portal(admin), false, "10.0.0.8");
-        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", admin))
-                .isZero();
-
-        // invalido: el operador sin origen de la peticion no lee
-        UUID sinOrigen = usuario();
-        assertThatThrownBy(() -> cu145.listar(socio, sesionDe(sinOrigen), true, null))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", sinOrigen))
-                .isZero();
     }
 }

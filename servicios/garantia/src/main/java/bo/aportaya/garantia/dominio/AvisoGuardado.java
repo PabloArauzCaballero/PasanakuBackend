@@ -22,6 +22,8 @@ public record AvisoGuardado(
         /** Se le conto que se abrio el expediente: desde aca corre el plazo de descargo. */
         DESCARGO_HABILITADO,
         /** Se le conto que su descargo se rechazo: desde aca corre el plazo de apelacion. */
-        DESCARGO_RESUELTO
+        DESCARGO_RESUELTO,
+        /** Se le conto que su apelacion se rechazo. No abre plazo: solo hace falta si se rechazo con el plazo frenado (R-GAR-22). */
+        APELACION_RESUELTA
     }
 }

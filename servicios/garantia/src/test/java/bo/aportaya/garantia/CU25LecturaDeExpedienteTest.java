@@ -40,7 +40,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
                 new LecturaDeExpedientes(),
                 new bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia(),
                 Reloj.delSistema(),
-                5);
+                5,
+                SIN_FERIADOS);
     }
 
     private static ContextoSesion sesionDe(UUID usuario, String rol) {

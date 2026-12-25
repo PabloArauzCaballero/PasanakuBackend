@@ -17,7 +17,7 @@ pool:
 
 recursos:
   memoria: 512Mi                 # presupuesto de ADR-025
-  cpu: 500m
+  cpu: 1000m
 sondas:
   readiness: /actuator/health/readiness   # mira base y Kafka
   liveness:  /actuator/health/liveness    # solo el proceso

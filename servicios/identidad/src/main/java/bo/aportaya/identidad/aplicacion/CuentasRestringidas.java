@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
  * aviso guardado en la bandeja prueba algo, y {@code garantia} para frenar el plazo mientras no pueda entrar.
  *
  * <p>Sale con el cambio de estado y en su transaccion. Una vez por dia, y al arrancar, se repiten las que siguen
- * restringidas: cubre las medidas anteriores a este evento. Repetirlo no cambia nada del otro lado.
+ * restringidas y las que volvieron hace poco: cubre las medidas anteriores a este evento y el aviso que se haya perdido. Sin
+ * lo segundo, el plazo de quien ya volvio quedaria frenado para siempre. Repetirlo no cambia nada del otro lado.
  */
 @Service
 public class CuentasRestringidas {
@@ -36,22 +38,26 @@ public class CuentasRestringidas {
 
     /** @return el ultimo id de la tanda, o vacio si no queda ninguna */
     @Transactional
-    public Optional<UUID> repetirTanda(UUID desde, int tanda, ContextoSesion ctx) {
+    public Optional<UUID> repetirTanda(UUID desde, int tanda, Duration volvieronHace, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             // Con la fila tomada: una revocacion simultanea espera y su aviso sale despues de este, con hora posterior.
-            var restringidas = dsl.fetch(
+            var cuentas = dsl.fetch(
                     """
                     SELECT u.id, u.estado FROM identidad.usuario u
-                     WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') AND u.id > ?
-                       AND EXISTS (SELECT 1 FROM identidad.expediente_medida_cuenta m WHERE m.usuario_id = u.id)
+                     WHERE u.id > ?
+                       AND EXISTS (SELECT 1 FROM identidad.expediente_medida_cuenta m WHERE m.usuario_id = u.id
+                                    AND (u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD')
+                                         OR (u.estado IN ('ACTIVO', 'INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION', 'PRE_REGISTRO')
+                                             AND m.cerrada_en > now() - make_interval(secs => ?))))
                      ORDER BY u.id LIMIT ? FOR SHARE OF u
                     """,
                     desde,
+                    volvieronHace.toSeconds(),
                     tanda);
-            restringidas.forEach(f -> emitir(outbox, dsl, f.get(0, UUID.class), f.get(1, String.class), ctx));
-            return restringidas.isEmpty()
+            cuentas.forEach(f -> emitir(outbox, dsl, f.get(0, UUID.class), f.get(1, String.class), ctx));
+            return cuentas.isEmpty()
                     ? Optional.empty()
-                    : Optional.of(restringidas.getLast().get(0, UUID.class));
+                    : Optional.of(cuentas.getLast().get(0, UUID.class));
         });
     }
 

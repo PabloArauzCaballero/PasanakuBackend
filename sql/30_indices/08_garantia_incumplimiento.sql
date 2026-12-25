@@ -74,6 +74,9 @@ CREATE INDEX IF NOT EXISTS ix_historial_estado_incumplimiento_fecha_hora
 CREATE INDEX IF NOT EXISTS ix_constancia_aviso_expediente_registro_id
   ON garantia.constancia_aviso_expediente (registro_id);
 
+CREATE INDEX IF NOT EXISTS ix_acceso_de_persona_usuario_id
+  ON garantia.acceso_de_persona (usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_descargo_participante_registro_id
   ON garantia.descargo_participante (registro_id);
 

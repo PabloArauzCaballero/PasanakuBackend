@@ -218,7 +218,14 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
         var cu = new CU25DeclararIncumplimiento(
                 datos, new ExpedienteRepositorio(), new Outbox("garantia"), reloj, finDeSemana, 5, 5);
         var constancias = new RegistrarAvisoGuardado(
-                datos, new ExpedienteRepositorio(), new ApelacionRepositorio(), reloj, finDeSemana, 5, 5);
+                datos,
+                new ExpedienteRepositorio(),
+                new ApelacionRepositorio(),
+                new Outbox("garantia"),
+                reloj,
+                finDeSemana,
+                5,
+                5);
         Caso aTiempo = casoCon(cu);
         Caso tarde = casoCon(cu);
         // La cuenta que hace notificaciones al guardar el aviso y le muestra a la persona.

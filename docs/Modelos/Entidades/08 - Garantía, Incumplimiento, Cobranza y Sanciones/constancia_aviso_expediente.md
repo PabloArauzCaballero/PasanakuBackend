@@ -6,7 +6,7 @@ tabla: constancia_aviso_expediente
 clase: ConstanciaAvisoExpediente
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -23,6 +23,7 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `registro_id` | UUID | FK IDX | no | FK, IDX |
 | `tipo` | VARCHAR(25) | — | no | CK |
+| `origen` | VARCHAR(10) | — | no | CK |
 | `guardado_en` | TIMESTAMPTZ | — | no | — |
 | `limite` | TIMESTAMPTZ | — | no | — |
 | `evento_id` | UUID | — | no | — |
@@ -34,8 +35,9 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_constancia_aviso_limite_posterior` | CHECK | `guardado_en`, `limite` |
-| `uq_constancia_aviso_expediente_tipo` | UNIQUE | `registro_id`, `tipo` |
+| `ck_constancia_aviso_expediente_tipo` | CHECK | `tipo` |
+| `ck_constancia_aviso_limite_posterior` | CHECK | `guardado_en`, `limite`, `registrada_en` |
+| `uq_constancia_aviso_expediente_guardado` | UNIQUE | `registro_id`, `tipo`, `origen`, `guardado_en` |
 
 ## Claves foráneas salientes
 

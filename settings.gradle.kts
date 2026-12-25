@@ -46,6 +46,9 @@ listOf(
     // tablas del modelo guardan un archivo (ADR-034), y si cada servicio lo resuelve
     // aparte, dos de ellos van a poner una URL publica en la columna.
     "comun-archivos",
+    // Escribir lo que se descarga (ADR-098). Aparte del de arriba, que es de quien RECIBE
+    // archivos: uno no necesita las librerias del otro.
+    "comun-documentos",
     "comun-pruebas",
 ).forEach { include(":plataforma:$it") }
 

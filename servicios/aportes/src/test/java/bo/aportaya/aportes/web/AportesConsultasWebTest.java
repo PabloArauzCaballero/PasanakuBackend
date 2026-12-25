@@ -71,7 +71,7 @@ class AportesConsultasWebTest {
     }
 
     private static CU21CobrarAporte.SalidaCobro salida(boolean esNuevo) {
-        return new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", bob("0.00"), esNuevo);
+        return new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", bob("0.00"), esNuevo, "ACREDITADO");
     }
 
     @Nested

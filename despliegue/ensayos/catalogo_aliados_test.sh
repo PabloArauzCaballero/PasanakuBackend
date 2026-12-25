@@ -93,12 +93,13 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion, creada_en) VALUES
-      ('c47a0000-0000-4000-8000-0000000000c1', 'c47a0000-0000-4000-8000-0000000000b1', 'Canasta familiar de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c1.png', 'IMAGEN', 'APROBADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000c2', 'c47a0000-0000-4000-8000-0000000000b1', 'Bolsa de verduras de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c2.png', 'IMAGEN', 'APROBADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000c3', 'c47a0000-0000-4000-8000-0000000000b2', 'Auriculares de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c3.png', 'IMAGEN', 'APROBADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000c4', 'c47a0000-0000-4000-8000-0000000000b2', 'Teléfono de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c4.png', 'IMAGEN', 'APROBADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000c5', 'c47a0000-0000-4000-8000-0000000000b3', 'Juego de ollas de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c5.png', 'IMAGEN', 'APROBADA', now())
-    ON CONFLICT (id) DO NOTHING;
+      ('c47a0000-0000-4000-8000-0000000000c1', 'c47a0000-0000-4000-8000-0000000000b1', 'Canasta familiar de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/almacen', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c2', 'c47a0000-0000-4000-8000-0000000000b1', 'Bolsa de verduras de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/almacen', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c3', 'c47a0000-0000-4000-8000-0000000000b2', 'Auriculares de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/tecnologia', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c4', 'c47a0000-0000-4000-8000-0000000000b2', 'Teléfono de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/tecnologia', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c5', 'c47a0000-0000-4000-8000-0000000000b3', 'Juego de ollas de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'demo/hogar', 'IMAGEN', 'APROBADA', now())
+    ON CONFLICT (id) DO UPDATE SET url_recurso = EXCLUDED.url_recurso
+      WHERE pieza_creativa.url_recurso IS DISTINCT FROM EXCLUDED.url_recurso;
   END IF;
 END $siembra$;
 
@@ -114,6 +115,43 @@ BEGIN
       ('c47a0000-0000-4000-8000-0000000000d5', 'c47a0000-0000-4000-8000-0000000000a3', 'c47a0000-0000-4000-8000-0000000000c5', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '460.50', 'BOB', 4, now() - interval '1 day', NULL, 'PUBLICADA', now())
     ON CONFLICT (id) DO UPDATE SET categoria_id = EXCLUDED.categoria_id
       WHERE publicacion_comercial.categoria_id IS DISTINCT FROM EXCLUDED.categoria_id;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · sucursales de demostración (CU-168): direcciones inventadas y coordenadas de zonas públicas de La Paz, El Alto y Santa Cruz, para probar «cerca de mí». El aliado 3 tiene una sin horario cargado.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO sucursal_socio (id, socio_comercial_id, nombre, direccion, ciudad, referencia, latitud, longitud, horario, estado, clave_idempotencia, creada_en, actualizada_en) VALUES
+      ('c47a0000-0000-4000-8000-000000000201', 'c47a0000-0000-4000-8000-0000000000a1', 'Centro', 'Calle de demostración 101', 'La Paz', 'Local de demostración: no existe', '-16.495545', '-68.133623', '[{"dia":1,"abre":"08:30","cierra":"12:30"},{"dia":2,"abre":"08:30","cierra":"12:30"},{"dia":3,"abre":"08:30","cierra":"12:30"},{"dia":4,"abre":"08:30","cierra":"12:30"},{"dia":5,"abre":"08:30","cierra":"12:30"},{"dia":1,"abre":"14:30","cierra":"18:30"},{"dia":2,"abre":"14:30","cierra":"18:30"},{"dia":3,"abre":"14:30","cierra":"18:30"},{"dia":4,"abre":"14:30","cierra":"18:30"},{"dia":5,"abre":"14:30","cierra":"18:30"},{"dia":6,"abre":"09:00","cierra":"13:00"}]'::jsonb, 'ACTIVA', 'demo-sucursal-c47a0000-01', now(), now()),
+      ('c47a0000-0000-4000-8000-000000000202', 'c47a0000-0000-4000-8000-0000000000a1', 'El Alto', 'Avenida de demostración 202', 'El Alto', NULL, '-16.504720', '-68.163020', '[{"dia":1,"abre":"09:00","cierra":"19:00"},{"dia":2,"abre":"09:00","cierra":"19:00"},{"dia":3,"abre":"09:00","cierra":"19:00"},{"dia":4,"abre":"09:00","cierra":"19:00"},{"dia":5,"abre":"09:00","cierra":"19:00"},{"dia":6,"abre":"09:00","cierra":"19:00"}]'::jsonb, 'ACTIVA', 'demo-sucursal-c47a0000-02', now(), now()),
+      ('c47a0000-0000-4000-8000-000000000203', 'c47a0000-0000-4000-8000-0000000000a2', 'Zona Sur', 'Calle de demostración 303', 'La Paz', NULL, '-16.541230', '-68.077910', '[{"dia":1,"abre":"09:00","cierra":"19:00"},{"dia":2,"abre":"09:00","cierra":"19:00"},{"dia":3,"abre":"09:00","cierra":"19:00"},{"dia":4,"abre":"09:00","cierra":"19:00"},{"dia":5,"abre":"09:00","cierra":"19:00"},{"dia":6,"abre":"09:00","cierra":"19:00"}]'::jsonb, 'ACTIVA', 'demo-sucursal-c47a0000-03', now(), now()),
+      ('c47a0000-0000-4000-8000-000000000204', 'c47a0000-0000-4000-8000-0000000000a3', 'Santa Cruz', 'Avenida de demostración 404', 'Santa Cruz de la Sierra', NULL, '-17.783327', '-63.182140', '[]'::jsonb, 'ACTIVA', 'demo-sucursal-c47a0000-04', now(), now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · las fotos adicionales, cada una con su pieza ya APROBADA (CU-147).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion, creada_en) VALUES
+      ('c47a0000-0000-4000-8000-000000000101', 'c47a0000-0000-4000-8000-0000000000b1', 'Canasta familiar de demostración', 'Con su bolsa', 'demo/hogar', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-000000000102', 'c47a0000-0000-4000-8000-0000000000b1', 'Canasta familiar de demostración', 'De costado', 'demo/almacen', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-000000000103', 'c47a0000-0000-4000-8000-0000000000b3', 'Juego de ollas de demostración', 'En la caja', 'demo/almacen', 'IMAGEN', 'APROBADA', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · dos fotos más para la canasta y una para las ollas (R-PUB-18).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO publicacion_imagen (id, publicacion_comercial_id, pieza_creativa_id, orden, texto_alternativo, creada_en) VALUES
+      ('c47a0000-0000-4000-8000-000000000301', 'c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-000000000101', 1, 'Con su bolsa', now()),
+      ('c47a0000-0000-4000-8000-000000000302', 'c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-000000000102', 2, 'De costado', now()),
+      ('c47a0000-0000-4000-8000-000000000303', 'c47a0000-0000-4000-8000-0000000000d5', 'c47a0000-0000-4000-8000-000000000103', 1, 'En la caja', now())
+    ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;
 SQL_SEMILLA_CATALOGO

@@ -16,8 +16,8 @@ pool:
   hikari_por_replica: 10     # replicas_max x esto tiene que caber en pgbouncer
 
 recursos:
-  memoria: 512Mi                 # presupuesto de ADR-025
-  cpu: 500m
+  memoria: 768Mi                 # presupuesto de ADR-025
+  cpu: 1000m
 sondas:
   readiness: /actuator/health/readiness   # mira base y Kafka
   liveness:  /actuator/health/liveness    # solo el proceso

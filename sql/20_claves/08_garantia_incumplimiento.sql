@@ -34,6 +34,11 @@ ALTER TABLE garantia.abono_recuperacion
   ADD CONSTRAINT fk_abono_recuperacion_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.acceso_de_persona DROP CONSTRAINT IF EXISTS fk_acceso_de_persona_usuario_id;
+ALTER TABLE garantia.acceso_de_persona
+  ADD CONSTRAINT fk_acceso_de_persona_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.accion_cobranza DROP CONSTRAINT IF EXISTS fk_accion_cobranza_ejecutada_por;
 ALTER TABLE garantia.accion_cobranza
   ADD CONSTRAINT fk_accion_cobranza_ejecutada_por
