@@ -19,7 +19,7 @@ Commits: **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos p
 | Cargar con QR: vencida | SIMULADO | SIN PROBAR: vence justo al pagarla | SIN PROBAR: pagada tarde (#1107) |
 | Retirar con código | REAL E `retirar-feliz`, con rechazo del banco | REAL E `retirar-limite`: centavo de más, tope, seis toques, dos a la vez por todo, cuarto del día | REAL E `retirar-peor`: muere al pedir y al avisar el banco. Falta repetir con la misma clave y otro código |
 | Pagar por QR | REAL E `qr-feliz`, `b` | REAL E `qr-limite`: usado, alterado, otro importe, seis toques, dos a la vez | REAL E `qr-peor`: núcleo muerto y publicidad apagada |
-| Extracto | SIMULADO | SIN PROBAR: 0, 1 y muchos; cambio de mes | SIN PROBAR |
+| Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro; comprobación pública. Pantalla: SIMULADO | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
 
 ## Tienda
 | Pantalla | Ideal | Límite | Errores |
