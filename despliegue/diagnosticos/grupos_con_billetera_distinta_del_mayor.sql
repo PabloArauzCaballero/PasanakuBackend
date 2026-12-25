@@ -18,6 +18,8 @@ SELECT a.id AS asiento_id, a.numero, a.origen_tipo, a.origen_id, a.grupo_id, a.f
  GROUP BY a.id, m.moneda;
 
 BEGIN TRANSACTION READ ONLY;
+-- Las politicas de fila esconden todo a un rol comun: sin esto, un rol sin permiso responderia «0 filas» en vez de fallar.
+SET LOCAL row_security = off;
 
 \echo '1) Grupos que no coinciden. explicado = lo que falta mover por entregas y coberturas; lo demas tiene otra causa'
 WITH mayor AS (
