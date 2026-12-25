@@ -92,14 +92,15 @@ class _PantallaCentroDeAyudaState extends ConsumerState<PantallaCentroDeAyuda> {
             Espacio.s6,
           ),
           children: [
-            const CabeceraDeInicio(titulo: TextosSoporte.titulo),
+            const CabeceraDeInicio(
+              titulo: TextosSoporte.titulo,
+              acciones: [Flexible(child: Align(alignment: AlignmentDirectional.centerEnd, child: AccesosASoporte()))],
+            ),
             Text(
               TextosSoporte.proposito,
               style: Tipo.cuerpoChico.copyWith(color: t.text2),
             ),
             const SizedBox(height: Espacio.s4),
-            const AccesosASoporte(),
-            const SizedBox(height: Espacio.s5),
             MarcaDeTutorial(
               id: 'ayuda.avance',
               hijo: ResumenDeAvance(

@@ -54,6 +54,11 @@ void main() {
 
   final vistas = <String, (String, ApiFalsa Function(), Future<void> Function(WidgetTester)?)>{
     '1-ayuda': ('/soporte/ayuda', _api, null),
+    '14-ayuda-opciones': (
+      '/soporte/ayuda',
+      _api,
+      (t) => t.tap(find.text(TextosDeTickets.escribinos)),
+    ),
     '2-nuevo': ('/soporte/tickets/nuevo?referenciaTipo=MOVIMIENTO&referenciaId=$idMovimiento', _api, null),
     '3-nuevo-errores': (
       '/soporte/tickets/nuevo',
