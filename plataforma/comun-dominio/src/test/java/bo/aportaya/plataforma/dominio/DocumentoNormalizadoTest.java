@@ -1,9 +1,8 @@
-package bo.aportaya.cumplimiento.cribados;
+package bo.aportaya.plataforma.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado;
-import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado.Comparacion;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado.Comparacion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

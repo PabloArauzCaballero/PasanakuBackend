@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo.Resultado;
-import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConfiguracionDeFuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasNoConfigurada;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

@@ -1,13 +1,13 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
-import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio.Beneficiario;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.nio.charset.StandardCharsets;

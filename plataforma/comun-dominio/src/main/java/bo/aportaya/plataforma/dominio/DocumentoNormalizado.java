@@ -1,4 +1,4 @@
-package bo.aportaya.cumplimiento.cribados.dominio;
+package bo.aportaya.plataforma.dominio;
 
 import java.text.Normalizer;
 import java.util.ArrayList;

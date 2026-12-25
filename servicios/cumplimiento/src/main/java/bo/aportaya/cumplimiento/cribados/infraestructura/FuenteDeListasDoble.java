@@ -1,9 +1,9 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
-import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

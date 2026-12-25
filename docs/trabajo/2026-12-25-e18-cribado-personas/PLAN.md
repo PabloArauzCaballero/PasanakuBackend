@@ -15,7 +15,7 @@
 - `NombreNormalizado` y `Cotejo` comparan nombres y NIT en memoria, sin guardarlos.
 - `FuenteDeListas` es un doble declarado; sin configurar falla cerrado.
 - `CU03DeclararPep.alConfirmarseCoincidencia` abre el caso de investigación. Se reutiliza.
-- El nombre y la fecha de nacimiento viven en `identidad`; el documento, cifrado, en `kyc`. Cumplimiento no los guarda.
+- El nombre y la fecha de nacimiento viven en `identidad`; del documento, `kyc` guarda una huella. Cumplimiento no guarda ninguno.
 - `entregas` ya sabe retener un desembolso y preguntar antes de pagar (`MedidaDeCuenta`): se sigue ese patrón.
 
 ## Decisiones
@@ -26,8 +26,12 @@
 | D3 | Los turnos que le toquen quedan retenidos y visibles para la operación | Orquestadora, provisoria |
 | D4 | Confirma o descarta una persona de Cumplimiento; libera otra distinta | Orquestadora |
 | D5 | Mismo número con otra extensión o complemento: a revisar, nunca se descarta sola | Orquestadora |
-| D6 | Los datos se piden a su dueño al cribar, con identidad de servicio, y no se guardan | E18, patrón de CU-143 y regla 98.1 |
+| D6 | El documento no sale de `kyc`: cumplimiento le manda los números de la lista, en tandas con tope, y `kyc` contesta ids de persona y si coincide el número o también la extensión. Con rastro | Orquestadora, a propuesta de E18 |
 | D7 | Lo pendiente se calcula (quién no tiene cribado con la versión vigente), no se anota: el mismo recorrido sirve para lo recién declarado y para una lista nueva | E18 |
+
+| D8 | `kyc` guarda dos huellas con clave (HMAC, clave fuera de la base, con su identificador): número solo y número con extensión. La huella anterior no cambia | Orquestadora |
+| D9 | Sin huella nueva la persona queda «documento sin comparar», contada en pantalla; nunca limpia. `kyc` caído deja el control pendiente | Orquestadora |
+| D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
 ## Ambigüedades
 | # | Pregunta | Supuesto | A quién |
@@ -46,7 +50,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Documento normalizado | Espacios, signos, extensión y complemento no cambian el número | `:servicios:cumplimiento:test --tests '*DocumentoNormalizado*'` → verde | HECHO |
+| H1.S1.M1 | Documento normalizado | Espacios, signos, extensión y complemento no cambian el número | `:plataforma:comun-dominio:test --tests '*DocumentoNormalizado*'` → verde | HECHO |
 | H1.S1.M2 | Fuerza de la coincidencia | Tabla de casos fuerte, a revisar y ninguna | `:servicios:cumplimiento:test --tests '*CotejoDeCribados*'` → verde | HECHO |
 | H1.S1.M3 | Negocios y beneficiario final usan la misma función | CU-143 compara el NIT normalizado; el beneficiario final declarado se criba solo, y otra vez con cada versión de lista | `:servicios:cumplimiento:integrationTest --tests '*cribados*'` → verde | HECHO |
 
@@ -60,7 +64,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Lectura de servicio en `identidad` y `kyc` | Solo cumplimiento la usa, con rastro; otros roles 403 | `webTest` de los dos servicios → verde | TODO |
+| H2.S1.M1 | Lectura de nombre y nacimiento en `identidad` | Solo cumplimiento, por páginas y con rastro; otros roles 403 | `:servicios:identidad:webTest` e `integrationTest` del caso → verde | TODO |
+| H2.S1.M5 | Huellas del documento en `kyc` | Al capturar quedan las dos, con el id de la clave; sin clave no arranca fuera de local | `:servicios:kyc:integrationTest --tests '*HuellasDelDocumento*'` → verde | TODO |
+| H2.S1.M6 | Consulta de coincidencias en `kyc` | Tope por tanda, rastro, solo ids; otros roles 403 | `:servicios:kyc:webTest` y pacto de los dos lados → verde | TODO |
+| H2.S1.M7 | «Documento sin comparar» | Sin huella nueva la persona se cuenta aparte y no queda limpia | `:servicios:cumplimiento:integrationTest --tests '*DocumentoSinComparar*'` → verde | TODO |
 | H2.S1.M2 | Cribado al verificarse la identidad | Oyente idempotente; listas caídas: no se habilita y se reintenta | `integrationTest --tests '*CribadoEnElAlta*'` → verde | TODO |
 | H2.S1.M3 | Recorrido por versión nueva | En lotes, retoma donde quedó, no repite | `integrationTest --tests '*RecorridoDeLista*'` → verde | TODO |
 | H2.S1.M4 | Alarma si queda a medias | Suena, no se repite, se resuelve; solo cuenta | `ensayo_alarmas.sh` → PASS | TODO |
@@ -93,6 +100,10 @@
 |---|---|---|---|---|
 | H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
 | H4.S1.M2 | Marca de mes ya remitido | Un registro que entra tarde en un mes remitido se ve marcado y no reabre nada | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
+
+## Orden
+H2.S1.M1, M5 y M6 tocan `identidad` y `kyc`: salen de la base que dé F1 después de #1080 y #1097. Mientras tanto, el lado de
+`cumplimiento` avanza contra dobles de esos dos contratos (regla 65), y se verifica contra los reales después.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
