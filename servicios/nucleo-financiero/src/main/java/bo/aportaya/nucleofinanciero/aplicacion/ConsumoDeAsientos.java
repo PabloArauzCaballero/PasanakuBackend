@@ -112,13 +112,6 @@ public class ConsumoDeAsientos {
             if (!consumidos.registrar(dsl, evento.eventoId(), CONSUMIDOR)) {
                 return new Salida(Resultado.DUPLICADO, Optional.empty());
             }
-            if (origen == OrigenAsiento.COMISION) {
-                // Un devengo se asienta una vez, aunque alguien lo republique con otro id de evento.
-                asientos.bloquearOrigen(dsl, origen.name(), origenId);
-                if (!asientos.delOrigen(dsl, origen.name(), origenId).isEmpty()) {
-                    return new Salida(Resultado.DUPLICADO, Optional.empty());
-                }
-            }
             if (evento.tipo().endsWith(SUFIJO_REVERSA) || evento.tipo().endsWith(SUFIJO_ANULACION)) {
                 UUID original = asientos.originalSinReversar(dsl, origen.name(), origenId)
                         .orElseThrow(() -> new ErrorDeNegocio(
@@ -128,6 +121,13 @@ public class ConsumoDeAsientos {
                 exigirInverso(dsl, original, partidas);
                 var reversa = cu24.reversar(dsl, original, "evento " + evento.tipo(), ctx);
                 return new Salida(Resultado.REVERSADO, Optional.of(reversa.asientoId()));
+            }
+            if (origen == OrigenAsiento.COMISION) {
+                // Un devengo se asienta una vez, aunque alguien lo republique con otro id de evento.
+                asientos.bloquearOrigen(dsl, origen.name(), origenId);
+                if (!asientos.delOrigen(dsl, origen.name(), origenId).isEmpty()) {
+                    return new Salida(Resultado.DUPLICADO, Optional.empty());
+                }
             }
             Optional<UUID> grupo = evento.carga().path("grupoId").isTextual()
                     ? Optional.of(uuidDe(evento.carga(), "grupoId"))

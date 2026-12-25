@@ -85,6 +85,7 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
             t.setRollbackOnly();
             sembrarPlan();
             BigDecimal antes = comisionesDeHoy();
+            long casosAntes = casosDeHoy();
             var carga = carga(comision("tarifas.comision_devengada", "4.1.01"));
             UUID devengo =
                     UUID.fromString(carga.path("asiento").path("origenId").asText());
@@ -94,7 +95,15 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
                 devolucion.procesar(devuelta(devengo, parte));
             }
             assertThat(comisionesDeHoy().subtract(antes)).isEqualByComparingTo(esperado);
+            assertThat(casosDeHoy() - casosAntes).isEqualTo(1);
         });
+    }
+
+    private static long casosDeHoy() {
+        var hoy = Reloj.delSistema().hoy();
+        return new IndicadoresDelMayorRepositorio()
+                .ingresosPorComision(dsl, new Periodo(hoy, hoy), Moneda.BOB)
+                .casos();
     }
 
     private static BigDecimal comisionesDeHoy() {
