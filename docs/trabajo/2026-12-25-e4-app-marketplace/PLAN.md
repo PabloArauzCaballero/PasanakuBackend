@@ -144,7 +144,7 @@ orquestadora, y la renumeración del contrato de E3. Va en un PR aparte.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | TODO |
-| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | TODO |
+| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU167/161/162` en la app; campos comparados con el YAML | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | TODO |
 | H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | TODO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).

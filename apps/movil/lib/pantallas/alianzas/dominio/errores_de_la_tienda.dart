@@ -17,11 +17,11 @@ const _mensajes = <String, String>{
   'AP-CU140-06':
       'No pudimos usar esa ubicación. Elegila de nuevo en el filtro.',
   'AP-CU139-11': 'Esa sucursal ya no entrega. Cerrá y elegí otra para retirar.',
-  'AP-CU160-01':
+  'AP-CU167-01':
       'Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.',
-  'AP-CU160-05':
+  'AP-CU167-05':
       'Ahora no podemos darte el código. Tu plata sigue apartada: probá de nuevo en un momento.',
-  'AP-CU162-01':
+  'AP-CU169-01':
       'Llegaste al máximo de ofertas guardadas. Quitá alguna para guardar otra.',
   'AP-CU141-01':
       'Todavía no podés calificar esta compra: se califica cuando el comercio confirma la entrega.',

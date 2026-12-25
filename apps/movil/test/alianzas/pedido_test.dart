@@ -1,5 +1,5 @@
 import 'package:aportaya_diseno/atomos/codigo_q_r.dart';
-import 'package:aportaya_movil/pantallas/alianzas/dominio/cu160_codigo_de_entrega.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu167_codigo_de_entrega.dart';
 import 'package:aportaya_movil/pantallas/alianzas/textos_de_mis_compras.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../comun.dart';
 import 'doble_de_la_tienda.dart';
 
-/// H4 · el seguimiento de una compra, el código de entrega (CU-160) y la cancelación (CU-139),
+/// H4 · el seguimiento de una compra, el código de entrega (CU-167) y la cancelación (CU-139),
 /// contra el DOBLE de publicidad 3.0.0.
 final _id = idDe(0x901);
 final _ruta = '/alianzas/tienda/mis-compras/$_id';
@@ -265,14 +265,14 @@ void main() {
       expect(find.text('Plata apartada'), findsOneWidget);
     });
 
-    testWidgets('inválido: 503 AP-CU160-05 dice que la plata sigue apartada', (
+    testWidgets('inválido: 503 AP-CU167-05 dice que la plata sigue apartada', (
       t,
     ) async {
       responderSegun(
         dio,
         _rutaCodigo,
         metodo: 'POST',
-        (_) => (503, rechazo('AP-CU160-05')),
+        (_) => (503, rechazo('AP-CU167-05')),
       );
       await abrir(t);
       expect(find.textContaining('Tu plata sigue apartada'), findsOneWidget);

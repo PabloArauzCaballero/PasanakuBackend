@@ -65,7 +65,7 @@ final hayGuardadosProvider = Provider.autoDispose<bool>(
       false,
 );
 
-/// Las ofertas guardadas (CU-162), de la última a la primera, paginadas. Las que ya no están a
+/// Las ofertas guardadas (CU-169), de la última a la primera, paginadas. Las que ya no están a
 /// la venta siguen en la lista y lo dicen.
 class OfertasGuardadas extends AsyncNotifier<EstadoDelCatalogo>
     with PaginasDeLaTienda {

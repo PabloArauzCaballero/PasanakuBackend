@@ -40,7 +40,7 @@ abstract final class TextosDeMisCompras {
   static const liberadaDetalle =
       'La plata volvió entera a tu saldo disponible.';
 
-  // Código de entrega (CU-160)
+  // Código de entrega (CU-167)
   static const mostrarCodigo = 'Mostrar código de entrega';
   static const codigoTitulo = 'Código de entrega';
   static const codigoCuando =

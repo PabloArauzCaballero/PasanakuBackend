@@ -101,7 +101,7 @@ void main() {
       'inválido: si el servidor lo rechaza vuelve como estaba y dice por qué',
       (t) async {
         catalogo(guardada: false);
-        adaptador.onPut(ruta, (s) => s.reply(422, rechazo('AP-CU162-01')));
+        adaptador.onPut(ruta, (s) => s.reply(422, rechazo('AP-CU169-01')));
         await montarTienda(t, dio);
         await asentar(t);
         await t.tap(boton);
