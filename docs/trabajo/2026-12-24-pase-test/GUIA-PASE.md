@@ -9,18 +9,26 @@ Docker local (ver [REPORTE.md](./REPORTE.md)). Los guiones del host que no está
 1. **Hoy TEST ya tiene una incompatibilidad** si es cierto que corren contenedores de `63f1ed691`
    sobre el esquema de `5b391ffd8`: iniciar un grupo, enrolar TOTP y emitir una invitación responden
    500 (`evidencia/h1-ejercicio.txt`). La salud de los servicios sigue en verde.
-2. **El pase repite esa ventana.** `reconstruir-si-cambio.sh` aplica el esquema nuevo sobre la base
-   viva **antes** de construir los servicios. Desde ahí hasta el despliegue, los contenedores viejos
-   siguen rotos en esas tres operaciones. Si una construcción falla, quedan así.
+2. **El pase repite esa ventana.** El esquema nuevo se aplica sobre la base viva antes de construir
+   los servicios (con el guion instalado hoy y también con el de N2). Desde ahí hasta el despliegue,
+   los contenedores viejos siguen rotos en esas tres operaciones. Si una construcción falla, quedan así.
+   El comentario de N2 en el guion («el esquema solo expande, así que el código viejo sigue
+   funcionando») **no vale para este pase**.
 3. El pase borra `grupos.periodo.monto_recaudado` (con sus valores) y reparte `webhook_pasarela` en
    particiones; la tabla vieja queda como `aportes.webhook_pasarela_previa`.
-4. **Volver atrás el código no alcanza.** Con el esquema nuevo, el código viejo no inicia grupos.
-   Volver atrás es restaurar el respaldo **y** el código.
+4. **Volver atrás el código no alcanza**, tampoco con `volver-a.sh` (N2), que no toca el esquema.
+   Con el esquema nuevo, el código viejo no inicia grupos. Volver atrás es restaurar el respaldo **y**
+   el código.
+5. Lo ensayado es el commit `981f64174`. `dev` siguió avanzando después: eso no está ensayado.
+6. El PR #989 (abierto, sin fusionar) declara que en `dev` varias operaciones de la persona fallan con
+   el rol real de la base (invertir, retirarse de un grupo, apelar una sanción, entre otras). No lo
+   comprobé; decidir si se espera.
 
 ## 0. Condiciones para empezar
 
-- [ ] El arreglo de hilos de Kafka (N1, `claude/n1-hilos-kafka-20261224`) está fusionado en `dev`.
-- [ ] La rama del pase se actualizó con ese `dev` y su CI está en verde.
+- [x] N1 (#990, hilos de Kafka) y N2 (#981, vigía) están en `dev` y en el commit ensayado.
+- [ ] El CI de GitHub del PR del pase está en verde (#1001 sale de `981f64174`).
+- [ ] Decidido qué se hace con #989.
 - [ ] Hay una ventana avisada: TEST va a estar sin servicio.
 
 ## 1. Variables en Coolify (aplicación `aportaya-api`)
@@ -33,6 +41,7 @@ Docker local (ver [REPORTE.md](./REPORTE.md)). Los guiones del host que no está
 | `METRICAS_OTLP_HABILITADAS` | Si está guardada como `false`, borrarla | sin métricas |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | No cargar: la omisión es `simulado` | con `gmail_api` y `GMAIL_*` incompletas `notificaciones` no arranca |
 | `APORTAYA_CORS_ORIGENES` | Ya debe estar cargada y no vacía | el guion no despliega |
+| `GRUPOS_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | No son nuevas. **Comprobar** que estén (si faltan: `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh`) | iniciar un grupo responde `AP-CU137-01` |
 
 El resto de las nuevas tiene omisión y en TEST no se carga: `APORTES_SERVICIO_*`, `ENTREGAS_*`
 (desembolso apagado), `IDENTIDAD_PISO_RESPUESTA_MS`, `IDENTIDAD_TOPE_AVISOS_ALTA_AJENA`,
@@ -72,24 +81,32 @@ El respaldo contiene datos personales: no sacarlo del servidor.
 
 1. Comprobar que no quede Gradle corriendo (el intento anterior falló por un bloqueo):
    `pgrep -af 'GradleDaemon|gradlew'` no debe devolver nada. `df -h` con al menos 40 GB libres.
-2. Comparar el guion instalado con el del repo (`despliegue/host/README.md`).
-3. Cerrar la entrada para que nadie reciba errores: `docker stop $(docker ps -qf name=^gateway-)`.
+2. **Qué guion está instalado** (`despliegue/host/README.md`). El del repo cambió con N2: reintenta el
+   fallo de Gradle, aplica el esquema después de construir esquema, kong, clientes y fronts, y guarda
+   imágenes para volver. Para usarlo hay que instalar a mano `imagenes.sh`, `volver-a.sh` y
+   `reconstruir-si-cambio.sh` (`docs/trabajo/2026-12-24-vigia-host/INSTALAR.md`, paso 1), con el
+   temporizador detenido. Ojo: un sha marcado como fallido se reintenta enseguida al instalarlo.
+   Ese guion nuevo se probó con dobles (N2), no contra el host; yo no lo ejecuté.
+3. **No instalar el vigía** (`aportaya-vigia.timer`) antes del pase: levanta lo que se apague. Si ya
+   está, `touch /opt/aportaya/vigia/mantenimiento`.
+4. Cerrar la entrada para que nadie reciba errores: `docker stop $(docker ps -qf name=^gateway-)`.
    **No** detener la aplicación desde Coolify: el guion necesita el contenedor `esquema-*` para tomar
    las credenciales. El despliegue vuelve a crear el gateway.
-4. Fusionar el PR de la rama del pase en `test`. Cerrar #961 y #940 sin fusionar (absorbidos,
+5. Fusionar el PR del pase en `test`. Cerrar #961 y #940 sin fusionar (absorbidos,
    `evidencia/h4-prs.txt`).
-5. Correr a mano y mirar el registro:
+6. Correr a mano y mirar el registro:
    ```bash
    /opt/aportaya/bin/reconstruir-si-cambio.sh; tail -f /opt/aportaya/logs/autodespliegue.log
    ```
    Se reconstruyen los 17 servicios, el esquema, kong y los fronts. Coolify además baja
    `otel/opentelemetry-collector-contrib:0.115.1` y `prom/prometheus:v3.1.0`.
-6. Si dice `SIN DESPLEGAR`: el sha queda marcado y **no se reintenta solo**. Arreglada la causa,
-   `rm /opt/aportaya/ultimo-fallido` y volver a correr. La base ya tiene el esquema nuevo.
-7. `systemctl start aportaya-autodespliegue.timer`.
+7. Si dice `SIN DESPLEGAR`: **no abrir el gateway**; con el esquema ya aplicado, el código viejo está
+   roto. Arreglar la causa y volver a correr (guion viejo: antes `rm /opt/aportaya/ultimo-fallido`), o
+   volver atrás (§6).
+8. `systemctl start aportaya-autodespliegue.timer`. Después, el vigía según `INSTALAR.md`.
 
-La salida esperada del trabajo de esquema está en `evidencia/h2-3-esquema-dev.txt`: termina en
-`esquema: listo`. Aplicarlo dos veces no cambia nada.
+La salida esperada del trabajo de esquema está en `evidencia/h2-3-esquema-dev.txt` y
+`evidencia/h5-stack.txt`: termina en `esquema: listo`. Aplicarlo dos veces no cambia nada.
 
 ## 5. Comprobaciones por fuera
 
