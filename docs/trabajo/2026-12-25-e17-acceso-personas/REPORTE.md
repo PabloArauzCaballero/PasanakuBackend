@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 26 — 42,3 %.**
+> **AVANCE: 14 / 30 — 46.7 %.**
 
 # Reporte — Acceso de personas
 
@@ -17,6 +17,8 @@
 | H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 9 pruebas |
 | H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 16 de 16 y 1 de 1 |
 | H1.S3.M1 | Decidida la vía asistida | ADR-099, punto 7 | Escrito |
+| H2.S1.M5 | Consulta de solo lectura de cuentas con edad, fecha o nombre inválidos (rama `-h3`) | `psql -f despliegue/diagnosticos/altas_con_datos_invalidos.sql` | PASS: encuentra los siete casos sembrados y no cambia datos |
+| H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
 
 ## A medias
 
@@ -37,7 +39,8 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S3.M2 a M5 | TODO | Vía asistida: sigue en un PR aparte |
-| H2.S1.M1 a M5 | TODO | Sigue después del punto 1 |
+| H1.S1.M9 y M10 | TODO | #1006, #993 y el propósito de la cuota (E1) |
+| H2.S1.M1 a M4 | TODO | Sigue después del punto 1 |
 | H3.S1.M1 a M4 | TODO | Se apoya en #993 (E12), que cambia el mismo caso de uso |
 
 ## Evidencia

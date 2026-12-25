@@ -105,8 +105,8 @@ const Map<String, String> claveDeLaCuenta = {
   'AP-CU09-04':
       'Ese código no es correcto o ya no sirve. Revisalo o pedí otro.',
   'AP-CU09-14':
-      'Cambiaste tu contraseña hace poco. Por seguridad, vas a poder sacar plata y '
-      'cambiar tu autenticador 24 horas después del cambio.',
+      'Cambiaste tu contraseña hace poco. Por seguridad, sacar plata y cambiar tu '
+      'autenticador quedan en pausa por un tiempo.',
 };
 
 const Map<String, String> catalogadosPorCaso = {

@@ -79,7 +79,7 @@
 | H2.S1.M2 | Validación en el servidor, edad mínima como parámetro | 18 cumplidos hoy entra; un día menos no; 29 de febrero resuelto | `test --tests '*DatosDeLaPersona*'` | TODO |
 | H2.S1.M3 | Restricción en la base para filas nuevas | La base rechaza sin pasar por la aplicación y no toca filas viejas | `integrationTest --tests '*DatosDeLaPersonaEnLaBase*'` | TODO |
 | H2.S1.M4 | La edad a la vista de quien revisa la identidad | El backoffice muestra la edad y marca a menores | spec del backoffice y captura | TODO |
-| H2.S1.M5 | Consulta de solo lectura de cuentas mal cargadas | Encuentra las sembradas y no escribe | `psql -f` → conteo esperado | TODO |
+| H2.S1.M5 | Consulta de solo lectura de cuentas mal cargadas (rama `-h3`) | Encuentra las sembradas y no escribe | `psql -f` → conteo esperado | HECHO |
 
 ## H3 — Protección de intentos por dispositivo y origen (P1)
 
@@ -93,6 +93,24 @@
 | H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | TODO |
 | H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | TODO |
 | H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | TODO |
+
+## H4 — Una cuenta suspendida puede pagar su cuota (P1, rama `-h4`)
+
+**CA:** Dada una cuenta suspendida con una cuota pendiente, cuando la paga, entonces queda pagada; y su sesión no puede nada más.
+**DoD:** recorrido con identidad, grupos y aportes reales, antes y después.
+**Estado:** EN CURSO (falta la revisión de R4)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Reproducir de punta a punta | El pago se rechaza con servicios reales | recorrido → `AP-CU21-07` | HECHO |
+| H4.S1.M2 | Abrir solo la lectura que hace el pago | 201 al pagar; las demás rutas siguen en 403 | `test --tests '*CuentaSuspendidaPagaWebTest'` y recorrido | HECHO |
+
+## Agregado al punto 1 al integrar #1006 y #993
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | TODO |
+| H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `test --tests '*SalidasDeDinero*'` | TODO |
 
 ## Estándares consultados (2026-12-25)
 
