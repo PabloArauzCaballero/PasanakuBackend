@@ -25,7 +25,7 @@ class BanderaDeRetirosDeSocioTest {
     @DisplayName("limite: el valor por omision del componente (sin propiedad) es APAGADA, como produccion hasta L-11")
     void porOmision() throws Exception {
         var valor = BanderaDeRetirosDeSocio.class
-                .getConstructor(boolean.class)
+                .getConstructor(boolean.class, String.class)
                 .getParameters()[0]
                 .getAnnotation(org.springframework.beans.factory.annotation.Value.class)
                 .value();

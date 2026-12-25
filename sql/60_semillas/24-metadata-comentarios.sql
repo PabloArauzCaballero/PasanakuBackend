@@ -3171,6 +3171,10 @@ COMMENT ON COLUMN nucleo_financiero.orden_retiro.referencia_proveedor IS '[NEGOC
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `orden_retiro`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.pagada_en IS '[NEGOCIO] Marca temporal o fecha de pagada en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_por IS '[NEGOCIO] Atributo que representa liberacion propuesta por en el modelo de `orden_retiro`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_en IS '[NEGOCIO] Marca temporal o fecha de liberacion propuesta en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_por IS '[NEGOCIO] Atributo que representa liberada por en el modelo de `orden_retiro`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_en IS '[NEGOCIO] Marca temporal o fecha de liberada en `orden_retiro`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.transferencia_p2p IS '[NEGOCIO] Movimiento de saldo entre dos billeteras.. Es el mecanismo por el que **el aporte al pasanaku se vuelve instantáneo y gratuito**: el participante ya tiene saldo, el grupo tiene cuenta, y el aporte es una transferencia interna que no toca la red bancaria, no paga comisión de pasarela y se acredita en el acto. Ese es el argumento comercial central de la billetera.
 
 `obligacion_id` enlaza la transferencia con la [[obligacion_aporte]] que salda, para que un aporte hecho desde saldo tenga exactamente la misma trazabilidad que uno hecho por QR. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';

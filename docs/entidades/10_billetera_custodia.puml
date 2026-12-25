@@ -833,6 +833,10 @@ entity "orden_retiro" as oretiro {
   clave_idempotencia : VARCHAR(100)
   solicitada_en : TIMESTAMPTZ
   pagada_en : TIMESTAMPTZ <<NULL>>
+  liberacion_propuesta_por : UUID <<NULL>>
+  liberacion_propuesta_en : TIMESTAMPTZ <<NULL>>
+  liberada_por : UUID <<NULL>>
+  liberada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "transferencia_p2p" as p2p {

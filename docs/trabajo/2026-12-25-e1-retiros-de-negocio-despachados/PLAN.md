@@ -14,7 +14,8 @@
 1. El despacho incluye a los negocios cuando sus retiros están habilitados (`SOCIOS_RETIROS_HABILITADOS`). Apagados, no sale nada nuevo.
 2. `GET /contabilidad/retiros-pendientes` (AUDITORIA_LEER, como el resto de Tesorería): del más viejo al más nuevo, con horas de espera y sin nombres ni cuentas.
 3. En ambientes de prueba, el ADMIN del negocio también puede terminar su retiro con `simularDesembolso`.
-4. «En proceso» sale del estado que ya se informa: el texto es del portal (E9).
+4. Encender el despacho no manda lo acumulado: los pedidos antes de `SOCIOS_RETIROS_DESPACHO_DESDE` (o todos, si no hay fecha) esperan dos firmas de Tesorería, de a uno o en lote (pedido de la orquestadora). Las firmas son columnas de la orden y la base exige dos personas.
+5. «En proceso» sale del estado que ya se informa: el texto es del portal (E9).
 
 ## Alcance
 - IN: `nucleo-financiero` y su contrato. OUT: portal, backoffice (E6), proveedor real de pagos.
@@ -30,4 +31,5 @@
 | H1.S1.M1 | Despachar los de negocio | Encendida sale; apagada, en enfriamiento o frenado, espera | `*CU149Despacho*` | HECHO |
 | H1.S1.M2 | La lista para Tesorería | Orden, antigüedad, páginas y 403 sin permiso | `*RetirosPendientes*` | HECHO |
 | H1.S1.M3 | Terminarlo en TEST | El ADMIN sí; otro rol u otro negocio, no; en producción no existe | `*CU149Despacho*` | HECHO |
-| H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |
+| H1.S1.M4 | Liberar lo acumulado | Con una firma, o dos de la misma persona, no sale; un lote es todo o nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | TODO |
+| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |

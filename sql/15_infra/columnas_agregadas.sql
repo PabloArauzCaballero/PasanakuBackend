@@ -111,6 +111,14 @@ ALTER TABLE nucleo_financiero.cuenta_billetera ADD COLUMN IF NOT EXISTS socio_co
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS liberacion_propuesta_en TIMESTAMPTZ;
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_en IS 'NULL';
+ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS liberacion_propuesta_por UUID;
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberacion_propuesta_por IS 'NULL';
+ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS liberada_en TIMESTAMPTZ;
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_en IS 'NULL';
+ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS liberada_por UUID;
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.liberada_por IS 'NULL';
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';

@@ -1,6 +1,9 @@
 package bo.aportaya.nucleofinanciero.socios.aplicacion;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -15,9 +18,26 @@ import org.springframework.stereotype.Component;
 public class BanderaDeRetirosDeSocio {
 
     private final boolean habilitados;
+    private final Optional<OffsetDateTime> salenDesde;
 
-    public BanderaDeRetirosDeSocio(@Value("${aportaya.socios.retiros.habilitados:false}") boolean habilitados) {
+    /**
+     * @param despachoDesde los pedidos desde este momento salen solos; los anteriores esperan que Tesoreria los libere con dos
+     *     personas. Sin fecha no sale ninguno solo: encender el despacho no manda lo acumulado.
+     */
+    @Autowired
+    public BanderaDeRetirosDeSocio(
+            @Value("${aportaya.socios.retiros.habilitados:false}") boolean habilitados,
+            @Value("${aportaya.socios.retiros.despacho-desde:}") String despachoDesde) {
         this.habilitados = habilitados;
+        this.salenDesde = despachoDesde.isBlank() ? Optional.empty() : Optional.of(OffsetDateTime.parse(despachoDesde));
+    }
+
+    public BanderaDeRetirosDeSocio(boolean habilitados) {
+        this(habilitados, "");
+    }
+
+    public Optional<OffsetDateTime> salenDesde() {
+        return salenDesde;
     }
 
     public boolean habilitados() {

@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
 
@@ -11,7 +11,8 @@
 | H1.S1.M1 | El despacho toma los retiros de negocio si están habilitados. Frenado o en enfriamiento espera, y sale en la corrida siguiente cuando se puede | `*CU149Despacho*` | PASS |
 | H1.S1.M2 | `GET /contabilidad/retiros-pendientes`: del que más espera al más nuevo, con sus horas, de a páginas. Una persona recibe 403 | `*RetirosPendientes*` | PASS |
 | H1.S1.M3 | En pruebas, el ADMIN del negocio termina su retiro; VENTAS 403 y otro negocio 404. Pagado dos veces, sale una sola vez del libro | `*CU149Despacho*` | PASS |
-| H1.S1.M4 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
+| H1.S1.M4 | Lo pedido antes de encender el despacho espera dos firmas de Tesorería: con una, o dos de la misma persona, no sale; el lote es todo o nada; repetir la firma no cambia nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | PASS |
+| H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
 
 ## A medias
 ninguna
@@ -34,6 +35,9 @@ ninguna de este plan. Fuera de él: la pantalla de Tesorería (E6) y el texto «
 | Amenaza | Que alguien termine el retiro de otro negocio, o que la lista muestre de quién es cada retiro |
 | Control | `RetiroDeUnNegocio` exige el rol ADMIN en `publicidad`; la lista no trae nombres, cuentas ni destino |
 | Prueba | Los rechazos de M2 y M3 |
+| Amenaza | Que una sola persona libere plata acumulada |
+| Control | `LiberarRetiros` exige TESORERIA_OPERAR y otra persona; `ck_orden_retiro_liberacion` lo repite en la base |
+| Prueba | AP-CU11-24, el 403 sin permiso y el rechazo de la base |
 | Riesgo residual | La lectura de la lista no deja rastro por persona, porque no trae datos de ninguna |
 
 ## Evidencia
@@ -46,7 +50,8 @@ ninguna de este plan. Fuera de él: la pantalla de Tesorería (E6) y el texto «
 ninguno
 
 ## Riesgos residuales y deuda
-- **El primer despacho después de desplegar manda todos los retiros de negocio que estaban esperando.** Conviene mirar antes la lista de pendientes.
+- Sin `SOCIOS_RETIROS_DESPACHO_DESDE` no sale solo ningún retiro de negocio: hay que cargar la fecha al encender. Una fecha vieja mandaría lo acumulado; la carga quien despliega.
+- Las firmas quedan en la orden, con persona y hora; no se publica un aviso aparte.
 - En producción sigue haciendo falta un proveedor de pagos: sin él no se despacha ninguno, de personas ni de negocios.
 
 ## Decisiones y ambigüedades

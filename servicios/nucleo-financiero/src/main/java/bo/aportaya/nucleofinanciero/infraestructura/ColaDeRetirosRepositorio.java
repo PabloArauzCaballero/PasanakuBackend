@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -19,8 +20,14 @@ public class ColaDeRetirosRepositorio {
      *
      * @param conNegocios los de los negocios tienen su propia bandera (CU-149): apagada no se manda ninguno, pero al que ya esta en el banco
      *     se le sigue leyendo la respuesta.
+     * @param negociosDesde el de un negocio pedido antes, o todos si no hay fecha, sale solo cuando Tesoreria lo libero.
      */
-    public List<Pendiente> pendientes(DSLContext dsl, Optional<Pendiente> despuesDe, int limite, boolean conNegocios) {
+    public List<Pendiente> pendientes(
+            DSLContext dsl,
+            Optional<Pendiente> despuesDe,
+            int limite,
+            boolean conNegocios,
+            Optional<OffsetDateTime> negociosDesde) {
         var solicitada = DSL.field("o.solicitada_en", OffsetDateTime.class);
         var id = DSL.field("o.id", UUID.class);
         var condicion = DSL.field("o.estado", String.class)
@@ -31,6 +38,7 @@ public class ColaDeRetirosRepositorio {
                                 .eq("SOCIO_COMERCIAL")
                                 .and(DSL.val(conNegocios)
                                         .isTrue()
+                                        .and(liberadoODespuesDe(negociosDesde))
                                         .or(DSL.field("o.estado", String.class).eq("EN_PROCESO")))));
         if (despuesDe.isPresent()) {
             condicion = condicion.and(DSL.row(solicitada, id)
@@ -47,6 +55,13 @@ public class ColaDeRetirosRepositorio {
                 .orderBy(solicitada, id)
                 .limit(limite)
                 .fetch(f -> new Pendiente(f.value1(), f.value2()));
+    }
+
+    private static Condition liberadoODespuesDe(Optional<OffsetDateTime> desde) {
+        var liberada = DSL.field("o.liberada_en", OffsetDateTime.class).isNotNull();
+        return desde.map(d -> liberada.or(
+                        DSL.field("o.solicitada_en", OffsetDateTime.class).ge(d)))
+                .orElse(liberada);
     }
 
     /** El negocio de esa orden; vacio si es de una persona o no existe. */

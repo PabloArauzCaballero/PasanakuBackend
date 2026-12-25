@@ -64,8 +64,8 @@ public class DespacharRetiros {
         List<Pendiente> tanda;
         do {
             Optional<Pendiente> desde = ultima;
-            tanda = lectura.execute(
-                    t -> datos.conContexto(sistema, dsl -> cola.pendientes(dsl, desde, TANDA, negocios.habilitados())));
+            tanda = lectura.execute(t -> datos.conContexto(
+                    sistema, dsl -> cola.pendientes(dsl, desde, TANDA, negocios.habilitados(), negocios.salenDesde())));
             for (Pendiente p : tanda) {
                 try {
                     var desenlace = retiros.despachar(p.ordenId(), sistema).desenlace();

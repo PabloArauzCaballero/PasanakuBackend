@@ -1550,6 +1550,62 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/retiros-pendientes/liberaciones:
+    post:
+      operationId: proponerLiberacionDeRetiros   # CU-149 (condicion 133)
+      summary: Primera firma para que salgan retiros de negocio acumulados
+      description: >-
+        Los de negocio pedidos antes de encender el despacho no salen solos. De a uno o en lote, todo o nada. Repetirla no
+        cambia nada. Todavia no los libera: falta otra persona. Exige TESORERIA_OPERAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeRetiros' }
+      responses:
+        '200':
+          description: Firmados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-23 RETIRO_NO_LIBERABLE: alguno no existe, ya salio o no necesita liberarse
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/retiros-pendientes/liberaciones/autorizacion:
+    post:
+      operationId: autorizarLiberacionDeRetiros   # CU-149 (condicion 133)
+      summary: Segunda firma, de otra persona
+      description: >-
+        No paga: los toma el despacho siguiente, con enfriamiento, encaje y freno. Todo o nada; repetirla no cambia nada. Exige
+        TESORERIA_OPERAR y ser otra persona que la que propuso.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeRetiros' }
+      responses:
+        '200':
+          description: Firmados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-23 RETIRO_NO_LIBERABLE (o falta la primera firma) · AP-CU11-24 MISMA_PERSONA
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/reversos:
     get:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
@@ -2451,6 +2507,18 @@ components:
         cerradoPor: { type: string, format: uuid }
         cerradoEn: { type: string, format: date-time }
         reabiertoEn: { type: [string, 'null'], format: date-time }
+    EntradaLiberacionDeRetiros:
+      type: object
+      additionalProperties: false
+      required: [ordenIds]
+      properties:
+        ordenIds: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+    SalidaLiberacionDeRetiros:
+      type: object
+      additionalProperties: false
+      required: [firmados]
+      properties:
+        firmados: { type: integer, minimum: 0, description: Los que cambiaron con esta firma }
     PaginaDeRetirosPendientes:
       type: object
       additionalProperties: false
@@ -2462,7 +2530,7 @@ components:
     RetiroPendiente:
       type: object
       additionalProperties: false
-      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando]
+      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando, liberacion]
       properties:
         ordenId: { type: string, format: uuid }
         de: { type: string, enum: [PERSONA, NEGOCIO] }
@@ -2470,6 +2538,7 @@ components:
         neto: { $ref: '#/components/schemas/Dinero' }
         solicitadoEn: { type: string, format: date-time }
         horasEsperando: { type: integer, format: int64, minimum: 0, description: Horas completas desde que se pidio }
+        liberacion: { type: string, enum: [NO_HACE_FALTA, FALTA_PROPONER, PROPUESTA, LIBERADA] }
         noAntesDe: { type: [string, 'null'], format: date-time }
     PaginaDeReversos:
       type: object
