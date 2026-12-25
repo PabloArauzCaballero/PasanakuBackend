@@ -277,6 +277,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 129 | TEST | Dar de alta un proveedor de pagos responde bien por la entrada pública, y ningún contrato combina largo máximo con un formato que la validación no admite | E13 |
 | 130 | PRODUCCIÓN | La base también limita qué retenciones puede liberar la titular | D1 |
 | 131 | TEST | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | D1 |
+| 132 | TEST | La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago QR queda apagada hasta que se decida | E5 |
+| 133 | TEST y PRODUCCIÓN | Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) | E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
