@@ -25,3 +25,10 @@ CI de ba4a1fa64: CU28AvisoFirmadoDelProveedorTest.firmaInvalida dio PROCESADO. E
 siempre el primer caracter.
 $ ./gradlew :servicios:entregas:integrationTest --rerun --tests '*AvisoFirmado*'
 BUILD SUCCESSFUL
+
+== Unida a dev 6bbe43ddd, las tres suites completas otra vez ==
+exit 0
+BUILD SUCCESSFUL in 9m 16s
+grupos contractTest 10 · integrationTest 432 · test 153 · testBarrido 2 · webTest 234 · fallos 0 · salteadas 0
+entregas contractTest 8 · integrationTest 269 · test 89 · testBarrido 2 · webTest 117 · fallos 0 · salteadas 0
+aportes contractTest 6 · integrationTest 359 · test 126 · testBarrido 4 · webTest 153 · fallos 0 · salteadas 0
