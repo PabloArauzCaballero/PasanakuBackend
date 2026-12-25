@@ -12,7 +12,7 @@
 | H1.S1.M2 | Cargar, confirmar, descartar, leer y cerrar; solo Seguridad y el oficial de Cumplimiento | `:servicios:cumplimiento:test webTest integrationTest` | PASS, 646 |
 | H1.S1.M3 | Un aviso por persona, sin decir qué pasó, y su constancia | `:servicios:notificaciones:test integrationTest` | PASS, 563 |
 | H1.S1.M4 | La constancia vuelve; con la última, el incidente queda notificado solo | igual que M2, y el recorrido | PASS |
-| H1.S2.M1 | Pantalla con carga, confirmación, conteo, fallidos y «sin constancia de aviso» | `test:front`, `test:a11y`, `playwright test aviso-a-afectados` | PASS: 1869, 113 y 5; 60 capturas |
+| H1.S2.M1 | Pantalla con carga, confirmación, conteo, fallidos y «sin constancia de aviso» | `test:front`, `test:a11y`, `playwright test aviso-a-afectados` | PASS: 1869, 113 y 5; 66 capturas |
 | H1.S3.M1 | Recorrido con `cumplimiento` y `notificaciones` reales, PostgreSQL, Kafka y sesiones firmadas | `evidencia/recorrido.txt` | PASS |
 | H1.S3.M2 | Regresión: barrido y formato de todos los módulos, auditoría 314, siete controles | ver evidencia | PASS |
 | H1.S3.M3 | Las pruebas con Kafka limpian con el proceso detenido | `integrationTest --rerun`, tres veces | PASS |
