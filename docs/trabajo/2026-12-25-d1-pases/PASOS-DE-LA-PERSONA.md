@@ -26,7 +26,7 @@ Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensa
 | 16 | Las cuatro confirmaciones con código, con la app nueva | Paso 7 | Sin código se rechaza, con código sale |
 | 17 | Las alarmas: crear su cuenta y ver la de prueba | Paso 7 | Una persona la ve en la campana, y llega al correo |
 | 18 | El resto de las comprobaciones | Paso 7, hasta 7-H | Lo que dice cada una |
-| 19 | Avisar que TEST volvió: actualizar la app antes de entrar | Paso 7 | — |
+| 19 | Avisar que TEST volvió: actualizar la app antes de entrar. Si el pase trae la 225, avisar a quien mira los tableros que grupos y volumen comprometido suben de golpe por una corrección | Paso 7 | — |
 | 20 | Prender lo automático | Paso 8 | Los dos temporizadores en la lista |
 
 **Necesita a otras personas:** Contabilidad (avisada antes, por lo atrasado que se asienta), alguien de Sistemas que vea la alarma, dos personas de prueba para el paso 16, y quien decide si hay que volver atrás.

@@ -1598,6 +1598,8 @@ Q
 
 Tienen que salir dos resúmenes **iguales** y la cantidad en `0`. Si no, no avisar que TEST volvió.
 
+**Si el pase trae la condición 225**, avisar a quien mire los tableros: los indicadores de grupos y de volumen comprometido **suben de golpe** al desplegar. Es una corrección (ahora cuentan los grupos ya iniciados), no crecimiento.
+
 ## Paso 7-B · Cargar la espera de la cuenta destino
 
 El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar.
