@@ -32,6 +32,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18RegistrarCuentaDestino;
 
     @MockitoBean

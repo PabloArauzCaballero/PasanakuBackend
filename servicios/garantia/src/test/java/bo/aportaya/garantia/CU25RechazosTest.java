@@ -5,14 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclaracion;
-import bo.aportaya.garantia.dominio.PlazoDeDescargo;
+import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -117,18 +116,14 @@ class CU25RechazosTest extends BaseDeGarantia {
                 "SELECT notificado_en, fecha_limite_subsanacion FROM garantia.registro_incumplimiento WHERE id = ?",
                 expediente.expedienteId());
         assertThat(fila.get("fecha_limite_subsanacion", OffsetDateTime.class))
-                .isEqualTo(fila.get("notificado_en", OffsetDateTime.class).plus(PLAZO_DE_DESCARGO));
+                .isEqualTo(PlazoDelExpediente.limite(fila.get("notificado_en", OffsetDateTime.class), 5, SIN_FERIADOS));
         // Y no se puede mover despues: la tabla es append-only.
         assertThat(rechazaLaBase(
                         "UPDATE garantia.registro_incumplimiento SET fecha_limite_subsanacion = now() WHERE id = '%s'"
                                 .formatted(expediente.expedienteId())))
                 .contains("R-AUD-01");
 
-        // El atomo lo dice sin base de datos: vencido el plazo, el descargo no entra.
-        var vencido = new PlazoDeDescargo(
-                OffsetDateTime.now(ZoneOffset.UTC).minus(PLAZO_DE_DESCARGO).minusDays(1), PLAZO_DE_DESCARGO);
-        assertThat(vencido.admiteDescargoEn(OffsetDateTime.now(ZoneOffset.UTC))).isFalse();
-        assertThat(vencido.restanteEn(OffsetDateTime.now(ZoneOffset.UTC))).isZero();
+        // Que vencido el plazo el descargo no entra lo prueba CU25ConstanciaDelAvisoTest, contra la base.
     }
 
     @Test

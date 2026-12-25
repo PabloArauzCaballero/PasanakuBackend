@@ -137,7 +137,11 @@ class CanalCorreoRepositorioTest extends BaseDeCanalPush {
         }
         dslFixtura.execute(Files.readString(raiz.resolve("sql/60_semillas/15-eventos-y-plantillas.sql")));
         UUID usuario = fixtura.usuario();
-        var avisos = new AvisoDeAccesoDeOperador(new Datos(comoServicio), new NotificacionRepositorio(), despachoCU);
+        var avisos = new AvisoDeAccesoDeOperador(
+                new Datos(comoServicio),
+                new NotificacionRepositorio(),
+                despachoCU,
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
         var aviso = new Aviso("ROL_ASIGNADO", usuario, List.of(usuario), UUID.randomUUID());
         UUID viejo = UUID.randomUUID();
         tx.execute(e -> avisos.registrar(viejo, aviso));

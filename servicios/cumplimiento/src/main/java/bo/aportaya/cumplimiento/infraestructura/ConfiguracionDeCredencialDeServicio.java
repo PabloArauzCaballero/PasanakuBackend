@@ -24,8 +24,9 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.cumplimiento.nucleo-financiero.timeout:PT3S}") Duration timeout,
             @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.clave}") String clave,
-            @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "cumplimiento", "CUMPLIMIENTO", identidad, timeout, "", telefono, clave, semilla);
+                "cumplimiento", "CUMPLIMIENTO", identidad, timeout, "", telefono, clave, semilla, obligatoria);
     }
 }

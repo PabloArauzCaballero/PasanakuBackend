@@ -10,20 +10,15 @@ import bo.aportaya.publicidad.dominio.CalificacionAgregada;
 import bo.aportaya.publicidad.dominio.CursorDelCatalogo;
 import bo.aportaya.publicidad.dominio.OrdenDelCatalogo;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
-import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio.Filtros;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio.Publicacion;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
-import java.math.BigDecimal;
-import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,17 +33,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU140ExplorarLaTienda {
 
-    static final CodigoError PRECIO_INVALIDO = CodigoError.de(140, 2);
     static final CodigoError CATEGORIA_DESCONOCIDA = CodigoError.de(140, 3);
-    static final CodigoError BUSQUEDA_FUERA_DE_RANGO = CodigoError.de(140, 4);
-
-    private static final Pattern PRECIO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");
-    private static final Pattern MARCAS = Pattern.compile("\\p{M}+");
 
     private final Datos datos;
     private final CatalogoDeAliadosRepositorio catalogo;
     private final CategoriasDeLaTiendaRepositorio categorias;
     private final PerfilDeSocioRepositorio perfiles;
+    private final GuardadosRepositorio guardados;
     private final Reloj reloj;
 
     public CU140ExplorarLaTienda(
@@ -56,27 +47,29 @@ public class CU140ExplorarLaTienda {
             CatalogoDeAliadosRepositorio catalogo,
             CategoriasDeLaTiendaRepositorio categorias,
             PerfilDeSocioRepositorio perfiles,
+            GuardadosRepositorio guardados,
             Reloj reloj) {
         this.datos = datos;
         this.catalogo = catalogo;
         this.categorias = categorias;
         this.perfiles = perfiles;
+        this.guardados = guardados;
         this.reloj = reloj;
     }
 
     /** {@code listarCatalogoDeAliados} con los filtros de 1.3.0. */
     @Transactional(readOnly = true)
     public Pagina pagina(Consulta consulta, ContextoSesion ctx) {
-        var validada = validar(consulta);
-        return datos.conContexto(ctx, dsl -> buscar(dsl, validada, consulta.categoria(), consulta.limite()));
+        var validada = FiltrosDeLaTienda.validar(consulta);
+        return datos.conContexto(ctx, dsl -> buscar(dsl, ctx, validada, consulta.categoria(), consulta.limite()));
     }
 
     /** {@code listarCatalogoDelSocio}: el catalogo con el socio fijado; vacio (404) si el socio no esta ACTIVO. */
     @Transactional(readOnly = true)
     public Optional<Pagina> catalogoDelSocio(UUID socioId, Consulta consulta, ContextoSesion ctx) {
-        var validada = validar(consulta.conSocio(socioId));
+        var validada = FiltrosDeLaTienda.validar(consulta.conSocio(socioId));
         return datos.conContexto(ctx, dsl -> perfiles.activo(dsl, socioId)
-                .map(socio -> buscar(dsl, validada, consulta.categoria(), consulta.limite())));
+                .map(socio -> buscar(dsl, ctx, validada, consulta.categoria(), consulta.limite())));
     }
 
     /** {@code listarCategoriasDeLaTienda}: las activas, en el orden del carrusel. */
@@ -112,14 +105,19 @@ public class CU140ExplorarLaTienda {
         }));
     }
 
-    private Pagina buscar(DSLContext dsl, Validada validada, Optional<String> categoria, int limite) {
+    private Pagina buscar(
+            DSLContext dsl,
+            ContextoSesion ctx,
+            FiltrosDeLaTienda.Validada validada,
+            Optional<String> categoria,
+            int limite) {
         Optional<UUID> categoriaId = categoria.map(codigo -> categorias
                 .activaPorCodigo(dsl, codigo)
                 .orElseThrow(() ->
                         new FiltroInvalido(CATEGORIA_DESCONOCIDA, "Esa categoria no existe o ya no esta disponible.")));
         var filtros = validada.filtros().conCategoria(categoriaId);
         var items = catalogo.buscar(dsl, ahora(), filtros, validada.orden(), validada.posicion(), limite);
-        var filas = items.stream().map(CU138ConsultarCatalogoDeAliados::fila).toList();
+        var filas = CU138ConsultarCatalogoDeAliados.filas(dsl, guardados, ctx, items);
         if (items.size() < limite) {
             return new Pagina(filas, Optional.empty(), Optional.empty(), Optional.empty());
         }
@@ -131,6 +129,7 @@ public class CU140ExplorarLaTienda {
                 ultima.precio(),
                 ultima.promedioOrden(),
                 ultima.calificacion().cantidad(),
+                ultima.metrosOrden(),
                 ultima.id());
         boolean recientes = validada.orden() == OrdenDelCatalogo.RECIENTES;
         return new Pagina(
@@ -138,88 +137,6 @@ public class CU140ExplorarLaTienda {
                 recientes ? Optional.of(ultima.vigenteDesde()) : Optional.empty(),
                 recientes ? Optional.of(ultima.id()) : Optional.empty(),
                 Optional.of(cursor.codificar()));
-    }
-
-    /**
-     * Las reglas que no necesitan la base, en el orden del CU: orden (01), precios (02), busqueda (04) y cursor
-     * (05). Un pedido invalido no llega a abrir la consulta.
-     */
-    static Validada validar(Consulta c) {
-        OrdenDelCatalogo orden = traducir(() -> OrdenDelCatalogo.de(c.orden().orElse(null)));
-        Optional<BigDecimal> min = c.precioMin().map(CU140ExplorarLaTienda::precio);
-        Optional<BigDecimal> max = c.precioMax().map(CU140ExplorarLaTienda::precio);
-        if (min.isPresent() && max.isPresent() && min.get().compareTo(max.get()) > 0) {
-            throw new FiltroInvalido(PRECIO_INVALIDO, "El precio minimo no puede ser mayor que el maximo.");
-        }
-        Optional<String> normalizada = c.q().map(CU140ExplorarLaTienda::normalizar);
-        normalizada.ifPresent(n -> {
-            int largo = n.codePointCount(0, n.length());
-            if (largo < 2 || largo > 80) {
-                throw new FiltroInvalido(BUSQUEDA_FUERA_DE_RANGO, "Escribi entre 2 y 80 letras para buscar.");
-            }
-        });
-        var filtros = new Filtros(
-                c.q().map(q -> Filtros.escaparComodines(q.strip())),
-                Optional.empty(),
-                c.socio(),
-                min,
-                max,
-                c.entregaMaxDias(),
-                c.calificacionMin());
-        // La categoria entra a la huella por su CODIGO: el id se resuelve despues, contra la base.
-        String huella = CursorDelCatalogo.huellaDe(
-                normalizada, c.categoria(), c.socio(), min, max, c.entregaMaxDias(), c.calificacionMin());
-        boolean cursorViejo = c.despuesDeFecha().isPresent() || c.despuesDeId().isPresent();
-        Optional<List<Object>> posicion;
-        if (c.cursor().isPresent()) {
-            if (cursorViejo) {
-                throw cursorInvalido();
-            }
-            posicion =
-                    Optional.of(traducir(() -> CursorDelCatalogo.leer(c.cursor().get(), orden, huella))
-                            .claves());
-        } else if (cursorViejo) {
-            if (orden != OrdenDelCatalogo.RECIENTES
-                    || c.despuesDeFecha().isEmpty()
-                    || c.despuesDeId().isEmpty()) {
-                throw cursorInvalido();
-            }
-            posicion = Optional.of(
-                    List.of(c.despuesDeFecha().get(), c.despuesDeId().get()));
-        } else {
-            posicion = Optional.empty();
-        }
-        return new Validada(orden, filtros, huella, posicion);
-    }
-
-    /** Sin acentos, sin mayusculas y sin espacios en los bordes: para medir {@code q} (R-PUB-09). */
-    static String normalizar(String texto) {
-        return MARCAS.matcher(Normalizer.normalize(texto.strip(), Normalizer.Form.NFD))
-                .replaceAll("")
-                .toLowerCase(Locale.ROOT);
-    }
-
-    private static BigDecimal precio(String texto) {
-        if (!PRECIO.matcher(texto).matches()) {
-            throw new FiltroInvalido(PRECIO_INVALIDO, "El precio va con dos decimales, por ejemplo 120.50.");
-        }
-        return new BigDecimal(texto);
-    }
-
-    /** Los atomos de dominio rechazan con ErrorDeNegocio (422 en el resto del servicio); aca es un 400 del filtro. */
-    private static <T> T traducir(Supplier<T> paso) {
-        try {
-            return paso.get();
-        } catch (FiltroInvalido e) {
-            throw e;
-        } catch (ErrorDeNegocio e) {
-            throw new FiltroInvalido(e.codigo(), e.getMessage());
-        }
-    }
-
-    private static FiltroInvalido cursorInvalido() {
-        return new FiltroInvalido(
-                CursorDelCatalogo.INVALIDO, "Esa pagina ya no corresponde a lo que estas viendo. Volve al principio.");
     }
 
     private OffsetDateTime ahora() {
@@ -239,6 +156,9 @@ public class CU140ExplorarLaTienda {
             Optional<String> cursor,
             Optional<OffsetDateTime> despuesDeFecha,
             Optional<UUID> despuesDeId,
+            Optional<String> latitud,
+            Optional<String> longitud,
+            Optional<Integer> radioKm,
             int limite) {
 
         /** La misma consulta con el socio fijado ({@code listarCatalogoDelSocio}). */
@@ -255,11 +175,12 @@ public class CU140ExplorarLaTienda {
                     cursor,
                     despuesDeFecha,
                     despuesDeId,
+                    latitud,
+                    longitud,
+                    radioKm,
                     limite);
         }
     }
-
-    record Validada(OrdenDelCatalogo orden, Filtros filtros, String huella, Optional<List<Object>> posicion) {}
 
     public record Categoria(String codigo, String nombre, int orden, String iconoClave) {}
 

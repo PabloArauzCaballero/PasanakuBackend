@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verContenidoDePieza",
+  "metodo": "get",
+  "ruta": "/publicidad/piezas-creativas/{piezaId}/contenido",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU112-01",
+        "mensaje": "Pieza ya revisada",
+        "detalle": {},
+        "trazaId": "traza-verContenidoDePieza-rechazo"
+      }
+    }
+  }
+}

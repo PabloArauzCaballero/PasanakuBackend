@@ -1,0 +1,17 @@
+integrationTest tests 328 fallos 11 omitidos 0
+  - | CU139ConfirmacionDeCompraTest | reintento de una compra RECHAZADA con la misma clave: el mismo 422 que la primera vez, no  | java.lang.AssertionError:  Expecting code to raise a throwable.
+  - | CU167QuienConfirmaTest | Dado un usuario de otro negocio o con rol ATENCION · Cuando intenta confirmar la entrega c | org.opentest4j.AssertionFailedError:  expected: 1  but was: 0
+  - | CU167QuienConfirmaTest | Dado un usuario limitado a una sucursal · Cuando mira las ventas o confirma una entrega de | org.opentest4j.AssertionFailedError:  expected: "RETENIDA"  but was: "PAGADA"
+  - | CU167QuienConfirmaTest | rechaza por la ruta vieja lo mismo que por el portal: ATENCION y quien ve ventas sin poder | java.lang.AssertionError:  Expecting code to raise a throwable.
+  - | CU139ComprasAMediasTest | compensa: una entrega que nunca se puede pagar no frena a las que siguen y espera cada vez | java.lang.IllegalStateException: falla inesperada de una sola retencion
+  - | CU139ComprasAMediasTest | compensa: una compra que nunca supo si su saldo se apartó se cierra y devuelve la unidad | java.lang.AssertionError:  Expecting code to raise a throwable.
+  - | CU139ComprasAMediasTest | evento duplicado de liberación sobre una compra que nunca conoció su retención: la cierra  | org.opentest4j.AssertionFailedError:  Expecting value to be true but was false
+  - | CU139ComprasAMediasTest | concurrencia: con la cancelación pedida nadie confirma la entrega, y el motivo que queda e | java.lang.ClassCastException: class org.jooq.exception.IntegrityConstraintViolationException cannot be c
+  - | CU140SoloVerificadosTest | rechaza vender a un negocio ACTIVO sin su expediente aprobado: ni se muestra ni se le comp | java.lang.AssertionError:  Expecting code to raise a throwable.
+  - | CU140SoloVerificadosTest | rechaza servir la foto de un producto RETIRADO o de un negocio SUSPENDIDO; la de uno en pa | org.opentest4j.AssertionFailedError:  Expecting value to be false but was true
+  - | CU167EntregarConCodigoTest | Dada una entrega confirmada con núcleo caído · Cuando núcleo vuelve y corre el trabajo pro | org.jooq.exception.IntegrityConstraintViolationException: SQL [WITH cerrada AS (     UPDATE public
+test tests 23 fallos 2 omitidos 0
+  - | RolDelSocioTest | correcto: las plantillas conservan lo que cada rol ya podía, y no dan lo que no podía | java.lang.AssertionError:  Expecting   [VENTAS_ENTREGAR,     RESENAS_VER,     RESENAS_RESPONDER,     SUGERENCIAS_VER
+  - | BilleteraPorHttpTest | correcto: retener 201 → HECHO con la retención y su vencimiento; la clave viaja tal cual | java.lang.AssertionError:  Expecting actual:   "{"referenciaTipo":"COMPRA_A_ALIADO","motivo":"COMPRA_A_ALIA
+testBarrido tests 2 fallos 0 omitidos 0
+webTest tests 178 fallos 0 omitidos 0

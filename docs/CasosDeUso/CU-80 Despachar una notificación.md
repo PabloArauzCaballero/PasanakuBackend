@@ -276,6 +276,8 @@ Dado una venta por entregar que llega después de que esa compra se canceló, ve
 Cuando notificaciones la consume
 Entonces no avisa al negocio que tiene que entregarla
 
+# Avisos del expediente (E12, 2026-12-25; regla 91.4): expediente abierto, plazo por vencer, respuesta al descargo, firmeza y respuesta a
+# la apelación. El plazo corre desde que el aviso quedó guardado y `garantia` recibe la constancia (`notificaciones.aviso_guardado`).
 # Alta del token del dispositivo (push): el emisor lee el canal PUSH de canal_vinculado, y este es el único camino que lo escribe
 Dado un participante autenticado con un token de dispositivo nuevo
 Cuando registra su canal push
@@ -325,6 +327,19 @@ Entonces la nueva rige y la anterior queda cerrada
 Dado una versión nueva PENDIENTE
 Cuando otro operador la rechaza con motivo
 Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
+
+Dada una persona que recuperó su clave y tiene teléfono y correo vinculados
+Cuando notificaciones recibe el aviso dos veces
+Entonces sale una vez por la bandeja, una por el teléfono y una por el correo
+Y su bandeja tiene una sola fila
+
+Dada una persona que recuperó su clave sin teléfono ni correo vinculados
+Cuando notificaciones recibe el aviso
+Entonces queda en su bandeja
+
+Dada una persona que cambió su clave con la sesión abierta
+Cuando notificaciones recibe el aviso
+Entonces su bandeja dice que la cambió con la contraseña anterior
 ```
 
 ## Ver también

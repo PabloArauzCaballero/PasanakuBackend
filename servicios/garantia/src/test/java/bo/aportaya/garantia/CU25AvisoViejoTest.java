@@ -147,7 +147,7 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                         """
                         SELECT count(*)::int FROM garantia.evidencia_incumplimiento e
                           JOIN garantia.registro_incumplimiento r ON r.id = e.registro_id
-                         WHERE r.obligacion_id = ? AND e.descripcion LIKE '%: 6 dia(s)%'""",
+                         WHERE r.obligacion_id = ? AND e.descripcion LIKE '%Pasaron 6 días %'""",
                         vieja.obligacionId()))
                 .isEqualTo(1);
     }
