@@ -57,7 +57,7 @@ import { HOY } from './muestras'
     <ap-seccion-de-catalogo nombre="Selección" ancla="seleccion">
       <ap-casilla [marcada]="true">Acepto el reglamento del grupo</ap-casilla>
       <ap-casilla>Sin marcar</ap-casilla>
-      <ap-interruptor [activo]="true">Avisos por WhatsApp</ap-interruptor>
+      <ap-interruptor [activo]="true">Avisos por correo</ap-interruptor>
       <ap-interruptor>Apagado</ap-interruptor>
       <ap-grupo-radio etiqueta="Cómo pagás" [opciones]="[{ valor: 'saldo', texto: 'Con mi saldo' }, { valor: 'qr', texto: 'Con QR', detalle: 'Desde tu banco' }]" elegido="saldo" />
       <ap-selector-segmentado etiqueta="Vista" [segmentos]="[{ valor: 'lista', texto: 'Lista' }, { valor: 'calendario', texto: 'Calendario' }]" elegido="lista" />

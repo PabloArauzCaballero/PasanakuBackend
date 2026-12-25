@@ -149,6 +149,10 @@ Dados una suscripcion y una liquidacion aplicadas en el libro
 Cuando se informa
 Entonces todas las lineas quedan CONCILIADAS y el reporte cuadra con el libro
 
+Dado un rescate con ganancia que el aliado no entrego
+Cuando se informa
+Entonces el capital figura acreditado, la linea sigue PENDIENTE_EN_LIBRO y el reporte no dice que cuadra
+
 Dado un credito que todavia no llego al libro
 Cuando se informa
 Entonces la linea queda PENDIENTE_EN_LIBRO y el reporte no cuadra
