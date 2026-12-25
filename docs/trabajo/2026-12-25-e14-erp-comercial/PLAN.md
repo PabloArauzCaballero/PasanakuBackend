@@ -59,6 +59,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M17 | Retomar un pago o un cobro que se cortó a la mitad | El reintento no duplica y la pantalla dice «no sabemos si se registró» | prueba de corte → verde; espera #977 en `dev` | TODO |
 | H2.S2.M18 | Anular una cuenta por cobrar mal abierta | Con cobros → rechazo; confirmada por otra persona → no se cobra más | `--tests '*CU210*'` → verde | HECHO |
 | H2.S2.M19 | Comparar el fin del mes con el reloj de la base, no con la fecha que escribe el servicio | Sellar con una fecha futura → rechazo | `--tests '*CU100*'` → verde | HECHO |
+| H2.S2.M20 | Repetir una reconfirmación por un corte de red | La misma persona, dos veces → una fila y ningún rechazo | `--tests '*CU102Reconfirmar*'` → verde | HECHO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
@@ -74,6 +75,8 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M4 | Registrar factura desde una orden | Muestra cuánto queda de la orden | prueba de la pantalla → verde | TODO |
 | H2.S3.M5 | Ficha de la factura con su asiento | Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
 | H2.S3.M6 | Pedir y confirmar una anulación desde la pantalla | Factura, pago y cuenta por cobrar; la cola dice qué espera a otra persona | prueba de la pantalla → verde | HECHO |
+| H2.S3.M7 | Recorrer las anulaciones contra el ERP real, con varias personas | Pedir, confirmar, descartar, la misma persona no confirma, dos a la vez → una | `playwright test -c playwright.erp-real.config.ts anulaciones` → verde | HECHO |
+| H2.S3.M8 | Decir que el ambiente no registra pagos ni cobros (#1018) | El servidor lo informa; sin botón y con qué hacer | `playwright test -c playwright.erp-real.config.ts dinero` → verde | HECHO |
 
 ### H2.S4 — Cierre
 **CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO
