@@ -87,6 +87,12 @@ describe('PantallaDeAutenticador (Mi perfil)', () => {
     http.verify()
   })
 
+  it('límite: sin el teléfono no se cambia acá; deriva al pedido que aprueba otra persona', () => {
+    activo()
+    expect(el.querySelector('a[href="/acceso/recuperar"]')?.textContent).toContain('Pedí el cambio')
+    expect(el.textContent).not.toContain('Usar un código de respaldo')
+  })
+
   it('error: un código actual que no coincide queda en su campo', () => {
     activo()
     rotar('000000').flush({ codigo: 'AP-CU04-04', mensaje: 'texto del backend' }, ERROR_422)

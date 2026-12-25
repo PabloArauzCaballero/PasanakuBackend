@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 137
+total_casos: 141
 fecha: 2026-08-14
 ---
 
@@ -248,6 +248,10 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 | [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
 | [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
+| [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
+| [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
+| [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
+| [[CU-197 Invitar operadores por correo y sembrar uno por rol]] | Invitación con estado, reenvío y siembra | Sistemas | ISO/IEC 27001 A.5.16 |
 
 ### Inversiones voluntarias
 

@@ -12421,6 +12421,26 @@
      "casoDeUso": "CU-190",
      "titulo": "Atender los errores de la app y de las webs",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-196",
+     "titulo": "Recuperar el autenticador sin abrir un atajo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -51028,6 +51048,11 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -53863,6 +53888,16 @@
        "operationId": "rechazarRecuperacion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
     }
    ]
   },
@@ -54507,6 +54542,16 @@
        "operationId": "revelarDatoDeParticipante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
     }
    ]
   },
@@ -57713,6 +57758,11 @@
      "casoDeUso": "CU-136",
      "titulo": "Gobernar las cuentas de servicio con credencial de un solo uso",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-196",
+     "titulo": "Recuperar el autenticador sin abrir un atajo",
+     "endpoints": []
     }
    ]
   },
@@ -59119,6 +59169,16 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -62184,6 +62244,11 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -62317,6 +62382,11 @@
        "operationId": "asignarRolesUsuarioInterno"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
