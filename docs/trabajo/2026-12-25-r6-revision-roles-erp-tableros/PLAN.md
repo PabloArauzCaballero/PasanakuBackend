@@ -78,6 +78,10 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M33 | #1055, 36202e55c | Veredicto enviado | Guion ejecutado → aprobado | HECHO |
 | H3.S1.M34 | E13, f5978bd1a, d9c0e0bac y 76f36c433 | Veredicto enviado | Dirigidas y barridos → en espera de una base nueva | HECHO |
 | H3.S1.M35 | E16, 734fc2559 | Veredicto enviado | Suite de documentos y descargas trabadas → aprobado | HECHO |
+| H3.S1.M36 | E7, reemplazo y disolución en 3b5790b75 | Veredicto enviado | Ataques con `svc_garantia`, esquema sobre base con datos y pantalla → no aprobado, detalle reservado | HECHO |
+| H3.S1.M37 | E13, 5aac5b99c, f6a2fe65a y 156c9f8cc | Veredicto enviado | Suites forzadas y lectura de las integraciones → aprobado | HECHO |
+| H3.S1.M38 | E14, dd83d2f8d | Veredicto enviado | Ataques repetidos, suites, esquema y pantallas → aprobado | HECHO |
+| H3.S1.M39 | #1018, ec219af2a | Veredicto enviado | Comparación con la fusión automática → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
