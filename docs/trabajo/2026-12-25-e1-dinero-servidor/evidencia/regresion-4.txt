@@ -45,3 +45,18 @@ ck_evidencia_mfa_consumida_proposito CHECK (((proposito)::text = ANY ((ARRAY['AD
 ## Rol real (control de #989, copiado y corrido): nucleo-financiero 0 operaciones sin probar
 
 ## Simulado: 607 de 607 (vitest)
+
+## Los servicios vecinos, sobre la misma union (check, webTest, integrationTest): BUILD SUCCESSFUL in 6m 1s
+# Encontro el pacto de retiro y QR sin montoBase (CotizarPagoPorQrYRetiroPactoWebTest en rojo en e3fe29506): corregido.
+tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/webTest -> 110 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/integrationTest -> 223 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/test -> 123 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 153 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/integrationTest -> 351 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/test -> 85 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 117 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 265 pruebas, 0 fallas, 0 omitidas
