@@ -34,7 +34,8 @@ abstract final class TextosDeClaveOlvidada {
   static const otroDato = 'Usar otro celular o correo';
   static const sinCorreo =
       '¿Es un teléfono nuevo, reinstalaste la app o ya no tenés ese correo? Por '
-      'seguridad no te va a llegar el código: comunicate con soporte de AportaYa.';
+      'seguridad no te va a llegar el código.';
+  static const conAyuda = 'Recuperar con ayuda';
 
   static const listaTitulo = 'Tu contraseña cambió';
   static const listaExplicacion =

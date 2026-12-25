@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dominio/errores.dart' show ErrorDeApi;
 import '../../../proveedores/idempotencia.dart';
 import 'cu09_clave_olvidada.dart';
+import 'recuperacion_asistida.dart' show CodigoDeAsistida;
 import 'estado_sesion.dart' show mensajeDeError, trazaDeError;
 
 /// Los tres momentos de recuperar la clave: decir quién es, escribir el código con la clave
@@ -161,6 +162,14 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
       );
     }
   }
+
+  /// El código ya salió por una recuperación con ayuda: falta escribirlo con la clave nueva.
+  void continuarCon(CodigoDeAsistida codigo) => state = EstadoClaveOlvidada(
+    paso: PasoDeClaveOlvidada.codigo,
+    pedidoId: codigo.pedidoId,
+    reenviarDesde: DateTime.now().add(codigo.pedido.espera),
+    minutosDeVigencia: codigo.pedido.vigencia.inMinutes,
+  );
 
   /// Se equivocó de celular o de correo: vuelve atrás con lo escrito.
   void volverAEmpezar() =>

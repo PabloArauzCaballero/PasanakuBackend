@@ -4,6 +4,7 @@ import '../../navegacion/acceso_a_rutas.dart';
 import 'dominio/capturas_del_expediente.dart';
 import 'pantalla_bienvenida.dart';
 import 'dominio/juez_de_pose.dart';
+import 'dominio/recuperacion_asistida.dart' show CodigoDeAsistida;
 import 'pagina_con_transicion_de_marca.dart';
 import 'pantalla_camara.dart';
 import 'pantalla_clave_olvidada.dart';
@@ -13,6 +14,7 @@ import 'pantalla_estado_de_verificacion.dart';
 import 'pantalla_mfa.dart';
 import 'pantalla_pautas_de_fotos.dart';
 import 'pantalla_portada.dart';
+import 'pantalla_recuperacion_asistida.dart';
 import 'pantalla_registro.dart';
 import 'pantalla_sesion.dart';
 import 'pantalla_subida_del_expediente.dart';
@@ -74,7 +76,16 @@ final List<RouteBase> rutasDeEntrada = [
   GoRoute(
     path: rutaDeClaveOlvidada,
     name: 'identidad.claveOlvidada',
-    builder: (context, state) => const PantallaDeClaveOlvidada(),
+    builder: (context, state) => PantallaDeClaveOlvidada(
+      codigo: state.extra is CodigoDeAsistida
+          ? state.extra! as CodigoDeAsistida
+          : null,
+    ),
+  ),
+  GoRoute(
+    path: rutaDeRecuperarConAyuda,
+    name: 'identidad.recuperarConAyuda',
+    builder: (context, state) => const PantallaDeRecuperacionAsistida(),
   ),
   GoRoute(
     path: '/registro',

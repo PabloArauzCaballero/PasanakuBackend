@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart' show rutaDeFrenarRecuperacion;
 import 'pantalla_baja.dart';
+import 'pantalla_frenar_recuperacion.dart';
 import 'pantalla_contrasena.dart';
 import 'pantalla_completar_kyc_de_sesion.dart';
 import 'pantalla_dispositivos.dart';
@@ -70,6 +72,11 @@ final List<RouteBase> rutasIdentidad = [
     path: '/identidad/segundo-factor',
     name: 'identidad.segundo-factor',
     builder: (context, state) => const PantallaSegundoFactor(),
+  ),
+  GoRoute(
+    path: rutaDeFrenarRecuperacion,
+    name: 'identidad.recuperacion',
+    builder: (context, state) => const PantallaDeFrenarRecuperacion(),
   ),
   GoRoute(
     path: '/identidad/baja',

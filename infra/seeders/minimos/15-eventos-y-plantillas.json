@@ -2809,7 +2809,7 @@
             {
               "tipo": "APP",
               "texto": "Ver en la app",
-              "ruta": "/seguridad/recuperacion"
+              "ruta": "/identidad/recuperacion"
             }
           ],
           "url_encabezado_media": null,
@@ -2856,7 +2856,7 @@
             {
               "tipo": "APP",
               "texto": "Ver en la app",
-              "ruta": "/seguridad/recuperacion"
+              "ruta": "/identidad/recuperacion"
             }
           ],
           "url_encabezado_media": null,

@@ -29,6 +29,7 @@ void main() {
     '/identidad/perfil',
     '/identidad/contrasena',
     '/identidad/baja',
+    '/identidad/recuperacion',
     '/soporte/ayuda',
     '/sesion/verificacion',
   ];
@@ -37,6 +38,7 @@ void main() {
     '/tour',
     '/ingreso',
     '/ingreso/clave-olvidada',
+    '/ingreso/recuperar-con-ayuda',
     '/registro',
   ];
   const publicas = [
@@ -56,7 +58,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(42));
+      expect(rutas, hasLength(44));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }
