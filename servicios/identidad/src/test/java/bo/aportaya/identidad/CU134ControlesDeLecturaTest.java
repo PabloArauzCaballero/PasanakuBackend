@@ -54,7 +54,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         assertThat(String.valueOf(dsl.fetchValue(
                         "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r WHERE usuario_consultor_id = ?",
                         operador)))
-                .doesNotContain("69999991");
+                .doesNotContain(inexistente.substring(4));
     }
 
     @Test
