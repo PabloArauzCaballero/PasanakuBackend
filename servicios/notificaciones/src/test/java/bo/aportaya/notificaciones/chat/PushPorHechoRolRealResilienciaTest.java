@@ -101,7 +101,11 @@ class PushPorHechoRolRealResilienciaTest extends BaseDePushDelChat {
         assertThat(aporte.datos()).containsEntry("ruta", "/pasanaku/mi-estado");
         assertThat(retiro.titulo()).isEqualTo("Tu retiro está en camino");
         assertThat(retiro.datos()).containsEntry("ruta", "/billetera/extracto");
-        assertThat(aporte.toString() + retiro).doesNotContain("350");
+        for (var aviso : java.util.List.of(aporte, retiro)) {
+            assertThat(aviso.titulo() + aviso.cuerpo()).doesNotContain("350");
+            // Los datos son solo estos dos. El identificador es al azar y puede traer «350»: no se busca ahi.
+            assertThat(aviso.datos()).containsOnlyKeys("envioId", "ruta");
+        }
     }
 
     @Test
