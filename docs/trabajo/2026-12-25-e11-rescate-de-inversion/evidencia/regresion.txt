@@ -1,0 +1,12 @@
+exit 0
+BUILD SUCCESSFUL in 7m 44s
+nucleo-financiero test 161 fallos 0 salteadas 0
+nucleo-financiero webTest 166 fallos 0 salteadas 0
+nucleo-financiero contractTest 12 fallos 0 salteadas 0
+nucleo-financiero testBarrido 4 fallos 0 salteadas 0
+nucleo-financiero integrationTest 758 fallos 0 salteadas 0
+inversiones test 36 fallos 0 salteadas 0
+inversiones webTest 38 fallos 0 salteadas 0
+inversiones contractTest 23 fallos 0 salteadas 0
+inversiones testBarrido 2 fallos 0 salteadas 0
+inversiones integrationTest 163 fallos 0 salteadas 0
