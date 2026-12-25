@@ -3,3 +3,8 @@ Chocaron solo cifras: 235 restricciones, 342 entidades, 387 tablas; recalculadas
 Dos ajustes: una prueba de E12 usa el constructor nuevo, y los campos opcionales de tres pactos pasan a `camposOpcionales`.
 garantia 551 pruebas, notificaciones 490, 0 fallas. Backoffice 1854, a11y 107, E2E 1 contra doble.
 Esquema sobre la base con #1065, dos veces: rc=0. Humo en base nueva: 161 OK, 0 FALLA.
+
+Union unica con #1097 (b0d230f7c): garantia 553, notificaciones 530, identidad 1035, 0 fallas; testBarrido PASS; app 2122; backoffice 1854.
+Esquema sobre bases existentes, con semillas y datos de prueba: dev (50f9183e2) y test (e74ddb1b6), la union dos veces, rc=0 en todas.
+Las dos terminan identicas a una base nueva (pg_dump sin comentarios: 0 diferencias). La base de TEST real no se toco.
+Falta el commit de E12: notificaciones descartaria el segundo recordatorio por repetido.
