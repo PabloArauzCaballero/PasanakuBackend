@@ -4,26 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush.ResultadoDePrueba;
-import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
-import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
-import java.time.Duration;
-import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-180 · armar, probar y aprobar; CU-182 · medir sin inventar. */
-class CU180YCU182CampanaPushTest extends BaseDeCampanas {
-
-    private int convertir(UUID persona, java.time.OffsetDateTime cuando) {
-        return this.<Integer>en(dsl -> medicion.convertir(dsl, persona, "PAGAR_APORTE", cuando));
-    }
+/** CU-180 · armar, probar y aprobar, con el rol {@code svc_notificaciones} y PostgreSQL real. */
+class CU180CampanaPushTest extends BaseDeCampanas {
 
     @Test
-    @DisplayName("Correcto: crear dos veces con la misma clave deja una sola campana")
+    @DisplayName("reintento: crear dos veces con la misma clave deja una sola campana")
     void crearEsIdempotente() {
         UUID clave = UUID.randomUUID();
         var una = gestion.crear(contenido("TODOS", null), clave, autora);
@@ -34,12 +26,22 @@ class CU180YCU182CampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Invalido: quien la creo no la aprueba, y no se aprueba una edicion que cambio")
-    void cuatroOjos() {
+    @DisplayName(
+            "Dado un aviso en revisión que creó una persona · Cuando esa misma persona lo aprueba · Entonces responde 409 REVISA_LA_MISMA_PERSONA y sigue en revisión")
+    void quienLaCreoNoLaAprueba() {
+        // R-SEG-04: quien autoriza no ejecuta.
         var c = gestion.crear(contenido("TODOS", null), UUID.randomUUID(), autora);
         gestion.pedirAprobacion(c.id(), autora);
         assertThatThrownBy(() -> gestion.aprobar(c.id(), 1, autora)).hasMessageContaining("otra persona");
+        assertThat(gestion.ver(c.id(), autora).estado()).isEqualTo("EN_REVISION");
+    }
 
+    @Test
+    @DisplayName(
+            "Dado un aviso que se editó después de que lo leyeron · Cuando se aprueba la edición anterior · Entonces responde 409 LA_CAMPANA_CAMBIO")
+    void seApruebaLaEdicionLeida() {
+        var c = gestion.crear(contenido("TODOS", null), UUID.randomUUID(), autora);
+        gestion.pedirAprobacion(c.id(), autora);
         gestion.editar(c.id(), 1, contenido("ANDROID", null), autora);
         assertThat(gestion.ver(c.id(), autora).estado()).isEqualTo("BORRADOR");
         gestion.pedirAprobacion(c.id(), autora);
@@ -51,7 +53,7 @@ class CU180YCU182CampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Invalido: rechazar sin motivo no se puede; con motivo queda y se puede corregir")
+    @DisplayName("rechaza · sin motivo no se puede; con motivo queda y se puede corregir")
     void rechazo() {
         var c = gestion.crear(contenido("TODOS", null), UUID.randomUUID(), autora);
         gestion.pedirAprobacion(c.id(), autora);
@@ -63,7 +65,8 @@ class CU180YCU182CampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Invalido: texto vacio, largo, con variables, destino que mueve dinero o fecha pasada")
+    @DisplayName(
+            "Dado un texto vacío, largo o con una variable, un destino que mueve dinero o una fecha pasada · Cuando se guarda el aviso · Entonces responde 422 TEXTO_O_FECHA_INVALIDOS y no se crea")
     void contenidoInvalido() {
         for (var texto : java.util.List.of(
                 new TextoDeCampana("", "x", "/pasanaku"),
@@ -87,7 +90,8 @@ class CU180YCU182CampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("La prueba sale solo al telefono de quien la pide y no cuenta; sin telefono dice que hacer")
+    @DisplayName(
+            "Dado un aviso guardado · Cuando quien lo escribió pide una prueba · Entonces sale solo a su teléfono y no cuenta en los resultados")
     void prueba() {
         alcanzable();
         var c = gestion.crear(contenido("TODOS", null), UUID.randomUUID(), autora);
@@ -99,59 +103,5 @@ class CU180YCU182CampanaPushTest extends BaseDeCampanas {
         assertThat(fixtura.fetchCount(
                         org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("notificaciones", "destinatario_campana"))))
                 .isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "Medir: antes de empezar y en lo que nadie informa dice sin medicion; el toque cuenta una vez y del dueno")
-    void medir() {
-        UUID p = alcanzable();
-        var c = aprobada(new Contenido(
-                "Aportes",
-                new TextoDeCampana("Ponete al dia", "Mira tu estado.", "/pasanaku/mi-estado"),
-                "TODOS",
-                "PAGAR_APORTE",
-                null));
-        assertThat(medida(c.id(), "ENVIADOS")).isEmpty();
-        envio.prepararLasQueTocan();
-        envio.enviarLote(10);
-        UUID envioId = UUID.fromString(proveedor.avisos.get(0).datos().get("envioId"));
-
-        assertThat(medida(c.id(), "ACEPTADOS")).contains(1);
-        assertThat(medida(c.id(), "RECIBIDOS")).isEmpty();
-        assertThat(medida(c.id(), "TOCADOS")).contains(0);
-
-        assertThatThrownBy(() -> medicion.tocar(envioId, sesionDe(persona()))).isInstanceOf(CampanaNoEncontrada.class);
-        medicion.tocar(envioId, sesionDe(p));
-        medicion.tocar(envioId, sesionDe(p));
-        assertThat(medida(c.id(), "TOCADOS")).contains(1);
-
-        reloj.adelantar(Duration.ofHours(72));
-        var justo = reloj.ahora().atOffset(ZoneOffset.UTC);
-        assertThat(convertir(p, justo.plusSeconds(1))).isZero();
-        assertThat(convertir(p, justo)).isEqualTo(1);
-        assertThat(convertir(p, justo)).isZero();
-        assertThat(medida(c.id(), "CONVERSIONES")).contains(1);
-    }
-
-    @Test
-    @DisplayName("Medir: una campana que solo informa no muestra cero conversiones, muestra que no se mide")
-    void sinObjetivo() {
-        alcanzable();
-        var c = aprobada(contenido("TODOS", null));
-        envio.prepararLasQueTocan();
-        assertThat(medida(c.id(), "CONVERSIONES")).isEmpty();
-    }
-
-    @Test
-    @DisplayName("La politica nace provisoria; al cambiarla queda decidida y la anterior no se borra")
-    void politica() {
-        assertThat(gestion.politica(autora).provisoria()).isTrue();
-        gestion.definirPolitica(new PoliticaDeMarketing(LocalTime.of(21, 0), LocalTime.of(8, 0), 1, 7, true), autora);
-        assertThat(gestion.politica(autora).provisoria()).isFalse();
-        assertThat(gestion.politica(autora).maximoEnvios()).isEqualTo(1);
-        assertThat(fixtura.fetchCount(
-                        org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("notificaciones", "politica_marketing"))))
-                .isEqualTo(2);
     }
 }

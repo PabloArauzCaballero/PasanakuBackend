@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -188,5 +189,57 @@ class CampanasPushWebTest {
         mvc.perform(get("/campanas-push").param("limite", "1").with(Sesiones.como("OPERADOR_PUBLICIDAD", GESTIONAR)))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.proximoAntesDeId").value(ID.toString()));
+    }
+
+    @Test
+    @DisplayName("404: ningun paso ni los resultados de una campana que no existe dicen otra cosa")
+    void campanaInexistente() throws Exception {
+        var gestiona = Sesiones.como("OPERADOR_PUBLICIDAD", GESTIONAR);
+        var aprueba = Sesiones.como("APROBADOR_PUBLICIDAD", APROBAR);
+        when(gestion.editar(any(), anyInt(), any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(gestion.pedirAprobacion(any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(gestion.pausar(any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(gestion.reanudar(any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(gestion.cancelar(any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(gestion.rechazar(any(), anyInt(), any(), any())).thenThrow(new CampanaNoEncontrada());
+        when(medicion.resultados(any(), any())).thenThrow(new CampanaNoEncontrada());
+        mvc.perform(put("/campanas-push/{campanaId}", ID)
+                        .with(gestiona)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CAMPANA.replace("{\"nombre\"", "{\"edicion\":1,\"nombre\"")))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/campanas-push/{campanaId}/revision", ID)
+                        .with(gestiona)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/campanas-push/{campanaId}/pausa", ID)
+                        .with(gestiona)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/campanas-push/{campanaId}/reanudacion", ID)
+                        .with(gestiona)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/campanas-push/{campanaId}/cancelacion", ID)
+                        .with(gestiona)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/campanas-push/{campanaId}/rechazo", ID)
+                        .with(aprueba)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"edicion\":1,\"motivo\":\"No\"}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/campanas-push/{campanaId}/resultados", ID).with(gestiona))
+                .andExpect(status().isNotFound());
     }
 }

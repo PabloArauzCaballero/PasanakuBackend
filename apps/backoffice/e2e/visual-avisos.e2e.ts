@@ -5,7 +5,7 @@ import { abrirSesionDePruebaYNavegar } from './apoyo/sesion-de-prueba'
 /**
  * CU-180 a CU-182 · avisos al teléfono: lista, editor con vista previa y ficha con resultados, en 3 viewports × 2 temas,
  * con desborde y contraste medidos por `capturar`. **Las respuestas son un DOBLE DECLARADO** con la forma de
- * `notificaciones.yaml`; permisos y persistencia los prueban `CampanasPushWebTest` y `CU180YCU182CampanaPushTest`.
+ * `notificaciones.yaml`; permisos y persistencia los prueban `CampanasPushWebTest` y `CU180CampanaPushTest`.
  * Datos sintéticos.
  */
 const ID = 'e8000000-0000-4000-8000-000000000001'

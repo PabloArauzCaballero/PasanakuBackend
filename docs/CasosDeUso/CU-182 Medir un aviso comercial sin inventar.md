@@ -79,7 +79,7 @@ export const ErroresCU182 = {
 
 ## Restricciones aplicables
 
-`R-SEG-04`
+Ninguna propia: mide lo que dejó [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]].
 
 ## Evidencia que deja
 
@@ -99,6 +99,14 @@ Entonces CONVERSIONES suma uno, aunque el evento se repita
 Dado un aviso que recibió otra persona
 Cuando alguien informa que lo tocó
 Entonces responde 404 AVISO_INEXISTENTE y no cuenta
+
+Dado una persona que tocó un aviso que busca el pago del aporte
+Cuando su pago se aplica después de las 72 horas
+Entonces no cuenta como conversión
+
+Dado un aviso que solo informa
+Cuando se piden sus resultados
+Entonces CONVERSIONES no trae valor en vez de decir cero
 ```
 
 ## Ver también

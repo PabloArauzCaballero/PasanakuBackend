@@ -1,11 +1,11 @@
 package bo.aportaya.notificaciones.campanas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.notificaciones.aplicacion.AplicarPermisoDeMarketing;
-import bo.aportaya.notificaciones.aplicacion.AplicarPermisoDeMarketing.PermisoCambiado;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AporteAplicado;
+import bo.aportaya.notificaciones.aplicacion.CampanaNoEncontrada;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** CU-181 y CU-182 · lo que llega de otros servicios, con el rol {@code svc_notificaciones} y PostgreSQL real. */
-class CU181PermisoYConversionTest extends BaseDeCampanas {
+/** CU-182 · medir sin inventar, con el rol {@code svc_notificaciones} y PostgreSQL real. */
+class CU182MedirCampanaPushTest extends BaseDeCampanas {
 
     private static ContextoSesion sistema() {
         return ContextoSesion.deSistema(
@@ -33,42 +33,87 @@ class CU181PermisoYConversionTest extends BaseDeCampanas {
         return new TransactionTemplate(transacciones).execute(t -> paso.get());
     }
 
-    private boolean aplicar(UUID evento, UUID persona, boolean otorgado, OffsetDateTime cuando) {
-        var permisos = new AplicarPermisoDeMarketing(datos, destinatarios, "notificaciones");
-        return enTransaccion(() ->
-                permisos.aplicar(new PermisoCambiado(evento, persona, "PUSH", otorgado, "v1", cuando), sistema()));
-    }
-
-    @Test
-    @DisplayName("Permiso: acepta y es alcanzable; retira y deja de serlo; repetido o viejo no cambia nada")
-    void permiso() {
-        UUID p = persona();
-        telefono(p, "ANDROID");
-        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        assertThat(gestion.alcance("TODOS", autora)).isZero();
-
-        UUID evento = UUID.randomUUID();
-        assertThat(aplicar(evento, p, true, ahora)).isTrue();
-        assertThat(aplicar(evento, p, true, ahora)).isFalse();
-        assertThat(gestion.alcance("TODOS", autora)).isEqualTo(1);
-
-        assertThat(aplicar(UUID.randomUUID(), p, false, ahora)).isTrue();
-        assertThat(gestion.alcance("TODOS", autora)).isZero();
-        // Un «si» anterior que llega tarde no revive el permiso retirado.
-        assertThat(aplicar(UUID.randomUUID(), p, true, ahora.minusSeconds(1))).isFalse();
-        assertThat(gestion.alcance("TODOS", autora)).isZero();
-    }
-
-    @Test
-    @DisplayName("Conversion: se cuenta con el pago aplicado en el mayor, y una vez aunque se re-emita con otro id")
-    void conversionAlAplicar() {
-        UUID p = alcanzable();
-        var c = aprobada(new Contenido(
+    private static Contenido buscaElPago() {
+        return new Contenido(
                 "Aportes",
                 new TextoDeCampana("Ponete al dia", "Mira tu estado.", "/pasanaku/mi-estado"),
                 "TODOS",
                 "PAGAR_APORTE",
-                null));
+                null);
+    }
+
+    private int convertir(UUID persona, OffsetDateTime cuando) {
+        return this.<Integer>en(dsl -> medicion.convertir(dsl, persona, "PAGAR_APORTE", cuando));
+    }
+
+    /** Sale la campana y devuelve el envio que recibio el telefono. */
+    private UUID enviada() {
+        envio.prepararLasQueTocan();
+        envio.enviarLote(10);
+        return UUID.fromString(proveedor.avisos.get(0).datos().get("envioId"));
+    }
+
+    @Test
+    @DisplayName("Dado un aviso enviado · Cuando se piden sus resultados · Entonces RECIBIDOS no trae valor")
+    void loQueNadieInforma() {
+        alcanzable();
+        var c = aprobada(buscaElPago());
+        assertThat(medida(c.id(), "ENVIADOS")).isEmpty();
+        enviada();
+
+        assertThat(medida(c.id(), "ACEPTADOS")).contains(1);
+        assertThat(medida(c.id(), "RECIBIDOS")).isEmpty();
+        assertThat(medida(c.id(), "TOCADOS")).contains(0);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un aviso que recibió otra persona · Cuando alguien informa que lo tocó · Entonces responde 404 AVISO_INEXISTENTE y no cuenta")
+    void toqueAjeno() {
+        UUID p = alcanzable();
+        var c = aprobada(buscaElPago());
+        UUID envioId = enviada();
+
+        assertThatThrownBy(() -> medicion.tocar(envioId, sesionDe(persona()))).isInstanceOf(CampanaNoEncontrada.class);
+        assertThat(medida(c.id(), "TOCADOS")).contains(0);
+        medicion.tocar(envioId, sesionDe(p));
+        medicion.tocar(envioId, sesionDe(p));
+        assertThat(medida(c.id(), "TOCADOS")).contains(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una persona que tocó un aviso que busca el pago del aporte · Cuando su pago se aplica después de las 72 horas · Entonces no cuenta como conversión")
+    void fueraDeLaVentana() {
+        UUID p = alcanzable();
+        var c = aprobada(buscaElPago());
+        medicion.tocar(enviada(), sesionDe(p));
+
+        reloj.adelantar(Duration.ofHours(72));
+        var justo = reloj.ahora().atOffset(ZoneOffset.UTC);
+        assertThat(convertir(p, justo.plusSeconds(1))).isZero();
+        assertThat(medida(c.id(), "CONVERSIONES")).contains(0);
+        assertThat(convertir(p, justo)).isEqualTo(1);
+        assertThat(convertir(p, justo)).isZero();
+        assertThat(medida(c.id(), "CONVERSIONES")).contains(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un aviso que solo informa · Cuando se piden sus resultados · Entonces CONVERSIONES no trae valor en vez de decir cero")
+    void sinObjetivo() {
+        alcanzable();
+        var c = aprobada(contenido("TODOS", null));
+        envio.prepararLasQueTocan();
+        assertThat(medida(c.id(), "CONVERSIONES")).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una persona que tocó un aviso que busca el pago del aporte · Cuando su pago se aplica en el mayor dentro de las 72 horas · Entonces CONVERSIONES suma uno, aunque el evento se repita")
+    void conversionAlAplicar() {
+        UUID p = alcanzable();
+        var c = aprobada(buscaElPago());
         envio.prepararLasQueTocan();
         envio.enviarLote(10);
         medicion.tocar(UUID.fromString(proveedor.avisos.get(0).datos().get("envioId")), sesionDe(p));

@@ -105,7 +105,8 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Apagado por omision: quien nunca decidio no lo permite, y retirar igual responde que no")
+    @DisplayName(
+            "Dado una persona que nunca decidió · Cuando se consulta su permiso · Entonces está apagado, y retirarlo responde que no estaba")
     void porOmision() {
         assertThat(comoServicio(() -> avisos.ver(persona)).desde()).isEmpty();
         assertThat(retirar()).isFalse();
@@ -114,7 +115,8 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Permitir guarda la version y la huella del texto; repetirlo no agrega filas ni hechos")
+    @DisplayName(
+            "Dado el texto vigente del permiso · Cuando la persona lo acepta dos veces · Entonces queda una constancia con su versión y su huella, y un solo evento")
     void permitirUnaVez() {
         assertThat(permitir()).isTrue();
         assertThat(permitir()).isTrue();
@@ -125,7 +127,8 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Retirar y volver a permitir deja el historial: la fila anterior queda sellada con su fecha")
+    @DisplayName(
+            "Dado una persona que retiró el permiso · Cuando lo vuelve a dar · Entonces la constancia anterior queda sellada con su fecha y hay una nueva")
     void historial() {
         permitir();
         assertThat(retirar()).isFalse();
@@ -137,7 +140,7 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Con una version del texto que ya no es la vigente no se guarda nada")
+    @DisplayName("rechaza · con una version del texto que ya no es la vigente no se guarda nada")
     void textoViejo() {
         assertThatThrownBy(() -> comoServicio(() -> avisos.permitir("0", "203.0.113.7", null, persona)))
                 .isInstanceOf(ConflictoDeEstado.class);
@@ -145,7 +148,7 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Dos toques a la vez dejan un solo permiso vigente y un solo hecho")
+    @DisplayName("concurrencia: dos toques a la vez dejan un solo permiso vigente y un solo hecho")
     void aLaVez() throws Exception {
         var barrera = new CyclicBarrier(2);
         Callable<Boolean> uno = () -> {
@@ -162,7 +165,8 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("Lo que decide una persona no toca a otra ni sus otros consentimientos")
+    @DisplayName(
+            "Dado una persona que decide sobre sus avisos · Cuando se guarda · Entonces no cambia nada de otra persona ni de sus otros consentimientos")
     void soloLoSuyo() {
         permitir();
         fixtura.execute(
@@ -184,7 +188,8 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     @Test
-    @DisplayName("El hecho lleva exactamente los campos del pacto con notificaciones")
+    @DisplayName(
+            "Dado un cambio de permiso · Cuando se publica · Entonces el evento lleva exactamente los campos del pacto con notificaciones")
     void pacto() throws Exception {
         permitir();
         Path raiz = Path.of("").toAbsolutePath();
