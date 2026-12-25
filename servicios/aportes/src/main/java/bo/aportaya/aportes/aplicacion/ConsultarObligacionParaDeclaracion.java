@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -49,5 +50,6 @@ public class ConsultarObligacionParaDeclaracion {
             BigDecimal saldoPendiente,
             String moneda,
             int diasMora,
-            String estado) {}
+            String estado,
+            LocalDate finDeGracia) {}
 }

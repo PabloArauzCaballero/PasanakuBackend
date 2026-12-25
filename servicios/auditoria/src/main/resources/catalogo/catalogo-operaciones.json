@@ -2970,6 +2970,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "finDeGracia",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia."
         }
       ]
     },
@@ -2985,7 +2992,8 @@
       "saldoPendiente": "Ejemplo de texto",
       "moneda": "BOB",
       "diasMora": 0,
-      "estado": "Ejemplo de texto"
+      "estado": "Ejemplo de texto",
+      "finDeGracia": "2026-10-20"
     },
     "decisiones": [
       {

@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -86,7 +87,8 @@ public class ObligacionesEnMoraPorHttp implements ObligacionesEnMora {
                     Dinero.de(
                             monto.toPlainString(),
                             Moneda.valueOf(cuerpo.path("moneda").asText())),
-                    dias));
+                    dias,
+                    LocalDate.parse(cuerpo.path("finDeGracia").asText())));
         } catch (RuntimeException fueraDeForma) {
             return Resultado.sinRespuesta();
         }

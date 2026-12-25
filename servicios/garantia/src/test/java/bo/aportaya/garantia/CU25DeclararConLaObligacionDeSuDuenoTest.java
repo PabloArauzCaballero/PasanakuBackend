@@ -24,8 +24,10 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * dec9 lote5 (H3.S1.M1) · declarar un incumplimiento con el saldo y los dias de mora que afirma {@code aportes}, no el
  * cliente. El expediente se abre contra la base real; {@code aportes} es un DOBLE declarado del contrato
  * {@link ObligacionesEnMora} (regla 65). Tres niveles: correcto (el expediente guarda las cifras del dueno, no las del
- * cliente), limite (obligacion con saldo cero; la misma declaracion dos veces abre un solo expediente) e invalido
- * (obligacion inexistente, de otro participante o de otro grupo; el dueno no contesta).
+ * cliente), limite (la misma declaracion dos veces abre un solo expediente) e invalido
+ * (obligacion inexistente, de otro participante o de otro grupo; el dueno no contesta). La cuota sin vencer o sin saldo
+ * esta en {@link CU25DeclararCuotaExigibleTest}: hasta el 2026-12-25 el saldo cero figuraba aca como caso valido, sin nada
+ * en CU-25 que lo respaldara (la precondicion 1 pide una obligacion vencida e impaga).
  */
 class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
 
@@ -37,7 +39,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
     private DeclararConLaObligacionDeSuDueno con(ObligacionesEnMora dueno) {
         var proveedor = new StaticListableBeanFactory();
         proveedor.addBean("duenos", dueno);
-        return new DeclararConLaObligacionDeSuDueno(expedienteCU, proveedor.getBeanProvider(ObligacionesEnMora.class));
+        return new DeclararConLaObligacionDeSuDueno(
+                expedienteCU, proveedor.getBeanProvider(ObligacionesEnMora.class), RELOJ);
     }
 
     private static Declaracion declaracion(
@@ -68,7 +71,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de(saldo, Moneda.BOB),
-                dias);
+                dias,
+                RELOJ.hoy().minusDays(1));
     }
 
     private String corto() {
@@ -95,15 +99,14 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName(
-            "reintento (limite) · la misma declaracion dos veces abre un solo expediente y una obligacion pagada tiene saldo cero")
-    void reintentoYSaldoCero() {
+    @DisplayName("reintento (limite) · la misma declaracion dos veces abre un solo expediente")
+    void reintento() {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
         AtomicInteger consultas = new AtomicInteger();
         var servicio = con(id -> {
             consultas.incrementAndGet();
-            return Resultado.de(lectura(e, "0.00", 0));
+            return Resultado.de(lectura(e, "120.00", 1));
         });
         var pedido = declaracion(e, usuario, "EXP-" + corto(), e.participanteId());
 
@@ -135,7 +138,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 e.cupoId(),
                 UUID.randomUUID(),
                 Dinero.de("1.00", Moneda.BOB),
-                1)));
+                1,
+                RELOJ.hoy().minusDays(1))));
         var deOtroGrupo = con(id -> Resultado.de(new Lectura(
                 e.obligacionId(),
                 UUID.randomUUID(),
@@ -143,7 +147,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de("1.00", Moneda.BOB),
-                1)));
+                1,
+                RELOJ.hoy().minusDays(1))));
 
         for (var servicio : new DeclararConLaObligacionDeSuDueno[] {inexistente, deOtroParticipante, deOtroGrupo}) {
             assertThatThrownBy(() -> transaccion.execute(t -> servicio.declarar(

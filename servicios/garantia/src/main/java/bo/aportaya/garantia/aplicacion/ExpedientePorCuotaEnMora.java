@@ -51,6 +51,9 @@ public class ExpedientePorCuotaEnMora {
         if (deuda.saldoPendiente().esCero()) {
             return Resultado.YA_NO_SE_DEBE;
         }
+        if (!deuda.terminoLaGracia(reloj.hoy())) {
+            throw new GraciaEnCurso(e.obligacionId().toString());
+        }
         var usuario = titulares
                 .usuarioDe(e.participanteId())
                 .orElseThrow(() -> new TitularNoResuelto(e.participanteId().toString()));
@@ -62,6 +65,16 @@ public class ExpedientePorCuotaEnMora {
         public DeudaSinConfirmar(String obligacionId) {
             super("Aportes no confirmo la deuda de la obligacion " + obligacionId
                     + ": el expediente queda para el reintento.");
+        }
+    }
+
+    /**
+     * El aviso llego y, segun aportes, la cuota todavia se puede pagar. No se señala a nadie y tampoco se descarta el
+     * aviso, que no se repite: se reintenta, por si los relojes de los dos servicios difieren alrededor de medianoche.
+     */
+    public static final class GraciaEnCurso extends IllegalStateException {
+        public GraciaEnCurso(String obligacionId) {
+            super("La gracia de la obligacion " + obligacionId + " no termino: el expediente queda para el reintento.");
         }
     }
 

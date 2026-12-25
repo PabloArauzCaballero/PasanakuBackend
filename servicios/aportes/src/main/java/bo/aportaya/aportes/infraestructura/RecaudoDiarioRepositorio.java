@@ -137,7 +137,8 @@ public class RecaudoDiarioRepositorio {
         return dsl
                 .fetch(
                         """
-                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, dias_mora, estado
+                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, dias_mora, estado,
+                       fecha_fin_gracia
                   FROM aportes.obligacion_aporte WHERE id = ?
                 """,
                         obligacionId)
@@ -152,6 +153,7 @@ public class RecaudoDiarioRepositorio {
                         f.get("saldo_pendiente", BigDecimal.class),
                         f.get("moneda", String.class).trim(),
                         f.get("dias_mora", Integer.class),
-                        f.get("estado", String.class)));
+                        f.get("estado", String.class),
+                        f.get("fecha_fin_gracia", java.time.LocalDate.class)));
     }
 }

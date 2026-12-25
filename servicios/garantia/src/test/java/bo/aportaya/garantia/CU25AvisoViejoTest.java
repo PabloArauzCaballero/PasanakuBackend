@@ -36,8 +36,15 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
     }
 
     private static ObligacionesEnMora debiendo(CuotaEnMora c, Dinero saldo) {
+        return debiendo(
+                c,
+                saldo,
+                bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy().minusDays(1));
+    }
+
+    private static ObligacionesEnMora debiendo(CuotaEnMora c, Dinero saldo, java.time.LocalDate finDeGracia) {
         return id -> ObligacionesEnMora.Resultado.de(new ObligacionesEnMora.Lectura(
-                id, c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId(), saldo, c.diasMora()));
+                id, c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId(), saldo, c.diasMora(), finDeGracia));
     }
 
     private Caso caso() {
@@ -96,6 +103,25 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
 
         assertThat(expedientes(cuota.obligacionId())).isZero();
         assertThat(avisos(c.usuario())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza abrir mientras la gracia corre, tambien su ultimo dia: se reintenta y se abre al dia siguiente")
+    void laGraciaNoTermino() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        var hoy = bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
+
+        for (var fin : new java.time.LocalDate[] {hoy, hoy.plusDays(1)}) {
+            assertThatThrownBy(() -> procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), fin)))
+                    .isInstanceOf(ExpedientePorCuotaEnMora.GraciaEnCurso.class);
+        }
+        assertThat(expedientes(cuota.obligacionId())).isZero();
+        assertThat(avisos(c.usuario())).isZero();
+
+        assertThat(procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), hoy.minusDays(1))))
+                .isEqualTo(Resultado.ABIERTO);
     }
 
     @Test

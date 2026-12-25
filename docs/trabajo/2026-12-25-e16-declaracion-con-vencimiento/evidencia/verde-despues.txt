@@ -1,0 +1,7 @@
+# :servicios:garantia:check + integrationTest → BUILD SUCCESSFUL, 556 pruebas, 0 fallas
+# :servicios:garantia:integrationTest --tests '*CU25Declarar*' (tras renombrar una prueba) → BUILD SUCCESSFUL
+# :servicios:aportes:check + integrationTest → BUILD SUCCESSFUL, 709 pruebas, 0 fallas
+# packages/simulado, yarn test:front → 681 passed
+# apps/backoffice, yarn test:front → 1945 passed
+# Verificadores: boveda, seguridad, criterios, matriz_negativa, contratos_limites, pruebas_web, narrativas, porcentajes,
+# rol_real, eventos_sin_oyente, carriles, catalogo_de_servicios, inventario_endpoints, validar_flujos → en verde

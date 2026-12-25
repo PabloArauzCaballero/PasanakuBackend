@@ -1,0 +1,5 @@
+# :servicios:garantia:integrationTest --tests '*CU25DeclararCuotaExigible*' (sin la regla)
+8 tests completed, 6 failed
+  antes de vencer / el dia del vencimiento / el ultimo dia de gracia / el ultimo minuto de gracia en Bolivia
+  origen por vencimiento antes de tiempo / cuota sin saldo
+  → Expecting code to raise a throwable.
