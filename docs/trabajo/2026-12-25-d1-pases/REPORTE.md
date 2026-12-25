@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 209 de las 235 condiciones siguen abiertas.
+> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 211 de las 237 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -50,7 +50,7 @@
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
 | H3.S2.M1 | Landing sin datos falsos y publicación a mano (#1010) | capturas en 360, 768 y 1440, dos temas | PASS; aprobado por R3 y en `dev` |
 | H3.S2.M2 | Los 13 avisos contra las excepciones | `api.osv.dev` y búsqueda en el código | PASS |
-| H3.S2.M3 | TEST ofrece «Simular carga» (#1014) | `probar_reconstruir.sh` | 37 bien, 0 fallos; sin revisar |
+| H3.S2.M3 | TEST ofrece «Simular carga» (#1014) | `probar_reconstruir.sh` | 37 bien, 0 fallos; R1 lo aprobó en a0e97c1e3 |
 | H3.S2.M6 | El gateway de producción cierra pagos y cobros del ERP (#1018) | pruebas del generador y guardia con Kong real | 39 y 132 bien, 0 fallas; sin revisar |
 | H3.S2.M7 | Plan de Kafka y Spring Boot, con ensayo chico de Kafka 7.7.1 → 4.2.2 y vuelta | `PLAN-ACTUALIZACIONES.md` | PASS |
 | H3.S2.M5 | El ensayo entero con un comando, desde cero | `ensayo/todo.sh` | 18 sanos, corte de 214 s |

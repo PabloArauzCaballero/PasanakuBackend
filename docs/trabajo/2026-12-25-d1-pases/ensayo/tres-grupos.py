@@ -87,7 +87,9 @@ APROBADA = {'34': '#1098, R4; dentro de la 6',
             '30': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '94': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '104': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
-            '121-A': '#1177: R5, R6 y R7 completos; visto por mensaje a F1'}
+            '121-A': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
+            '229': '#1032 en bdf2e2d70, R4; última unión',
+            '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`; última unión'}
 SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B',
             '2': 'cargar las dos variables',
             '3': 'recorrido de T2',
@@ -126,8 +128,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '219': 'E5; revisa R5',
             '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
             '227': '#1184, de Pablo, hacia `dev`',
-            '228': 'depende de lo que mida E1',
-            '229': '#1032'}
+            '228': 'depende de lo que mida E1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',

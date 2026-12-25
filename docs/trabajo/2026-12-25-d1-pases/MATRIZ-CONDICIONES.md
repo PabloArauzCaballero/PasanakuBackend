@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 235: 1 cerrada, 25 preparadas, 209 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 237: 1 cerrada, 25 preparadas, 211 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -241,9 +241,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 228 | La pantalla de saldo no hace una llamada por grupo | Abierta | No lo reproduje | E1, R1 | TEST y producción |
 | 220 | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E7, R4 | Producción |
 | 221 | El portal reconoce el aviso de «retiro igual» y pide confirmación; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E3, E1, R7 | Producción |
-| 229 | Entra el control de los mensajes entre servicios ya aprobado en #1032 | Abierta | No lo reproduje | F1, R4 | TEST |
-| 230 | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | Abierta | No lo reproduje | E16, R1, R4 | Producción |
+| 229 | Producción no arranca con el registro contable apagado (#1032) | Abierta | R4 lo aprobó en bdf2e2d70; falta que entre | F1, R4 | TEST |
+| 230 | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | Abierta | E16 define si es de TEST o de producción | E16, R1, R4 | Producción |
 | 232 | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | Abierta | No lo reproduje | E6, R7 | Producción |
+| 233 | El banco devuelve un pago ya confirmado: asiento, plata de vuelta, turno y aviso (#1064 y #1078) | Abierta | No lo reproduje | E15, R1, R7 | Producción |
+| 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | Abierta | No lo reproduje | E1, E10, E13, D1 | TEST |
 
 ## Fuera de la lista, y también frena
 
