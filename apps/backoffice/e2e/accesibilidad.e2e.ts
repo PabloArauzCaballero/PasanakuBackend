@@ -14,6 +14,10 @@ const axePath = path.resolve(__dirname, '../../../node_modules/axe-core/axe.min.
 test.describe('accesibilidad automática (axe-core)', () => {
   test('tablero — sin violaciones "serias" ni "críticas"', async ({ page }) => {
     await page.goto('/tablero')
+    // axe mide lo que hay en ese instante. El armazón nace sin los atributos que Angular enlaza (`aria-expanded`, el nombre de la
+    // campana): se espera a que los tenga, porque antes la página todavía no es la que ve la persona.
+    await expect(page.getByRole('combobox', { name: 'Buscar en el backoffice' })).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('ap-campana-de-notificaciones button')).toHaveAttribute('aria-label', /.+/)
     await page.addScriptTag({ path: axePath })
     const resultados = await page.evaluate(async () => {
       // @ts-expect-error inyectado por addScriptTag
