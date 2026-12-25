@@ -104,6 +104,45 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 
 **Para volver atrás acá no hace falta nada:** TEST sigue andando igual, porque no se tocó.
 
+## Paso 1-C · Que el personal pueda entrar después (no cambia nada)
+
+Desde este pase el personal entra con autenticador, sin el código por correo de antes. Quien no lo tenga lo activa con un código que le llega **a su correo**: si el correo
+no sale, nadie nuevo entra. Las dos comprobaciones frenan el pase.
+
+**1. Un correo de prueba**, con la credencial cargada en Coolify. Pide el destino sin mostrarlo:
+
+```bash
+read -rsp 'Correo de destino: ' DESTINO; export DESTINO; echo
+git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/ensayo/probar-correo.py > /tmp/probar-correo.py
+docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_starts_with($v->key,"GMAIL_") || $v->key==="NOTIFICATION_EMAIL_PROVIDER") echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | python3 /tmp/probar-correo.py; unset DESTINO
+```
+
+Tiene que decir `MANDADO`, **y la persona tiene que confirmar que lo recibió** (mirar también correo no deseado). Si dice `PARAR` o no llega, no empezar el pase. La
+salida del comando de Coolify lleva la credencial: no separarlo de lo que sigue ni copiarlo a otro lado.
+
+**2. Nadie del personal queda afuera.** Solo códigos internos, sin nombres ni correos:
+
+```bash
+sql -X <<'Q'
+SET row_security = off;
+WITH p AS (
+  SELECT u.id, u.codigo_publico, coalesce(btrim(u.correo), '') = '' AS sin_correo,
+         EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id) AS interno,
+         EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.proposito = 'VERIFICACION_CORREO' AND t.estado = 'CONSUMIDO') AS confirmo,
+         EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.confirmado_en IS NOT NULL) AS tuvo,
+         EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo AND f.confirmado_en IS NOT NULL
+                    AND f.secreto_cifrado NOT LIKE 'enc:v1:sintetico-%') AS tiene
+    FROM identidad.usuario u
+   WHERE u.estado = 'ACTIVO' AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
+           WHERE a.usuario_id = u.id AND a.ambito = 'GLOBAL' AND a.revocada_en IS NULL AND r.codigo NOT IN ('PARTICIPANTE', 'ORGANIZADOR') AND r.codigo NOT LIKE 'SERVICIO_%'))
+SELECT codigo_publico, CASE WHEN tuvo THEN 'tuvo autenticador y hoy no sirve: no puede activar otro sin ayuda' WHEN sin_correo THEN 'no tiene correo'
+         ELSE 'nadie comprobo su correo' END AS motivo
+  FROM p WHERE NOT tiene AND (tuvo OR sin_correo OR NOT (interno OR confirmo)) ORDER BY 1;
+Q
+```
+
+Tiene que salir `(0 rows)`. Si hay filas, **parar** y resolver cada una antes: cargarle o comprobarle el correo, o quitarle el rol si ya no trabaja.
+
 ## Paso 2 · Frenar lo automático
 
 ```bash
@@ -567,7 +606,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Iniciar un grupo.
-- [ ] Activar un autenticador.
+- [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
 - [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
       y volver a entrar. Tiene que quedar activo y con su billetera.
@@ -582,7 +621,10 @@ En el backoffice, en Parámetros financieros: `ENFRIAMIENTO_DE_CUENTA_DESTINO`, 
 
 - [ ] Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
 
-## Paso 7-C · Invitar al personal del backoffice
+## Paso 7-C · Entran los administradores, y se invita al personal
+
+**Primero, los dos administradores reales entran al backoffice**, cada uno con su autenticador. Hasta que entren los dos, no avisar que TEST volvió, no pasar al paso 8 y no
+cargar datos: volver atrás todavía no pierde nada. Si alguno no puede, ver la sección 5 de `docs/operacion/ingreso-al-backoffice.md`; si no se resuelve, volver atrás.
 
 Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5). Lo que cambia por hacerlo dentro de este pase:
 
@@ -635,24 +677,6 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
 - **Cerrar un mes:** ni en TEST, hasta que E15 `-h3` esté en la misma versión.
 - **Reemplazar a un integrante o disolver un grupo:** hasta que estén completos.
-
-## Paso 9 · Quitar el código por correo de los operadores (otro día)
-
-Al principio `IDENTIDAD_FACTOR_CORREO_OPERADOR` queda en `true`, para que cada operador pueda entrar la primera vez. Antes de pasarla
-a `false`, comprobar que nadie quede afuera:
-
-```bash
-sql -c "SELECT u.codigo_publico FROM identidad.usuario u
- WHERE u.estado = 'ACTIVO'
-   AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
-                WHERE a.usuario_id = u.id AND a.ambito = 'GLOBAL' AND a.revocada_en IS NULL
-                  AND r.codigo NOT IN ('PARTICIPANTE','ORGANIZADOR') AND r.codigo NOT LIKE 'SERVICIO_%')
-   AND NOT EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo
-                      AND f.confirmado_en IS NOT NULL AND f.secreto_cifrado NOT LIKE 'enc:v1:sintetico-%') ORDER BY 1"
-```
-
-Tiene que salir: `(0 rows)`. Si sale alguien, esa persona tiene que activar su autenticador primero. Después cambiar la variable a
-`false`, redesplegar `identidad` y pedirle a un operador que entre **con otra sesión abierta**, por si hay que volver atrás.
 
 ---
 

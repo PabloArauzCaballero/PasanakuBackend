@@ -81,6 +81,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- La prueba de correo se ensayó contra un Gmail simulado, y su lectura de Coolify no se corrió contra uno real.
 - El orden de #1034, #1035 y #1036 se verificó por partes. El pase entero con ese `dev` se ensaya junto con el `dev` final.
 - Interruptores: los servicios arrancaron hasta el final solo en dos casos (`tarifas` y `nucleo-financiero`); en el resto se miró el control de arranque. Las suites completas las corre el CI.
 - #1034: volver atrás **solo el código** funciona, pero correr el esquema viejo sobre la base nueva falla si dos cuentas ya usaron la misma clave. La guía vuelve las dos cosas, así que no aplica.
@@ -108,7 +109,6 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 ## Decisiones y ambigüedades
 | Qué | Supuesto | A quién confirmar |
 |---|---|---|
-| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` cuando cada operador tenga su autenticador. Las guías ajenas se contradicen | El usuario |
 | Dominio del portal del proveedor | `socios.aportaya.…` | El usuario |
 | Cuánto se guardan las fotos de la recuperación asistida | Provisorio, 90 días | Cumplimiento |
 | Una cuenta cuya revisión periódica venció | Sin decidir: ¿se limita, se bloquea o sigue igual? | Cumplimiento |

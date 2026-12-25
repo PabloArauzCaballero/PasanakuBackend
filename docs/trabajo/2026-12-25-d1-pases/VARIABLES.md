@@ -11,7 +11,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | 🔒 | Qué cargar | Si falta |
 |---|---|---|---|
 | `URL_BACKOFFICE` | no | `https://backoffice.aportaya.161.97.85.216.sslip.io` | **Identidad no arranca y nadie entra.** Es la única obligatoria nueva |
-| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | `true` para el primer ingreso; `false` después (guía, paso 9) | Queda en `false`: quien no tenga autenticador no entra |
+| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | **`false` desde el principio.** Si hoy está en `true`, cambiarla | Queda en `false`, que es lo correcto. Con `true` se entra con el código del correo y nadie activa su autenticador |
 | `MFA_LLAVES` 🔒 y `MFA_LLAVE_VIGENTE` | sí | `1:<llave de 32 o más>` y `1`. **Si ya tienen valor, no cambiarlas** | **Identidad no arranca** |
 | `INVITACIONES_CLAVE` 🔒 | sí | 32 o más. **Si ya tiene valor, no cambiarla**: anula enlaces y códigos de respaldo | Las invitaciones fallan |
 | `NOTIFICATION_EMAIL_PROVIDER` y las cuatro `GMAIL_*` 🔒 | sí | `gmail_api` y su credencial, si se va a invitar al personal por correo | Con `local` no se invita a nadie |
@@ -81,8 +81,8 @@ autorizada, con el saldo retenido (`ProveedorDeRetiroNoConfigurado`). `despliegu
 
 ## Decisiones que no son mías
 
-1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: definido por la orquestadora. `true` solo para el primer ingreso, y `false` cuando cada
-   operador tenga su autenticador. Cómo comprobarlo: guía, paso 9.
+1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: definido por la orquestadora, `false` desde el principio (25/12; reemplaza lo anterior). Antes del corte se prueba el
+   correo y que nadie quede afuera: guía, paso 1-C.
 2. `RETIRO_DESEMBOLSO_MODO=prueba` en TEST: simula la salida al banco.
 
 ## Condición 30
