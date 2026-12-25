@@ -1,9 +1,9 @@
-# Las 21 condiciones, con evidencia comprobada
+# Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:10 UTC. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 24 las sumó la orquestadora; la 25 es la consulta que pidió agregar. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen: 1 cerrada, 4 preparadas, 16 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 25: 1 cerrada, 4 preparadas, 20 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -12,7 +12,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 1 | Segunda confirmación completa en `dev` | Abierta | No está en `dev`. Servidor en #1006, marketplace en #977, app en #980 y en la rama E4 `-h2`, que no tiene PR | E1, E3, E2, E4, F1 | TEST |
 | 2 | Los dos interruptores de E1 encendidos en TEST | Abierta | En `docker-compose.coolify.yml` de #1006 y de la unión de T2, `TRANSFERENCIA_` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` traen omisión `false`. Hay que cambiar la omisión o cargar `true` en Coolify | E1 y E4 (código) u operador | TEST |
 | 3 | Recorrido conjunto de T2 sin P0 ni P1 | Abierta | Reporte de T2 en `2f0b7c485`: 17 de 23, con 1 P0 y 6 P1 abiertos | T2 y las dueñas | TEST |
-| 4 | Abrir el segundo factor con `svc_identidad` | **Cerrada en código** | #982 está en `dev` (`c0f5aae63`). El ensayo de #1003 obtuvo 201 (leído); lo repito en mi ensayo | — | TEST |
+| 4 | Abrir el segundo factor con `svc_identidad` | **Cerrada en código** | #982 está en `dev` (`c0f5aae63`). En mi ensayo, el código de `test` responde 500 y el de `dev`, 201, con el rol real | — | TEST |
 | 5 | La app conserva la clave ante un 409 en proceso | Preparada | #996 aprobado por R2 en `6e4785417`; CI sin terminar | F1 | TEST |
 | 6 | El comercio cobra con `tarifas` real | Abierta | #991: R1 **retiró la aprobación** a las 04:42 por un P1 (reintento rechazado hasta 24 h tras reiniciar) | E1, R1 | TEST |
 | 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
@@ -23,15 +23,19 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
 | 13 | No cobrar publicidad con dinero real | Abierta | `git grep erp.cobro_registrado` en `servicios/*/src/main` de `dev`: 0 resultados. #998 no aprobado (5 P1), con su cobro apagado por omisión | Contabilidad, E8 | Producción |
 | 14 | Fuente real de listas de sancionados | Abierta | Es una decisión de Cumplimiento | Cumplimiento | Producción |
-| 15 | `auto-offset-reset: earliest` en todo servicio con oyente | Abierta | En `dev` faltan 6: auditoria, conversaciones, entregas, garantia, publicidad y transparencia. El arreglo está en E12 `-h3`, sin PR | E12, E8 | TEST |
+| 15 | `auto-offset-reset: earliest` en todo servicio con oyente | Abierta | En `dev` faltan 5: auditoria, entregas, publicidad y transparencia (E12 `-h3`, sin PR) y garantia, que va después de #1002. conversaciones queda fuera a propósito: repetiría mensajes viejos | E12, E8 | TEST |
 | 16 | Convivencia de #977 apagada | Abierta | La omisión es `false`, o sea convivencia prendida. R2 probó además que ese modo no funciona: comprar sin evidencia da 422 (leído) | E4, E3 | TEST |
-| 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 aprobado por R1 en `f195e4bfe`; CI cancelado, hay que repetirlo. La consulta de diagnóstico está en ese PR | F1; operador corre la consulta | TEST y producción |
-| 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. La rama E10 `-h2` no existe todavía | E10, R3 | TEST |
+| 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 aprobado por R1 en `f195e4bfe`; CI cancelado, hay que repetirlo. La consulta de diagnóstico que vale es la de #1008 | F1; operador corre la consulta | TEST y producción |
+| 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. El arreglo va dentro de #995. Orden: núcleo antes que transparencia, y después reprocesar la cola muerta | E10, R3 | TEST |
 | 19 | `CONSUMO_DE_ASIENTOS_HABILITADO` no apagado | Preparada | La omisión del compose de TEST es `true` (línea 859). Falta mirar si Coolify guardó `false` | Operador | TEST |
 | 20 | Datos personales de la semilla | Preparada | #994 aprobado por R4 en `bc8ed41c1`; CI sin terminar | F1; operador corre el conteo | TEST |
 | 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose | Contabilidad, E6 | Producción |
+| 22 | Pasada final de cada flujo en tres escenarios, sin P0 ni P1 | Abierta | Espera a que `dev` esté completo. El ensayo se levanta con un comando: `ensayo/LEER.md` | A1, T2 | TEST y producción |
+| 23 | Portal del proveedor creado en Coolify, con dominio | Abierta | Nunca se desplegó. Depende de #977. Pasos en la guía, paso 6-B | Operador | TEST |
+| 24 | El ERP no se usa con datos reales | Abierta | Según E14, por lectura: paga dólares como bolivianos y no llega a contabilidad. Propuesta de bloqueo en `RIESGOS-MAIN.md`, punto 4 | E14; quien mantiene Kong | Producción |
+| 25 | Rescates viejos sin orden | Abierta | `antes-de-desplegar.sql` de #1004: si devuelve filas, no se despliega inversiones. Usa una columna nueva: se corre **después** del esquema y antes de los servicios | Operador, E11 | TEST y producción |
 
-## Fuera de las 21, y también frena
+## Fuera de la lista, y también frena
 
 | Qué | Evidencia | Quién |
 |---|---|---|

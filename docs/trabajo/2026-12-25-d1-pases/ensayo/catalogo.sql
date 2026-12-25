@@ -1,0 +1,10 @@
+-- El catalogo entero de la base en lineas comparables: columnas, restricciones, indices, disparadores, funciones, politicas y permisos.
+WITH n AS (SELECT oid, nspname FROM pg_namespace WHERE nspname !~ '^(pg_|information_schema)')
+SELECT 'columna ' || nspname || '.' || relname || '.' || attname || ' ' || format_type(atttypid, atttypmod) || ' nn=' || attnotnull::text || ' def=' || coalesce(pg_get_expr(adbin, adrelid), '')
+  FROM pg_class c JOIN n ON n.oid = relnamespace JOIN pg_attribute a ON attrelid = c.oid AND attnum > 0 AND NOT attisdropped LEFT JOIN pg_attrdef d ON adrelid = c.oid AND adnum = attnum WHERE relkind IN ('r','p','v','m')
+UNION ALL SELECT 'restriccion ' || conrelid::regclass || ' ' || conname || ' ' || regexp_replace(pg_get_constraintdef(k.oid), '::(character varying|text)(\[\])?|[()]', '', 'g') FROM pg_constraint k JOIN n ON n.oid = connamespace WHERE conrelid <> 0
+UNION ALL SELECT 'indice ' || pg_get_indexdef(indexrelid) FROM pg_index JOIN pg_class c ON c.oid = indexrelid JOIN n ON n.oid = relnamespace
+UNION ALL SELECT 'disparador ' || pg_get_triggerdef(t.oid) || ' ' || tgenabled::text FROM pg_trigger t JOIN pg_class c ON c.oid = tgrelid JOIN n ON n.oid = relnamespace WHERE NOT tgisinternal
+UNION ALL SELECT 'funcion ' || p.oid::regprocedure || ' ' || md5(pg_get_functiondef(p.oid)) || ' ' || coalesce((SELECT string_agg(x::text, ',' ORDER BY x::text) FROM unnest(proacl) x), '') FROM pg_proc p JOIN n ON n.oid = pronamespace WHERE prokind IN ('f','p') AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND deptype = 'e')
+UNION ALL SELECT 'politica ' || schemaname || '.' || tablename || ' ' || policyname || ' ' || cmd || ' ' || roles::text || ' ' || coalesce(qual, '') || ' / ' || coalesce(with_check, '') FROM pg_policies
+UNION ALL SELECT 'tabla ' || c.oid::regclass || ' rls=' || relrowsecurity::text || relforcerowsecurity::text || ' permisos=' || coalesce((SELECT string_agg(x::text, ',' ORDER BY x::text) FROM unnest(relacl) x), '') FROM pg_class c JOIN n ON n.oid = relnamespace WHERE relkind IN ('r','p','v','m','S');

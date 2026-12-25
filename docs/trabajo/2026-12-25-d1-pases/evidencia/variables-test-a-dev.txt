@@ -1,0 +1,16 @@
+167 variables antes, 174 despues
+
+NUEVAS (7)
+  APORTES_SERVICIO_CLAVE  [aportes]  omision vacia
+  APORTES_SERVICIO_TELEFONO  [aportes]  omision vacia
+  APORTES_SERVICIO_TOTP_SEMILLA  [aportes]  omision vacia
+  IDENTIDAD_FACTOR_CORREO_OPERADOR  [identidad]  omision false
+  NOTIFICACIONES_CORREO_PROVEEDOR  [notificaciones]  omision simulado
+  NOTIFICACIONES_DESPACHO_HABILITADO  [notificaciones]  omision true
+  URL_BACKOFFICE  [identidad]  OBLIGATORIA
+
+RETIRADAS (0)
+
+CAMBIA LA OMISION (2)
+  METRICAS_OTLP_HABILITADAS  [17 servicios]  omision false -> omision true
+  PROMETHEUS_URL  [auditoria]  omision vacia -> omision http://prometheus:9090

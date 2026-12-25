@@ -1,0 +1,83 @@
+# Pase y vuelta atras con 17 servicios + Kong en Docker. viejo = 5b391ffd8, nuevo = d3d7f9ca5
+
+## Tiempos (UTC)
+[05:15:51] A. codigo y esquema viejos, con datos
+[05:19:03]    sanos: 18 de 18 en 166s
+[05:19:25] B. PASE. Se cierra la entrada (gateway abajo): empieza el corte
+[05:19:27]    respaldo: 637 ms, 4885907 bytes
+[05:19:57]    trabajo de esquema: 29s; 1 listo
+[05:20:02]    servicios viejos detenidos: 5s
+[05:23:09]    sanos: 18 de 18 en 187s
+[05:23:09]    CORTE TOTAL sin contar construccion de imagenes: 224s
+[05:27:49] C. VUELTA ATRAS: respaldo restaurado y codigo viejo
+[05:27:49]    todo detenido
+[05:27:59]    respaldo restaurado: 10s
+[05:28:04]    nombres cambiados y PgBouncer arriba
+[05:30:50]    sanos: 18 de 18 en 165s
+[05:30:50]    CORTE TOTAL de la vuelta atras: 181s
+
+## Primera corrida de la vuelta atras: PostgreSQL se reinicio solo, sin causa demostrada
+2026-12-25 05:24:31.164 UTC [1] LOG:  server process (PID 2686) exited with exit code 2
+2026-12-25 05:24:31.164 UTC [1] LOG:  terminating any other active server processes
+2026-12-25 05:24:31.164 UTC [2687] LOG:  could not send data to client: Broken pipe
+2026-12-25 05:24:31.192 UTC [1] LOG:  all server processes terminated; reinitializing
+2026-12-25 05:24:31.231 UTC [2688] LOG:  database system was interrupted; last known up at 2026-12-25 05:20:13 UTC
+2026-12-25 05:24:31.322 UTC [2688] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-25 05:24:31.326 UTC [2688] LOG:  redo starts at 0/12491BF0
+2026-12-25 05:24:31.327 UTC [2688] WARNING:  could not open directory "base/103579": No such file or directory
+2026-12-25 05:24:31.327 UTC [2688] CONTEXT:  WAL redo at 0/12491CA0 for Database/DROP: dir 1663/103579
+memoria: pico 433 MB de 700 MB; oom_kill 0. Repetido despues 6 veces (5 restauraciones + cambio de nombre, y la vuelta completa): no reaparece.
+
+## viejo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+MAL  listar mis grupos: HTTP 405 AP-VAL-03
+MAL  abrir el segundo factor de un retiro: HTTP 500 AP-INT-01
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 2
+## nuevo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0
+## vuelta
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+MAL  abrir el segundo factor de un retiro: HTTP 500 AP-INT-01
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 1
+
+## Estado con el codigo nuevo
+aportes aportaya/aportes:test Up 2 minutes (healthy)
+auditoria aportaya/auditoria:test Up 2 minutes (healthy)
+conversaciones aportaya/conversaciones:test Up 2 minutes (healthy)
+cumplimiento aportaya/cumplimiento:test Up 2 minutes (healthy)
+entregas aportaya/entregas:test Up 2 minutes (healthy)
+erp aportaya/erp:test Up 2 minutes (healthy)
+esquema aportaya/esquema:test Exited (0) 2 minutes ago
+garantia aportaya/garantia:test Up 2 minutes (healthy)
+gateway aportaya/kong:test Up 3 minutes (healthy)
+grupos aportaya/grupos:test Up About a minute (healthy)
+identidad aportaya/identidad:test Up 2 minutes (healthy)
+inversiones aportaya/inversiones:test Up About a minute (healthy)
+kyc aportaya/kyc:test Up About a minute (healthy)
+notificaciones aportaya/notificaciones:test Up About a minute (healthy)
+nucleo-financiero aportaya/nucleo-financiero:test Up About a minute (healthy)
+organizador aportaya/organizador:test Up About a minute (healthy)
+otel-collector otel/opentelemetry-collector-contrib:0.115.1 Up 3 minutes
+prometheus prom/prometheus:v3.1.0 Up 3 minutes (healthy)
+publicidad aportaya/publicidad:test Up About a minute (healthy)
+tarifas aportaya/tarifas:test Up About a minute (healthy)
+transparencia aportaya/transparencia:test Up 26 seconds (healthy)

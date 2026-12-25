@@ -18,7 +18,7 @@ Lo que sigue siendo falso o de ejemplo en lo publicado:
 | 99 casos de uso, 305 tablas, 14 servicios | En `dev` hay 135, 384 y 17 |
 | Marisol, Las Comadres, saldos y hashes | Son de ejemplo y la página no lo dice |
 
-**Propuesta.** Antes del PR a `main`, un PR chico a `dev` que:
+**En curso: PR #1010 a `dev`**, que hace esto. No publica ni despublica nada:
 1. saque el correo y los botones que dependen de él, o ponga una casilla real que dé el usuario;
 2. saque la promesa de aviso y la frase del tarifario;
 3. rotule la pantalla y la cadena como «Ejemplo»;
@@ -45,7 +45,7 @@ Son 20 cambios de dependabot y sus 20 fusiones. No hay código de producto. Al u
 - **App: bajan 17** (`flutter_secure_storage` 11.2.0 → 10.3.2, `go_router` 18 → 17). Sin avisos nuevos.
 - **CI: las acciones de GitHub vuelven a versiones mayores anteriores**, por ejemplo `checkout` v7 → v4. OSV de los lockfiles no cubre las acciones: no lo comprobé.
 
-**Lo que sigue abierto en las dos ramas** y llegaría a producción: 13 avisos, 7 de ellos críticos, en `kafka-clients` 3.9.2, Spring Boot 3.5.16 y Spring 6.2.19. `.github/.trivyignore` tiene excepciones con vencimiento 2027-01-24 para parte de ellos; no comprobé una por una que cubran los 13. La salida de fondo es Spring Boot 4.
+**Lo que sigue abierto en las dos ramas** y llegaría a producción: 13 avisos, 7 de ellos críticos, en `kafka-clients` 3.9.2, Spring Boot 3.5.16 y Spring 6.2.19. Todos tienen excepción hasta el 2027-01-24 (punto 5). La salida de fondo es Spring Boot 4.
 
 **Propuesta.** Resolver los 5 conflictos con la versión de `dev`, que es la probada, y dejar que dependabot reabra sus subidas contra el `main` nuevo. Es lo mismo que hizo #972.
 
@@ -54,5 +54,30 @@ Son 20 cambios de dependabot y sus 20 fusiones. No hay código de producto. Al u
 - `main` no tiene protección de rama: no exige aprobaciones ni CI. El control es solo la disciplina de quien fusiona.
 - Fusionar a `main` no despliega producción: ningún workflow lo hace. Corre además «Punta a punta — solo en main», que en `dev` no corre, así que puede aparecer ahí un rojo nuevo.
 - #972 lleva `dev` en `a1839f59`: quedó viejo y se saltea `test`. Convendría cerrarlo cuando exista el PR definitivo; lo decide su dueña.
+
+## 4. Bloquear los pagos del ERP en producción (condición 24)
+
+No lo comprobé: el motivo sale de la lectura de E14. **Propuesta:** cortar las dos operaciones en el borde, igual que ya se cortan
+las rutas solo de prueba en `despliegue/kong/rutas-solo-test.yml`:
+
+- `POST /api/v1/erp/facturas-de-proveedor/{id}/pagos`
+- `POST /api/v1/erp/cuentas-por-cobrar/{id}/cobros`
+
+La entrada `/erp/facturas-de-proveedor/{facturaId}/pagos` y su par de cobros se agregan a esa lista y se regenera Kong con
+`scripts/generar_gateway.py`. En producción responden 404; en TEST siguen andando para probar; el resto del ERP no cambia. La
+guardia de arranque de Kong ya impide que producción salga con esas rutas abiertas.
+
+Límites: es código, y lo tiene que hacer y revisar su dueña. Corta lo que entra por el gateway, que es la única entrada pública.
+**No sirve quitar el permiso a los roles:** cualquiera con permiso de administrar roles lo devuelve.
+
+## 5. Avisos de seguridad abiertos
+
+Ver [AVISOS-DE-SEGURIDAD.md](./AVISOS-DE-SEGURIDAD.md). Los 13 tienen excepción hasta el 2027-01-24. Lo que nadie cubre es el
+servidor de Kafka.
+
+## 6. Los commits propios de `test`
+
+`test` tiene 13 commits que `dev` no tiene, sin contar fusiones. No aportan contenido: comparado con la base común, la diferencia
+es de 0 archivos. Son copias de evidencias y arreglos que ya están en `dev`.
 
 Evidencia: `evidencia/osv-main-contra-dev.txt` y `evidencia/versiones-main-contra-dev.txt`.

@@ -1,0 +1,247 @@
+# Guía del pase a TEST
+
+Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
+salir», no seguir**: ir a «Si algo sale mal».
+
+- Reúne lo de las guías de los PR #1001 y #1003 y lo que cambió después. Las reemplaza para este pase.
+- Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
+- El respaldo contiene datos personales: no sacarlo del servidor.
+- **Avisar antes**: durante el pase nadie puede usar TEST.
+
+## Antes de empezar
+
+- [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
+- [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
+
+Abrir una terminal en el servidor y dejarla abierta hasta el final. Estas líneas preparan los nombres que usan los pasos:
+
+```bash
+ssh root@161.97.85.216
+cd /opt/aportaya
+PG=aportaya-postgres
+ADMIN=$(docker exec $PG printenv POSTGRES_USER)
+sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
+sql -tAc 'select 1'
+```
+
+Tiene que salir: `1`.
+
+## Paso 1 · Cargar las variables
+
+En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md): secciones 1, 2 y 3.
+
+**Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
+
+## Paso 2 · Frenar lo automático
+
+```bash
+systemctl stop aportaya-autodespliegue.timer
+systemctl stop aportaya-vigia.timer 2>/dev/null; mkdir -p vigia && touch vigia/mantenimiento
+systemctl is-active aportaya-autodespliegue.service aportaya-autodespliegue.timer
+pgrep -af 'GradleDaemon|gradlew'
+df -h /var/lib/docker
+```
+
+Tiene que salir: dos veces `inactive`, ningún proceso de Gradle, y al menos 40 GB libres.
+
+**Para que la app web de TEST ofrezca «Simular carga».** El guion `/opt/aportaya/bin/construir-movil-web.sh` no está en el
+repositorio. Abrirlo y, en la línea que dice `docker build`, agregar `--build-arg PAGOS_DE_PRUEBA=true`. Comprobar:
+
+```bash
+grep -c 'PAGOS_DE_PRUEBA=true' /opt/aportaya/bin/construir-movil-web.sh
+```
+
+Tiene que salir: `1`.
+
+## Paso 3 · Mirar los datos (no cambia nada)
+
+```bash
+sql <<'Q'
+SELECT 'politicas de recargo que frenan el pase' AS que, count(*) FROM aportes.politica_mora
+ WHERE tipo_recargo = 'DIARIO_COMPUESTO' OR (tipo_recargo = 'PORCENTUAL' AND valor_recargo > 3)
+UNION ALL SELECT 'mensajes en cola que podrian salir', count(*) FROM notificaciones.cola_envio
+UNION ALL SELECT 'asientos descuadrados', count(*) FROM (SELECT 1 FROM nucleo_financiero.movimiento_contable
+ GROUP BY asiento_id, moneda HAVING sum(debe) <> sum(haber)) x
+UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND estado = 'APLICADA'
+UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000090','USR000091') AND correo NOT LIKE '%@example.com'
+UNION ALL SELECT 'tarifas cargadas', count(*) FROM tarifas.regla_tarifa WHERE COALESCE(valor_porcentual, 0) > 0 OR COALESCE(valor_fijo, 0) > 0;
+Q
+docker exec "$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)" printenv CONSUMO_DE_ASIENTOS_HABILITADO
+```
+
+Tiene que salir: `0` en todas, y `true` al final. Si alguna no da `0`:
+
+| Fila | Qué hacer |
+|---|---|
+| Políticas de recargo | **Parar.** Es una decisión de negocio |
+| Mensajes en cola | Cargar `NOTIFICACIONES_DESPACHO_HABILITADO=false` en Coolify y avisar. El código nuevo prende el envío y podrían salir avisos viejos |
+| Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
+| Rescates de inversión viejos | **Parar.** Se resuelven uno por uno con el archivo `antes-de-desplegar.sql` de #1004 |
+| Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
+| Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
+
+Si la última línea dice `false`, borrar esa variable en Coolify: con `false` las entregas quedan sin asiento.
+
+## Paso 4 · Cerrar la entrada y hacer el respaldo
+
+Desde acá TEST queda sin servicio.
+
+```bash
+docker stop $(docker ps -q --filter name='^gateway-')
+D=/opt/aportaya/respaldos/antes-del-pase-$(date -u +%Y%m%dT%H%M%SZ).dump; mkdir -p respaldos
+VIEJO=$(cat ultimo-construido); echo "$D $VIEJO" | tee respaldos/pase-en-curso.txt
+docker exec $PG pg_dump -U "$ADMIN" -Fc pasanaku > "$D" && chmod 600 "$D" && ls -lh "$D"
+```
+
+Ahora **probar** el respaldo. Un respaldo que no se restauró no cuenta:
+
+```bash
+docker exec $PG createdb -U "$ADMIN" -T template0 prueba_respaldo
+docker exec -i $PG pg_restore -U "$ADMIN" -d prueba_respaldo --exit-on-error < "$D" && echo RESTAURA BIEN
+for b in pasanaku prueba_respaldo; do docker exec $PG psql -U "$ADMIN" -d $b -tAc "select '$b', (select count(*) from identidad.usuario), (select count(*) from nucleo_financiero.movimiento_contable), (select coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable)"; done
+docker exec $PG dropdb -U "$ADMIN" prueba_respaldo
+```
+
+Tiene que salir: `RESTAURA BIEN` y dos líneas con los mismos tres números. Si no, parar: `docker start` del gateway y avisar.
+
+## Paso 5 · Avisar que se puede fusionar
+
+La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
+
+## Paso 6 · Construir y desplegar
+
+```bash
+/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 40 logs/autodespliegue.log
+```
+
+Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
+ya lo pone el despliegue, no hay que hacer nada.
+
+Si dice `SIN DESPLEGAR`: **no abrir el gateway**. La base ya puede tener el esquema nuevo y el código viejo falla con él. Corregir
+la causa y repetir, o volver atrás.
+
+Después, los canales de mensajes entre servicios:
+
+```bash
+bash /opt/aportaya/repo/despliegue/host/crear-topicos.sh
+```
+
+Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos cuatro minutos.
+
+Y la consulta de fondos de garantía, que no cambia nada:
+
+```bash
+sql -X < /opt/aportaya/repo/despliegue/diagnosticos/fondos_con_recargo_ya_devuelto.sql
+```
+
+Tiene que salir: `(0 rows)`. Si hay filas, seguir y avisar: cada una se corrige con un ajuste aprobado por una persona.
+
+## Paso 6-B · El portal del proveedor (solo la primera vez)
+
+Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
+
+1. Construir la imagen:
+
+   ```bash
+   cd /opt/aportaya/repo && /opt/aportaya/bin/generar-clientes.sh
+   docker build -f apps/portal-socios/docker/Dockerfile.portal-socios \
+     --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf -t aportaya/portal-socios:test .
+   cd /opt/aportaya
+   ```
+
+2. En Coolify: *New Resource* → *Docker Compose*, del mismo repositorio, rama `test`. Nombre `aportaya-portal-socios`, archivo
+   `despliegue/coolify/portal-socios.yml`.
+3. En el servicio `portal-socios`, poner el dominio, con `https://`. **No llenar el campo `fqdn` general.** Tiene que ser el mismo
+   valor que `PORTAL_SOCIOS_URL` del paso 1. Dominio sugerido: `https://socios.aportaya.161.97.85.216.sslip.io`.
+4. Desplegar esa aplicación y comprobar:
+
+   ```bash
+   P=https://socios.aportaya.161.97.85.216.sslip.io
+   curl -s -o /dev/null -w '%{http_code} portal\n' $P/; curl -s -o /dev/null -w '%{http_code} sin sesion\n' $P/api/v1/socios/mios
+   ```
+
+   Tiene que salir: `200` y `401`.
+
+## Paso 6-C · Sellado de los grupos que quedaron pendientes
+
+Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, siguiendo
+`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos.
+
+## Paso 7 · Comprobar
+
+```bash
+docker ps --format '{{.Names}} {{.Status}}' | grep -E 'unhealthy|starting|Restarting'
+B=aportaya.161.97.85.216.sslip.io
+for u in https://$B/ https://backoffice.$B/ https://app.$B/ https://api.$B/api/v1/version; do curl -s -o /dev/null -w "%{http_code} $u\n" $u; done
+curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuarios/yo/perfil
+```
+
+Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`.
+
+**Que todo esté en verde no alcanza.** Con las cuentas de prueba `SINT-E2E-*`, desde la app y el backoffice:
+
+- [ ] Entrar, y ver el saldo.
+- [ ] Transferir entre las dos cuentas: tiene que pedir la segunda confirmación.
+- [ ] Iniciar un grupo.
+- [ ] Activar un autenticador.
+- [ ] En el backoffice: entrar y abrir el libro de asientos.
+
+Ninguna puede mostrar un error inesperado. Por último, repetir la consulta del paso 3: asientos descuadrados en `0`.
+
+## Paso 8 · Volver a prender lo automático
+
+```bash
+rm -f vigia/mantenimiento
+systemctl start aportaya-autodespliegue.timer
+systemctl start aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportaya*' --no-pager
+```
+
+Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
+
+---
+
+## Si algo sale mal: volver atrás
+
+**Se pierde todo lo que se haya cargado en TEST después del respaldo.** Volver solo el código no alcanza, y tampoco
+`volver-a.sh`: el código viejo falla con la base nueva. Hay que volver **las dos cosas**.
+
+```bash
+cd /opt/aportaya; read -r D VIEJO < respaldos/pase-en-curso.txt; echo "$D $VIEJO"
+systemctl stop aportaya-autodespliegue.timer
+docker ps --format '{{.Names}}' | grep -E "^(gateway|$(ls repo/servicios | paste -sd'|'))-" | xargs docker stop
+docker stop aportaya-pgbouncer
+docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
+docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" && echo RESTAURA BIEN
+docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -c 'ALTER DATABASE pasanaku RENAME TO pasanaku_pase' -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
+docker start aportaya-pgbouncer
+```
+
+Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que la base está en uso, repetir solo los dos últimos comandos.
+
+Después, avisar a la orquestadora: ella deshace la fusión en `test`. Con esa confirmación:
+
+```bash
+rm -f ultimo-fallido ultimo-fallido.reintento
+/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 20 logs/autodespliegue.log
+```
+
+Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
+
+---
+
+## Cuánto tarda y qué se ensayó
+
+Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética. **El servidor va a tardar más.**
+
+| Tramo | Tiempo medido |
+|---|---|
+| Respaldo | 1 segundo (base de 5 MB) |
+| Cambio de la base | 29 segundos |
+| Servicios nuevos hasta quedar sanos | 3 minutos 7 segundos |
+| **Corte, sin contar la construcción** | **3 minutos 44 segundos** |
+| Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
+| Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
+
+**No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
+los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo justo antes del cambio de nombre; no encontré la
+causa y no volvió a pasar en 6 repeticiones. Ahí el cambio de nombre no se hizo y hubo que repetirlo. Por eso la guía detiene PgBouncer antes y exige leer cada salida.

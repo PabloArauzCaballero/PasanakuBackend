@@ -1,0 +1,51 @@
+$ bash ensayo/datos.sh 5b391ffd8 origin/dev <salida>   # origin/dev = d3d7f9ca5
+[05:04:22] 1. base de 5b391ffd8: esquema, semillas minimas y de desarrollo
+[05:04:28]    tablas: 519; filas: 2052
+[05:04:28] 2. respaldo y restauracion probada
+[05:04:32]    respaldo 706 ms, restauracion 2824 ms; tablas distintas: 0
+[05:04:32] 3. trabajo de esquema de origin/dev, primera pasada
+[05:04:53]    20664 ms; esquema: listo
+[05:04:53]    pierden filas: 0; cambian contenido: 1; ganan filas: 4; columnas borradas: 0
+[05:04:53] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[05:05:16]    tablas que cambian en la segunda: 0
+[05:05:16] 5. deriva contra una base limpia de origin/dev
+[05:05:22]    objetos: 11813; lineas de deriva: 0
+[05:05:22] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[05:05:22] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 5b391ffd8 encima
+[05:05:51]    3188 ms; tablas distintas contra el punto de partida: 0
+[05:05:53] fin
+
+# Cambios en datos existentes
+MISMAS FILAS, CAMBIA CONTENIDO auditoria.definicion_reporte
+GANA FILAS identidad.permiso 83 -> 84
+GANA FILAS identidad.rol_permiso 275 -> 278
+GANA FILAS identidad.rol 50 -> 51
+GANA FILAS notificaciones.proveedor_mensajeria 6 -> 7
+
+# Salida del trabajo de esquema, primera pasada
+esquema: esperando a 127.0.0.1
+esquema: columnas expandidas: 9
+esquema: restricciones CHECK actualizadas: 3
+esquema:   + columna agregada notificaciones.version_plantilla.estado_revision
+esquema:   + columna agregada notificaciones.version_plantilla.propuesta_por
+esquema:   + columna agregada notificaciones.version_plantilla.revisada_por
+esquema:   + columna agregada notificaciones.version_plantilla.revisada_en
+esquema:   + columna agregada notificaciones.version_plantilla.motivo_rechazo
+esquema:   + columna agregada notificaciones.version_plantilla.clave_idempotencia
+esquema:   + columna agregada tarifas.version_parametro.rechazado_por
+esquema:   + columna agregada tarifas.version_parametro.rechazado_en
+esquema:   + columna agregada tarifas.version_parametro.motivo_rechazo
+esquema:   + restriccion actualizada notificaciones.version_plantilla.ck_version_plantilla_estado_revision
+esquema:   + restriccion actualizada tarifas.version_parametro.ck_version_parametro_rechazada_completa
+esquema:   + restriccion actualizada tarifas.version_parametro.ck_version_parametro_rechazo_cuatro_ojos
+esquema: aplicando sql/aplicar.sql
+esquema: catalogos minimos (sql/60_semillas)
+esquema:                ?column?               
+esquema: --------------------------------------
+esquema:  roles svc_* con credencial: 17 de 17
+esquema: (1 row)
+esquema: 
+esquema: 524 tablas en pasanaku
+esquema: listo

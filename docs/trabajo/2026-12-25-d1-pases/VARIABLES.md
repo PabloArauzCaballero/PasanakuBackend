@@ -1,0 +1,82 @@
+# Variables que cambian con los pases
+
+Nombres y valores **no secretos**. Lo secreto lleva 🔒 y nunca se escribe acá: se genera en una terminal propia con
+`openssl rand -hex 32` y se carga en Coolify → aplicación `aportaya-api` → *Environment Variables*.
+
+Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (d3d7f9ca5), más lo que suman los PR abiertos.
+**No se vio qué hay cargado en Coolify**: por eso hay una columna «mirar». Se repite con `python3 ensayo/variables.py <antes> <después>`.
+
+## 1. TEST, con lo que ya está en `dev`
+
+| Variable | 🔒 | Qué cargar | Si falta |
+|---|---|---|---|
+| `URL_BACKOFFICE` | no | `https://backoffice.aportaya.161.97.85.216.sslip.io` | **Identidad no arranca y nadie entra.** Es la única obligatoria nueva |
+| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | Ver «Decisiones», punto 1 | Queda en `false`: el operador entra con autenticador |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | no | Nada, o `gmail_api` para que salgan avisos por correo | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
+| `NOTIFICACIONES_DESPACHO_HABILITADO` | no | Nada | Queda en `true`. **Empieza a despachar la cola acumulada**: ver la guía, paso 3 |
+| `APORTES_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Nada por ahora | Vacías: sin cuenta de servicio propia |
+| `METRICAS_OTLP_HABILITADAS` | no | Mirar: si quedó `false`, borrarla | Pasa a `true`; con `false` no hay métricas |
+| `PROMETHEUS_URL` | no | Mirar: si quedó vacía, borrarla | Pasa a `http://prometheus:9090` |
+
+## 2. TEST, lo que se suma al entrar los PR abiertos
+
+| Variable | 🔒 | PR | Qué cargar | Si falta |
+|---|---|---|---|---|
+| `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1006 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
+| `PUBLICIDAD_ENTREGA_PEPPER` | 🔒 | #977 | 32 caracteres o más | Nadie puede entregar una compra (503) y a los 7 días el dinero vuelve al cliente |
+| `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
+| `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
+| `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | rama E12 `-h3`, sin PR | `1:<llave>` y `1`. **No reemplazarla después**: agregar una versión | No salen avisos por correo |
+| `RETIRO_DESEMBOLSO_MODO` | no | #976 | `prueba` para ensayar retiros en TEST. **Nunca en producción** | Queda en `proveedor`: sin proveedor, todo retiro se rechaza antes de retener |
+| `QR_NEGOCIO_DE_PRUEBA_SOCIO` | no | #976 | El id del negocio sintético, solo para ensayar | Sin QR de prueba |
+| `CRIBADO_LISTAS_SIMULADAS` | no | #977 (E7) | `true`, solo en TEST | Queda en `false`: el control responde 503 y ningún alta de proveedor termina |
+| `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada** | Queda en `false`, que es lo decidido |
+| `GRAFANA_ADMIN_PASSWORD` | 🔒 | #979 | 16 caracteres o más. Obligatoria para Coolify | Grafana no arranca; el resto sigue |
+| `ALARMAS_BD_CLAVE` | 🔒 | #979 | 24 caracteres o más | Parte de las alarmas no se evalúa |
+| `ALARMAS_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | #979 | Las escribe `aprovisionar_cuentas_servicio_test.sh alarmas`, después del esquema | Las alarmas se calculan pero no avisan |
+| `TABLEROS_URL` | no | #979 | `http://localhost:3310` si se entra por túnel | Vacía: falta el enlace. Un valor que no sea `https` ni `localhost` impide arrancar notificaciones |
+| `ENLACES_URL_BASE`, `ENLACES_DOMINIOS_PERMITIDOS` | no | #985 | Nada: el dominio no está decidido | Sin QR de enlaces; todo destino lo aprueba otra persona. Mal escritas, publicidad no arranca |
+| `IDENTIDAD_SIEMBRA_OPERADORES` | dato personal | #993 | La lista de correos, solo en Coolify | No se invita a nadie |
+| `NOTIFICACIONES_CAMPANAS_HABILITADO`, `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | no | #999, #998 | Nada | Quedan apagadas |
+
+## 3. Mirar en Coolify antes del pase
+
+| Variable | Qué tiene que decir |
+|---|---|
+| `CONSUMO_DE_ASIENTOS_HABILITADO` | `true` o no estar. En `false`, las entregas quedan sin asiento (condición 19) |
+| `CUENTA_LOGICA_*` | No tener valores viejos `9.1.xx`, `9.2.xx` ni `4.1`. Si los hay, borrarlos |
+| `APORTAYA_CORS_ORIGENES` | No estar vacía ni ser `*`. Si no, el gateway no arranca |
+| `SALDO_MAXIMO_BILLETERA_BOB` y `_USD` | Tener valor. Si no, el servicio de dinero no arranca |
+| `GRUPOS_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | Estar las tres |
+
+## 4. Producción beta
+
+Hoy **no hay un despliegue de producción en el repositorio**: ningún workflow despliega `main`. Esto vale para cuando exista.
+Además de todo lo anterior, con claves **propias**, nunca las de TEST:
+
+| Variable | Valor | Si falta o está mal |
+|---|---|---|
+| `PERFIL_SPRING` | `production` | Con `local` quedan abiertas las simulaciones de pago |
+| `DINERO_REAL_HABILITADO` | `false` | El compose ya trae `false` |
+| `APORTES_PASARELA_MODO` | `simulada` | Con `real` y el interruptor apagado, no arranca |
+| `SOCIOS_RETIROS_HABILITADOS`, `SOCIOS_RETIROS_DICTAMEN_L11` | `false` | — |
+| `ADMISION_HUMANA_OBLIGATORIA` | **`true`** | La omisión del compose es `false`: entraría gente sin revisión |
+| `APORTES_WEBHOOK_SECRETO` 🔒 | 32 caracteres o más | aportes no arranca |
+| `URL_BACKOFFICE` | La dirección `https://` de producción | Identidad no arranca |
+| `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Propia | **publicidad no arranca** (en TEST sí arrancaba) |
+| `CRIBADO_LISTAS_SIMULADAS` | `false` | Con `true` el servicio no arranca. En `false`, las altas de proveedores quedan frenadas hasta que Cumplimiento elija la fuente real |
+| `RETIRO_DESEMBOLSO_MODO` | `proveedor` | Con `prueba`, el servicio de dinero no arranca |
+| `CODIGO_CORREO_FIJO`, `IDENTIDAD_FACTOR_CORREO_OPERADOR` | No cargarlas | Un perfil productivo las ignora |
+
+**Algo impide hoy arrancar el servicio de dinero en producción y no se arregla cargando variables.**
+`CUENTAS_LOGICAS_APTO_PRODUCCION` está escrita fija en `"false"` en el compose, y el consumo de asientos viene encendido.
+`GuardiaDeCuentasLogicas` corta el arranque. Falta la confirmación de Contabilidad **y** un cambio de código.
+
+**Sin proveedor de retiros contratado**, en producción el servicio arranca pero ningún retiro sale: la orden queda
+autorizada, con el saldo retenido (`ProveedorDeRetiroNoConfigurado`). `despliegue/TEST.md` todavía dice que no arranca: quedó viejo.
+
+## Decisiones que no son mías
+
+1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: la guía de #1001 dice `true` (decisión D39) y la de #993 dice `false`, porque con `true` no
+   se le pide el autenticador al operador. Son contrarias. Sugiero `false` después de que cada operador active su autenticador.
+2. `RETIRO_DESEMBOLSO_MODO=prueba` en TEST: simula la salida al banco.
