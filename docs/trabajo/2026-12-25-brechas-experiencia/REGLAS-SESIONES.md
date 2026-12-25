@@ -338,6 +338,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 190 | PRODUCCIÓN | El conflicto de interés con un negocio incluye a beneficiarios finales y representantes reemplazados; requisito para encender sus retiros | E7, E3 |
 | 191 | PRODUCCIÓN | Las búsquedas de personas viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | E17, E13 |
 | 192 | PRODUCCIÓN | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | E4 |
+| 193 | PRODUCCIÓN | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | E14 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
