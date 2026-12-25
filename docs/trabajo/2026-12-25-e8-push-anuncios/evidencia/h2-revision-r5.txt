@@ -25,3 +25,7 @@ No cubierto: los dos procesos juntos con una cuenta de servicio real, y Firebase
 Backoffice: specs de publicidad y nucleo 575 de 575; typecheck y lint en 0; visual-avisos.e2e.ts 8 de 8, con consola sin
 errores, desborde y contraste medidos en tres anchos y dos temas. Capturas del cambio pedido y de su aprobacion, miradas en
 movil y escritorio. Respuestas de la API: doble declarado.
+
+== Prueba de humo sobre base sembrada (como la corre boveda-y-esquema.yml) ==
+Antes: 1 FALLA, «alta de la primera política de avisos comerciales»: la semilla ya había puesto una.
+Ahora: limpia 162 OK, 0 FALLA · sembrada (mínimos dos veces y dev) 162 OK, 0 FALLA
