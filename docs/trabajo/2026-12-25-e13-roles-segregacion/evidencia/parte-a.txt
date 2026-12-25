@@ -13,3 +13,17 @@ Dueno NOSUPERUSER BYPASSRLS: aplicar.sql rc=0, sembrar.sql rc=0 y el conflicto s
 BUILD SUCCESSFUL in 4m 37s   (comun-pruebas:contractTest + identidad completa)
 identidad (pruebas, fallas): integrationTest 522 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 4 0
 backoffice rutas/sistemas: 73 archivos, 336 pruebas en verde
+
+== El dueno del control de accesos (-h2, 4cdd55acf) ==
+probar_duenio_del_esquema.sh: 9 OK, fallas: 0
+  sin BYPASSRLS: termina con error, dice que falta, no llega a aplicar, la base queda sin tocar
+ArranqueControlDeAccesosTest: 4 0
+identidad en -h2 (pruebas, fallas): integrationTest 478 0 | test 260 0 | webTest 227 0 | contractTest 22 0 | testBarrido 3 0
+-h5 integrada (badd06cff): comun-pruebas:contractTest + identidad completa, BUILD SUCCESSFUL in 4m 31s
+
+== Rutas convertidas (-h7 273f1cc80, -h8 d989af34a) ==
+RutasConvertidasContratoTest: PASS. Con un rol agregado a proposito: FAILED, but was: ["ADMIN_PLATAFORMA", "SOPORTE"]
+semilla dos veces: 107 permisos, 318 concesiones, 11 pares; la segunda corrida no agrega
+los 11 permisos nuevos, consultados en la base: los mismos roles que antes en los 11
+organizador (pruebas, fallas): integrationTest 59 0 | webTest 68 0
+cumplimiento: integrationTest 423 0 | test 48 0 | webTest 141 0 | testBarrido 2 0
