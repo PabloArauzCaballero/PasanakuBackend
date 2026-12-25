@@ -295,4 +295,24 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
                 .as("el minimo va en cada importe: los cubiertos no salvan a los pocos que devolvieron")
                 .isLessThanOrEqualTo(calculados.get(1).personas().total());
     }
+
+    @Test
+    @DisplayName("compensa: con la cobertura reversada, el día queda sin datos y retira el importe que ya se publicó")
+    void reversada() {
+        LocalDate dia = LocalDate.of(2171, 3, 4);
+        cubrirYRecuperarEn(Moneda.BOB, "500.00", "20.00", dia);
+        assertThat(calcular(dia.toString()).get(0).indicador().valor()).isEqualByComparingTo("500.00");
+
+        dslFixtura.execute(
+                """
+                UPDATE garantia.cobertura_incumplimiento SET estado = 'REVERSADA'
+                 WHERE (aplicada_en AT TIME ZONE 'America/La_Paz')::date = ?
+                """,
+                dia);
+
+        var despues = calcular(dia.toString());
+        assertThat(despues.get(0).indicador().valor()).isNull();
+        assertThat(despues.subList(0, 2))
+                .allSatisfy(c -> assertThat(c.reconstruible()).isTrue());
+    }
 }
