@@ -1,0 +1,18 @@
+P1 · El reintento de un cobro se rechaza despues de reiniciar nucleo (vuelta 4)
+Datos sinteticos. Identificadores recortados.
+
+1. Compra entregada; nucleo cotiza la comision con la clave K. El pago falla (tarifa sintetica invalida) -> PAGO_FALLIDO.
+2. nucleo reinicia (04:11:39 UTC). La tarifa ya es valida.
+3. El negocio confirma otra vez -> 503 AP-CU139-09. nucleo: AP-CU13-11. tarifas: «idempotencia: AP-CU00-01 con otro cuerpo».
+
+Causa: CotizadorPorHttp.pedir arma el cuerpo con Map.of(...), cuyo orden cambia en cada arranque de la JVM:
+  arranque 1: [codigoTarifario, hechoGenerador, montoBase, referenciaId, referenciaTipo]
+  arranque 2: [referenciaTipo, codigoTarifario, hechoGenerador, montoBase, referenciaId]
+  arranque 3: [montoBase, hechoGenerador, codigoTarifario, referenciaTipo, referenciaId]
+y FiltroDeIdempotenciaPersistida.huellaDe resume los bytes del cuerpo tal como llegan.
+
+Comprobacion: de las 240 permutaciones del MISMO contenido, una da exactamente la huella guardada en
+tarifas.respuesta_idempotente para la retencion 329e68a1:
+  [hechoGenerador, codigoTarifario, referenciaTipo, referenciaId, montoBase]
+
+El registro de idempotencia vence en 1 dia: hasta entonces todo reintento con esa clave se rechaza.

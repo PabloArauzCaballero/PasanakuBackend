@@ -1,118 +1,135 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 15 / 23 — 65,2 %.** Hay fallas bloqueantes abiertas: el negocio no cobra sus ventas, el permiso por sucursal no se respeta y el alta de proveedor no termina sin parches.
+> **AVANCE: @@AV@@.** No está listo para fusionar: hay fallas abiertas en inversiones, en el reintento de cobros y en el chat del negocio.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
-- Peldaño de evidencia alcanzado: `TESTED` en compilación y suites; por recorrido, ver la tabla.
-- Trabajo en curso: esta es la foto de la vuelta 3 y se actualiza en cada una.
+- Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay suites en rojo; por recorrido, ver la tabla.
+- Trabajo en curso: esta es la foto de la vuelta 4 (E1 a E12 y T1 unidas). Las puntas publicadas después de las 03:50 UTC van en la vuelta 5.
 
-## Recorridos (17 servicios reales detrás de Kong, vuelta 3)
+## Recorridos (18 servicios reales detrás de Kong, vuelta 4)
 | Recorrido | Resultado | Dónde falla o qué lo sostiene | Avisada |
 |---|---|---|---|
 | a · cargar saldo | ANDA, con asiento | — | — |
-| b · pagar por QR a un negocio | ANDA con parche de T2 | la clave de la comisión no es un UUID y tarifas la rechaza | E1 |
-| c · retirar | ANDA, con asiento y el arreglo de E1 | falta el valor de negocio del enfriamiento de la cuenta | E1 |
-| d · alta de proveedor y subusuario | ANDA con cuatro parches de T2 | KYC INTERMEDIO que nadie otorga, cribado del beneficiario, permisos de fila y sucursales. El tope de sucursales no se aplica | E7, E3 |
-| e · comprar, chatear, entregar, cobrar | FALLA | un cajero de la sucursal A confirma una entrega de la B; sin destrabe, el negocio no cobra | E3, E7, E1 |
-| f · ticket con operador | ANDA | — | E5 |
-| g · operador con autenticador | ANDA | falta el enrolamiento de E12 | — |
-| k · fotos de KYC para el operador | ANDA por `/contenido` | la URL a `minio` es interna, a propósito | E5 |
+| b · pagar por QR a un negocio | ANDA con parche de T2 | la clave de la comisión no era un UUID; E1 ya publicó el arreglo, sin probar todavía | E1 |
+| c · retirar | ANDA, con asiento | falta el valor de negocio del enfriamiento | E1 |
+| d · alta de proveedor y subusuario | ANDA con un destrabe | KYC mínimo en BASICO | E7 |
+| e · comprar, chatear, entregar, cobrar | ANDA | el negocio no puede abrir su bandeja de chat (404) | E5, E7 |
+| f · ticket con operador | ANDA | — | — |
+| g · operador con autenticador | ANDA | sin probar el enrolamiento de E12 por pantalla | — |
+| Cuota: alta, grupo, cobro, entrega, segundo periodo y reversa | ANDA (dos veces) | la salida a banco es simulada; el sello de transparencia del periodo falla | E1, orquestadora |
+| Compra con comisión del 2 % sintética | ANDA y cuadra | 80 = 78,40 + 1,60 | — |
+| Rescate de inversiones | **FALLA (P0)** | la segunda persona no puede cobrar: la custodia no recibe el rendimiento | orquestadora |
+| WebSocket de soporte por Kong | ANDA, 8 de 8 | — | — |
+
+## Webs en navegador contra el stack real
+| Superficie | Resultado |
+|---|---|
+| Backoffice: seis roles, 17 pantallas | Todas abren sin errores de consola ni de red. Tres más lentas: Operaciones del sistema 6 s; el resto, menos de 1 s |
+| Portal: dueña, nueve pantallas | Ocho abren bien. Chats falla con 404 y culpa a la conexión |
+| Portal: cajero | Ve Ventas; Billetera y Usuarios lo mandan a «Sin acceso» |
 
 ## Roturas a propósito
 | Rotura | Resultado |
 |---|---|
 | Núcleo caído al comprar y al entregar | 503 sin mover saldo; al volver, una sola compra y la entrega se paga sola |
-| Mensaje duplicado | el stock vuelve una sola vez y el saldo no cambia |
-| Seis toques simultáneos | un solo cobro. En el QR, entre 1 y 5 de las otras respuestas dicen «no se te cobró nada», y es falso (E1) |
+| Mensaje duplicado | un solo efecto |
+| Seis toques simultáneos | un solo cobro. En el QR, 5 de 6 respuestas dicen que no se cobró, y es falso; E1 ya publicó el arreglo |
 | Token vencido y sesión cerrada | 401 y saldo intacto |
+| Núcleo reiniciado entre un cobro fallido y su reintento | **FALLA (P1)**: el reintento se rechaza hasta 24 h |
 
 Asientos descuadrados al final: 0.
 
-**Tres caminos más lentos** (mediana, pocas muestras, máquina compartida con todo el stack): pagar por QR 776 ms (6 de las 8 muestras son simultáneas), abrir un ticket 272 ms (1 muestra) e iniciar sesión 220 ms (13). No cuento la entrega: sus 3 s incluyen el corte provocado.
+**Tres caminos más lentos** (vuelta 3, pocas muestras, máquina compartida): pagar por QR 776 ms, abrir un ticket 272 ms e iniciar sesión 220 ms.
 
-## Destrabes de T2 (sin ellos, los recorridos marcados fallan)
-1. Clave de comisión como UUID en `PagarANegocioPorQr` y `CU13PagarAlAliado`.
-2. `BILLETERA_OPERAR` para `SERVICIO_PUBLICIDAD`, solo en la base local.
-3. KYC mínimo del representante en BASICO, solo en el compose local.
-4. El cribado del beneficiario sin `representanteUsuarioId`: así no se coteja su nombre, no es solución.
-5. `comoSistema` en `CambiarAccesoDelUsuario` y sucursales leídas de la tabla de E3.
-6. `COMPRA_EXIGIR_SEGUNDO_FACTOR=false`, porque E3 todavía no transporta la evidencia.
-7. Tópico `.DLT` de miembros creado a mano.
+## Hallazgos abiertos de la vuelta 4
+| Prioridad | Hallazgo | Evidencia | Avisada |
+|---|---|---|---|
+| P0 | El rescate de inversiones deja la custodia corta | `evidencia/rescate-inversiones.txt` | orquestadora |
+| P1 | El cuerpo de la cotización cambia de orden en cada arranque y la idempotencia lo rechaza | `evidencia/clave-y-orden-del-cuerpo.txt` | E1, E3 |
+| P1 | Ningún grupo nuevo se sella en transparencia: 7 de 7 pedidos fallan; es código de `dev` | `evidencia/sello-de-transparencia.txt` | orquestadora |
+| P1 | La app no compila con E4 y E3/E7 juntas: `Sucursal` repetida | `dart analyze`, 4 errores | E4 |
+| P1 | La app no manda la segunda confirmación en la compra (leído) | — | E4 |
+| P1 | La bandeja del chat del negocio responde 404 | recorrido e y portal | E5, E7 |
+| P1 | La punta de E7 no se une con la de E3: 22 archivos | unión manual | F1 |
+| P2 | `esRechazoDefinitivo` de E2 deja afuera códigos de E4 y E5 | 2 pruebas en rojo | E2, E4, E5 |
+| P2 | El Control de asientos muestra verde arriba y «falta el asiento» abajo | navegador | E11 |
+| P2 | «Por liberar» dice «ventas entregadas» y suma ventas sin entregar | navegador y base | E3 |
+| P2 | Una compra con pago rechazado «requiere Operaciones» y no encontré pantalla | leído | E3 |
 
-## Llamadas entre servicios
-- Aportes manda a tarifas la clave `orden-comision:…` y tarifas responde 400 (está en `dev`): no se emitiría la orden de cobro de una cuota. Probado contra tarifas, sin recorrer la emisión.
-- Núcleo reenvía a tarifas el token de quien lo llama: con el de publicidad, tarifas niega.
-- Todos los contratos exigen UUID en `Idempotency-Key`. La búsqueda de claves con texto fue por patrón: puede faltar alguna.
+## Destrabes de T2 (sin ellos, lo marcado falla)
+1. Clave de comisión como UUID en `PagarANegocioPorQr`.
+2. KYC mínimo del representante en BASICO, solo en el compose local.
+3. Enfriamiento de la cuenta y tarifas del 2 %, sintéticos, solo en la base local.
+4. Aliado de inversiones simulado.
+5. `hide Sucursal` en dos archivos de la app.
+6. `CONSUMO_DE_ASIENTOS_HABILITADO=true` con el mapeo desplegado. En desarrollo viene apagado, y entonces la entrega queda sin asiento.
+7. Dos pruebas de T1 apartadas, porque usan firmas viejas.
 
-## Choques entre ramas
-| Choque | Ramas | Estado |
-|---|---|---|
-| Números de CU repetidos (160 a 162 y 165) | E3, E5, E1, E7, E2 | E3 ya renumeró; E7 pendiente |
-| Dos `publicidad` 3.0.0 distintas | E3, E7 | abierto |
-| `representante_socio_comercial.version` con reglas opuestas; reproducido en la base | E3, E7 | abierto |
-| ATENCION confirma una entrega y recibe un 403 después de liberar el dinero (en mi unión de las dos ramas) | E3, E7 | abierto |
-| Administrar usuarios del negocio falla con `svc_publicidad` | E7 | abierto |
-| Un usuario A_MEDIDA traba el chat de los negocios nuevos; reproducido con Kafka | E3, E7 | abierto |
-| Dos `identidad` 2.7.0 distintas | E1, E7 | abierto |
-| El propósito del QR pasó de RETIRO a PAGO_QR (leído) | E1, E2 | avisado |
-| La compra no transporta la segunda confirmación (leído) | E1, E3, E4 | avisado |
+## Memoria de la observabilidad (30 min, 107 muestras)
+| Contenedor | Mediana | Máximo | Límite |
+|---|---|---|---|
+| alarmas | 14 | 17 | 96 MiB |
+| Prometheus | 177 | 243 | 512 MiB |
+| Grafana | 286 | 354 | 512 MiB |
+| otel-collector | 144 | 170 | 256 MiB |
+
+Sin reinicios. Prometheus seguía subiendo: su techo no está demostrado.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Siete ramas unidas, con resolución provisoria | `git diff --diff-filter=U --name-only` | PASS, vacío |
-| H1.S1.M2 | Derivados regenerados, segunda corrida igual | generadores dos veces | PASS, 182 archivos en ambas |
-| H1.S2.M1 | Base desde cero y semillas dos veces | `sql/aplicar.sql`, `sembrar.sql` | PASS, 2115 filas antes y después |
-| H1.S2.M2 | Verificaciones y humo | `probar_humo.py` | PASS, 159 OK y 0 FALLA |
+| H1.S1.M1 y M3 | E1 a E12 y T1 unidas, con resolución provisoria | `git diff --diff-filter=U --name-only` | PASS, vacío |
+| H1.S1.M2 | Derivados regenerados | generadores dos veces | PASS |
+| H1.S2.M1 y M2 | Base desde cero, semillas dos veces, humo | `aplicar.sql`, `probar_humo.py` | PASS, 159 OK y 0 FALLA |
 | H1.S2.M3 | El backend compila | `./gradlew testClasses` | PASS |
-| H1.S2.M5 | Webs: tipos y pruebas | `yarn typecheck`, `test:front`, `test` | PASS, 1873 y 152 pruebas |
-| H2.S1.M1 | Stack local sano | healthcheck | PASS, 18 de 18 |
-| H2.S1.M2 | Recorrido a | `recorridos_t2.py a` | PASS |
-| H2.S1.M7 | Recorrido f | `recorridos_t2.py f` | PASS |
-| H2.S1.M4 | Recorrido c, con el arreglo de E1 | `recorridos_t2.py c` | PASS |
-| H3.S1.M1 a M4 | Las cuatro roturas | `recorridos_t2.py r1 r2 r3 r4` | PASS, `evidencia/recorridos-vuelta-3.txt` |
-| H3.S1.M5 | Latencia medida, con pocas muestras | mismo guion | PASS |
+| H1.S2.M5 | Webs: tipos y pruebas | `yarn typecheck`, `yarn test` | @@WEB@@ |
+| H2.S1.M1, M2, M4, M6 y M7 | Stack y recorridos a, c, e, f | `recorridos_t2.py a c e f` | PASS |
+| H3.S1.M1 a M5 | Roturas y latencia | `recorridos_t2.py r1 r2 r3 r4` | PASS |
 
 ## A medias
 ### H1.S2.M4 — Suites de los módulos tocados
-- Qué anda: en la vuelta 1, unitarias, web, contrato e integración de `conversaciones`, en verde.
-- Qué no anda: integración de `publicidad`, 11 fallas de 307 en la vuelta 1. Con `comoSistema` aplicado, 6 de 48 en las dirigidas.
-- Qué falta exactamente: que E3 y E7 acuerden, y correr la integración de los otros cuatro servicios.
+- Qué anda: @@SI@@
+- Qué no anda: @@NO@@
+- Qué falta exactamente: repetir con las puntas nuevas.
 - Dónde quedó: en la rama; compila.
 
-### H2.S1.M8 — Recorrido g
-- Qué anda: entra con autenticador; sin código o con uno malo, no.
-- Qué no anda: nada observado.
-- Qué falta exactamente: el enrolamiento de E12 por pantalla, con su rama sumada.
-- Dónde quedó: `recorridos_t2.py g`.
+### H1.S2.M6 — App
+- Qué anda: 2718 pruebas pasan y el análisis queda limpio con el destrabe.
+- Qué no anda: sin el destrabe no compila. Fallan 4 pruebas: dos por códigos de rechazo (E2 con E4 y E5), una por el conteo de rutas (deben ser 46) y una por seis rutas fuera del inventario de capturas (E2 y E5).
+- Qué falta exactamente: que las dueñas corrijan y repetir; probar la app contra el stack.
+- Dónde quedó: `apps/movil`; compila con el destrabe.
 
-### H2.S1.M3, M5 y M6 — Recorridos b, d y e
-- Qué anda: completos con los destrabes de arriba.
-- Qué no anda: sin ellos; y el permiso por sucursal falla siempre.
-- Qué falta exactamente: que E1, E3 y E7 corrijan, y repetir sin destrabes.
-- Dónde quedó: `recorrido/recorridos_t2.py`; la rama compila.
+### H1.S2.M7 — Guardias
+- Qué anda: carriles, maqueta y sin capturas.
+- Qué no anda: bóveda (4) y seguridad (1), por índices y cifras citadas: 249 restricciones, 148 casos de uso, 406 tablas.
+- Qué falta exactamente: recalcular las cifras al fusionar.
+- Dónde quedó: sin tocar, son archivos ajenos.
+
+### H2.S1.M3, M5 y M8 — Recorridos b, d y g
+- Qué anda: completos.
+- Qué no anda: b y d necesitan los destrabes 1 y 2.
+- Qué falta exactamente: probar el arreglo de E1, decidir el nivel de KYC y enrolar un autenticador por pantalla.
+- Dónde quedó: `recorrido/recorridos_t2.py`.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M3 | TODO | sumar E8 a E12 |
-| H1.S2.M6 | TODO | terminar la generación de clientes de la app |
-| H1.S2.M7 | TODO | 15 de 17 guardias en verde; las cifras citadas se recalculan al fusionar |
+ninguna microtarea sin empezar.
 
 ## Evidencia
-- `evidencia/recorridos-vuelta-3.txt`, `evidencia/base.txt`, `evidencia/choque-version.txt` y el guion `recorrido/recorridos_t2.py`.
-- Artifact de capturas: ninguno, sin cambio visual propio.
+- `evidencia/`: `base.txt`, `choque-version.txt`, `recorridos-vuelta-3.txt`, `cuota-vuelta-4.txt`, `ciclo-completo-vuelta-4.txt`, `rescate-inversiones.txt`, `websocket-soporte.txt`, `clave-y-orden-del-cuerpo.txt`, `sello-de-transparencia.txt`.
+- Guiones: `recorrido/recorridos_t2.py`, `recorrido/ws_soporte.mjs`, `recorrido/webs.js`.
+- Artifact de capturas: ninguno, sin cambio visual propio. Las capturas del recorrido de webs las miré por muestreo y no se versionan.
 
 ## No cubierto
-La app y las webs contra el stack real (todo fue por HTTP), WebSocket y adjuntos, las suites de la vuelta 3, la app en un teléfono, el almacén MinIO (se usa un doble de S3), y E8 a E12.
+- Que un negocio real vea en el portal un cobro por QR: mis QR van a un negocio de demostración.
+- La app contra el stack real o en un teléfono, y acciones por pantalla en las webs: solo abrí las pantallas.
+- Evidencia de compra vencida, cuota con comisión, un solo viewport de escritorio y tema claro.
+- El almacén MinIO (se usa un doble de S3) y la salida real a un banco.
 
 ## Desvíos del plan
-- El arranque del stack crea los tópicos de a uno; los creé con un solo cliente para no esperar más de diez minutos.
-- Unir `Restricciones.md` y el `.puml` línea por línea mezcló bloques; lo rehíce por bloques enteros.
+- La vuelta 4 sumó a pedido de la orquestadora la cuota, las inversiones, el WebSocket y la memoria de la observabilidad.
 
 ## Riesgos residuales
-La resolución E3/E7 es mía y provisoria: un verde acá no aprueba la fusión de esas ramas.
+Las uniones son mías y provisorias: un verde acá no aprueba la fusión de esas ramas.
 
 ## Decisiones y ambigüedades
-- Bajé el KYC mínimo del representante a BASICO solo en mi stack. Qué nivel se exige: a confirmar por el usuario.
-- El enfriamiento de la cuenta de destino usa un valor sintético: falta el valor de negocio.
+- Nivel de KYC del representante, enfriamiento de la cuenta y quién resuelve una compra con pago rechazado: a confirmar por el usuario.
