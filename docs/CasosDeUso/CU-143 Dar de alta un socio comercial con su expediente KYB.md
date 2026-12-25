@@ -13,7 +13,7 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 > **Objetivo.** Que Operaciones dé de alta a un socio (un comercio) con el paquete estándar de
 > Bolivia —NIT, matrícula SEPREC, razón social, domicilio legal, poder y CI del representante,
 > cuenta bancaria del negocio y control en listas— y que el socio quede `ACTIVO` **solo** con el
-> expediente aprobado por una persona distinta de la que lo abrió (D11). Lista exacta y plazos a
+> expediente aprobado por una persona que no cargó nada en él (D11, R-PUB-30). Lista exacta y plazos a
 > confirmar con legal (A2-1): los documentos obligatorios son configuración. Decisión de diseño en
 > [[ADR-065 Socios · saldo por socio, roles y portal]].
 
@@ -27,7 +27,7 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 
 ## Precondiciones
 
-1. El representante legal ya es un [[usuario]] con el KYC aprobado (CU-02, selfie y CI anverso y
+1. El representante legal ya es un [[usuario]] —se lo busca por su correo— con el KYC aprobado (CU-02, selfie y CI anverso y
    reverso por el flujo existente de identidad).
 2. Los documentos obligatorios están configurados en `aportaya.socios.kyb.documentos-obligatorios`.
 
@@ -42,15 +42,23 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 3. Designa al representante legal (`designarRepresentanteLegal`): publicidad consulta a identidad
    `consultarNivelKyc`; con KYC aprobado guarda `representante_legal_id` y
    `kyc_representante_aprobado`.
-4. Registra la cuenta del negocio en nucleo-financiero (`registrarCuentaBancariaDeSocio`, ver
+4. Declara a los beneficiarios finales (`declararBeneficiariosFinales`) en el orden del D.S. 4904,
+   art. 17: quien tiene al menos el umbral de participación (configurable, 20 %); si nadie, quien
+   controla; si nadie, el máximo cargo gerencial. La base valida la suma (R-PUB-34).
+5. Registra la cuenta del negocio en nucleo-financiero (`registrarCuentaBancariaDeSocio`, ver
    [[CU-149 Retirar el saldo del socio]]) y otro operador la verifica.
-5. Pide el cribado (`solicitarCribadoDeSocio` → `cumplimiento.cribarContraparte`): queda un
-   [[cribado_contraparte]] sin nombres ni documentos, y su resultado en el expediente.
-6. Un operador distinto del que abrió resuelve (`resolverExpedienteDeSocio`, `APROBAR`): el
-   servidor verifica documentos, KYC, cribado `SIN_COINCIDENCIA` o `DESCARTADA` y cuenta
-   `VERIFICADO`; el expediente pasa a `APROBADO` y el socio a `ACTIVO` en la misma transacción.
-   La base lo vuelve a exigir (R-PUB-12).
-7. Se publica `publicidad.socio_comercial_activado` por outbox.
+6. Pide el cribado (`solicitarCribadoDeSocio` → `cumplimiento.cribarContraparte`) de la empresa con su
+   representante y de cada beneficiario: quedan [[cribado_contraparte]] sin nombres ni documentos.
+7. Avisa que está listo (`enviarExpedienteARevision`): si falta algo de la carga, el servidor lo lista.
+8. Un operador que no cargó nada del expediente resuelve (`resolverExpedienteDeSocio`, `APROBAR`) sobre
+   la versión que está mirando: el servidor verifica documentos, KYC, cribados limpios, beneficiarios y
+   cuenta `VERIFICADO`; el expediente pasa a `APROBADO` y el socio a `ACTIVO` en la misma transacción.
+   La base lo vuelve a exigir (R-PUB-12, R-PUB-30).
+9. Se publica `publicidad.socio_comercial_activado` por outbox y sigue el paso de paquete
+   ([[CU-165 Definir paquetes y habilitárselos a un socio]]).
+
+En cualquier momento antes de resolver se corrigen los datos (`editarExpedienteDeSocio`). Cambiar la
+razón social o el NIT anula los cribados: cubrían a otra empresa.
 
 ## Flujos alternativos
 
@@ -62,13 +70,15 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 | 2b | Archivo de más de 10 MB | 413 |
 | 3a | El usuario no tiene el KYC aprobado | 409 `AP-CU143-04` |
 | 3b | identidad, cumplimiento o nucleo-financiero no responden en su timeout | 503 `AP-CU143-08`; nada cambia (falla cerrado) |
-| 5a | El cribado da `COINCIDENCIA_POTENCIAL` | El expediente queda `OBSERVADO`; el oficial resuelve con `resolverCribado` y el evento `cumplimiento.cribado_resuelto` lo actualiza |
-| 5b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
-| 5c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
-| 5d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
-| 6a | Falta un documento, el KYC, el cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
-| 6b | Resuelve quien abrió el expediente | 403 `AP-CU143-06` (R-PUB-12) |
-| 6c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
+| 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
+| 6a | El cribado da `COINCIDENCIA_POTENCIAL` | El expediente queda `OBSERVADO`; el oficial resuelve con `resolverCribado` y el evento `cumplimiento.cribado_resuelto` lo actualiza |
+| 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
+| 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
+| 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
+| 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
+| 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
+| 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
+| 8d | Otra persona cambió el expediente mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
 
 ## Postcondiciones
 
@@ -80,7 +90,8 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
 Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpedientesDeSocio`,
 `verExpedienteDeSocio`, `subirDocumentoDeSocio`, `descargarDocumentoDeSocio`,
 `designarRepresentanteLegal`, `solicitarCribadoDeSocio`, `resolverExpedienteDeSocio`
-(`PUBLICIDAD_ANUNCIANTES`). Cumplimiento 1.2.0, prefijo `/cribados`: `cribarContraparte`
+(`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
+`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. Cumplimiento 1.2.0, prefijo `/cribados`: `cribarContraparte`
 (`SERVICIO_PUBLICIDAD`), `consultarCribado`, `resolverCribado` (`OFICIAL_CUMPLIMIENTO`).
 
 ```ts
@@ -107,6 +118,9 @@ export const ErroresCU143 = {
   SOLO_SERVICIO: 'AP-CU143-09',
   CRIBADO_YA_RESUELTO: 'AP-CU143-10',
   NADA_QUE_RESOLVER: 'AP-CU143-11',
+  REPRESENTANTE_SIN_NOMBRE: 'AP-CU143-12',
+  VERSION_DESACTUALIZADA: 'AP-CU143-13',
+  BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
 } as const
 ```
 
@@ -117,12 +131,15 @@ export const ErroresCU143 = {
 | `ARCHIVO_NO_ADMITIDO` | El tipo real del archivo no es PDF, JPEG ni PNG |
 | `REPRESENTANTE_SIN_KYC` | El representante no tiene el KYC aprobado |
 | `EXPEDIENTE_INCOMPLETO` | Falta documento, KYC, cribado limpio o cuenta verificada para aprobar |
-| `APRUEBA_QUIEN_ABRIO` | Quien abrió el expediente intenta resolverlo |
+| `APRUEBA_QUIEN_ABRIO` | Quien abrió el expediente o cargó algo en él intenta resolverlo |
 | `EXPEDIENTE_YA_RESUELTO` | El expediente ya está aprobado o rechazado |
 | `DEPENDENCIA_NO_DISPONIBLE` | identidad, cumplimiento o nucleo-financiero no respondieron |
 | `SOLO_SERVICIO` | `cribarContraparte` con un token que no es de servicio |
 | `CRIBADO_YA_RESUELTO` | La coincidencia ya fue resuelta |
 | `NADA_QUE_RESOLVER` | El cribado no tiene una coincidencia potencial |
+| `REPRESENTANTE_SIN_NOMBRE` | cumplimiento recibió a una persona sin nombre: no se da por limpio a quien no se cotejó |
+| `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
+| `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
 
 ## Descomposición atómica
 
@@ -132,7 +149,9 @@ export const ErroresCU143 = {
 | Átomo | `FaltantesDelExpediente` | Lista qué falta para aprobar, con códigos estables |
 | Molécula | `ExpedienteKybRepositorio` | Escribe con precondición en la escritura (estado y cuatro ojos) |
 | Molécula | `KycPorHttp`, `CribadoPorHttp`, `CuentaDelNegocioPorHttp` | Clientes con timeout y circuit breaker; fallan cerrado |
-| Organismo | `CU143AltaDeSocioConKyb` | Orquesta, en una transacción por paso, el expediente y la activación |
+| Átomo | `BeneficiarioFinal`, `PasoDelAlta` | La cascada de beneficiarios y en qué paso está el alta |
+| Organismo | `CU143AltaDeSocioConKyb` | Abre y resuelve, con la activación en la misma transacción |
+| Organismo | `CargarExpediente`, `CribarExpediente` | Editar, representante, beneficiarios, revisión y cribados |
 | Página | Backoffice «Socios · expedientes» | Bandeja, ficha, documentos, cribado y decisión |
 
 ## Eventos, trabajos y permisos
@@ -143,18 +162,20 @@ export const ErroresCU143 = {
 
 ## Interfaz
 
-- **Backoffice:** bandeja de expedientes con su estado y faltantes; ficha con documentos (subida
-  con progreso, tipo real), representante, cribado, cuenta y la decisión; el botón «Aprobar» se
-  bloquea mientras haya faltantes, y el servidor igual lo rechaza. Errores asociados al campo.
+- **Backoffice:** bandeja de expedientes con su paso y un asistente único: datos, documentos,
+  representante y beneficiarios, cuenta y cribado, decisión, paquete y accesos. El avance vive en el
+  servidor: se retoma desde otra máquina. «Aprobar» se bloquea mientras falte algo, y el servidor igual
+  lo rechaza. Errores asociados al campo.
 
 ## Restricciones aplicables
 
 `R-PUB-12` (activo solo con expediente aprobado, cuatro ojos) · `R-PUB-13` (un documento vigente
-por tipo) · `R-UIF-14` (cribado resuelto con autor y fecha).
+por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios finales) · `R-UIF-14` (cribado resuelto con autor y fecha).
 
 ## Evidencia que deja
 
-[[expediente_kyb_socio]] · [[documento_socio_comercial]] · [[cribado_contraparte]] ·
+[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[beneficiario_final_socio]] ·
+[[documento_socio_comercial]] · [[cribado_contraparte]] ·
 [[socio_comercial]] · [[representante_socio_comercial]].
 
 ## Criterios de aceptación
@@ -175,9 +196,26 @@ Entonces recibe 403 AP-CU143-06 y nada cambia
 Dado un archivo PDF renombrado como imagen o una imagen renombrada como PDF con contenido ejecutable
 Cuando el operador lo sube al expediente
 Entonces recibe 422 AP-CU143-03 y no queda ningún documento
+
+Dado un expediente que otra persona cambió después de abrirlo
+Cuando guardo mis cambios sobre la versión vieja
+Entonces recibo 409 AP-CU143-13 y lo de la otra persona no se pisa
+
+Dado un operador que subió un documento de un expediente que abrió otra persona
+Cuando intenta aprobarlo
+Entonces recibe 403 AP-CU143-06, y un UPDATE directo lo rechaza la base (R-PUB-30)
+
+Dado un expediente completo y cribado
+Cuando el operador corrige la razón social o el NIT
+Entonces hay que cribar de nuevo a la empresa y a sus beneficiarios; corregir el domicilio no lo pide
+
+Dado un representante con cuenta
+Cuando el operador lo designa por su correo
+Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
 ```
 
 ## Ver también
 
 [[CU-144 Cargar el catálogo de un socio]] · [[CU-145 Invitar y administrar a los usuarios del socio]] ·
-[[CU-149 Retirar el saldo del socio]]
+[[CU-149 Retirar el saldo del socio]] ·
+[[CU-165 Definir paquetes y habilitárselos a un socio]]

@@ -195,6 +195,11 @@ COLUMNAS_AGREGADAS = {
     ("socio_comercial", "domicilio_legal"),
     ("socio_comercial", "representante_legal_id"),
     ("representante_socio_comercial", "rol"),
+    # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
+    # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
+    ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version"),
+    ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),

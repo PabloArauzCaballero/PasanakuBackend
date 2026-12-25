@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios.aplicacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VentaDelSocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -41,9 +42,7 @@ public class VentasDelSocio {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.en(ctx, dsl -> {
-            if (!roles.resolver(dsl, socioId, ctx, false).veVentas()) {
-                throw ErrorDeSocio.rolInsuficiente("AP-CU150-02");
-            }
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
             List<VentaDelSocio> filas = dsl.fetch(
                             """
                             SELECT v.id, v.publicacion_comercial_id, c.titulo, v.monto, v.moneda, v.estado,

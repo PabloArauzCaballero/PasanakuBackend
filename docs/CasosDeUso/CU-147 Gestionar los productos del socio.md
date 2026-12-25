@@ -137,4 +137,5 @@ Entonces recibe 403 AP-CU147-04
 
 ## Ver también
 
-[[CU-144 Cargar el catálogo de un socio]] · [[CU-146 Editar el perfil del socio]]
+[[CU-144 Cargar el catálogo de un socio]] · [[CU-146 Editar el perfil del socio]] ·
+[[CU-165 Definir paquetes y habilitárselos a un socio]]

@@ -12,10 +12,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio;
+import bo.aportaya.identidad.socios.dominio.PersonaDeSocio;
+import bo.aportaya.identidad.socios.dominio.PersonaDeSocio.EstadoDeAcceso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.hamcrest.Matchers;
@@ -53,6 +58,9 @@ class UsuariosDeSocioControllerWebTest {
 
     @MockitoBean
     private InvitacionesDeSocio invitaciones;
+
+    @MockitoBean
+    private PersonasDeSocio personas;
 
     private static MockHttpServletRequestBuilder invitar(String cuerpo) {
         return post("/usuarios-de-socio/invitaciones")
@@ -152,11 +160,16 @@ class UsuariosDeSocioControllerWebTest {
     }
 
     @Test
-    @DisplayName("correo sin cuenta: 501 sin cuerpo (DECISION_REQUIRED L3-A7)")
+    @DisplayName("correo sin cuenta y sin telefono: 422 AP-CU145-09 con el campo que falta")
     void cuentaNuevaPendiente() throws Exception {
-        when(invitaciones.invitar(any(), any(), any())).thenReturn(new InvitacionesDeSocio.CuentaNuevaPendiente());
+        when(invitaciones.invitar(any(), any(), any()))
+                .thenThrow(new ErrorDeNegocio(
+                        CodigoError.de(145, 9), "Faltan datos.", java.util.Map.of("campo", "telefono")));
 
-        mvc.perform(invitar(CUERPO).with(Sesiones.como("SERVICIO_PUBLICIDAD"))).andExpect(status().isNotImplemented());
+        mvc.perform(invitar(CUERPO).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU145-09"))
+                .andExpect(jsonPath("$.detalle.campo").value("telefono"));
     }
 
     @Test
@@ -226,5 +239,65 @@ class UsuariosDeSocioControllerWebTest {
         mvc.perform(invitar(CUERPO).with(sesion)).andExpect(status().isForbidden());
         mvc.perform(revocar(USUARIO).with(sesion)).andExpect(status().isForbidden());
         verifyNoInteractions(invitaciones);
+    }
+
+    // ---- E7: reenviar, buscar y consultar
+
+    private static Stream<MockHttpServletRequestBuilder> nuevas() {
+        return Stream.of(
+                post("/usuarios-de-socio/" + USUARIO + "/reenvio").header("Idempotency-Key", CLAVE),
+                post("/usuarios-de-socio/busqueda")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"ana@ejemplo.invalid\"}"),
+                post("/usuarios-de-socio/consulta")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usuarioIds\":[\"" + USUARIO + "\"]}"));
+    }
+
+    @Test
+    @DisplayName("reenviar, buscar y consultar: sin sesion 401; una persona, un operador u otro servicio 403")
+    void nuevasSoloParaPublicidad() throws Exception {
+        for (var p : nuevas().toList()) {
+            mvc.perform(p).andExpect(status().isUnauthorized());
+        }
+        for (var sesion : List.of(
+                Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"),
+                Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES"),
+                Sesiones.como("SERVICIO_NUCLEO_FINANCIERO"))) {
+            for (var p : nuevas().toList()) {
+                mvc.perform(p.with(sesion)).andExpect(status().isForbidden());
+            }
+        }
+        verifyNoInteractions(invitaciones, personas);
+    }
+
+    @Test
+    @DisplayName(
+            "la persona sale con el correo enmascarado y su estado; 404 si nadie lo tiene o no es usuario de un socio")
+    void personaEnmascarada() throws Exception {
+        var persona = new PersonaDeSocio(
+                USUARIO,
+                "Ana",
+                "Prueba",
+                "a***@ejemplo.invalid",
+                "INTERMEDIO",
+                EstadoDeAcceso.INVITACION_VENCIDA,
+                null);
+        when(personas.buscar(eq("ana@ejemplo.invalid"), any()))
+                .thenReturn(Optional.of(persona))
+                .thenReturn(Optional.empty());
+        when(personas.consultar(any(), any())).thenReturn(List.of(persona));
+        when(invitaciones.reenviar(any(), eq(USUARIO), any())).thenReturn(Optional.empty());
+        var pedidos = nuevas().toList();
+        var servicio = Sesiones.como("SERVICIO_PUBLICIDAD");
+        mvc.perform(pedidos.get(1).with(servicio))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estadoDeAcceso").value("INVITACION_VENCIDA"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("ana@ejemplo"))));
+        mvc.perform(pedidos.get(1).with(servicio)).andExpect(status().isNotFound());
+        mvc.perform(pedidos.get(2).with(servicio))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nivelKyc").value("INTERMEDIO"));
+        mvc.perform(pedidos.get(0).with(servicio)).andExpect(status().isNotFound());
     }
 }

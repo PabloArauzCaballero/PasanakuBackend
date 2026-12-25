@@ -14,6 +14,7 @@ import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.PuntoDeTendencia;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Resena;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Sugerencia;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.TerminoFrecuente;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -74,7 +75,7 @@ public class CU150AnaliticaDelSocio {
             throw new ErrorDeSocio(400, "AP-CU150-01", "El rango va de 1 a 366 dias.", Map.of("campo", "desde"));
         }
         return tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.ANALITICA_VER, "AP-CU150-02");
             var motor = new MotorDeSentimiento(opiniones.terminos(dsl));
             List<Resena> resenas = opiniones.publicadasDelRango(dsl, socioId, inicio, fin);
             long[] socio = new long[5];
@@ -141,7 +142,7 @@ public class CU150AnaliticaDelSocio {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.RESENAS_VER, "AP-CU150-02");
             var filas = opiniones.resenas(
                     dsl,
                     socioId,
@@ -167,9 +168,7 @@ public class CU150AnaliticaDelSocio {
                     "La respuesta no puede llevar correos ni telefonos: escribila sin datos de contacto.");
         }
         return tx.en(ctx, dsl -> {
-            if (!roles.resolver(dsl, socioId, ctx, false).respondeResenas()) {
-                throw ErrorDeSocio.rolInsuficiente("AP-CU150-02");
-            }
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
             switch (respuesta.responder(dsl, socioId, resenaId, texto.trim(), ctx.usuarioId(), clave)) {
                 case NO_EXISTE -> throw ErrorDeSocio.noEncontrado();
                 case YA_RESPONDIDA -> throw ErrorDeSocio.conflicto("AP-CU141-04", "Esa reseña ya tiene respuesta.");
@@ -191,7 +190,7 @@ public class CU150AnaliticaDelSocio {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUGERENCIAS_VER, "AP-CU150-02");
             var filas = opiniones.sugerencias(
                     dsl,
                     socioId,
@@ -211,7 +210,7 @@ public class CU150AnaliticaDelSocio {
 
     public void marcarLeida(UUID socioId, UUID sugerenciaId, ContextoSesion ctx) {
         tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUGERENCIAS_GESTIONAR, "AP-CU150-02");
             if (opiniones.marcarLeida(dsl, socioId, sugerenciaId) != 1
                     && !opiniones.existeSugerencia(dsl, socioId, sugerenciaId)) {
                 throw ErrorDeSocio.noEncontrado();

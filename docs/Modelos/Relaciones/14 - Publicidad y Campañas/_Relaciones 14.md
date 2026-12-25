@@ -3,20 +3,24 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 43
+relaciones_fk: 71
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **43 claves foráneas** que salen de las tablas de este módulo.
+Las **71 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
+| [[actuacion_expediente_kyb.realizada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[actuacion_expediente_kyb.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[anunciante.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | sí |
 | [[anuncio.conjunto_anuncios_id → conjunto_anuncios]] | [[conjunto_anuncios]] | — | no |
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
+| [[beneficiario_final_socio.declarado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[beneficiario_final_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[campana_publicitaria.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[campana_publicitaria.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[clic_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | no |
@@ -48,6 +52,16 @@ Las **43 claves foráneas** que salen de las tablas de este módulo.
 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[impresion_anuncio.anuncio_id → anuncio]] | [[anuncio]] | — | no |
 | [[impresion_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[paquete_asignado_socio.asignado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[paquete_asignado_socio.paquete_socio_id → paquete_socio]] | [[paquete_socio]] | — | no |
+| [[paquete_asignado_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[paquete_socio.actualizado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[paquete_socio.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[paquete_socio_categoria.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | no |
+| [[paquete_socio_categoria.paquete_socio_id → paquete_socio]] | [[paquete_socio]] | — | no |
+| [[permiso_usuario_socio.otorgado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[permiso_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
+| [[permiso_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[pieza_creativa.anunciante_id → anunciante]] | [[anunciante]] | — | no |
 | [[publicacion_comercial.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | sí |
 | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
@@ -65,6 +79,9 @@ Las **43 claves foráneas** que salen de las tablas de este módulo.
 | [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[sucursal_usuario_socio.otorgado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[sucursal_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
+| [[sucursal_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[sugerencia_socio.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[sugerencia_socio.sugerida_por → usuario]] | [[usuario]] | ↗ 01 | no |

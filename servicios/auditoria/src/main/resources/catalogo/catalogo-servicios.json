@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.6.0",
+        "version": "2.7.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 67
+        "rutas": 70
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -554,9 +554,9 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "2.0.0",
+        "version": "3.0.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 60
+        "rutas": 66
       },
       "fuentes": {
         "contrato": "openapi info",

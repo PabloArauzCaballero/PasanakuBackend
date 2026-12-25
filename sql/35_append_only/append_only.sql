@@ -23,6 +23,11 @@ CREATE TRIGGER tg_acta_comite_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.acta_comite
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_actuacion_expediente_kyb_append_only ON publicidad.actuacion_expediente_kyb;
+CREATE TRIGGER tg_actuacion_expediente_kyb_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.actuacion_expediente_kyb
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_alta_grupo_append_only ON grupos.alta_grupo;
 CREATE TRIGGER tg_alta_grupo_append_only
   BEFORE UPDATE OR DELETE ON grupos.alta_grupo

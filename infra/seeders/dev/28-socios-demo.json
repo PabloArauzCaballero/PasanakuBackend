@@ -10,7 +10,7 @@
     "autor": "MKT Ola 2 · lote L1 (L1.M20)"
   },
   "advertencia": "SOLO DEV Y TEST. La razón social dice «de demostración», el NIT y la matrícula llevan el prefijo DEMO-SOCIO-, los correos usan el dominio reservado .invalid y los teléfonos son de la serie sintética +591700092xx. Los documentos y la imagen apuntan a claves de objeto que no existen en ningún almacén: la descarga responde 503/404, que es lo esperado en una demo sin MinIO. El cribado es un identificador inventado (no hay cribado real en cumplimiento). El nivel KYC COMPLETO del ADMIN es una asignación de la semilla, no el resultado de una verificación. Sin credenciales: el acceso al portal lo da la invitación de identidad (lote L3).",
-  "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El orden respeta R-PUB-12 (el trigger también corre en el INSERT): el socio entra POSTULADO, después su expediente APROBADO (cribado limpio, KYC, abierto por un operador y resuelto por OTRO, que no es el representante legal) y recién entonces un UPDATE lo pasa a ACTIVO (solo si sigue POSTULADO, así la segunda corrida no escribe nada).",
+  "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El orden respeta R-PUB-12 (el trigger también corre en el INSERT): el socio entra POSTULADO, después su expediente APROBADO (cribado limpio, KYC, abierto por un operador y resuelto por OTRO, que no es el representante legal) y recién entonces un UPDATE lo pasa a ACTIVO (solo si sigue POSTULADO, así la segunda corrida no escribe nada). El paquete (E7) entra antes que los productos: R-PUB-31 lo exige para publicar.",
   "bloques": [
     {
       "tabla": "usuario",
@@ -306,6 +306,10 @@
           }
         }
       ]
+    },
+    {
+      "comentario": "SINTETICO · E7 (CU-165): el paquete GENERAL (sin topes) de la semilla de reglas. R-PUB-31: con expediente no se publica sin paquete vigente. Si la migración ya le asignó uno, no escribe nada.",
+      "sql": "INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)\nSELECT '5a5d0000-0000-4000-8000-0000000000d1', '5a5d0000-0000-4000-8000-0000000000a1', 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:1', now()\n WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio WHERE socio_comercial_id = '5a5d0000-0000-4000-8000-0000000000a1' AND vigente_hasta IS NULL);"
     },
     {
       "tabla": "publicacion_comercial",

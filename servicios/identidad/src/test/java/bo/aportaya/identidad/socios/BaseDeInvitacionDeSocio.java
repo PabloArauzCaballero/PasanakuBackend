@@ -17,7 +17,9 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.identidad.socios.aplicacion.AceptacionDeSocio;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.BitacoraDeSocio;
+import bo.aportaya.identidad.socios.infraestructura.PersonasDeSocioRepositorio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.UrlDelPortalDeSocios;
 import bo.aportaya.plataforma.datos.Datos;
@@ -28,6 +30,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -65,6 +68,9 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         /** R0-H4 · por que canal salio cada correo: «SOCIO» (portal de socios) u «OPERADOR:<alcance>» (backoffice). */
         final List<String> canales = Collections.synchronizedList(new ArrayList<>());
 
+        /** E7 · a quien ya entraba con su clave se le avisa, sin enlace de credencial. */
+        final List<String> avisos = Collections.synchronizedList(new ArrayList<>());
+
         @Override
         public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
             destinos.add(destino);
@@ -79,6 +85,11 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
             canales.add("SOCIO");
         }
 
+        @Override
+        public void enviarAvisoDeSocio(String destino, String urlDelPortal) {
+            avisos.add(destino + " " + urlDelPortal);
+        }
+
         String ultimoToken() {
             String enlace = enlaces.get(enlaces.size() - 1);
             return enlace.substring(enlace.indexOf("#token=") + "#token=".length());
@@ -90,6 +101,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
 
     protected CorreoEnMemoria correo;
     protected InvitacionesDeSocio socios;
+    protected PersonasDeSocio personas;
     protected InvitacionesDeCuenta aceptacion;
     protected UUID servicio;
 
@@ -133,12 +145,14 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         correo = new CorreoEnMemoria();
         var emisor = new EmisorDeInvitaciones(
                 tokens, correo, bitacora, Reloj.delSistema(), "https://backoffice.ejemplo.invalid");
+        personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,
                 new AccesosRepositorio(),
                 emisor,
                 new UrlDelPortalDeSocios(new StandardEnvironment(), PORTAL),
+                personas,
                 Reloj.delSistema());
         aceptacion = new InvitacionesDeCuenta(
                 datos,
@@ -242,10 +256,16 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 servicio, "SERVICIO_PUBLICIDAD", new Traza(UUID.randomUUID().toString()));
     }
 
-    protected InvitacionesDeSocio.Resultado invitar(UUID clave, String correoDeLaPersona) {
+    protected InvitacionesDeSocio.Invitado invitar(UUID clave, String correoDeLaPersona) {
+        return invitar(clave, correoDeLaPersona, null, null);
+    }
+
+    protected InvitacionesDeSocio.Invitado invitar(
+            UUID clave, String correoDeLaPersona, String telefono, LocalDate nacimiento) {
         return transaccion.execute(e -> socios.invitar(
                 clave,
-                new InvitacionesDeSocio.Entrada(correoDeLaPersona, "Ana Prueba", UUID.randomUUID()),
+                new InvitacionesDeSocio.Entrada(
+                        correoDeLaPersona, "Ana Prueba", UUID.randomUUID(), telefono, nacimiento),
                 comoServicio()));
     }
 
