@@ -41,7 +41,7 @@ class CU124Test extends BaseDeRescates {
 
     @Test
     @DisplayName(
-            "Dado un DPF que si admite la cancelacion · Cuando pide rescate anticipado · Entonces el tipo es ANTICIPADO y se liquida con penalizacion e impuesto del contrato")
+            "Dado un DPF que si admite la cancelacion · Cuando pide rescate anticipado · Entonces el tipo es ANTICIPADO y se liquida con penalizacion e impuesto del contrato, y vuelve solo el capital")
     void dpfRescateAnticipadoPermitido() {
         conSaldo("20000.00");
         UUID posicion = posicionConfirmada(PRODUCTO_DPF_ANTICIPABLE, "10000.00");
@@ -52,9 +52,12 @@ class CU124Test extends BaseDeRescates {
         VistaRescate r = cu124.solicitar(pedir(posicion, null), ctx);
 
         assertThat(r.tipo()).isEqualTo("ANTICIPADO");
-        assertThat(r.estado()).isEqualTo("LIQUIDADO");
+        assertThat(r.estado())
+                .as("el capital volvio; la ganancia espera a que el aliado la entregue")
+                .isEqualTo("POR_ACREDITAR");
         assertThat(r.netoAcreditar()).isEqualByComparingTo("10050.63");
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20050.63"); // 20000 - 10000 + 10050,63
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00"); // 20000 - 10000 + 10000
+        assertThat(rendimientoPendiente(r.rescateId())).isEqualByComparingTo("50.63");
     }
 
     @Test
@@ -75,7 +78,8 @@ class CU124Test extends BaseDeRescates {
         assertThat(libro.veces("ACREDITAR:" + primero.rescateId()))
                 .as("el credito se pidio al libro una sola vez")
                 .isEqualTo(1);
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20177.53");
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00");
+        assertThat(rendimientoPendiente(primero.rescateId())).isEqualByComparingTo("177.53");
         assertThatThrownBy(() -> cu124.solicitar(pedir(posicion, null), ctx))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU124-03"));
         assertThat(contar(

@@ -34,6 +34,10 @@ aportaya:
   idempotencia:
     persistida: true
   esquema: notificaciones
+  contacto:
+    # Las MISMAS llaves que identidad: descifra el correo confirmado de cada persona (VincularCorreo). Vacia: no se escucha.
+    llaves: ${CONTACTO_LLAVES:}            # <version>:<llave>[,...]: para rotar se suma la nueva y se cambia la vigente
+    version-vigente: ${CONTACTO_LLAVE_VIGENTE:}
   notificaciones:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
@@ -79,7 +83,8 @@ aportaya:
       habilitado: false
       proveedor: simulado
       tiempo-maximo: PT5S
-      # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
+      # Texto de RESPALDO, sin datos de nadie (C4): sale solo si el hecho todavia no tiene el suyo en
+      # dominio/AvisoEnPantallaBloqueada (o no se pudo leer). Abre la bandeja.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
     # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del

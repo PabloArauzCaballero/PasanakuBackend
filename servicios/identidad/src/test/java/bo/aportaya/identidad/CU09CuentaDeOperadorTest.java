@@ -37,6 +37,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
                 .isFalse();
         assertThat(estadoDelUltimoToken(operador)).isEqualTo("CONSUMIDO");
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
+        assertThat(respaldosDe(operador)).isEqualTo(10);
 
         var segunda = completar(token, "otra-clave-larga-del-operador-2", null, inicio.factorId(), codigo);
         assertThat(segunda.exito()).isFalse();
@@ -100,6 +101,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isTrue();
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
+        assertThat(respaldosDe(operador)).isEqualTo(10);
         assertThat(sesionViva(sesion)).isFalse();
         assertThat(sesionesVivasDe(operador)).isZero();
         assertThat(hasheador.coincide(claveActual.toCharArray(), hashDe(operador)))
@@ -166,7 +168,9 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isFalse();
         assertThat(resultado.rechazo().codigo().valor()).isEqualTo("AP-CU04-04");
-        assertThat(estadoDelUltimoToken(operador)).isEqualTo("EMITIDO");
+        assertThat(estadoDelUltimoToken(operador))
+                .as("sigue vivo: enviado y sin consumir")
+                .isEqualTo("ENVIADO");
         assertThat(dsl.fetchOne(
                                 "SELECT intentos_fallidos FROM identidad.token_verificacion WHERE usuario_id = ?",
                                 operador)
@@ -189,6 +193,8 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isFalse();
         assertThat(resultado.rechazo().codigo().valor()).isEqualTo("AP-CU09-02");
-        assertThat(estadoDelUltimoToken(operador)).isEqualTo("EMITIDO");
+        assertThat(estadoDelUltimoToken(operador))
+                .as("sigue vivo: enviado y sin consumir")
+                .isEqualTo("ENVIADO");
     }
 }

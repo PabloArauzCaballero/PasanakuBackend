@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -29,10 +29,13 @@ export const TONO_DE_EXPEDIENTE: Record<EstadoExpediente, Tono> = { BORRADOR: 'n
 @Component({
   selector: 'ap-bandeja-de-socios',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Boton, CabeceraDePagina, ChipEstado, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
+  imports: [AccionesDeFila, Boton, CabeceraDePagina, ChipEstado, Fecha, Icono, ListadoDeDatos, RouterLink, TarjetaKPI],
   template: `
     <section class="pantalla">
-      <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.bandeja.titulo" [descripcion]="t.bandeja.proposito" />
+      <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.bandeja.titulo" [descripcion]="t.bandeja.proposito">
+        <a acciones class="enlace" routerLink="/publicidad/socios/paquetes">{{ t.bandeja.paquetes }}</a>
+        <ap-boton acciones variante="primario" icono="mas" (pulsado)="nuevo()">{{ t.bandeja.nuevo }}</ap-boton>
+      </ap-cabecera-de-pagina>
       @if (lotes.carga().tipo === 'lista') {
         <div class="cifras">
           <ap-tarjeta-kpi etiqueta="Cargados" [valor]="'' + lotes.filas().length" icono="lista" [pista]="lotes.hayMas() ? 'Hay más en el servidor' : 'Todos los del filtro'" />
@@ -72,6 +75,8 @@ export const TONO_DE_EXPEDIENTE: Record<EstadoExpediente, Tono> = { BORRADOR: 'n
     .cifras { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
     .nombre { display: inline-flex; align-items: center; gap: var(--s2); max-width: 34ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
     .completo { color: var(--text-2); }
+    .enlace { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; min-height: var(--area-tactil); display: inline-flex; align-items: center; }
+    .enlace:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .mas { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
     .error-de-mas { color: var(--err-texto); font: var(--t-cuerpo-chico); }
   `,
@@ -112,6 +117,10 @@ export class BandejaDeSocios {
   constructor() {
     inject(ExplicadorDeVista).fijar(t.bandeja.proposito)
     filtroEnElServidor(this.listado, this.lotes)
+  }
+
+  protected nuevo(): void {
+    void this.router.navigate(['/publicidad', 'socios', 'nuevo'])
   }
 
   protected abrir(e: ExpedienteEnLista): void {

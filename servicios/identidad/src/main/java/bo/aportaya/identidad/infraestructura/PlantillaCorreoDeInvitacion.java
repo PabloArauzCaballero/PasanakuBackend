@@ -18,6 +18,7 @@ public final class PlantillaCorreoDeInvitacion {
             case ALTA -> "Tu invitacion al backoffice de AportaYa";
             case CLAVE -> "Restablece tu clave del backoffice de AportaYa";
             case FACTOR -> "Reinscribe tu autenticador del backoffice de AportaYa";
+            case ENROLAR -> throw noViajaPorCorreo();
         };
     }
 
@@ -36,6 +37,20 @@ public final class PlantillaCorreoDeInvitacion {
                 vigencia);
     }
 
+    /** E7 (CU-145): para quien ya tenia acceso. No lleva credencial ni vence nada. */
+    public static String asuntoDeAviso() {
+        return "Te sumaron a otro negocio en AportaYa";
+    }
+
+    public static String htmlDeAviso(String urlDelPortal) {
+        return cuerpo(
+                urlDelPortal,
+                asuntoDeAviso(),
+                "Un negocio te dio acceso en el portal de socios. Entra con tu clave y tu segundo factor de siempre y"
+                        + " elige el negocio al ingresar.",
+                "Tu clave y tu segundo factor no cambiaron.");
+    }
+
     public static String html(String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         String instruccion =
                 switch (alcance) {
@@ -44,12 +59,22 @@ public final class PlantillaCorreoDeInvitacion {
                     case FACTOR ->
                         "Una persona de seguridad aprobo tu pedido. Vas a necesitar tu clave actual para"
                                 + " enrolar tu aplicacion autenticadora nueva.";
+                    case ENROLAR -> throw noViajaPorCorreo();
                 };
         return cuerpo(enlace, asunto(alcance), instruccion, vigencia);
     }
 
+    /** CU-194: ese permiso se entrega en la respuesta del ingreso; mandarlo por correo seria otro camino de entrada. */
+    private static IllegalArgumentException noViajaPorCorreo() {
+        return new IllegalArgumentException("El permiso de enrolamiento no se manda por correo");
+    }
+
     private static String cuerpo(String enlace, String asunto, String instruccion, Duration vigencia) {
         long horas = Math.max(1, vigencia.toHours());
+        return cuerpo(enlace, asunto, instruccion, "El enlace sirve una sola vez y vence en " + horas + " horas.");
+    }
+
+    private static String cuerpo(String enlace, String asunto, String instruccion, String nota) {
         String destino = escapar(enlace);
         return """
                 <!doctype html>
@@ -67,8 +92,8 @@ public final class PlantillaCorreoDeInvitacion {
                         </td></tr>
                         <tr><td style="padding:6px 30px 30px">
                           <div style="padding:16px 18px;border-radius:14px;background:#f5f9f8;border:1px solid #e4eeeb;color:#5d746f;font-size:14px;line-height:1.55">
-                            <strong style="color:#173b35">El enlace sirve una sola vez y vence en {{HORAS}} horas.</strong><br>
-                            Nadie de AportaYa te lo va a pedir por llamada, chat ni mensaje. Si no esperabas este correo, ignoralo y avisa a seguridad.
+                            <strong style="color:#173b35">{{NOTA}}</strong><br>
+                            Nadie de AportaYa te va a pedir este enlace ni tu clave por llamada, chat ni mensaje. Si no esperabas este correo, ignoralo y avisa a seguridad.
                           </div>
                         </td></tr>
                       </table>
@@ -79,7 +104,7 @@ public final class PlantillaCorreoDeInvitacion {
                 .replace("{{ASUNTO}}", escapar(asunto))
                 .replace("{{INSTRUCCION}}", escapar(instruccion))
                 .replace("{{ENLACE}}", destino)
-                .replace("{{HORAS}}", Long.toString(horas));
+                .replace("{{NOTA}}", escapar(nota));
     }
 
     static String escapar(String texto) {

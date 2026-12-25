@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Apartado;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.infraestructura.BilleteraPorHttp;
 import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
@@ -38,12 +39,23 @@ class BilleteraPorHttpSocioTest {
                 socio);
     }
 
+    static Apartado apartado(BigDecimal monto) {
+        return new Apartado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                monto,
+                "BOB",
+                VENCE,
+                UUID.fromString("00000000-0000-4000-8000-00000000000a"),
+                "clave-de-la-persona",
+                java.util.Optional.of("evidencia-sintetica"));
+    }
+
     @Test
     @DisplayName("correcto: la retención de una compra al socio lleva socioComercialId")
     void conSocio() throws Exception {
         try (var s = new ServidorHttpDePrueba(201, RESPUESTA, 0)) {
-            var r = billetera(s, compra -> Optional.of(SOCIO))
-                    .retener(UUID.randomUUID(), new BigDecimal("50.00"), "BOB", UUID.randomUUID(), VENCE, "k");
+            var r = billetera(s, compra -> Optional.of(SOCIO)).retener(apartado(new BigDecimal("50.00")), "k");
             assertThat(r.resultado()).isEqualTo(Resultado.HECHO);
             assertThat(s.cuerpoRecibido.get()).contains("\"socioComercialId\":\"" + SOCIO + "\"");
             assertThat(s.cuerpoRecibido.get()).contains("\"monto\":\"50.00\"");
@@ -54,8 +66,7 @@ class BilleteraPorHttpSocioTest {
     @DisplayName("límite: una compra sin socio (aliado que no es socio) retiene sin el campo, como antes")
     void sinSocio() throws Exception {
         try (var s = new ServidorHttpDePrueba(201, RESPUESTA, 0)) {
-            var r = billetera(s, SocioDeLaCompra.ninguno())
-                    .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k");
+            var r = billetera(s, SocioDeLaCompra.ninguno()).retener(apartado(BigDecimal.TEN), "k");
             assertThat(r.resultado()).isEqualTo(Resultado.HECHO);
             assertThat(s.cuerpoRecibido.get()).doesNotContain("socioComercialId");
         }
@@ -69,7 +80,7 @@ class BilleteraPorHttpSocioTest {
             var r = billetera(s, compra -> {
                         throw new IllegalStateException("base caida");
                     })
-                    .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k");
+                    .retener(apartado(BigDecimal.TEN), "k");
             assertThat(r.resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
             assertThat(s.cuerpoRecibido.get()).as("no hubo POST a nucleo").isNull();
         }

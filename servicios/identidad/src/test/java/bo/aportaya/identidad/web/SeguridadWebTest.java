@@ -43,6 +43,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
+            bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador.class,
+            bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
             bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
             bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,
@@ -55,7 +57,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso.class,
             bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta.class,
             // MKT Ola 2 · L3: UsuariosDeSocioController (su matriz vive en UsuariosDeSocioControllerWebTest).
-            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class
+            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class,
+            bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio.class
         })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
