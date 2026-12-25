@@ -66,7 +66,7 @@ class SegundoFactorDePagoPorJwt implements SegundoFactorDePago {
         // Esta, pero no se entiende: no se la puede tratar como si no estuviera, porque es lo que frena un robo de
         // cuenta.
         if (!(recuperada instanceof Long || recuperada instanceof Integer) || ((Number) recuperada).longValue() <= 0) {
-            BITACORA.warn("Confirmacion rechazada: {} ilegible", CLAVE_RECUPERADA_EN);
+            BITACORA.warn("Confirmacion rechazada: la marca de recuperacion es ilegible");
             return Optional.empty();
         }
         return Optional.of(new Confirmacion(
