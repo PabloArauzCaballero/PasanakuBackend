@@ -51,7 +51,7 @@ public class CambiarAccesoDelUsuario {
             int version,
             ContextoSesion ctx,
             boolean operador) {
-        VinculoDelSocio objetivo = tx.en(
+        VinculoDelSocio objetivo = tx.comoSistema(
                 ctx,
                 dsl -> apoyo.tocable(dsl, socioId, representanteId, apoyo.administrador(dsl, socioId, ctx, operador)));
         if (!objetivo.activo()) {
@@ -59,7 +59,7 @@ public class CambiarAccesoDelUsuario {
         }
         boolean dejaDeAdministrar = "ADMIN".equals(objetivo.rol()) && !"ADMIN".equals(pedido.rol());
         Otros otros = dejaDeAdministrar ? otrosAdministradores(socioId, objetivo, ctx, operador) : Otros.NO_HACEN_FALTA;
-        VinculoDelSocio v = tx.en(ctx, dsl -> {
+        VinculoDelSocio v = tx.comoSistema(ctx, dsl -> {
             AccesoDelSocio quien = apoyo.administrador(dsl, socioId, ctx, operador);
             VinculoDelSocio actual = apoyo.tocable(dsl, socioId, representanteId, quien);
             AccesoDelSocio acceso = pedido.validar(dsl, socioId, quien, sucursales);
@@ -90,13 +90,13 @@ public class CambiarAccesoDelUsuario {
     }
 
     public Usuario revocar(UUID socioId, UUID representanteId, String clave, ContextoSesion ctx, boolean operador) {
-        VinculoDelSocio objetivo = tx.en(
+        VinculoDelSocio objetivo = tx.comoSistema(
                 ctx,
                 dsl -> apoyo.tocable(dsl, socioId, representanteId, apoyo.administrador(dsl, socioId, ctx, operador)));
         Otros otros = objetivo.activo() && "ADMIN".equals(objetivo.rol())
                 ? otrosAdministradores(socioId, objetivo, ctx, operador)
                 : Otros.NO_HACEN_FALTA;
-        VinculoDelSocio v = tx.en(ctx, dsl -> {
+        VinculoDelSocio v = tx.comoSistema(ctx, dsl -> {
             VinculoDelSocio actual =
                     apoyo.tocable(dsl, socioId, representanteId, apoyo.administrador(dsl, socioId, ctx, operador));
             if (!actual.activo()) {
@@ -118,7 +118,7 @@ public class CambiarAccesoDelUsuario {
             apoyo.anotar(dsl, actual.id(), "CAMBIO_ESTADO", operador, null, "CU-145: acceso revocado", ctx);
             return usuarios.porId(dsl, actual.id()).orElseThrow();
         });
-        boolean leQuedan = tx.en(ctx, dsl -> usuarios.otrosVinculosActivos(dsl, v.usuarioId()));
+        boolean leQuedan = tx.comoSistema(ctx, dsl -> usuarios.otrosVinculosActivos(dsl, v.usuarioId()));
         if (!leQuedan && !identidad.revocar(v.usuarioId(), clave)) {
             // Despues del commit: el vinculo YA quedo REVOCADO (el portal le da 404), pero identidad no confirmo que le
             // quito el acceso. No se responde 200 (R0-641 #6): 503, y repetir con la misma clave vuelve a llamar.
@@ -141,7 +141,7 @@ public class CambiarAccesoDelUsuario {
      * persona nunca activo su acceso: es como se corrige un correo mal escrito, y el negocio no pierde a nadie.
      */
     private Otros otrosAdministradores(UUID socioId, VinculoDelSocio objetivo, ContextoSesion ctx, boolean operador) {
-        List<UUID> admins = tx.en(ctx, dsl -> usuarios.bloquearAdmins(dsl, socioId));
+        List<UUID> admins = tx.comoSistema(ctx, dsl -> usuarios.bloquearAdmins(dsl, socioId));
         Set<UUID> conAcceso = identidad.consultar(admins).orElseThrow(ApoyoDeUsuariosDelSocio::identidadCaida).stream()
                 .filter(p -> p.acceso() == EstadoDeAcceso.ACTIVO)
                 .map(Persona::usuarioId)

@@ -44,7 +44,8 @@ normas: [Política comercial interna, Regla 96.3.2 (precondición en la escritur
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | Categoría inexistente o inactiva | 422 `AP-CU147-03` |
-| 2b | Imagen con tipo real no admitido o de más de 5 MB | 422 `AP-CU147-05` / 413 |
+| 2b | Imagen con tipo real no admitido, que no se puede abrir, o de más de 25 megapíxeles u 8000 px de lado / de más de 5 MB | 422 `AP-CU147-05` / 413 |
+| 6e | Producto retirado o negocio suspendido | Sus fotos dejan de servirse; quien ya compró conserva los datos de su compra sin la imagen |
 | 4a | Publicar con la pieza sin aprobar | 409 `AP-CU147-02` |
 | 6c | Una foto más de las nueve | 422 `AP-CU147-06` |
 | 6d | El orden enviado no nombra exactamente las fotos actuales | 409 `AP-CU147-07` |
@@ -91,7 +92,7 @@ export const ErroresCU147 = {
 | `PIEZA_SIN_APROBAR` | Se intenta publicar sin la pieza aprobada |
 | `CATEGORIA_DESCONOCIDA` | La categoría no existe o está inactiva |
 | `ROL_INSUFICIENTE` | El rol del usuario en el socio no gestiona productos |
-| `IMAGEN_NO_ADMITIDA` | La imagen no es JPEG, PNG ni WebP por su contenido |
+| `IMAGEN_NO_ADMITIDA` | La imagen no es JPEG, PNG ni WebP por su contenido, no se puede abrir o tiene demasiados píxeles |
 | `LIMITE_DE_FOTOS` | El producto ya tiene nueve fotos además de la portada |
 | `FOTOS_CAMBIARON` | Las fotos cambiaron mientras se ordenaban: hay que volver a leerlas |
 

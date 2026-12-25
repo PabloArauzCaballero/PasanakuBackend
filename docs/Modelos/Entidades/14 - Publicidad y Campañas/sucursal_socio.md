@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 13
 fk_salientes: 1
-fk_entrantes: 2
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -57,11 +57,10 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[compra_a_aliado]] | `sucursal_socio_id` | 14 | [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] |
-| [[sucursal_usuario_socio]] | `sucursal_socio_id` | 14 | [[sucursal_usuario_socio.sucursal_socio_id → sucursal_socio]] |
 
 ## Entidades vecinas
 
-[[compra_a_aliado]] · [[socio_comercial]] · [[sucursal_usuario_socio]]
+[[compra_a_aliado]] · [[socio_comercial]]
 
 ## Ver también
 

@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, signal, inject } from '@angular/core'
 import type { PaginaDeVentasDelSocio } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -13,11 +13,11 @@ import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segment
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
-import { crearPermiso } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
+import { SocioActivo } from '../../nucleo/socio-activo'
 import { ConfirmacionDeEntrega, type EntregaConfirmada } from './confirmacion-de-entrega'
 import { seEntrega, vencida, type Venta } from './dominio/entrega'
 
@@ -80,7 +80,6 @@ const FILTROS: Segmento[] = [
 })
 export class VistaDeVentas {
   private readonly url = crearUrlDelSocio()
-  protected readonly entrega = crearPermiso('VENTAS_ENTREGAR')
   protected readonly filtros = FILTROS
   protected readonly estado = signal('')
   readonly ventas = httpResource<Pagina>(() => this.url('/ventas', { estado: this.estado(), limite: LIMITE_DE_LISTA }))
@@ -102,6 +101,9 @@ export class VistaDeVentas {
     { clave: 'monto', titulo: 'Monto', numerica: true },
   ]
   protected readonly seEntrega = seEntrega
+  private readonly socio = inject(SocioActivo)
+  /** Ver las ventas y confirmar entregas son permisos distintos (CU-167). */
+  protected readonly entrega = computed(() => this.socio.tiene('VENTAS_ENTREGAR'))
   protected readonly vencida = vencida
   protected readonly elegida = signal<Venta | null>(null)
   protected readonly confirmando = signal(false)

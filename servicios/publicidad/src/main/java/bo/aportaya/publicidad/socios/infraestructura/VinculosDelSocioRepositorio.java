@@ -60,7 +60,7 @@ public class VinculosDelSocioRepositorio {
     private static Set<UUID> sucursales(DSLContext dsl, UUID vinculo) {
         return new HashSet<>(dsl.fetch(
                         """
-                        SELECT sucursal_socio_id FROM publicidad.sucursal_usuario_socio
+                        SELECT sucursal_id FROM publicidad.sucursal_usuario_socio
                          WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
                         """,
                         vinculo)

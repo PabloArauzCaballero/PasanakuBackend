@@ -36,6 +36,11 @@ abstract class FixturaDeResenas extends BaseDeCompras {
 
     @BeforeEach
     void prepararResenas() {
+        // Responder resenas y leer sugerencias piden su permiso: quien representa en estas pruebas administra el
+        // negocio.
+        dslFixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET rol = 'ADMIN' WHERE usuario_id = ?",
+                representante);
         var datos = new Datos(dsl);
         var transacciones = transaccion.getTransactionManager();
         var resenas = new ResenaDeCompraRepositorio();

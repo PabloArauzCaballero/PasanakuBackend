@@ -200,9 +200,9 @@ DE_DESARROLLO = {
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
-    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
+    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -539,10 +539,10 @@ DE_ENTORNO = {
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
-    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
-    # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: el servicio arranca y las entregas responden
-    # 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
+    # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: con PERFIL_SPRING=production el servicio NO
+    # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
+    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

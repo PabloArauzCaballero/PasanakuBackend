@@ -89,7 +89,7 @@ class CU140CercaniaTest extends BaseDeLaTienda {
         List<FilaDelCatalogo> todas = new ArrayList<>();
         String cursor = null;
         do {
-            var pagina = pedir(new FixturaDeLaTienda.Pedido()
+            var pagina = pedir(new Pedido()
                     .categoria(CATEGORIA)
                     .orden("CERCANIA")
                     .desde("-16.50", "-68.13", null)
@@ -101,8 +101,7 @@ class CU140CercaniaTest extends BaseDeLaTienda {
         return todas;
     }
 
-    private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.Pagina pedir(
-            FixturaDeLaTienda.Pedido pedido) {
+    private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.Pagina pedir(Pedido pedido) {
         return transaccion.execute(t -> tienda.pagina(pedido.armar(), contextoDe(UUID.randomUUID())));
     }
 
@@ -129,10 +128,7 @@ class CU140CercaniaTest extends BaseDeLaTienda {
             "Dadas ofertas con sucursal cerca y lejos de donde está la persona · Cuando filtra por un radio de 5 km con cualquier orden · Entonces solo ve las que tienen una sucursal activa adentro")
     void radio() {
         for (String orden : List.of("RECIENTES", "CERCANIA", "PRECIO_ASC")) {
-            assertThat(pedir(new FixturaDeLaTienda.Pedido()
-                                    .categoria(CATEGORIA)
-                                    .orden(orden)
-                                    .desde("-16.50", "-68.13", 5))
+            assertThat(pedir(new Pedido().categoria(CATEGORIA).orden(orden).desde("-16.50", "-68.13", 5))
                             .items())
                     .extracting(FilaDelCatalogo::publicacionId)
                     .containsExactly(cerca);
@@ -143,9 +139,9 @@ class CU140CercaniaTest extends BaseDeLaTienda {
     @DisplayName("rechaza CERCANIA o radio sin ubicación, y una coordenada sola, sin consultar la base")
     void sinUbicacion() {
         for (var p : List.of(
-                new FixturaDeLaTienda.Pedido().orden("CERCANIA"),
-                new FixturaDeLaTienda.Pedido().desde(null, null, 5),
-                new FixturaDeLaTienda.Pedido().desde("-16.50", null, null))) {
+                new Pedido().orden("CERCANIA"),
+                new Pedido().desde(null, null, 5),
+                new Pedido().desde("-16.50", null, null))) {
             assertThatThrownBy(() -> pedir(p)).isInstanceOf(FiltroInvalido.class);
         }
     }

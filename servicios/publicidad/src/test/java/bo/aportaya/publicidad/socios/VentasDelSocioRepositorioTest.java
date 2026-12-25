@@ -91,8 +91,8 @@ class VentasDelSocioRepositorioTest extends BaseDeSocios {
     void porSucursal() {
         UUID socio = socioActivoConProducto();
         UUID pub = productoSintetico(socio, "PUBLICADA", "APROBADA");
-        UUID centro = sucursal(socio);
-        UUID norte = sucursal(socio);
+        UUID centro = sucursalDe(socio);
+        UUID norte = sucursalDe(socio);
         UUID enCentro = compra(socio, pub, "PAGADA", null, "10.00", centro);
         UUID enNorte = compra(socio, pub, "PAGADA", null, "20.00", norte);
         UUID sinSucursal = compra(socio, pub, "PAGADA", null, "30.00");

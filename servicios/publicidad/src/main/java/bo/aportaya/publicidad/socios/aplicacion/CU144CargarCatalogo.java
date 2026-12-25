@@ -4,7 +4,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo;
@@ -27,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,6 +41,8 @@ public class CU144CargarCatalogo {
     public static final int PLANILLA_MAXIMA = 2 * 1024 * 1024;
     public static final long ZIP_MAXIMO = 50L * 1024 * 1024;
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
+
+    private static final String SIN_PERMISO = "AP-CU147-04";
 
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
@@ -71,7 +71,7 @@ public class CU144CargarCatalogo {
     public Vista cargar(
             UUID socioId, byte[] planilla, byte[] zip, String clave, ContextoSesion ctx, boolean operadorAdmitido) {
         var previa = tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operadorAdmitido);
+            roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             String estado = importaciones.estadoDelSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("SUSPENDIDO".equals(estado) || "DADO_DE_BAJA".equals(estado)) {
                 throw new ErrorDeNegocio(CodigoError.de(144, 4), "El socio no puede cargar productos en su estado.");
@@ -170,7 +170,9 @@ public class CU144CargarCatalogo {
             String cursor,
             ContextoSesion ctx,
             boolean operadorAdmitido) {
-        tx.en(ctx, dsl -> gestiona(dsl, socioId, ctx, operadorAdmitido));
+        tx.en(
+                ctx,
+                dsl -> roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_VER, SIN_PERMISO));
         return vistaDe(socioId, importacionId, soloConErrores, cursor, limite == null ? 50 : limite, ctx);
     }
 
@@ -178,7 +180,7 @@ public class CU144CargarCatalogo {
 
     public Vista confirmar(UUID socioId, UUID importacionId, ContextoSesion ctx, boolean operadorAdmitido) {
         tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operadorAdmitido);
+            roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             Cabecera c = importaciones.deSocio(dsl, socioId, importacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (importaciones.confirmar(dsl, importacionId, ctx.usuarioId(), ahora()) != 1) {
                 if ("CONFIRMADA".equals(c.estado())) {
@@ -219,7 +221,7 @@ public class CU144CargarCatalogo {
 
     public Vista descartar(UUID socioId, UUID importacionId, ContextoSesion ctx, boolean operadorAdmitido) {
         tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operadorAdmitido);
+            roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             Cabecera c = importaciones.deSocio(dsl, socioId, importacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (importaciones.descartar(dsl, importacionId, ahora()) != 1) {
                 String actual = importaciones
@@ -236,10 +238,6 @@ public class CU144CargarCatalogo {
     }
 
     // ------------------------------------------------------------------ apoyo
-
-    private AccesoDelSocio gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
-        return roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, "AP-CU147-04");
-    }
 
     private Vista mismaClave(Cabecera previa, UUID socioId, ContextoSesion ctx) {
         if (!previa.socioId().equals(socioId)) {

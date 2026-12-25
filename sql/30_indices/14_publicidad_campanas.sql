@@ -140,8 +140,8 @@ CREATE INDEX IF NOT EXISTS ix_permiso_usuario_socio_representante_socio_comercia
 CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_representante_socio_comercial_id
   ON publicidad.sucursal_usuario_socio (representante_socio_comercial_id);
 
-CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_sucursal_socio_id
-  ON publicidad.sucursal_usuario_socio (sucursal_socio_id);
+CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_sucursal_id
+  ON publicidad.sucursal_usuario_socio (sucursal_id);
 
 CREATE INDEX IF NOT EXISTS ix_beneficiario_final_socio_socio_comercial_id
   ON publicidad.beneficiario_final_socio (socio_comercial_id);

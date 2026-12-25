@@ -46,7 +46,17 @@ describe('Sucursales (CU-168)', () => {
     expect(vacia.el.textContent).toContain('no aparecen por cercanía')
   })
 
-  it('VENTAS y ATENCIÓN las ven, sin crear ni editar; el error se explica', async () => {
+  it('quien administra solo algunas sucursales las edita, pero no abre una nueva', async () => {
+    const ctrl = configurar({ providers: [socioFijo('ATENCION', true, { permisos: ['SUCURSALES_VER', 'SUCURSALES_GESTIONAR'], todas: false })] })
+    const el = TestBed.createComponent(VistaDeSucursales).nativeElement as HTMLElement
+    await estabilizar()
+    pedido(ctrl, 'GET', RUTA).flush(sucursales.ok)
+    await estabilizar()
+    expect(boton(el, 'Editar')).toBeTruthy()
+    expect(boton(el, 'Nueva sucursal')).toBeUndefined()
+  })
+
+  it('VENTAS las ve, sin crear ni editar; el error se explica', async () => {
     const { el } = await montar('VENTAS')
     expect(boton(el, 'Nueva sucursal')).toBeUndefined()
     expect(boton(el, 'Editar')).toBeUndefined()

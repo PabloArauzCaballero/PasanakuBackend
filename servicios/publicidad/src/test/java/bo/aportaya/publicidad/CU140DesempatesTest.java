@@ -80,10 +80,7 @@ class CU140DesempatesTest extends BaseDeLaTienda {
 
         var vistas = new ArrayList<UUID>();
         var tamanos = new ArrayList<Integer>();
-        var pedido = new FixturaDeLaTienda.Pedido()
-                .socio(socio)
-                .orden("MEJOR_CALIFICADOS")
-                .limite(2);
+        var pedido = new Pedido().socio(socio).orden("MEJOR_CALIFICADOS").limite(2);
         for (int vuelta = 0; vuelta < 6; vuelta++) {
             Pagina p = transaccion.execute(e -> tienda.pagina(pedido.armar(), contextoDe(UUID.randomUUID())));
             tamanos.add(p.items().size());

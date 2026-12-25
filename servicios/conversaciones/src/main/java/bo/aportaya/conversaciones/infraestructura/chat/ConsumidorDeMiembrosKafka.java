@@ -21,7 +21,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConsumidorDeMiembrosKafka {
 
-    static final String TEMA = "aportaya.publicidad.miembro_de_socio_actualizado";
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeMiembrosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -34,7 +33,8 @@ public class ConsumidorDeMiembrosKafka {
     }
 
     @KafkaListener(
-            topics = TEMA,
+            // El texto y no una constante: scripts/listar_topicos.py lee este literal para crear tambien su .DLT.
+            topics = "aportaya.publicidad.miembro_de_socio_actualizado",
             groupId = "conversaciones-miembros-de-socio",
             properties = {"auto.offset.reset=earliest"})
     public void alRecibir(ConsumerRecord<String, String> registro) {

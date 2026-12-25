@@ -46,6 +46,7 @@ function faltantes(e: Estado): string[] {
   if (!e.representante) f.push('REPRESENTANTE_LEGAL')
   if (!e.beneficiarios.length) f.push('BENEFICIARIOS_FINALES')
   if (!e.cribado || !['SIN_COINCIDENCIA', 'DESCARTADA'].includes(e.cribado.resultado)) f.push('CRIBADO')
+  if (e.beneficiarios.some((b) => !['SIN_COINCIDENCIA', 'DESCARTADA'].includes(String(b['resultadoCribado'])))) f.push('CRIBADO_BENEFICIARIOS')
   if (e.cuenta?.['estadoVerificacion'] !== 'VERIFICADO') f.push('CUENTA_BANCARIA_VERIFICADA')
   return f
 }

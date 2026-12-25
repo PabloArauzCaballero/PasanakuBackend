@@ -10,15 +10,24 @@ import org.springframework.stereotype.Component;
 @Component
 public class ImagenesDeLaTiendaRepositorio {
 
-    /** El recurso de una pieza APROBADA que una publicacion muestra hoy, de portada o como foto adicional. */
+    /**
+     * El recurso de una pieza APROBADA de una publicacion que sigue en la tienda (a la venta o en pausa) de un negocio
+     * ACTIVO, de portada o como foto adicional. Retirado el producto o suspendido el negocio, su foto deja de salir para
+     * todos: quien ya compro conserva el titulo, el importe y el estado de su compra, sin la imagen.
+     */
     public Optional<String> publicada(DSLContext dsl, UUID piezaId) {
         return dsl.fetchOptional(
                         """
                         SELECT c.url_recurso FROM publicidad.pieza_creativa c
                          WHERE c.id = ?::uuid AND c.tipo_recurso = 'IMAGEN' AND c.estado_moderacion = 'APROBADA'
-                           AND (EXISTS (SELECT 1 FROM publicidad.publicacion_comercial p WHERE p.pieza_creativa_id = c.id)
-                                OR EXISTS (SELECT 1 FROM publicidad.publicacion_imagen i
-                                           WHERE i.pieza_creativa_id = c.id AND i.quitada_en IS NULL))
+                           AND EXISTS (SELECT 1 FROM publicidad.publicacion_comercial p
+                                         JOIN publicidad.socio_comercial s
+                                           ON s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'
+                                        WHERE p.estado IN ('PUBLICADA', 'PAUSADA')
+                                          AND (p.pieza_creativa_id = c.id
+                                               OR p.id IN (SELECT i.publicacion_comercial_id
+                                                             FROM publicidad.publicacion_imagen i
+                                                            WHERE i.pieza_creativa_id = c.id AND i.quitada_en IS NULL)))
                         """,
                         piezaId)
                 .map(f -> f.get(0, String.class));

@@ -28,8 +28,8 @@ append_only: false
 | `alcance_sucursales` | VARCHAR(10) | — | sí | CK, NULL |
 | `registrado_por` | UUID | FK | no | FK |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
-| `version` | BIGINT | — | sí | NULL |
-| `version_difundida` | BIGINT | — | sí | NULL |
+| `version` | INTEGER | — | sí | NULL |
+| `version_difundida` | INTEGER | — | sí | NULL |
 
 ## Reglas del catálogo
 

@@ -280,7 +280,7 @@ class CU140RechazosTest extends BaseDeLaTienda {
         return p.items().stream().map(FilaDelCatalogo::publicacionId).toList();
     }
 
-    private static FixturaDeLaTienda.Pedido consulta() {
-        return new FixturaDeLaTienda.Pedido();
+    private static Pedido consulta() {
+        return new Pedido();
     }
 }

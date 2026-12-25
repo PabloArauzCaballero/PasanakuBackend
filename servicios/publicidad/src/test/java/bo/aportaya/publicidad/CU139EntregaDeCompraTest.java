@@ -8,6 +8,7 @@ import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponib
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.CompraNoEncontrada;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -49,7 +50,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         UUID deOtroSocio = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'ADMIN', ?, now())
                 """,
                 otroSocio,
                 deOtroSocio,
@@ -57,14 +58,15 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         UUID revocado = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'REVOCADO', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'REVOCADO', 'ADMIN', ?, now())
                 """,
                 socio,
                 revocado,
                 revocado);
         for (UUID ajeno : List.of(comprador, fixtura.usuario(), deOtroSocio, revocado)) {
             assertThatThrownBy(() -> confirmar(compra, UUID.randomUUID().toString(), ajeno))
-                    .isInstanceOf(CompraNoEncontrada.class);
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         }
         assertThatThrownBy(() ->
                         cu139.cancelar(compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante)))

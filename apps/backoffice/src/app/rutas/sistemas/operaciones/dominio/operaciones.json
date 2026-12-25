@@ -62909,7 +62909,7 @@
       {
         "codigo": "AP-CU140-06",
         "http": null,
-        "condicion": "UBICACION_INCOMPLETA · latitud sin longitud, o radio/CERCANIA sin ubicacion (3.0.0)",
+        "condicion": "UBICACION_INCOMPLETA · latitud sin longitud, o radio/CERCANIA sin ubicacion (4.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -63067,21 +63067,21 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · si quien consulta la tiene en sus guardados"
+          "descripcion": "4.0.0 · si quien consulta la tiene en sus guardados"
         },
         {
           "nombre": "cercania",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna."
+          "descripcion": "4.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna."
         },
         {
           "nombre": "fotos",
           "tipo": "array",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene."
+          "descripcion": "4.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene."
         }
       ]
     },
@@ -63160,7 +63160,7 @@
     "modulo": "publicidad",
     "cu": "CU-13",
     "proposito": "Compra una oferta de la tienda con el saldo de la billetera personal, retenido hasta la entrega",
-    "explicacionNegocio": "Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado` es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde, 503 y la compra queda pendiente: reintentar con la misma clave la retoma.",
+    "explicacionNegocio": "Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado` es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde, 503 y la compra queda pendiente: reintentar con la misma clave la retoma. Repetir la clave de una compra RECHAZADA responde el mismo 422 que la primera vez.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `comprarAAliado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63214,7 +63214,14 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se coordina por chat con el negocio."
+          "descripcion": "4.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se coordina por chat con el negocio."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "['string', 'null'] (password)",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra."
         }
       ]
     },
@@ -63261,7 +63268,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -63272,7 +63279,8 @@
         "monto": {},
         "moneda": {}
       },
-      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "valor"
     },
     "payloadRespuesta": {
       "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -63315,6 +63323,12 @@
         "http": 503,
         "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU13-12",
+        "http": null,
+        "condicion": "FALTA_CONFIRMAR_LA_COMPRA · AP-CU13-13 CONFIRMACION_NO_SIRVE (de nucleo, tal cual; no se aparta saldo",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -63335,7 +63349,7 @@
     "modulo": "publicidad",
     "cu": "CU-167",
     "proposito": "El aliado confirma que entrego; se le paga desde la retencion",
-    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.",
+    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 4.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63423,7 +63437,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -63620,7 +63634,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -77377,7 +77391,7 @@
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · hasta cuando se puede confirmar la entrega"
+          "descripcion": "4.0.0 · hasta cuando se puede confirmar la entrega"
         },
         {
           "nombre": "sucursal",
@@ -77387,7 +77401,7 @@
           ],
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · nombre de la sucursal elegida para retirar"
+          "descripcion": "4.0.0 · nombre de la sucursal elegida para retirar"
         }
       ]
     },

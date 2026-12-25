@@ -1,5 +1,6 @@
 import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeFotos, ListaDeMisSocios, ListaDeSucursales, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
 import type { Plano } from '../../src/app/nucleo/plano'
+import { PERMISOS_DE } from './permisos'
 import { PUB_1, PUB_2, PUB_3, SOCIO_A, SOCIO_B } from './comunes'
 
 type P<T> = Plano<T>
@@ -10,12 +11,17 @@ const bob = (monto: string) => ({ monto, moneda: 'BOB' as const })
  */
 const SIN_PROMEDIO = null as unknown as undefined
 
+type Mio = P<ListaDeMisSocios>['items'][number]
+const mio = (socioId: string, razonSocial: string, rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): Mio => ({ socioId, razonSocial, estado: 'ACTIVO', rol, plantilla: rol, permisos: PERMISOS_DE[rol], todasLasSucursales: true, sucursales: [] })
+const UNO = 'Tienda Sintética Uno'
 export const misSocios = {
-  uno: { items: [{ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol: 'ADMIN' }] } satisfies P<ListaDeMisSocios>,
-  dos: { items: [{ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol: 'ADMIN' }, { socioId: SOCIO_B, razonSocial: 'Ferretería Sintética Dos', estado: 'ACTIVO', rol: 'ATENCION' }] } satisfies P<ListaDeMisSocios>,
+  uno: { items: [mio(SOCIO_A, UNO, 'ADMIN')] } satisfies P<ListaDeMisSocios>,
+  dos: { items: [mio(SOCIO_A, UNO, 'ADMIN'), mio(SOCIO_B, 'Ferretería Sintética Dos', 'ATENCION')] } satisfies P<ListaDeMisSocios>,
   vacio: { items: [] } satisfies P<ListaDeMisSocios>,
 }
-export const conRol = (rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): P<ListaDeMisSocios> => ({ items: [{ ...misSocios.uno.items[0]!, rol }] })
+export const conRol = (rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): P<ListaDeMisSocios> => ({ items: [mio(SOCIO_A, UNO, rol)] })
+/** Un acceso a medida: el rol que ven los sistemas viejos no dice lo que la persona puede. */
+export const aMedida = (permisos: Mio['permisos'], sucursales: string[] = []): P<ListaDeMisSocios> => ({ items: [{ ...mio(SOCIO_A, UNO, 'ATENCION'), plantilla: 'A_MEDIDA', permisos, todasLasSucursales: sucursales.length === 0, sucursales }] })
 
 const producto = (publicacionId: string, titulo: string, monto: string, estado: P<ProductoDelSocio>['estado'], estadoModeracion: P<ProductoDelSocio>['estadoModeracion'], extra: Partial<P<ProductoDelSocio>> = {}): P<ProductoDelSocio> => ({
   publicacionId, titulo, texto: 'Descripción sintética del producto.', imagenUrl: null, precio: bob(monto), stock: 12, stockReservado: 2, entregaEstimadaDias: 3, categoria: 'HOGAR', estado, estadoModeracion, motivoRechazo: null, vigenteHasta: null, creadaEn: '2026-11-20T14:00:00Z', ...extra,

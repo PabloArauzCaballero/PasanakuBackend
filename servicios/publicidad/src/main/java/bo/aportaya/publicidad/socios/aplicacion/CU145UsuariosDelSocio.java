@@ -71,7 +71,7 @@ public class CU145UsuariosDelSocio {
             ContextoSesion ctx,
             boolean operador) {
         UUID id = UUID.nameUUIDFromBytes(("representante-socio:" + clave).getBytes(StandardCharsets.UTF_8));
-        var previo = tx.en(ctx, dsl -> {
+        var previo = tx.comoSistema(ctx, dsl -> {
             AccesoDelSocio quien = apoyo.quienInvita(dsl, socioId, ctx, operador);
             pedido.validar(dsl, socioId, quien, sucursales);
             var p = usuarios.porId(dsl, id);
@@ -123,7 +123,7 @@ public class CU145UsuariosDelSocio {
     /** Dos invitaciones a la vez a una persona nueva: entra una y la otra se entera (409), sin mezclar lo pedido. */
     private VinculoDelSocio vincular(ContextoSesion ctx, Function<DSLContext, VinculoDelSocio> alta) {
         try {
-            return tx.en(ctx, alta);
+            return tx.comoSistema(ctx, alta);
         } catch (RuntimeException falla) {
             if (TransaccionDeSocios.violo(falla, "uq_representante_socio_usuario")) {
                 throw yaEsUsuaria();
@@ -142,7 +142,7 @@ public class CU145UsuariosDelSocio {
      * datos de un tercero ajeno al negocio: no se escribe (y la RLS del rastro lo reserva a operadores).
      */
     public List<Usuario> listar(UUID socioId, ContextoSesion ctx, boolean operador, String ipOrigen) {
-        List<VinculoDelSocio> vinculos = tx.en(ctx, dsl -> {
+        List<VinculoDelSocio> vinculos = tx.comoSistema(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
             List<VinculoDelSocio> todos = usuarios.delSocio(dsl, socioId);
             if (operador) {
@@ -184,7 +184,7 @@ public class CU145UsuariosDelSocio {
 
     /** Un enlace nuevo para quien todavia no activo su acceso; el anterior deja de servir. */
     public Usuario reenviar(UUID socioId, UUID representanteId, String clave, ContextoSesion ctx, boolean operador) {
-        VinculoDelSocio v = tx.en(
+        VinculoDelSocio v = tx.comoSistema(
                 ctx,
                 dsl -> apoyo.tocable(dsl, socioId, representanteId, apoyo.administrador(dsl, socioId, ctx, operador)));
         if (!v.activo()) {
@@ -199,7 +199,7 @@ public class CU145UsuariosDelSocio {
             throw ErrorDeSocio.conflicto(
                     "AP-CU145-01", "Esa persona ya activo su acceso: entra con su clave y su segundo factor.");
         }
-        tx.en(ctx, dsl -> {
+        tx.comoSistema(ctx, dsl -> {
             apoyo.anotar(dsl, v.id(), "ACTUALIZACION", operador, null, "CU-145: invitacion reenviada", ctx);
             return null;
         });

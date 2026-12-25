@@ -53,7 +53,6 @@ class RolDelSocioTest {
                 .contains(
                         PermisoDelSocio.RESENAS_RESPONDER,
                         PermisoDelSocio.CHAT_ATENDER,
-                        PermisoDelSocio.SUCURSALES_VER,
                         PermisoDelSocio.ANALITICA_VER,
                         PermisoDelSocio.PERFIL_VER)
                 .doesNotContain(

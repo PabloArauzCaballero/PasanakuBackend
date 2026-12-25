@@ -29,7 +29,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Las rutas del portal que sumo el contrato 3.0.0: confirmar entregas (CU-167), sucursales (CU-168) y fotos (CU-147 6).
+ * Las rutas del portal que sumo el contrato 4.0.0: confirmar entregas (CU-167), sucursales (CU-168) y fotos (CU-147 6).
  * Aparte de {@link RutasDelPortalDelSocio} por el tope de lineas del barrido. Traduce y delega; el rol EN ese negocio lo
  * resuelve cada caso de uso.
  */

@@ -112,7 +112,7 @@ class CU168SucursalesTest extends BaseDeSocios {
         esperar(404, "AP-VAL-05", () -> cu168.editar(otroSocio, s.id(), datos("X4", PARTIDO), true, portal(ajeno)));
         esperar(404, "AP-VAL-05", () -> cu168.delPortal(socio, portal(ajeno)));
         assertThat(cu168.delPortal(socio, portal(ventas))).containsExactly(s);
-        assertThat(cu168.delPortal(socio, portal(atencion))).containsExactly(s);
+        esperar(403, "AP-CU168-01", () -> cu168.delPortal(socio, portal(atencion)));
     }
 
     @Test
@@ -155,42 +155,68 @@ class CU168SucursalesTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "Dado un usuario limitado a una sucursal · Cuando mira, edita otra o intenta abrir una nueva · Entonces ve solo la suya y recibe 404 y 403")
-    void limitadoASuSucursal() {
-        Sucursal centro = cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
-        Sucursal norte = cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin));
-        UUID ventas = limitado(socio, "VENTAS", centro.id());
-        assertThat(cu168.delPortal(socio, portal(ventas))).containsExactly(centro);
-        UUID encargada = limitado(socio, "A_MEDIDA", centro.id());
+            "rechaza a quien está limitado a una sucursal editar otra (404) o abrir una nueva (403), y le muestra solo la suya")
+    void soloLasSuyas() {
+        Sucursal suya = cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
+        Sucursal otra = cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin));
+        UUID invitado = usuario();
+        UUID vinculo = fixtura.fetchOne(
+                        "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, alcance_sucursales, registrado_por) VALUES (?, ?, 'ACTIVO', 'A_MEDIDA', 'ELEGIDAS', ?) RETURNING id",
+                        socio,
+                        invitado,
+                        admin)
+                .get(0, UUID.class);
         fixtura.execute(
-                """
-                INSERT INTO publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en)
-                SELECT id, 'SUCURSALES_GESTIONAR', usuario_id, now() FROM publicidad.representante_socio_comercial WHERE usuario_id = ?
-                """,
-                encargada);
-        assertThat(cu168.editar(socio, centro.id(), datos("Centro II", PARTIDO), true, portal(encargada))
+                "INSERT INTO publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en) SELECT ?, p, ?, now() FROM unnest(ARRAY['SUCURSALES_VER', 'SUCURSALES_GESTIONAR']) p",
+                vinculo,
+                admin);
+        fixtura.execute(
+                "INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en) VALUES (?, ?, ?, now())",
+                vinculo,
+                suya.id(),
+                admin);
+        var ctx = portal(invitado);
+        assertThat(cu168.delPortal(socio, ctx)).containsExactly(suya);
+        esperar(404, "AP-VAL-05", () -> cu168.editar(socio, otra.id(), datos("Tomada", PARTIDO), true, ctx));
+        esperar(403, "AP-CU168-01", () -> cu168.crear(socio, datos("Nueva", PARTIDO), clave(), ctx));
+        assertThat(cu168.editar(socio, suya.id(), datos("Centro 2", PARTIDO), true, ctx)
                         .nombre())
-                .isEqualTo("Centro II");
-        esperar(404, "AP-VAL-05", () -> cu168.editar(socio, norte.id(), datos("X", PARTIDO), true, portal(encargada)));
-        esperar(403, "AP-CU168-01", () -> cu168.crear(socio, datos("Y", PARTIDO), clave(), portal(encargada)));
+                .isEqualTo("Centro 2");
     }
 
     @Test
-    @DisplayName("rechaza pasar el tope de sucursales del paquete, en el servidor (409) y en la base (R-PUB-32)")
+    @DisplayName("rechaza una sucursal más que las que admite el paquete del negocio (409)")
     void topeDelPaquete() {
         fixtura.execute(
-                """
-                INSERT INTO publicidad.paquete_socio (id, codigo, nombre, descripcion, max_sucursales, incluye_chat, incluye_publicidad, incluye_importacion, todas_las_categorias, estado, creado_en, actualizado_en)
-                VALUES (?, ?, 'Una sucursal', 'Sintetico', 1, TRUE, TRUE, TRUE, TRUE, 'ACTIVO', now(), now())
-                """,
-                socio, // el mismo id sirve: es otra tabla
-                "UNA_" + SECUENCIA.incrementAndGet());
-        cu175.habilitar(socio, socio, "Prueba", clave(), sesionDe(usuario()));
+                "UPDATE publicidad.paquete_asignado_socio SET vigente_hasta = now() WHERE socio_comercial_id = ?",
+                socio);
+        UUID paquete = fixtura.fetchOne(
+                        "INSERT INTO publicidad.paquete_socio SELECT (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'codigo', 'P' || substr(gen_random_uuid()::text, 1, 8), 'max_sucursales', 1))).* FROM publicidad.paquete_socio p WHERE id = ? RETURNING id",
+                        GENERAL)
+                .get(0, UUID.class);
+        fixtura.execute(
+                "INSERT INTO publicidad.paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde) VALUES (gen_random_uuid(), ?, ?, gen_random_uuid()::text, now())",
+                socio,
+                paquete);
         cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
-        assertThatThrownBy(() -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)))
-                .isInstanceOfSatisfying(
-                        ErrorDeSocio.class, e -> assertThat(e.codigo()).isEqualTo("AP-CU175-05"));
-        assertThatThrownBy(() -> sucursal(socio)).hasMessageContaining("R-PUB-32");
+        esperar(409, "AP-CU175-05", () -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)));
+    }
+
+    @Test
+    @DisplayName("rechaza la base darle a un usuario una sucursal de otro negocio o que no existe (R-PUB-33)")
+    void sucursalDeOtroNegocio() {
+        UUID ajena = sucursalDe(socioActivoConProducto());
+        UUID vinculo = fixtura.fetchOne(
+                        "SELECT id FROM publicidad.representante_socio_comercial WHERE usuario_id = ?", admin)
+                .get(0, UUID.class);
+        for (UUID mala : List.of(ajena, UUID.randomUUID())) {
+            assertThatThrownBy(() -> fixtura.execute(
+                            "INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en) VALUES (?, ?, ?, now())",
+                            vinculo,
+                            mala,
+                            admin))
+                    .hasMessageContaining("R-PUB-33");
+        }
     }
 
     @Test

@@ -4875,6 +4875,9 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.actualizada_en IS '[NEGOCIO] Marca 
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS '[NEGOCIO] la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `sucursal_socio`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_en IS '[NEGOCIO] cuándo se confirmó la entrega con el código. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_por IS '[NEGOCIO] qué usuario del negocio la confirmó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.cancelacion_pedida_en IS '[NEGOCIO] Marca temporal o fecha de cancelacion pedida en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS '[NEGOCIO] Atributo que representa intentos de cierre en el modelo de `compra_a_aliado`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS '[NEGOCIO] Marca temporal o fecha de proximo intento en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.sucursal_socio IS '[NEGOCIO] un local de un negocio verificado, con dirección, ubicación, horario y estado.
 
 **Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.. sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`, porque sus compras la siguen nombrando (R-PUB-17).
@@ -4955,10 +4958,7 @@ COMMENT ON COLUMN publicidad.codigo_de_entrega.usado_en IS '[NEGOCIO] cuándo se
 COMMENT ON COLUMN publicidad.codigo_de_entrega.anulado_en IS '[NEGOCIO] cuándo dejó de valer porque se pidió otro. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.representante_socio_comercial IS '[NEGOCIO] el vínculo entre un usuario y el socio comercial al que representa, `ACTIVO` o `REVOCADO`, con quién lo registró.
 
-**Para qué sirve**: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.. el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
-
-- `version`: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.
-- `version_difundida`: la última versión que se avisó a los demás servicios con `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+**Para qué sirve**: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.. el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
@@ -4967,8 +4967,8 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS '[NEGOCIO] Atr
 COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS '[NEGOCIO] Atributo que representa alcance sucursales en el modelo de `representante_socio_comercial`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0. [SISTEMA] bigint, opcional.';
-COMMENT ON COLUMN publicidad.representante_socio_comercial.version_difundida IS '[NEGOCIO] la última versión que se avisó a los demás servicios con `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]). [SISTEMA] bigint, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version_difundida IS '[NEGOCIO] Atributo que representa version difundida en el modelo de `representante_socio_comercial`. [SISTEMA] integer, opcional.';
 COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] un permiso dado a un usuario `A_MEDIDA` de un negocio.
 
 **Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.. tres roles fijos obligaban a dar de más («que retire plata para que pueda cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.
@@ -4991,14 +4991,14 @@ COMMENT ON TABLE publicidad.sucursal_usuario_socio IS '[NEGOCIO] una sucursal a 
 **Para qué sirve**: que quien atiende una sucursal vea y toque solo lo de esa sucursal.. el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría falta un permiso por sucursal.
 
 - `representante_socio_comercial_id`: el vínculo limitado.
-- `sucursal_socio_id`: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.
+- `sucursal_id`: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.
 - `otorgado_por`: quién la asignó.
 - `otorgado_en`: cuándo.
 - `revocado_por`: quién la quitó.
 - `revocado_en`: cuándo; vacío mientras vale (R-PUB-33). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] el vínculo limitado. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_socio_id IS '[NEGOCIO] la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `sucursal_socio`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_id IS '[NEGOCIO] la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_por IS '[NEGOCIO] quién la asignó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_por IS '[NEGOCIO] quién la quitó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';

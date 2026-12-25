@@ -6,7 +6,7 @@ import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pa
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import { crearPermiso, SocioActivo } from '../../nucleo/socio-activo'
+import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { resumenDelHorario, type Lista, type Sucursal } from './dominio/sucursales'
@@ -57,9 +57,9 @@ export class VistaDeSucursales {
   private readonly url = crearUrlDelSocio()
   private readonly socio = inject(SocioActivo)
   readonly sucursales = httpResource<Lista>(() => this.url('/sucursales'))
-  protected readonly administra = crearPermiso('SUCURSALES_GESTIONAR', (rol) => rol === 'ADMIN')
-  /** Quien trabaja solo en algunas sucursales edita esas, pero no abre otras (AP-CU168-01). */
-  protected readonly abreNuevas = computed(() => this.administra() && this.socio.socio()?.todasLasSucursales !== false)
+  /** Quien trabaja en algunas sucursales edita las suyas; abrir una nueva es de quien trabaja en todas (CU-168). */
+  protected readonly abreNuevas = computed(() => this.administra() && this.socio.todasLasSucursales())
+  protected readonly administra = computed(() => this.socio.tiene('SUCURSALES_GESTIONAR'))
   protected readonly filas = computed<Sucursal[]>(() => (this.sucursales.hasValue() ? this.sucursales.value().items : []))
   protected readonly elegida = signal<Sucursal | null>(null)
   protected readonly editando = signal(false)
@@ -68,7 +68,7 @@ export class VistaDeSucursales {
   protected readonly porId = (s: Sucursal): string => s.sucursalId
   protected readonly resumen = resumenDelHorario
   protected readonly mensajeVacio = computed(() =>
-    this.administra()
+    this.abreNuevas()
       ? 'Todavía no cargaste sucursales. Sin una, tus productos no aparecen por cercanía y el cliente no sabe dónde retirar.'
       : 'Tu negocio todavía no cargó sucursales. Pedíselo a quien lo administra.',
   )

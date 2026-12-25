@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS publicidad.compra_a_aliado (
   sucursal_socio_id                  UUID,
   entregada_en                       TIMESTAMPTZ,
   entregada_por                      UUID,
+  cancelacion_pedida_en              TIMESTAMPTZ,
+  intentos_de_cierre                 INTEGER,
+  proximo_intento_en                 TIMESTAMPTZ,
   CONSTRAINT pk_compra_a_aliado PRIMARY KEY (id),
   CONSTRAINT ck_compra_a_aliado_monto CHECK (monto > 0),
   CONSTRAINT ck_compra_a_aliado_estado CHECK (estado IN ('ENTREGA_CONFIRMADA', 'LIBERADA', 'PAGADA', 'PAGO_FALLIDO', 'PENDIENTE_RETENCION', 'RECHAZADA', 'RETENIDA'))

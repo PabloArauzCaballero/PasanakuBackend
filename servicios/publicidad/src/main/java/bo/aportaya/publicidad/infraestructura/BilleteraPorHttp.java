@@ -8,7 +8,6 @@ import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
 import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -34,8 +33,8 @@ import org.springframework.web.client.RestClientResponseException;
  * una retencion de compra).
  *
  * <p>FALLBACK declarado (falla cerrado): red caida, timeout, circuito abierto, 5xx, sin credencial o cuerpo ilegible →
- * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; cualquier
- * otro 4xx → {@code RECHAZADA}. Solo identificadores en la bitacora (regla 90.2.1).
+ * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; 422 AP-CU13-12 y
+ * AP-CU13-13 → la compra no se confirmo con el segundo factor; cualquier otro 4xx → {@code RECHAZADA}. Solo identificadores en la bitacora (regla 90.2.1).
  */
 @Component
 public class BilleteraPorHttp implements BilleteraDeCompras {
@@ -74,27 +73,25 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
     }
 
     @Override
-    public Respuesta retener(
-            UUID cuentaBilleteraId,
-            BigDecimal monto,
-            String moneda,
-            UUID compraId,
-            OffsetDateTime expiraEn,
-            String clave) {
+    public Respuesta retener(Apartado a, String clave) {
         Map<String, Object> cuerpo = new java.util.LinkedHashMap<>(Map.of(
-                "cuentaBilleteraId", cuentaBilleteraId.toString(),
-                "monto", Map.of("monto", monto.toPlainString(), "moneda", moneda),
+                "cuentaBilleteraId", a.cuentaBilleteraId().toString(),
+                "monto", Map.of("monto", a.monto().toPlainString(), "moneda", a.moneda()),
                 "motivo", "COMPRA_A_ALIADO",
                 "referenciaTipo", "COMPRA_A_ALIADO",
-                "referenciaId", compraId.toString(),
-                "expiraEn", expiraEn.toString()));
+                "referenciaId", a.compraId().toString(),
+                "expiraEn", a.expiraEn().toString()));
+        Map<String, Object> confirmacion = new java.util.LinkedHashMap<>(
+                Map.of("publicacionId", a.publicacionId().toString(), "claveDeCompra", a.claveDeCompra()));
+        a.evidenciaMfa().ifPresent(e -> confirmacion.put("evidenciaMfa", e));
+        cuerpo.put("confirmacionDeCompra", confirmacion);
         Optional<UUID> socio;
         try {
-            socio = socioDeLaCompra.de(compraId);
+            socio = socioDeLaCompra.de(a.compraId());
         } catch (RuntimeException noSePudoLeer) {
             // Falla cerrado (R0-641 #9, regla 91): sin saber si la compra es de un socio, nucleo atribuiria el dinero a
             // OBLIGACION_ALIADOS y no a la cuenta del socio. No se retiene; CU-139 compensa como ante nucleo caido.
-            BITACORA.warn("retencion no pedida: no se pudo leer el socio de la compra {}", compraId);
+            BITACORA.warn("retencion no pedida: no se pudo leer el socio de la compra {}", a.compraId());
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
         socio.ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
@@ -187,6 +184,11 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         }
     }
 
+    private static boolean pasajero(RestClientResponseException respondio) {
+        int estado = respondio.getStatusCode().value();
+        return estado == 401 || estado == 408 || estado == 429;
+    }
+
     /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */
     static Resultado clasificar(RestClientResponseException respondio) {
         String codigo = "";
@@ -195,11 +197,20 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                     .path("codigo")
                     .asText("");
         } catch (Exception ilegible) {
-            return Resultado.RECHAZADA;
+            return pasajero(respondio) ? Resultado.NO_DISPONIBLE : Resultado.RECHAZADA;
+        }
+        if (pasajero(respondio)) {
+            return Resultado.NO_DISPONIBLE;
         }
         return switch (codigo) {
+            // Tarifas no le contesto a nucleo, o nucleo no reconocio a este servicio: se arregla del otro lado y la
+            // misma
+            // operacion despues sale bien. Cerrarla como rechazo dejaba al negocio sin cobrar para siempre.
+            case "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
             case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
             case "AP-CU13-03" -> Resultado.YA_CERRADA;
+            case "AP-CU13-12" -> Resultado.SIN_CONFIRMACION;
+            case "AP-CU13-13" -> Resultado.CONFIRMACION_INVALIDA;
             default -> Resultado.RECHAZADA;
         };
     }

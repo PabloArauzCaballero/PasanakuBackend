@@ -57,14 +57,17 @@ aportaya:
       guardados-por-persona: 500
     # CU-167: el codigo de un solo uso con el que quien compro autoriza la entrega.
     entrega:
-      # Secreto con el que se protege la huella del codigo (regla 90.2.9), de 32 caracteres o mas. Vacio = sin codigos: no se
-      # emiten ni se confirman entregas (503, falla cerrado). Sin valor por omision (regla 90.3.4): el compose lo carga siempre.
+      # Secreto con el que se protege la huella del codigo (regla 90.2.9), de 32 caracteres o mas. Vacio = en production no arranca;
+      # fuera de ella no se emiten ni se confirman entregas (503, falla cerrado). Sin valor por omision (regla 90.3.4): el compose lo carga siempre.
       pepper: ${PUBLICIDAD_ENTREGA_PEPPER}
       vigencia: PT10M               # tope de NIST SP 800-63B-4 para un secreto corto entregado por otro medio
       intentos: 5
       # Pagos de entregas confirmadas con nucleo caido: cada cuanto se miran y desde que antiguedad.
       reintento-intervalo: PT1M
       reintento-antiguedad: PT1M
+      # Cada fallo duplica la espera de ESA compra hasta este tope; desde tantos intentos se avisa como error.
+      reintento-espera-maxima: PT30M
+      reintento-avisar-desde: 8
     # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
     # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
     # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la

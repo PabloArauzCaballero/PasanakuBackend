@@ -359,8 +359,7 @@ package "Creatividad y moderacion" {
     - alcanceSucursales: String <<TODAS | ELEGIDAS>>
     - registradoPor: UUID
     - creadoEn: DateTime
-    - version: Long
-    - versionDifundida: Long
+    - version: Integer
   }
 
   class PermisoUsuarioSocio {
@@ -835,6 +834,9 @@ entity "compra_a_aliado" as compali {
   # sucursal_socio_id : UUID <<FK, IDX, NULL>>
   entregada_en : TIMESTAMPTZ <<NULL>>
   # entregada_por : UUID <<FK, NULL>>
+  cancelacion_pedida_en : TIMESTAMPTZ <<NULL>>
+  intentos_de_cierre : INTEGER <<NULL>>
+  proximo_intento_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {
@@ -896,8 +898,8 @@ entity "representante_socio_comercial" as repsoc {
   alcance_sucursales : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
-  version : BIGINT <<NULL>>
-  version_difundida : BIGINT <<NULL>>
+  version : INTEGER <<NULL>>
+  version_difundida : INTEGER <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -915,7 +917,7 @@ entity "sucursal_usuario_socio" as sucusu {
   * id : UUID <<PK>>
   --
   # representante_socio_comercial_id : UUID <<FK, IDX>>
-  # sucursal_socio_id : UUID <<FK, IDX>>
+  sucursal_id : UUID <<polimorfica, IDX>>
   # otorgado_por : UUID <<FK>>
   otorgado_en : TIMESTAMPTZ
   # revocado_por : UUID <<FK, NULL>>
@@ -1232,7 +1234,6 @@ paqsoc ||--o{ paqcat : "admite"
 catcom ||--o{ paqcat : "se vende en"
 repsoc ||--o{ perusu : "puede"
 repsoc ||--o{ sucusu : "trabaja en"
-sucsoc ||--o{ sucusu : "tiene asignado a"
 sociocom ||--o{ impcat : "carga"
 sociocom ||--o{ sucsoc : "atiende en"
 sucsoc ||--o{ compali : "se retira en"
@@ -1311,8 +1312,7 @@ end note
 
 note bottom of sucusu
   E7: las sucursales de un usuario con alcance ELEGIDAS.
-  La base exige que la sucursal sea del mismo negocio que
-  el usuario (R-PUB-33).
+  Cada una es una sucursal de su mismo negocio (R-PUB-33).
 end note
 
 note bottom of benfin

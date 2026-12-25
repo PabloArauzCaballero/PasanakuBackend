@@ -48,7 +48,7 @@
 |---|---|---|
 | D1 | ¿El stock es por sucursal? | No: toda sucursal activa entrega todos los productos del negocio |
 | D2 | ¿Es obligatorio elegir sucursal? | No: si no se elige, se coordina por chat (no rompe la app actual) |
-| D3 | ¿Quién confirma en el mostrador? | `ADMIN` y `VENTAS`; `ATENCION` no, porque libera dinero |
+| D3 | ¿Quién confirma en el mostrador? | Quien tenga `VENTAS_ENTREGAR` en esa sucursal: `ADMIN` y `VENTAS`; `ATENCION` no, porque libera dinero |
 | D4 | ¿Qué pasa si el negocio entrega y el cliente no muestra el código? | Queda sin definir: hoy vence a los 7 días y vuelve al cliente. Hace falta un camino de disputa (regla 91.4) |
 | D5 | ¿Fotos reales de producto para la demo? | Se usan las ilustraciones 3D propias que ya están en el repositorio, con su licencia. Bajarlas de un tercero al sembrar era frágil (Wikimedia respondió 429) |
 
@@ -62,7 +62,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato `publicidad.yaml` 3.0.0 | genera interfaz y clientes sin error | `./gradlew :servicios:publicidad:openApiGenerate` → éxito | HECHO |
+| H1.S1.M1 | Contrato `publicidad.yaml` 4.0.0 (encima de la 3.0.0 de E7) | genera interfaz y clientes sin error | `./gradlew :servicios:publicidad:openApiGenerate` → éxito | HECHO |
 | H1.S1.M2 | Tablas `sucursal_socio`, `publicacion_imagen`, `publicacion_guardada`, `codigo_de_entrega` y columnas de la compra | esquema aplicado dos veces sin error | `psql -f sql/aplicar.sql` ×2 → 0 | HECHO |
 | H1.S1.M3 | Restricciones R-PUB-17 a R-PUB-21 y RLS (F3, F4) | la base rechaza lo prohibido | prueba de rechazos → verde | HECHO |
 | H1.S1.M4 | CU-167, CU-168, CU-169 y actualización de CU-139/140/147 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
@@ -99,7 +99,7 @@
 
 ## H4 — Portal del proveedor
 **CA:** Dado un usuario de ventas, cuando el cliente muestra su código, entonces confirma la entrega y ve el pago.
-**DoD:** lint, unitarios, axe, E2E simulado y capturas miradas en 3 anchos y 2 temas. **Estado:** A MEDIAS (H4.S2.M3)
+**DoD:** lint, unitarios, axe, E2E simulado y capturas miradas en 3 anchos y 2 temas. **Estado:** HECHO
 
 ### H4.S1 — Vistas
 **CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -111,16 +111,55 @@
 | H4.S1.M3 | Fotos del producto | subir, ordenar y quitar | `ng test --include '**/productos/**'` → verde | HECHO |
 | H4.S1.M4 | Chat con clientes montado | ADMIN y ATENCIÓN lo ven; VENTAS no | `ng test --include '**/layout/**'` + build → verde | HECHO |
 | H4.S1.M5 | Prueba visual | 3 anchos × 2 temas, consola sin errores | `playwright test capturas` → revisadas | HECHO |
-| H4.S1.M6 | Agregada: avisar quién representa a cada negocio (F9), sin lo cual la bandeja del chat responde siempre 404 | el aviso repetido o viejo no cambia la réplica | `integrationTest --tests '*CU145*'` (publicidad) y `--tests '*CU155*'` (conversaciones) → verde | HECHO |
+| H4.S1.M6 | Agregada: avisar quién representa a cada negocio (F9), sin lo cual la bandeja del chat responde siempre 404 | el aviso repetido o viejo no cambia la réplica | `integrationTest --tests '*CU145*'` (publicidad) y `--tests '*CU155*'` (conversaciones) → verde | DESCARTADO: pasó a E7 (evento) y E5 (consumidor) por decisión de la orquestadora; el código quedó en 43cd9caa0 |
 
 ### H4.S2 — Despliegue y demostración
-**CA:** el portal arranca en su contenedor y las fotos de demostración cargan. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS (H4.S2.M3)
+**CA:** el portal arranca en su contenedor y las fotos de demostración cargan. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H4.S2.M1 | Dockerfile y nginx del portal | la imagen responde 200 y reenvía `/api/` | `docker build` + `curl` → 200 | HECHO |
 | H4.S2.M2 | Portal en el compose generado | regenerar no deja diferencias | `python3 scripts/generar_compose.py --coolify` + `test_generar_compose.py` → verde | HECHO |
-| H4.S2.M3 | Demostración sintética con fotos y licencia | la segunda siembra no inserta nada y cada foto responde 200 | siembra ×2 + `curl` → 200 | A MEDIAS |
+| H4.S2.M3 | Demostración sintética con fotos y licencia | la segunda siembra no inserta nada y cada foto responde 200 | siembra ×2 + `curl` → 200 | HECHO |
+
+## H6 — Correcciones de la revisión independiente (R2) y segunda confirmación
+**CA:** ningún P0 ni P1 de R2 abierto en esta rama. **DoD:** una prueba por hallazgo que falla sin el arreglo (`evidencia/contraprueba-r2.txt`). **Estado:** A MEDIAS (falta M12)
+
+### H6.S1 — Compra, entrega y tienda
+**CA:** ver H6. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | P0 · la evidencia de la compra viaja a núcleo sin guardarse | sin ella, vencida, ajena o con otro importe: 422 y sin saldo apartado | `integrationTest --tests '*CU139Confirmacion*'` → verde | HECHO |
+| H6.S1.M2 | P1-2 · una compra trabada no frena a las demás | la sana se paga; la trabada espera 1, 2, 4 minutos | `integrationTest --tests '*ComprasAMedias*'` → verde | HECHO |
+| H6.S1.M3 | P1-3 · una compra pendiente sin respuesta se cierra | vuelve el stock una vez | mismo comando → verde | HECHO |
+| H6.S1.M4 | P1-4 · repetir una compra rechazada | el mismo 422, no un 201 | `--tests '*CU139Confirmacion*'` → verde | HECHO |
+| H6.S1.M5 | P1-5 · la ruta vieja pide lo mismo que el portal | ATENCION recibe 403 en las dos | `--tests '*CU167QuienConfirma*'` → verde | HECHO |
+| H6.S1.M6 | P2-7 · cancelar contra confirmar | con la cancelación pedida no se entrega; motivo real | `--tests '*ComprasAMedias*'` → verde | HECHO |
+| H6.S1.M7 | P2-8 · fotos de lo retirado o suspendido | dejan de servirse | `--tests '*CU140SoloVerificados*'` → verde | HECHO |
+| H6.S1.M8 | P2-9 · bomba de imagen | se rechaza por la cabecera, y lo que no abre también | `test --tests '*MedidasDeImagen*'` → verde | HECHO |
+| H6.S1.M9 | P2-11 · código y claves solo para el sistema | con la sesión de la persona se leen 0 filas | `--tests '*CU140SoloVerificados*'` → verde | HECHO |
+| H6.S1.M10 | P2-12 · solo vende un negocio verificado | sin expediente aprobado no se muestra ni se le compra | mismo comando → verde | HECHO |
+| H6.S1.M11 | En producción no arranca sin `PUBLICIDAD_ENTREGA_PEPPER` | el proceso termina con error que nombra la variable | arranque del jar con `production` → salida 1 | HECHO |
+| H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: probado contra un doble en los tres niveles; falta que E1 suba su código |
+| H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
+| H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
+| H6.S1.M15 | Métrica de compras trabadas para la alarma de Operaciones | cuenta las que ya no se arreglan solas | `--tests '*ComprasAMedias*'` → verde | HECHO |
+
+## H7 — Permisos por acción y sucursal, sobre el trabajo de E7
+**CA:** quien está limitado a una sucursal no ve ni confirma ventas de otra. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H7.S1 — Integración
+**CA:** ver H7. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Integrar la rama de E7 y renumerar a CU-167/168/169 | sin conflictos y con los verificadores en verde | `verificar_boveda.py` y los otros cuatro → salida 0 | HECHO |
+| H7.S1.M2 | Ventas y entregas por permiso y sucursal | la de otra sucursal: no aparece y da 404 | `--tests '*CU167QuienConfirma*'` → verde | HECHO |
+| H7.S1.M3 | Sucursales por permiso, con el tope del paquete | 404 la ajena, 403 abrir otra, 409 pasar el tope | `--tests '*CU168Sucursales*'` → verde | HECHO |
+| H7.S1.M4 | Productos y fotos por permiso puntual | ver, editar y publicar se piden por separado | `--tests '*CU147*' --tests '*CU144*'` → verde | HECHO |
+| H7.S1.M5 | El portal decide por permisos y abre `/acceso/invitacion` | un acceso a medida entra a lo suyo; sin permisos no abre nada | `yarn test` + `playwright test` → verde | HECHO |
+| H7.S1.M6 | Dividir el PR: servidor primero, portal después | dos PR, cada uno con su commit revisado | `gh api .../pulls` → dos abiertos | DESCARTADO: la orquestadora decidió un PR único, con lo de E7 adentro |
 
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -136,6 +175,9 @@
 ## Cambios al plan durante la ejecución
 - Ningún servicio tiene permiso de borrar: quitar una foto o un guardado es una baja lógica (`quitada_en`), no un `DELETE`.
 - Se agregó H4.S1.M6 (F9) y la restricción R-PUB-22. Tocó dos clases y un puerto de `servicios/conversaciones`, con aviso a la orquestadora.
+- El aviso de miembros (F9) y R-PUB-22 salieron de esta rama: los hacen E7 y E5.
+- Se agregaron H6 y H7 por la revisión de R2, la decisión del usuario sobre el segundo factor y el modelo de permisos de E7.
+- ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 
 ## Riesgos y bloqueos previstos

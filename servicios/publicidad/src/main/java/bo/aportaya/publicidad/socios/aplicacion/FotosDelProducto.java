@@ -8,6 +8,7 @@ import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.FotoDelProducto;
 import bo.aportaya.publicidad.socios.dominio.ImagenSinMetadatos;
+import bo.aportaya.publicidad.socios.dominio.MedidasDeImagen;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.infraestructura.FotosDelProductoRepositorio;
@@ -64,8 +65,10 @@ public class FotosDelProducto {
         return TipoRealDeArchivo.de(datos)
                 .filter(IMAGENES::contains)
                 .flatMap(tipo -> ImagenSinMetadatos.de(datos, tipo).map(limpia -> new Archivo(limpia, tipo)))
-                .orElseThrow(
-                        () -> new ErrorDeNegocio(CodigoError.de(147, 5), "La imagen tiene que ser JPEG, PNG o WebP."));
+                .filter(a -> MedidasDeImagen.admite(a.datos(), a.tipo()))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(147, 5),
+                        "La imagen tiene que ser un JPEG, PNG o WebP que se pueda abrir, de hasta 25 megapixeles."));
     }
 
     public List<FotoDelProducto> listar(UUID socioId, UUID publicacionId, ContextoSesion ctx, boolean operador) {

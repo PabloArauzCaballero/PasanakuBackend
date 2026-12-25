@@ -78,7 +78,7 @@ for (const v of VIEWPORTS) {
       await abrir('decision', /Todavía faltan datos o documentos/)
       await abrir('paquete', /cuando el expediente está aprobado/, 'paso-paquete-bloqueado')
       for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo })
-      Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })
+      Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, beneficiarios: estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'DESCARTADA' })), cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })
       await abrir('paquete', 'Sintético de prueba')
       estado.paquete = { paqueteId: PAQUETE.paqueteId, codigo: PAQUETE.codigo, nombre: PAQUETE.nombre }
       estado.usuarios = [

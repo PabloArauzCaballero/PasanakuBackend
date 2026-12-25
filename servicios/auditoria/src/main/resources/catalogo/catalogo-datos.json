@@ -200,8 +200,8 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 380,
-   "relaciones": 80,
+   "columnas": 383,
+   "relaciones": 79,
    "appendOnly": 5,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
@@ -83115,7 +83115,10 @@
    "reglas": [
     "ck_compra_a_aliado_moneda",
     "ck_compra_a_aliado_retenida",
-    "ix_compra_a_aliado_pendientes"
+    "ix_compra_a_aliado_pendientes",
+    "ck_compra_a_aliado_cancelacion",
+    "ck_compra_a_aliado_intentos",
+    "ix_compra_a_aliado_cancelandose"
    ],
    "columnas": [
     {
@@ -83309,6 +83312,36 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "cancelacion_pedida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cancelacion pedida en compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "intentos_de_cierre",
+     "tipo": "INTEGER",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa intentos de cierre en el modelo de compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proximo_intento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de proximo intento en compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -83407,7 +83440,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -87390,7 +87423,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "el vínculo entre un usuario y el socio comercial al que representa, ACTIVO o REVOCADO, con quién lo registró.\n\nPara qué sirve: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.",
-    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.\n\n- version: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.\n- version_difundida: la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]])."
+    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro."
    },
    "reglas": [
     "uq_representante_socio_usuario",
@@ -87485,22 +87518,22 @@
     },
     {
      "nombre": "version",
-     "tipo": "BIGINT",
+     "tipo": "INTEGER",
      "nulable": true,
      "pk": false,
-     "negocio": "sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.",
-     "origenNegocio": "ficha",
-     "sistema": "BIGINT, opcional.",
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "version_difundida",
-     "tipo": "BIGINT",
+     "tipo": "INTEGER",
      "nulable": true,
      "pk": false,
-     "negocio": "la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]).",
-     "origenNegocio": "ficha",
-     "sistema": "BIGINT, opcional.",
+     "negocio": "Atributo que representa version difundida en el modelo de representante_socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -89027,20 +89060,10 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
-     },
-     {
-      "columna": "sucursal_socio_id",
-      "tabla": "sucursal_usuario_socio",
-      "esquema": "publicidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_sucursal_usuario_socio_sucursal_socio_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de socio_comercial. La referencian compra_a_aliado, sucursal_usuario_socio. Reglas nombradas: ck_sucursal_socio_ubicacion, ck_sucursal_socio_horario, uq_sucursal_socio_nombre, ix_sucursal_socio_ubicacion.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de socio_comercial. La referencian compra_a_aliado. Reglas nombradas: ck_sucursal_socio_ubicacion, ck_sucursal_socio_horario, uq_sucursal_socio_nombre, ix_sucursal_socio_ubicacion.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,
@@ -89077,7 +89100,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "una sucursal a la que se limita un usuario con alcance_sucursales = ELEGIDAS.\n\nPara qué sirve: que quien atiende una sucursal vea y toque solo lo de esa sucursal.",
-    "porQue": "el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría falta un permiso por sucursal.\n\n- representante_socio_comercial_id: el vínculo limitado.\n- sucursal_socio_id: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.\n- otorgado_por: quién la asignó.\n- otorgado_en: cuándo.\n- revocado_por: quién la quitó.\n- revocado_en: cuándo; vacío mientras vale (R-PUB-33)."
+    "porQue": "el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría falta un permiso por sucursal.\n\n- representante_socio_comercial_id: el vínculo limitado.\n- sucursal_id: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.\n- otorgado_por: quién la asignó.\n- otorgado_en: cuándo.\n- revocado_por: quién la quitó.\n- revocado_en: cuándo; vacío mientras vale (R-PUB-33)."
    },
    "reglas": [
     "uq_sucursal_usuario_socio_vigente",
@@ -89107,16 +89130,14 @@
      "esquemaReferencia": "publicidad"
     },
     {
-     "nombre": "sucursal_socio_id",
+     "nombre": "sucursal_id",
      "tipo": "UUID",
      "nulable": false,
      "pk": false,
-     "referencia": "sucursal_socio",
      "negocio": "la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.",
      "origenNegocio": "ficha",
-     "sistema": "UUID, obligatoria, referencia a sucursal_socio, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "publicidad"
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "otorgado_por",
@@ -89176,16 +89197,6 @@
       "obligatoria": true
      },
      {
-      "columna": "sucursal_socio_id",
-      "tabla": "sucursal_socio",
-      "esquema": "publicidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_sucursal_usuario_socio_sucursal_socio_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "otorgado_por",
       "tabla": "usuario",
       "esquema": "identidad",
@@ -89208,7 +89219,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, representante_socio_comercial, sucursal_socio. Reglas nombradas: uq_sucursal_usuario_socio_vigente, ck_sucursal_usuario_socio_revocacion.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, representante_socio_comercial. Reglas nombradas: uq_sucursal_usuario_socio_vigente, ck_sucursal_usuario_socio_revocacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

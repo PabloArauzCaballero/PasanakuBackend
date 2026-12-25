@@ -1,7 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
@@ -13,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Service;
 
@@ -56,26 +54,26 @@ public class VentasDelSocio {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.comoSistema(ctx, dsl -> {
-            AccesoDelSocio acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
             List<VentaDelSocio> filas = dsl.fetch(
                             VENTAS
                                     + """
-                               AND (?::text IS NULL OR v.sucursal_socio_id::text = ANY (string_to_array(?, ',')))
                                AND (?::text IS NULL
                                     OR (? = 'CANCELADA' AND v.estado = 'LIBERADA' AND v.motivo_cierre = 'CANCELADA')
                                     OR (? = 'VENCIDA' AND v.estado = 'LIBERADA'
                                         AND v.motivo_cierre IS DISTINCT FROM 'CANCELADA')
                                     OR v.estado = ?)
+                               AND (? OR v.sucursal_socio_id = ANY (?::uuid[]))
                                AND (?::timestamptz IS NULL OR (v.creada_en, v.id) < (?::timestamptz, ?::uuid))
                              ORDER BY v.creada_en DESC, v.id DESC LIMIT ?
                             """,
                             socioId,
-                            soloEn(acceso),
-                            soloEn(acceso),
                             estado,
                             estado,
                             estado,
                             estado,
+                            acceso.todasLasSucursales(),
+                            acceso.sucursales().toArray(UUID[]::new),
                             desde.map(Cursor::marca).orElse(null),
                             desde.map(Cursor::marca).orElse(null),
                             desde.map(Cursor::id).orElse(null),
@@ -91,39 +89,19 @@ public class VentasDelSocio {
         });
     }
 
-    /** Una venta del negocio, para quien confirma entregas (el rol lo decide {@link RolesDelSocio}, igual que en la lista). */
+    /** Una venta del negocio, con la misma regla que la lista: permiso y sucursal. */
     public VentaDelSocio una(UUID socioId, UUID compraId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
-            exigirEnSuSucursal(dsl, socioId, compraId, PermisoDelSocio.VENTAS_VER, "AP-CU150-02", ctx);
-            return dsl.fetchOptional(VENTAS + " AND v.id = ?::uuid", socioId, compraId)
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
+            return dsl.fetchOptional(
+                            VENTAS + " AND v.id = ?::uuid AND (? OR v.sucursal_socio_id = ANY (?::uuid[]))",
+                            socioId,
+                            compraId,
+                            acceso.todasLasSucursales(),
+                            acceso.sucursales().toArray(UUID[]::new))
                     .map(VentasDelSocio::venta)
                     .orElseThrow(ErrorDeSocio::noEncontrado);
         });
-    }
-
-    /**
-     * El permiso y la sucursal de ESA venta: quien trabaja solo en algunas no ve ni toca las de otra, ni las que se coordinan
-     * con el negocio (sin sucursal). 404, igual que si no existiera.
-     */
-    void exigirEnSuSucursal(
-            DSLContext dsl, UUID socioId, UUID compraId, PermisoDelSocio permiso, String codigo, ContextoSesion ctx) {
-        AccesoDelSocio acceso = roles.exigir(dsl, socioId, ctx, false, permiso, codigo);
-        if (!acceso.todasLasSucursales()) {
-            UUID sucursal = dsl.fetchOptional(
-                            "SELECT sucursal_socio_id FROM publicidad.compra_a_aliado WHERE id = ?::uuid", compraId)
-                    .map(f -> f.get(0, UUID.class))
-                    .orElse(null);
-            if (sucursal == null || !acceso.alcanza(sucursal)) {
-                throw ErrorDeSocio.noEncontrado();
-            }
-        }
-    }
-
-    /** Las sucursales a las que se limita, como lista; {@code null} es todas. */
-    private static String soloEn(AccesoDelSocio acceso) {
-        return acceso.todasLasSucursales()
-                ? null
-                : acceso.sucursales().stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","));
     }
 
     private static VentaDelSocio venta(Record r) {

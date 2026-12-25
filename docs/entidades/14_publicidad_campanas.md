@@ -270,12 +270,6 @@ recibe 404.
 **Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
 confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
-- `version`: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa
-  regla: vale 0.
-- `version_difundida`: la última versión que se avisó a los demás servicios con
-  `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio
-  ([[ADR-070 Servicio conversaciones]]).
-
 ## Tienda: categorías, reseñas y sugerencias
 
 Marketplace Ola 1 (decisiones de Pablo del 2026-12-05, `docs/trabajo/2026-12-05-marketplace-socios/DECISIONES.md`):
@@ -526,7 +520,7 @@ cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo 
 falta un permiso por sucursal.
 
 - `representante_socio_comercial_id`: el vínculo limitado.
-- `sucursal_socio_id`: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.
+- `sucursal_id`: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.
 - `otorgado_por`: quién la asignó.
 - `otorgado_en`: cuándo.
 - `revocado_por`: quién la quitó.

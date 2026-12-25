@@ -120,6 +120,7 @@ public class PaquetesDeSocioRepositorio {
                 .get(0, Integer.class);
     }
 
+    /** Como sistema: una persona del negocio solo ve su propio vinculo, y contaria un solo usuario. */
     public Optional<PaqueteDeSocio.Vigente> vigente(DSLContext dsl, UUID socioId) {
         return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         """

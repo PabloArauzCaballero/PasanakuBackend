@@ -15,8 +15,8 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 
 ## Actores y disparador
 
-- **Actor principal:** un usuario `ADMIN` del socio (crea y edita).
-- **Actores secundarios:** `VENTAS` y `ATENCION` (miran) y el participante (elige al comprar).
+- **Actor principal:** un usuario del socio con `SUCURSALES_GESTIONAR` (la plantilla `ADMIN` lo tiene).
+- **Actores secundarios:** quien tiene `SUCURSALES_VER`, como `VENTAS` (mira las que le tocan), y el participante (elige al comprar).
 - **Disparador:** «Sucursales» en el portal; «Dónde retirar» en la tienda.
 
 ## Precondiciones
@@ -38,11 +38,11 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 | 1a | Un tramo cierra antes de abrir, o dos tramos del mismo día se pisan | 422 `AP-CU168-02`, con el tramo |
 | 1b | Ya tiene una sucursal con ese nombre | 409 `AP-CU168-03` |
 | 1c | Ya tiene 100 sucursales | 422 `AP-CU168-04` |
+| 1e | Llegó al máximo de su paquete | 409 `AP-CU175-05`, con el tope |
+| 1f | Quien crea está limitado a unas sucursales | 403 `AP-CU168-01`: solo edita las suyas |
 | 1d | La misma clave repetida | La misma sucursal, sin otra fila |
 | 2a | Quien no tiene el permiso `SUCURSALES_GESTIONAR` (`VENTAS` o `ATENCION`) intenta crear o editar | 403 `AP-CU168-01` |
-| 2b | Quien trabaja solo en algunas sucursales (CU-145) mira, edita otra o abre una nueva | Ve solo las suyas · 404 · 403 `AP-CU168-01` |
-| 2c | El paquete del negocio ya no admite otra sucursal (CU-175) | 409 `AP-CU175-05` y `R-PUB-32` en la base |
-| 2b | La sucursal es de otro negocio | 404 |
+| 2b | La sucursal es de otro negocio, o no le toca a ese usuario | 404 |
 | 2c | Se desactiva una con compras pendientes | Deja de ofrecerse; esas compras la conservan |
 | 3a | El negocio no está `ACTIVO` | 404 igual que si no existiera |
 
@@ -52,7 +52,7 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 
 ## Contrato · `openapi/publicidad.yaml`
 
-Publicidad 3.0.0: `listarSucursalesDeSocio` (`PARTICIPANTE`), `listarSucursalesDelPortal`,
+Publicidad 4.0.0: `listarSucursalesDeSocio` (`PARTICIPANTE`), `listarSucursalesDelPortal`,
 `crearSucursal` y `editarSucursal` (`PORTAL_SOCIO`).
 
 ```ts
@@ -82,7 +82,7 @@ export const ErroresCU168 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `ROL_INSUFICIENTE` | Quien pide no es `ADMIN` del negocio |
+| `ROL_INSUFICIENTE` | Quien pide no tiene el permiso, o está limitado a unas sucursales y quiere abrir otra |
 | `HORARIO_INVALIDO` | Un tramo no cierra después de abrir, o dos del mismo día se pisan |
 | `NOMBRE_REPETIDO` | El negocio ya tiene una sucursal con ese nombre |
 | `LIMITE_DE_SUCURSALES` | El negocio llegó a 100 sucursales |
@@ -100,7 +100,7 @@ export const ErroresCU168 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| — | — | `PORTAL_SOCIO` + `ADMIN` (escribe) · cualquier rol del socio o `PARTICIPANTE` (lee) |
+| — | — | `PORTAL_SOCIO` + `SUCURSALES_GESTIONAR` (escribe) · `SUCURSALES_VER` o `PARTICIPANTE` (lee) |
 
 ## Interfaz
 
@@ -129,10 +129,6 @@ Entonces recibe 422 AP-CU168-02 y no se guarda nada
 Dada una sucursal que pasa a INACTIVA
 Cuando alguien intenta comprar para retirar ahí
 Entonces la compra se rechaza y las compras anteriores la conservan
-
-Dado un usuario limitado a una sucursal
-Cuando mira, edita otra o intenta abrir una nueva
-Entonces ve solo la suya y recibe 404 y 403
 
 Dado un usuario VENTAS o un ADMIN de otro negocio
 Cuando intenta editar la sucursal

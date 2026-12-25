@@ -46,6 +46,8 @@ public class CU147ProductosDelSocio {
     private static final Map<String, String> DESTINO =
             Map.of("PUBLICAR", "PUBLICADA", "PAUSAR", "PAUSADA", "REANUDAR", "PUBLICADA", "RETIRAR", "RETIRADA");
 
+    private static final String SIN_PERMISO = "AP-CU147-04";
+
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
     private final ProductosDelSocioRepositorio productos;
@@ -81,7 +83,7 @@ public class CU147ProductosDelSocio {
         int n = Cursor.limite(limite, 20, 100);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.en(ctx, dsl -> {
-            exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_VER);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_VER, SIN_PERMISO);
             var filas = productos.listar(
                     dsl,
                     socioId,
@@ -104,7 +106,7 @@ public class CU147ProductosDelSocio {
         UUID publicacion = UUID.nameUUIDFromBytes(("producto-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         UUID pieza = UUID.nameUUIDFromBytes(("pieza-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return tx.en(ctx, dsl -> {
-            exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             var previo = productos.deSocio(dsl, socioId, publicacion);
             if (previo.isPresent()) {
                 return previo.get(); // la misma clave: el mismo producto
@@ -131,7 +133,7 @@ public class CU147ProductosDelSocio {
     public ProductoDelSocio editar(UUID socioId, UUID publicacionId, Datos d, ContextoSesion ctx, boolean op) {
         validarEdicion(d);
         return tx.en(ctx, dsl -> {
-            exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("RETIRADA".equals(p.estado())) {
                 throw transicionNoAdmitida();
@@ -157,7 +159,7 @@ public class CU147ProductosDelSocio {
 
     public ProductoDelSocio imagen(UUID socioId, UUID publicacionId, byte[] datos, ContextoSesion ctx, boolean op) {
         tx.en(ctx, dsl -> {
-            exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("RETIRADA".equals(p.estado())) {
                 throw transicionNoAdmitida();
@@ -185,7 +187,7 @@ public class CU147ProductosDelSocio {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Accion desconocida.", Map.of("campo", "accion"));
         }
         return tx.en(ctx, dsl -> {
-            exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_PUBLICAR);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_PUBLICAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (!ACCIONES.get(accion).contains(p.estado())) {
                 throw transicionNoAdmitida();
@@ -208,10 +210,6 @@ public class CU147ProductosDelSocio {
     }
 
     // ------------------------------------------------------------------ apoyo
-
-    private void exigir(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean op, PermisoDelSocio permiso) {
-        roles.exigir(dsl, socioId, ctx, op, permiso, "AP-CU147-04");
-    }
 
     private UUID categoria(DSLContext dsl, String codigo) {
         return productos

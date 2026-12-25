@@ -106,6 +106,7 @@ export 'package:aportaya_cliente_publicidad/src/model/paquete_del_socio_uso.dart
 export 'package:aportaya_cliente_publicidad/src/model/perfil_del_portal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/perfil_publico_de_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/permiso_del_socio.dart';
+export 'package:aportaya_cliente_publicidad/src/model/permisos_de_dinero.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pieza_en_lista.dart';
 export 'package:aportaya_cliente_publicidad/src/model/plantilla_de_acceso.dart';
 export 'package:aportaya_cliente_publicidad/src/model/precio_del_catalogo.dart';

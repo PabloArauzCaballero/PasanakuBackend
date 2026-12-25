@@ -7,7 +7,7 @@ clase: SucursalUsuarioSocio
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
 columnas: 7
-fk_salientes: 4
+fk_salientes: 3
 fk_entrantes: 0
 append_only: false
 ---
@@ -22,7 +22,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `representante_socio_comercial_id` | UUID | FK IDX | no | FK, IDX |
-| `sucursal_socio_id` | UUID | FK IDX | no | FK, IDX |
+| `sucursal_id` | UUID | IDX | no | polimorfica, IDX |
 | `otorgado_por` | UUID | FK | no | FK |
 | `otorgado_en` | TIMESTAMPTZ | — | no | — |
 | `revocado_por` | UUID | FK | sí | FK, NULL |
@@ -35,7 +35,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_sucursal_usuario_socio_revocacion` | CHECK | `revocado_en`, `revocado_por` |
-| `uq_sucursal_usuario_socio_vigente` | UNIQUE parcial | `representante_socio_comercial_id`, `sucursal_socio_id` |
+| `uq_sucursal_usuario_socio_vigente` | UNIQUE parcial | `representante_socio_comercial_id`, `sucursal_id` |
 
 ## Claves foráneas salientes
 
@@ -44,17 +44,15 @@ append_only: false
 | `otorgado_por` | [[usuario]] | ↗ 01 | no | [[sucursal_usuario_socio.otorgado_por → usuario]] |
 | `representante_socio_comercial_id` | [[representante_socio_comercial]] | 14 | no | [[sucursal_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] |
 | `revocado_por` | [[usuario]] | ↗ 01 | sí | [[sucursal_usuario_socio.revocado_por → usuario]] |
-| `sucursal_socio_id` | [[sucursal_socio]] | 14 | no | [[sucursal_usuario_socio.sucursal_socio_id → sucursal_socio]] |
 
 ## Entidades vecinas
 
-[[representante_socio_comercial]] · [[sucursal_socio]] · [[usuario]]
+[[representante_socio_comercial]] · [[usuario]]
 
 ## Notas del modelo
 
 > E7: las sucursales de un usuario con alcance ELEGIDAS.
-> La base exige que la sucursal sea del mismo negocio que
-> el usuario (R-PUB-33).
+> Cada una es una sucursal de su mismo negocio (R-PUB-33).
 
 ## Ver también
 

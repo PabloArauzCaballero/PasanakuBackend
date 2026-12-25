@@ -97,10 +97,11 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "sucursal_socio_id"),
     ("compra_a_aliado", "entregada_en"),
     ("compra_a_aliado", "entregada_por"),
-    # 2026-12-25 · E3 (CU-145, R-PUB-22): la version de cada vinculo y hasta cual se aviso. NULL en los de antes = 0 y sin
-    # avisar: el primer barrido los difunde a todos.
-    ("representante_socio_comercial", "version"),
-    ("representante_socio_comercial", "version_difundida"),
+    # 2026-12-25 · E3 (CU-139): la cancelacion pedida y los reintentos de una compra a medias. NULL en las de antes: ninguna
+    # tenia una cancelacion en curso ni intentos contados.
+    ("compra_a_aliado", "cancelacion_pedida_en"),
+    ("compra_a_aliado", "intentos_de_cierre"),
+    ("compra_a_aliado", "proximo_intento_en"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -207,6 +208,7 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
     # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
     ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version_difundida"),
     ("representante_socio_comercial", "version"),
     ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),

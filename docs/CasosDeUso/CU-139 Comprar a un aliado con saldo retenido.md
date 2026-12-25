@@ -34,12 +34,13 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 
 ## Flujo principal
 
-1. El participante confirma la compra con `Idempotency-Key`, el precio que vio, su billetera y, si
-   quiere, la [[sucursal_socio]] donde va a retirar.
+1. El participante confirma la compra con `Idempotency-Key`, el precio que vio, su billetera, si
+   quiere la [[sucursal_socio]] donde va a retirar, y su confirmación con segundo factor (`evidenciaMfa`).
 2. Publicidad registra la [[compra_a_aliado]] `PENDIENTE_RETENCION` y reserva una unidad
    de stock (`stock_reservado + 1` con la precondición en el `UPDATE`).
 3. Publicidad pide a núcleo `retenerSaldo` (motivo `COMPRA_A_ALIADO`, referencia la compra,
-   vence en 7 días) con una clave derivada de la de la compra; la compra pasa a `RETENIDA`.
+   vence en 7 días) con una clave derivada de la de la compra, y le pasa la confirmación con la clave de la
+   persona. Núcleo la verifica y la consume; publicidad no la guarda ni la registra. La compra pasa a `RETENIDA`.
 4. El aliado confirma la entrega con el código de quien compró
    ([[CU-167 Entregar una compra con un código de un solo uso]]): publicidad marca la compra `ENTREGA_CONFIRMADA`, pone
    `ejecucion_pendiente` en la retención y pide `pagarAlAliado`; núcleo ejecuta la
@@ -54,10 +55,15 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 | 1c | La sucursal no está activa o es de otro negocio | 422 `SUCURSAL_NO_DISPONIBLE`, nada se reserva |
 | 2a | Sin stock | 422 `SIN_STOCK` |
 | 3a | Saldo insuficiente | 422 `SALDO_INSUFICIENTE`; la compra queda `RECHAZADA` y el stock vuelve |
+| 3c | Falta la confirmación, o venció, ya se usó o es de otra compra o importe | 422 `AP-CU13-12` o `AP-CU13-13`, de núcleo; `RECHAZADA`, sin saldo apartado y con el stock devuelto. Se intenta de nuevo con otra clave |
+| 3d | Se repite la clave de una compra `RECHAZADA` | El mismo 422 que la primera vez |
+| 3e | Nunca se supo si el saldo se apartó | Un día después de cuando se habría liberado solo, el trabajo la cierra `RECHAZADA` y el stock vuelve |
 | 3b | Núcleo no responde | 503; la compra queda `PENDIENTE_RETENCION` y el reintento con la misma clave la retoma |
 | 4a | Confirma otro aliado u otra persona | 404, sin contar por qué (BOLA) |
 | 4b | La retención venció antes de ejecutarse | 422 `COMPRA_VENCIDA`; la plata ya volvió a la persona |
 | 4c | Núcleo caído al pagar | la compra queda `ENTREGA_CONFIRMADA`; el trabajo programado la termina, y repetir también |
+| 4d | Núcleo rechaza el pago por una regla | `PAGO_FALLIDO`: no se reintenta solo y se avisa como error; la retención sigue. Si la falla es pasajera (tarifas no contesta, servicio sin permiso), la compra sigue `ENTREGA_CONFIRMADA` y se reintenta |
+| 5a | Cancela mientras el negocio confirma | Gana quien bloqueó la compra primero: con la cancelación pedida ya no se entrega, y con la entrega confirmada ya no se cancela |
 | 5 | Vence sin entrega o la persona cancela | Núcleo libera y publica `retencion_liberada`; publicidad cierra `LIBERADA` y devuelve el stock una sola vez |
 
 ## Postcondiciones
@@ -79,6 +85,7 @@ export const EntradaCU139 = z.object({
   cuentaBilleteraId: z.string().uuid(),
   montoEsperado: z.object({ monto: z.string().regex(/^\d+\.\d{2}$/), moneda: z.literal('BOB') }),
   sucursalId: z.string().uuid().nullable().optional(),
+  evidenciaMfa: z.string().max(4096).nullable().optional(), // sin ella, núcleo responde AP-CU13-12
 }).strict()
 
 export const ErroresCU139 = {

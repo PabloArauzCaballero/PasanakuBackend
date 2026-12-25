@@ -30,7 +30,7 @@ export function crearApiDeUsuarios() {
 }
 
 export type Sucursal = { sucursalId: string; nombre: string; estado: 'ACTIVA' | 'INACTIVA' }
-/** Las sucursales del negocio (CU-161). Se piden recién al abrir el editor. */
+/** Las sucursales del negocio (CU-168). Se piden recién al abrir el editor. */
 export function recursoDeSucursales(pedir: () => boolean) {
   const url = crearUrlDelSocio()
   return httpResource<{ items: Sucursal[] }>(() => (pedir() ? url('/sucursales') : undefined))

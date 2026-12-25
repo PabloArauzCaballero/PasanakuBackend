@@ -5,14 +5,12 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Resumen;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
@@ -65,18 +63,18 @@ public class ExpedienteKybRepositorio {
 
     public Optional<Ficha> porClave(DSLContext dsl, String clave) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE e.clave_idempotencia = ?", clave))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     public Optional<Ficha> ficha(DSLContext dsl, UUID socioId) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE s.id = ?::uuid", socioId))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     /** Bloquea la fila del expediente para decidir sobre ella sin carrera (cribado, representante, resolucion). */
     public Optional<Ficha> fichaParaDecidir(DSLContext dsl, UUID socioId) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE s.id = ?::uuid FOR UPDATE OF e", socioId))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     public List<Resumen> listar(DSLContext dsl, String estado, OffsetDateTime antesDe, UUID antesDeId, int limite) {
@@ -115,15 +113,7 @@ public class ExpedienteKybRepositorio {
                          WHERE socio_comercial_id = ?::uuid ORDER BY creado_en, id
                         """,
                         socioId)
-                .map(f -> new Documento(
-                        f.get("id", UUID.class),
-                        f.get("tipo", String.class),
-                        f.get("clave_objeto", String.class),
-                        f.get("tipo_contenido", String.class),
-                        f.get("tamano_bytes", Integer.class),
-                        f.get("huella_sha256", String.class).trim(),
-                        f.get("estado", String.class),
-                        f.get("creado_en", OffsetDateTime.class)));
+                .map(FilasDelExpediente::documento);
     }
 
     /**
@@ -217,6 +207,7 @@ public class ExpedienteKybRepositorio {
     /**
      * La decision, con la precondicion en la escritura: no resuelto, otra persona que la que abrio, y quien decide no es
      * el representante legal del socio ni tiene un vinculo ACTIVO con el (cuatro ojos completo, R0-641 #5).
+     * Como sistema: con la politica de fila del operador ese vinculo podria no verse, y la regla pasaria de largo.
      */
     public int resolver(DSLContext dsl, UUID socioId, String estado, String motivo, UUID quien, OffsetDateTime ahora) {
         return Datos.comoSistema(
@@ -266,34 +257,11 @@ public class ExpedienteKybRepositorio {
                  WHERE NOT EXISTS (SELECT 1 FROM publicidad.anunciante WHERE socio_comercial_id = ?::uuid)
                 ON CONFLICT (id) DO NOTHING
                 """,
-                UUID.nameUUIDFromBytes(("anunciante-del-socio:" + socioId).getBytes(StandardCharsets.UTF_8)),
+                UUID.nameUUIDFromBytes(
+                        ("anunciante-del-socio:" + socioId).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                 socioId,
                 razonSocial,
                 ahora,
                 socioId);
-    }
-
-    private static Ficha ficha(Record f) {
-        return new Ficha(
-                f.get("socio_id", UUID.class),
-                f.get("razon_social", String.class),
-                f.get("numero_documento", String.class),
-                f.get("matricula_seprec", String.class),
-                f.get("domicilio_legal", String.class),
-                f.get("estado_socio", String.class),
-                f.get("representante_legal_id", UUID.class),
-                f.get("expediente_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("cribado_id", UUID.class),
-                f.get("resultado_cribado", String.class),
-                Boolean.TRUE.equals(f.get("kyc_representante_aprobado", Boolean.class)),
-                f.get("motivo_decision", String.class),
-                f.get("abierto_por", UUID.class),
-                f.get("resuelto_en", OffsetDateTime.class),
-                f.get("creado_en", OffsetDateTime.class),
-                f.get("version", Integer.class),
-                f.get("rubro", String.class),
-                f.get("email_contacto", String.class),
-                f.get("telefono_contacto", String.class));
     }
 }

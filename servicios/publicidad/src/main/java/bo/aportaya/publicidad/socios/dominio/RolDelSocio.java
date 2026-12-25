@@ -30,7 +30,6 @@ public enum RolDelSocio {
             PermisoDelSocio.ANALITICA_VER,
             PermisoDelSocio.PERFIL_VER)),
     ATENCION(EnumSet.of(
-            PermisoDelSocio.SUCURSALES_VER,
             PermisoDelSocio.RESENAS_VER,
             PermisoDelSocio.RESENAS_RESPONDER,
             PermisoDelSocio.SUGERENCIAS_VER,
@@ -49,8 +48,8 @@ public enum RolDelSocio {
     }
 
     /**
-     * Los permisos de la plantilla (E7). Equivalen a lo que cada rol podia ANTES de los permisos por accion: nadie perdio
-     * acceso al migrar. ATENCION no confirma entregas: libera dinero (CU-167).
+     * Los permisos de la plantilla (E7). Equivalen a lo que cada rol podia ANTES de los permisos por accion, con una
+     * excepcion: ATENCION no confirma entregas (CU-167). Confirmar libera la plata al negocio y ese rol no ve las ventas.
      */
     public Set<PermisoDelSocio> permisos() {
         return permisos;

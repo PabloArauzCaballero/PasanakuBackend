@@ -89,7 +89,10 @@ final class AltaDeCompra {
                 Optional.empty(),
                 Optional.empty(),
                 ahora,
-                e.sucursalId());
+                e.sucursalId(),
+                Optional.empty(),
+                Optional.empty(),
+                0);
         compras.registrar(dsl, compra);
         return compra;
     }

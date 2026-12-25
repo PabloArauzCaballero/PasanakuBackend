@@ -389,11 +389,6 @@ ALTER TABLE publicidad.sucursal_usuario_socio
   ADD CONSTRAINT fk_sucursal_usuario_socio_revocado_por
   FOREIGN KEY (revocado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
-ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS fk_sucursal_usuario_socio_sucursal_socio_id;
-ALTER TABLE publicidad.sucursal_usuario_socio
-  ADD CONSTRAINT fk_sucursal_usuario_socio_sucursal_socio_id
-  FOREIGN KEY (sucursal_socio_id) REFERENCES publicidad.sucursal_socio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE publicidad.sugerencia_socio DROP CONSTRAINT IF EXISTS fk_sugerencia_socio_compra_a_aliado_id;
 ALTER TABLE publicidad.sugerencia_socio
   ADD CONSTRAINT fk_sugerencia_socio_compra_a_aliado_id
