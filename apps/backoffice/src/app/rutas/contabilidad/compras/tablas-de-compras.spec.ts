@@ -114,6 +114,23 @@ describe('TablaDeOrdenes · CU-102 sin permiso de compras', () => {
 describe('TablaDeFacturas · CU-103 por cursor', () => {
   let http: HttpTestingController
 
+  it('límite · una factura anulada no es «Vencida» ni «Al día»: no sale con ninguno de los dos filtros', async () => {
+    http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
+    const items = [factura({ numeroFactura: 'F-VENCIDA', fechaVencimiento: '2020-01-01' }), factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-ALDIA' }), factura({ facturaProveedorId: 'f-3', numeroFactura: 'F-ANULADA', estado: 'ANULADA' })]
+    const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items } })
+    expect(textoDe(f)).toContain('F-ANULADA')
+    const elegir = async (texto: string) => {
+      const opcion = Array.from((f.nativeElement as HTMLElement).querySelectorAll('option')).find((o) => o.textContent?.trim() === texto)!
+      const selector = opcion.closest('select')!
+      selector.value = opcion.value
+      selector.dispatchEvent(new Event('change'))
+      await esperar(f)
+      return ['F-VENCIDA', 'F-ALDIA', 'F-ANULADA'].filter((n) => textoDe(f).includes(n))
+    }
+    expect(await elegir('Vencida con saldo')).toEqual(['F-VENCIDA'])
+    expect(await elegir('Al día')).toEqual(['F-ALDIA'])
+  })
+
   it('límite · un gasto que no se sumó a ningún presupuesto se dice en su fila, y sólo en esa', async () => {
     http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura({ sinAsignar: true }), factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-0010' })] } })

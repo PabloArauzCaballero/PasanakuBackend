@@ -151,7 +151,7 @@ export class TablaDeFacturas {
     servidor: { nombre: 'estado', etiqueta: 'Estado de la factura', opciones: opcionesDe(t.estadosFactura), inicial: filtroInicialDeLaUrl(opcionesDe(t.estadosFactura)) },
     filtros: [
       { nombre: 'proveedor', etiqueta: 'Proveedor', valor: (f) => f.terceroRazonSocial },
-      { nombre: 'vencimiento', etiqueta: 'Vencimiento', valor: (f) => (vencida(f, hoy()) ? 'VENCIDA' : 'AL_DIA'), opciones: [{ valor: 'VENCIDA', texto: 'Vencida con saldo' }, { valor: 'AL_DIA', texto: 'Al día' }] },
+      { nombre: 'vencimiento', etiqueta: 'Vencimiento', valor: (f) => (vencida(f, hoy()) ? 'VENCIDA' : f.estado === 'ANULADA' ? '' : 'AL_DIA'), opciones: [{ valor: 'VENCIDA', texto: 'Vencida con saldo' }, { valor: 'AL_DIA', texto: 'Al día' }] },
     ],
     textosDeError: textosContabilidad.erroresDeListado,
   })
