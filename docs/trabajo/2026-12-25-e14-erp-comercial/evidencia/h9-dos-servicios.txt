@@ -1,15 +1,18 @@
-ERP y núcleo-financiero reales, PostgreSQL 16, Kafka 3.9.1. Datos sintéticos. Rama -h9, 44183e8b7.
-proveedor a85d50c6-f219-49a4-a050-0a17144afaf1
+ERP y núcleo-financiero reales, PostgreSQL 16, Kafka 3.9.1. Datos sintéticos. Rama -h9 97a919360 (ERP a6b4872de + E15 938392c84).
+base lista
+nucleo-financiero arriba
+erp arriba
+proveedor 61551b83-63cb-4fbb-91a0-c7d0e693110a
 == 1. Los dos arriba: factura aprobada, pago, cuenta abierta y cobro
-{"facturaProveedorId":"69a85739-effe-4cab-b55b-2aeab5925352","estado":"PAGADA_PARCIAL","monto":"300.00","montoPagado":"100.00","saldoPendiente":"200.00","asientoContableId":null} [201]
-{"cobroId":"230cebce-5d2d-4b25-a514-e8f51ac88020","cuentaPorCobrarId":"391b0b0c-8333-4aca-90ef-20c54f4bbb67","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
+{"facturaProveedorId":"87eb07a0-625b-4d05-8f62-724232c09496","estado":"PAGADA_PARCIAL","monto":"300.00","montoPagado":"100.00","saldoPendiente":"200.00","asientoContableId":null} [201]
+{"cobroId":"28907320-c3f7-4450-b43a-ae245543137f","cuentaPorCobrarId":"33772890-ffd6-4b0c-b730-18044573c005","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
    asientos 4 | enlaces 4 | debe-haber 530.00 = 530.00 | repetidos 0
    facturas sin asentar: 0 de 1
    movimientos de cobranza sin asentar: 0
 == 2. El libro apagado
 nucleo-financiero apagado (kill -9)
-{"facturaProveedorId":"09c3d6c3-83bb-469b-83c1-d28b98b55143","estado":"PAGADA","monto":"50.00","montoPagado":"50.00","saldoPendiente":"0.00","asientoContableId":null} [201]
-{"cobroId":"47cc4aec-427d-409f-b676-26869cba81e7","cuentaPorCobrarId":"cff31f62-0bc4-4bb2-a25d-4de403df4799","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"30.00"} [201]
+{"facturaProveedorId":"888246b9-aad3-4c8f-a4e4-6f9f326d09f5","estado":"PAGADA","monto":"50.00","montoPagado":"50.00","saldoPendiente":"0.00","asientoContableId":null} [201]
+{"cobroId":"9aed9051-4a07-47e9-a744-fd0f42533017","cuentaPorCobrarId":"d2e5219a-3035-4134-a856-ea64e4fd05b6","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"30.00"} [201]
    asientos 4 | enlaces 4 | debe-haber 530.00 = 530.00 | repetidos 0
    facturas sin asentar: 1 de 2
    movimientos de cobranza sin asentar: 2
@@ -21,10 +24,27 @@ nucleo-financiero arriba
 == 4. Los mismos avisos salen otra vez (el reenvio): ni un asiento mas
    asientos 8 | enlaces 8 | debe-haber 740.00 = 740.00 | repetidos 0
 == 5. Se anula el pago de la segunda factura, entre dos personas: su contra-asiento
-{"anulacionId":"c5f16959-74af-4712-802a-39d9ebb7b0b0"} [201]
+{"anulacionId":"5bc801c4-ac56-4a3e-82e3-d44a3bdb4d49"} [201]
  [204]
-   asientos 9 | enlaces 8 | debe-haber 790.00 = 790.00 | repetidos 0
+   asientos 9 | enlaces 9 | debe-haber 790.00 = 790.00 | repetidos 0
    facturas sin asentar: 0 de 2
    movimientos de cobranza sin asentar: 0
-erp.log:1
-nucleo-financiero.log:2
+proveedor 0b377080-87d2-430b-ac70-9d34480d2467
+== 6. Se anula una factura con todo arriba: el contra-asiento vuelve al ERP
+{"anulacionId":"1cbc3874-ce73-40ba-8161-a8e1e6d983d9"} [201]
+ [204]
+   enlaces: ANULACION + FACTURA_APROBADA | anulacion sin asentar: f
+   asientos 11 | enlaces 11 | debe-haber 910.00 = 910.00 | repetidos 0
+== 7. El aviso del alta se pierde y el del reverso llega solo
+nucleo-financiero apagado (kill -9)
+{"anulacionId":"59cc81cd-9553-49c7-b275-a1233ada55c8"} [201]
+ [204]
+erp apagado (kill -9)
+nucleo-financiero arriba
+   aviso del alta salteado en Kafka
+erp arriba
+   enlaces: ANULACION
+== 8. Pasan 7 dias: el control diario reenvia, el libro vuelve a avisar
+   enlaces: ANULACION + FACTURA_APROBADA
+   asientos 13 | enlaces 13 | debe-haber 1050.00 = 1050.00 | repetidos 0
+   ERP contra el libro: informados=0 reenviados=1 sin_informar=0 sin_asiento=1
