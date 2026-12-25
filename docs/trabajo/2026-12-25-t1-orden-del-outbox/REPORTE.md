@@ -67,6 +67,8 @@ con now():      rojas la transaccion («expected: 50 but was: 1») y la que espe
 
 ## Riesgos residuales
 - `clock_timestamp()` sigue el reloj de la máquina: si el reloj se atrasa entre dos escrituras, el orden se invierte.
+- El orden vale entre operaciones que se turnan con un candado. Dos que no lo comparten pueden confirmar al revés de como
+  escribieron, y salir así: ningún oyente puede suponer un orden general (observación de R1).
 - El candado del relevo dura 30 segundos. Si una tanda tarda más, otra réplica puede publicar a la vez y adelantar eventos.
 - Los eventos escritos antes de este cambio siguen empatados.
 
