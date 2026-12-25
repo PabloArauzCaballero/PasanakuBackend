@@ -76,7 +76,8 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("fuera de orden: si la cuota todavia no llego, no queda ni asiento ni movimiento; al llegar, el reintento entra")
+    @DisplayName(
+            "fuera de orden: si la cuota todavia no llego, no queda ni asiento ni movimiento; al llegar, el reintento entra")
     void sinPozoTodavia() {
         var a = aporte("1000.00");
         UUID id = UUID.randomUUID();
