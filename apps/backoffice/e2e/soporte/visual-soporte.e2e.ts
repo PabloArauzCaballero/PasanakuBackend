@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from '../apoyo/sesion-e2e'
-import { avisar, escribeLaPersona, estadoInicial, instalarDoble, T1 } from './doble-de-soporte'
+import { avisar, conReclamo, escribeLaPersona, estadoInicial, instalarDoble, T1, T4 } from './doble-de-soporte'
 
 /** CU-161 · 3 viewports × 2 temas, movimiento reducido, **backend simulado**. Capturas en `.playwright/backoffice/visual/soporte/` (gitignored). */
 const VIEWPORTS = [
@@ -65,6 +65,19 @@ for (const v of VIEWPORTS) {
       await page.getByRole('dialog').getByRole('button', { name: 'Esperar a la persona' }).click()
       await expect(page.getByRole('dialog').getByText('Contale a la persona qué necesitás de ella.')).toBeVisible()
       await foto('7-esperar')
+      await page.keyboard.press('Escape')
+
+      conReclamo(e)
+      await navegarSinRecargar(page, `/soporte/tickets/${T4}`)
+      await page.getByRole('button', { name: 'Tomar ticket' }).click()
+      await expect(page.getByRole('button', { name: 'A favor del negocio' })).toBeDisabled()
+      await foto('8-reclamo')
+      await page.getByRole('button', { name: 'A favor del cliente' }).click()
+      await page.getByLabel('Por qué se decide así').fill('El negocio no mandó ninguna prueba de la entrega.')
+      await foto('9-decidir')
+      await page.getByRole('dialog').getByRole('button', { name: 'Decidir a favor del cliente' }).click()
+      await expect(page.getByText('Resuelto a favor del cliente')).toBeVisible()
+      await foto('10-decidido')
       expect(errores).toEqual([])
     })
   }

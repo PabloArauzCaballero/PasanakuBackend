@@ -33,7 +33,7 @@ export class Vencimiento {
       return { texto: t.estado === 'ESPERANDO_PERSONA' ? 'En pausa' : 'Sin plazo', tono: 'neutro' }
     }
     const falta = Date.parse(t.proximoVencimientoEn) - this.ahora()
-    const que = t.primeraRespuestaEn ? 'Resolver' : 'Responder'
+    const que = t.reclamoDeEntrega?.estado === 'ESPERANDO_CLIENTE' ? 'Contesta el cliente' : t.primeraRespuestaEn ? 'Resolver' : 'Responder'
     if (t.vencido || falta < 0) return { texto: `Vencido ${distancia(Math.min(falta, -1))}`, tono: 'error' }
     return { texto: `${que} ${distancia(falta)}`, tono: falta < PRONTO ? 'aviso' : 'info' }
   })

@@ -1,5 +1,5 @@
 import type { Tono } from '@aportaya/ui/tono/tono'
-import type { Categoria, Estado, Evento, Prioridad } from './dominio/cu161-tickets'
+import type { Categoria, Estado, Evento, Prioridad, Reclamo, Resolucion } from './dominio/cu161-tickets'
 
 /** Los textos de Soporte (CU-161). Ninguno nombra a la persona: el ticket se identifica por su código. */
 export const ESTADOS: Readonly<Record<Estado, { texto: string; tono: Tono }>> = {
@@ -32,6 +32,16 @@ export const REFERENCIAS: Readonly<Record<'MOVIMIENTO' | 'GRUPO' | 'COMPRA', str
   MOVIMIENTO: 'Movimiento',
   GRUPO: 'Grupo',
   COMPRA: 'Compra',
+}
+
+/** En qué está un reclamo de entrega o cómo terminó (CU-162). */
+export const RECLAMOS: Readonly<Record<Reclamo['estado'] | Resolucion, { texto: string; tono: Tono }>> = {
+  ESPERANDO_CLIENTE: { texto: 'Esperando la respuesta del cliente', tono: 'aviso' },
+  EN_REVISION: { texto: 'El cliente contestó: falta decidir', tono: 'info' },
+  RESUELTO: { texto: 'Resuelto', tono: 'ok' },
+  CERRADO: { texto: 'Cerrado: se entregó con el código', tono: 'neutro' },
+  NEGOCIO: { texto: 'Resuelto a favor del negocio', tono: 'ok' },
+  CLIENTE: { texto: 'Resuelto a favor del cliente', tono: 'ok' },
 }
 
 const nombreDe = (v: string | undefined): string =>
@@ -86,6 +96,7 @@ export const textosDeSoporte = {
   ficha: {
     volver: 'Volver a la bandeja',
     conversacion: 'Conversación con la persona',
+    hiloVacio: 'Todavía nadie escribió. El ticket se abrió por un reclamo de un negocio.',
     sinTomar: 'Tomá el ticket para poder responder.',
     deOtro: (alias: string) => `Lo atiende ${alias}. Podés dejar una nota o reasignarlo.`,
     cerrado: 'El ticket está cerrado. Si la persona necesita algo más, tiene que abrir otro.',
@@ -100,6 +111,19 @@ export const textosDeSoporte = {
     soporte: 'Soporte',
     sinConexion: 'Sin conexión en vivo. Reintentamos solos; mientras, podés actualizar.',
     reconectar: 'Actualizar',
+  },
+  reclamo: {
+    titulo: 'Reclamo de entrega',
+    retenido: 'Dinero retenido',
+    dice: 'Qué dice el negocio',
+    hasta: 'El cliente puede contestar hasta',
+    contesto: 'El cliente contestó',
+    termino: 'Terminó',
+    negocio: 'A favor del negocio',
+    cliente: 'A favor del cliente',
+    enPlazo: 'El cliente todavía puede contestar. A favor del negocio se decide cuando conteste o se cumpla su plazo.',
+    sinTomar: 'Para decidir, el ticket tiene que estar a tu nombre.',
+    nadaSeMueve: 'El dinero sigue retenido hasta que alguien decida: nunca se resuelve solo.',
   },
   notas: {
     titulo: 'Notas internas',
@@ -118,6 +142,13 @@ export const textosDeSoporte = {
     retomar: 'Retomar',
     resolver: 'Resolver',
     cerrar: 'Cerrar ticket',
+    NEGOCIO: 'Decidir a favor del negocio',
+    CLIENTE: 'Decidir a favor del cliente',
+    preguntaNegocio: 'El dinero retenido se le paga al negocio. No se puede deshacer.',
+    preguntaCliente: 'El dinero retenido vuelve a la billetera del cliente. No se puede deshacer.',
+    porQue: 'Por qué se decide así',
+    porQueAyuda: 'Lo lee el cliente en la app. No pongas datos de otra persona.',
+    faltaPorQue: 'Explicá la decisión (al menos 10 letras).',
     motivo: 'Motivo',
     motivoAyuda: 'Queda en el historial con tu nombre. La persona no lo ve.',
     faltaMotivo: 'Escribí el motivo (al menos 3 letras).',

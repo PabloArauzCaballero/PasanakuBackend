@@ -5,10 +5,10 @@ import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { MOTIVO_MAXIMO, MOTIVO_MINIMO, TEXTO_MAXIMO, traducir, type Operador, type Prioridad } from '../dominio/cu161-tickets'
+import { DECISION_MAXIMA, DECISION_MINIMA, MOTIVO_MAXIMO, MOTIVO_MINIMO, TEXTO_MAXIMO, traducir, type Operador, type Prioridad, type Resolucion } from '../dominio/cu161-tickets'
 import { PRIORIDADES, textosDeSoporte } from '../textos'
 
-export type Acto = 'reasignar' | 'prioridad' | 'resolver' | 'esperar' | 'cerrar'
+export type Acto = Resolucion | 'reasignar' | 'prioridad' | 'resolver' | 'esperar' | 'cerrar'
 /** Lo que se completó: a quién o qué prioridad (`eleccion`) y el motivo o el mensaje (`texto`). */
 export type DatosDelActo = { eleccion: string; texto: string }
 
@@ -21,7 +21,7 @@ export type DatosDelActo = { eleccion: string; texto: string }
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AreaDeTexto, Dialogo, ErrorDeEnvio, Esqueleto, ListaDeOpciones],
   template: `
-    <ap-dialogo [titulo]="titulo()" [textoDeConfirmar]="titulo()" [destructivo]="acto() === 'cerrar'" [(abierto)]="abierto" [cargando]="enviando()" [confirmarDeshabilitado]="esperandoEquipo() || sinCompaneros()" (confirmar)="confirmar()" (cancelar)="abierto.set(false)">
+    <ap-dialogo [titulo]="titulo()" [textoDeConfirmar]="titulo()" [destructivo]="acto() === 'cerrar' || decide()" [(abierto)]="abierto" [cargando]="enviando()" [confirmarDeshabilitado]="esperandoEquipo() || sinCompaneros()" (confirmar)="confirmar()" (cancelar)="abierto.set(false)">
       <div class="campos">
         @switch (acto()) {
           @case ('reasignar') {
@@ -32,6 +32,8 @@ export type DatosDelActo = { eleccion: string; texto: string }
           @case ('prioridad') { <ap-lista-de-opciones [etiqueta]="t.nuevaPrioridad" [opciones]="prioridades()" [(valor)]="eleccion" [error]="intento() && !eleccion() ? t.faltaPrioridad : undefined" /> }
           @case ('esperar') { <p>{{ t.preguntaEsperar }}</p> }
           @case ('cerrar') { <p>{{ t.preguntaCerrar }}</p> }
+          @case ('NEGOCIO') { <p>{{ t.preguntaNegocio }}</p> }
+          @case ('CLIENTE') { <p>{{ t.preguntaCliente }}</p> }
         }
         @if (pideTexto() && !esperandoEquipo() && !sinCompaneros()) {
           <ap-area-de-texto [etiqueta]="caja().etiqueta" [ayuda]="caja().ayuda" [maximo]="caja().maximo" [(valor)]="texto" [deshabilitado]="enviando()" [error]="intento() && !textoValido() ? caja().falta : undefined" />
@@ -62,11 +64,14 @@ export class DialogoDeActo {
   protected readonly enviando = signal(false)
   protected readonly error = signal<ErrorTraducido | null>(null)
   protected readonly titulo = computed(() => this.t[this.acto()])
+  /** CU-162: decide a quién le corresponde un dinero retenido. */
+  protected readonly decide = computed(() => this.acto() === 'NEGOCIO' || this.acto() === 'CLIENTE')
   protected readonly pideTexto = computed(() => this.acto() !== 'cerrar')
   /** Qué se escribe: un mensaje que la persona recibe, o un motivo que solo ve el equipo. */
   protected readonly caja = computed(() => {
     const t = this.t
     if (this.acto() === 'resolver') return { etiqueta: t.mensajeResolver, ayuda: t.mensajeResolverAyuda, falta: t.faltaMensaje, minimo: 1, maximo: TEXTO_MAXIMO }
+    if (this.decide()) return { etiqueta: t.porQue, ayuda: t.porQueAyuda, falta: t.faltaPorQue, minimo: DECISION_MINIMA, maximo: DECISION_MAXIMA }
     if (this.acto() !== 'esperar') return { etiqueta: t.motivo, ayuda: t.motivoAyuda, falta: t.faltaMotivo, minimo: MOTIVO_MINIMO, maximo: MOTIVO_MAXIMO }
     const debe = this.debeRespuesta()
     return { etiqueta: t.mensajeEsperar, ayuda: debe ? t.mensajeEsperarAyuda : t.mensajeEsperarOpcional, falta: t.faltaPedido, minimo: debe ? 1 : 0, maximo: TEXTO_MAXIMO }

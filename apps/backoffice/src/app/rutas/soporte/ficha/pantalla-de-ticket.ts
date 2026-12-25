@@ -20,6 +20,7 @@ import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
 import { HiloDelTicket } from './hilo-del-ticket'
 import { PanelInterno } from './panel-interno'
+import { ReclamoDeEntrega } from './reclamo-de-entrega'
 import { Redactor } from './redactor'
 
 const MINUTO = 60_000
@@ -31,7 +32,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',
@@ -63,6 +64,11 @@ export class PantallaDeTicket {
     if (t.asignadoAMi) return ''
     return t.operador ? this.t.deOtro(t.operador.alias) : this.t.sinTomar
   })
+  /** Con un reclamo de entrega abierto el ticket no se pausa ni se cierra: primero se decide (CU-162). */
+  protected readonly reclamoAbierto = computed(() => {
+    const estado = this.ficha.ticket()?.reclamoDeEntrega?.estado
+    return estado === 'ESPERANDO_CLIENTE' || estado === 'EN_REVISION'
+  })
   /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
   protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
   protected readonly responder = (texto: string, idCliente: string) => this.ficha.responder(texto, idCliente)
@@ -79,6 +85,9 @@ export class PantallaDeTicket {
         return this.ficha.cambiarEstado('ESPERANDO_PERSONA', d.texto)
       case 'cerrar':
         return this.ficha.cambiarEstado('CERRADO')
+      case 'NEGOCIO':
+      case 'CLIENTE':
+        return this.ficha.resolverReclamo(acto, d.texto)
     }
   }
 

@@ -9,7 +9,7 @@
     <ap-cabecera-de-pagina [eyebrow]="eyebrow" [titulo]="k.asunto">
       <div acciones class="acciones">
         @if (k.estado === 'ABIERTO') { <ap-boton variante="primario" [cargando]="ocupado() === 'tomar'" (pulsado)="hacer('tomar', ficha.tomar)">{{ a.tomar }}</ap-boton> }
-        @if (k.asignadoAMi) {
+        @if (k.asignadoAMi && !reclamoAbierto()) {
           @if (k.estado === 'EN_ATENCION' || k.estado === 'ESPERANDO_PERSONA') { <ap-boton variante="primario" (pulsado)="abrir('resolver')">{{ a.resolver }}</ap-boton> }
           @if (k.estado === 'EN_ATENCION') { <ap-boton (pulsado)="abrir('esperar')">{{ a.esperar }}</ap-boton> }
           @if (k.estado === 'ESPERANDO_PERSONA' || k.estado === 'RESUELTO') { <ap-boton [cargando]="ocupado() === 'retomar'" (pulsado)="hacer('retomar', retomar)">{{ a.retomar }}</ap-boton> }
@@ -35,6 +35,7 @@
     <div class="columnas">
       <div class="columna">
         <ap-tarjeta [titulo]="t.conversacion">
+          @if (!ficha.mensajes().length) { <p class="suave">{{ t.hiloVacio }}</p> }
           <ap-hilo-del-ticket [mensajes]="ficha.mensajes()" [hayAnteriores]="ficha.hayAnteriores()" [cargandoAnteriores]="ocupado() === 'anteriores'" (anteriores)="hacer('anteriores', ficha.anteriores)" (verFoto)="verFoto($event)" />
           <div class="responder">
             @if (impedimento()) { <p class="suave">{{ impedimento() }}</p> }
@@ -43,6 +44,7 @@
         </ap-tarjeta>
       </div>
       <div class="columna">
+        @if (k.reclamoDeEntrega; as r) { <ap-reclamo-de-entrega [reclamo]="r" [esMio]="k.asignadoAMi" [ahora]="ahora()" (decidir)="abrir($event)" /> }
         <ap-tarjeta titulo="Datos del ticket">
           <dl>
             <div><dt>Código</dt><dd><ap-codigo-copiable [valor]="k.codigo" nombre="código del ticket" /></dd></div>
@@ -51,7 +53,7 @@
             <div><dt>Abierto</dt><dd><ap-fecha [iso]="k.abiertoEn" /></dd></div>
             <div><dt>Primera respuesta</dt><dd>@if (k.primeraRespuestaEn; as p) { <ap-fecha [iso]="p" /> } @else { Vence <ap-fecha [iso]="k.vencePrimeraRespuestaEn" /> }</dd></div>
             @if (k.proximoVencimientoEn) { <div><dt>Resolver antes de</dt><dd><ap-fecha [iso]="k.venceResolucionEn" /></dd></div> }
-            @if (k.referencia; as r) { <div><dt>{{ referencia() }} que indicó</dt><dd><ap-codigo-copiable [valor]="r.id" nombre="identificador de la operación" /><p class="suave">{{ k.referenciaVerificada ? t.operacionSuya : t.operacionSinVerificar }}</p></dd></div> }
+            @if (k.referencia; as r) { <div><dt>{{ referencia() }}{{ k.reclamoDeEntrega ? '' : ' que indicó' }}</dt><dd><ap-codigo-copiable [valor]="r.id" nombre="identificador de la operación" /><p class="suave">{{ k.referenciaVerificada ? t.operacionSuya : t.operacionSinVerificar }}</p></dd></div> }
           </dl>
           @if (puedeVerPersona()) { <a [routerLink]="['/cumplimiento/participantes', k.personaId]">Abrir la ficha de la persona</a> }
         </ap-tarjeta>
