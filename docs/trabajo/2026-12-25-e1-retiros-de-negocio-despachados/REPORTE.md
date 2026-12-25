@@ -15,7 +15,7 @@
 | H1.S1.M6 | Quien pidió el retiro no puede ser ninguna de las dos firmas, tampoco escribiendo en la base. La regla se mira otra vez al poner la orden en camino, así que no sale por ningún otro lado | `*CU149Despacho*` | SIN CORRER |
 | H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | SIN CORRER |
 | H1.S1.M8 | Quien es o fue parte del negocio en los últimos doce meses no firma (AP-CU11-24). Si no se puede comprobar, 503 AP-CU11-26. Si quien propuso se sumó después, su propuesta se retira y se hace de nuevo. Quien firma declara que no tiene parte, y cada firma queda en `evento_dominio` con su persona | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | SIN CORRER |
-| H1.S1.M9 | Si el servicio se cae entre marcar el retiro y mandarlo, al reenviarlo vuelve a mirar el freno | `*CU149NegocioFrenado*` | SIN CORRER |
+| H1.S1.M9 | El freno se mira antes de cada envío al banco, también al reintentar | `*CU149NegocioFrenado*` | SIN CORRER |
 | H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | SIN CORRER |
 
 ## A medias

@@ -165,8 +165,8 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
 
     @Test
     @DisplayName(
-            "compensa · el servicio se cayó entre marcarlo en camino y mandarlo, y en el medio llegó el freno: no se manda hasta liberarlo")
-    void marcadoYSinMandar() {
+            "compensa · el freno se mira antes de cada envío, también al reintentar: no se manda hasta liberarlo")
+    void alReintentar() {
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
         var banco = new Proveedor();
