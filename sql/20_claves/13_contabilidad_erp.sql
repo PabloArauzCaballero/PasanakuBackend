@@ -89,6 +89,11 @@ ALTER TABLE erp.ejercicio_fiscal
   ADD CONSTRAINT fk_ejercicio_fiscal_cerrado_por
   FOREIGN KEY (cerrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.enlace_asiento_documento DROP CONSTRAINT IF EXISTS fk_enlace_asiento_documento_asiento_contable_id;
+ALTER TABLE erp.enlace_asiento_documento
+  ADD CONSTRAINT fk_enlace_asiento_documento_asiento_contable_id
+  FOREIGN KEY (asiento_contable_id) REFERENCES nucleo_financiero.asiento_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.estado_financiero_generado DROP CONSTRAINT IF EXISTS fk_estado_financiero_generado_generado_por;
 ALTER TABLE erp.estado_financiero_generado
   ADD CONSTRAINT fk_estado_financiero_generado_generado_por

@@ -133,6 +133,23 @@ no superan lo aprobado (`R-CTB-13`).
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
 registro de anulación, nunca se borra ni se edita el monto.
 
+### Del documento a su asiento
+
+| Tabla | Qué es |
+| --- | --- |
+| `enlace_asiento_documento` | Qué asiento del libro corresponde a cada hecho de un documento del ERP. |
+
+**Para qué sirve (negocio)**: abrir una factura y ver el asiento que generó, o saber
+que todavía no lo tiene.
+
+**Por qué debe existir**: el asiento lo escribe `nucleo-financiero` un momento después,
+y la factura y el pago son append-only: su columna `asiento_contable_id` no se puede
+completar. El enlace es una fila nueva.
+
+**A nivel de sistema**: se escribe al consumir `nucleo_financiero.asiento_registrado` y
+`asiento_reversado`. Hay un solo enlace por documento y hecho (`origen_tipo`,
+`origen_id`, `hecho`), y un asiento pertenece a un solo hecho.
+
 ## Cuentas por cobrar
 
 | Tabla | Qué es |

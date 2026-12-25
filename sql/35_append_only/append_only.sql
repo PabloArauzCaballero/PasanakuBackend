@@ -128,6 +128,11 @@ CREATE TRIGGER tg_distribucion_interes_append_only
   BEFORE UPDATE OR DELETE ON inversiones.distribucion_interes
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_enlace_asiento_documento_append_only ON erp.enlace_asiento_documento;
+CREATE TRIGGER tg_enlace_asiento_documento_append_only
+  BEFORE UPDATE OR DELETE ON erp.enlace_asiento_documento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_envio_regulatorio_append_only ON cumplimiento.envio_regulatorio;
 CREATE TRIGGER tg_envio_regulatorio_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.envio_regulatorio

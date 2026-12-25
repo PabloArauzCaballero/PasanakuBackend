@@ -1,0 +1,95 @@
+package bo.aportaya.erp.dominio;
+
+import bo.aportaya.plataforma.dominio.Moneda;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.UUID;
+
+/**
+ * Lo que le paso a un documento del ERP y tiene que llegar al libro (ADR-096): que paso, cuanto y en que moneda. **Sin
+ * cuentas**: las elige nucleo-financiero, para que las reglas contables vivan en un solo lugar.
+ *
+ * @param conceptos importes por concepto; TOTAL va siempre
+ */
+public record HechoContable(
+        Tipo tipo,
+        UUID origenId,
+        LocalDate fecha,
+        Moneda moneda,
+        Map<String, BigDecimal> conceptos,
+        Optional<UUID> centroCostoId) {
+
+    public static final String TOTAL = "TOTAL";
+
+    /** Los hechos de una compra. El origen es el de {@code asiento_contable.origen_tipo}. */
+    public enum Tipo {
+        FACTURA_APROBADA("FACTURA_PROVEEDOR"),
+        PAGO_REGISTRADO("PAGO_PROVEEDOR");
+
+        private final String origenTipo;
+
+        Tipo(String origenTipo) {
+            this.origenTipo = origenTipo;
+        }
+
+        public String origenTipo() {
+            return origenTipo;
+        }
+
+        /** Si ese origen es un documento de este servicio: el libro avisa tambien los asientos de los demas. */
+        public static boolean esDelErp(String origenTipo) {
+            for (Tipo tipo : values()) {
+                if (tipo.origenTipo.equals(origenTipo)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    public HechoContable {
+        Objects.requireNonNull(tipo, "tipo");
+        Objects.requireNonNull(origenId, "origenId");
+        Objects.requireNonNull(fecha, "fecha");
+        Objects.requireNonNull(moneda, "moneda");
+        Objects.requireNonNull(centroCostoId, "centroCostoId");
+        conceptos = Map.copyOf(conceptos);
+        if (!conceptos.containsKey(TOTAL)) {
+            throw new IllegalArgumentException("Un hecho contable lleva su total");
+        }
+        conceptos.forEach((concepto, monto) -> {
+            if (monto.signum() <= 0 || monto.stripTrailingZeros().scale() > 2) {
+                throw new IllegalArgumentException("El concepto " + concepto + " no es un importe valido");
+            }
+        });
+    }
+
+    public static HechoContable facturaAprobada(
+            UUID facturaId, LocalDate emision, String moneda, BigDecimal monto, UUID centroCostoId) {
+        return new HechoContable(
+                Tipo.FACTURA_APROBADA,
+                facturaId,
+                emision,
+                Moneda.valueOf(moneda),
+                Map.of(TOTAL, monto),
+                Optional.ofNullable(centroCostoId));
+    }
+
+    public static HechoContable pagoRegistrado(UUID pagoId, LocalDate fecha, String moneda, BigDecimal monto) {
+        return new HechoContable(
+                Tipo.PAGO_REGISTRADO, pagoId, fecha, Moneda.valueOf(moneda), Map.of(TOTAL, monto), Optional.empty());
+    }
+
+    /** Los importes como viajan: cadena decimal con dos decimales, nunca un numero de JSON. */
+    public Map<String, String> conceptosComoTexto() {
+        var texto = new TreeMap<String, String>();
+        conceptos.forEach((concepto, monto) ->
+                texto.put(concepto, monto.setScale(2, RoundingMode.UNNECESSARY).toPlainString()));
+        return texto;
+    }
+}

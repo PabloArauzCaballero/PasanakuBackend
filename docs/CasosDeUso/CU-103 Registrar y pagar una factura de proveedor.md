@@ -35,19 +35,20 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
    append-only, así que la aprobación es un dato del alta (`aprobar: true`) y el
    aprobador es el sujeto autenticado (el token), nunca un dato del cuerpo: el
    contrato no declara `aprobadaPor` y, si llega, se rechaza con 400.
-3. **En la misma transacción** que la aprobación se crea el [[asiento_contable]]
-   (`DEBE` gasto/activo, `HABER` cuentas por pagar) enlazado por
-   `factura_proveedor.asiento_contable_id` (ver
-   [[CU-24 Registrar el asiento contable de una operación]]).
+3. **En la misma transacción** que la aprobación se informa el hecho contable
+   (`erp.hecho_contable`: qué pasó, importes y moneda, sin cuentas). El
+   [[asiento_contable]] lo escribe `nucleo-financiero` y vuelve enlazado en
+   [[enlace_asiento_documento]] (ver
+   [[CU-24 Registrar el asiento contable de una operación]] y ADR-096). Mientras
+   tanto, la factura vale y se ve sin asiento.
 4. Tesorería registra el [[pago_a_proveedor]], con `autorizado_por` **distinto**
    de quien aprobó la factura (`R-SEG-04`). `autorizado_por` es el sujeto autenticado
    (el token), nunca un dato del cuerpo de la petición. La forma de pago es una de
    `TRANSFERENCIA`, `CHEQUE` o `EFECTIVO` (`ck_pago_a_proveedor_forma_pago`); `QR` no es
    una forma de pago a proveedor.
    El pago lleva su `Idempotency-Key` (obligatoria): `R-CTB-11`.
-5. **En la misma transacción**: se actualiza `monto_pagado`/`saldo_pendiente` de
-   la factura, se genera el asiento del pago (`DEBE` cuentas por pagar, `HABER`
-   banco/caja), y si `saldo_pendiente = 0`, `estado = 'PAGADA'`.
+5. Lo pagado y el saldo se derivan de los pagos. **En la misma transacción** se
+   informa el hecho contable del pago, y si `saldo_pendiente = 0`, `estado = 'PAGADA'`.
 
 ## Flujos alternativos
 
@@ -146,7 +147,7 @@ export const ErroresCU103 = {
 
 ## Evidencia que deja
 
-[[tercero_comercial]] · [[orden_compra]] · [[factura_proveedor]] ·
+[[enlace_asiento_documento]] · [[tercero_comercial]] · [[orden_compra]] · [[factura_proveedor]] ·
 [[pago_a_proveedor]] · [[asiento_contable]]
 
 ## Criterios de aceptación

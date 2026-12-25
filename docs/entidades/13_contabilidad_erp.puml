@@ -217,6 +217,15 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - claveIdempotencia: UUID
     - asientoContableId: UUID
   }
+
+  class EnlaceDeAsiento {
+    - id: UUID
+    - origenTipo: String
+    - origenId: UUID
+    - hecho: String
+    - asientoContableId: UUID
+    - enlazadoEn: DateTime
+  }
 }
 
 ' ============================================================
@@ -648,6 +657,16 @@ entity "estado_financiero_generado" as estfin {
   # generado_por : UUID <<FK>>
   datos : JSONB
   hash_contenido : VARCHAR(64)
+}
+
+entity "enlace_asiento_documento" as enlasi {
+  * id : UUID <<PK>>
+  --
+  origen_tipo : VARCHAR(20) <<UQ+origen_id+hecho>>
+  origen_id : UUID
+  hecho : VARCHAR(30)
+  # asiento_contable_id : UUID <<FK, UQ, M3>>
+  enlazado_en : TIMESTAMPTZ
 }
 
 ejfis ||--|{ perctb : "contiene"

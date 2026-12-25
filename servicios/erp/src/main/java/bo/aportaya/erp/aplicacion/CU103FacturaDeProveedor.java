@@ -1,5 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.HechoContable;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
@@ -139,6 +140,14 @@ public class CU103FacturaDeProveedor {
                                     "vencimiento", entrada.vencimiento().toString(),
                                     "imputadaAPresupuesto", Boolean.toString(imputada)),
                             UUID.fromString(ctx.traza().id())));
+            if (aprobadaPor != null) {
+                InformarAlLibro.informar(
+                        outbox,
+                        dsl,
+                        HechoContable.facturaAprobada(
+                                id, entrada.emision(), entrada.moneda(), entrada.monto(), entrada.centroCostoId()),
+                        ctx);
+            }
             return new SalidaFactura(
                     id,
                     aprobadaPor == null ? "REGISTRADA" : "APROBADA",
@@ -188,37 +197,9 @@ public class CU103FacturaDeProveedor {
                 return ReintentoDePago.responder(compras, dsl, previo.get(), entrada, factura, ctx);
             }
 
-            // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
-            // frena igual con fn_ctb_segregacion_pago.
-            if (factura.aprobadaPor() == null) {
-                throw new ErrorDeNegocio(CodigoError.de(103, 2), "La factura no esta aprobada: no se puede pagar.");
-            }
             UUID autorizadoPor = ctx.usuarioId();
-            if (factura.aprobadaPor().equals(autorizadoPor)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 2),
-                        "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
-            }
-
-            // AP-CU103-07 · R-CTB-12: el saldo solo tiene sentido en la moneda de la factura.
-            if (!factura.moneda().equals(entrada.moneda())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 7),
-                        "La factura es en %s: no se paga en %s.".formatted(factura.moneda(), entrada.moneda()));
-            }
-
+            ControlesDelPago.comprobar(factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
-            // AP-CU103-08 · R-CTB-04: el saldo nunca queda negativo.
-            if (pagadoNuevo.compareTo(factura.monto()) > 0) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 4),
-                        "El pago (%s) excede el saldo pendiente (%s)."
-                                .formatted(
-                                        entrada.monto().toPlainString(),
-                                        factura.monto()
-                                                .subtract(factura.montoPagado())
-                                                .toPlainString()));
-            }
 
             UUID pagoId = compras.pagar(
                     dsl,
@@ -245,6 +226,16 @@ public class CU103FacturaDeProveedor {
                                                     .toPlainString(),
                                     "autorizadoPor", autorizadoPor.toString()),
                             UUID.fromString(ctx.traza().id())));
+
+            InformarAlLibro.informar(
+                    outbox,
+                    dsl,
+                    HechoContable.pagoRegistrado(
+                            pagoId,
+                            ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate(),
+                            entrada.moneda(),
+                            entrada.monto()),
+                    ctx);
 
             return new SalidaFactura(
                     entrada.facturaId(),

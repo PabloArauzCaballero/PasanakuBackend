@@ -99,11 +99,11 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 22,
-   "tablasDeNegocio": 18,
-   "columnas": 181,
-   "relaciones": 40,
-   "appendOnly": 7,
+   "tablas": 23,
+   "tablasDeNegocio": 19,
+   "columnas": 187,
+   "relaciones": 41,
+   "appendOnly": 8,
    "conDatosPersonales": 1,
    "servicio": "erp"
   },
@@ -32751,6 +32751,130 @@
        "metodo": "POST",
        "ruta": "/erp/presupuestos/{presupuestoId}/aprobacion",
        "operationId": "aprobarPresupuesto"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "enlace_asiento_documento",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {},
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen tipo en el modelo de enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hecho",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa hecho en el modelo de enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "asiento_contable_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "asiento_contable",
+     "negocio": "Referencia al asiento de partida doble que respalda el movimiento financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a asiento_contable, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "enlazado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enlazado en enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "asiento_contable_id",
+      "tabla": "asiento_contable",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_enlace_asiento_documento_asiento_contable_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de nucleo_financiero.asiento_contable.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-103",
+     "titulo": "Registrar y pagar una factura de proveedor",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "listarFacturasDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "registrarFacturaDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor/{facturaId}/pagos",
+       "operationId": "pagarFacturaDeProveedor"
       }
      ]
     }
@@ -70573,10 +70697,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "asiento_contable_id",
+      "tabla": "enlace_asiento_documento",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_enlace_asiento_documento_asiento_contable_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.enlace_asiento_documento, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
