@@ -6,10 +6,8 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -23,30 +21,18 @@ import org.jooq.DSLContext;
  *   <li>el hecho ({@link HechoDeAcceso.Accion#tipoDeEvento()}), que {@code auditoria} escribe en
  *       {@code comun.bitacora_evento};
  *   <li>{@code identidad.aviso_de_acceso_solicitado}, el pedido de aviso por correo a la persona afectada y a
- *       los oficiales de cumplimiento vigentes. Lleva identificadores: el correo lo resuelve
+ *       quienes administran y vigilan los accesos ({@link AvisoDeAcceso}). Lleva identificadores: el correo lo resuelve
  *       {@code notificaciones} por su canal verificado, nunca viaja en el evento.
  * </ol>
  */
 public final class BitacoraDeAccesos {
 
-    /** El evento notificable del catalogo de notificaciones que este pedido dispara. */
-    static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
-
-    /**
-     * El canal del aviso (P-5). Es el NOMBRE del canal, no una direccion: la direccion la resuelve
-     * {@code notificaciones} por el canal verificado del destinatario y nunca viaja en el evento.
-     */
-    static final String CANAL_DEL_AVISO = "CORREO";
-
-    /** Quien, ademas del afectado, se entera de todo cambio de acceso (P-5). */
-    static final String ROL_QUE_SE_ENTERA = "OFICIAL_CUMPLIMIENTO";
-
     private final Outbox outbox;
-    private final GobiernoDeAccesosRepositorio gobierno;
+    private final AvisoDeAcceso aviso;
 
     public BitacoraDeAccesos(Outbox outbox, GobiernoDeAccesosRepositorio gobierno) {
         this.outbox = outbox;
-        this.gobierno = gobierno;
+        this.aviso = new AvisoDeAcceso(outbox, gobierno);
     }
 
     public void registrar(DSLContext dsl, HechoDeAcceso hecho, UUID agregadoId, ContextoSesion ctx) {
@@ -61,25 +47,14 @@ public final class BitacoraDeAccesos {
                         cargaConActor(hecho, ctx),
                         correlacion));
 
-        Set<String> destinatarios = new LinkedHashSet<>();
-        destinatarios.add(hecho.afectadoId().toString());
-        gobierno.titularesVigentesDelRol(dsl, ROL_QUE_SE_ENTERA, hecho.ocurridoEn())
-                .forEach(oficial -> destinatarios.add(oficial.toString()));
-        outbox.emitir(
+        aviso.pedir(
                 dsl,
-                new EventoDominio(
-                        "identidad.aviso_de_acceso_solicitado",
-                        "usuario",
-                        hecho.afectadoId(),
-                        Map.of(
-                                "version", HechoDeAcceso.VERSION,
-                                "eventoNotificable", EVENTO_NOTIFICABLE,
-                                "eventoOrigen", accion.tipoDeEvento(),
-                                "accion", accion.name(),
-                                "afectadoId", hecho.afectadoId().toString(),
-                                "canal", CANAL_DEL_AVISO,
-                                "destinatarios", List.copyOf(destinatarios)),
-                        correlacion));
+                accion.name(),
+                accion.tipoDeEvento(),
+                hecho.afectadoId(),
+                Optional.of(hecho.afectadoId()),
+                correlacion,
+                hecho.ocurridoEn());
     }
 
     /**

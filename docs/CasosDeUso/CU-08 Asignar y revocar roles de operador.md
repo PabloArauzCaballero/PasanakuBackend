@@ -210,7 +210,9 @@ el vencimiento: los valores del catálogo de `bitacora_evento` que lee el consum
 Pedido de aviso `identidad.aviso_de_acceso_solicitado` (agregado `usuario`, id del
 afectado): `version`, `eventoNotificable` = `ACCESO_DE_OPERADOR_CAMBIADO`, `eventoOrigen`
 (el tipo de arriba), `accion`, `afectadoId`, `canal` = `CORREO` y `destinatarios`: el
-afectado y los oficiales de cumplimiento vigentes y activos (decisión P-5). **Solo
+afectado y quienes tienen vigente y activo alguno de estos roles: `SUPER_ADMIN`, `ADMIN_PLATAFORMA`, `SYSTEMS_ADMIN`,
+`RESPONSABLE_SEGURIDAD` u `OFICIAL_CUMPLIMIENTO` (P-5, ampliada por ADR-095). También avisan los cambios de roles
+personalizados (CU-135) y la revelación de un dato (CU-134). Con más de 50 destinatarios se parte en varios pedidos. **Solo
 identificadores**: el correo lo resuelve `notificaciones` por el canal verificado; nunca
 viaja correo, teléfono ni documento (regla 90.2.1). Cambiar esta forma de forma
 incompatible sube `version`.
@@ -235,7 +237,7 @@ incompatible sube `version`.
 | `rol.asignado` | Aviso al destinatario y al oficial de cumplimiento | `ACCESOS_ADMINISTRAR` |
 | `rol.revocado` | Invalidación de sesiones y aviso | `ACCESOS_ADMINISTRAR` |
 | `rol.vencido` | Trabajo diario de caducidad; informe semanal de accesos vivos | — |
-| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y al oficial de cumplimiento | — |
+| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y a Sistemas, Seguridad y Cumplimiento | — |
 
 ## Interfaz
 

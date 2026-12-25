@@ -6,6 +6,7 @@ import static bo.aportaya.identidad.generado.Tables.USUARIO;
 import static bo.aportaya.identidad.generado.Tables.USUARIO_INTERNO;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -126,14 +127,15 @@ public class GobiernoDeAccesosRepositorio {
     }
 
     /** Los usuarios ACTIVOS con una asignacion vigente del rol: a quienes se avisa (P-5). */
-    public List<UUID> titularesVigentesDelRol(DSLContext dsl, String codigoDeRol, OffsetDateTime ahora) {
+    public List<UUID> titularesVigentesDeAlgunRol(
+            DSLContext dsl, Collection<String> codigosDeRol, OffsetDateTime ahora) {
         return dsl.selectDistinct(ASIGNACION_ROL.USUARIO_ID)
                 .from(ASIGNACION_ROL)
                 .join(ROL)
                 .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
                 .join(USUARIO)
                 .on(USUARIO.ID.eq(ASIGNACION_ROL.USUARIO_ID))
-                .where(ROL.CODIGO.eq(codigoDeRol))
+                .where(ROL.CODIGO.in(codigosDeRol))
                 .and(USUARIO.ESTADO.eq("ACTIVO"))
                 .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
                 .and(ASIGNACION_ROL.OTORGADA_EN.le(ahora))

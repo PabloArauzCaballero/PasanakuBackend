@@ -83,7 +83,9 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
    abreviado («Juan P.»), `estado`, `nivel_kyc`, fecha de registro y marcas booleanas
    (tiene restricción vigente, tiene bloqueo vigente, tiene medida de seguridad en curso).
    Cada búsqueda escribe en [[registro_acceso_datos]] una fila por persona devuelta, con
-   `operacion='BUSQUEDA'` y la justificación; sin resultados no se leyó el dato de nadie. El término buscado viaja en el cuerpo, nunca en
+   `operacion='BUSQUEDA'` y la justificación; sin resultados también queda una, con
+   `cantidad_registros = 0`, el propio operador como afectado y sin lo que se buscó. Cada persona tiene un tope por hora: 120
+   búsquedas y, de ellas, 30 por teléfono (configurables); al pasarlo responde 429. El término buscado viaja en el cuerpo, nunca en
    la URL (regla 90.2.2).
 2. **Abrir la ficha.** Devuelve los datos **mínimos y enmascarados**:
    - identidad: nombre completo, código público, `estado`, `nivel_kyc`, fecha de registro,
@@ -101,7 +103,8 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
    transacción** que lee (si no se puede registrar, no se muestra).
 3. **Revelar un dato** (teléfono o correo; el documento solo se muestra por tipo y últimos dígitos) exige el permiso `DATOS_SENSIBLES_LEER`
    (existe en la semilla), **segundo factor en el momento** (`R-SEG-12`) y una justificación
-   propia. Se revela **un campo por vez**, deja su propia fila en [[registro_acceso_datos]]
+   propia. Se revela **un campo por vez**, avisa por correo a Sistemas, Seguridad y Cumplimiento sin decir
+   qué dato ni de quién, deja su propia fila en [[registro_acceso_datos]]
    y el valor no se guarda en el navegador ni en logs.
 4. **Ver datos financieros** (saldo, movimientos, cuentas bancarias) no es parte de la
    ficha: lo hace quien tenga `BILLETERA_VER_TERCEROS` en sus pantallas propias, con su

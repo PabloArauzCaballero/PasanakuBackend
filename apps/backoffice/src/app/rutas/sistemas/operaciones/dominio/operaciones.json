@@ -36480,7 +36480,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         }
       ]
     },
@@ -36571,7 +36571,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         },
         {
           "nombre": "limite",
@@ -36814,17 +36814,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -37050,17 +37050,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -37320,17 +37320,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -37865,17 +37865,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -38140,17 +38140,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -40992,7 +40992,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Directorio de participantes, paginado, con rastro de la busqueda (CU-134)",
-    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
+    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarParticipantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -41128,6 +41128,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

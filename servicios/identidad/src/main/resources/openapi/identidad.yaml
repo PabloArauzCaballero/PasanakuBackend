@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.7.0   # 2.7.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.8.0   # 2.8.0 = E13 (ADR-095; semantica, sin cambio de forma): `correo` y `telefono` del personal interno salen enmascarados, `busqueda` del personal mira nombre y codigo publico pero no el correo, y `buscarParticipantes` tiene tope por hora (429). 2.7.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -981,6 +981,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
       responses:
         '200':
@@ -1013,6 +1014,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
@@ -1909,7 +1911,7 @@ paths:
       description: >-
         Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de
         registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la
-        justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
+        justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
         siguiente se pide con el cursor de la ultima fila.
       requestBody:
         required: true
@@ -1924,6 +1926,7 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeParticipantes' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '429': { description: Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
@@ -3020,8 +3023,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }
@@ -3058,8 +3061,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }

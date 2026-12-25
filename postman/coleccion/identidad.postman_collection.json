@@ -2712,7 +2712,7 @@
             {
               "key": "busqueda",
               "value": "busqueda-de-prueba",
-              "description": "",
+              "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
               "disabled": true
             }
           ]
@@ -2797,7 +2797,7 @@
             {
               "key": "busqueda",
               "value": "busqueda-de-prueba",
-              "description": "",
+              "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
               "disabled": true
             },
             {
@@ -5183,7 +5183,7 @@
           ],
           "variable": []
         },
-        "description": "## Directorio de participantes, paginado, con rastro de la busqueda (CU-134)\n\nDevuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarParticipantes` |\n| **Ruta** | `POST /api/v1/identidad/participantes/busquedas` |\n| **Permiso** | `PARTICIPANTES_LEER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Directorio de participantes, paginado, con rastro de la busqueda (CU-134)\n\nDevuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarParticipantes` |\n| **Ruta** | `POST /api/v1/identidad/participantes/busquedas` |\n| **Permiso** | `PARTICIPANTES_LEER` |\n| **Respuestas** | `200`, `401`, `403`, `429`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigoPublico\": \"codigoPublico-de-prueba\",\n  \"telefonoE164\": \"+11111111\",\n  \"estado\": \"ACTIVO\",\n  \"justificacion\": \"justificacion-de-prueba\",\n  \"ticketSoporteId\": \"ticketSoporteId-de-prueba\",\n  \"antesDe\": \"{{momento_ahora}}\",\n  \"antesDeId\": \"{{antesDeId}}\",\n  \"limite\": 1\n}",
@@ -5202,7 +5202,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 401, 403, 422, 429];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
