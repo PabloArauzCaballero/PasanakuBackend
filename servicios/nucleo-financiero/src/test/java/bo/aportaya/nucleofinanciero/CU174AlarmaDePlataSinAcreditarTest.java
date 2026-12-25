@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** ALR-54 sobre la base real y con el rol que la consulta. Se mide por diferencia: otras pruebas dejan filas. */
+/** ALR-55 sobre la base real y con el rol que la consulta. Se mide por diferencia: otras pruebas dejan filas. */
 class CU174AlarmaDePlataSinAcreditarTest extends BaseDeRecargaSinAcreditar {
 
     @Test

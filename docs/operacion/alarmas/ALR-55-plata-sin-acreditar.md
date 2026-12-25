@@ -1,6 +1,6 @@
-# ALR-54 · El banco cobró y la plata no se pudo sumar
+# ALR-55 · El banco cobró y la plata no se pudo sumar
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-54`, severidad ALTA). Responsable: rol `TESORERIA`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-55`, severidad ALTA). Responsable: rol `TESORERIA`.
 Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoffice. Umbral **provisorio**.
 
 ## Síntomas

@@ -361,7 +361,7 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
 
-  - id: ALR-54
+  - id: ALR-55
     nombre: plata_sin_acreditar
     aviso: "El banco cobró pagos que no se pudieron sumar a la recarga o a la cuota de la persona. Tesorería tiene que resolverlos."
     enlace: /operacion/pagos-sin-aplicar
@@ -374,7 +374,7 @@ reglas:
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_PLATA_SIN_ACREDITAR
-    runbook: docs/operacion/alarmas/ALR-54-plata-sin-acreditar.md
+    runbook: docs/operacion/alarmas/ALR-55-plata-sin-acreditar.md
     detector: |
       SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(:sin_acreditar_minutos)
     evidencia: |

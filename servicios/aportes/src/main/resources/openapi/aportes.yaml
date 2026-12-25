@@ -77,12 +77,12 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.2.0
+  version: 3.3.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    4.2.0 (2026-12-25) · NINGUN PAGO CONFIRMADO SE PIERDE (CU-173), aditivo. Una orden vencida se acredita igual si la cuota se
+    3.3.0 (2026-12-25) · NINGUN PAGO CONFIRMADO SE PIERDE (CU-173), aditivo. Una orden vencida se acredita igual si la cuota se
     sigue debiendo. Lo que no se puede acreditar queda registrado con su asiento: el webhook responde `SIN_APLICAR` en vez de
     `DESCARTADO`, y Tesoreria lo resuelve entre dos personas con `listarPagosSinAplicar`, `proponerResolucionDePago`,
     `aprobarResolucionDePago` y `rechazarResolucionDePago`. Consumidor: backoffice.
@@ -500,7 +500,7 @@ paths:
         '200':
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
-            (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no
+            (mismo resultado que la primera entrega), SIN_APLICAR (3.3.0: la plata entro y quedo registrada, pero no
             corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es
             ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)
           content:

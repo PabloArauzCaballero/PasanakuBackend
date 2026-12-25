@@ -1622,7 +1622,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)",
+        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega), SIN_APLICAR (3.3.0: la plata entro y quedo registrada, pero no corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)",
         "siguiente": "Respuesta de la operación"
       },
       {

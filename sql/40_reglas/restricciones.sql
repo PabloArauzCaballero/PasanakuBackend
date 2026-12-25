@@ -5495,7 +5495,7 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-54 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
+-- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
 CREATE OR REPLACE FUNCTION fn_ops_plata_sin_acreditar(p_minutos INTEGER)
 RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
   SELECT 'RECARGA', count(*), min(r.recibida_en)

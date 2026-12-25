@@ -165,7 +165,7 @@ abstract class BaseDeRecargaSinAcreditar extends BaseDeBilletera {
                 orden.toString());
     }
 
-    /** Lo que cuenta ALR-54, con el rol que la consulta. */
+    /** Lo que cuenta ALR-55, con el rol que la consulta. */
     protected int alarmaDeRecargas() {
         return dslFixtura.transactionResult(c -> {
             c.dsl().execute("SET LOCAL ROLE rol_alarmas");
