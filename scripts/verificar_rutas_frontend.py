@@ -160,6 +160,9 @@ def principal() -> int:
         etiqueta = "conocida" if k in CONOCIDAS_SIN_CONTRATO else "NUEVA"
         print(f"  [{etiqueta}] {k}  ({CONOCIDAS_SIN_CONTRATO.get(k, ', '.join(sorted(set(sin[k])))[:100])})")
     fallo = False
+    if not reescritas or not contrato:
+        fallo = True
+        print(f"FALLA · {len(reescritas)} rutas del frontend y {len(contrato)} del contrato: este control no miró nada")
     if nuevas:
         fallo = True
         print("FALLA · rutas que el frontend llama y ningún contrato declara (y no están en CONOCIDAS_SIN_CONTRATO):")
