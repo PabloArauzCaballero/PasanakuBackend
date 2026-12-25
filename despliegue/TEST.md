@@ -833,6 +833,42 @@ OTLP: `aportaya_outbox_pendientes`, `aportaya_outbox_fallidos`, `aportaya_outbox
 5. Apagar: `NOTIFICACIONES_CORREO_PROVEEDOR=simulado` y redesplegar. Los envíos por CORREO que ya estaban en cola
    terminan en cola muerta (`SIN_PROVEEDOR_PARA_CANAL`); no salen por el simulador.
 
+## Tableros y alarmas: variables del carril E6 (2026-12-25)
+
+El compose agrega dos servicios: `grafana` (tableros sobre el Prometheus que ya estaba) y `alarmas` (revisa las reglas de
+`despliegue/alertas/reglas.yml` cada minuto y deja un aviso en la campana del backoffice). Plan y evidencia:
+`docs/trabajo/2026-12-25-e6-observabilidad-proveedores/`.
+
+| Variable | La lee | ¿Secreta? | Valor | Sin ella / mal cargada |
+| --- | --- | --- | --- | --- |
+| `GRAFANA_ADMIN_PASSWORD` | `grafana` | **sí** | 16 caracteres o más, generada fuera del repositorio | Grafana no arranca y lo dice en su log. El resto sigue igual. Se aplica solo en el **primer** arranque: después se cambia desde Grafana |
+| `TABLEROS_URL` | `grafana` y `notificaciones` | no | vacía por ahora; `http://localhost:3310` si se entra por túnel; una `https://…` si se publica | vacía: la pantalla Proveedores dice que falta configurar la dirección. Un valor que no sea `https` (o `localhost`) → **notificaciones no arranca** |
+| `GRAFANA_PUERTO_LOCAL` | `grafana` | no | `3310` (por omisión) | si está ocupado en el servidor, Grafana no levanta: poner otro |
+| `GRAFANA_COOKIE_SEGURA` | `grafana` | no | `false` por túnel; `true` si se publica por https | `true` por túnel: no deja entrar |
+| `ALARMAS_BD_CLAVE` | `migrar` (la fija) y `alarmas` (la usa) | **sí** | 24 caracteres o más | las alarmas que leen la base no se evalúan; `alarmas` queda **no sano** |
+| `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE`, `ALARMAS_SERVICIO_TOTP_SEMILLA` | `alarmas` | **sí** (las dos últimas) | las escribe el guion de cuentas de servicio | se calcula pero no se avisa: el log lo dice y `alarmas` queda **no sano** |
+
+**Crear la cuenta de las alarmas.** `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` conoce el servicio `alarmas` (rol
+`SERVICIO_ALARMAS`, que solo puede emitir avisos de alerta). Se corre con el argumento `alarmas`, después de desplegar el
+esquema, y deja las tres variables en `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. Vence a los 90 días, como las demás.
+
+**Entrar a Grafana.** No tiene dirección pública: el puerto queda atado al propio servidor. Desde tu máquina,
+`ssh -L 3310:127.0.0.1:3310 <usuario>@<servidor>`, y abrir `http://localhost:3310` con `admin` y la clave. Los tableros son de solo
+lectura: se cambian en `despliegue/observabilidad/grafana/generar_tableros.py`. Publicarlo con dominio es decisión de Pablo.
+
+**Cuánto ocupa** (medido con cinco servicios informando; con los 17 hay que volver a medir):
+
+| Servicio | Memoria usada | Tope |
+| --- | --- | --- |
+| `grafana` | 187 a 203 MiB | 512 MiB |
+| `prometheus` | 38 a 53 MiB | 512 MiB |
+| `otel-collector` | 78 MiB (antes 216, sin `GOMEMLIMIT`) | 256 MiB |
+| `alarmas` | 14 MiB | 96 MiB |
+
+Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
+
+**Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;
+y en el log de `alarmas`, una línea por vuelta sin errores. Los umbrales son **provisorios** (`apto_produccion: false`).
 ## El portal del socio, por primera vez (2026-12-25)
 
 El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/generar_compose.py`, que escribe

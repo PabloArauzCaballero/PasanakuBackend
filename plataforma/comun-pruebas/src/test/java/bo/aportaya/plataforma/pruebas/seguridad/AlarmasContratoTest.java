@@ -38,8 +38,15 @@ class AlarmasContratoTest {
     private static final List<String> SECCIONES =
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
-    private static final Set<String> TIPOS_ESPERADOS =
-            Set.of("brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida");
+    private static final Set<String> TIPOS_ESPERADOS = Set.of(
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "servicio_con_errores",
+            "proveedor_fallando",
+            "servicio_sin_senal",
+            "mensajes_en_cola_muerta");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -63,15 +70,22 @@ class AlarmasContratoTest {
         return (List<Map<String, Object>>) config.get("reglas");
     }
 
+    /** Las reglas de una fuente; sin {@code fuente} es SQL contra la base. */
+    private static List<Map<String, Object>> reglasDe(String fuente) {
+        return reglas().stream()
+                .filter(r -> java.util.Objects.equals(r.get("fuente"), fuente))
+                .toList();
+    }
+
     @Test
     @DisplayName(
-            "estan las cuatro alarmas que pide el plan: brecha de caja, atraso, cola detenida, conciliacion vencida")
-    void estanLasCuatro() {
+            "estan las ocho alarmas: las cuatro del plan (caja, atraso, cola detenida, conciliacion) y las cuatro de E6 por metricas")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(4);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -137,7 +151,7 @@ class AlarmasContratoTest {
                 .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
         Set<String> tablas = tablasDelEsquema();
         List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglas()) {
+        for (Map<String, Object> r : reglasDe(null)) {
             for (String clave : List.of("detector", "evidencia")) {
                 String sql = String.valueOf(r.get(clave));
                 if (sql.startsWith("@")) {
