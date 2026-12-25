@@ -14,15 +14,30 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.function.Supplier;
+import javax.sql.DataSource;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Lo común de las pruebas de R-NOT-05: dos operadores, un proveedor sintético y un doble declarado de identidad. */
 abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
+
+    /** El código bajo prueba entra con el rol de producción (ADR-093); {@code dslFixtura} siembra y mira como dueño. */
+    private static final DataSource SERVICIO = ComoElServicio.conRol("svc_notificaciones");
+
+    protected static final DSLContext DSL_SERVICIO =
+            DSL.using(new TransactionAwareDataSourceProxy(SERVICIO), SQLDialect.POSTGRES);
+    protected static final TransactionTemplate COMO_SERVICIO =
+            new TransactionTemplate(new DataSourceTransactionManager(SERVICIO));
 
     protected static final EmisorDeEvidenciaDeOperador IDENTIDAD = new EmisorDeEvidenciaDeOperador();
 
@@ -31,7 +46,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     /** {@code simuladorAdmitido}: true en local y test; false en producción. */
     protected GobernarProveedores gobierno(boolean simuladorAdmitido) {
         return new GobernarProveedores(
-                new Datos(dsl),
+                new Datos(DSL_SERVICIO),
                 new CambioDeProveedorRepositorio(),
                 new EvidenciaDeStepUpJwt(IDENTIDAD.decodificador(), "aportaya-notificaciones"),
                 new AdaptadoresConectados("simulado", false, "simulado", simuladorAdmitido),
@@ -81,7 +96,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     }
 
     protected Cambio proponer(ContextoSesion quien, Accion accion, Integer prioridad, String evidencia, UUID clave) {
-        return comoServicio(() -> gobierno.proponer(
+        return COMO_SERVICIO.execute(t -> gobierno.proponer(
                 new Pedido(proveedor, accion, prioridad, " Mantenimiento del operador ", evidencia), clave, quien));
     }
 
@@ -94,7 +109,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     }
 
     protected Cambio aprobar(ContextoSesion quien, UUID cambio, String evidencia) {
-        return comoServicio(() -> gobierno.aprobar(cambio, evidencia, quien));
+        return COMO_SERVICIO.execute(t -> gobierno.aprobar(cambio, evidencia, quien));
     }
 
     protected Object deLaBase(String columna) {
@@ -107,13 +122,5 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
         assertThatThrownBy(acto)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo(esperado);
-    }
-
-    /** Con el rol de producción, no como dueño de la base: si a {@code svc_notificaciones} le falta un permiso, se ve acá. */
-    protected static <R> R comoServicio(Supplier<R> acto) {
-        return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_notificaciones");
-            return acto.get();
-        });
     }
 }

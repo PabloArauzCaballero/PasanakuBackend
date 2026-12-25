@@ -60,7 +60,7 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
         Cambio c = proponer(ana, Accion.APAGAR, null);
 
         rechaza("AP-CU83-13", () -> aprobar(ana, c.id()));
-        rechaza("AP-CU83-13", () -> comoServicio(() -> gobierno.rechazar(c.id(), "no va", ana)));
+        rechaza("AP-CU83-13", () -> COMO_SERVICIO.execute(t -> gobierno.rechazar(c.id(), "no va", ana)));
         assertThat(rechazaLaBase(
                         """
                         UPDATE notificaciones.cambio_proveedor
@@ -104,7 +104,7 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
         Cambio c = proponer(ana, Accion.APAGAR, null, usada, UUID.randomUUID());
 
         rechaza("AP-CU83-16", () -> aprobar(beto, c.id(), IDENTIDAD.correcta(beto.usuarioId(), proveedor)));
-        comoServicio(() -> gobierno.rechazar(c.id(), "no hace falta", beto));
+        COMO_SERVICIO.execute(t -> gobierno.rechazar(c.id(), "no hace falta", beto));
         rechaza("AP-CU83-16", () -> proponer(ana, Accion.APAGAR, null, usada, UUID.randomUUID()));
         assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
                 .as("el pedido con la evidencia repetida se deshizo entero")
@@ -192,13 +192,13 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
     void rechazar() {
         Cambio c = proponer(ana, Accion.APAGAR, null);
 
-        Cambio r = comoServicio(() -> gobierno.rechazar(c.id(), " No es el momento ", beto));
+        Cambio r = COMO_SERVICIO.execute(t -> gobierno.rechazar(c.id(), " No es el momento ", beto));
 
         assertThat(r.estado()).isEqualTo(Estado.RECHAZADO);
         assertThat(r.motivoRechazo()).isEqualTo("No es el momento");
         assertThat(deLaBase("activo")).isEqualTo(true);
         rechaza("AP-CU83-14", () -> aprobar(beto, c.id()));
-        List<Cambio> historial = comoServicio(() -> gobierno.ultimos(20, beto));
+        List<Cambio> historial = COMO_SERVICIO.execute(t -> gobierno.ultimos(20, beto));
         assertThat(historial).hasSize(1);
     }
 }

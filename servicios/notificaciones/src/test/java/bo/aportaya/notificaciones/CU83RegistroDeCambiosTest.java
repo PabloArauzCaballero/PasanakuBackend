@@ -39,19 +39,20 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
         var produccion = gobierno(false);
         var pedido = new Pedido(
                 proveedor, Accion.ENCENDER, null, "Encender el canal", IDENTIDAD.correcta(ana.usuarioId(), proveedor));
-        rechaza("AP-CU83-17", () -> comoServicio(() -> produccion.proponer(pedido, UUID.randomUUID(), ana)));
+        rechaza("AP-CU83-17", () -> COMO_SERVICIO.execute(t -> produccion.proponer(pedido, UUID.randomUUID(), ana)));
 
         Cambio deAntes = proponer(ana, Accion.ENCENDER, null);
         rechaza(
                 "AP-CU83-17",
-                () -> comoServicio(() ->
+                () -> COMO_SERVICIO.execute(t ->
                         produccion.aprobar(deAntes.id(), IDENTIDAD.correcta(beto.usuarioId(), deAntes.id()), beto)));
         assertThat(deLaBase("activo")).isEqualTo(false);
 
         dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = true WHERE id = ?", otro);
         var apagar =
                 new Pedido(otro, Accion.APAGAR, null, "Apagar el simulador", IDENTIDAD.correcta(ana.usuarioId(), otro));
-        assertThat(comoServicio(() -> produccion.proponer(apagar, UUID.randomUUID(), ana))
+        assertThat(COMO_SERVICIO
+                        .execute(t -> produccion.proponer(apagar, UUID.randomUUID(), ana))
                         .estado())
                 .isEqualTo(Estado.PENDIENTE);
     }

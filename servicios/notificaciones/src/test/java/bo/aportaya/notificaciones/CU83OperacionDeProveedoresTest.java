@@ -15,6 +15,7 @@ import bo.aportaya.notificaciones.infraestructura.MetricasDeProveedores;
 import bo.aportaya.notificaciones.trabajos.MedicionPeriodicaDeMensajeria;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
@@ -23,15 +24,30 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.UUID;
+import javax.sql.DataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * E6 · Lo que Sistemas ve de cada proveedor: base real y un doble HTTP de Prometheus en sus tres niveles (contesta, no
  * midió nada, caído). La regla que se cuida: sin medición no es cero.
  */
 class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
+
+    /** El código bajo prueba entra con el rol de producción (ADR-093); {@code dslFixtura} siembra y mira como dueño. */
+    private static final DataSource SERVICIO = ComoElServicio.conRol("svc_notificaciones");
+
+    private static final DSLContext DSL_SERVICIO =
+            DSL.using(new TransactionAwareDataSourceProxy(SERVICIO), SQLDialect.POSTGRES);
+    private static final TransactionTemplate COMO_SERVICIO =
+            new TransactionTemplate(new DataSourceTransactionManager(SERVICIO));
 
     private HttpServer prometheus;
 
@@ -84,19 +100,15 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     private Operacion consultar(String url, String correo) {
-        var consulta = new ConsultarOperacionDeProveedores(
-                new Datos(dsl),
-                new CambioDeProveedorRepositorio(),
-                new MetricasDeProveedores(url, Duration.ofMillis(500)),
-                new AdaptadoresConectados(correo, true, "fcm", false),
-                Reloj.delSistema(),
-                transaccion.getTransactionManager(),
-                "");
-        // Con el rol de producción, no como dueño de la base.
-        return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_notificaciones");
-            return consulta.consultar(contexto());
-        });
+        return new ConsultarOperacionDeProveedores(
+                        new Datos(DSL_SERVICIO),
+                        new CambioDeProveedorRepositorio(),
+                        new MetricasDeProveedores(url, Duration.ofMillis(500)),
+                        new AdaptadoresConectados(correo, true, "fcm", false),
+                        Reloj.delSistema(),
+                        COMO_SERVICIO.getTransactionManager(),
+                        "")
+                .consultar(contexto());
     }
 
     private static Fila de(Operacion o, UUID id) {
@@ -174,12 +186,12 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
 
     private static ConsultarOperacionDeProveedores armar(String tableros) {
         return new ConsultarOperacionDeProveedores(
-                new Datos(dsl),
+                new Datos(DSL_SERVICIO),
                 new CambioDeProveedorRepositorio(),
                 new MetricasDeProveedores("", Duration.ofMillis(500)),
                 new AdaptadoresConectados("simulado", false, "simulado", true),
                 Reloj.delSistema(),
-                transaccion.getTransactionManager(),
+                COMO_SERVICIO.getTransactionManager(),
                 tableros);
     }
 
@@ -189,16 +201,13 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
     void colaMuertaSinMedirNoEsCero() {
         var metricas = new SimpleMeterRegistry();
         var medidor = new MedicionPeriodicaDeMensajeria(
-                new Datos(dsl),
+                new Datos(DSL_SERVICIO),
                 new CambioDeProveedorRepositorio(),
                 new MedicionDeProveedores(metricas, new AdaptadoresConectados("simulado", false, "simulado", true)),
                 metricas);
         assertThat(metricas.find("aportaya.notificaciones.cola_muerta").gauge()).isNull();
 
-        transaccion.executeWithoutResult(t -> {
-            dsl.execute("SET LOCAL ROLE svc_notificaciones");
-            medidor.medir();
-        });
+        COMO_SERVICIO.executeWithoutResult(t -> medidor.medir());
 
         assertThat(metricas.get("aportaya.notificaciones.cola_muerta").gauge().value())
                 .isEqualTo(contar("SELECT count(*) FROM notificaciones.cola_muerta WHERE reprocesado_en IS NULL"));
