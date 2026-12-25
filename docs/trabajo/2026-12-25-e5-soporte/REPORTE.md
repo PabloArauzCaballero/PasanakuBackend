@@ -1,4 +1,4 @@
-> **AVANCE: 52 / 55 — 94,5 %.** Faltan 3, todas de H6: dos esperan el PR de E7 (miembros del negocio en el chat) y una es probar los avisos con Kafka entre los dos servicios. Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 53 / 55 — 96,4 %.** Faltan 2, de H6: esperan el PR de E7 (miembros del negocio en el chat). Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -30,6 +30,7 @@
 | H6 · avisos | «Te respondieron» llega a la bandeja de la persona y, si tiene teléfono verificado, por push; el ticket vencido, a quien lo tiene o al equipo. Uno por hecho aunque el evento se repita | `:servicios:notificaciones:{test,webTest,integrationTest}` | 116 + 63 + 211, 0 fallas |
 | H6 · fotos y audios del chat | Los entrega el servicio, no un enlace al almacén | las de `conversaciones` | incluidas arriba |
 | H6.S1.M7 | «Mis reclamos»: número, estado, plazo guardado, si se pasó y la respuesta; solo los propios | `:servicios:cumplimiento:{test,webTest,integrationTest}`; `test:front` como en el CI | 48 + 139 + 426 y 1954, 0 fallas · 18 capturas nuevas miradas |
+| H6.S1.M12 | Los avisos cruzan por Kafka entre los dos servicios reales; con `notificaciones` apagado soporte sigue respondiendo y el aviso llega al volver | guion | 8 de 8 · `evidencia/h6-avisos-kafka.txt` |
 
 ## A medias
 ninguna
@@ -38,7 +39,6 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H6.S1.M2 y M3 | TODO | El PR de E7 trae el consumidor de miembros. Después: probarlo con Kafka y el rol real, y cortar el chat abierto al revocar. Hasta entonces la bandeja de chats del portal responde 404 a la dueña del negocio (lo vio T2) |
-| H6.S1.M12 | TODO | Levantar los dos servicios con Kafka |
 | Reclamo del negocio antes de los 7 días | sin empezar | Eventos acordados con E3; falta que el núcleo pueda congelar la retención y admitir las dos salidas (E1/E11) |
 
 ## Evidencia
