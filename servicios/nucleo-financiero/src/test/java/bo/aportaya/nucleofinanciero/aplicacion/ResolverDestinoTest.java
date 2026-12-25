@@ -57,13 +57,18 @@ class ResolverDestinoTest {
 
     @Test
     @DisplayName(
-            "inválido · grupos caído: la falla sube, no se convierte en una cuenta; un GRUPO mal escrito no resuelve")
+            "inválido · grupos caído: pasa el «no se sabe» (503, AP-CU12-19), no dice que no existe; un GRUPO que no se encuentra manda a pagar la cuota (AP-CU12-24)")
     void gruposCaidoYGrupoIlegible() {
-        when(grupos.usuarioDelAlias("ana.qr")).thenThrow(new IllegalStateException("grupos no responde"));
-        assertThatThrownBy(() -> destinos.cuenta("ALIAS", "ana.qr", CTX)).isInstanceOf(IllegalStateException.class);
+        when(grupos.usuarioDelAlias("ana.qr")).thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(12, 19), "grupos no responde", 5));
+        assertThatThrownBy(() -> destinos.cuenta("ALIAS", "ana.qr", CTX))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ServicioNoDisponible.class);
         verifyNoInteractions(cuentas);
 
-        assertThat(destinos.cuenta("GRUPO", "no-es-un-uuid", CTX)).isEmpty();
+        assertThatThrownBy(() -> destinos.cuenta("GRUPO", "no-es-un-uuid", CTX))
+                .isInstanceOfSatisfying(
+                        bo.aportaya.plataforma.dominio.ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-24"));
         verify(cuentas, org.mockito.Mockito.never()).deGrupo(any(), any());
     }
 }
