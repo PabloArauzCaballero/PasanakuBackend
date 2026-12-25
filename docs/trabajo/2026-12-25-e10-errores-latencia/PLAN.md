@@ -31,6 +31,7 @@
 | H1.S1.M4 | Sitio público: un año solo a lo que lleva huella, y huella para las fuentes | `robots.txt` y páginas se revalidan; código y fuentes no | `evidencia/h1-sitio.txt` | HECHO |
 | H1.S1.M5 | Pestaña abierta durante un despliegue: recarga una sola vez en la sección pedida | Navegar tras el despliegue abre la versión nueva | `probar-despliegue.mjs` → `evidencia/h1-despliegue.txt` | HECHO |
 | H1.S1.M6 | Medir el después del backoffice | Tabla antes/después | `medir-carga.mjs` | HECHO |
+| H1.S1.M7 | Observación P2 de R3 en #984: sin conexión, abrir una sección avisa y ofrece reintentar | No se cae en la página de error del navegador | Chromium sin conexión → `evidencia/h2-clientes-web.txt` | HECHO |
 | H1.S2.M1 | App web: sacar las fuentes que nadie usa (2,3 MB comprimidos) | El primer cuadro es idéntico y no se bajan | build real + comparación de capturas | TODO |
 | H1.S2.M2 | App web: brotli precompilado y huella para assets y arranque | Segunda visita con un solo pedido propio | build real + medición | TODO |
 
@@ -40,7 +41,7 @@
 ## H2 — Los errores de los clientes llegan (PR 2)
 **CA:** Dado un error en la app, la web o el backoffice, cuando ocurre, entonces queda registrado con pantalla, versión, plataforma y `correlationId`, sin datos personales, y la app sigue igual aunque el registro falle.
 **DoD:** suite de `auditoria` con `svc_auditoria`; pruebas de cada cliente; ADR-090 y CU-189.
-**Estado:** TODO
+**Estado:** EN CURSO (falta la app y las métricas)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -49,7 +50,7 @@
 | H2.S1.M3 | Contrato de recepción con lista blanca y tope de tamaño | Un campo de más da 400 y uno grande 413 | pruebas web | HECHO |
 | H2.S1.M4 | Limpieza en el servidor: correos, números largos, tokens, importes, URL con datos | Ninguno sobrevive en la base | prueba con casos hostiles | HECHO |
 | H2.S1.M5 | Agrupado por huella y tope de frecuencia | 1.000 iguales = 1 grupo, y la tabla no crece sin límite | prueba concurrente | HECHO |
-| H2.S2.M1 | Captura en backoffice y sitio | Un error provocado llega; con el servidor caído la pantalla sigue | Vitest + Chromium | TODO |
+| H2.S2.M1 | Captura en backoffice y sitio | Un error provocado llega; con el servidor caído la pantalla sigue | Vitest + Chromium | HECHO |
 | H2.S2.M2 | Captura en la app | Ídem en Flutter | `flutter test` | TODO |
 | H2.S2.M3 | Métricas de errores para el tablero de E6 | Nombres y etiquetas entregados por mensaje | `curl` a métricas | TODO |
 
