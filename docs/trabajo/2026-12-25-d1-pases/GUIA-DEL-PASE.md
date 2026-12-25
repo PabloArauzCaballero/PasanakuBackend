@@ -27,7 +27,8 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
-- [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba).
+- [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
+- [ ] El APK nuevo sale junto con el servidor (#1056).
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
@@ -225,6 +226,8 @@ Q
 Ninguna fila puede decir `FRENA`. Si alguna lo dice, **parar** y resolverla antes: comprobarle el correo, o quitarle el rol si ya no trabaja. Las que dicen `MIRAR` no
 frenan: confirmar que es a propósito.
 
+- **Conviene que haya alguien con otro cargo, por ejemplo `ADMIN_PLATAFORMA`, y su autenticador activo:** entra aunque el correo esté caído. Si el correo deja de salir y ningún `SUPER_ADMIN` puede entrar, seguir
+  `docs/operacion/ingreso-al-backoffice.md` (E12, #1103).
 - La consulta no puede ver si alguien cambió su correo después de comprobarlo. Para los dos administradores, la prueba buena es que entren (paso 7-C).
 - **`MFA_LLAVES` no se toca si ya tiene valor**: con otra llave, nadie que ya tenga autenticador podría entrar.
 
@@ -1065,6 +1068,14 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
 - **Cerrar un mes:** ni en TEST, hasta que E15 `-h3` esté en la misma versión.
 - **Reemplazar a un integrante o disolver un grupo:** hasta que estén completos.
+- **Pago automático de la cuota** (#1061): `PAGO_AUTOMATICO_HABILITADO=false`. Antes de encenderlo, en cualquier entorno: `grupos` informa de quién es hoy la participación (E17) y `aportes` tiene su cuenta de servicio; `notificaciones` respeta
+  el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
+  apaga con `false`, y dejan de pedirse débitos.
+- **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
+- **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
+- **Código de retiro de un negocio atado al importe y al destino** (condición 108, #1113): `SOCIOS_RETIRO_EXIGIR_LIGADO=false` hasta que esté desplegado el portal nuevo de E9; ese día pasa a `true`.
+
+**No cubierto en TEST:** el freno de la plata de un negocio (condición 84). La orquestadora lo pasó a producción: en TEST las listas y el dinero son simulados, y el alta ya se frena si hay coincidencia.
 
 ---
 

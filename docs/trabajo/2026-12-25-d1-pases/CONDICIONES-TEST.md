@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 12:20 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 13:28 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -91,7 +91,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
-- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (D1, rama `-h20`)
+- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

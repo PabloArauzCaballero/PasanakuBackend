@@ -95,9 +95,9 @@
 | H3.S2.M36 | La guía comprueba la corrida completa del CI, el tipo de cambio, la espera de la cuenta destino, los superusuarios y las funciones incompatibles | cada control dice `SEGUIR` o `PARAR` en los casos bien, límite y mal | `evidencia/consultas-nuevas.txt` | HECHO |
 | H3.S2.M37 | Condición 117: cada servicio con su cuenta del almacén de archivos, limitada a su carpeta | con la cuenta de uno, leer, listar o escribir en la carpeta de otro da error; en producción un servicio con una cuenta amplia no arranca | ensayo con MinIO real, las 16 combinaciones, y suite de `comun-archivos` | HECHO |
 | H3.S2.M38 | P1 de T2: el guion crea la cuenta de `aportes` (#1099) | en una base real la crea una vez y una prueba exige todas las del compose | `test_generar_compose.py` y dos corridas del guion | HECHO |
-| H3.S2.M39 | Condición 131: endurecimiento de funciones y roles de la base | la prueba de humo lo exige en todas, también en las nuevas; dos aplicaciones iguales; suites con roles reales en verde | `prueba_humo.sql`, control de T1 y los cinco corredores | EN CURSO |
-| H3.S2.M40 | Condición 130: la base limita qué retenciones libera la titular | cada caso rechazado con SQL directo; el vencimiento programado sigue andando | prueba de integración | TODO |
-| H3.S2.M41 | #1100: sumar `paginas-de-enlaces/`, de `publicidad` | `publicidad` alcanza sus dos carpetas y nadie más | `cuentas-del-almacen.sh comprobar` | TODO |
+| H3.S2.M39 | Condición 131: endurecimiento de funciones y roles de la base | la prueba de humo lo exige en todas, también en las nuevas; dos aplicaciones iguales; suites con roles reales en verde | `prueba_humo.sql`, control de T1 y los cinco corredores | HECHO |
+| H3.S2.M40 | Condición 130: la base limita qué retenciones libera la titular | cada caso rechazado con SQL directo; el vencimiento programado sigue andando | prueba de integración | HECHO |
+| H3.S2.M41 | #1100: sumar `paginas-de-enlaces/`, de `publicidad` | `publicidad` alcanza sus dos carpetas y nadie más | `cuentas-del-almacen.sh comprobar` | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

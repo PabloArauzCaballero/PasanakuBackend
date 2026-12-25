@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 52 / 60 — 86,7 %.** Hoy no se puede fusionar: 110 de las 134 condiciones siguen abiertas.
+> **AVANCE: 55 / 60 — 91,7 %.** Hoy no se puede fusionar: 111 de las 135 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -36,6 +36,9 @@
 | H3.S2.M34 | Una base de `main` se actualiza a `dev`, todo o nada (#1071), aprobada por R4 | `ensayo/base-de-main.sh`, `ensayo/todo-o-nada.sh` | PASS: 11 casos; al frenar, la base queda idéntica. Falta el CI |
 | H3.S2.M37 | Una cuenta del almacén por servicio (#1100) | `cuentas-del-almacen.sh comprobar` contra MinIO real, y los cinco corredores | PASS: 24 combinaciones; 8.840 pruebas, 0 fallas. Sin revisar |
 | H3.S2.M38 | El guion crea la cuenta de `aportes` (#1099) | dos corridas en una base real | PASS: 12 creadas, después 0. Aprobado por R4, que lo repitió; falta el CI |
+| H3.S2.M39 | Orden de búsqueda fijo en las funciones de la base (#1116, condición 131) | prueba de humo y los cinco corredores | PASS: 161 de 161 desde cero, `test` y `dev`. Suite antes del último ajuste: 8.937 pruebas y 1 fallo por tiempo en kyc; repetido, 212 y 0. Después del ajuste, solo `entregas`, en verde. `evidencia/base-131-130.txt` |
+| H3.S2.M40 | La base limita quién cierra cada retención (condición 130, `R-BIL-51`, rama `-h21`) | `CU13QuienCierraLaRetencionTest` y las de CU-12, CU-13 y CU-17 | PASS con SQL directo. Encontró que una sola retención de autoridad con fecha pasada frenaba el vencimiento de todas: corregido. Sin revisar |
+| H3.S2.M41 | `publicidad` alcanza `socios/` y `paginas-de-enlaces/`, y nadie más (#1100) | `cuentas-del-almacen.sh comprobar` contra MinIO real | PASS: 28 combinaciones; con un permiso de más, frena. Sin revisar |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |

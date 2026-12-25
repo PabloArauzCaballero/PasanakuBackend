@@ -31,6 +31,10 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1), E2 `-h7` | **`true`**, con las dos partes en el mismo pase | Queda en `true`. Con `true` y la app sin `-h7` nadie puede cargar la cuenta donde cobra: por eso la guía para si falta esa pieza. `false` es solo para probar #1073 antes de que entre `-h7`; en producción impide arrancar |
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17, E2 `-h7` | **`true`**, con las dos partes en el mismo pase | Queda en `false` y la condición de la cuota no se cumple |
+| `SOCIOS_RETIRO_EXIGIR_LIGADO` | no | #1113 | `false` hasta el portal nuevo de E9; después `true` | Queda en `false` |
+| `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |
+| `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |
+| `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
 | `SOCIOS_KYB_NIVEL_KYC_MINIMO` | no | #977 | **`BASICO`, solo en TEST** (lo decidió el usuario). En producción es una decisión pendiente de Cumplimiento y del usuario | Queda en `INTERMEDIO`, que hoy ningún proceso otorga: nadie puede representar a un negocio. La guía para si falta |
 | `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA`, con `ENTREGAS_ACH_SIMULADO_HABILITADO`, `ENTREGAS_METODO_DESEMBOLSO` y las `ENTREGAS_PROVEEDOR_DESEMBOLSO_*` 🔒 | 🔒 el secreto | ya en `dev` | **Nada durante el pase.** Se encienden en TEST con el paso 8-D, cuando el usuario lo confirme. Si el paso 1-D muestra que ya están en `true`, avisar antes de seguir. **Nunca en producción**: ahí `entregas` no arranca | Queda en `false`. Según T2, las rutas manuales ya no existen y nadie cobraría su turno. No lo reproduje |
 | `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR` | no | #1081 | Nada. `true` solo durante el paso 7-E, y después `false` | Queda en `false`. Si queda en `true`, publica avisos de más en cada arranque |
@@ -79,6 +83,7 @@ Además de todo lo anterior, con claves **propias**, nunca las de TEST:
 | `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Propia | **publicidad no arranca** (en TEST sí arrancaba) |
 | `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_LISTAS_SIMULADAS` | `false` | Con `true` el servicio no arranca. En `false`, las altas de proveedores quedan frenadas hasta que Cumplimiento elija la fuente real |
 | `RETIRO_DESEMBOLSO_MODO` | `proveedor` | Con `prueba`, el servicio de dinero no arranca |
+| `SOCIOS_RETIRO_EXIGIR_LIGADO` y el equivalente de personas | `true` | Con `false`, el servicio de dinero no arranca, a propósito |
 | `CODIGO_CORREO_FIJO`, `IDENTIDAD_FACTOR_CORREO_OPERADOR` | No cargarlas | Un perfil productivo las ignora |
 
 **Algo impide hoy arrancar el servicio de dinero en producción y no se arregla cargando variables.**

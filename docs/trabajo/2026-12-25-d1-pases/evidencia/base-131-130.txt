@@ -1,0 +1,18 @@
+Condicion 131, punta 08166ea86, base descartable
+nueva: aplicar dos veces -> esquema: listo / esquema: listo
+desde test (e74ddb1b6): aplicar dos veces -> listo; segunda vuelta igual
+desde dev: listo
+prueba de humo: 161 OK de 161 declaradas · 0 problemas   (nueva y desde test, con el revisor de #1111)
+funciones con orden de busqueda propio: 95 de 95 completas, en las tres bases
+:servicios:entregas:test y :integrationTest -> BUILD SUCCESSFUL in 3m 33s
+suite h20 (fb01a4617): TOTAL [8937, 1, 0] -> bo.aportaya.kyc.web.TokenDeAltaFirmadoTest :: initializationError (armar() timed out after 5 seconds)
+kyc repetido entero: pruebas/mal [212, 0]
+
+Condicion 130, rama -h21, sobre #1105
+integrationTest --tests *CU13* --tests *CU12* --tests *CU17* -> BUILD SUCCESSFUL in 4m 31s
+test, webTest, sagaTest y testBarrido -> BUILD SUCCESSFUL in 1m 6s
+
+#1100, punta df0d3f31c
+SEGUIR: 28 combinaciones, cada servicio alcanza solo lo suyo
+control, publicidad con perfil/ de mas: MAL publicidad alcanza perfil/ -> PARAR
+comun-archivos y publicidad: BUILD SUCCESSFUL in 2m 44s

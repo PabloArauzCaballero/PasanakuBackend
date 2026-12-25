@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 134: 1 cerrada, 23 preparadas, 110 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 135: 1 cerrada, 23 preparadas, 111 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -94,7 +94,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 81 | Los consentimientos de contratos quedan guardados y el borrado de datos se ejecuta | Abierta | No lo reproduje | E17 | Producción |
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 | 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. La guía ya lista las transferencias viejas, para Tesorería | E1 | TEST |
-| 84 | Un negocio frenado por Cumplimiento no puede sacar plata: queda retenida y se libera con el negocio | Abierta | No lo reproduje. Pide al menos dos personas de Cumplimiento cargadas | E1, E7 | Producción |
+| 84 | Un negocio frenado por Cumplimiento no puede sacar plata: queda retenida y se libera con el negocio | Abierta | No lo reproduje. En TEST queda no cubierta, por decisión de la orquestadora. `publicidad` (E7) va antes que `nucleo-financiero` (E1). Pide al menos dos personas de Cumplimiento cargadas | E1, E7 | Producción |
 | 85 | Los formularios de umbral de la UIF (CU-41 y CU-42) se generan solos con las operaciones reales, y una alarma avisa si falta uno. La persona declara origen y destino con un texto validado por Cumplimiento, y hay alertas de operación inusual | Abierta | No lo reproduje | E18 | Producción |
 | 86 | Todo evento con datos sensibles tiene un destinatario definido, y nada de UIF llega a la persona | Abierta | No lo reproduje | E18, E12 | Producción |
 | 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
@@ -118,7 +118,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 105 | Un reverso no lo pide ni lo autoriza quien participa en la operación | Abierta | Lo lleva E5; #1088. No lo reproduje | E5 | TEST |
 | 106 | El tope de la cuenta sube al aprobarse la diligencia | Abierta | #1081 (E1). La guía suma la puesta al día de lo aprobado antes; el arranque con ese interruptor no lo probó nadie todavía | E1, A1 | TEST |
 | 107 | Una diligencia vencida deja la cuenta `LIMITADA` | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
-| 108 | El código del retiro queda atado al importe y al destino | Abierta | Lo lleva E1; no lo reproduje | E1 | Producción |
+| 108 | El código del retiro queda atado al importe y al destino | Abierta | #1113, de E1; no lo reproduje | E1 | Producción |
 | 109 | El chat en vivo funciona con el rol real de la base | Preparada | #1084 está en `dev` (`6fdb1c5e1`), aprobado por R4. No lo reproduje | T1, E5 | TEST |
 | 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; #1090. No lo reproduje | E6 | TEST |
 | 111 | Las fotos se guardan sin metadatos | Abierta | Lo lleva E9; no lo reproduje | E9 | TEST |
@@ -127,7 +127,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
 | 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
 | 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; E13 `-h16`, sin PR. No lo reproduje | E13, E7 | TEST |
-| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100, sin revisar. Probada contra un almacén real. Falta sumarle la carpeta `paginas-de-enlaces/`, nueva en la rama de E9. Entra después de TEST | D1 | Producción |
+| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100 (df0d3f31c), falta que R4 la apruebe. `publicidad` alcanza `socios/` y `paginas-de-enlaces/`. Probada contra un almacén real: 28 combinaciones. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
 | 120 | Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos | Abierta | E7 la tiene lista sin subir. No lo reproduje | E7 | TEST |
@@ -141,8 +141,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | Abierta | E9, sin subir; no lo reproduje | E9 | TEST |
 | 128 | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses | Abierta | Lo llevan E5 y E7; no lo reproduje | E5, E7 | Producción |
 | 129 | Dar de alta un proveedor de pagos responde bien por la entrada pública | Abierta | Lo lleva E13; no lo reproduje | E13 | TEST |
-| 130 | La base también limita qué retenciones puede liberar la titular | Abierta | La hago yo, después de la 131 | D1 | Producción |
-| 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | Escrito y probado desde `test`, `dev` y `main`; suites corriendo | D1, revisa R4 | TEST |
+| 130 | La base también limita qué retenciones puede liberar la titular | Abierta | Escrita y probada con SQL directo (`R-BIL-51`), encima de #1105. Falta revisión; va después de TEST | D1 | Producción |
+| 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | #1116 (08166ea86). Humo 161 de 161 desde cero, `test` y `dev`; R4 la vuelve a mirar. Va junto con #1071 | D1, revisa R4 | TEST |
+| 132 | Devolver un pago hecho con QR queda detrás de un interruptor, apagado por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encenderlo lo decide el usuario | E5 | Producción |
 
 ## Fuera de la lista, y también frena
 
