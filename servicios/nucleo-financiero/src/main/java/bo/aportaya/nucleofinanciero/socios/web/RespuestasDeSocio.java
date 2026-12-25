@@ -40,6 +40,7 @@ public final class RespuestasDeSocio {
         r.setEnRetiro(dinero(b.saldo().enRetiro()));
         r.setRetirosHabilitados(b.retirosHabilitados());
         r.setCalculadoEn(b.calculadoEn());
+        r.setCuentaBancaria(b.cuentaBancaria().map(RespuestasDeSocio::cuenta).orElse(null));
         return r;
     }
 

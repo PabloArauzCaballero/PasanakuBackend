@@ -51,6 +51,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
                 new AccesoDeSocio(publicidad),
                 new CuentaBilleteraRepositorio(),
                 new BilleteraDeSocioRepositorio(),
+                new bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
                 Reloj.delSistema());
         persona = usuario();

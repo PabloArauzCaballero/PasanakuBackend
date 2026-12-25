@@ -77,7 +77,7 @@ export const calcularUnPlazo: TutorialDefinicion = {
 export const verificarSinCuenta: TutorialDefinicion = {
   id: 'sitio-verificar',
   version: '1.0.0',
-  titulo: 'Comprobar que el sorteo no está arreglado',
+  titulo: 'Comprobar cómo se decidió el orden',
   descripcion: 'Qué se puede verificar desde afuera, sin cuenta y sin pedirle permiso a nadie.',
   categoria: HERRAMIENTAS,
   ruta: '/transparencia',
@@ -88,7 +88,7 @@ export const verificarSinCuenta: TutorialDefinicion = {
     {
       id: 'que-se-verifica',
       titulo: 'Se publica la semilla, no la promesa',
-      descripcion: 'Antes del sorteo se publica un compromiso; después, la semilla. Con las dos, cualquiera repite el sorteo y comprueba que el orden es el que salió.',
+      descripcion: 'El orden sale de la calificación. Entre quienes no tienen historial se sortea: se publica un compromiso y después la semilla, y con las dos cualquiera repite ese sorteo.',
       objetivo: 'transparencia-titulo',
       ruta: '/transparencia',
       posicion: 'abajo',
