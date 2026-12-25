@@ -87,6 +87,10 @@ aportaya:
     # Desde cuando la bandeja de operacion marca como trabado un retiro en curso. Tecnico: la reconciliacion pregunta cada 5
     # minutos. SUPUESTO a confirmar con Tesoreria.
     trabado-despues-de: ${RETIRO_TRABADO_DESPUES_DE:PT30M}
+    cupo:
+      # Condicion 119 · al arrancar deja escrito en consumo_limite lo ya retirado en las ventanas abiertas, y dice en cuantas
+      # billeteras. El tope frena igual sin esto: es para lo que se muestra. Repetirlo da lo mismo.
+      poner-al-dia-al-arrancar: ${RETIROS_CUPO_PONER_AL_DIA:false}
   qr:
     # Lo que se le cobra al negocio por un pago con QR en su local: CERO (decision del usuario, 2026-12-25) o TARIFARIO (lo que
     # diga tarifas para una compra a un aliado). Otro valor impide arrancar.
