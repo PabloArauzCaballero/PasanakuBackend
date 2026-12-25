@@ -1,0 +1,25 @@
+# Reinicio de PostgreSQL en la vuelta atras: causa demostrada
+
+## El proceso que "se cae" es el pg_isready del control de salud (su conexion es la del PID siguiente)
+
+## Bloqueos con el stack de los 17 servicios, sin init
+[05:53:12] suelta 1: conexiones=37 caidas=1 -> WARNING:  terminating connection because of crash of another server process
+[05:53:18] suelta 2: conexiones= caidas=1 -> ERROR:  database "pasanaku" is being accessed by other users
+[05:53:30] suelta 3: conexiones=10 caidas=2 -> WARNING:  terminating connection because of crash of another server process
+[05:53:31] suelta 4: conexiones=0 caidas=2 -> cambio de nombre hecho
+[05:53:39] suelta 5: conexiones=0 caidas=2 -> cambio de nombre hecho
+[05:53:52] suelta 6: conexiones=18 caidas=3 -> WARNING:  terminating connection because of crash of another server process
+[05:53:58] suelta 7: conexiones=5 caidas=3 -> ERROR:  database "pasanaku" is being accessed by other users
+[05:54:13] suelta 8: conexiones=17 caidas=3 -> ERROR:  database "pasanaku" is being accessed by other users
+[05:54:28] suelta 9: conexiones=19 caidas=3 -> ERROR:  database "pasanaku" is being accessed by other users
+[05:54:43] suelta 10: conexiones=19 caidas=3 -> ERROR:  database "pasanaku" is being accessed by other users
+[05:54:59] suelta 11: conexiones=19 caidas=4 -> WARNING:  terminating connection because of crash of another server process
+[05:55:05] suelta 12: conexiones=6 caidas=4 -> ERROR:  database "pasanaku" is being accessed by other users
+
+## Contenedores iguales, bloqueo real
+ab12-init: reinicios=0 de 12 intentos; proceso 1 = docker-init
+ab12-host: reinicios=0 de 12 intentos; proceso 1 = postgres
+ab12-sin: reinicios=1 de 12 intentos; proceso 1 = postgres
+
+## Huerfano provocado: docker exec <c> sh -c "(sleep 1; exit 2) &", 5 veces
+sin init: 5 reinicios; con init: 0

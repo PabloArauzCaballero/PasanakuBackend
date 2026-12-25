@@ -57,6 +57,18 @@ grep -c 'PAGOS_DE_PRUEBA=true' /opt/aportaya/bin/construir-movil-web.sh
 
 Tiene que salir: `1`.
 
+## Paso 2-B · Mirar la base (no cambia nada)
+
+```bash
+sql -c "SELECT current_user AS usuario, rolsuper AS superusuario, rolbypassrls AS bypassrls FROM pg_roles WHERE rolname = current_user"
+docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}}' $PG
+```
+
+- **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas y no se podrían
+  asignar roles. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
+- **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, avisar y no hacer el pase con ese contenedor. En esas
+  condiciones PostgreSQL se puede reiniciar solo cuando la base queda bloqueada unos segundos.
+
 ## Paso 3 · Mirar los datos (no cambia nada)
 
 ```bash
@@ -103,6 +115,17 @@ git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h4
 
 Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
 archivo a un chat ni al repositorio: tiene importes.
+
+**Personas que pidieron irse de un grupo y siguen activas** (consulta de T1):
+
+```bash
+git -C repo fetch -q origin claude/d1-pases-20261225
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/retiros-que-siguen-activos.sql | sql -X
+```
+
+`participantes_visibles` tiene que ser mayor que 0; si da 0, faltan permisos y el resto no sirve. Si `participantes_afectados` da 0, no hay nada que
+hacer. Si no, **el pase sigue**, pero hay que guardar la lista y avisar: cada caso lo decide una persona. Repetir el pedido de retiro no sirve,
+y no se corrige a mano en la base.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -292,10 +315,9 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan tres consultas para el paso 3:** retiros de grupo pedidos y no hechos (T1), reembolsos marcados sin mover plata (E15) y cuentas
-con datos de registro mal cargados (E17). Se suman antes del pase.
+**Faltan tres consultas para el paso 3:** reembolsos marcados sin mover plata (E15), devoluciones de retiro anunciadas y no pagadas (E11) y
+cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
-los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo y el
-cambio de nombre no se hizo; repetido, funcionó. **La causa sigue sin conocerse y es un riesgo abierto.** Lo que sí se comprobó: con
-PgBouncer conectado, el cambio de nombre se niega después de 5 segundos. Por eso la guía lo detiene antes.
+los datos reales de TEST. **El reinicio de PostgreSQL visto en el ensayo ya tiene causa**: el control de salud de Docker, cuando la base queda bloqueada, puede
+hacer que PostgreSQL se reinicie. La guía lo evita de dos formas: detiene PgBouncer antes del cambio de nombre y revisa el control en el paso 2-B.

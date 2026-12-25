@@ -62,10 +62,12 @@
 | H3.S2.M2 | Los 13 avisos contra las excepciones | cada uno con uso y versión corregida | `AVISOS-DE-SEGURIDAD.md` | HECHO |
 | H3.S2.M3 | TEST ofrece «Simular carga» | PR a `dev` | `probar_reconstruir.sh` sin fallos | HECHO |
 | H3.S2.M4 | Condiciones 22 a 25 y pasos del portal | en matriz y guía | revisión | HECHO |
-| H3.S2.M5 | Ensayo con un solo comando | otra sesión lo levanta desde cero | `todo.sh` en carpeta nueva termina con 18 sanos | EN CURSO |
+| H3.S2.M5 | Ensayo con un solo comando | otra sesión lo levanta desde cero | `todo.sh` en carpeta nueva termina con 18 sanos | HECHO |
 | H3.S2.M6 | Producción no sirve pagos ni cobros del ERP | PR a `dev` | `test_generar_gateway.py` y `probar_guardia.sh` sin fallas | HECHO |
 | H3.S2.M7 | Plan de Kafka y Spring Boot | versiones, riesgo y prueba | `PLAN-ACTUALIZACIONES.md` | HECHO |
-| H3.S2.M8 | Causa del reinicio de PostgreSQL | causa demostrada | reproducirlo | A MEDIAS: descartados memoria y conexiones abiertas; no se reproduce |
+| H3.S2.M8 | Causa del reinicio de PostgreSQL | causa demostrada | reproducirlo | HECHO |
+| H3.S2.M9 | Dueño del esquema sin superusuario | los dos casos ensayados | con y sin `BYPASSRLS` | HECHO |
+| H3.S2.M10 | Kafka 4.2.2 con los 17 servicios, y PR preparado sin abrir | 17 sanos y mensajes conservados | ensayo sobre el stack | TODO |
 
 ## H4 — Pases abiertos
 **CA:** Dado el aviso de la orquestadora, cuando se abre cada PR, entonces no tiene conflictos y su CI está en verde.
