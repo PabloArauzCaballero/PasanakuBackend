@@ -26,7 +26,22 @@ public final class VistasDeSoporte {
             OffsetDateTime resueltoEn,
             OffsetDateTime cerradoEn,
             boolean repetido,
-            VistaReclamo reclamo) {}
+            VistaReclamo reclamo,
+            VistaEncuesta encuesta,
+            boolean sePuedeCalificar) {}
+
+    /** Lo que contesto la persona; los dos lados ven lo mismo. */
+    public record VistaEncuesta(int puntaje, String comentario, OffsetDateTime creadaEn) {}
+
+    /** Un texto que el equipo reutiliza. {@code autor}: quien la cambio por ultima vez. */
+    public record VistaRespuesta(
+            UUID id,
+            String titulo,
+            String texto,
+            String categoria,
+            long version,
+            VistaOperador autor,
+            OffsetDateTime actualizadaEn) {}
 
     /** El reclamo de entrega (CU-162). Los dos lados ven lo mismo; quien resolvio no sale. */
     public record VistaReclamo(

@@ -77,7 +77,9 @@ class ReclamoDeEntregaWebTest {
                 null,
                 null,
                 false,
-                reclamo);
+                reclamo,
+                null,
+                false);
         when(resolver.resolver(any(), any(), any(), any()))
                 .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, null));
         mvc.perform(post(ruta)

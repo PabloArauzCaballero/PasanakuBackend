@@ -94,7 +94,9 @@ class AtencionWebTest {
                 null,
                 null,
                 repetido,
-                null);
+                null,
+                null,
+                false);
     }
 
     private static final String REASIGNACION = "{\"operadorId\":\"" + OP + "\",\"motivo\":\"turno\"}";

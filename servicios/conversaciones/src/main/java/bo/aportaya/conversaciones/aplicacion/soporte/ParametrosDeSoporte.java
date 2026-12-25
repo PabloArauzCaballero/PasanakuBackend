@@ -24,7 +24,8 @@ public record ParametrosDeSoporte(
         int mensajesPorMinuto,
         int adjuntosPorMinuto,
         Duration cierreAutomatico,
-        Duration operadorActivo) {
+        Duration operadorActivo,
+        int maxRespuestasGuardadas) {
 
     private static final Set<String> PRIORIDADES = Set.of("BAJA", "MEDIA", "ALTA", "URGENTE");
     private static final Set<String> CATEGORIAS =
@@ -41,7 +42,9 @@ public record ParametrosDeSoporte(
                         && PRIORIDADES.containsAll(prioridadPorCategoria.values()),
                 "prioridad-por-categoria: una prioridad valida por categoria");
         exigir(casosPorDiaConCuentaSuspendida > 0, "casos-por-dia-con-cuenta-suspendida");
-        exigir(maxTicketsAbiertos > 0 && mensajesPorMinuto > 0 && adjuntosPorMinuto > 0, "topes mayores a cero");
+        exigir(
+                maxTicketsAbiertos > 0 && mensajesPorMinuto > 0 && adjuntosPorMinuto > 0 && maxRespuestasGuardadas > 0,
+                "topes mayores a cero");
         exigir(cierreAutomatico != null && operadorActivo != null, "cierre-automatico y operador-activo");
     }
 
