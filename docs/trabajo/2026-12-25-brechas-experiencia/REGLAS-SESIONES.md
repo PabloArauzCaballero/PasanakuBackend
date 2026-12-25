@@ -421,6 +421,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 273 | PRODUCCIÓN | Recuperar la cuenta con ayuda de una persona | E17, R4 |
 | 274 | PRODUCCIÓN | Control en CI de rutas que la app y las webs piden y no existen | E10, R3 |
 | 275 | TEST | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 |
+| 276 | TEST | Un cambio de accesos o de permisos rige enseguida en todas las sesiones | E13, E17, R5, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
