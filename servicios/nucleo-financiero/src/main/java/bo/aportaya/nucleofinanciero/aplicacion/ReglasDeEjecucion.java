@@ -47,7 +47,11 @@ final class ReglasDeEjecucion {
      * F1-bis: para el titular, una retencion de compra a un aliado responde AP-CU13-05 — se cancela desde la compra.
      */
     static ErrorDeNegocio sinCierre(
-            RetencionRepositorio retenciones, DSLContext dsl, Retencion retencion, boolean porElTitular) {
+            RetencionRepositorio retenciones,
+            DSLContext dsl,
+            Retencion retencion,
+            String nuevoEstado,
+            boolean porElTitular) {
         if (porElTitular && RetencionRepositorio.MOTIVO_DE_FLUJO_DUENO.equals(retencion.motivo())) {
             return new ErrorDeNegocio(
                     CodigoError.de(13, 5),
@@ -66,7 +70,17 @@ final class ReglasDeEjecucion {
                     "Esa retencion es de un retiro en curso: la cierra la orden de retiro, no la billetera.",
                     Map.of("referenciaTipo", RetencionRepositorio.REFERENCIA_DE_RETIRO));
         }
+        if (porElTitular && "VIGENTE".equals(retencion.estado()) && !laSueltaElTitular(retencion, nuevoEstado)) {
+            // Sin decir por que esta retenida: a quien se le aparto saldo por una alerta no se le avisa por aca.
+            return new ErrorDeNegocio(
+                    CodigoError.de(13, 5), "Esa retencion no se cierra desde la billetera: la cierra quien la puso.");
+        }
         return new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencion.id()));
+    }
+
+    private static boolean laSueltaElTitular(Retencion retencion, String nuevoEstado) {
+        return "LIBERADA".equals(nuevoEstado)
+                && RetencionRepositorio.MOTIVOS_QUE_SUELTA_EL_TITULAR.contains(retencion.motivo());
     }
 
     /**

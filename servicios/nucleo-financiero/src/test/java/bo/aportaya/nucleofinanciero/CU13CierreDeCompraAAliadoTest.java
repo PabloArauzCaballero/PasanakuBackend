@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -116,20 +117,22 @@ class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "concurrencia: una retención de otro motivo (DISPUTA, APORTE_PROGRAMADO) se sigue cerrando por /cierre del titular, LIBERADA y EJECUTADA (no regresión de F1-bis)")
-    void otrosMotivosSiguenCerrandosePorCierre() {
-        UUID aLiberar = retenerPorElTitular("DISPUTA", "10.00");
-        UUID aEjecutar = retenerPorElTitular("APORTE_PROGRAMADO", "20.00");
-
-        var liberada = transaccion.execute(t -> retencionCU.liberar(aLiberar, contextoDe(usuario)));
-        var ejecutada = transaccion.execute(t -> retencionCU.ejecutar(aEjecutar, contextoDe(usuario)));
-
-        assertThat(liberada.estado()).isEqualTo("LIBERADA");
-        assertThat(ejecutada.estado()).isEqualTo("EJECUTADA");
-        assertThat(estadoDe(aLiberar)).isEqualTo("LIBERADA");
-        assertThat(estadoDe(aEjecutar)).isEqualTo("EJECUTADA");
+            "rechaza que el titular cierre por /cierre una retención de otro motivo que no sea su inversión, LIBERADA o EJECUTADA: AP-CU13-05 y sigue VIGENTE")
+    void otrosMotivosNoLosCierraElTitular() {
+        for (String motivo : List.of("DISPUTA", "APORTE_PROGRAMADO", "ANTIFRAUDE", "COMISION_PENDIENTE")) {
+            UUID ajena = retenerPorElTitular(motivo, "10.00");
+            for (boolean libera : new boolean[] {true, false}) {
+                assertThatThrownBy(() -> transaccion.execute(t -> libera
+                                ? retencionCU.liberar(ajena, contextoDe(usuario))
+                                : retencionCU.ejecutar(ajena, contextoDe(usuario))))
+                        .as(motivo)
+                        .isInstanceOf(ErrorDeNegocio.class)
+                        .extracting(x -> ((ErrorDeNegocio) x).codigo().valor())
+                        .isEqualTo("AP-CU13-05");
+            }
+            assertThat(estadoDe(ajena)).as(motivo).isEqualTo("VIGENTE");
+        }
         assertThat(estadoDe(retencion)).as("la de la compra no se toca").isEqualTo("VIGENTE");
-        System.out.println("F1BIS | no regresion: titular /cierre DISPUTA -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
     }
 
     UUID retenerPorElTitular(String motivo, String monto) {

@@ -46,6 +46,7 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 | 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. Ninguna retención queda viva indefinidamente |
 | — | La retención se **ejecuta con destino** (inversión voluntaria → custodia de inversión) | Una operación **de servicio a servicio** (`SERVICIO_INVERSIONES`; un usuario final recibe 403 aunque opere su billetera) cierra la retención `EJECUTADA` y escribe el movimiento en la **misma transacción**. El pago de una compra del mercado de turnos se **retiró** con la cesión (D-L2-1): `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto |
 | — | Retención por orden de autoridad | No expira: solo se levanta con [[CU-17 Bloquear saldo por orden de autoridad]] |
+| — | El titular pide cerrar una retención | Solo puede **liberar** lo que apartó para una inversión voluntaria. Las demás (orden de autoridad, antifraude, disputa, compra, retiro) responden `AP-CU13-05` y siguen retenidas: las cierra quien las puso |
 | — | El titular reclama por saldo retenido | Se responde con la fila: motivo, monto, referencia y vencimiento ([[CU-52 Atender un reclamo en plazo]]) |
 
 ## Postcondiciones
@@ -93,7 +94,7 @@ export const ErroresCU13 = {
 | `VENCIMIENTO_REQUERIDO` | Falta expiración y el motivo no es orden de autoridad (R-BIL-08) |
 | `RETENCION_YA_EJECUTADA` | Se intentó operar sobre una retención cerrada |
 | `CLAVE_DE_OTRA_OPERACION` | La misma clave ya identifica otra petición u otra operación |
-| `MOTIVO_INCOMPATIBLE` | La retención no es del motivo que la operación ejecuta (inversión o compra del mercado) |
+| `MOTIVO_INCOMPATIBLE` | La retención no es del motivo que la operación ejecuta (inversión o compra del mercado), o el titular quiso cerrar una que no puso él |
 | `MONTO_DISTINTO_DE_LO_RETENIDO` | El importe no es exactamente lo retenido, o el precio de la oferta no cabe en ello |
 | `CUENTA_DE_SISTEMA_NO_CONFIGURADA` | No hay custodia de inversión (o ingresos de plataforma) activa en esa moneda |
 | `DESTINATARIO_INVALIDO` | La oferta no se pudo confirmar con `entregas`, no es la de la retención, o el vendedor es el comprador o no tiene billetera |

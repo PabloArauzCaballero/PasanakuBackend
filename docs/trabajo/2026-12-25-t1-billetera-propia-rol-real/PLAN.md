@@ -16,7 +16,7 @@ autoridad, saldo retenido o un retiro en curso, entonces el cierre se rechaza; y
 **DoD:** integración completa de nucleo-financiero en verde y sabotajes en rojo. **Estado:** HECHO
 
 ### H1.S1 — Código y pruebas por HTTP
-**CA:** titular primero; consultas y escritura como sistema en la misma transacción. **DoD:** las cinco microtareas.
+**CA:** titular primero; consultas y escritura como sistema en la misma transacción. **DoD:** las seis microtareas.
 **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
@@ -25,6 +25,7 @@ autoridad, saldo retenido o un retiro en curso, entonces el cierre se rechaza; y
 | H1.S1.M2 | Cerrar la propia retención | El saldo vuelve una vez y la ajena no cambia | `--tests '*CU16CierreConRolReal*'` | HECHO |
 | H1.S1.M3 | Pedir el cierre, con sus frenos | Un freno por prueba, con su mensaje | el mismo comando, y dos sabotajes en rojo | HECHO |
 | H1.S1.M4 | Emitir el propio extracto | Coincide con el cierre del día | `--tests '*CU15ExtractoConRolReal*'` | HECHO |
+| H1.S1.M6 | La persona solo suelta lo que apartó para invertir | Embargo, antifraude, disputa y las demás siguen retenidas | `--tests '*CU16CierreConRolReal*'`; con el filtro anterior, 9 rojas | HECHO |
 | H1.S1.M5 | Sin regresiones | Integración y check en verde | `:servicios:nucleo-financiero:integrationTest` y `check` | HECHO |
 
 ## Riesgos y bloqueos previstos

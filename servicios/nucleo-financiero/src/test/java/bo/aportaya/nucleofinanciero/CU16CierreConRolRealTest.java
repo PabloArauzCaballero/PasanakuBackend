@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU16CerrarBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.EntradaBloqueo;
+import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.Motivo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -15,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -65,6 +68,22 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
         return transaccion
                 .execute(t -> retencionCU.retener(
                         EntradaRetencion.simple(billetera, bob(monto), "DISPUTA"), contextoDe(persona)))
+                .retencionId();
+    }
+
+    /** La que aparta una orden de inversion: la unica que la persona suelta por su cuenta (pacto con inversiones). */
+    private UUID apartadoParaInvertir(String monto) {
+        return transaccion
+                .execute(t -> retencionCU.retener(
+                        new EntradaRetencion(
+                                billetera,
+                                bob(monto),
+                                "INVERSION_VOLUNTARIA",
+                                Optional.empty(),
+                                Optional.of("ORDEN_INVERSION"),
+                                Optional.of(UUID.randomUUID()),
+                                Optional.empty()),
+                        contextoDe(persona)))
                 .retencionId();
     }
 
@@ -158,9 +177,9 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("cuadre: la persona libera su retencion y el saldo vuelve a disponible, una sola vez")
+    @DisplayName("cuadre: la persona suelta lo que aparto para invertir y vuelve a disponible, una sola vez")
     void elTitularLiberaSuRetencion() {
-        UUID retencion = retenido("300.00");
+        UUID retencion = apartadoParaInvertir("300.00");
         assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
 
         var r = cerrarRetencion(persona, retencion, "LIBERADA");
@@ -174,7 +193,7 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
     @Test
     @DisplayName("rechaza cerrar una retencion ajena, con los dos desenlaces: no cambia nada")
     void nadieCierraLaAjena() {
-        UUID retencion = retenido("300.00");
+        UUID retencion = apartadoParaInvertir("300.00");
         UUID otra = fixtura.usuario();
 
         for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
@@ -183,6 +202,60 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
                     .isEqualTo(422);
         }
         assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
+    }
+
+    @Test
+    @DisplayName("rechaza que la persona suelte un embargo sobre su billetera: sigue retenido y no puede gastarlo")
+    void elEmbargoNoSeSuelta() {
+        UUID embargo = transaccion
+                .execute(t -> bloqueoCU.ejecutar(
+                        new EntradaBloqueo(
+                                billetera,
+                                "FISCALIA",
+                                "CONGELAMIENTO",
+                                "OF-SUELTA-1",
+                                Optional.of(bob("400.00")),
+                                "PARCIAL",
+                                "https://of/suelta.pdf",
+                                "d".repeat(64)),
+                        operadorDe(fixtura.usuario())))
+                .retencionId();
+
+        noLaSuelta(embargo, "600.00/400.00");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(
+            value = Motivo.class,
+            mode = EnumSource.Mode.EXCLUDE,
+            names = {"INVERSION_VOLUNTARIA", "COMPRA_EN_MERCADO", "COMPRA_A_ALIADO"})
+    @DisplayName("rechaza que la persona suelte una retencion que puso otro: antifraude, disputa y las demas")
+    void loQuePusoOtroNoSeSuelta(Motivo motivo) {
+        UUID retencion = transaccion
+                .execute(t -> retencionCU.retener(
+                        EntradaRetencion.simple(billetera, bob("400.00"), motivo.name()), contextoDe(persona)))
+                .retencionId();
+
+        noLaSuelta(retencion, "600.00/400.00");
+    }
+
+    @Test
+    @DisplayName("rechaza que la persona de por ejecutada su inversion: eso lo hace inversiones, con el debito")
+    void laInversionNoLaEjecutaLaPersona() {
+        UUID retencion = apartadoParaInvertir("300.00");
+        assertThat(cerrarRetencion(persona, retencion, "EJECUTADA").codigo()).isEqualTo("AP-CU13-05");
+        assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
+    }
+
+    private void noLaSuelta(UUID retencion, String saldosEsperados) {
+        for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
+            var r = cerrarRetencion(persona, retencion, desenlace);
+            assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
+            assertThat(r.codigo()).as(r.crudo()).isEqualTo("AP-CU13-05");
+            // No se le cuenta por que esta retenido.
+            assertThat(r.crudo()).doesNotContain("ANTIFRAUDE", "ORDEN_AUTORIDAD", "FISCALIA");
+            assertThat(saldos(billetera)).as(desenlace).isEqualTo(saldosEsperados);
+        }
     }
 
     @Test
