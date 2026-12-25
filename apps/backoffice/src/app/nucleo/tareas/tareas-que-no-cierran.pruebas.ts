@@ -13,6 +13,9 @@ export type Recorrido = {
   readonly condicionales?: readonly string[]
 }
 
+/** Consultas que viajan por POST para no dejar datos en la dirección: ayudan a una pantalla, no son una tarea. */
+const CONSULTAS_POR_POST = ['/usuarios-internos/nombres', '/identidad/participantes/busquedas']
+
 /**
  * Lo que alguien del personal no puede terminar, una línea por caso:
  *
@@ -27,7 +30,7 @@ export function tareasQueNoCierran({ pantallas, operaciones, tokens, abre, condi
   const salida: string[] = []
   for (const o of operaciones) {
     const clave = `${o.metodo} ${o.ruta}`
-    const escribe = o.metodo !== 'GET'
+    const escribe = o.metodo !== 'GET' && !CONSULTAS_POR_POST.includes(o.ruta)
     const donde = pantallas.filter((p) => p.pide.includes(clave))
     const termina = (rol: string) => puede(rol, o) && donde.some((p) => abre(rol, p.id))
     if (donde.length === 0) {
