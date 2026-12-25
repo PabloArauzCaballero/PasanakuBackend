@@ -15,10 +15,21 @@
 ## Alcance
 - IN: aviso por evento desde `tarifas` y `aportes`; tarea en `cumplimiento`; nota y reasignación en el ticket de `conversaciones`;
   dato de origen opcional en el reembolso; lista de tareas en el backoffice.
-- OUT: reabrir el reclamo solo; contestarle a la persona solo; cambiar cómo se cierra un reclamo.
+- IN (condición 184): cerrar un reclamo a favor y con monto exige una devolución que corresponda.
+- OUT: reabrir el reclamo solo; contestarle a la persona solo.
 - Ambigüedades registradas:
   - Plazo de la tarea y de la nueva respuesta: parámetro sin valor legal. La orquestadora lo lleva a Legal.
-  - ¿Un reclamo se puede cerrar como favorable con una devolución todavía sin autorizar? Hoy sí. Se avisa, no se cambia.
+  - Que la devolución tenga que estar «autorizada» para cerrar es provisional: lo decide el usuario. Vive en un solo lugar.
+
+## Revisión del diseño (R4)
+- Urgente se calcula al leer, con la fecha de respuesta del reclamo: no se guarda.
+- Única por clase de origen e identificador. Clave foránea solo al reclamo.
+- Queda quién la tomó, quién la resolvió, con qué decisión y una nota. Quien rechazó la devolución no la cierra solo; si no hay
+  otra persona, se dice y no se traba.
+- Quien es la persona del reclamo no ve ni toma su tarea.
+- Un aviso de un reclamo inexistente queda visible en una alarma, no solo en el registro.
+- El mensaje lleva identificadores y motivo codificado; el texto del rechazo no viaja.
+- La pantalla de respuesta muestra la tarea abierta.
 
 ## H1 — La devolución rechazada llega a quien atiende el reclamo
 **CA:** Dada una devolución pedida por un reclamo, cuando se rechaza, entonces Cumplimiento tiene una sola tarea con su motivo y su
@@ -33,7 +44,7 @@ fecha límite, urgente si a la persona ya se le contestó.
 |---|---|---|---|---|
 | H1.S1.M1 | `tarifas` emite `devolucion_comision_rechazada` por outbox, solo con reclamo | identificadores y si la retiró quien la pidió; sin importe ni datos de la persona | integración + pacto → PASS | TODO |
 | H1.S1.M2 | Tabla `tarea_de_reclamo` | única por devolución; tomada y resuelta con quién y cuándo | base nueva y evolucionada iguales | TODO |
-| H1.S1.M3 | `cumplimiento` consume y crea la tarea | el mismo mensaje dos veces deja una; reclamo inexistente no la crea y queda registrado | integración → PASS | TODO |
+| H1.S1.M3 | `cumplimiento` consume y crea la tarea | el mismo mensaje dos veces deja una; reclamo inexistente alarma; si se responde después del rechazo, pasa a urgente | integración → PASS | TODO |
 | H1.S1.M4 | Listar, tomar y resolver | dos personas a la vez: la toma una; sin permiso 403 | integración + web → PASS | TODO |
 | H1.S1.M5 | Alarma si vence sin que nadie la tome | métrica y aviso una vez por tarea | integración → PASS | TODO |
 
@@ -61,6 +72,22 @@ quien lo atendía; los viejos dicen que no tienen origen.
 | H2.S1.M3 | `aportes` avisa el rechazo por outbox | solo con origen | integración + pacto → PASS | TODO |
 | H2.S1.M4 | `conversaciones` deja la nota y reasigna | repetido no duplica; la persona nunca la recibe | integración → PASS | TODO |
 | H2.S1.M5 | `cumplimiento` usa la misma tarea del H1 | única por reembolso | integración → PASS | TODO |
+
+## H3 — No se le contesta «te lo devolvemos» a nadie sin una devolución que corresponda (condición 184)
+**CA:** Dado un reclamo con monto, cuando se cierra a favor, entonces la devolución es de ese reclamo y persona, de la misma moneda e
+importe, está autorizada y no se usó en otro reclamo.
+**DoD:** suites de `tarifas` y `cumplimiento`, pacto, caída del otro servicio, base que también lo frena.
+**Estado:** TODO
+
+### H3.S1 — Comprobación
+**CA:** igual al del hito. **DoD:** igual al del hito. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | `tarifas` informa la devolución a `cumplimiento` por ruta interna | reclamo, persona, importe, moneda y estado; sin token de servicio 401 | web + pacto → PASS | TODO |
+| H3.S1.M2 | `responder` la comprueba en un solo lugar | cada discordancia se rechaza; si `tarifas` no contesta, no se cierra | integración → PASS | TODO |
+| H3.S1.M3 | Una devolución sirve para un solo reclamo | índice único en la base; dos a la vez, entra uno | integración → PASS | TODO |
+| H3.S1.M4 | Lo pendiente de autorizar muestra la fecha límite del reclamo, con alarma antes de vencer | se ve en «por autorizar» | unitaria + integración → PASS | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
