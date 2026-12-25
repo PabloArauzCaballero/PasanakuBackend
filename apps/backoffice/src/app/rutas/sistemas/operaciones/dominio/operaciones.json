@@ -58574,7 +58574,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Los asientos del mayor con sus lineas, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.",
+    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige CONTABILIDAD_LIBRO_LEER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarAsientos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -58642,6 +58642,27 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro antesDeNumero"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "VIGENTE sin corregir; REVERSADO ya corregido por otro; REVERSA es el que corrige (3.1.0)"
+        },
+        {
+          "nombre": "tipoDeMovimiento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Solo los asientos de ese tipo de movimiento de billetera (3.1.0)"
         }
       ]
     },
@@ -58671,7 +58692,10 @@
       "hasta": "1",
       "cuentaCodigo": "1",
       "limite": "1",
-      "antesDeNumero": "1"
+      "antesDeNumero": "1",
+      "moneda": "1",
+      "situacion": "1",
+      "tipoDeMovimiento": "1"
     },
     "payloadRespuesta": {
       "items": [
@@ -58695,7 +58719,144 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-exportarAsientos",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/asientos/exportacion",
+    "operationId": "exportarAsientos",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Lo filtrado del libro de asientos, en un CSV",
+    "explicacionNegocio": "Los mismos filtros de `listarAsientos`, una fila por linea del asiento y al final la cantidad de asientos y el total del debe y del haber por moneda, para comprobar que llego entero. Hasta 5000 asientos: si el filtro trae mas, AP-CU193-01 y no se entrega nada (nunca se recorta en silencio). Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. X-Hash-Contenido es el SHA-256 del archivo. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarAsientos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_exportarAsientos",
+      "campos": [
+        {
+          "nombre": "origenTipo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro origenTipo"
+        },
+        {
+          "nombre": "origenId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro origenId"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        },
+        {
+          "nombre": "cuentaCodigo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro cuentaCodigo"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro situacion"
+        },
+        {
+          "nombre": "tipoDeMovimiento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro tipoDeMovimiento"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "origenTipo": "1",
+      "origenId": "ejemplo-uuid",
+      "desde": "1",
+      "hasta": "1",
+      "cuentaCodigo": "1",
+      "moneda": "1",
+      "situacion": "1",
+      "tipoDeMovimiento": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -58828,22 +58989,50 @@
         {
           "nombre": "moneda",
           "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "La unica del asiento (R-AUD-12). Nula en uno roto; ver `totales`"
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "SituacionDeAsiento",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
-          "descripcion": "Un asiento no mezcla monedas (R-AUD-12)"
+          "validacion": "@NotNull / Requerido; Valores: VIGENTE, REVERSADO, REVERSA",
+          "descripcion": "Campo situacion de la operación"
+        },
+        {
+          "nombre": "cuadra",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Al menos dos lineas en una sola moneda y debe igual a haber"
+        },
+        {
+          "nombre": "totales",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Suma de las lineas por moneda; vacio si no tiene lineas"
+        },
+        {
+          "nombre": "operacion",
+          "tipo": "OperacionDelAsiento",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operacion de la operación"
         },
         {
           "nombre": "totalDebe",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d+\\.\\d{2}$",
           "descripcion": "Campo totalDebe de la operación"
         },
         {
           "nombre": "totalHaber",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d+\\.\\d{2}$",
           "descripcion": "Campo totalHaber de la operación"
         },
         {
@@ -58870,6 +59059,17 @@
       "reversaDe": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "reversadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "moneda": "BOB",
+      "situacion": "VIGENTE",
+      "cuadra": true,
+      "totales": [
+        {}
+      ],
+      "operacion": {
+        "clase": {},
+        "operacionId": {},
+        "transaccionId": {},
+        "tipoDeMovimiento": {}
+      },
       "totalDebe": "150.00",
       "totalHaber": "150.00",
       "lineas": [
@@ -58892,13 +59092,637 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "AP-CU24-09 ASIENTO_NO_ENCONTRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-cruzarOperacionesConElLibro",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/operaciones/{clase}",
+    "operationId": "cruzarOperacionesConElLibro",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Cuales de esas operaciones tienen asiento",
+    "explicacionNegocio": "Para que otra bandeja (los desembolsos de `entregas`) sepa cuales de sus operaciones llegaron al libro. Hasta 100 identificadores; devuelve uno por cada pedido. Exige CONTABILIDAD_LIBRO_LEER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cruzarOperacionesConElLibro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cruzarOperacionesConElLibro",
+      "campos": [
+        {
+          "nombre": "clase",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro clase"
+        },
+        {
+          "nombre": "ids",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro ids"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "OperacionesCruzadas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "clase": "1",
+      "ids": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una entrada por operacion pedida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-verOperacionContable",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/operaciones/{clase}/{operacionId}",
+    "operationId": "verOperacionContable",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Una operacion con plata, sus movimientos y su asiento, o por que no lo tiene",
+    "explicacionNegocio": "Siempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Para ENTREGA el libro solo sabe si llego su asiento. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `verOperacionContable`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verOperacionContable",
+      "campos": [
+        {
+          "nombre": "clase",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro clase"
+        },
+        {
+          "nombre": "operacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro operacionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "OperacionContable",
+      "campos": [
+        {
+          "nombre": "clase",
+          "tipo": "ClaseDeOperacion",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECARGA, RETIRO, COMPRA, APORTE",
+          "descripcion": "Con que identificador se nombra la operacion. MOVIMIENTO es la transaccion de billetera misma."
+        },
+        {
+          "nombre": "operacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo operacionId de la operación"
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "SituacionContable",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ASENTADA, SIN_ASIENTO, ASIENTO_NO_COINCIDE, SIN_REGLA_CONTABLE",
+          "descripcion": "ASENTADA tiene su asiento. SIN_ASIENTO deberia tenerlo y no lo tiene. ASIENTO_NO_COINCIDE lo tiene por otro importe o en otra moneda. SIN_REGLA_CONTABLE ese tipo todavia no genera asiento (falta la definicion de Contabilidad). SIN_MOVIMIENTO el libro no conoce plata movida por esa operacion."
+        },
+        {
+          "nombre": "asiento",
+          "tipo": "AsientoEnlazado",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asiento de la operación"
+        },
+        {
+          "nombre": "movimientos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo movimientos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "clase": "1",
+      "operacionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "clase": "RECARGA",
+      "operacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "situacion": "ASENTADA",
+      "asiento": {
+        "asientoId": {},
+        "numero": {}
+      },
+      "movimientos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La operacion vista desde el libro",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-resumirControlContable",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/control",
+    "operationId": "resumirControlContable",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Cuantos movimientos no tienen asiento o no coinciden con el suyo y cuantos asientos no cuadran",
+    "explicacionNegocio": "Parte de los movimientos de billetera, no de los asientos: un asiento que falta no aparece en ningun listado de asientos. No ve las operaciones de otros servicios cuyo evento no llego (entregas): ver `cruzarOperacionesConElLibro`. Rango de hasta 366 dias. Exige CONTABILIDAD_LIBRO_LEER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `resumirControlContable`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_resumirControlContable",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Ultimo dia (America/La_Paz) inclusive; por omision hoy"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ControlContable",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "movimientosRevisados",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo movimientosRevisados de la operación"
+        },
+        {
+          "nombre": "porRevisar",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porRevisar de la operación"
+        },
+        {
+          "nombre": "asientosRevisados",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asientosRevisados de la operación"
+        },
+        {
+          "nombre": "asientosQueNoCuadran",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asientosQueNoCuadran de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "movimientosRevisados": 1,
+      "porRevisar": [
+        {}
+      ],
+      "asientosRevisados": 1,
+      "asientosQueNoCuadran": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El resumen del periodo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarMovimientosPorRevisar",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/control/movimientos-por-revisar",
+    "operationId": "listarMovimientosPorRevisar",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los movimientos sin asiento o con uno que no coincide, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Cursor por `secuencia`, que es unica. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarMovimientosPorRevisar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMovimientosPorRevisar",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Ultimo dia (America/La_Paz) inclusive; por omision hoy"
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro situacion"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeSecuencia"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMovimientosPorRevisar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeSecuencia de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "1",
+      "hasta": "1",
+      "situacion": "1",
+      "limite": "1",
+      "antesDeSecuencia": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDeSecuencia": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no falta ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarAsientosQueNoCuadran",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/control/asientos-que-no-cuadran",
+    "operationId": "listarAsientosQueNoCuadran",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los asientos rotos, del mas nuevo al mas viejo",
+    "explicacionNegocio": "La base los impide (R-AUD-05, R-AUD-12): si aparece uno, alguien salto esos controles. Cursor por `numero`. Exige CONTABILIDAD_LIBRO_LEER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarAsientosQueNoCuadran`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAsientosQueNoCuadran",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Ultimo dia (America/La_Paz) inclusive; por omision hoy"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDeNumero",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeNumero"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAsientos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeNumero",
+          "tipo": "integer (int64)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeNumero de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "1",
+      "hasta": "1",
+      "limite": "1",
+      "antesDeNumero": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDeNumero": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si todos cuadran)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

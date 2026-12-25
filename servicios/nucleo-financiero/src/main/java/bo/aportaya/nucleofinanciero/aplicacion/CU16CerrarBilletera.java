@@ -62,11 +62,16 @@ public class CU16CerrarBilletera {
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(16, 1), "Esa billetera no existe."));
+            // Lo que sigue se lee y se escribe como sistema, asi que la titularidad se valida aca y no en la fila
+            // (BOLA).
+            PoliticaDeTitular.exigir(ctx, cuenta.usuarioId(), CodigoError.de(16, 1), "Esa billetera no existe.");
 
+            // Bloqueos y retenciones no los ve su titular por politica de fila (ADR-093). Leerlos con su sesion daria
+            // «no hay ninguno» y el cierre pasaria con plata congelada por una autoridad.
             // AP-CU16-04. Se mira PRIMERO: es el unico impedimento que la persona no
             // puede resolver por su cuenta, y decirselo al final seria hacerle
             // recorrer los otros tres para nada.
-            var bloqueo = bloqueos.vigenteDe(dsl, cuenta.id());
+            var bloqueo = Datos.comoSistema(dsl, () -> bloqueos.vigenteDe(dsl, cuenta.id()));
             if (bloqueo.isPresent()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(16, 4),
@@ -77,7 +82,7 @@ public class CU16CerrarBilletera {
 
             // AP-CU16-03. Cualquier otra retencion vigente tambien frena: el saldo
             // apartado esta comprometido con algo que todavia no termino.
-            if (cierres.hayRetencionVigente(dsl, cuenta.id())) {
+            if (Datos.comoSistema(dsl, () -> cierres.hayRetencionVigente(dsl, cuenta.id()))) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(16, 3), "Hay saldo retenido: no se puede cerrar hasta que se libere.");
             }
@@ -95,19 +100,21 @@ public class CU16CerrarBilletera {
 
             // Una solicitud por cuenta, y la base lo garantiza. Se pregunta antes
             // para devolver el codigo del contrato en vez de una violacion cruda.
-            var yaSolicitada = cierres.solicitudDe(dsl, cuenta.id());
+            var yaSolicitada = Datos.comoSistema(dsl, () -> cierres.solicitudDe(dsl, cuenta.id()));
             if (yaSolicitada.isPresent()) {
                 return new SalidaSolicitud(yaSolicitada.get(), "SOLICITADA", cuenta.disponible());
             }
 
-            UUID solicitudId = cierres.solicitar(
+            UUID solicitudId = Datos.comoSistema(
                     dsl,
-                    cuenta.id(),
-                    ctx.usuarioId(),
-                    entrada.motivo(),
-                    cuenta.disponible(),
-                    entrada.destinoSaldo(),
-                    ahora);
+                    () -> cierres.solicitar(
+                            dsl,
+                            cuenta.id(),
+                            ctx.usuarioId(),
+                            entrada.motivo(),
+                            cuenta.disponible(),
+                            entrada.destinoSaldo(),
+                            ahora));
 
             outbox.emitir(
                     dsl,

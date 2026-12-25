@@ -1,0 +1,29 @@
+Permiso CONTABILIDAD_LIBRO_LEER (P2-3 de R1). Antes el libro lo abría AUDITORIA_LEER, que tienen 16 roles.
+
+Se buscó uno existente: CONTABILIDAD_ERP_REPORTES no sirve, porque no lo tienen FINANCE_MANAGER ni TESORERIA y además es el de exportar.
+Ninguna otra pantalla ni servicio usa estas rutas.
+
+Semillas aplicadas dos veces sobre una base nueva
+  corrida 1: 85 permisos, 283 concesiones · corrida 2: 85 permisos, 283 concesiones
+Roles que lo reciben: AUDITOR_INTERNO, AUDITOR_READONLY, CONTABILIDAD, FINANCE_MANAGER, TESORERIA
+
+Prueba negativa
+  webTest ControlContableWebTest: las siete rutas dan 403 a SYSTEMS_ADMIN, INTERNAL_IDENTITY_ADMIN, FRAUD_ANALYST,
+    RESPONSABLE_SEGURIDAD y ADMIN_PLATAFORMA aunque su token traiga AUDITORIA_LEER; nadie lee nada
+  integrationTest CU24LibroDeAsientosTest: SYSTEMS_ADMIN con AUDITORIA_LEER, 403 y sin rastro de lectura
+  quien-lee-el-libro.spec: los roles que leen el libro son exactamente esos cinco, leídos de la semilla
+
+Corridas
+  nucleo-financiero integrationTest dirigido 27 fallos 0 · testBarrido, webTest dirigido y CsvDelLibroTest: BUILD SUCCESSFUL
+  identidad integrationTest (segregación, CU-135, rol real) 48 fallos 0
+  playwright.real.config.ts libro-de-asientos: 5 passed (13.4s), con el permiso nuevo y la base recién sembrada
+  verificar_boveda, verificar_criterios, verificar_matriz_negativa (0 huecos), verificar_seguridad (26 avisos): sin fallas
+
+CSV (P3 de R1): CsvDelLibroTest cubre espacio, espacio duro, caracteres invisibles y los signos = + - @ de ancho completo.
+
+Cómo llega a una base que ya existe: base creada con el SQL de da4e1bb25 y actualizada con el de esta rama (aplicar.sql + sembrar.sql,
+los dos pasos de despliegue/aplicar-esquema.sh)
+  antes:    84 permisos, 278 concesiones, libro: 0
+  después:  85 permisos, 283 concesiones, libro: 5
+  repetido: 85 permisos, 283 concesiones, libro: 5
+No se corrió la imagen del servicio esquema ni se tocó TEST.

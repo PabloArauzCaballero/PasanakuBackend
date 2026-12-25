@@ -1,0 +1,70 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "resumirControlContable",
+  "metodo": "get",
+  "ruta": "/contabilidad/control",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "movimientosRevisados": 1,
+        "sinAsiento": [
+          {
+            "tipo": "RECARGA",
+            "situacion": "ASENTADA",
+            "cantidad": 1,
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "asientosRevisados": 1,
+        "asientosQueNoCuadran": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "movimientosRevisados": 0,
+        "sinAsiento": [],
+        "asientosRevisados": 0,
+        "asientosQueNoCuadran": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "movimientosRevisados": 1,
+        "sinAsiento": [
+          {
+            "tipo": "RECARGA",
+            "situacion": "ASENTADA",
+            "cantidad": 1,
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "asientosRevisados": 1,
+        "asientosQueNoCuadran": 1
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU192-01",
+        "mensaje": "Periodo no valido",
+        "detalle": {},
+        "trazaId": "traza-resumirControlContable-rechazo"
+      }
+    }
+  }
+}

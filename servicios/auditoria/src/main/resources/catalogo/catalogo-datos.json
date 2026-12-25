@@ -12506,6 +12506,16 @@
        "operationId": "revelarDatoDeParticipante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-192",
+     "titulo": "Controlar que toda operación con plata tenga su asiento",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-193",
+     "titulo": "Exportar el libro de asientos",
+     "endpoints": []
     }
    ]
   },
@@ -79618,6 +79628,11 @@
     {
      "casoDeUso": "CU-149",
      "titulo": "Retirar el saldo del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-192",
+     "titulo": "Controlar que toda operación con plata tenga su asiento",
      "endpoints": []
     }
    ]
