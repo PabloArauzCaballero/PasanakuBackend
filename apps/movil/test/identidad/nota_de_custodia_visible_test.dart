@@ -42,6 +42,9 @@ void main() {
       tam,
       escalaDeTexto: escala,
     );
+    // El logo de la banda se lee en diferido y cambia su alto: sin esperarlo, la primera captura
+    // salía con la banda de 178 px o de 227 según quién llegaba antes.
+    await precargarImagenesDeMarca(t);
     await t.pumpAndSettle();
     await t.drag(find.byType(Scrollable).first, const Offset(0, -4000));
     await t.pumpAndSettle();

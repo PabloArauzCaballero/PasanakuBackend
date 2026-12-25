@@ -55,6 +55,9 @@ class PortalSocioPermisoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos regenerarRespaldos;
+
+    @MockitoBean
     private RenovarSesion renovarSesion;
 
     @MockitoBean

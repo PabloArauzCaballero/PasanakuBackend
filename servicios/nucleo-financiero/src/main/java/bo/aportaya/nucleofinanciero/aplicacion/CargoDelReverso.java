@@ -32,6 +32,8 @@ public class CargoDelReverso {
         reversos.cargoDe(dsl, original).ifPresent(cargo -> {
             if ("ORDEN_RECARGA".equals(cargo.ordenTipo())) {
                 reversos.marcarRecargaReversada(dsl, cargo.ordenId());
+            } else {
+                reversos.marcarRetiroReversado(dsl, cargo.ordenId());
             }
             if (cargo.costo().esMayorQue(Dinero.cero(cargo.costo().moneda()))) {
                 var carga = new HashMap<String, Object>();

@@ -52,6 +52,7 @@ class CU09PrimerAccesoSinClaveProvisionalTest extends BaseDeCuentaDeOperador {
                         "SELECT debe_cambiar_contrasena FROM identidad.usuario_interno WHERE usuario_id = ?", operador))
                 .isEqualTo(false);
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
+        assertThat(respaldosDe(operador)).isEqualTo(10);
 
         var segunda = completar(token, "otra-clave-larga-del-operador-8", null, inicio.factorId(), codigo);
         assertThat(segunda.exito()).isFalse();

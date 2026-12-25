@@ -609,7 +609,7 @@ BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO cotizacion_comision (concepto_tarifa_id, tarifario_id, referencia_tipo, referencia_id, monto_base, monto_comision, monto_impuesto, monto_total, moneda, desglose, valida_hasta, mostrada_al_usuario_en, aceptada_en, clave_idempotencia) VALUES
       ((SELECT id FROM concepto_tarifa WHERE codigo = 'COM_ENTREGA' AND tarifario_id = (SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1)), (SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), 'ENTREGA_FONDO', (SELECT e.id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V10-01' AND pe.numero = 1), 3000.0, 8.81, 1.69, 10.5, 'BOB', '{"tramo": "0 a 3000", "porcentaje": 0.35, "bruto": 10.5, "piso": 10, "techo": 50, "iva": 1.37, "it": 0.32, "neto_plataforma": 8.81}'::jsonb, (now() - interval '275 days') - interval '29 days', (now() - interval '275 days') - interval '31 days', (now() - interval '275 days') - interval '30 days', 'v10-cotizacion-entrega-p1')
-    ON CONFLICT (referencia_id, clave_idempotencia) DO NOTHING;
+    ON CONFLICT (cotizada_por, referencia_id, clave_idempotencia) DO NOTHING;
   END IF;
 END $siembra$;
 

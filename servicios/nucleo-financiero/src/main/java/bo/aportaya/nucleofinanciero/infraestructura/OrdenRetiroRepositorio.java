@@ -236,13 +236,20 @@ public class OrdenRetiroRepositorio {
                         Optional.ofNullable(f.get("bloqueado_hasta", OffsetDateTime.class))));
     }
 
-    /** ¿Hay saldo inmovilizado por oficio sobre esa cuenta? */
+    /**
+     * ¿Hay saldo inmovilizado por oficio sobre esa cuenta?
+     *
+     * <p>Con el rol de sistema: la persona no puede LEER los bloqueos que pesan sobre ella (politica de fila), asi que con
+     * su sesion la respuesta era siempre «no hay» y el retiro salia igual.
+     */
     public boolean hayBloqueoDeAutoridad(DSLContext dsl, UUID cuentaId) {
-        return dsl.fetchCount(
-                        DSL.table(DSL.name("nucleo_financiero", "bloqueo_saldo")),
-                        DSL.field("cuenta_billetera_id", UUID.class).eq(cuentaId),
-                        DSL.field("estado").eq("VIGENTE"))
-                > 0;
+        return bo.aportaya.plataforma.datos.Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchCount(
+                                DSL.table(DSL.name("nucleo_financiero", "bloqueo_saldo")),
+                                DSL.field("cuenta_billetera_id", UUID.class).eq(cuentaId),
+                                DSL.field("estado").eq("VIGENTE"))
+                        > 0);
     }
 
     /**

@@ -58,6 +58,9 @@ class AportesControllerWebTest {
     private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.SaldoParaLaCuota saldos;
+
+    @MockitoBean
     private ConsultarEstadoDelParticipante estados;
 
     @MockitoBean
