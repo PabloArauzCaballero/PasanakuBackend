@@ -101,6 +101,13 @@ info:
     entre personas sin QR ni la compra en la tienda: decision pendiente.
 
 
+    2.3.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
+    `ordenInversionId`: la custodia es una cuenta comun y sin ese dato el rendimiento de una persona se pagaba con el capital de
+    otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
+    mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
+    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07. (2.2.0 es del dinero de punta a punta, #976.)
+
+
     2.2.0 (2026-12-25, sin publicar aparte) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
     `solicitarRetiro` es la `cuentaId` de `GET /cuentas-bancarias/mia` (entregas): la cuenta de cobro propia, VERIFICADA y
     pasado su enfriamiento; cualquier otra se rechaza con AP-CU11-04 (supuesto a confirmar: la cuenta de retiro es la de

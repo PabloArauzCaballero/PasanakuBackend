@@ -1,7 +1,7 @@
 # Plan — El rescate de una inversión no se paga con capital de otra persona (E11, P0)
 
-- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: #976 (`4a6b2d7f`); hallazgo de T2 y C-5 del inventario
-- Rama: `claude/e11-libro-asientos-20261225-h2`, con PR propio (autorizada por el usuario el 2026-12-25)
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: ninguno (sale de `dev`); hallazgo de T2 y C-5 del inventario
+- Rama: `claude/e11-libro-asientos-20261225-h4`, desde `dev`, con PR propio (autorizada por el usuario el 2026-12-25)
 - Resultado observable: cada persona cobra su propio capital; el rendimiento que el aliado no entregó queda pendiente y a la vista,
   y nadie puede ordenar inversiones nuevas hasta que se encienda a propósito.
 - Kill-test: dos personas invierten 1000; la primera rescata con ganancia; la segunda no puede cobrar sus 1000.
@@ -52,7 +52,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | ADR para Contabilidad con las opciones | Sin inventar cuentas | `verificar_boveda.py` | HECHO |
 | H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | HECHO |
-| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | A MEDIAS: PR abierto; falta que entre #976, el CI y la revisión |
+| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | A MEDIAS: PR abierto; faltan el CI y la revisión |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

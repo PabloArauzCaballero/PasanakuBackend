@@ -2,7 +2,7 @@
 
 # Reporte — El rescate de una inversión no se paga con capital de otra persona (E11, P0)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h2`, sobre #976 (`68b0f0abf`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h4`, apilada sobre #1002 (`43a7399c2`), que trae #989
 - Peldaño: `TESTED`. PostgreSQL real en los dos servicios. Falta verlos juntos en un ambiente, con un aliado que confirme.
 
 ## Qué pasaba
@@ -27,8 +27,8 @@ que después no podía cobrar sus 1000. Reproducido por HTTP con el rol `svc_nuc
 ### H2.S1.M3 — REPORTE, PR y avisos
 - Qué anda: reporte escrito, rama subida, PR abierto a `dev`.
 - Qué no anda: el PR no se puede fusionar todavía.
-- Qué falta exactamente: que entre #976, integrar `dev`, el CI en verde y la revisión de R1.
-- Dónde quedó: `claude/e11-libro-asientos-20261225-h2`; compila y pasa toda su regresión.
+- Qué falta exactamente: el CI en verde y la revisión de R1.
+- Dónde quedó: `claude/e11-libro-asientos-20261225-h4`; compila y pasa toda su regresión.
 
 ## Pendiente
 Ninguna otra.
@@ -36,12 +36,12 @@ Ninguna otra.
 ## Evidencia
 ```text
 exit 0
-BUILD SUCCESSFUL in 9m 52s
+BUILD SUCCESSFUL in 7m 44s
 nucleo-financiero test 161 fallos 0 salteadas 0
-nucleo-financiero webTest 179 fallos 0 salteadas 0
-nucleo-financiero contractTest 16 fallos 0 salteadas 0
+nucleo-financiero webTest 166 fallos 0 salteadas 0
+nucleo-financiero contractTest 12 fallos 0 salteadas 0
 nucleo-financiero testBarrido 4 fallos 0 salteadas 0
-nucleo-financiero integrationTest 873 fallos 0 salteadas 0
+nucleo-financiero integrationTest 758 fallos 0 salteadas 0
 inversiones test 36 fallos 0 salteadas 0
 inversiones webTest 38 fallos 0 salteadas 0
 inversiones contractTest 23 fallos 0 salteadas 0
@@ -75,12 +75,16 @@ inversiones integrationTest 163 fallos 0 salteadas 0
 - **Libro caído o que rechaza:** la instrucción queda pendiente. Un rechazo por tope no abre el cortacircuitos.
 - **Versiones cruzadas:** un `inversiones` viejo contra el libro nuevo no acredita nada y reintenta. No se pierde ni se duplica.
 
+- Con #989 y #1002 integrados se repitió la regresión completa de los dos servicios: 0 fallas. `inversiones` corre ahora con su
+  rol real, `svc_inversiones`, y `verificar_rol_real.py` no marca huecos.
+
 ## No cubierto
 - Los dos servicios corriendo juntos: cada lado se probó con PostgreSQL real y un doble del otro, unidos por el pacto. El aliado siempre fue un doble.
-- `inversiones` con su rol de base `svc_inversiones`: sus pruebas usan el rol dueño. No cambié permisos ni sumé tablas.
 - TEST y la app: no se tocaron. El mensaje nuevo llega en el campo que la app ya recibe, pero no lo miré en pantalla.
 
 ## Desvíos del plan
+- Se hizo primero sobre #976 (rama `-h2`, PR #1004, cerrado). La orquestadora pidió que entre antes: el código no dependía de #976 y
+  se pasó a una rama desde `dev`. Solo cambió la base de las pruebas con el rol real, que en #976 usaba piezas de ese PR.
 - Los códigos iban a ser 20 y 21. El 20 ya lo usa `grupos` para un alias repetido: quedaron 17 y 18.
 - La regresión marcó dos archivos de más de 300 líneas: saqué `EnElLibro` y acorté `LibroDeBilletera`. El límite no se tocó.
 - Nueve pruebas de `inversiones` afirmaban que la ganancia se cobraba en el momento. Ahora afirman que vuelve el capital y que la

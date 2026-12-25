@@ -134,6 +134,8 @@ export const ErroresCU12 = {
 | `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
 | `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR o transferir sin evidencia de segundo factor |
 | `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro destino, importe, billetera, clave o acto |
+| `INVERSION_NO_IDENTIFICADA` | El rescate no dice de qué orden de inversión sale, o esa orden no es del titular que cobra |
+| `EXCEDE_EL_CAPITAL` | El rescate supera el capital de **esa** orden que queda en la custodia (R-BIL-39) |
 
 ## Descomposición atómica
 
