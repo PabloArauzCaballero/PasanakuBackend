@@ -93,12 +93,22 @@ class AutorizacionNegativaWebTest {
     /** Ruta, y los roles que NO deben poder usarla (ninguno tiene el permiso de la ruta). */
     static Stream<Arguments> rutasDeFuncion() {
         return Stream.of(
-                Arguments.of(
-                        "/cumplimiento/usuarios/" + ID + "/diligencia",
-                        new String[] {"PARTICIPANTE", "SERVICIO_ENTREGAS", "RESPONSABLE_SEGURIDAD", "SOPORTE"}),
-                Arguments.of(
-                        "/cumplimiento/diligencias/" + ID + "/segunda-revision",
-                        new String[] {"PARTICIPANTE", "SERVICIO_ENTREGAS", "RESPONSABLE_SEGURIDAD", "SOPORTE"}),
+                Arguments.of("/cumplimiento/usuarios/" + ID + "/diligencia", new String[] {
+                    "PARTICIPANTE",
+                    "SERVICIO_ENTREGAS",
+                    "RESPONSABLE_SEGURIDAD",
+                    "SOPORTE",
+                    "ANALISTA_CUMPLIMIENTO",
+                    "DILIGENCIA_CONFIRMAR"
+                }),
+                Arguments.of("/cumplimiento/diligencias/" + ID + "/segunda-revision", new String[] {
+                    "PARTICIPANTE",
+                    "SERVICIO_ENTREGAS",
+                    "RESPONSABLE_SEGURIDAD",
+                    "SOPORTE",
+                    "ANALISTA_CUMPLIMIENTO",
+                    "DILIGENCIA_ELEVAR"
+                }),
                 Arguments.of(
                         "/cumplimiento/riesgos/eventos",
                         new String[] {"PARTICIPANTE", "SERVICIO_INVERSIONES", "ANALISTA_CUMPLIMIENTO", "SOPORTE"}),
@@ -108,9 +118,9 @@ class AutorizacionNegativaWebTest {
                 Arguments.of(
                         "/cumplimiento/seguridad/incidentes/" + ID + "/reportes",
                         new String[] {"PARTICIPANTE", "SERVICIO_ENTREGAS", "RESPONSABLE_RIESGOS"}),
-                Arguments.of(
-                        "/cumplimiento/seguridad/incidentes/" + ID + "/notificaciones",
-                        new String[] {"PARTICIPANTE", "SERVICIO_INVERSIONES", "RESPONSABLE_RIESGOS"}));
+                Arguments.of("/cumplimiento/seguridad/incidentes/" + ID + "/notificaciones", new String[] {
+                    "PARTICIPANTE", "SERVICIO_INVERSIONES", "RESPONSABLE_RIESGOS", "RESPONSABLE_SEGURIDAD"
+                }));
     }
 
     private org.springframework.test.web.servlet.ResultActions llamar(
@@ -147,7 +157,7 @@ class AutorizacionNegativaWebTest {
                         cu02Segunda.ejecutar(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new bo.aportaya.cumplimiento.aplicacion.RecursoAjeno());
         mvc.perform(post("/cumplimiento/diligencias/{id}/segunda-revision", ID)
-                        .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                        .with(Sesiones.como("DILIGENCIA_CONFIRMAR"))
                         .header("Idempotency-Key", CLAVE))
                 .andExpect(status().isNotFound());
     }

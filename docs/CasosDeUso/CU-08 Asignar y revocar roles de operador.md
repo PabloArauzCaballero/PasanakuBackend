@@ -89,6 +89,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | 6a | Una asignación vencida todavía sin revocar al reasignar el mismo rol | Se la cierra como vencida (`revocada_en = vigente_hasta`) y se escribe la nueva |
 | — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
 | — | Llega el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` | Rechazo `OPERACION_RETIRADA` (`AP-CU08-16`, HTTP 410) sin tocar nada: el reemplazo no pedía step-up y ningún cliente lo usa (2026-12-02, R2-01). Los roles se asignan y revocan de a uno, con su justificación y step-up |
+| — | El rol tiene un permiso `ALTO` o `CRITICO` | 202: queda pedido y otra persona, ni quien lo pidió ni quien lo recibe, lo aprueba o lo rechaza (CU-135, ADR-095). En el alta de un operador rige lo mismo: la cuenta nace sin ese rol |
 | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
 
 ## Postcondiciones
@@ -210,7 +211,9 @@ el vencimiento: los valores del catálogo de `bitacora_evento` que lee el consum
 Pedido de aviso `identidad.aviso_de_acceso_solicitado` (agregado `usuario`, id del
 afectado): `version`, `eventoNotificable` = `ACCESO_DE_OPERADOR_CAMBIADO`, `eventoOrigen`
 (el tipo de arriba), `accion`, `afectadoId`, `canal` = `CORREO` y `destinatarios`: el
-afectado y los oficiales de cumplimiento vigentes y activos (decisión P-5). **Solo
+afectado y quienes tienen vigente y activo alguno de estos roles: `SUPER_ADMIN`, `ADMIN_PLATAFORMA`, `SYSTEMS_ADMIN`,
+`RESPONSABLE_SEGURIDAD` u `OFICIAL_CUMPLIMIENTO` (P-5, ampliada por ADR-095). También avisan los cambios de roles
+personalizados (CU-135) y la revelación de un dato (CU-134). Con más de 50 destinatarios se parte en varios pedidos. **Solo
 identificadores**: el correo lo resuelve `notificaciones` por el canal verificado; nunca
 viaja correo, teléfono ni documento (regla 90.2.1). Cambiar esta forma de forma
 incompatible sube `version`.
@@ -235,7 +238,7 @@ incompatible sube `version`.
 | `rol.asignado` | Aviso al destinatario y al oficial de cumplimiento | `ACCESOS_ADMINISTRAR` |
 | `rol.revocado` | Invalidación de sesiones y aviso | `ACCESOS_ADMINISTRAR` |
 | `rol.vencido` | Trabajo diario de caducidad; informe semanal de accesos vivos | — |
-| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y al oficial de cumplimiento | — |
+| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y a Sistemas, Seguridad y Cumplimiento | — |
 
 ## Interfaz
 
@@ -245,7 +248,7 @@ incompatible sube `version`.
 
 ## Restricciones aplicables
 
-`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-SEG-21` · `R-AUD-01` · `R-AUD-04`
 
 ## Evidencia que deja
 

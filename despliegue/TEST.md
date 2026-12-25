@@ -167,6 +167,21 @@ Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada c
   ```
 
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
+## Antes de aplicar un esquema que trae `R-SEG-21` (ADR-095)
+
+Paso **obligatorio** del pase, en TEST y en producción. La consulta solo lee:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql
+```
+
+1. **S1** lista a quien reúne funciones incompatibles. Se corrige desde el backoffice, revocando uno de los dos roles con su motivo. El
+   esquema se aplica igual: el control mira los cambios nuevos.
+2. **S2** tiene que salir vacía. Si no, un rol reúne las dos funciones y hay que corregirlo antes.
+3. **S3** cuenta quién administra accesos. Con menos de dos, primero se suma a otra persona.
+4. **S4** tiene que decir `t`, corrida con el mismo usuario que aplica el esquema. Con `f` **no se aplica**: la base se negaría a
+   asignar cualquier rol, también el que recibe una persona al terminar su verificación de identidad. `aplicar-esquema.sh` lo
+   comprueba primero y termina sin tocar nada; identidad lo vuelve a comprobar al arrancar y no levanta. Los dos dicen qué corregir.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 

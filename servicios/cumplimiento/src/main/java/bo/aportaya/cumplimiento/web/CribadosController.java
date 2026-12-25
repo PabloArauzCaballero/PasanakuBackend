@@ -53,7 +53,7 @@ public class CribadosController implements CribadosApi {
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
-    @PermisoAlternativo("OFICIAL_CUMPLIMIENTO")
+    @PermisoAlternativo("CRIBADO_VER")
     public ResponseEntity<Cribado> consultarCribado(UUID cribadoId) {
         return consultar
                 .ejecutar(cribadoId, sesion.actual())
@@ -78,7 +78,7 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Cribado> resolverCribado(
             UUID cribadoId, UUID idempotencyKey, EntradaResolucionDeCribado entrada) {
         return decidir.resolver(

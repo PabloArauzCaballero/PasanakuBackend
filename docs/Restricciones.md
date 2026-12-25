@@ -2262,6 +2262,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2796,8 +2797,13 @@ ALTER TABLE solicitud_cambio_rol
   ADD CONSTRAINT ck_solicitud_cambio_rol_cuatro_ojos CHECK (resuelta_por IS NULL OR resuelta_por <> propuesta_por),
   ADD CONSTRAINT ck_solicitud_cambio_rol_resolucion CHECK (
         (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
-     OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)),
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL)),
   ADD CONSTRAINT ck_solicitud_cambio_rol_rol_requerido CHECK (tipo = 'CREAR' OR rol_id IS NOT NULL);
+-- ADR-095 · un solo pedido en espera por persona y rol: dos iguales a la vez no quedan los dos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
+  ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
+  WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -3057,6 +3063,154 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
 ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
 ALTER TABLE par_incompatible
   ADD CONSTRAINT ck_par_incompatible_orden CHECK (permiso_a_id < permiso_b_id);
+
+-- R-SEG-21 · nadie reúne dos permisos incompatibles, por ningún camino ni a la vez
+--
+-- El servicio lo mira antes de asignar y da el mensaje claro; esto lo garantiza. Se llega al conflicto por dos caminos:
+-- sumarle un rol a la persona (`asignacion_rol`) o sumarle un permiso a un rol que ya tiene (`rol_permiso`). Los dos
+-- pasan por acá. Cuentan todos los roles sin revocar y sin vencer, aunque empiecen a regir más adelante.
+--
+-- Simultaneidad: cada asignación toma un candado propio de la persona y uno compartido del catálogo; cambiar los permisos
+-- de un rol toma el del catálogo en exclusiva. Recién con el candado se lee, y cada lectura ve lo ya confirmado.
+--
+-- AFTER y no BEFORE: la siembra repite sus filas con ON CONFLICT DO NOTHING, y un BEFORE corre igual aunque no escriba nada.
+-- Sobre una base que ya tuviera un conflicto, volver a sembrar fallaría y frenaría el despliegue.
+--
+-- Revocar, vencer o acortar nunca se rechaza: a quien ya está en conflicto siempre se le puede quitar el acceso.
+--
+-- El control tiene que ver TODAS las asignaciones, y `asignacion_rol` tiene RLS forzada. Por eso corre con SECURITY DEFINER,
+-- y si a su dueño también lo alcanza la RLS se niega a decidir: un control que no ve las filas aprobaría. El dueño del
+-- esquema necesita entonces BYPASSRLS. Tampoco decide fuera de READ COMMITTED: leería lo anterior al candado.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_puede_ver_los_accesos() RETURNS void AS $$
+BEGIN
+  IF row_security_active('identidad.asignacion_rol') THEN
+    RAISE EXCEPTION 'R-SEG-21: % no ve todas las asignaciones; el dueño del control necesita BYPASSRLS', current_user
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF current_setting('transaction_isolation') <> 'read committed' THEN
+    RAISE EXCEPTION 'R-SEG-21: los accesos se cambian en READ COMMITTED, no en %', current_setting('transaction_isolation')
+      USING ERRCODE = 'invalid_transaction_state';
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS trigger AS $$
+DECLARE
+  v_uno TEXT;
+  v_otro TEXT;
+BEGIN
+  IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE'
+     AND OLD.usuario_id = NEW.usuario_id
+     AND OLD.rol_id = NEW.rol_id
+     AND OLD.revocada_en IS NULL
+     AND (OLD.vigente_hasta IS NULL OR OLD.vigente_hasta > now())
+     AND (OLD.vigente_hasta IS NULL OR NEW.vigente_hasta <= OLD.vigente_hasta) THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
+  PERFORM pg_advisory_xact_lock_shared(hashtextextended('identidad:segregacion:catalogo', 0));
+  PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:' || NEW.usuario_id::text, 0));
+
+  WITH del_rol AS (
+    SELECT rp.permiso_id
+      FROM identidad.rol_permiso rp
+     WHERE rp.rol_id = NEW.rol_id
+       AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now())
+  ), de_la_persona AS (
+    SELECT rp.permiso_id
+      FROM identidad.asignacion_rol ar
+      JOIN identidad.rol_permiso rp ON rp.rol_id = ar.rol_id
+     WHERE ar.usuario_id = NEW.usuario_id
+       AND ar.id <> NEW.id
+       AND ar.revocada_en IS NULL
+       AND (ar.vigente_hasta IS NULL OR ar.vigente_hasta > now())
+       AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now())
+    UNION
+    SELECT permiso_id FROM del_rol
+  )
+  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+    FROM identidad.par_incompatible pi
+    JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
+    JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
+   WHERE (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol)
+          AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
+      OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
+          AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
+   ORDER BY pa.codigo, pb.codigo
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
+      NEW.usuario_id, v_uno, v_otro
+      USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION identidad.fn_seg_asignacion_sin_conflicto() FROM PUBLIC;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_sin_conflicto ON asignacion_rol;
+CREATE TRIGGER tg_asignacion_rol_sin_conflicto
+  AFTER INSERT OR UPDATE ON asignacion_rol
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_asignacion_sin_conflicto();
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() RETURNS trigger AS $$
+DECLARE
+  v_uno TEXT;
+  v_otro TEXT;
+BEGIN
+  IF NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now() THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE'
+     AND OLD.rol_id = NEW.rol_id
+     AND OLD.permiso_id = NEW.permiso_id
+     AND (OLD.vigente_hasta IS NULL OR OLD.vigente_hasta > now())
+     AND (OLD.vigente_hasta IS NULL OR NEW.vigente_hasta <= OLD.vigente_hasta) THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
+  PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:catalogo', 0));
+
+  WITH contrarios AS (
+    SELECT CASE WHEN pi.permiso_a_id = NEW.permiso_id THEN pi.permiso_b_id ELSE pi.permiso_a_id END AS permiso_id
+      FROM identidad.par_incompatible pi
+     WHERE NEW.permiso_id IN (pi.permiso_a_id, pi.permiso_b_id)
+  ), roles_que_conviven AS (
+    SELECT NEW.rol_id AS rol_id
+    UNION
+    SELECT otra.rol_id
+      FROM identidad.asignacion_rol suya
+      JOIN identidad.asignacion_rol otra ON otra.usuario_id = suya.usuario_id
+     WHERE suya.rol_id = NEW.rol_id
+       AND suya.revocada_en IS NULL
+       AND (suya.vigente_hasta IS NULL OR suya.vigente_hasta > now())
+       AND otra.revocada_en IS NULL
+       AND (otra.vigente_hasta IS NULL OR otra.vigente_hasta > now())
+  )
+  SELECT p.codigo, r.codigo INTO v_uno, v_otro
+    FROM roles_que_conviven c
+    JOIN identidad.rol r ON r.id = c.rol_id
+    JOIN identidad.rol_permiso rp ON rp.rol_id = c.rol_id
+    JOIN contrarios x ON x.permiso_id = rp.permiso_id
+    JOIN identidad.permiso p ON p.id = rp.permiso_id
+   WHERE rp.vigente_hasta IS NULL OR rp.vigente_hasta > now()
+   ORDER BY p.codigo, r.codigo
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'R-SEG-21: conflicto; ese permiso es incompatible con %, que llega por el rol %', v_uno, v_otro
+      USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_rol_permiso_sin_conflicto';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() FROM PUBLIC;
+DROP TRIGGER IF EXISTS tg_rol_permiso_sin_conflicto ON rol_permiso;
+CREATE TRIGGER tg_rol_permiso_sin_conflicto
+  AFTER INSERT OR UPDATE ON rol_permiso
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto();
 ```
 
 ---

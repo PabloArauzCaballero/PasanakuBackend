@@ -1,0 +1,16 @@
+# Rutas que pedian el codigo de un rol y ahora piden un permiso (ADR-095), con quien entraba antes.
+#   servicio Clase.metodo PERMISO ROLES_QUE_ENTRABAN [+OTROS_CODIGOS_QUE_YA_LA_ABRIAN_Y_NO_CAMBIAN]
+# RutasConvertidasContratoTest exige que la siembra le de ese permiso a esos roles y a ninguno mas: convertir no cambia
+# quien entra. Con * van los que no entraban y ganan el acceso por ser el mismo cargo con otro nombre (D6). Si despues se decide dar o quitar el acceso, se cambian la siembra y esta linea en el mismo PR.
+organizador AutomatizacionController.activarRegla AUTOMATIZACION_REGLA_ACTIVAR ADMIN_PLATAFORMA
+organizador AutomatizacionController.definirRegla AUTOMATIZACION_REGLA_DEFINIR ADMIN_PLATAFORMA
+organizador OrganizadoresController.resolverApelacion ORGANIZADOR_APELACION_RESOLVER ADMIN_PLATAFORMA
+organizador OrganizadoresController.sancionarOrganizador ORGANIZADOR_SANCION_APLICAR ADMIN_PLATAFORMA
+cumplimiento CribadosController.consultarCribado CRIBADO_VER OFICIAL_CUMPLIMIENTO,COMPLIANCE_MANAGER* +SERVICIO_PUBLICIDAD
+cumplimiento CribadosController.resolverCribado CRIBADO_RESOLVER OFICIAL_CUMPLIMIENTO,COMPLIANCE_MANAGER*
+cumplimiento CumplimientoController.confirmarSegundaRevisionDiligencia DILIGENCIA_CONFIRMAR ANALISTA_CUMPLIMIENTO,COMPLIANCE_ANALYST*
+cumplimiento CumplimientoController.elevarDiligencia DILIGENCIA_ELEVAR ANALISTA_CUMPLIMIENTO,COMPLIANCE_ANALYST*
+cumplimiento CumplimientoController.notificarTitulares INCIDENTE_TITULARES_NOTIFICAR RESPONSABLE_SEGURIDAD
+cumplimiento UifController.listarRequerimientosDeAutoridad REQUERIMIENTO_AUTORIDAD_VER OFICIAL_CUMPLIMIENTO,COMPLIANCE_MANAGER* +AUDITORIA_LEER
+cumplimiento UifController.registrarRequerimientoDeAutoridad REQUERIMIENTO_AUTORIDAD_GESTIONAR OFICIAL_CUMPLIMIENTO
+cumplimiento UifController.responderRequerimientoDeAutoridad REQUERIMIENTO_AUTORIDAD_GESTIONAR OFICIAL_CUMPLIMIENTO

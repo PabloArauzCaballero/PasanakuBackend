@@ -39798,7 +39798,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         }
       ]
     },
@@ -39889,7 +39889,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         },
         {
           "nombre": "limite",
@@ -40132,17 +40132,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -40368,17 +40368,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -40638,17 +40638,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -41183,17 +41183,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -41458,17 +41458,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -41797,6 +41797,12 @@
         "codigo": "EXITO",
         "http": 201,
         "condicion": "Asignacion creada",
+        "siguiente": "FIN"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud",
         "siguiente": "FIN"
       },
       {
@@ -42711,6 +42717,8 @@
       {
         "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "tipo": "CREAR",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "vigenteHasta": "2026-10-20T14:30:00Z",
         "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "codigo": "Ejemplo de texto",
         "nombre": "Ejemplo de texto",
@@ -42720,7 +42728,15 @@
         ],
         "motivo": "Ejemplo de texto",
         "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "propuestaEn": "2026-10-20T14:30:00Z"
+        "propuestaPorNombre": "Ejemplo de texto",
+        "propuestaEn": "2026-10-20T14:30:00Z",
+        "venceEn": "2026-10-20T14:30:00Z",
+        "recibirian": [
+          {}
+        ],
+        "permisosDeRiesgo": [
+          {}
+        ]
       }
     ],
     "decisiones": [
@@ -42761,7 +42777,7 @@
     "modulo": "Roles",
     "cu": null,
     "proposito": "Aprobar la solicitud de otra persona y aplicar el cambio",
-    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.",
+    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol, y que quienes lo tienen sean los mismos que en `recibirian`: si cambiaron, se rechaza con AP-CU135-15 y hay que pedirlo de nuevo.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarSolicitudDeRol`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -44784,7 +44800,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Directorio de participantes, paginado, con rastro de la busqueda (CU-134)",
-    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
+    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarParticipantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -44920,6 +44936,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -49,14 +49,14 @@ public class UifController implements UifApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("REQUERIMIENTO_AUTORIDAD_GESTIONAR")
     public ResponseEntity<SalidaRequerimientoDeAutoridad> registrarRequerimientoDeAutoridad(
             UUID idempotencyKey, EntradaRequerimientoDeAutoridad cuerpo) {
         return acciones.registrar(cuerpo);
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("REQUERIMIENTO_AUTORIDAD_GESTIONAR")
     public ResponseEntity<SalidaRequerimientoDeAutoridad> responderRequerimientoDeAutoridad(
             UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
         return acciones.responder(requerimientoId, cuerpo);
@@ -70,9 +70,8 @@ public class UifController implements UifApi {
         return tablero.reportes(estados, limite, antesDe, antesDeId);
     }
 
-    // El area legal opera por rol (OFICIAL_CUMPLIMIENTO, que el token trae como codigo de rol vigente).
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("REQUERIMIENTO_AUTORIDAD_VER")
     @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeRequerimientos> listarRequerimientosDeAutoridad(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {

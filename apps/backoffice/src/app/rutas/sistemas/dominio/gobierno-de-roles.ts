@@ -16,7 +16,10 @@ export type EntradaDeEdicionDeRol = { nombre: string; descripcion?: string | nul
 export type EntradaConMotivo = { motivo: string; evidenciaMfa: string }
 export type SolicitudDeRol = {
   id: string
-  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR'
+  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR' | 'ASIGNAR'
+  /** En `ASIGNAR`, quién recibiría el rol y hasta cuándo. */
+  usuarioId?: string | null
+  vigenteHasta?: string | null
   rolId?: string | null
   codigo: string
   nombre: string
@@ -24,7 +27,15 @@ export type SolicitudDeRol = {
   permisos: string[]
   motivo: string
   propuestaPor: string
+  /** Vacío si esa persona ya no es personal activo. */
+  propuestaPorNombre?: string | null
   propuestaEn: string
+  /** Pasada esta hora no se puede aprobar: se pide de nuevo. */
+  venceEn: string
+  /** Quiénes pasarían a tener los permisos. Si la lista cambia, el servidor rechaza la aprobación (AP-CU135-15). */
+  recibirian: { usuarioId: string; nombre?: string | null }[]
+  /** Los de riesgo alto o crítico que esas personas pasarían a tener. */
+  permisosDeRiesgo: string[]
 }
 
 export type CuentaDeServicio = {

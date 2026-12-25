@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.socios;
 
+import bo.aportaya.identidad.Avisos;
 import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
@@ -28,6 +29,11 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -100,7 +106,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
+        var bitacora = new BitacoraDeCuenta(Avisos.deIdentidad());
         correo = new CorreoEnMemoria();
         var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
         personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());

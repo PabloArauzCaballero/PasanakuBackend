@@ -112,11 +112,18 @@ class UsuariosInternosRepositorioTest {
         fixtura.rolGlobal(rol);
         UsuarioInternoDetalle detalle = tx.execute(s -> repositorio.crear(dsl, entrada(sufijo, rol), otorgante, AHORA));
 
-        var lista = tx.execute(s -> repositorio.listar(
-                dsl, new FiltroDeUsuariosInternos(null, null, "prueba." + sufijo, 50, null, null), AHORA));
+        var lista = tx.execute(
+                s -> repositorio.listar(dsl, new FiltroDeUsuariosInternos(null, rol, null, 50, null, null), AHORA));
 
         assertThat(lista).hasSize(1);
         assertThat(lista.get(0).getUsuarioId()).isEqualTo(detalle.getUsuarioId());
+        // ADR-095: por el correo ya no se encuentra a nadie; por el codigo publico, si.
+        var porCorreo = tx.execute(s -> repositorio.listar(
+                dsl, new FiltroDeUsuariosInternos(null, null, "prueba." + sufijo, 50, null, null), AHORA));
+        var porCodigo = tx.execute(s -> repositorio.listar(
+                dsl, new FiltroDeUsuariosInternos(null, null, lista.get(0).getCodigoPublico(), 50, null, null), AHORA));
+        assertThat(porCorreo).isEmpty();
+        assertThat(porCodigo).hasSize(1);
     }
 
     @Test

@@ -8300,7 +8300,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 }
               ]
@@ -8399,7 +8399,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 }
               ]
@@ -8463,7 +8463,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 }
               ]
@@ -8537,7 +8537,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 },
                 {
@@ -8653,7 +8653,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 },
                 {
@@ -8734,7 +8734,7 @@
                 {
                   "key": "busqueda",
                   "value": "busqueda-de-prueba",
-                  "description": "",
+                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 },
                 {
@@ -10761,8 +10761,8 @@
                 "exec": [
                   "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
                   "pm.test(\"acepta el caso valido\", () => {",
-                  "    pm.expect(pm.response.code, \"esperaba \" + [200, 201] + \", vino \" + pm.response.code",
-                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200, 201]);",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200, 201, 202] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200, 201, 202]);",
                   "});",
                   "",
                   "pm.test(\"responde JSON\", () => {",
@@ -10866,7 +10866,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 201, 400, 401, 403, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 201, 202, 400, 401, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -17384,7 +17384,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422, 429]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",

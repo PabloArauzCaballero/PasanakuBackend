@@ -39,4 +39,12 @@ public final class SegregacionDeFunciones {
     public static boolean viola(Set<String> permisosResultantes, List<Par> pares) {
         return conflicto(permisosResultantes, pares).isPresent();
     }
+
+    /**
+     * Si el rechazo de la base es el de esta regla ({@code R-SEG-21}): dos cambios a la vez pasan los dos la comprobacion
+     * del servicio y al segundo lo frena la base. Es la misma regla y sale con el mismo codigo.
+     */
+    public static boolean laFrenoLaBase(RuntimeException rechazo) {
+        return String.valueOf(rechazo.getMessage()).contains("R-SEG-21: conflicto");
+    }
 }

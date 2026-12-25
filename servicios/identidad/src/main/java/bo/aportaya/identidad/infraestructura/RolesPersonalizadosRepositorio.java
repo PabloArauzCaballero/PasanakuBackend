@@ -5,6 +5,9 @@ import static bo.aportaya.identidad.generado.Tables.PERMISO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.ROL_PERMISO;
 
+import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
+import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.HashMap;
@@ -16,6 +19,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
+import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
@@ -126,10 +130,24 @@ public class RolesPersonalizadosRepositorio {
                 == 1;
     }
 
+    /** El conflicto que solo ve la base (a alguien le acaban de dar el rol) sale como el que ve el servicio. */
     public void agregarPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         if (codigos.isEmpty()) {
             return;
         }
+        try {
+            escribirPermisos(dsl, rolId, codigos);
+        } catch (RuntimeException rechazo) {
+            if (SegregacionDeFunciones.laFrenoLaBase(rechazo)) {
+                throw new ErrorDeNegocio(
+                        ReglasDeRolPersonalizado.ASIGNADO_QUEDARIA_EN_CONFLICTO,
+                        "Alguien que ya tiene este rol reuniria funciones incompatibles.");
+            }
+            throw rechazo;
+        }
+    }
+
+    private static void escribirPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         dsl.insertInto(ROL_PERMISO, ROL_PERMISO.ROL_ID, ROL_PERMISO.PERMISO_ID)
                 .select(dsl.select(DSL.val(rolId), PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos)))
                 // D3: volver a dar un permiso que se habia quitado REABRE su vigencia (la fila nunca se borro).
@@ -187,20 +205,24 @@ public class RolesPersonalizadosRepositorio {
                 .get(S_ID);
     }
 
+    /** La solicitud que ya espera por el mismo rol para la misma persona. */
+    public Optional<UUID> asignacionPendiente(DSLContext dsl, UUID rolId, UUID usuarioId) {
+        return dsl.select(S_ID)
+                .from(SOLICITUD)
+                .where(S_TIPO.eq("ASIGNAR"))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .and(S_ROL.eq(rolId))
+                .and(DSL.condition("propuesta ->> 'usuarioId' = ?", usuarioId.toString()))
+                .limit(1)
+                .fetchOptional(S_ID);
+    }
+
     public Optional<FilaDeSolicitud> solicitud(DSLContext dsl, UUID id) {
         return dsl.select(S_ID, S_TIPO, S_ROL, S_PROPUESTA, S_MOTIVO, S_ESTADO, S_PROPUESTA_POR, S_PROPUESTA_EN)
                 .from(SOLICITUD)
                 .where(S_ID.eq(id))
                 .fetchOptional()
-                .map(r -> new FilaDeSolicitud(
-                        r.get(S_ID),
-                        r.get(S_TIPO),
-                        Optional.ofNullable(r.get(S_ROL)),
-                        r.get(S_PROPUESTA).data(),
-                        r.get(S_MOTIVO),
-                        r.get(S_ESTADO),
-                        r.get(S_PROPUESTA_POR),
-                        r.get(S_PROPUESTA_EN)));
+                .map(RolesPersonalizadosRepositorio::fila);
     }
 
     public List<FilaDeSolicitud> solicitudesPendientes(DSLContext dsl, int limite) {
@@ -210,15 +232,29 @@ public class RolesPersonalizadosRepositorio {
                 .orderBy(S_PROPUESTA_EN.asc(), S_ID.asc())
                 .limit(limite)
                 .fetch()
-                .map(r -> new FilaDeSolicitud(
-                        r.get(S_ID),
-                        r.get(S_TIPO),
-                        Optional.ofNullable(r.get(S_ROL)),
-                        r.get(S_PROPUESTA).data(),
-                        r.get(S_MOTIVO),
-                        r.get(S_ESTADO),
-                        r.get(S_PROPUESTA_POR),
-                        r.get(S_PROPUESTA_EN)));
+                .map(RolesPersonalizadosRepositorio::fila);
+    }
+
+    private static FilaDeSolicitud fila(Record r) {
+        return new FilaDeSolicitud(
+                r.get(S_ID),
+                r.get(S_TIPO),
+                Optional.ofNullable(r.get(S_ROL)),
+                r.get(S_PROPUESTA).data(),
+                r.get(S_MOTIVO),
+                r.get(S_ESTADO),
+                r.get(S_PROPUESTA_POR),
+                r.get(S_PROPUESTA_EN));
+    }
+
+    /** Nadie la resolvio a tiempo: queda VENCIDA, sin persona que la haya resuelto. */
+    public void vencer(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        dsl.update(SOLICITUD)
+                .set(S_ESTADO, "VENCIDA")
+                .set(S_RESUELTA_EN, ahora)
+                .where(S_ID.eq(id))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .execute();
     }
 
     /** {@code true} solo si seguia PENDIENTE: la precondicion va en la escritura (dos resolutores, uno gana). */

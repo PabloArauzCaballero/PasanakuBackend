@@ -311,6 +311,8 @@ GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
 -- ErroresDeClienteRepositorio.olvidarSesiones (CU-189): detalle técnico con plazo de conservación; el total queda en grupo_error_cliente.
 GRANT DELETE ON auditoria.sesion_error_cliente TO svc_auditoria;
 
+-- ADR-095 · SOLO_LECTURA: el servicio los lee; los cambia la siembra.
+REVOKE INSERT, UPDATE ON identidad.par_incompatible FROM svc_identidad;  -- ADR-095: el servicio no puede apagar la segregación de funciones que lo controla (R-SEG-21)
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
 --   administrativo. El resto de svc_* no puede cambiar un parametro.

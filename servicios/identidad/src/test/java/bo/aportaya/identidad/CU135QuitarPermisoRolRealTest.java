@@ -9,7 +9,6 @@ import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Resultado;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,7 +32,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
                 new RolesPersonalizadosRepositorio(),
                 accesos,
                 DOBLE_DE_STEP_UP,
-                new Outbox("identidad"),
+                Avisos.deIdentidad(),
                 Reloj.delSistema());
     }
 
