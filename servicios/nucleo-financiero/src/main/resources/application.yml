@@ -113,6 +113,9 @@ aportaya:
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
       # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
       # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      # El codigo confirma ESTE retiro (billetera, cuenta bancaria, importe y clave). En false admite uno sin ligar: solo en
+      # un perfil de prueba y mientras el portal no lo mande (GuardiaDeSimulaciones).
+      exigir-confirmacion-ligada: ${SOCIOS_RETIRO_EXIGIR_LIGADO:true}
       dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
