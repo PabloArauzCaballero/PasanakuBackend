@@ -801,9 +801,33 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
--- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue; salvo que el banco haya devuelto
+-- la salida anterior, que se sabe porque su asiento tiene contra-asiento. Un indice no puede mirar otra fila: es un
+-- trigger, con el mismo candado por origen que toma quien asienta, para que dos salidas simultaneas no pasen juntas.
+DROP INDEX IF EXISTS uq_tx_entrega_origen;
+CREATE INDEX IF NOT EXISTS ix_tx_entrega_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+
+CREATE OR REPLACE FUNCTION fn_bil_una_salida_por_entrega() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('mayor:ENTREGA:' || NEW.origen_id::text, 0));
+  IF EXISTS (
+    SELECT 1 FROM transaccion_billetera t
+     WHERE t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_id = NEW.origen_id
+       AND NOT EXISTS (SELECT 1 FROM asiento_contable r WHERE r.asiento_reversa_id = t.asiento_contable_id)
+  ) THEN
+    RAISE EXCEPTION 'R-BIL-24: la entrega % ya salio de la billetera del grupo y esa salida no fue devuelta', NEW.origen_id
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_tx_una_salida_por_entrega ON transaccion_billetera;
+CREATE TRIGGER tg_tx_una_salida_por_entrega
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo = 'ENTREGA_DE_FONDO')
+  EXECUTE FUNCTION fn_bil_una_salida_por_entrega();
+
 -- Y una cobertura sale del fondo hacia el grupo una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
@@ -4444,10 +4468,27 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+-- NOT VALID: el estado existia desde antes sin estos datos y hay bases con filas asi (las semillas de dev y volumen); obliga
+-- a toda fila nueva y no rompe la actualizacion. Se agrega solo si no existe, para no deshacer un VALIDATE posterior.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_orden_desembolso_devuelta') THEN
+    ALTER TABLE orden_desembolso
+      ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+            (estado = 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+         OR (estado <> 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL)) NOT VALID;
+  END IF;
+END $$;
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
@@ -4520,6 +4561,9 @@ DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

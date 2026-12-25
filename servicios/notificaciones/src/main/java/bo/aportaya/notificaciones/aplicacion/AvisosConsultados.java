@@ -1,7 +1,5 @@
 package bo.aportaya.notificaciones.aplicacion;
 
-import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
-import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VariablesDelAviso;
 import bo.aportaya.notificaciones.dominio.puertos.EntregasParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
@@ -13,7 +11,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -50,14 +47,11 @@ public class AvisosConsultados {
     static final String CONSUMIDOR_DESEMBOLSO = "notificaciones.desembolso_acreditado";
 
     private static final Logger BITACORA = LoggerFactory.getLogger(AvisosConsultados.class);
-    private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()
-            .sorted(Comparator.comparing(Canal::name))
-            .toList();
 
     private final Datos datos;
     private final Consumidos consumidos;
     private final NotificacionRepositorio notificaciones;
-    private final CU80DespacharNotificacion cu80;
+    private final EnvioDelHecho envio;
     private final GruposParaAvisos grupos;
     private final EntregasParaAvisos entregas;
     private final SaldoDelMayor mayor;
@@ -75,7 +69,7 @@ public class AvisosConsultados {
         this.datos = datos;
         this.consumidos = new Consumidos(esquema);
         this.notificaciones = notificaciones;
-        this.cu80 = cu80;
+        this.envio = new EnvioDelHecho(notificaciones, cu80);
         this.grupos = grupos;
         this.entregas = entregas;
         this.mayor = mayor;
@@ -138,7 +132,8 @@ public class AvisosConsultados {
 
     /**
      * {@code entregas.desembolso_acreditado}: un aviso al beneficiario. El neto que dice entregas TIENE que ser el monto
-     * del evento, en la misma moneda (regla 91: dos fuentes que no coinciden no se avisan); el saldo, del mayor.
+     * del evento, en la misma moneda (regla 91: dos fuentes que no coinciden no se avisan); el saldo, del mayor. Un aviso por
+     * PAGO y no por entrega: si el banco devolvio el primero, el segundo tambien se avisa.
      */
     public Resultado alAcreditarDesembolso(DesembolsoAcreditado hecho, ContextoSesion ctx) {
         if (yaConsumido(hecho.eventoId(), CONSUMIDOR_DESEMBOLSO, ctx)) {
@@ -162,7 +157,7 @@ public class AvisosConsultados {
         }
         var destino = new Destino(
                 entrega.usuarioId(),
-                ENTREGA_ACREDITADA + ":" + entrega.entregaId() + ":",
+                ENTREGA_ACREDITADA + ":" + entrega.entregaId() + ":" + hecho.pago() + ":",
                 VariablesDelAviso.entregaAcreditada(
                         entrega.neto(), entrega.moneda(), grupo.nombre(), entrega.turno(), saldo.monto()));
         return avisar(hecho.eventoId(), CONSUMIDOR_DESEMBOLSO, ENTREGA_ACREDITADA, List.of(destino), ctx);
@@ -184,41 +179,10 @@ public class AvisosConsultados {
             if (!consumidos.registrar(dsl, eventoId, consumidor)) {
                 return Resultado.YA_PROCESADO;
             }
-            UUID evento = notificaciones
-                    .eventoPorTipo(dsl, tipo)
-                    .orElseThrow(() -> new IllegalStateException("El catalogo no tiene el evento " + tipo + " activo"));
-            List<String> permitidos = notificaciones
-                    .evento(dsl, evento)
-                    .map(NotificacionRepositorio.Evento::canalesPermitidos)
-                    .orElse(List.of());
-            // R12-22: el mismo camino que AvisosDelCiclo. Se prepara un aviso por canal permitido y se confirma el
-            // HECHO de cada destinatario: IN_APP (bandeja, D-15) primero y despues SOLO el primer externo viable de la
-            // `cadena_respaldo`; los demas quedan en CREADA como respaldo (CU-83 los suprime o los confirma). Un
-            // despacho por canal mandaba el mismo hecho por PUSH y por CORREO. Idempotente: preparar dos veces
-            // devuelve la misma notificacion y confirmar solo toca las CREADA.
             int registrados = 0;
             for (Destino destino : destinos) {
-                for (Canal canal : CANALES) {
-                    if (!permitidos.contains(canal.name())) {
-                        continue;
-                    }
-                    cu80.prepararEn(
-                            dsl,
-                            new EntradaDespacho(
-                                    evento,
-                                    destino.usuarioId(),
-                                    canal.name(),
-                                    tipo + "_" + canal.name(),
-                                    destino.variables(),
-                                    false,
-                                    destino.prefijo() + canal.name()),
-                            ctx);
-                }
-                for (var salida : cu80.confirmarEn(dsl, destino.prefijo(), ctx)) {
-                    if (salida.envioId() != null) {
-                        registrados++;
-                    }
-                }
+                registrados +=
+                        envio.registrar(dsl, tipo, destino.usuarioId(), destino.prefijo(), destino.variables(), ctx);
             }
             BITACORA.info("{} {}: {} destinatarios, {} envios", tipo, eventoId, destinos.size(), registrados);
             return Resultado.AVISADO;
@@ -251,5 +215,6 @@ public class AvisosConsultados {
 
     public record SorteoRevelado(UUID eventoId, UUID grupoId) {}
 
-    public record DesembolsoAcreditado(UUID eventoId, UUID entregaId, BigDecimal monto, String moneda) {}
+    /** {@code pago}: identifica el pago (sale de la referencia del proveedor, que no se guarda ni se muestra). */
+    public record DesembolsoAcreditado(UUID eventoId, UUID entregaId, UUID pago, BigDecimal monto, String moneda) {}
 }

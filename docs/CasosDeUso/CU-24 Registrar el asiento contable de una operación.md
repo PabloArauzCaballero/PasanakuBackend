@@ -153,6 +153,14 @@ Dado un evento de reversa de una cobertura ya asentada
 Cuando se consume
 Entonces nace un contra-asiento enlazado al original y el original queda intacto
 
+Dado un evento de entrega devuelta por el banco
+Cuando se consume
+Entonces nace el contra-asiento y la plata vuelve a la billetera del grupo, una sola vez
+
+Dado el pago nuevo de una entrega cuya devolución todavía no llegó
+Cuando se consume
+Entonces se rechaza con AP-CU24-06 sin marca, y entra al reintentar cuando la devolución ya está
+
 Dado un evento de devolución del fondo de garantía con su asiento propuesto
 Cuando se consume dos veces
 Entonces existe un solo asiento que saca la reserva del fondo y cuadra

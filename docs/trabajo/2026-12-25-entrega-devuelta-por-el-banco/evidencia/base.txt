@@ -1,0 +1,5 @@
+# base nueva, app.entorno=dev
+aplicar.sql -> 0 · sembrar.sql -> 0 · sembrar_dev.sql -> 0 · sembrar_volumen.sql -> 0
+ordenes DEVUELTA_POR_BANCO: 13, con referencia 13, distintas 13; VALIDATE CONSTRAINT ck_orden_desembolso_devuelta: sin error
+# base existente, con una DEVUELTA_POR_BANCO anterior y sin datos
+aplicar.sql: sin ERROR. Quedan ix_tx_entrega_origen, uq_orden_desembolso_viva_de_entrega, ck_orden_desembolso_devuelta (NOT VALID), tg_tx_una_salida_por_entrega. Ya no esta uq_tx_entrega_origen

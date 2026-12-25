@@ -9,6 +9,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -87,26 +88,31 @@ public class ConsumidorDeHechosConsultadosKafka {
 
     static DesembolsoAcreditado leerDesembolso(ConsumerRecord<String, String> registro) {
         JsonNode cuerpo = cuerpo(registro);
+        return new DesembolsoAcreditado(
+                eventoId(registro),
+                uuid(cuerpo, "entregaId"),
+                UUID.nameUUIDFromBytes(texto(cuerpo, "referenciaProveedor").getBytes(StandardCharsets.UTF_8)),
+                monto(cuerpo),
+                Moneda.valueOf(texto(cuerpo, "moneda")).name());
+    }
+
+    static BigDecimal monto(JsonNode cuerpo) {
         try {
             BigDecimal monto = new BigDecimal(texto(cuerpo, "monto"));
             if (monto.signum() < 0 || monto.scale() > 2) {
                 throw new IllegalArgumentException("El importe del desembolso no es un monto valido");
             }
-            return new DesembolsoAcreditado(
-                    eventoId(registro),
-                    uuid(cuerpo, "entregaId"),
-                    monto,
-                    Moneda.valueOf(texto(cuerpo, "moneda")).name());
+            return monto;
         } catch (ArithmeticException ilegible) {
             throw new IllegalArgumentException("El importe del desembolso no se puede leer", ilegible);
         }
     }
 
-    private static UUID eventoId(ConsumerRecord<String, String> registro) {
+    static UUID eventoId(ConsumerRecord<String, String> registro) {
         return UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id"));
     }
 
-    private static JsonNode cuerpo(ConsumerRecord<String, String> registro) {
+    static JsonNode cuerpo(ConsumerRecord<String, String> registro) {
         try {
             JsonNode cuerpo = registro.value() == null ? null : JSON.readTree(registro.value());
             if (cuerpo == null || !cuerpo.isObject()) {
@@ -118,7 +124,7 @@ public class ConsumidorDeHechosConsultadosKafka {
         }
     }
 
-    private static String texto(JsonNode cuerpo, String campo) {
+    static String texto(JsonNode cuerpo, String campo) {
         if (cuerpo == null
                 || !cuerpo.hasNonNull(campo)
                 || cuerpo.get(campo).asText().isBlank()) {
@@ -127,7 +133,7 @@ public class ConsumidorDeHechosConsultadosKafka {
         return cuerpo.get(campo).asText();
     }
 
-    private static UUID uuid(JsonNode cuerpo, String campo) {
+    static UUID uuid(JsonNode cuerpo, String campo) {
         return UUID.fromString(texto(cuerpo, campo));
     }
 }

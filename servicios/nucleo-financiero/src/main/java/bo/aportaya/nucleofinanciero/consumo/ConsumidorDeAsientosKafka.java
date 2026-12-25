@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.consumo;
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,10 +41,13 @@ public class ConsumidorDeAsientosKafka {
 
     private final ConsumoDeAsientos consumo;
     private final AsentarConBilletera conBilletera;
+    private final ReversarConBilletera devueltas;
 
-    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo, AsentarConBilletera conBilletera) {
+    public ConsumidorDeAsientosKafka(
+            ConsumoDeAsientos consumo, AsentarConBilletera conBilletera, ReversarConBilletera devueltas) {
         this.consumo = consumo;
         this.conBilletera = conBilletera;
+        this.devueltas = devueltas;
     }
 
     @KafkaListener(
@@ -70,12 +74,30 @@ public class ConsumidorDeAsientosKafka {
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
-        // La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento.
-        String resultado = HechoConBilletera.delEvento(evento.tipo()).isPresent()
-                ? conBilletera.procesar(evento).resultado().name()
-                : consumo.procesar(evento).resultado().name();
+        String resultado = aplicar(evento);
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /**
+     * El banco devolvio una entrega. Va en OTRO oyente, con su hilo: el pago nuevo de esa entrega espera a esta devolucion, y
+     * mientras un mensaje se reintenta el hilo no lee los demas temas. En el mismo oyente, el pago agotaba sus reintentos y
+     * terminaba en la cola muerta con la devolucion ya publicada y sin leer.
+     */
+    @KafkaListener(
+            topics = "aportaya.entregas.entrega_reversada",
+            groupId = "${spring.application.name}-entregas-devueltas")
+    public void alDevolver(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = devueltas.procesar(evento).resultado();
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /** La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
+    private String aplicar(EventoRecibido evento) {
+        return HechoConBilletera.delEvento(evento.tipo()).isPresent()
+                ? conBilletera.procesar(evento).resultado().name()
+                : consumo.procesar(evento).resultado().name();
     }
 
     static EventoRecibido leer(ConsumerRecord<String, String> registro) {

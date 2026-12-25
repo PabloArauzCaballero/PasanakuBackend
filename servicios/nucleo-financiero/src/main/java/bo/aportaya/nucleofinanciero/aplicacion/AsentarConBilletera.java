@@ -52,7 +52,9 @@ public class AsentarConBilletera {
         /** Ese hecho ya movio la billetera, aunque el evento sea otro. */
         YA_APLICADA,
         /** Evento anterior al campo {@code grupoId}: se asienta igual, pero no se sabe de que billetera sale. */
-        SIN_GRUPO
+        SIN_GRUPO,
+        /** La devolucion de un pago que nunca movio la billetera: queda el contra-asiento y no hay plata que devolver. */
+        SIN_MOVIMIENTO
     }
 
     public record Salida(Resultado resultado, Optional<UUID> transaccionId, Optional<UUID> asientoId) {}
@@ -89,14 +91,27 @@ public class AsentarConBilletera {
     public Salida procesar(EventoRecibido evento) {
         HechoConBilletera hecho = HechoConBilletera.delEvento(evento.tipo())
                 .orElseThrow(() -> new IllegalArgumentException("No mueve billeteras: " + evento.tipo()));
-        UUID origenId = origenDe(evento);
+        UUID origenId = LecturaDelHecho.origen(evento);
+        int numero = LecturaDelHecho.numeroDePago(evento);
         return datos.conContexto(contexto(evento.correlationId()), dsl -> {
             // El mismo hecho con otro eventoId tampoco deja un segundo asiento: manda el hecho, no el mensaje.
             asientos.bloquearOrigen(dsl, hecho.origenDelAsiento(), origenId);
-            grupoDe(evento).ifPresent(grupo -> billeteras.bloquear(dsl, grupo, monedaDe(evento)));
-            Optional<UUID> previo = asientos.originalSinReversar(dsl, hecho.origenDelAsiento(), origenId);
+            LecturaDelHecho.grupo(evento)
+                    .ifPresent(grupo -> billeteras.bloquear(dsl, grupo, LecturaDelHecho.moneda(evento)));
+            var pagos = new PagosDelOrigen(asientos.delOrigen(dsl, hecho.origenDelAsiento(), origenId));
+            Optional<UUID> previo = pagos.pago(numero);
             // Aunque no quede nada por asentar, el mensaje se atendio: sin anotarlo figuraria como plata sin aplicar.
             previo.ifPresent(id -> asentar.anotarAtendido(dsl, evento));
+            if (previo.flatMap(pagos::contraDe).isPresent()) {
+                // Un aviso viejo de un pago que el banco ya devolvio: volver a asentarlo sacaria la plata otra vez.
+                return new Salida(Resultado.YA_APLICADA, Optional.empty(), previo);
+            }
+            if (previo.isEmpty() && !pagos.toca(numero)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(24, 6),
+                        "Es un pago nuevo de esa entrega y la devolucion del anterior todavia no llego: se reintenta.",
+                        Map.of("origenId", origenId.toString(), "numeroDePago", Integer.toString(numero)));
+            }
             UUID asientoId = previo.or(() -> asentar.procesar(evento).asientoId())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(24, 7),
@@ -120,6 +135,11 @@ public class AsentarConBilletera {
         return datos.conContexto(contexto(correlacion), dsl -> {
             AsientoExistente asiento = asientos.porId(dsl, asientoId).orElseThrow();
             asientos.bloquearOrigen(dsl, hecho.origenDelAsiento(), asiento.origenId());
+            var pagos = new PagosDelOrigen(asientos.delOrigen(dsl, hecho.origenDelAsiento(), asiento.origenId()));
+            if (pagos.contraDe(asientoId).isPresent()) {
+                // Lo reversaron entre que se listo y ahora: esa plata ya no tiene que salir.
+                return new Salida(Resultado.YA_APLICADA, Optional.empty(), Optional.of(asientoId));
+            }
             return mover(dsl, hecho, asiento, correlacion);
         });
     }
@@ -133,10 +153,12 @@ public class AsentarConBilletera {
         Moneda moneda = Moneda.valueOf(lineas.get(0).moneda());
         billeteras.bloquear(dsl, asiento.grupoId(), moneda);
 
-        String clave = hecho.prefijoDeClave() + asiento.origenId();
+        // Por asiento y no por entrega: si el banco devolvio el pago, la misma entrega vuelve a salir con otro asiento.
+        String clave = hecho.prefijoDeClave() + asiento.id();
         Optional<UUID> sinTitular = Optional.empty();
         libro.bloquearIdempotencia(dsl, sinTitular, hecho.origenDeTransaccion(), clave);
-        var previa = libro.porClaveIdempotencia(dsl, sinTitular, hecho.origenDeTransaccion(), clave);
+        // Por el enlace, que encuentra tambien los movimientos escritos con la clave anterior (la del origen).
+        var previa = pendientes.movimientoDe(dsl, hecho, asiento.id());
         if (previa.isPresent()) {
             return new Salida(Resultado.YA_APLICADA, previa, asientoId);
         }
@@ -171,38 +193,6 @@ public class AsentarConBilletera {
                 new Vinculos(Optional.of(asiento.grupoId()), asientoId),
                 OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC));
         return new Salida(Resultado.APLICADA, Optional.of(transaccionId), asientoId);
-    }
-
-    private static UUID origenDe(EventoRecibido evento) {
-        try {
-            return UUID.fromString(
-                    evento.carga().path("asiento").path("origenId").asText());
-        } catch (IllegalArgumentException ilegible) {
-            throw new ErrorDeNegocio(CodigoError.de(24, 7), "El evento no dice de que hecho es.");
-        }
-    }
-
-    /** Vacio en los eventos anteriores al campo. */
-    private static Optional<UUID> grupoDe(EventoRecibido evento) {
-        var grupo = evento.carga().path("grupoId");
-        try {
-            return grupo.isTextual() ? Optional.of(UUID.fromString(grupo.asText())) : Optional.empty();
-        } catch (IllegalArgumentException ilegible) {
-            throw new ErrorDeNegocio(CodigoError.de(24, 7), "El evento no trae un grupo valido.");
-        }
-    }
-
-    private static Moneda monedaDe(EventoRecibido evento) {
-        try {
-            return Moneda.valueOf(evento.carga()
-                    .path("asiento")
-                    .path("partidas")
-                    .path(0)
-                    .path("moneda")
-                    .asText());
-        } catch (IllegalArgumentException ilegible) {
-            throw new ErrorDeNegocio(CodigoError.de(24, 7), "El evento no trae una moneda valida.");
-        }
     }
 
     private static ContextoSesion contexto(UUID correlacion) {

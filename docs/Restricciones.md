@@ -490,7 +490,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-17 | Una cuenta de destino por titular y número, y una sola principal | ASFI seguridad · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-BIL-19 | El reintento devuelve la primera respuesta, no un error de unicidad | Idempotencia extremo a extremo | [[CU-10 Recargar saldo]] |
 | R-BIL-20 | La partida doble también cuadra en moneda | Integridad del dinero | [[CU-12 Transferir saldo entre billeteras]] |
-| R-BIL-24 | Una orden de inversión se debita una sola vez, un rescate se acredita una sola vez y una compra del mercado o a un aliado se paga una sola vez | Integridad del dinero · idempotencia | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-24 | Una orden de inversión se debita una sola vez, un rescate se acredita una sola vez y una compra del mercado o a un aliado se paga una sola vez; una entrega sale una sola vez mientras el banco no devuelva la salida anterior | Integridad del dinero · idempotencia | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-25 | Hay una sola cuenta de custodia de inversión, y una sola de obligación con aliados, activa por moneda | Integridad del dinero | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-26 | Una retención de inversión, de compra del mercado o de compra a un aliado nombra la orden, oferta o compra que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
@@ -888,9 +888,32 @@ CREATE UNIQUE INDEX uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
--- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
-CREATE UNIQUE INDEX uq_tx_entrega_origen
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue; salvo que el banco haya devuelto
+-- la salida anterior, que se sabe porque su asiento tiene contra-asiento. Un indice no puede mirar otra fila: es un
+-- trigger, con el mismo candado por origen que toma quien asienta, para que dos salidas simultaneas no pasen juntas.
+DROP INDEX IF EXISTS uq_tx_entrega_origen;
+CREATE INDEX ix_tx_entrega_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+
+CREATE OR REPLACE FUNCTION fn_bil_una_salida_por_entrega() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('mayor:ENTREGA:' || NEW.origen_id::text, 0));
+  IF EXISTS (
+    SELECT 1 FROM transaccion_billetera t
+     WHERE t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_id = NEW.origen_id
+       AND NOT EXISTS (SELECT 1 FROM asiento_contable r WHERE r.asiento_reversa_id = t.asiento_contable_id)
+  ) THEN
+    RAISE EXCEPTION 'R-BIL-24: la entrega % ya salio de la billetera del grupo y esa salida no fue devuelta', NEW.origen_id
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_tx_una_salida_por_entrega
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo = 'ENTREGA_DE_FONDO')
+  EXECUTE FUNCTION fn_bil_una_salida_por_entrega();
+
 -- Y una cobertura sale del fondo hacia el grupo una sola vez.
 CREATE UNIQUE INDEX uq_tx_cobertura_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
@@ -4484,6 +4507,7 @@ CREATE TRIGGER tg_reemplazo_personas_distintas
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula quien la emitió (R10-18); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
+| R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -4502,10 +4526,27 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+-- NOT VALID: el estado existia desde antes sin estos datos y hay bases con filas asi (las semillas de dev y volumen); obliga
+-- a toda fila nueva y no rompe la actualizacion. Se agrega solo si no existe, para no deshacer un VALIDATE posterior.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_orden_desembolso_devuelta') THEN
+    ALTER TABLE orden_desembolso
+      ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+            (estado = 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+         OR (estado <> 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL)) NOT VALID;
+  END IF;
+END $$;
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso
@@ -4575,6 +4616,9 @@ DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

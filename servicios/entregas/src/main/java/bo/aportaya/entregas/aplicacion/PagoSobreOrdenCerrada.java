@@ -3,12 +3,13 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import java.time.OffsetDateTime;
 import org.jooq.DSLContext;
 
 /**
- * CU-28 · un pago informado por el proveedor sobre una orden que ya CERRO su camino (ACREDITADA o RECHAZADA): nunca se
+ * CU-28 · un pago informado por el proveedor sobre una orden que ya CERRO su camino (ACREDITADA, RECHAZADA o DEVUELTA_POR_BANCO): nunca se
  * acredita otra vez, pero la noticia de esa plata no se pierde. Separado de {@link RetencionEnVuelo} (H19, barrido de
  * la maquina de estados de REV-10 9.ª pasada).
  */
@@ -24,6 +25,17 @@ final class PagoSobreOrdenCerrada {
         this.retenciones = retenciones;
         this.retencion = retencion;
         this.slaHoras = slaHoras;
+    }
+
+    /** El banco la rechazo o la devolvio: ese camino no vuelve a acreditar. */
+    static boolean sinCamino(Orden orden) {
+        return "RECHAZADA".equals(orden.estado()) || DevolucionRepositorio.DEVUELTA.equals(orden.estado());
+    }
+
+    SalidaIntento anotar(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        return DevolucionRepositorio.DEVUELTA.equals(orden.estado())
+                ? sobreDevuelta(dsl, orden, entrada, ahora)
+                : sobreRechazada(dsl, orden, entrada, ahora);
     }
 
     /** R10-37 · otro pago (otra referencia) sobre una orden ya ACREDITADA: nada se mueve, incidencia CRITICA. */
@@ -54,12 +66,49 @@ final class PagoSobreOrdenCerrada {
     }
 
     /**
+     * El proveedor informa el pago de una orden que el banco YA devolvio. Si es la primera noticia de ese pago, es la confirmacion
+     * que venia atras de la devolucion: se anota y nada se mueve. Si trae otra referencia u otro importe, puede ser un segundo
+     * pago: incidencia CRITICA, y mientras siga abierta no se emite otra orden (R10-43).
+     */
+    private SalidaIntento sobreDevuelta(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        var nada = new SalidaIntento(null, orden.estado(), 0, null, false);
+        String referencia = entrada.referenciaProveedor();
+        if (!entrada.exitoso() || referencia == null) {
+            return nada;
+        }
+        var conocida = retenciones.pagoInformado(dsl, orden.id());
+        boolean otroImporte =
+                entrada.montoAcreditado() != null && !entrada.montoAcreditado().equals(orden.monto());
+        retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
+        if (!otroImporte && (conocida.isEmpty() || conocida.get().equals(referencia))) {
+            return nada;
+        }
+        if (!retenciones.hayIncidenciaDeReferencia(
+                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+            retenciones.abrirIncidencia(
+                    dsl,
+                    orden.entregaId(),
+                    orden.id(),
+                    referencia,
+                    RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
+                    "CRITICA",
+                    "El proveedor informo otro pago de la orden de desembolso " + orden.id()
+                            + ", que el banco ya habia devuelto: posible doble pago. Conciliar con el proveedor antes de"
+                            + " pagar de nuevo.",
+                    slaHoras,
+                    ahora);
+            BITACORA.warn("CU-28 · otro pago sobre orden devuelta: orden={}", orden.id());
+        }
+        return nada;
+    }
+
+    /**
      * H19 (barrido) · el proveedor informa que pago una orden RECHAZADA (le habia contestado un fallo definitivo). Antes
      * se ignoraba en silencio: la entrega ya se habia liberado y la noticia de esa plata se perdia. No se acredita (puede
      * haber otra orden para la misma entrega): queda la referencia anotada y una incidencia CRITICA de posible doble pago,
      * una por referencia; R10-43 frena la orden siguiente mientras siga abierta.
      */
-    SalidaIntento sobreRechazada(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+    private SalidaIntento sobreRechazada(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         String referencia = entrada.referenciaProveedor();
         if (!entrada.exitoso()
                 || referencia == null

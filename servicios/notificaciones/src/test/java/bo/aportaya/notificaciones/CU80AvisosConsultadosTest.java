@@ -162,6 +162,8 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         assertThat(enviosConPrefijo("SORTEO_REALIZADO:" + sinTurnos.grupoId())).isZero();
     }
 
+    private static final UUID PAGO = UUID.randomUUID();
+
     private UUID entregaDe(Armado a, String neto) {
         UUID entrega = UUID.randomUUID();
         entregas.entregas.put(entrega, new Entrega(entrega, a.grupoId(), a.u2(), 1, new BigDecimal(neto), "BOB"));
@@ -170,7 +172,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     private Resultado acreditar(UUID evento, UUID entrega, String monto, String moneda) {
         return comoRolReal(() -> avisos.alAcreditarDesembolso(
-                new DesembolsoAcreditado(evento, entrega, new BigDecimal(monto), moneda), sistema()));
+                new DesembolsoAcreditado(evento, entrega, PAGO, new BigDecimal(monto), moneda), sistema()));
     }
 
     @Test
@@ -183,13 +185,13 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         UUID evento = UUID.randomUUID();
 
         assertThat(acreditar(evento, entrega, "950.00", "BOB")).isEqualTo(Resultado.AVISADO);
-        assertThat(inApp("ENTREGA_ACREDITADA:" + entrega + ":IN_APP"))
+        assertThat(inApp("ENTREGA_ACREDITADA:" + entrega + ":" + PAGO + ":IN_APP"))
                 .isEqualTo(
                         "Acreditamos 950.00 BOB del grupo Pasanaku sintetico, turno 1. Saldo disponible: 1200.50 BOB.");
         assertThat(acreditar(evento, entrega, "950.00", "BOB")).isEqualTo(Resultado.YA_PROCESADO);
         assertThat(contar(
                         "SELECT count(*)::int FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
-                        "ENTREGA_ACREDITADA:" + entrega + ":IN_APP"))
+                        "ENTREGA_ACREDITADA:" + entrega + ":" + PAGO + ":IN_APP"))
                 .isEqualTo(1);
     }
 
@@ -215,7 +217,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         mayor.saldos.put(a.u2(), new Saldo(BigDecimal.ZERO, "BOB"));
         UUID netoCero = entregaDe(a, "0.00");
         assertThat(acreditar(UUID.randomUUID(), netoCero, "0.00", "BOB")).isEqualTo(Resultado.AVISADO);
-        assertThat(inApp("ENTREGA_ACREDITADA:" + netoCero + ":IN_APP"))
+        assertThat(inApp("ENTREGA_ACREDITADA:" + netoCero + ":" + PAGO + ":IN_APP"))
                 .isEqualTo("Acreditamos 0.00 BOB del grupo Pasanaku sintetico, turno 1. Saldo disponible: 0 BOB.");
     }
 
@@ -235,5 +237,23 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         assertThatThrownBy(() -> acreditar(UUID.randomUUID(), entrega, "950.00", "BOB"))
                 .isInstanceOf(DuenoNoDisponible.class);
         assertThat(enviosConPrefijo("ENTREGA_ACREDITADA:" + entrega)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un cobro devuelto y vuelto a pagar · Cuando se acredita el segundo pago · Entonces el beneficiario también recibe ese aviso")
+    void elSegundoPagoTambienSeAvisa() {
+        var a = grupoDeDos(SORTEO, true);
+        mayor.saldos.put(a.u2(), new Saldo(new BigDecimal("10.00"), "BOB"));
+        UUID entrega = entregaDe(a, "950.00");
+        UUID segundoPago = UUID.randomUUID();
+        acreditar(UUID.randomUUID(), entrega, "950.00", "BOB");
+
+        comoRolReal(() -> avisos.alAcreditarDesembolso(
+                new DesembolsoAcreditado(UUID.randomUUID(), entrega, segundoPago, new BigDecimal("950.00"), "BOB"),
+                sistema()));
+
+        assertThat(inApp("ENTREGA_ACREDITADA:" + entrega + ":" + segundoPago + ":IN_APP"))
+                .contains("950.00 BOB");
     }
 }

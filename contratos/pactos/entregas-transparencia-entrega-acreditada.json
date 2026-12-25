@@ -5,7 +5,7 @@
   "estado": "VIGENTE desde dec6 (2026-12-10, tanda2-l3l5 H1.S2.M14), a confirmar con Pablo. Ampliacion ADITIVA del evento entregas.desembolso_acreditado: se agregan `grupoId` y `acreditadoEn`; ningun campo existente cambia (convivencia, regla 98.1.3). El otro consumidor del evento, nucleo-financiero (ConsumidorDeAsientosKafka), lee solo `asiento` y no cambia.",
   "descripcion": "Aviso de que el proveedor acredito el desembolso de una entrega: transparencia sella sola el bloque del grupo con los hechos del mayor (motivo ENTREGA), sin que nadie lo pida (F1.L5.M22). Lo emite entregas por el outbox, en la MISMA transaccion que pasa la orden a ACREDITADA y la entrega a ENTREGADA (AcreditacionDePago). El evento lleva ademas el importe y el asiento que consume nucleo-financiero; transparencia NO los lee: los hechos los pide al mayor (GET /contabilidad/grupos/{grupoId}/hechos). Idempotente por entregaId: reenvios o la orden acreditada de nuevo no abren otro bloque.",
   "otrosConsumidores": [
-    "nucleo-financiero: ConsumidorDeAsientosKafka escribe el asiento de la entrega en el mayor (campo `asiento`); no lee grupoId ni acreditadoEn"
+    "nucleo-financiero: ConsumidorDeAsientosKafka escribe el asiento de la entrega en el mayor (campos `asiento`, `grupoId` y `numeroDePago`; sin este ultimo lo toma por el primer pago); no lee acreditadoEn"
   ],
   "topico": "aportaya.entregas.desembolso_acreditado",
   "tipo": "entregas.desembolso_acreditado",
@@ -18,6 +18,7 @@
     "referenciaProveedor": "referencia del pago en el proveedor (no la lee transparencia)",
     "monto": "importe exacto en texto (no lo lee transparencia)",
     "moneda": "ISO-4217 (no la lee transparencia)",
+    "numeroDePago": "entero desde 1; mayor que 1 si el banco devolvio un pago anterior de esa entrega (no lo lee transparencia)",
     "asiento": "propuesta de asiento para el mayor (no la lee transparencia)"
   },
   "consumidorExige": ["entregaId", "grupoId", "acreditadoEn"],
@@ -28,6 +29,7 @@
     "referenciaProveedor": "REF-EJEMPLO-1",
     "monto": "1500.00",
     "moneda": "BOB",
+    "numeroDePago": 1,
     "asiento": {}
   },
   "garantias": [

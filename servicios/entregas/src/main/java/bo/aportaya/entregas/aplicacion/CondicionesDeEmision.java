@@ -3,6 +3,7 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -25,6 +26,7 @@ final class CondicionesDeEmision {
     private final FondeoRepositorio fondeos;
     private final DesembolsoRepositorio desembolsos;
     private final ExigenciaDeStepUp stepUp;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
 
     CondicionesDeEmision(
             EntregaRepositorio entregas,
@@ -111,6 +113,18 @@ final class CondicionesDeEmision {
             throw new ErrorDeNegocio(
                     CodigoError.de(28, 2),
                     "Esa cuenta esta en su ventana de enfriamiento hasta " + cuenta.bloqueadaHasta() + ".");
+        }
+        // AP-CU28-25: el banco ya devolvio esta plata porque esa cuenta no la puede recibir. Volveria a rebotar: el
+        // beneficiario tiene que registrar otra.
+        if (devoluciones.devueltaDeEsaCuenta(
+                dsl,
+                entrega.id(),
+                cuenta.id(),
+                bo.aportaya.entregas.dominio.MotivoDeDevolucion.impidenLaMismaCuenta())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 25),
+                    "El banco devolvio esta entrega porque esa cuenta no la puede recibir: hace falta otra cuenta del"
+                            + " beneficiario.");
         }
         // AP-CU28-08 · CU-134 (D-11): con medida vigente la entrega sigue AUTORIZADA y retenida hasta que se
         // levante. La consulta a identidad la hizo quien orquesta, fuera de esta transaccion.
@@ -224,7 +238,7 @@ final class CondicionesDeEmision {
     /** Lo que rechaza la base, con el codigo del contrato; lo demas sigue su camino (409 o 500 del manejador comun). */
     static RuntimeException traducir(org.jooq.exception.DataAccessException rechazo) {
         String mensaje = String.valueOf(rechazo.getMessage());
-        if (mensaje.contains("uq_orden_desembolso_viva_por_entrega")) {
+        if (mensaje.contains("uq_orden_desembolso_viva_de_entrega")) {
             return new OrdenVivaExistente(null);
         }
         if (mensaje.contains("ck_entrega_segregacion")) {

@@ -9799,7 +9799,12 @@
           "creada_en": {
             "$sql": "(now() - interval '215 days') - interval '31 days'"
           },
-          "acreditada_en": null
+          "acreditada_en": null,
+          "devuelta_en": {
+            "$sql": "(now() - interval '215 days') - interval '30 days'"
+          },
+          "devolucion_ref": "DEV-V08-000001",
+          "motivo_devolucion": "CUENTA_INACTIVA"
         }
       ]
     },

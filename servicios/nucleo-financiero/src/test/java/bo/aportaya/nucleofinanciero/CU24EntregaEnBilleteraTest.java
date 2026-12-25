@@ -180,6 +180,6 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
                   FROM nucleo_financiero.transaccion_billetera WHERE id = ?
                 """,
                 hecha.transaccionId().orElseThrow()));
-        assertThat(rechazo).hasStackTraceContaining("uq_tx_entrega_origen");
+        assertThat(rechazo).hasStackTraceContaining("R-BIL-24");
     }
 }

@@ -72,7 +72,7 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         // Todavia NO es plata acreditada: solo el aviso firmado del proveedor la acredita.
         assertThat(estadoDeLaEntrega(c)).isNotEqualTo("ENTREGADA");
         var receptor = new CU28RecibirAvisoDelProveedor(
-                new ProveedorDeDesembolsoSimulado(SECRETO), desembolsoCU, Reloj.delSistema());
+                new ProveedorDeDesembolsoSimulado(SECRETO), desembolsoCU, devolucionCU, Reloj.delSistema());
         String ts = Long.toString(java.time.Instant.now().getEpochSecond());
         String cuerpo =
                 "{\"eventoId\":\"ev-%s\",\"ordenId\":\"%s\",\"exitoso\":true,\"referencia\":\"ref-sintetica\",\"monto\":\"6000.00\",\"moneda\":\"BOB\"}"

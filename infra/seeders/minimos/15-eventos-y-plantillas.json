@@ -437,6 +437,19 @@
           "activo": true
         },
         {
+          "tipo": "ENTREGA_DEVUELTA",
+          "descripcion": "El banco devolvió la plata de tu turno: hay que corregir la cuenta",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "REVERSO_APLICADO",
           "descripcion": "Se reversó una operación de tu billetera",
           "categoria": "TRANSACCIONAL",
@@ -1793,6 +1806,45 @@
           },
           "canal": "CORREO",
           "descripcion": "¡Te tocó la bolsa!",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu cobro volvió del banco",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu cobro volvió del banco",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu cobro volvió del banco",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -5465,6 +5517,72 @@
             "grupo": "string",
             "turno": "number",
             "saldo": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

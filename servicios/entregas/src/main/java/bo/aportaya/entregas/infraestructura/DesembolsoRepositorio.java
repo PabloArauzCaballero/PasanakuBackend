@@ -42,8 +42,8 @@ public class DesembolsoRepositorio {
     }
 
     /**
-     * La orden VIVA de una entrega, si la hay: la que {@code uq_orden_desembolso_viva_por_entrega} cuenta (todo estado que
-     * no sea RECHAZADA, FALLIDA, REVERSADA ni CANCELADA; R10-18). El indice es la barrera; esto solo da el mensaje del
+     * La orden VIVA de una entrega, si la hay: la que {@code uq_orden_desembolso_viva_de_entrega} cuenta (todo estado que
+     * no sea RECHAZADA, FALLIDA, REVERSADA, CANCELADA ni DEVUELTA_POR_BANCO; R10-18). El indice es la barrera; esto solo da el mensaje del
      * contrato antes.
      */
     public Optional<Orden> vivaDe(DSLContext dsl, UUID entregaId) {
@@ -51,19 +51,21 @@ public class DesembolsoRepositorio {
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
                 .where(DSL.field("entrega_id", UUID.class)
                         .eq(entregaId)
-                        .and(DSL.field("estado", String.class).notIn("RECHAZADA", "FALLIDA", "REVERSADA", "CANCELADA")))
+                        .and(DSL.field("estado", String.class)
+                                .notIn("RECHAZADA", "FALLIDA", "REVERSADA", "CANCELADA", "DEVUELTA_POR_BANCO")))
                 .fetchOptional(this::aOrden);
     }
 
     /**
-     * R10-43 · ¿hay en la entrega una orden ya liberada (CANCELADA o RECHAZADA) cuyo pago informo el proveedor y cuya
+     * R10-43 · ¿hay en la entrega una orden ya liberada (CANCELADA, RECHAZADA o DEVUELTA_POR_BANCO) cuyo pago informo el proveedor y cuya
      * incidencia sigue abierta? Mientras una persona no lo concilie, emitir otra orden puede ser pagar dos veces.
      */
     public boolean pagoSinConciliar(DSLContext dsl, UUID entregaId) {
         return dsl.fetchExists(DSL.selectOne()
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")).as("o"))
                 .where(DSL.field(DSL.name("o", "entrega_id"), UUID.class).eq(entregaId))
-                .and(DSL.field(DSL.name("o", "estado"), String.class).in("CANCELADA", "RECHAZADA"))
+                .and(DSL.field(DSL.name("o", "estado"), String.class)
+                        .in("CANCELADA", "RECHAZADA", "DEVUELTA_POR_BANCO"))
                 .and(DSL.field(DSL.name("o", "referencia_proveedor"), String.class)
                         .isNotNull())
                 .and(DSL.exists(DSL.selectOne()

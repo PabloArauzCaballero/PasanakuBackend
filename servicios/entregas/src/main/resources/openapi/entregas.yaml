@@ -70,6 +70,8 @@
 #               entrega ya estuviera autorizada
 #   AP-CU28-27  DUENO_NO_CONFIRMADO   · 422: grupos no respondio, o nombra a otra persona que la copia todavia no conoce;
 #               no se ordena, reintentar con la misma clave
+#   AP-CU28-25  CUENTA_DEVUELTA_POR_EL_BANCO · 422: el banco ya devolvio esta entrega porque esa cuenta no la puede
+#               recibir; hace falta otra cuenta del beneficiario (5.2.0)
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
@@ -932,6 +934,7 @@ paths:
           # AP-CU28-08 retenida por medida · AP-CU22-04 quien autorizo no emite
           # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
           # AP-CU28-23 el periodo ya no esta recaudado segun aportes · AP-CU28-24 aportes no confirmo el recaudo (2.12.0)
+          # AP-CU28-25 el banco ya devolvio esta entrega de esa cuenta: hace falta otra (5.2.0)
         '403':
           description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador, H9)
           content:
@@ -1085,6 +1088,10 @@ paths:
         de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del
         proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir
         nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).
+
+        5.2.0: el aviso puede ser de una DEVOLUCION (la plata volvio). La orden queda `DEVUELTA_POR_BANCO`, la entrega vuelve
+        a `AUTORIZADA` y se paga con otra orden. Si lo devuelto no es exactamente lo pagado, no se mueve nada y queda una
+        incidencia CRITICA.
 
         Con el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.
 
