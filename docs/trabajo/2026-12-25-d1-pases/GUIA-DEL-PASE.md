@@ -305,7 +305,7 @@ docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRIN
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
 
-**Dos interruptores que tienen que seguir apagados.** Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos dos:
+**Dos interruptores que tienen que seguir apagados** (condición 179). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos dos:
 
 ```bash
 apagados() {
@@ -697,7 +697,7 @@ git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
 
 Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. Nada se corrige solo.
 
-**Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene.** Son solo cantidades. La función se usa también en el paso 7:
+**Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene** (condición 179). Son solo cantidades. La función se usa también en el paso 7:
 
 ```bash
 cuotas_sin_cobro() { sql -tA <<'Q'
@@ -717,7 +717,7 @@ cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 ```
 
 Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
-avisar ya a la orquestadora y a E11, que deciden cómo se corrige cada una. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
+avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
 
 **Personas aprobadas con la cuenta trabada** (condición 165, de T1). Son solo cantidades; pasárselas a T1:
 
