@@ -24,7 +24,7 @@
 | H5.S1 | Correcciones de R3 en el servidor: esperar exige haberle escrito (P1-1); la prioridad conserva pausa y reapertura (P1-2); foto y texto a la vez no se interbloquean (P2-1); rastro en ficha, notas e historial (P2-2) | `*CU161PlazosTest*`, `*CU161AtenderTest*` | PASS; sin los arreglos fallan 5 de 6, con `deadlock detected` incluido |
 | H5.S1.M5 | La foto la entrega el servicio (P1-4), como ya hacía `kyc`; no sale ningún enlace a MinIO | webTest y recorrido real | bytes iguales, `no-store`, 401/403/404 |
 | H5.S2 | Backoffice y app se ponen al día en **todo** `listo` (P1-3); «Esperar» pide el mensaje; ningún fallo al enviar queda callado; «Mis tickets» conserva las páginas | `ng test` de soporte, `flutter test test/widget/soporte`, Playwright | 24, 54 y 10 en verde |
-| H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 21 + 133 + 167, 0 fallas; TODO OK · `evidencia/h5-recorrido-real.txt` |
+| H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 22 + 133 + 166, 0 fallas; TODO OK; con `dev` integrado, `ng test` completo 1950 de 1950 y 788 de la app (soporte, conversaciones y unidad) · `evidencia/h5-recorrido-real.txt` |
 
 ## A medias
 ninguna
