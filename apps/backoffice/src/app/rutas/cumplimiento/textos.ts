@@ -29,6 +29,7 @@ export const textosCumplimiento = {
       PEDIDO_DE_AUTORIDAD: 'Pedido de una autoridad',
       REVISION_DE_CUMPLIMIENTO: 'Revisión de cumplimiento',
     },
+    decideCumplimiento: 'Tu cargo no puede ver el documento ni las fotos de esta persona. Este expediente lo resuelve alguien de Cumplimiento.',
     sinDocumentoPorCargo:
       'Tu cargo trabaja esta cola con los datos de la persona ocultos y sin las fotos. El documento lo abre alguien de Cumplimiento.',
     cargandoFoto: 'Cargando…',
