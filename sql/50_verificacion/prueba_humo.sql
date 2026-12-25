@@ -910,7 +910,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-CTB-05 tg_pago_proveedor_segregacion', 'tg_pago_proveedor_segregacion'),
       ('R-CTB-06 ck_cxc_cobrado',                'ck_cxc_cobrado'),
       ('R-CTB-07 uq_depreciacion_activo_periodo','uq_depreciacion_activo_periodo'),
-      ('R-CTB-08 uq_estado_financiero_periodo_tipo','uq_estado_financiero_periodo_tipo'),
+      ('R-CTB-08 uq_estado_financiero_periodo_tipo_situacion','uq_estado_financiero_periodo_tipo_situacion'),
       ('R-PUB-01 ck_anunciante_tipo_exclusivo',  'ck_anunciante_tipo_exclusivo'),
       ('R-PUB-02 uq_cuenta_publicitaria_anunciante','uq_cuenta_publicitaria_anunciante'),
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),

@@ -6,6 +6,7 @@ import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
+import bo.aportaya.erp.infraestructura.TercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -42,6 +43,7 @@ public class CU103FacturaDeProveedor {
 
     private final Datos datos;
     private final ComprasRepositorio compras;
+    private final TercerosRepositorio terceros;
     private final OrdenesDeCompraRepositorio ordenes;
     private final PeriodoRepositorio periodos;
     private final PresupuestoRepositorio presupuestos;
@@ -51,6 +53,7 @@ public class CU103FacturaDeProveedor {
     public CU103FacturaDeProveedor(
             Datos datos,
             ComprasRepositorio compras,
+            TercerosRepositorio terceros,
             OrdenesDeCompraRepositorio ordenes,
             PeriodoRepositorio periodos,
             PresupuestoRepositorio presupuestos,
@@ -58,6 +61,7 @@ public class CU103FacturaDeProveedor {
             Reloj reloj) {
         this.datos = datos;
         this.compras = compras;
+        this.terceros = terceros;
         this.ordenes = ordenes;
         this.periodos = periodos;
         this.presupuestos = presupuestos;
@@ -89,7 +93,7 @@ public class CU103FacturaDeProveedor {
         }
 
         return datos.conContexto(ctx, dsl -> {
-            var tercero = compras.terceroPorId(dsl, entrada.terceroId())
+            var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(103, 3), "Ese proveedor no existe."));
             if (!"ACTIVO".equals(tercero.estado())) {
                 throw new ErrorDeNegocio(
