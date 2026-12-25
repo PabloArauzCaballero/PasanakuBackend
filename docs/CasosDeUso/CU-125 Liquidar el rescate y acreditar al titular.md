@@ -74,14 +74,18 @@ normas: [Trazabilidad del dinero, Conciliación, Protección del inversor]
      (`R-INV-04`).
    - **DPF:** se reparte el interés al titular y se concilia contra el devengo propio
      ([[CU-126 Distribuir los intereses al titular y conciliarlos]]).
-   - Se crea la instrucción `ACREDITAR` pendiente, el rescate pasa a `POR_ACREDITAR` y se
-     escribe `inversiones.rescate_confirmado`.
+   - Se crea la instrucción `ACREDITAR` por el **capital** (el menor entre el neto y el principal) y, si hubo
+     ganancia, otra `RENDIR` por el **rendimiento**. Las dos suman el neto del comprobante. El rescate pasa a
+     `POR_ACREDITAR` y se escribe `inversiones.rescate_confirmado`.
 4. **Fuera de la transacción** se pide al libro el crédito con una **clave determinista**
-   (repetirlo no acredita dos veces) y el rescate pasa a `LIQUIDADO`, con evento
-   `inversiones.rescate_liquidado`. Si el libro no responde, el rescate queda
+   (repetirlo no acredita dos veces) y con la orden de la que sale: el libro no acredita más que el
+   capital de esa orden (`R-BIL-39`). Sin ganancia, el rescate pasa a `LIQUIDADO`, con evento
+   `inversiones.rescate_liquidado`. **Con ganancia queda `POR_ACREDITAR`**: el capital ya está en el saldo y el
+   rendimiento espera, a la vista, a que conste que el aliado lo entregó
+   ([[ADR-094 El rescate de una inversión devuelve capital propio]]). Si el libro no responde, el rescate queda
    `POR_ACREDITAR`: liquidado, descontado de la posición y visible, pero todavía no
    disponible; se reintenta con la misma clave.
-5. Se responde el rescate con el neto a acreditar.
+5. Se responde el rescate con el neto del comprobante y un mensaje que separa lo que volvió de lo que falta.
 
 Ejemplo de cálculo de la comisión (sintético, del plan; **no es una tarifa comercial**):
 100 cuotas, marca máxima 110, valor 112 y tasa 10 % dan base elegible 200,00, comisión
@@ -99,14 +103,16 @@ Ejemplo de cálculo de la comisión (sintético, del plan; **no es una tarifa co
 | 3c | Un rescate de cuotas cuyo importe no es cuotas × valor, o cuyo valor difiere del ya publicado para esa fecha | `AP-CU125-02`; no se acredita y la posición no cambia |
 | 3d | Rescate con pérdida | Sin comisión; la diferencia es pérdida realizada |
 | 3e | Valor que cae y se recupera sin pasar la marca | No hay comisión por lo recuperado; lo rescatado después paga solo sobre lo que supera la marca del lote |
+| 4b | El rescate tuvo ganancia | Vuelve el capital; el rendimiento queda pendiente (`RENDIMIENTO_NO_RECIBIDO`). El reintento automático no lo toca y un medidor lo cuenta |
+| 4c | El libro rechaza por superar el capital propio | La instrucción queda pendiente con `SOBRE_EL_CAPITAL_PROPIO`, para revisión; no se acredita nada |
 | 4a | El libro está caído al acreditar | `POR_ACREDITAR`; al volver, se acredita una vez |
 | — | Una orden de suscripción rechazada | Se compensa la retención con una operación nueva (liberar), sin editar nada del historial |
 
 ## Postcondiciones
 
-- El neto acreditado es exactamente el del comprobante, y el comprobante separa
+- Lo acreditado más el rendimiento pendiente es exactamente el neto del comprobante, y el comprobante separa
   principal, interés, impuesto, comisión y pérdida sin residuo.
-- El efecto neto sobre el mayor coincide con el del comprobante.
+- El efecto sobre la billetera coincide con el del comprobante menos el rendimiento pendiente.
 - Si hubo discrepancia con el aliado, no se movió plata y queda a la vista.
 - El crédito ocurre una sola vez aunque se sincronice varias veces.
 
@@ -175,7 +181,7 @@ siguiente rescate cobraría otra vez el mismo tramo de ganancia).
 
 ## Restricciones aplicables
 
-`R-INV-03` · `R-INV-04` · `R-INV-07` · `R-INV-08` · `R-AUD-01`
+`R-INV-03` · `R-INV-04` · `R-INV-07` · `R-INV-08` · `R-AUD-01` · `R-BIL-39`
 
 ## Evidencia que deja
 
@@ -212,7 +218,11 @@ Entonces AP-CU125-02
 
 Dado un rescate demorado
 Cuando el aliado confirma mas tarde
-Entonces estuvo PENDIENTE hasta confirmar, despues liquida, descuenta las cuotas y acredita una sola vez
+Entonces estuvo PENDIENTE hasta confirmar, despues liquida, descuenta las cuotas y acredita el capital una sola vez; el rendimiento queda pendiente
+
+Dado un rescate parcial con ganancia y otro despues
+Cuando se liquidan
+Entonces cada uno devuelve su parte del capital, suman lo invertido y las dos ganancias quedan pendientes
 
 Dado el libro caido AL ACREDITAR
 Cuando se liquida el rescate
@@ -229,6 +239,10 @@ Entonces la comision es Bs 20,00 y la cuota neta 111,80 (no es una tarifa comerc
 Dado un rescate con perdida
 Cuando se liquida
 Entonces no hay comision porque se cobra solo beneficio elegible, y la diferencia es perdida realizada
+
+Dado un rescate con perdida
+Cuando se liquida
+Entonces se acredita lo que quedo, sin rendimiento pendiente, y el rescate cierra
 
 Dado un valor que cae y luego se recupera
 Cuando se rescata en dos tandas
@@ -254,10 +268,10 @@ conciliación marcada conciliada con cifras distintas).
 | DR-INV-03 | Tratamiento fiscal de intereses y de la comisión: alícuotas, retención, rescate anticipado. Hoy la «retención» del DPF es una tasa sintética de las condiciones y no un criterio fiscal | Fiscal |
 | DR-INV-04 | Existencia, base contractual y fórmula de la comisión de éxito: marca máxima, cristalización. La fórmula de este caso es una propuesta técnica con datos sintéticos | Legal + fiscal + aliado |
 | DR-INV-07 | Permiso propio de inversión (`INVERSION_OPERAR`) en el catálogo de roles; hoy se reutilizan `BILLETERA_OPERAR`, `BILLETERA_VER` y `ADMIN_PLATAFORMA` | Seguridad + producto |
+| DR-INV-08 | Cómo se registra el rendimiento que entrega el aliado y cuándo se reconoce: opciones en [[ADR-094 El rescate de una inversión devuelve capital propio]] | Contabilidad |
 
-El crédito del rescate depende de una operación del núcleo (`acreditarRescate`) que **hoy
-no existe en el productor**: este caso solo corre contra el doble del libro. Ver
-`evidencia/carril-D/contrato-requerido-nucleo.md`.
+El crédito del capital lo hace `nucleo-financiero` (`acreditarRescate`); las pruebas de este caso usan un doble del libro
+que aplica el mismo tope, y el pacto entre los dos servicios se prueba de los dos lados.
 
 ## Ver también
 
