@@ -1,12 +1,8 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../proveedores/idempotencia.dart' show esRechazoDefinitivo;
 import '../proveedores/sesion.dart';
-import 'cliente.dart';
-import 'cu10_seguimiento_de_recarga.dart' show ahoraProvider;
 import 'puertos/almacen_seguro.dart';
 
 /// Un pago o una transferencia que se mandó y todavía no se sabe cómo terminó.
@@ -32,7 +28,7 @@ class OperacionEnDuda {
 
   final String ruta;
 
-  /// Lo que se mandó, **sin** la evidencia: consultar nunca puede autorizar.
+  /// Lo que se mandó, **sin** la evidencia. Sirve para reconocerla; nunca se vuelve a mandar.
   final Map<String, dynamic> cuerpo;
   final String clave;
   final DateTime desde;
@@ -131,54 +127,3 @@ final almacenDeOperacionEnDudaProvider = Provider<AlmacenDeOperacionEnDuda>(
     ref.watch(sesionProvider).usuarioId,
   ),
 );
-
-enum ResultadoDeLaDuda {
-  /// El servidor la tiene: se hizo, una sola vez.
-  salio,
-
-  /// El servidor no la tiene y no la va a hacer.
-  noSalio,
-
-  /// Sigue sin saberse: no se deja mover más plata hasta resolverlo.
-  sinSaber,
-}
-
-typedef DudaResuelta = ({OperacionEnDuda operacion, ResultadoDeLaDuda como});
-
-/// Un pedido puede seguir en camino: hasta este plazo, «no la tengo» no alcanza. Es mayor que
-/// los 30 s del gateway.
-const margenDeUnPedidoEnCamino = Duration(seconds: 60);
-
-/// Pasado este plazo sin poder saberlo, la persona puede seguir después de mirar sus movimientos.
-const plazoParaSeguirIgual = Duration(hours: 24);
-
-/// Al entrar a pagar o a transferir: ¿quedó algo en duda? Se le pregunta al servidor repitiendo
-/// la operación con la MISMA clave y **sin evidencia**: si ya se hizo, devuelve el original; si
-/// no, la rechaza por falta de segundo factor. En ninguno de los dos casos mueve plata.
-final dudaAnteriorProvider = FutureProvider.autoDispose<DudaResuelta?>((
-  ref,
-) async {
-  final almacen = ref.watch(almacenDeOperacionEnDudaProvider);
-  final ahora = ref.watch(ahoraProvider);
-  final dio = ref.watch(dioProvider);
-  final o = await almacen.leer();
-  if (o == null) return null;
-  try {
-    await dio.post<Map<String, dynamic>>(
-      o.ruta,
-      data: o.cuerpo,
-      options: Options(headers: {'Idempotency-Key': o.clave}),
-    );
-    await almacen.borrar();
-    return (operacion: o, como: ResultadoDeLaDuda.salio);
-  } catch (e) {
-    final enCamino = ahora().difference(o.desde) < margenDeUnPedidoEnCamino;
-    if (!enCamino && esRechazoDefinitivo(e)) {
-      await almacen.borrar();
-      // Se cerró sin confirmar el código: nunca hubo nada que contar.
-      if (!o.mandada) return null;
-      return (operacion: o, como: ResultadoDeLaDuda.noSalio);
-    }
-    return (operacion: o, como: ResultadoDeLaDuda.sinSaber);
-  }
-});

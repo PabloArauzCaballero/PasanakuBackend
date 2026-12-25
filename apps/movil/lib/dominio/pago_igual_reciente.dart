@@ -1,5 +1,6 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart' show centavosDe;
+import 'package:dio/dio.dart' show Dio;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'cliente.dart';
@@ -75,6 +76,26 @@ enum ActoQueMuevePlata {
   };
 }
 
+/// Lo que dice el servidor AHORA, no lo que muestra Inicio. `ahora` es su hora; `completa` es
+/// `false` si la página vino llena y puede faltar algo más viejo que lo último que trae. Solo lee.
+Future<({List<Salida> salidas, DateTime ahora, bool completa})> leerSalidas(
+  Dio dio, {
+  required String cuentaId,
+  required ActoQueMuevePlata acto,
+  required DateTime Function() reloj,
+}) async {
+  final r = await dio.get<Map<String, dynamic>>(
+    '/billetera/$cuentaId/${acto.recurso}',
+    queryParameters: {'limite': acto.limite},
+  );
+  final lista = r.data!['movimientos'] ?? r.data!['items'];
+  return (
+    salidas: [...acto.salidas(r.data!)],
+    ahora: horaDelServidor(r.headers.value('date')) ?? reloj(),
+    completa: (lista as List<dynamic>).length < acto.limite,
+  );
+}
+
 /// Antes de un pago, una transferencia o un retiro, ¿ya salió uno por el mismo importe hace un momento? Es la
 /// red que no depende del teléfono: si la app se cerró de golpe y se perdió la marca de la
 /// operación en duda, el libro del servidor igual la tiene. El movimiento no dice a quién fue, así
@@ -96,16 +117,15 @@ class BuscadorDePagoIgual extends Notifier<bool> {
     state = true;
     final reloj = ref.read(ahoraProvider);
     try {
-      // Siempre de nuevo: lo que muestra Inicio puede ser anterior a lo que se busca.
-      final r = await ref
-          .read(dioProvider)
-          .get<Map<String, dynamic>>(
-            '/billetera/$cuentaId/${acto.recurso}',
-            queryParameters: {'limite': acto.limite},
-          );
-      final ahora = horaDelServidor(r.headers.value('date')) ?? reloj();
+      final libro = await leerSalidas(
+        ref.read(dioProvider),
+        cuentaId: cuentaId,
+        acto: acto,
+        reloj: reloj,
+      );
+      final ahora = libro.ahora;
       final iguales = [
-        for (final s in acto.salidas(r.data!))
+        for (final s in libro.salidas)
           if (s.moneda == moneda &&
               centavosDe(s.monto) == centavosDe(monto) &&
               ahora.difference(s.cuando) <= ventanaDePagoIgual)

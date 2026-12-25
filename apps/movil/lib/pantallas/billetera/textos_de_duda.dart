@@ -4,7 +4,7 @@ abstract final class TextosDeDuda {
   static const comprobando = 'Comprobando tu operación anterior';
   static const salio = 'Tu operación anterior sí se hizo';
   static String salioDetalle(String? importe) =>
-      '${importe == null ? 'Se hizo' : 'Fue por $importe'} una sola vez. No hace falta repetirla.';
+      '${importe == null ? 'Ya figura' : 'Fue por $importe y ya figura'} en tus movimientos. No hace falta repetirla.';
   static const noSalio = 'Tu operación anterior no se hizo';
   static String noSalioDetalle(String? importe) =>
       '${importe == null ? 'No' : 'Era por $importe y no'} se movió plata. Ya podés seguir.';
