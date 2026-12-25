@@ -165,8 +165,21 @@ base. Hoy la usa solo `POST /publicidad/compras`, con un minuto: veinte veces el
 que aguantar dos ejecuciones **simultáneas** con un solo efecto, y tener la prueba que lo demuestre
 (`CompraPorHttpRealRepositorioTest`). Las no declaradas siguen en 24 horas.
 
+## Enmienda 2026-12-25 · un pedido con clave tiene plazo
+
+**Problema.** Nada detenía un pedido demorado: con la base trabada, un retiro se confirmaba minutos después de que quien lo pidió ya
+había dejado de esperar. «No figura» no quería decir que no se hizo.
+
+**Decisión.** `aportaya.plazo-del-pedido` (20 segundos en `nucleo-financiero` y `aportes`; sin declarar, no hay plazo). Vencido, no se
+confirma ninguna transacción más: lo mira la aplicación justo antes del `COMMIT` y la base corta cada espera.
+
+- Contesta `503 AP-CU00-03`: «todavía no sabemos cómo terminó». No dice que no se hizo, porque pudo confirmarse una parte.
+- Se repite con la **misma** clave: un `503` no queda como respuesta final. Código propio y no `AP-CU00-02`, que es otro intento en curso.
+- El plazo rodea la operación, no el guardado de su respuesta. Alcanza a los pedidos con `Idempotency-Key`; no a trabajos ni avisos.
+
 ## Cómo se verifica
 
+- [x] `GestorConPlazoRepositorioTest`, `FiltroDePlazoTest`, `CU11TopeDeDuracionTest` y `CU12TopeDeDuracionTest` — la enmienda del plazo.
 - [x] `IdempotenciaRetomableRepositorioTest` y `OperacionesRetomablesExistenTest` — la enmienda de operaciones retomables.
 
 - [x] `IdempotenciaRepositorioTest` — 10 casos (Testcontainers PostgreSQL, esquema

@@ -18,7 +18,7 @@
 2. Cada transacción recibe lo que queda. La base también: por transacción, porque hay un PgBouncer entre medio.
 3. Justo antes del COMMIT se mira el reloj: vencido, se deshace.
 4. Rodea la operación, no el guardado de su respuesta ni la reserva de la clave.
-5. Vencido, 503 «no sabemos todavía»: la operación pudo tener una parte ya confirmada. Se repite con la misma clave.
+5. Vencido, 503 `AP-CU00-03` «no sabemos todavía» (`AP-CU00-02` ya es «en proceso»): la operación pudo tener una parte ya confirmada. Se repite con la misma clave.
 6. Alcanza a todo pedido que trae `Idempotency-Key`. No a los trabajos ni a los avisos: nadie está esperando su respuesta.
 
 ## Alcance
@@ -36,7 +36,8 @@
 | H1.S1.M1 | El plazo en la transacción | Vencido antes del COMMIT, se deshace; sin plazo, todo igual; la base corta la espera de un bloqueo | `*GestorConPlazo*` | TODO |
 | H1.S1.M2 | El plazo en el pedido | Vencido, o cortado al confirmar, 503 y no 500; el guardado de la respuesta no lo sufre | `*FiltroDePlazo*` | TODO |
 | H1.S1.M3 | El retiro con la base trabada | No queda nada; repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | TODO |
-| H1.S1.M4 | Regresión | 0 fallas | `plataforma`, `nucleo-financiero`, `aportes`, `testBarrido` | TODO |
+| H1.S1.M4 | El código nuevo, documentado | En el ADR-046, y sin otro uso en el repo | `git grep AP-CU00-03` | TODO |
+| H1.S1.M5 | Regresión | 0 fallas | `plataforma`, `nucleo-financiero`, `aportes`, `testBarrido` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
