@@ -172,11 +172,11 @@ def d():
     if not any(i["socioId"] == s for i in (lambda j: j if isinstance(j, list) else j.get("items", j.get("socios", [])))(ok(http("GET", "/socios/mios", td), "mis socios").cuerpo)): raise Corte("el dueno no ve su negocio en /socios/mios")
     suc = [ok(http("POST", f"/socios/{s}/sucursales", td, {"nombre": f"Sucursal {l}", "direccion": f"Avenida {l}", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True), "crear sucursal " + l)["sucursalId"] for l in "AB"]
     tercera = http("POST", f"/socios/{s}/sucursales", td, {"nombre": "Sucursal C", "direccion": "Avenida C", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": []}, idem=True)
-    E["socio"] = {"id": s, "suc": suc}; guardar()
+    E["socio"] = {"id": s, "suc": suc}; E.pop("prod", None); guardar()
     cajero = persona("cajero")
     u = ok(http("POST", f"/socios/{s}/usuarios", td, {"correo": cajero["correo"], "nombre": cajero["nombre"], "rol": "A_MEDIDA", "permisos": ["VENTAS_ENTREGAR"], "todasLasSucursales": False, "sucursales": [suc[0]]}, idem=True), "invitar subusuario")
     TOK.pop("cajero", None); tc = tok("cajero"); neg = {}
-    for q, m, ruta, cu in (("crear producto", "POST", f"/socios/{s}/productos", {"titulo": "X", "precio": "1.00", "entregaEstimadaDias": 1, "categoria": "HOGAR"}), ("ver billetera", "GET", f"/billeteras-de-socio/{s}", None), ("crear sucursal", "POST", f"/socios/{s}/sucursales", {"nombre": "Z", "direccion": "Zeta 1", "ciudad": "Santa Cruz", "latitud": "-17.7", "longitud": "-63.1", "horario": []}), ("invitar", "POST", f"/socios/{s}/usuarios", {"correo": "z@ejemplo.invalid", "nombre": "Zeta", "rol": "ADMIN"})):
+    for q, m, ruta, cu in (("crear producto", "POST", f"/socios/{s}/productos", {"titulo": "Producto ajeno", "texto": "De prueba", "stock": 1, "precio": "1.00", "entregaEstimadaDias": 1, "categoria": "HOGAR"}), ("ver billetera", "GET", f"/billeteras-de-socio/{s}", None), ("crear sucursal", "POST", f"/socios/{s}/sucursales", {"nombre": "Sucursal Zeta", "direccion": "Avenida Zeta 1", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}), ("invitar", "POST", f"/socios/{s}/usuarios", {"correo": "z@ejemplo.invalid", "nombre": "Zeta", "rol": "ADMIN"})):
         neg[q] = http(m, ruta, tc, cu, idem=m == "POST").estado
     lista = ok(http("GET", f"/socios/{s}/usuarios", td), "el dueno lista a sus usuarios")
     malos = [k for k, z in neg.items() if z not in (403, 404)]
@@ -189,7 +189,7 @@ def comprar(suc, monto="80.00", clave=None):
 def e():
     if "socio" not in E: raise Corte("sin negocio (fallo d)")
     s, suc = E["socio"]["id"], E["socio"]["suc"]; td = tok("dueno"); persona("ana"); notas = []
-    if "prod" not in E:
+    if E.get("prod") is None:
         p = ok(http("POST", f"/socios/{s}/productos", td, {"titulo": "Lampara sintetica", "texto": "De prueba", "precio": "80.00", "stock": 20, "entregaEstimadaDias": 2, "categoria": "HOGAR"}, idem=True), "crear producto")["publicacionId"]
         ok(http("POST", f"/socios/{s}/productos/{p}/imagen", td, idem=True, multipart=({}, ("f.png", c.png_sintetico(3), "image/png"))), "foto")
         pz = c.uno(f"SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id='{p}'")
@@ -200,12 +200,14 @@ def e():
     if float(saldo("ana")[0]) < 170: recargar("ana", "400.00")
     ch = ok(http("POST", "/conversaciones", tok("ana"), {"socioId": s, "publicacionId": E["prod"]}), "abrir chat")["conversacionId"]
     ok(http("POST", f"/conversaciones/{ch}/mensajes", tok("ana"), {"idCliente": str(uuid.uuid4()), "tipo": "TEXTO", "texto": "Hola, ¿tienen stock?"}), "escribir al negocio")
-    bj = ok(http("GET", f"/conversaciones/socios/{s}/bandeja", tok("dueno")), "bandeja del negocio")
+    t0 = time.time()
+    while (bj := http("GET", f"/conversaciones/socios/{s}/bandeja", tok("dueno"))).estado == 404 and time.time() - t0 < 75: time.sleep(1)
+    ok(bj, "bandeja del negocio (75 s de espera)"); notas.append(f"el chat reconocio al dueno en {time.time() - t0:.0f} s")
     if not any(i["conversacionId"] == ch for i in bj["elementos"]): raise Corte("el mensaje no llega a la bandeja del negocio")
     ok(http("POST", f"/conversaciones/{ch}/mensajes", tok("dueno"), {"idCliente": str(uuid.uuid4()), "tipo": "TEXTO", "texto": "Si, pasa cuando quieras"}), "responder")
     antes = saldo("ana"); co = ok(comprar(suc[1]), "comprar en la sucursal B")
     notas.append(f"compra SIN segunda confirmacion -> {co.estado} {co['estado']}")
-    cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana"), idem=True), "codigo de entrega")["codigo"]
+    cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana")), "codigo de entrega")["codigo"]
     lv = http("GET", f"/socios/{s}/ventas", tok("cajero")); ve = lv.estado == 200 and any(i["compraId"] == co["compraId"] for i in lv["items"])
     mal = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", tok("cajero"), {"codigo": cod}, idem=True)
     notas.append(f"cajero de la sucursal A sobre compra de la B: la ve={ve}, confirmar -> {mal.estado} {mal.get('codigo')}")
@@ -213,7 +215,7 @@ def e():
     est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda z: z == "PAGADA", 45)
     d_ = saldo("ana"); bi = ok(http("GET", f"/billeteras-de-socio/{s}", tok("dueno")), "billetera del negocio")
     notas.append(f"compra {est}; ana {antes} -> {d_}; negocio disponible {bi['disponible']['monto']}")
-    a1 = asiento(co["compraId"], "compra", 5) or por_glosa(co["compraId"], "compra"); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
+    a1 = asiento_del_pago(co["compraId"]); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
     E["compra"] = co["compraId"]; guardar()
     if est != "PAGADA" or mal.estado < 300 or not a1: raise Corte(" · ".join(notas))
     return " · ".join(notas)
@@ -262,7 +264,63 @@ def r4():
     if r.estado != 401 or r2.estado != 401 or a0 != a1: raise Corte(f"token vencido {r.estado}, sesion cerrada {r2.estado}, saldo {a0} -> {a1}")
     return f"token vencido {r.estado}; sesion cerrada {r2.estado}; saldo intacto"
 
-F = {"a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+def asiento_del_pago(compra):
+    """El asiento de la compra lleva la transaccion del pago; se llega por la retencion."""
+    for _ in range(20):  # llega por evento, un instante despues de PAGADA
+        f = c.sql(f"SELECT a.numero, sum(m.debe), sum(m.haber) FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id WHERE a.glosa LIKE 'Pago al socio%' AND a.fecha >= (SELECT creada_en FROM publicidad.compra_a_aliado WHERE id='{compra}') GROUP BY 1 ORDER BY 1 DESC LIMIT 1")
+        if f: break
+        time.sleep(1)
+    return f"n.º {f[0][0]} debe {f[0][1]} = haber {f[0][2]}" if f and f[0][1] == f[0][2] else None
+import subprocess
+def docker(*x): return subprocess.run(["docker", *x], capture_output=True, text=True).stdout
+def sano(n, tope=70):
+    fin = time.time() + tope
+    while time.time() < fin:
+        if docker("inspect", "-f", "{{.State.Health.Status}}", n).strip() == "healthy": return
+        time.sleep(1)
+    raise Corte(n + " no volvio")
+def r1():
+    """Nucleo caido (docker pause) en medio: al comprar y al confirmar la entrega."""
+    if float(saldo("ana")[0]) < 250: recargar("ana", "300.00")
+    suc = E["socio"]["suc"][1]; s = E["socio"]["id"]; td = tok("dueno"); a0 = saldo("ana")
+    co = ok(comprar(suc), "comprar con nucleo sano"); cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]
+    k = str(uuid.uuid4()); docker("pause", "aportaya-nucleo-financiero")
+    try:
+        x = comprar(suc, clave=k); y = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", td, {"codigo": cod}, idem=True)
+    finally: docker("unpause", "aportaya-nucleo-financiero")
+    sano("aportaya-nucleo-financiero"); time.sleep(12)
+    z = comprar(suc, clave=k)
+    est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda v: v == "PAGADA", 100)
+    a1 = saldo("ana"); total = round(float(a0[0]) - float(a1[0]), 2); hechas = 1 + (z.estado in (200, 201) and z.get("estado") in ("RETENIDA", "PAGADA"))
+    d = f"caido: comprar {x.estado} {x.get('codigo')}, entregar {y.estado} {y.get('codigo') or y.get('estado')}; al volver: misma clave {z.estado} {z.get('codigo') or z.get('estado')}, entrega {est}; bajo {total} por {hechas} compra(s)"
+    if total != 80.0 * hechas or est != "PAGADA": raise Corte(d)
+    return d
+def r2():
+    """El mismo mensaje de Kafka dos veces: la retencion liberada devuelve el stock una sola vez."""
+    if float(saldo("ana")[0]) < 170: recargar("ana", "300.00")
+    st = lambda: c.sql(f"SELECT * FROM (SELECT count(*) FROM publicidad.movimiento_stock) x")[0][0] if c.uno("SELECT to_regclass('publicidad.movimiento_stock')") else c.uno(f"SELECT coalesce(stock_reservado, 0) || '/' || stock_total FROM publicidad.publicacion_comercial WHERE id='{E['prod']}'")
+    s0 = st(); co = ok(comprar(E["socio"]["suc"][0]), "comprar"); s1 = st(); a0 = saldo("ana")
+    ok(http("POST", f"/publicidad/compras/{co['compraId']}/cancelacion", tok("ana"), {}, idem=True), "cancelar")
+    c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda v: v == "LIBERADA", 30); time.sleep(4); s2 = st(); a1 = saldo("ana")
+    T = "aportaya.nucleo_financiero.retencion_liberada"; K = "--bootstrap-server kafka:9092"
+    sh = f"kafka-console-consumer {K} --topic {T} --from-beginning --timeout-ms 5000 --property print.key=true --property print.headers=true --property key.separator='~~' --property headers.delimiter='~~' 2>/dev/null | tail -1 > /tmp/m; kafka-console-producer {K} --topic {T} --property parse.key=true --property parse.headers=true --property key.separator='~~' --property headers.delimiter='~~' < /tmp/m; kafka-run-class kafka.tools.GetOffsetShell {K} --topic {T} 2>/dev/null || kafka-get-offsets {K} --topic {T}"
+    of = docker("exec", "aportaya-kafka", "sh", "-c", sh).strip().splitlines()[-1:]; time.sleep(8); s3 = st(); a2 = saldo("ana")
+    d = f"stock {s0} -> compra {s1} -> cancelada {s2} -> duplicado {s3}; saldo {a0} -> {a1} -> {a2}; fin del topico {of}"
+    if s2 != s3 or a1[0] != a2[0]: raise Corte(d)  # lo retenido puede bajar por otra entrega que se paga sola
+    return d
+def k():
+    """Foto de KYC vista por un operador desde afuera de la red del compose."""
+    v = c.uno(f"SELECT id FROM kyc.verificacion_kyc WHERE usuario_id='{persona('ana')['uid']}' ORDER BY 1 LIMIT 1")
+    import urllib.request
+    def ver(t):
+        try: r = urllib.request.urlopen(urllib.request.Request(c.BASE_URL + f"/identidad/verificaciones/{v}/fotos/ANVERSO/contenido", headers={"Authorization": "Bearer " + t})); return r.status, r.read()[:4]
+        except urllib.error.HTTPError as e: return e.code, b""
+    o, p = ver(op("cumplimiento")), ver(tok("dueno"))
+    if o != (200, b"\x89PNG") or p[0] != 403: raise Corte(f"operador {o}, otra persona {p[0]}")
+    return f"operador 200 con la imagen por el servicio; otra persona {p[0]}"
+
+
+F = {"r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

@@ -47,10 +47,10 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Stack local arriba | todos los servicios sanos | `/actuator/health` de cada uno → UP | HECHO |
 | H2.S1.M2 | a · cargar saldo y su asiento | debe = haber | recorrido `a` | HECHO |
-| H2.S1.M3 | b · pagar por QR a un negocio | el negocio lo ve | recorrido `b` | TODO |
-| H2.S1.M4 | c · retirar y su asiento | debe = haber | recorrido `c` | A MEDIAS: falta repetir con el arreglo de E1 |
-| H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | TODO |
-| H2.S1.M6 | e · publicar, comprar, chatear, entregar, cobrar | el negocio cobra una vez | recorrido `e` | TODO |
+| H2.S1.M3 | b · pagar por QR a un negocio | el negocio lo ve | recorrido `b` | A MEDIAS: anda con un parche de T2, abierto en E1 |
+| H2.S1.M4 | c · retirar y su asiento | debe = haber | recorrido `c` | HECHO |
+| H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | A MEDIAS: anda con cuatro parches de T2, abiertos en E7 |
+| H2.S1.M6 | e · publicar, comprar, chatear, entregar, cobrar | el negocio cobra una vez | recorrido `e` | A MEDIAS: falla el permiso por sucursal y el cobro sin destrabe |
 | H2.S1.M7 | f · ticket con operador | queda cerrado | recorrido `f` | HECHO |
 | H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | A MEDIAS: falta el enrolamiento de E12 |
 
@@ -63,11 +63,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Dinero caído a mitad de compra | sin cobro perdido ni doble | recorrido `r1` | TODO |
-| H3.S1.M2 | Mensaje duplicado | un solo efecto | recorrido `r2` | TODO |
-| H3.S1.M3 | Doble toque en pagar | un solo cobro | recorrido `r3` | TODO |
-| H3.S1.M4 | Sesión vencida | 401 y sin efecto | recorrido `r4` | TODO |
-| H3.S1.M5 | Latencia | tres caminos más lentos anotados | medición p50/p95 | TODO |
+| H3.S1.M1 | Dinero caído a mitad de compra | sin cobro perdido ni doble | recorrido `r1` | HECHO |
+| H3.S1.M2 | Mensaje duplicado | un solo efecto | recorrido `r2` | HECHO |
+| H3.S1.M3 | Doble toque en pagar | un solo cobro | recorrido `r3` | HECHO |
+| H3.S1.M4 | Sesión vencida | 401 y sin efecto | recorrido `r4` | HECHO |
+| H3.S1.M5 | Latencia | tres caminos más lentos anotados | medición p50/p95 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
