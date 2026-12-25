@@ -33,3 +33,14 @@ Actualizar una base existente con `despliegue/aplicar-esquema.sh`, dos veces, co
 
 Siembra por estructura (roles | permisos | concesiones | pares):
   dev 51|84|278|6 · -h2 51|84|278|6 · -h6 y -h5 51|96|307|11. Ninguna concesión ni par de dev se pierde.
+
+Cuarta tanda, 2026-12-25. Con --rerun. Orden: pruebas, fallas.
+-h12 f434c474c  nucleo-financiero: integration 902 0 · web 196 0 · contract, test y testBarrido rc=0
+                identidad: integration 536 0 · test 269 0 · comun-pruebas: contract 26 0 · testBarrido 11 0
+-h13            aportes: integration 358 0 · test 126 0 · web 153 0 · contract 6 0 · testBarrido 4 0
+                inversiones: 157 0 · 36 0 · 38 0 · 23 0 · 2 0 · tarifas: 224 0 · 83 0 · 114 0 · testBarrido 2 0
+                grupos: 423 0 · 151 0 · 226 0 · 10 0 · 2 0 · identidad: integration 542 0 · test 269 0
+                aplicar-esquema.sh dos veces sobre una base de dev: 0 diferencias contra una nueva
+-h14 6fa88d77b  identidad: test 272 0 · integration dirigida 76 0 · comun-pruebas: contract 22 0 · testBarrido 10 0
+
+Recorrido por rol en -h13: de 113 casos a 83 (nadie 3, rol 6, lectura 1, sin pantalla 73).

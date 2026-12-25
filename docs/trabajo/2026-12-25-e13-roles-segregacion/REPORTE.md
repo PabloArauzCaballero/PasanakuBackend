@@ -1,8 +1,8 @@
-> **AVANCE: 22 / 38 — 57,9 %.**
+> **AVANCE: 28 / 45 — 62,2 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Sin PR: F1 da el turno
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · PR abiertos sin correr controles: #1066, #1067 y #1068; F1 da el turno
 - Peldaño: `TESTED`. No se probó con todos los servicios levantados ni en TEST.
 
 | Rama | Commit | Qué trae | Revisión de R6 |
@@ -10,14 +10,17 @@
 | `-h2` | 5aac5b99c | La base rechaza funciones incompatibles; identidad comprueba al dueño del control al arrancar | **Aprobada** |
 | `-h6` (sobre #993) | f6a2fe65a | Contacto enmascarado, tope de búsquedas, avisos, permisos nuevos y control de rutas por rol | **Aprobada** |
 | `-h5` | 156c9f8cc | Segunda persona para roles de riesgo alto, también en el alta | **Aprobada** |
-| `-h9` | dd421336a | Quien aprueba ve quiénes reciben un permiso | Enviada, en espera |
-| `-h7` | 7a6298572 | Cuatro rutas de `organizador` piden permiso | Enviada, en espera |
-| `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | Enviada, en espera |
-| `-h10` | a63d36000 | Dos personas para responder a una autoridad, y aviso de plazo | Enviada, en espera |
-| `-h11` | 4c7130dae | Qué tarea no puede terminar cada rol | Enviada, en espera |
+| `-h9` | dd421336a | Quien aprueba ve quiénes reciben un permiso | **Aprobada** |
+| `-h7` | 7a6298572 | Cuatro rutas de `organizador` piden permiso | **Aprobada** |
+| `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | **Aprobada** |
+| `-h10` | dd1be1ac8 | Dos personas para responder a una autoridad, y aviso de plazo | Aprobada en a63d36000; lo nuevo, en espera |
+| `-h11` | 4c7130dae | Qué tarea no puede terminar cada rol | **Aprobada** |
+| `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | Enviada, en espera |
+| `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | Enviada, en espera |
+| `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | Enviada, en espera |
 
-Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
-Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`. `-h3` y `-h4` entran dentro de `-h6`.
+Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
+Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`, `-h13`. `-h12` puede entrar apenas esté `-h5`, y `-h14` cuando esté #978. `-h3` y `-h4` entran dentro de `-h6`.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -34,6 +37,12 @@ Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`
 | H1.S3.M6 | Recorrido de 96 pantallas con 35 roles del personal; 113 casos en `tareas-que-no-cierran.txt` | `ng test` de `nucleo/tareas` | PASS, 6 |
 | H1.S4.M1, M3 | La respuesta a una autoridad la prepara una persona y la aprueba otra; alarma de plazo | `integrationTest`, `webTest` y `testBarrido` de cumplimiento | PASS, 431 + 143 + 2 |
 | H1.S4.M2 | Pantalla de preparar y aprobar | `visual-requerimientos.e2e.ts` | PASS, 6; capturas miradas |
+| H1.S3.M2 | Tesorería no concilia y Contabilidad no acredita, con los permisos sembrados | `nucleo-financiero`: `integrationTest`, `webTest` | PASS, 902 + 196 |
+| H1.S3.M7 | Ninguna ruta de un servicio de dinero pide un cargo | `RutasPorRolContratoTest` | PASS |
+| H1.S3.M8 | Quien es parte de un grupo no resuelve sus ingresos | `grupos`: `integrationTest`, `webTest` | PASS, 423 + 226 |
+| H1.S3.M9 | 17 de los 24 casos de rol sin pantalla, resueltos; uno no era una tarea, y los 6 de `SUPER_ADMIN` esperan D-1 y D-2 | `ng test` completo | PASS, 1855 |
+| H1.S1.M5 | Marketing son dos personas | `SegregacionDeFuncionesTest` | PASS |
+| H1.S4.M4 | El plazo no se corre ni se archiva sin responder | `CU45DosPersonasRolRealTest` | PASS |
 | H1.S3.M1 | Una ruta nueva que pida un rol hace fallar el build | `RutasPorRolContratoTest` | PASS |
 | H2.S1.M1, M2, M6 | Contacto enmascarado, búsqueda con rastro y tope | `CU134ControlesDeLecturaTest` | PASS |
 | H3.S1.M2 | Sistemas y Seguridad entre los destinatarios | `CU134ControlesDeLecturaTest` | PASS |
@@ -47,11 +56,11 @@ Salidas en [`evidencia/tercera-tanda.txt`](evidencia/tercera-tanda.txt), [`evide
 - Qué falta exactamente: la respuesta a D-1 y D-2; después, quitar esas concesiones y sembrar los pares.
 - Dónde quedó: `-h4`, compila y pasa.
 
-### H1.S3.M3 — Las 75 rutas que piden un rol
-- Qué anda: 12 convertidas, en `organizador` y `cumplimiento`. En esos dos servicios pasan todas las pruebas y entran los mismos roles que antes.
-- Qué no anda: 27 de las que van antes de producción todavía piden un rol. Las otras 36 van después.
-- Qué falta exactamente: `nucleo-financiero`, `tarifas`, `aportes`, `inversiones`, `grupos`, `transparencia` y `notificaciones`, cuando no tengan otro PR en la fila. En cada una, los roles equivalentes heredan salvo las excepciones escritas en el ADR-095.
-- Dónde quedó: `-h7` y `-h8`, compilan. Lista en `RUTAS-POR-ROL.md`.
+### H1.S3.M3 — Las 77 rutas que piden un rol
+- Qué anda: 37 convertidas. Ninguna de los servicios de dinero pide ya un cargo, y una nueva hace fallar el build.
+- Qué no anda: quedan rutas de `cumplimiento`, `transparencia`, `notificaciones` y `grupos` que piden un cargo.
+- Qué falta exactamente: convertir esas, cada una con su permiso. Las 11 retiradas de `organizador` se borran con el contrato.
+- Dónde quedó: `-h13`, compila y pasa. La lista vigente es `rutas-por-rol.txt`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -59,6 +68,8 @@ Salidas en [`evidencia/tercera-tanda.txt`](evidencia/tercera-tanda.txt), [`evide
 | H1.S3.M2 · Conciliar separado de acreditar en las rutas | TODO | Que entren #976 y #1006; E1 autorizó el cambio |
 | H3.S1.M1 · El correo llega | TODO | La rama `-h3` de E12, que registra el canal |
 | H3.S1.M3, M4 · Alarma si el correo no sale, y fallas críticas | TODO | Contrato acordado con E6; falta la operación y que entren sus alarmas |
+| H1.S3.M10 · Tarifario y reglas automáticas con otra persona | TODO | Va antes de producción |
+| H1.S4.M5 · Hash de la respuesta a una autoridad | TODO | Lo sugirió R6; no frena |
 | Parte B: H1.S1.M3, H1.S2.M4, M5, H2.S1.M3, M4, M5, H2.S2, H4 | TODO | Va después de la parte A, con D-1 a D-8 provisorias |
 
 ## Evidencia
@@ -72,6 +83,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - El paso de CI que prueba el guion del dueño del esquema: vuelve cuando el guion de D1 esté en `dev`.
 - `-h2` sola se corrió antes de su último commit, que cambia un teléfono de prueba; ese archivo sí corrió dentro de las ramas de arriba.
 - El recorrido por rol lee código: no ve un botón escondido por otro permiso, ni un segundo factor, ni un servidor en marcha.
+- Las pantallas que ahora se abren para más roles no tienen capturas nuevas: cambian el menú y la campana, no su dibujo.
 - El umbral de la alarma de plazo (48 horas) es sintético: lo confirma Cumplimiento.
 - TEST: falta correr ahí la consulta de personas con permisos incompatibles.
 - Las rutas que piden un rol siguen fuera de la regla de pares: el control evita que aparezcan más, no arregla las que hay.
@@ -98,6 +110,11 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Con la segunda persona obligatoria, un entorno con un solo administrador no puede dar roles de riesgo alto. Hacen falta dos.
 - El dueño del esquema necesita `BYPASSRLS`. Sin eso nadie puede asignar roles, tampoco el alta de clientes.
 - Los conflictos anteriores a la regla siguen vigentes hasta que alguien los corrige.
+
+- Contabilidad ahora concilia la custodia y cierra el día; antes eran dos cargos. Se le preguntó a R6.
+- `SUPER_ADMIN` pasa a resolver solicitudes de ingreso: ya tenía el permiso y el servidor no lo aceptaba.
+- Cuatro roles que ya podían revelar un dato reciben la ficha enmascarada donde se pide. No se consultó con Cumplimiento.
+- Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
 
 ## Decisiones y ambigüedades
 D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.

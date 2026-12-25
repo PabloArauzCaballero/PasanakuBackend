@@ -40,6 +40,7 @@ superadministradores sin el sí del usuario.
 | H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
 | H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
 | H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
+| H1.S1.M5 | `MARKETING` crea campañas y `MARKETING_MANAGER` las aprueba | Ninguno tiene los dos permisos | `SegregacionDeFuncionesTest` | HECHO |
 
 ### H1.S2 — Rechazo en servidor y base
 **CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** TODO
@@ -62,11 +63,15 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
-| H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `webTest` de núcleo, acordado con su dueña | TODO |
+| H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
 | H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
+| H1.S3.M7 | Ninguna ruta de un servicio de dinero pide un cargo | Falla con una nueva, esté o no en la lista | `RutasPorRolContratoTest` | HECHO |
+| H1.S3.M8 | Quien puede resolver una solicitud de ingreso llega y la resuelve, salvo que sea parte del grupo | Quien participa u organiza recibe el rechazo, con el rol real | `CU68AdmisionTest` y `CU68AceptarIngresoTest` | HECHO |
+| H1.S3.M9 | Se abre la pantalla de lo que el rol ya puede hacer | De las 24, quedan solo las de `SUPER_ADMIN` (D-1, D-2) | `tareas-por-rol.spec.ts` | HECHO |
+| H1.S3.M10 | Tarifario y reglas automáticas piden otra persona para entrar en vigencia (condición 95) | Quien lo definió no lo pone en vigencia | `integrationTest` con rol real | TODO |
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -77,6 +82,8 @@ superadministradores sin el sí del usuario.
 | H1.S4.M1 | La base y el servicio exigen dos personas (R-UIF-15) | Se rechaza la misma persona, también directo en la base; los oficios viejos piden dos firmas nuevas | `CU45DosPersonasRolRealTest` | HECHO |
 | H1.S4.M2 | Pantalla de preparar y aprobar, con el plazo a la vista | Tres anchos y dos temas | `visual-requerimientos.e2e.ts` y capturas miradas | HECHO |
 | H1.S4.M3 | Alarma antes de que venza el plazo | La alarma existe con su guía | `testBarrido` | HECHO |
+| H1.S4.M4 | El plazo no se corre y un oficio sin responder no se archiva | La base lo rechaza con el rol del servicio | `CU45DosPersonasRolRealTest` | HECHO |
+| H1.S4.M5 | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta | Cambiar el archivo se nota | `integrationTest` | TODO |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
