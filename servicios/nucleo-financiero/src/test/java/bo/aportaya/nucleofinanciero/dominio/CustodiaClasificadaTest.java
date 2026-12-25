@@ -26,7 +26,6 @@ class CustodiaClasificadaTest {
     /** Cuentas que la funcion no suma. Lo que entre o salga de la custodia contra ellas aparece sin explicar, a proposito. */
     private static final Map<String, String> SIN_EXPLICAR = Map.ofEntries(
             Map.entry("1.1.03", "efectivo en puntos: ningun asiento lo usa"),
-            Map.entry("1.2.02", "lo que debe el moroso: cuando paga, el fondo no sube. Lo consulta Contabilidad"),
             Map.entry("1.2.03", "publicidad por cobrar: ningun asiento la usa"),
             Map.entry("1.3.01", "activo fijo"),
             Map.entry("1.3.02", "activo fijo"),

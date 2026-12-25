@@ -4,3 +4,8 @@ verificar_boveda: TODO OK
 verificar_seguridad: 1 falla que ya estaba en la base (SQL concatenado en CU24ControlDeSaldosTest); antes este archivo decía «TODO OK», y era un error
 verificar_criterios: 1 falla que ya estaba en la base, en CU24ControlDeSaldosTest («peor caso: ...»)
 Sin restar 1.2.01, falla «una comisión devengada no se espera en custodia hasta que se cobra».
+
+Sobre la punta final, con -h17 d166e2150 unida:
+nucleo-financiero: test 175 · webTest 189 · integrationTest 966 — 0 fallas
+verificar_boveda, verificar_seguridad y verificar_criterios: sin fallas
+Sin restar 1.2.02 fallan 6: cobertura, pago del moroso, recargo, recargo anulado, castigo y la secuencia.

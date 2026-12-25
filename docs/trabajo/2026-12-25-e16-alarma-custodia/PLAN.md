@@ -25,3 +25,4 @@
 | H1.S1.M2 | Solo `rol_alarmas` la ejecuta | `svc_nucleo_financiero` recibe permiso denegado, y `rol_alarmas` no lee la tabla | mismo comando | HECHO |
 | H1.S1.M3 | Lo cobrado y retenido (comisiones e impuestos) se espera en custodia | con 100 de comisión y 60 de faltante, avisa que falta | mismo comando | HECHO |
 | H1.S1.M4 | Una cuenta o un hecho contable nuevo no entra sin decidir cómo cuenta en la custodia (condición 151) | al agregar `TRASPASO_COMISION` o una cuenta al plan, la prueba falla | `:servicios:nucleo-financiero:test --tests '*CustodiaClasificada*'` → 0 fallas | HECHO |
+| H1.S1.M5 | Lo que el moroso le debe al fondo (1.2.02) no se espera en custodia (P1 de R1 y R3) | cada hecho contable de hoy, solo y en la secuencia del moroso, deja «sin explicar» en cero contando lo que va en camino | `:servicios:nucleo-financiero:integrationTest --tests '*HechosEnCustodia*'` → 0 fallas | HECHO |
