@@ -69,7 +69,8 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
                 new bo.aportaya.identidad.infraestructura.VerificadorTotp(
                         datos, factores, llaves, reloj, transaccion.getTransactionManager()),
                 new bo.aportaya.plataforma.mensajeria.Outbox("identidad"),
-                reloj);
+                reloj,
+                PiezasDeOperador.respaldos());
         conEspera(enrolar);
 
         avanzar(Duration.ofHours(23));
