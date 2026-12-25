@@ -432,7 +432,8 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
   - **No cerrar ningún mes** hasta que terminen de entrar y Contabilidad los haya mirado.
   - Las entregas y las coberturas mueven también la billetera del grupo: los saldos de los grupos pueden cambiar.
   - Solo entra lo que Kafka todavía guarda (7 días, si nadie cambió ese plazo). Lo más viejo no se asienta solo: queda contado en «entregas sin asiento». Los servicios guardan
-    esos hechos sin borrarlos, así que se podrían volver a publicar; todavía no hay herramienta para hacerlo. **No cambiar esos registros a mano en la base.** Mientras no exista, lo resuelve Contabilidad.
+    esos hechos sin borrarlos, así que se van a poder volver a publicar con una herramienta que escribe T1. **No cambiar esos registros a mano en la base.**
+  - **Si `asientos=false` y el conteo de entregas sin asiento no da `0`, no empezar** y avisar a la orquestadora: hace falta esa herramienta, ya ensayada. Si da `0`, no hace falta para TEST.
 - `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** No alcanza con borrarla: sin cargar vale `false`. Con el código nuevo y `false`, el servicio de dinero
   no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
   pase; si después del pase quedan, avisar a E15:

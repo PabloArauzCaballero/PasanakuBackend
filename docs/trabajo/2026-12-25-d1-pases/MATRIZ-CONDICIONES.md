@@ -163,7 +163,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 184 | Un reclamo con devolución se cierra solo con la devolución de ese reclamo ya autorizada | Abierta | No lo reproduje | E5 | Producción |
 | 186 | La app tiene versión mínima y, ante un código desconocido en una operación de plata, vuelve a consultar la versión y pide actualizar sin ofrecer reintentar | Abierta | El aviso previo a los usuarios y la respuesta de Soporte están en `RIESGOS-MAIN.md`, sección 11 | E2 | Producción |
 | 187 | El traspaso de un cupo se enciende recién con aceptación, votación y pago seguros | Abierta | `TRASPASO_DE_CUPO_HABILITADO` queda sin cargar. En TEST se cuentan los ya hechos y se revisan antes de pagar; falta la consulta de E12 | E12, E4 | Producción |
-| 189 | Cada servicio entra al almacén con su propia credencial y solo a su carpeta: se carga en paralelo, se cambia de a uno y al final se retira la común | Abierta | #1100 trae las cuentas y su control (con la 117). El orden está en `RIESGOS-MAIN.md`, sección 14; falta ensayarlo y saber si el ERP va a guardar archivos | D1, E14; revisa R4 | Producción |
+| 189 | Cada servicio entra al almacén con su propia credencial y solo a su carpeta: se carga en paralelo, se cambia de a uno y al final se retira la común | Abierta | **Absorbida por la 117** (orquestadora, 25/12): #1100, más el ensayo del cambio de a uno y la cuenta del ERP cuando guarde archivos. El orden está en `RIESGOS-MAIN.md`, sección 14; falta ensayarlo y saber si el ERP va a guardar archivos | D1, E14; revisa R4 | Producción |
 
 ## Fuera de la lista, y también frena
 
