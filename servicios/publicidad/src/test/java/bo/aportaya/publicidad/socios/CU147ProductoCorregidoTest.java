@@ -76,7 +76,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"imagen", "titulo", "texto"})
-    @DisplayName("corrección: un producto aprobado que se corrige se revisa otra vez y vuelve a la venta")
+    @DisplayName("compensa: un producto aprobado que se corrige se revisa otra vez y vuelve a la venta")
     void vuelveALaVenta(String que) {
         UUID aprobada = pieza();
 

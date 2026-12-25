@@ -19,7 +19,7 @@ class CU139CompraDeProductoCorregidoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("compra en curso: la que ya estaba retenida no cambia, y repetirla devuelve la misma")
+    @DisplayName("reintento: la compra que ya estaba retenida no cambia, y repetirla devuelve la misma")
     void retenidaAntes() {
         String clave = UUID.randomUUID().toString();
         var compra = comprar(clave, oferta, "120.00");
