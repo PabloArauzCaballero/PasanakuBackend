@@ -1,0 +1,56 @@
+# Regresion completa despues de fusionar dev (2026-12-25)
+$ ./gradlew --parallel --continue spotlessApply check testBarrido test webTest contractTest sagaTest integrationTest jacocoTestCoverageVerification erroresCatalogo
+BUILD SUCCESSFUL in 4m 44s
+
+$ ./gradlew spotlessCheck testBarrido + integrationTest de transparencia, kyc y tarifas (despues de la ultima edicion)
+BUILD SUCCESSFUL in 44s
+
+### aportes: 348 pruebas, 0 fallos
+### grupos: 418 pruebas, 0 fallos
+### entregas: 264 pruebas, 0 fallos
+### garantia: 209 pruebas, 0 fallos
+### kyc: 75 pruebas, 0 fallos
+### inversiones: 157 pruebas, 0 fallos
+### transparencia: 204 pruebas, 0 fallos
+### organizador: 60 pruebas, 0 fallos
+### tarifas: 216 pruebas, 0 fallos
+### cumplimiento: 423 pruebas, 0 fallos
+### erp: 127 pruebas, 0 fallos
+### auditoria: 117 pruebas, 0 fallos
+### nucleo-financiero: 747 pruebas, 0 fallos
+### publicidad: 251 pruebas, 0 fallos
+### conversaciones: 140 pruebas, 0 fallos
+### notificaciones: 207 pruebas, 0 fallos
+### identidad: 457 pruebas, 0 fallos
+
+# SQL
+generar_ddl.py + extraer_sql.py: sin diferencias
+aplicar.sql dos veces: salida 0
+prueba_humo.sql sobre base vacia: 0 FALLA
+sembrar.sql dos veces: salida 0
+
+# Control de rol real
+PASS correcto: probada con rol real, aunque la variable se llame distinto
+PASS limite: probada solo como dueno no cuenta, aunque un comentario nombre el rol
+PASS invalido: sin ninguna prueba
+PASS conexion propia detectada
+PASS sin tope, todo hueco falla
+PASS igual al tope no falla
+aportes              operaciones= 30 con_rol_real= 23 huecos=  7 conexiones_sueltas= 0
+auditoria            operaciones= 32 con_rol_real= 22 huecos= 10 conexiones_sueltas= 0
+conversaciones       operaciones= 27 con_rol_real=  1 huecos= 26 conexiones_sueltas= 3
+cumplimiento         operaciones= 35 con_rol_real= 23 huecos= 12 conexiones_sueltas= 0
+entregas             operaciones= 21 con_rol_real= 18 huecos=  3 conexiones_sueltas= 0
+erp                  operaciones= 24 con_rol_real= 23 huecos=  1 conexiones_sueltas= 0
+garantia             operaciones= 18 con_rol_real= 15 huecos=  3 conexiones_sueltas= 0
+grupos               operaciones= 43 con_rol_real= 34 huecos=  9 conexiones_sueltas= 1
+identidad            operaciones= 75 con_rol_real= 26 huecos= 49 conexiones_sueltas=29
+inversiones          operaciones= 20 con_rol_real= 20 huecos=  0 conexiones_sueltas= 0
+kyc                  operaciones= 15 con_rol_real= 15 huecos=  0 conexiones_sueltas= 1
+notificaciones       operaciones= 20 con_rol_real=  2 huecos= 18 conexiones_sueltas= 5
+nucleo-financiero    operaciones= 50 con_rol_real=  8 huecos= 42 conexiones_sueltas= 3
+organizador          operaciones= 26 con_rol_real= 26 huecos=  0 conexiones_sueltas= 0
+publicidad           operaciones= 68 con_rol_real= 19 huecos= 49 conexiones_sueltas= 4
+tarifas              operaciones= 19 con_rol_real= 19 huecos=  0 conexiones_sueltas= 0
+transparencia        operaciones= 25 con_rol_real= 24 huecos=  1 conexiones_sueltas= 0
+TOTAL operaciones=548 con_rol_real=318 huecos=230

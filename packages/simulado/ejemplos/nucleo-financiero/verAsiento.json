@@ -1,0 +1,88 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verAsiento",
+  "metodo": "get",
+  "ruta": "/contabilidad/asientos/{asientoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "asientoId": "157f6ce9-a61c-423b-8363-ded2bb9c1f24",
+        "numero": 1,
+        "fecha": "2026-01-15T10:30:00Z",
+        "glosa": "glosa",
+        "origenTipo": "PAGO",
+        "origenId": "d5674e48-4e1f-4596-8b78-dbde2386e3de",
+        "grupoId": "67f790d9-755f-4d8d-82a8-5d54dd575e66",
+        "estado": "BORRADOR",
+        "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
+        "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
+        "moneda": "BOB",
+        "totalDebe": "4.44",
+        "totalHaber": "4.44",
+        "lineas": [
+          {
+            "cuentaCodigo": "cuentaCodigo",
+            "cuentaNombre": "cuentaNombre",
+            "debe": "4.44",
+            "haber": "4.44"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "asientoId": "157f6ce9-a61c-423b-8363-ded2bb9c1f24",
+        "numero": 0,
+        "fecha": "2026-01-15T10:30:00Z",
+        "glosa": "glosa",
+        "origenTipo": "PAGO",
+        "origenId": "d5674e48-4e1f-4596-8b78-dbde2386e3de",
+        "grupoId": "67f790d9-755f-4d8d-82a8-5d54dd575e66",
+        "estado": "BORRADOR",
+        "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
+        "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
+        "moneda": "BOB",
+        "totalDebe": "0.00",
+        "totalHaber": "0.00",
+        "lineas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "asientoId": "157f6ce9-a61c-423b-8363-ded2bb9c1f24",
+        "numero": 1,
+        "fecha": "2026-01-15T10:30:00Z",
+        "glosa": "glosa",
+        "origenTipo": "PAGO",
+        "origenId": "d5674e48-4e1f-4596-8b78-dbde2386e3de",
+        "grupoId": "67f790d9-755f-4d8d-82a8-5d54dd575e66",
+        "estado": "BORRADOR",
+        "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
+        "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
+        "moneda": "BOB",
+        "totalDebe": "4.44",
+        "totalHaber": "4.44",
+        "lineas": [
+          {
+            "cuentaCodigo": "cuentaCodigo",
+            "cuentaNombre": "cuentaNombre",
+            "debe": "4.44",
+            "haber": "4.44"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU24-09",
+        "mensaje": "Asiento no encontrado",
+        "detalle": {},
+        "trazaId": "traza-verAsiento-rechazo"
+      }
+    }
+  }
+}

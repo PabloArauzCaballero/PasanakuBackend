@@ -44,9 +44,9 @@ abstract class BaseDeCU43 extends BaseDeCumplimiento {
                 LocalDate.now(ZoneOffset.UTC).minusMonths(MES.getAndIncrement()).withDayOfMonth(10);
         periodo = fechaDelPeriodo.format(PERIODO);
         generador = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         aprobador = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /**

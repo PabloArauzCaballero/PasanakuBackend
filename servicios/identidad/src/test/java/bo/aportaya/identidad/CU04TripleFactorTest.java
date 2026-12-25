@@ -27,7 +27,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,7 +41,7 @@ class CU04TripleFactorTest extends BaseDeCU04 {
 
     @BeforeEach
     void preparar() {
-        telefono = "+5917" + ThreadLocalRandom.current().nextInt(10_000_000, 100_000_000);
+        telefono = TelefonosDePrueba.unico();
         usuario = participanteConCredencial(telefono);
         destino = UUID.randomUUID() + "@example.test";
         fixtura.correoConfirmadoEnAlta(usuario, destino, proteccion.huellaDestino(destino));

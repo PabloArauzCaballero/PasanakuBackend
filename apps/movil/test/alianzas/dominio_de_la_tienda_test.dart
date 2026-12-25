@@ -93,6 +93,7 @@ void main() {
       'PRECIO_ASC',
       'PRECIO_DESC',
       'MEJOR_CALIFICADOS',
+      'CERCANIA',
     ]);
   });
 

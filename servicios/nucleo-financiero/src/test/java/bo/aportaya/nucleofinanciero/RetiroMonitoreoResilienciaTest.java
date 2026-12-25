@@ -59,7 +59,8 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
-                monitoreo);
+                monitoreo,
+                FixturaDeEspejo.actual().salida());
     }
 
     /** La regla del doble: desde 500.00 inclusive, alerta de VELOCIDAD_ALTA. */

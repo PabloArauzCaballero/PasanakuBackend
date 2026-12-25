@@ -101,6 +101,7 @@ Conversacion conversacionDesde(Json j) {
     socioId: _req<String>(j, 'socioId'),
     nombreSocio: _req<String>(j, 'nombreSocio'),
     logoSocioUrl: _opc<String>(j, 'logoSocioUrl'),
+    publicacionOrigenId: _opc<String>(j, 'publicacionOrigenId'),
     nombreCliente: _req<String>(j, 'nombreCliente'),
     miLado: Lado.desde(_req<String>(j, 'miLado')),
     activa: _req<String>(j, 'estado') == 'ACTIVA',

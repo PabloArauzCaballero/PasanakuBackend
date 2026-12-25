@@ -14,7 +14,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -24,7 +24,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -42,6 +41,7 @@ class CUVerificarTitularidadTest {
     private static final String PIMIENTA = "pimienta-de-prueba-no-es-la-de-produccion";
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
 
     /** La cuenta que porta la credencial de servicio de entregas: quien pregunta queda en la bitacora (H4.S3.M5). */
     private static UUID cuentaDeServicio;
@@ -61,18 +61,17 @@ class CUVerificarTitularidadTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
         cuentaDeServicio = ExpedientesDePrueba.persona();
     }
 
     private UUID titularConDocumento(String documento) {
         UUID usuario = titulares.conocido(ExpedientesDePrueba.persona(), "Ana", "Quispe");
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO kyc.documento_identidad
                     (id, usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado)
@@ -133,7 +132,7 @@ class CUVerificarTitularidadTest {
         assertThat(titulares.pedidos()).isEmpty();
 
         UUID huerfano = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO kyc.documento_identidad
                     (id, usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado)
@@ -158,7 +157,7 @@ class CUVerificarTitularidadTest {
 
     private UUID titularConDocumentoEn(String documento, String estado, String fechaExpiracion) {
         UUID usuario = titulares.conocido(ExpedientesDePrueba.persona(), "Ana", "Quispe");
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO kyc.documento_identidad
                     (id, usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado, fecha_expiracion)

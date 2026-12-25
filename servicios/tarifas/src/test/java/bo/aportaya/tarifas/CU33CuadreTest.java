@@ -47,7 +47,8 @@ class CU33CuadreTest extends EscenarioDeDevolucion {
 
         assertThat(segunda.devolucionTotal()).isTrue();
         assertThat(segunda.disponibleRestante()).isEqualByComparingTo(bob("0.00"));
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT sum(monto_devuelto) FROM tarifas.devolucion_comision WHERE devengo_id = ?",
                                 c.devengoId())
                         .get(0, java.math.BigDecimal.class))
