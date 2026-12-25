@@ -24,7 +24,8 @@
 | H1.S1.M2 | Te acreditamos tu turno, también por correo | una vez, con «si no lo esperabas, escribinos por la app» | el mismo → verde | HECHO |
 | H1.S1.M3 | Retirar la consulta a los dueños y el aviso de sorteo | no queda código sin uso | compila y `verificar_criterios.py` → 0 | HECHO |
 | H1.S1.M4 | Control: todo aviso activo tiene emisor o dice qué le falta | un tipo nuevo sin emisor falla | `CatalogoConEmisorTest` → verde | HECHO |
-| H1.S1.M5 | Lo mismo con los eventos reales de E11, y con el dueño apagado | el aviso espera, no se pierde ni se repite | recorrido con servicios reales | TODO |
+| H1.S1.M5 | Con los eventos reales de E11 (#1089), y con el dueño apagado | el aviso espera, no se pierde ni se repite | recorrido con los dos servicios, Kafka y PostgreSQL → `evidencia/recorrido-servicios-reales.txt` | HECHO |
+| H1.S1.M6 | Reparto al terminar el pasanaku (`nucleo_financiero.reparto_pagado`, E11) | dice de qué es la plata y que está en el saldo, sin decir que es todo | `LecturaDeMovimientosTest.tiposDeReparto` → verde | HECHO |
 
 ## Simulación de lo que falta (regla 65)
 SIMULACION-65: aceptado|limite|invalido, contra dobles en `servicios/notificaciones/src/test/resources/pactos-en-camino/`.
