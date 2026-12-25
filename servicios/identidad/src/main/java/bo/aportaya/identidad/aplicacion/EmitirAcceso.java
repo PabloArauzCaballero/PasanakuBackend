@@ -9,6 +9,7 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -40,11 +41,13 @@ public class EmitirAcceso {
     private final EmisorDeAcceso emisor;
     private final Reloj reloj;
     private final UsuarioRepositorio usuarios;
+    private final ElevacionASuperAdmin elevacion;
 
     public EmitirAcceso(
             Datos datos, AccesosRepositorio accesos, EmisorDeAcceso emisor, Reloj reloj, UsuarioRepositorio usuarios) {
         this.datos = datos;
         this.usuarios = usuarios;
+        this.elevacion = new ElevacionASuperAdmin(usuarios);
         this.accesos = accesos;
         this.emisor = emisor;
         this.reloj = reloj;
@@ -67,6 +70,11 @@ public class EmitirAcceso {
         // El contexto es el del propio titular: leer sus asignaciones bajo su politica de
         // fila es lo que impide que emitir un token para otro sea posible por descuido.
         var ctx = ContextoSesion.de(usuarioId, rol, new Traza(UUID.randomUUID().toString()));
+
+        // H1 (triple factor): a session opened before the SUPER_ADMIN grant never proved the three factors; no token.
+        if (sesionId != null && datos.conContexto(ctx, dsl -> elevacion.sinTripleFactor(dsl, usuarioId, sesionId))) {
+            throw new SinContextoDeSesion("la sesion es anterior al rol SUPER_ADMIN y no acredito el triple factor");
+        }
 
         // F1.L4.M09: «operador» (BACKOFFICE) solo si algun rol vigente justifica ver datos de otras personas; un
         // operador de
