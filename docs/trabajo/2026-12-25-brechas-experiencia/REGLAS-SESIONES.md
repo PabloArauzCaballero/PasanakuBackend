@@ -385,7 +385,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 237 | Antes de encender reemplazo o disolución | El resto de la 64-A: expediente firme, personas distintas y lista de grupos trabados | E7, R4 |
 | 238 | TEST | El cierre diario se completa con los servicios reales y la persona obtiene su extracto | E15, E4, T1, R7 |
 | 239 | TEST | Cambiar la contraseña desde la app la cambia de verdad, avisa el resultado y cierra las otras sesiones | E4, R2, R6 |
-| 240 | TEST | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | E6, R1 |
+| 240 | TEST si llega; si no, PRODUCCIÓN | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | E6, R1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
