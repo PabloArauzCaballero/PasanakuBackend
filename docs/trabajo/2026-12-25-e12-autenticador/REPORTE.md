@@ -3,7 +3,8 @@
 # Reporte — Autenticador del backoffice y usuarios por correo (E12)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225` (incluye `dev` y #970)
-- Peldaño: `VERIFIED` contra un Gmail falso local. **Sin PR todavía**: espera a que #970 entre a `dev`. Falta la revisión de R4.
+- Peldaño: `VERIFIED` contra un Gmail falso local. PR [#988](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/988) a `dev`,
+  sin fusionar. Falta la revisión de R4.
 
 Un operador invitado define su clave, activa Google Authenticator, guarda sus códigos de respaldo y entra. Si ya tenía clave y
 nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué orden:
@@ -25,14 +26,14 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 ## A medias
 ### H6.S1.M4 — Capturas
 - Qué anda: se tomaron en móvil, tablet y escritorio, en claro y oscuro, y se miraron muestras de cada pantalla.
-- Qué no anda: no están publicadas, porque todavía no hay PR donde adjuntarlas.
-- Qué falta exactamente: abrir el PR y adjuntarlas. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
+- Qué no anda: falta confirmar que el CI las publicó.
+- Qué falta exactamente: ver el artifact `backoffice-capturas-<sha>` del CI de #988 y enlazarlo acá. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
 - Dónde quedó: `.playwright/backoffice/visual/e12-autenticador`, ignorado por git. La rama compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| PR a `dev` y revisión de R4 | BLOQUEADO | Que #970 entre a `dev` |
+| Revisión de R4 y fusión de #988 | TODO | R4 |
 
 ## Evidencia
 ```text
@@ -43,7 +44,7 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 - Seguridad (regla 90.6). **Amenazas:** clave robada, correo tomado, hoja de códigos encontrada, recuperación usada como
   atajo. **Controles:** `CU194AccesoDeOperador`, `CodigosDeRespaldo`, `RecuperacionesDeAcceso`. **Pruebas negativas:** CU-194 a
   CU-196. **Riesgo residual:** más abajo.
-- Artifact de capturas: ninguno todavía (ver A medias).
+- Artifact de capturas: `backoffice-capturas-<sha>` del CI de #988 (sin confirmar, ver A medias).
 
 ## No cubierto
 - **Gmail real y el servidor de TEST.** El recorrido usó un doble; ningún correo real salió.
