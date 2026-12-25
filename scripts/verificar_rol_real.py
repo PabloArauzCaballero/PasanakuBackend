@@ -46,6 +46,8 @@ RE_CLASE = re.compile(r"\bclass (\w+)(?:<[^>{]*>)?(?:\s+extends (\w+))?")
 RE_CAMPO = re.compile(r"\b((?:[a-z_]\w*\.)*[A-Z]\w*)(?:<[^;=()]*>)?\s+([a-z]\w*)\s*(?=[;=,)])")
 RE_PROVEEDOR = re.compile(r"\b(?:[a-z]\w*\.)*ObjectProvider<([^<>]+)>")
 RE_VAR = re.compile(r"\bvar (\w+)\s*=\s*new (?:[a-z_]\w*\.)*([A-Z]\w*)\(")
+RE_VAR_DE_METODO = re.compile(r"\bvar (\w+)\s*=\s*(\w+)\(")
+RE_FABRICA = re.compile(r"\b([A-Z]\w*) (\w+)\([^(){};]*\)\s*(?:throws [\w., ]+)?\{")
 RE_CONSTANTE = re.compile(r"^\s*(?:private |public |protected |static |final )*String\s+\w+\s*=\s*\"[^\"]*\"\s*;", re.M)
 RE_LLAMADA = re.compile(r"\b([a-z]\w*)(?:\s*\.\s*getObject\(\))?\s*\.\s*(\w+)\(")
 RE_NUEVO = re.compile(r"new (?:[a-z_]\w*\.)*([A-Z]\w*)\(")
@@ -151,6 +153,9 @@ def pruebas_con_rol(raiz: pathlib.Path, servicio: str) -> tuple[set[tuple[str, s
         tipos: dict[str, str] = {}
         for c in reversed(cadena):
             tipos.update(campos(textos[c]))
+        # `var cu = cu(doble)`: el tipo es el que devuelve ese metodo de la propia prueba o de su base.
+        fabricas = {n: t for c in reversed(cadena) for t, n in RE_FABRICA.findall(textos[c])}
+        tipos.update({v: fabricas[m] for v, m in RE_VAR_DE_METODO.findall(textos[k]) if m in fabricas})
         llamados |= llamadas(textos[k], tipos)
         if "MockMvc" in "".join(textos[c] for c in cadena):
             rutas |= rutas_pedidas("\n".join(RE_CONSTANTE.findall(textos[k])) + "\n" + textos[k])
