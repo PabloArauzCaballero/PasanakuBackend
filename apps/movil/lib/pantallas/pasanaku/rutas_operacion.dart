@@ -77,4 +77,10 @@ final List<RouteBase> _rutasDeOperacion = [
     // CU-52 · `POST /reclamos/propios` (cumplimiento). Se llega desde Ayuda.
     builder: (context, state) => const PantallaReclamo(),
   ),
+  GoRoute(
+    path: '/pasanaku/reclamos',
+    name: 'pasanaku.reclamos',
+    // CU-52 · `GET /reclamos/propios`: los propios, con su plazo y su respuesta.
+    builder: (context, state) => const PantallaMisReclamos(),
+  ),
 ];

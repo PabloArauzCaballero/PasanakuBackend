@@ -19085,6 +19085,131 @@
     }
   },
   {
+    "id": "cumplimiento-listarMisReclamos",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/propios",
+    "operationId": "listarMisReclamos",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Los reclamos de quien pregunta, el mas nuevo primero",
+    "explicacionNegocio": "La persona sale del token: no hay parametro para preguntar por otra. Cada uno trae lo que ella escribio, el limite GUARDADO para responderle y, si ya la hay, la respuesta. Nunca quien lo atiende. Pagina por cursor (fechaIngreso, id).",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarMisReclamos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisReclamos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisReclamos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximaFecha",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximaFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximaFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de reclamos propios (vacia si no hizo ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-ingresarReclamoPropio",
     "servicio": "cumplimiento",
     "metodo": "POST",

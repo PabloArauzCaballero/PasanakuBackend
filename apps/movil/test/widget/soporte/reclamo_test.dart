@@ -103,8 +103,8 @@ void main() {
 
   Future<void> completar(WidgetTester t) async {
     await elegir(t, CampoDeSeleccion<CategoriaDeReclamo>, 'Me cobraron de más');
-    await elegir(t, CampoDeSeleccion<ProductoReclamado>, 'Mi billetera');
-    await escribir(t, 0, 'Me descontaron dos veces');
+    await escribir(t, 0, ' Mi billetera ');
+    await escribir(t, 1, 'Me descontaron dos veces');
   }
 
   testWidgets(
@@ -113,7 +113,7 @@ void main() {
       servidor.respuestas.add((201, _hecho));
       await abrir(t);
       await completar(t);
-      await escribir(t, 1, '1.240,50');
+      await escribir(t, 2, '1.240,50');
       await enviar(t);
       final p = servidor.pedidos.single;
       expect(p.headers['Idempotency-Key'], isNotEmpty);
@@ -121,7 +121,7 @@ void main() {
         p.data.toString(),
         allOf(
           contains('COMISION'),
-          contains('BILLETERA'),
+          contains('"producto":"Mi billetera"'),
           contains('1240.50'),
           contains('BOB'),
           contains('APP'),
@@ -163,7 +163,7 @@ void main() {
       expect(find.text(TextosDelReclamo.faltaProducto), findsOneWidget);
       expect(find.text(TextosDelReclamo.faltaDescripcion), findsOneWidget);
       await completar(t);
-      await escribir(t, 1, '1,2,3');
+      await escribir(t, 2, '1,2,3');
       await enviar(t);
       expect(find.text('Escribí un monto como 1.240,50'), findsOneWidget);
       expect(servidor.pedidos, isEmpty);

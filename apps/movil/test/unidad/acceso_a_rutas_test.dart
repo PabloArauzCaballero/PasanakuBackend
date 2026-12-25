@@ -22,6 +22,7 @@ void main() {
     '/pasanaku/mi-estado',
     '/pasanaku/mi-puntaje',
     '/pasanaku/obligaciones/demo/aportar',
+    '/pasanaku/reclamos',
     '/pasanaku/reclamos/nuevo',
     '/pasanaku/escanear',
     '/identidad/dispositivos',
@@ -53,7 +54,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(44));
+      expect(rutas, hasLength(45));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

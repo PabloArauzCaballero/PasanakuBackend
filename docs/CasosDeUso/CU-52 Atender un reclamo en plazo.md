@@ -108,6 +108,11 @@ viaja como cadena decimal con su `moneda` (desde el contrato 1.1.0, EJEC-7b · B
 trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin moneda se acepta y queda `null`
 (ambigüedad A-7: no se supone BOB), y una moneda sin monto no se guarda.
 
+**Los reclamos de la persona (app).** `GET /reclamos/propios` (`listarMisReclamos`, `PARTICIPANTE`)
+devuelve solo los de quien tiene la sesión, el más nuevo primero, con el límite vigente guardado, si se
+pasó, el resultado y la respuesta. Pagina por cursor `(fechaIngreso, id)` y no dice quién lo atiende.
+`producto` es texto que escribe la persona (hasta 30): no hay catálogo con fuente; definirlo es de Cumplimiento.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -125,13 +130,14 @@ trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin mon
 | --- | --- | --- |
 | `reclamo.ingresado` | Código al cliente y reloj del plazo | Ninguno: canal público |
 | `reclamo.respondido` | Reparación si corresponde y aviso | `RECLAMO_ATENDER` |
+| — (mis reclamos) | — | `PARTICIPANTE`, solo los propios |
 | — (bandeja del Punto de Reclamo) | — | `RECLAMO_VER` |
 | — (ficha con el texto del reclamo) | — | `RECLAMO_ATENDER` |
 | `reclamo.vencido` | Hallazgo de auditoría | — |
 
 ## Interfaz
 
-- **App:** *Ayuda → Reclamo*: código, plazo y estado siempre a la vista.
+- **App:** *Ayuda → Escribinos → Hacer un reclamo / Mis reclamos*: código, plazo y estado siempre a la vista.
 - **Backoffice:** Bandeja con vencimientos primero; sin reparación no se cierra un favorable.
 
 ## Restricciones aplicables

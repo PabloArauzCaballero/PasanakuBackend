@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../goldens/cargar_fuentes_de_aplicacion.dart';
 import '../widget/soporte/apoyo.dart';
+import '../widget/soporte/apoyo_de_reclamos.dart';
 
 /// Capturas de CU-160 y CU-52 con dobles declarados. No se versionan (regla 95.7): van a
 /// `.playwright/movil/soporte/` con `--update-goldens`.
@@ -179,6 +180,28 @@ void main() {
           await foto(t, vista);
         });
       });
+
+      for (final (vista, items, estado) in [
+        ('15-mis-reclamos', reclamosVariados(), 200),
+        ('16-mis-reclamos-vacia', <Map<String, Object?>>[], 200),
+        ('17-mis-reclamos-error', <Map<String, Object?>>[], 0),
+      ]) {
+        testWidgets('$vista · $nombre · ${brillo.name}', (t) async {
+          tamano(t, vista.startsWith('15') ? Size(s.width, 1500) : s);
+          final servidor = ServidorDeReclamos()
+            ..paginas.add((estado, pagina(items)));
+          await t.pumpWidget(
+            montarSoporte(
+              '/pasanaku/reclamos',
+              api: _api(),
+              dio: servidor.dio(),
+              brillo: brillo,
+            ),
+          );
+          await t.pumpAndSettle();
+          await foto(t, vista);
+        });
+      }
 
       testWidgets('13-reclamo-hecho · $nombre · ${brillo.name}', (t) async {
         tamano(t, s);

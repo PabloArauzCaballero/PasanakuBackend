@@ -1,0 +1,77 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarMisReclamos",
+  "metodo": "get",
+  "ruta": "/reclamos/propios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reclamoId": "46917c9b-fafe-492d-8c6f-85b6419075c8",
+            "codigo": "codigo",
+            "categoria": "COMISION",
+            "producto": "producto",
+            "descripcion": "descripcion",
+            "montoReclamado": "4.44",
+            "moneda": "BOB",
+            "estado": "INGRESADO",
+            "fechaIngreso": "2026-01-15T10:30:00Z",
+            "limiteVigente": "2026-01-15T10:30:00Z",
+            "prorrogado": true,
+            "vencido": true,
+            "resultado": "FAVORABLE",
+            "respuesta": "respuesta",
+            "fechaRespuesta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximaFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "e2cdf1d0-6fed-4abc-8d20-8b6c52bb6c8c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximaFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "e2cdf1d0-6fed-4abc-8d20-8b6c52bb6c8c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reclamoId": "46917c9b-fafe-492d-8c6f-85b6419075c8",
+            "codigo": "codigo",
+            "categoria": "COMISION",
+            "producto": "producto",
+            "descripcion": "descripcion",
+            "montoReclamado": "4.44",
+            "moneda": "BOB",
+            "estado": "INGRESADO",
+            "fechaIngreso": "2026-01-15T10:30:00Z",
+            "limiteVigente": "2026-01-15T10:30:00Z",
+            "prorrogado": true,
+            "vencido": true,
+            "resultado": "FAVORABLE",
+            "respuesta": "respuesta",
+            "fechaRespuesta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximaFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "e2cdf1d0-6fed-4abc-8d20-8b6c52bb6c8c"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU52-07",
+        "mensaje": "Filtro de bandeja invalido",
+        "detalle": {},
+        "trazaId": "traza-listarMisReclamos-rechazo"
+      }
+    }
+  }
+}
