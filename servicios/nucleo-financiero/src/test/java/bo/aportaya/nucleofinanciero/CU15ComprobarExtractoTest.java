@@ -155,6 +155,20 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
     }
 
     @Test
+    @DisplayName("cuadre: dice que incluye dias sin cerrar mientras falte uno; con todos cerrados, no lo dice")
+    void diasSinCerrar() {
+        String leyenda = "Cierre;incluye días que Contabilidad todavía no cerró.";
+        var p = conSaldo();
+        dueno.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET fecha_apertura = '2026-10-01' WHERE id = ?", p.cuenta());
+        fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-29"), new BigDecimal("123.45"), 1);
+        assertThat(renglones(bajar(p, "2026-11-29", "2026-11-30", Formato.CSV))).contains(leyenda);
+
+        fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-30"), new BigDecimal("123.45"), 1);
+        assertThat(renglones(bajar(p, "2026-11-29", "2026-11-30", Formato.CSV))).doesNotContain(leyenda);
+    }
+
+    @Test
     @DisplayName(
             "fuera de orden: el cierre vio el segundo pago y no el primero, que confirmo despues; no es un descuadre")
     void cierreEnElMedio() {
