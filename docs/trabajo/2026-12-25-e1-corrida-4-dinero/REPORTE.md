@@ -10,7 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1 | Todo el repo compila, con sus pruebas | `./gradlew compileJava compileTestJava` | PASS |
 | H1.S1.M2 | Una base nueva y las de `dev` y `test` quedan iguales y sin perder filas; humo 173 de 173; semillas dos veces | [pruebas.txt](./evidencia/pruebas.txt) | PASS |
-| H1.S1.M3 | Clientes y simulado al día; front sin fallas, menos los dos paquetes de Flutter | [pruebas.txt](./evidencia/pruebas.txt) | PASS |
+| H1.S1.M3 | Clientes y simulado al día; front y lint sin fallas, menos los dos paquetes de Flutter | [pruebas.txt](./evidencia/pruebas.txt) | PASS |
 
 ## A medias
 ninguna

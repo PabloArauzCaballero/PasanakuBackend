@@ -43,3 +43,7 @@ $ generateOpenApiClients, simulado y test:front (sin los dos paquetes de Flutter
 salida=0
 
 Nota: en la base del primer orden repetí el humo después de sembrar y dio 60 problemas, porque las filas del primer humo ya estaban. El CI lo corre una vez por base; repetido en una base propia da 173 de 173.
+
+$ yarn turbo run lint (sin los dos paquetes de Flutter)
+ Tasks:    10 successful, 10 total
+salida=0
