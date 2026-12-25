@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notificaciones.aviso_guardado",
+  "description": "Carga de aportaya.notificaciones.aviso_guardado. Escrito a mano: fechaLimite es opcional y el extractor no lee cargas condicionales. Productor: AvisosDelExpediente.",
+  "type": "object",
+  "properties": {
+    "fechaLimite": {
+      "type": "string"
+    },
+    "guardadoEn": {
+      "type": "string"
+    },
+    "referenciaId": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "guardadoEn",
+    "referenciaId",
+    "tipo",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

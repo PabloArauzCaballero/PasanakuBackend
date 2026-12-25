@@ -32,6 +32,7 @@ export 'package:aportaya_cliente_garantia/src/model/grupo_trabado.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion_request.dart';
 export 'package:aportaya_cliente_garantia/src/model/liquidacion_de_participante.dart';
+export 'package:aportaya_cliente_garantia/src/model/mi_expediente.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_descargos_pendientes.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_grupos_trabados.dart';
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';

@@ -218,6 +218,7 @@ REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;

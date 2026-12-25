@@ -2,11 +2,18 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU10RechazarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.EntradaRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -91,6 +98,42 @@ class LibroTitularEnLosEventosTest extends BaseDeContraAsiento {
 
         assertThat(carga.path("usuarioId").asText()).isEqualTo(usuario.toString());
         assertThat(carga.path("monto").asText()).isEqualTo("100.00");
+    }
+
+    @Test
+    @DisplayName("la recarga rechazada dice de quien es y si la cerro el banco o la persona")
+    void recargaRechazada() throws Exception {
+        fixtura.tipoDeCambioDeHoy();
+        fixtura.limite("RECARGA", ESTANDAR, "MES", new BigDecimal("10000.00"), null);
+        UUID usuario = fixtura.usuario();
+        UUID cuenta = billetera(usuario, "0");
+        var rechazos = new CU10RechazarRecarga(
+                new Datos(dsl),
+                new OrdenRecargaRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new Outbox("nucleo_financiero"));
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+
+        for (var quien : java.util.Map.of("BANCO", sistema, "TITULAR", contextoDe(usuario))
+                .entrySet()) {
+            UUID orden = transaccion
+                    .execute(t -> recargaCU.solicitar(
+                            new SolicitudDeRecarga(
+                                    "re-" + quien.getKey() + cuenta,
+                                    cuenta,
+                                    bob("100.00"),
+                                    bob("0.00"),
+                                    "QR",
+                                    Optional.empty()),
+                            contextoDe(usuario)))
+                    .ordenRecargaId();
+            transaccion.executeWithoutResult(t -> rechazos.rechazar(orden, quien.getValue()));
+
+            var carga = carga("recarga_rechazada", orden, "recarga-rechazada");
+            assertThat(carga.path("usuarioId").asText()).isEqualTo(usuario.toString());
+            assertThat(carga.path("cerradaPor").asText()).isEqualTo(quien.getKey());
+        }
     }
 
     @Test

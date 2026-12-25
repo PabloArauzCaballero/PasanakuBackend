@@ -321,6 +321,8 @@ DE_DESARROLLO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
     # garantia · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular del cupo y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "true",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "true",
     "EXIGIR_CUENTA_DE_SERVICIO": "false",
     # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
     # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
@@ -641,6 +643,9 @@ DE_ENTORNO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-true}",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:-true}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
     # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.

@@ -38,6 +38,7 @@
  "garantias": [
   "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
   "un hecho de mas de la antiguedad maxima queda en la app y no sale al telefono ni al correo",
-  "sin quien pago no se avisa a nadie: no se adivina"
+  "sin quien pago no se avisa a nadie: no se adivina",
+  "avisar (booleano, lo suma aportes con el pago automatico): con false no se avisa; si falta, se avisa"
  ]
 }

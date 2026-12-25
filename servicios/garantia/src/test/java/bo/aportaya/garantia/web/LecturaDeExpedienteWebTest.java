@@ -54,6 +54,9 @@ class LecturaDeExpedienteWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes misExpedientes;
+
+    @MockitoBean
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
@@ -101,6 +104,29 @@ class LecturaDeExpedienteWebTest {
                 T.plusDays(5),
                 descargo,
                 evidencias);
+    }
+
+    @Test
+    @DisplayName("R-GAR-21 · los vencidos sin constancia: solo quien resuelve, paginado y sin decir de quien son")
+    void vencidosSinAviso() throws Exception {
+        when(lectura.sinAviso(eq(1), eq(25), any(), any()))
+                .thenReturn(new ConsultarExpediente.PaginaSinAviso(
+                        List.of(new ConsultarExpediente.CasoSinAviso(
+                                EXPEDIENTE, "EXP-TEST-0001", "DESCARGO_HABILITADO", T, T.plusDays(5), true)),
+                        1));
+
+        listaCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), "/sin-aviso")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].avisoQueFalta").value("DESCARGO_HABILITADO"))
+                .andExpect(jsonPath("$.items[0].restringida").value(true))
+                .andExpect(jsonPath("$.items[0].usuarioId").doesNotExist());
+        listaCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), "/sin-aviso?limite=101")
+                .andExpect(status().isBadRequest());
+        listaCon(Sesiones.como("PARTICIPANTE"), "/sin-aviso").andExpect(status().isForbidden());
+        listaCon(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"), "/sin-aviso")
+                .andExpect(status().isForbidden());
+        listaCon(null, "/sin-aviso").andExpect(status().isUnauthorized());
     }
 
     @Test

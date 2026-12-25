@@ -38,6 +38,20 @@ abstract final class TextosDelExpediente {
     SituacionDelCaso.desconocida => 'En curso',
   };
 
+  /// El título del caso. Firme tras una apelación no es un plazo vencido: la persona respondió a
+  /// tiempo y le contestaron.
+  static String estadoDe(MiExpediente e) =>
+      _seReviso(e) ? 'Terminó la revisión' : estado(e.situacion);
+
+  static String explicacionDe(MiExpediente e) => _seReviso(e)
+      ? 'Dos personas distintas leyeron lo que nos contaste y el resultado no cambió. Puede haber '
+            'límites en tu cuenta hasta que se regularice. Pagar la cuota siempre está disponible. Si '
+            'algo no está bien, escribinos.'
+      : explicacion(e.situacion);
+
+  static bool _seReviso(MiExpediente e) =>
+      e.situacion == SituacionDelCaso.firme && e.apelacion?.aceptado == false;
+
   static String explicacion(SituacionDelCaso s) => switch (s) {
     SituacionDelCaso.puedeResponder =>
       'Contanos qué pasó. Mientras dure el plazo no se te aplica ninguna restricción por este caso. '
@@ -59,8 +73,10 @@ abstract final class TextosDelExpediente {
   };
 
   static String respondeHasta(String fecha) => 'Tenés tiempo hasta el $fecha.';
-  static const limiteDescargo = 'Para responder';
-  static const limiteApelacion = 'Para pedir otra revisión';
+  static const sinFechaTodavia =
+      'Podés responder desde ahora. El plazo todavía no empezó: la fecha límite va a aparecer acá.';
+  static const limiteDescargo = 'Fecha límite para responder';
+  static const limiteApelacion = 'Fecha límite para pedir otra revisión';
   static const responderAntes = 'Te respondemos antes del';
 
   static const montoDelCaso = 'Monto de la cuota';
@@ -93,6 +109,11 @@ abstract final class TextosDelExpediente {
   static const vacioElCampo = 'Contanos qué pasó para poder revisarlo.';
   static const enviar = 'Enviar';
   static const enviado = 'Listo, lo recibimos. Vas a ver la respuesta acá.';
+  static const valeElAnterior = 'Ya habíamos recibido lo que mandaste antes';
+  static const valeElAnteriorDetalle =
+      'Vale aquel primer envío y se manda uno solo, así que este texto no se guardó. Copialo y '
+      'mandáselo a soporte si agrega algo.';
+  static const verLoRecibido = 'Ver lo que recibimos';
   static String contador(int van, int maximo) => '$van de $maximo';
 
   /// Por qué no se pudo mandar. AP-CU25-02 llega como 404 (no existe) y como 422 (venció el plazo).
@@ -102,6 +123,8 @@ abstract final class TextosDelExpediente {
       'El plazo ya terminó y no pudimos recibirlo. Escribinos a soporte y contanos tu caso.',
     ErrorDeApi(codigo: 'AP-CU25-03') =>
       'Solo puede responder la persona a la que se le abrió el caso.',
+    ErrorDeApi(codigo: 'AP-CU25-13') =>
+      'No pudimos leer el número de comprobante. Revisalo o borralo y volvé a enviar.',
     ErrorDeApi(:final mensaje) => mensaje,
     _ => 'No pudimos enviarlo. Lo que escribiste sigue acá: probá de nuevo.',
   };

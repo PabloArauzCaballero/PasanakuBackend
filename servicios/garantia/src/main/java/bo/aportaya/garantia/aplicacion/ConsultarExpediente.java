@@ -1,6 +1,10 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
+import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
+import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia.SinAviso;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
@@ -14,6 +18,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,14 +35,24 @@ public class ConsultarExpediente {
     private final Datos datos;
     private final ExpedienteRepositorio expedientes;
     private final LecturaDeExpedientes lecturas;
+    private final ExpedientesSinConstancia sinConstancia;
     private final Reloj reloj;
+    private final int diasDeApelacion;
+    private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public ConsultarExpediente(
-            Datos datos, ExpedienteRepositorio expedientes, LecturaDeExpedientes lecturas, Reloj reloj) {
+            Datos datos,
+            ExpedienteRepositorio expedientes,
+            LecturaDeExpedientes lecturas,
+            ExpedientesSinConstancia sinConstancia,
+            Reloj reloj,
+            @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.lecturas = lecturas;
+        this.sinConstancia = sinConstancia;
         this.reloj = reloj;
+        this.diasDeApelacion = diasDeApelacion;
     }
 
     private static final String TIPO_DE_DATO = "HISTORIAL_PAGOS";
@@ -70,7 +85,8 @@ public class ConsultarExpediente {
                     e.diasMoraAlDetectar(),
                     e.numeroReincidencia(),
                     e.notificadoEn(),
-                    e.fechaLimiteSubsanacion(),
+                    // El que vale es el que corre desde el aviso (R-GAR-21); null: todavia no corre.
+                    constancias.limite(dsl, e.id(), Tipo.DESCARGO_HABILITADO).orElse(null),
                     lecturas.descargoCompleto(dsl, e.id())
                             .map(d -> new Descargo(
                                     d.id(),
@@ -118,6 +134,51 @@ public class ConsultarExpediente {
                     lecturas.contarDescargosPendientes(dsl));
         });
     }
+
+    /**
+     * R-GAR-21 · los vencidos a los que nunca les consto el aviso: no se ejecutan ni se reabren solos, los revisa una
+     * persona. Con rastro por persona leida (D9), como la cola de descargos.
+     */
+    @Transactional
+    public PaginaSinAviso sinAviso(int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var items = sinConstancia.vencidos(dsl, diasDeApelacion, ahora, limite, (pagina - 1) * limite);
+            items.stream()
+                    .map(SinAviso::usuarioId)
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            TIPO_DE_DATO,
+                            "CU-25: expedientes sin constancia de aviso (INCUMPLIMIENTO_RESOLVER)",
+                            ipOrigen,
+                            ahora));
+            return new PaginaSinAviso(
+                    items.stream()
+                            .map(x -> new CasoSinAviso(
+                                    x.expedienteId(),
+                                    x.codigoExpediente(),
+                                    x.avisoQueFalta(),
+                                    x.desde(),
+                                    x.vencia(),
+                                    x.restringida()))
+                            .toList(),
+                    sinConstancia.contarVencidos(dsl, diasDeApelacion, ahora));
+        });
+    }
+
+    public record PaginaSinAviso(List<CasoSinAviso> items, long total) {}
+
+    /** No trae a la persona: el codigo alcanza para abrirlo. */
+    public record CasoSinAviso(
+            UUID expedienteId,
+            String codigoExpediente,
+            String avisoQueFalta,
+            OffsetDateTime desde,
+            OffsetDateTime vencia,
+            boolean restringida) {}
 
     /** El estado es el CORRIENTE (del historial). No trae al imputado ni al participante. */
     public record Vista(

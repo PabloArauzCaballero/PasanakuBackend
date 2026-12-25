@@ -16,15 +16,13 @@ import 'dominio/responder_el_caso.dart';
 import 'rutas_del_expediente.dart';
 import 'tarjeta_del_expediente.dart';
 import 'textos_del_expediente.dart';
+import 'tope_del_escrito.dart';
 
 /// Contar qué pasó, o pedir otra revisión. Lo escrito queda al fallar el envío y también al salir y
 /// volver; no se manda dos veces.
 class PantallaEscritoDelCaso extends ConsumerStatefulWidget {
   const PantallaEscritoDelCaso({super.key, required this.pedido});
   final EscritoPedido pedido;
-
-  /// Tope del contrato para la apelación; el descargo usa el mismo.
-  static const maximo = 2000;
 
   @override
   ConsumerState<PantallaEscritoDelCaso> createState() =>
@@ -74,12 +72,13 @@ class _PantallaEscritoDelCasoState
         .value
         ?.limite;
     ref.listen(proveedor, (_, ahora) {
-      if (ahora.asData?.value != true) return;
+      if (ahora.asData?.value != Envio.recibido) return;
       mostrarSnackbar(context, TextosDelExpediente.enviado);
       _volver();
     });
     final enviando = envio.isLoading;
     final error = envio.hasError ? envio.error : null;
+    final valeElAnterior = envio.value == Envio.valeElAnterior;
     const aire = SizedBox(height: Espacio.s4);
     return Scaffold(
       body: PantallaConCabecera(
@@ -102,16 +101,15 @@ class _PantallaEscritoDelCasoState
                   key: const ValueKey('caso-texto'),
                   etiqueta: TextosDelExpediente.campo(tipo),
                   ayuda: TextosDelExpediente.ayudaDelCampo(tipo),
+                  lineasDeAyuda: 5,
                   controlador: _texto,
                   habilitado: !enviando,
                   error: _falta ? TextosDelExpediente.vacioElCampo : null,
                   lineas: 6,
                   accionDeTeclado: TextInputAction.newline,
                   tipoDeTeclado: TextInputType.multiline,
-                  formateadores: [
-                    LengthLimitingTextInputFormatter(
-                      PantallaEscritoDelCaso.maximo,
-                    ),
+                  formateadores: const [
+                    TextInputFormatter.withFunction(hastaElTope),
                   ],
                   onChanged: (v) => borrador.escribir(texto: v),
                 ),
@@ -120,7 +118,7 @@ class _PantallaEscritoDelCasoState
                   builder: (context, _) => Text(
                     TextosDelExpediente.contador(
                       _texto.text.length,
-                      PantallaEscritoDelCaso.maximo,
+                      topeDelEscrito,
                     ),
                     textAlign: TextAlign.end,
                     style: Tipo.ayuda.copyWith(color: t.text3),
@@ -132,6 +130,7 @@ class _PantallaEscritoDelCasoState
                     key: const ValueKey('caso-comprobante'),
                     etiqueta: TextosDelExpediente.comprobante,
                     ayuda: TextosDelExpediente.comprobanteAyuda,
+                    lineasDeAyuda: 5,
                     controlador: _comprobante,
                     habilitado: !enviando,
                     autocorreccion: false,
@@ -152,14 +151,29 @@ class _PantallaEscritoDelCasoState
                     tono: Tono.error,
                   ),
                 ],
+                if (valeElAnterior) ...[
+                  aire,
+                  const Alerta(
+                    key: ValueKey('caso-vale-el-anterior'),
+                    titulo: TextosDelExpediente.valeElAnterior,
+                    detalle: TextosDelExpediente.valeElAnteriorDetalle,
+                    tono: Tono.aviso,
+                  ),
+                ],
                 aire,
                 Boton(
                   key: const ValueKey('caso-enviar'),
-                  texto: TextosDelExpediente.enviar,
+                  texto: valeElAnterior
+                      ? TextosDelExpediente.verLoRecibido
+                      : TextosDelExpediente.enviar,
                   variante: BotonVariante.primario,
                   expandido: true,
                   cargando: enviando,
-                  onPressed: enviando ? null : _enviar,
+                  onPressed: enviando
+                      ? null
+                      : valeElAnterior
+                      ? _volver
+                      : _enviar,
                 ),
               ],
             ),

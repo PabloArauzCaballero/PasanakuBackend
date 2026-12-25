@@ -16,7 +16,10 @@ Tono tonoDelCaso(SituacionDelCaso s) => switch (s) {
   _ => Tono.info,
 };
 
-String fechaDelCaso(DateTime d) => Fecha.formatear(d.toUtc().toIso8601String());
+/// «La Paz» va con espacio duro: no se parte entre renglones.
+String fechaDelCaso(DateTime d) => Fecha.formatear(
+  d.toUtc().toIso8601String(),
+).replaceFirst('(La Paz)', '(La\u00a0Paz)');
 
 /// Un caso en la lista: por qué, cuánto, en qué está y hasta cuándo se puede responder.
 class TarjetaDelExpediente extends StatelessWidget {
@@ -33,7 +36,7 @@ class TarjetaDelExpediente extends StatelessWidget {
     final t = Tokens.of(context);
     final e = expediente;
     final motivo = TextosDelExpediente.motivo(e.tipo);
-    final estado = TextosDelExpediente.estado(e.situacion);
+    final estado = TextosDelExpediente.estadoDe(e);
     final limite = e.limite;
     final plazo = limite == null
         ? null

@@ -4008,6 +4008,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
 | R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente y tipo, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -4135,6 +4136,80 @@ CREATE POLICY pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo
   FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
 CREATE POLICY pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-GAR-21 · sin constancia del aviso el plazo no corre (regla 91.4). La escribe solo el sistema, al recibir de
+-- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. La primera fija la
+-- fecha: el único impide una segunda y la tabla es append-only (scripts/modelo.py).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_tipo
+  ON constancia_aviso_expediente (registro_id, tipo);
+ALTER TABLE constancia_aviso_expediente
+  ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en AND limite > registrada_en);
+ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE constancia_aviso_expediente FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_constancia_aviso_expediente_lectura ON constancia_aviso_expediente
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = constancia_aviso_expediente.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+CREATE POLICY pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- Una fecha imposible no se podría corregir después (append-only) y dejaría firme en el acto: anterior a la apertura (o al
+-- rechazo del descargo), o futura. Un minuto es lo que pueden diferir los relojes de dos servicios.
+CREATE OR REPLACE FUNCTION fn_gar_constancia_con_fecha_posible() RETURNS trigger AS $$
+DECLARE
+  hecho TIMESTAMPTZ;
+BEGIN
+  IF NEW.tipo = 'DESCARGO_HABILITADO' THEN
+    SELECT r.detectado_en INTO hecho FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  ELSE
+    SELECT d.resuelto_en INTO hecho FROM garantia.descargo_participante d
+     WHERE d.registro_id = NEW.registro_id AND d.estado = 'RECHAZADO';
+  END IF;
+  IF hecho IS NULL OR NEW.guardado_en < hecho - interval '1 minute'
+     OR NEW.guardado_en > NEW.registrada_en + interval '1 minute' THEN
+    RAISE EXCEPTION 'R-GAR-21: la fecha del aviso guardado es imposible para el expediente %', NEW.registro_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_constancia_con_fecha_posible
+  AFTER INSERT ON constancia_aviso_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
+
+-- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
+-- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.
+CREATE OR REPLACE FUNCTION fn_gar_restriccion_exige_firmeza() RETURNS trigger AS $$
+DECLARE
+  descargo TEXT;
+  apelacion TEXT;
+  limite_cumplido BOOLEAN;
+BEGIN
+  IF NEW.registro_origen_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_origen_id, 0::bigint));
+  SELECT d.estado INTO descargo FROM garantia.descargo_participante d WHERE d.registro_id = NEW.registro_origen_id;
+  SELECT a.estado INTO apelacion FROM garantia.apelacion_sancion a
+    JOIN garantia.sancion s ON s.id = a.sancion_id
+   WHERE s.registro_id = NEW.registro_origen_id ORDER BY a.presentada_en DESC LIMIT 1;
+  SELECT EXISTS (
+    SELECT 1 FROM garantia.constancia_aviso_expediente c
+     WHERE c.registro_id = NEW.registro_origen_id AND c.limite < NEW.incluido_en
+       AND c.tipo = CASE WHEN descargo IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END)
+    INTO limite_cumplido;
+  IF COALESCE(descargo, 'RECHAZADO') <> 'RECHAZADO'
+     OR COALESCE(apelacion, 'DESISTIDA') NOT IN ('RECHAZADA', 'DESISTIDA')
+     OR (apelacion IS DISTINCT FROM 'RECHAZADA' AND NOT limite_cumplido) THEN
+    RAISE EXCEPTION 'R-GAR-21: el expediente % todavía no está firme', NEW.registro_origen_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_restriccion_exige_firmeza
+  AFTER INSERT ON lista_restriccion_interna
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

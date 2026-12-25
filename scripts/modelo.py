@@ -569,6 +569,8 @@ APPEND_ONLY = {
     "reverso_sin_recargo",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
     "devolucion_sin_saldo",
+    # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
+    "constancia_aviso_expediente",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",

@@ -48,6 +48,9 @@ class ApelacionDelDescargoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes misExpedientes;
+
+    @MockitoBean
     private ApelacionDelDescargo apelacion;
 
     @MockitoBean

@@ -18,8 +18,8 @@ import '../alianzas/doble_de_la_tienda.dart' show rechazo, responderSegun;
 import '../comun.dart';
 import 'expediente_de_ejemplo.dart';
 
-/// Condición 66 · ver el caso, contar qué pasó y pedir otra revisión. DOBLE del contrato propuesto de
-/// garantia; los datos son SINTÉTICOS.
+/// Condición 66 · ver el caso, contar qué pasó y pedir otra revisión. DOBLE del contrato de garantia
+/// 5.1; los datos son SINTÉTICOS.
 void main() {
   late Dio dio;
   late List<RequestOptions> envios;
@@ -131,10 +131,10 @@ void main() {
       expect(find.text('Una cuota figura sin pagar'), findsOneWidget);
       expect(find.textContaining('200,00'), findsWidgets);
       expect(
-        find.textContaining('30 dic 2026, 10:00 (La Paz)'),
+        find.textContaining('4 ene 2027, 23:59 (La\u00a0Paz)'),
         findsOneWidget,
       );
-      expect(find.text('Faltan 5 días'), findsOneWidget);
+      expect(find.text('Faltan 10 días'), findsOneWidget);
       expect(find.text('Cuota del periodo 3 sin registrar'), findsOneWidget);
       expect(find.text('Caso EXP-SINT-0001'), findsOneWidget);
       expect(llave('caso-responder'), findsOneWidget);
@@ -174,6 +174,56 @@ void main() {
       await montar(t);
       expect(find.text('Pagué el lunes por transferencia'), findsOneWidget);
       expect(find.text('No figura el pago en el extracto'), findsOneWidget);
+    });
+
+    for (final situacion in ['EN_PLAZO_DE_DESCARGO', 'EN_PLAZO_DE_APELACION']) {
+      testWidgets('límite: $situacion sin fecha todavía, igual se escribe', (
+        t,
+      ) async {
+        casos = [expediente(situacion: situacion, hasta: null)];
+        await montar(t);
+        expect(llave('caso-sin-fecha'), findsOneWidget);
+        expect(find.textContaining('Paz'), findsNothing);
+        expect(llave('caso-responder'), findsOneWidget);
+      });
+    }
+
+    testWidgets('límite: firme tras apelar no dice que venció un plazo', (
+      t,
+    ) async {
+      casos = [
+        expediente(
+          situacion: 'FIRME',
+          descargo: rechazado(),
+          apelacion: {
+            'argumento': 'Falta mirar el comprobante',
+            'estado': 'RECHAZADA',
+            'presentadaEn': '2026-12-31T14:00:00Z',
+            'resolverAntesDe': '2027-01-05T14:00:00Z',
+            'resolucion': 'El comprobante es de otra cuota',
+            'resueltaEn': '2027-01-04T14:00:00Z',
+          },
+        ),
+      ];
+      await montar(t);
+      expect(find.text('Terminó la revisión'), findsOneWidget);
+      expect(find.text('Terminó el plazo'), findsNothing);
+      expect(find.text('El comprobante es de otra cuota'), findsOneWidget);
+    });
+
+    testWidgets('inválido: refrescar la lista sin servicio no rompe nada', (
+      t,
+    ) async {
+      await montar(t, inicial: rutaDeMisExpedientes);
+      responderSegun(
+        dio,
+        '/incumplimientos/mios',
+        (_) => (503, rechazo('AP-INT-03')),
+      );
+      await t.fling(find.byType(Scrollable).first, const Offset(0, 500), 1500);
+      await asentar(t);
+      await t.pump(const Duration(seconds: 2));
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('límite: la lista vacía orienta', (t) async {
@@ -243,14 +293,27 @@ void main() {
   group('acceso desde «mi estado»', () {
     testWidgets('correcto: el que vence primero, con su fecha', (t) async {
       casos = [
-        expediente(id: otroCaso, hasta: '2027-01-03T14:00:00Z'),
+        expediente(id: otroCaso, hasta: '2027-01-12T03:59:59Z'),
         expediente(),
       ];
       await montar(t, inicial: '/estado');
-      expect(find.textContaining('30 dic 2026, 10:00'), findsOneWidget);
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
       await t.tap(llave('acceso-expedientes'));
       await asentar(t);
       expect(llave('caso-responder'), findsOneWidget);
+    });
+
+    testWidgets('límite: el que no tiene fecha va último', (t) async {
+      casos = [expediente(id: otroCaso, hasta: null), expediente()];
+      await montar(t, inicial: '/estado');
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
+    });
+
+    testWidgets('límite: sin fecha todavía no la inventa', (t) async {
+      casos = [expediente(hasta: null)];
+      await montar(t, inicial: '/estado');
+      expect(llave('acceso-expediente-urgente'), findsOneWidget);
+      expect(find.textContaining('Tenés tiempo'), findsNothing);
     });
 
     testWidgets('límite: sin casos no ocupa nada', (t) async {
@@ -301,7 +364,7 @@ void main() {
         return (201, {'descargoId': otroCaso, 'estado': 'PRESENTADO'});
       });
       await abrir(t);
-      expect(find.textContaining('30 dic 2026, 10:00'), findsOneWidget);
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
       await escribir(t, 'caso-texto', '  Pagué el lunes  ');
       await escribir(t, 'caso-comprobante', '123456');
       await t.ensureVisible(llave('caso-enviar'));
@@ -375,6 +438,102 @@ void main() {
       rutas.pop();
       await asentar(t);
       expect(find.text('Terminó el plazo'), findsOneWidget);
+    });
+
+    testWidgets('inválido: un comprobante ilegible dice cómo seguir', (
+      t,
+    ) async {
+      contestar('descargo', (_) => (422, rechazo('AP-CU25-13')));
+      await abrir(t);
+      await escribir(t, 'caso-texto', 'Pagué');
+      await enviar(t);
+      expect(
+        find.textContaining('número de comprobante. Revisalo'),
+        findsOneWidget,
+      );
+      expect(find.text('Pagué'), findsOneWidget);
+    });
+
+    // R2: se perdió la respuesta del primer envío, la persona corrige y vuelve a mandar.
+    for (final (tipo, situacion, ruta) in [
+      ('descargo', 'EN_PLAZO_DE_DESCARGO', 'descargo'),
+      ('apelación', 'EN_PLAZO_DE_APELACION', 'descargo/apelacion'),
+    ]) {
+      for (final corrige in [true, false]) {
+        testWidgets(
+          'inválido: $tipo reenviado tras un corte, ${corrige ? 'corregido: no se da por recibido' : 'igual: recibido'}',
+          (t) async {
+            casos = [
+              expediente(
+                situacion: situacion,
+                descargo: situacion == 'EN_PLAZO_DE_APELACION'
+                    ? rechazado()
+                    : null,
+              ),
+            ];
+            contestar(ruta, (o) {
+              final escrito = {
+                'argumento': 'Pagué',
+                'estado': 'PRESENTADO',
+                'evidenciasJson': '[]',
+                'presentadoEn': '2026-12-25T12:00:00Z',
+                'presentadaEn': '2026-12-25T12:00:00Z',
+              };
+              final esElPrimero = envios.length == 1;
+              casos = [
+                tipo == 'descargo'
+                    ? expediente(
+                        situacion: 'DESCARGO_SIN_RESOLVER',
+                        descargo: escrito,
+                      )
+                    : expediente(
+                        situacion: 'EN_APELACION',
+                        descargo: rechazado(),
+                        apelacion: escrito,
+                      ),
+              ];
+              return esElPrimero
+                  ? (503, rechazo('AP-INT-03'))
+                  : (200, {'esNuevo': false, 'esNueva': false});
+            });
+            await abrir(t);
+            await escribir(t, 'caso-texto', 'Pagué');
+            await enviar(t);
+            expect(llave('caso-error'), findsOneWidget);
+            if (corrige) {
+              await escribir(t, 'caso-texto', 'Pagué el lunes');
+            }
+            await enviar(t);
+            expect(envios, hasLength(2));
+            if (!corrige) {
+              expect(llave('caso-vale-el-anterior'), findsNothing);
+              expect(find.text('Pagué'), findsOneWidget);
+              return;
+            }
+            expect(llave('caso-vale-el-anterior'), findsOneWidget);
+            expect(find.text('Pagué el lunes'), findsOneWidget);
+            expect(find.text(TextosDelExpediente.enviado), findsNothing);
+            await enviar(t); // ahora lleva al caso: no manda de nuevo
+            expect(envios, hasLength(2));
+            expect(find.text('Pagué'), findsOneWidget);
+          },
+        );
+      }
+    }
+
+    testWidgets('límite: el tope cuenta como el servidor, también con emojis', (
+      t,
+    ) async {
+      contestar('descargo', (_) => (201, <String, dynamic>{}));
+      await abrir(t);
+      await escribir(t, 'caso-texto', '😀' * 2100);
+      await t.pump();
+      expect(find.text('2000 de 2000'), findsOneWidget);
+      await enviar(t);
+      final mandado =
+          (envios.single.data as Map<String, dynamic>)['argumento'] as String;
+      expect(mandado.length, 2000);
+      expect(mandado, '😀' * 1000);
     });
 
     testWidgets('correcto: pedir otra revisión va a la apelación', (t) async {

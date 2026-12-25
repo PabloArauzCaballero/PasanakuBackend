@@ -19,4 +19,12 @@ public class AvisosPreviosRepositorio {
                 .from(DSL.table(DSL.name("notificaciones", "notificacion")))
                 .where(alguno));
     }
+
+    /** Si se dejo esa marca en {@code evento_consumido}, sin mirar si hubo un aviso. */
+    public boolean anotado(DSLContext dsl, UUID id, String marca) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("notificaciones", "evento_consumido")))
+                .where(DSL.field("id_evento", UUID.class).eq(id))
+                .and(DSL.field("consumidor", String.class).eq(marca)));
+    }
 }

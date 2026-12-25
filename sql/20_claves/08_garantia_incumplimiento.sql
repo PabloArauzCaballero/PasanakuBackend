@@ -149,6 +149,11 @@ ALTER TABLE garantia.cobertura_incumplimiento
   ADD CONSTRAINT fk_cobertura_incumplimiento_registro_id
   FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.constancia_aviso_expediente DROP CONSTRAINT IF EXISTS fk_constancia_aviso_expediente_registro_id;
+ALTER TABLE garantia.constancia_aviso_expediente
+  ADD CONSTRAINT fk_constancia_aviso_expediente_registro_id
+  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.descargo_participante DROP CONSTRAINT IF EXISTS fk_descargo_participante_participante_id;
 ALTER TABLE garantia.descargo_participante
   ADD CONSTRAINT fk_descargo_participante_participante_id

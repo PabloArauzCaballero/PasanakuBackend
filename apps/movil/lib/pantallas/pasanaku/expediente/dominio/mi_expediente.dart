@@ -23,6 +23,7 @@ class EscritoDelCaso {
   const EscritoDelCaso({
     required this.argumento,
     required this.enviadoEn,
+    this.evidencias = '[]',
     this.aceptado,
     this.respuesta,
     this.respondidoEn,
@@ -32,6 +33,9 @@ class EscritoDelCaso {
   final String argumento;
   final DateTime enviadoEn;
 
+  /// El arreglo JSON que se mandó con el descargo; la apelación no lleva.
+  final String evidencias;
+
   /// `null` mientras no hay respuesta.
   final bool? aceptado;
   final String? respuesta;
@@ -39,8 +43,7 @@ class EscritoDelCaso {
   final DateTime? responderAntesDe;
 }
 
-/// Un caso abierto a quien tiene la sesión (`GET /incumplimientos/mios`). El contrato todavía no está
-/// publicado: se lee a mano, con la forma propuesta en el PLAN de `2026-12-25-e4-descargo-por-mora`.
+/// Un caso abierto a quien tiene la sesión (`MiExpediente` de garantia 5.1, `GET /incumplimientos/mios`).
 class MiExpediente {
   const MiExpediente({
     required this.id,
@@ -49,7 +52,7 @@ class MiExpediente {
     required this.monto,
     required this.moneda,
     required this.situacion,
-    required this.descargoHasta,
+    this.descargoHasta,
     this.obligacionId,
     this.apelarHasta,
     this.motivos = const [],
@@ -66,7 +69,7 @@ class MiExpediente {
       monto: monto['monto'] as String,
       moneda: monto['moneda'] as String,
       situacion: SituacionDelCaso.desde(j['situacion']),
-      descargoHasta: DateTime.parse(j['descargoHasta'] as String),
+      descargoHasta: _fecha(j['descargoHasta']),
       obligacionId: j['obligacionId'] as String?,
       apelarHasta: _fecha(j['apelarHasta']),
       motivos: [
@@ -86,7 +89,9 @@ class MiExpediente {
   final String monto;
   final String moneda;
   final SituacionDelCaso situacion;
-  final DateTime descargoHasta;
+
+  /// `null` mientras el plazo no empezó: corre desde que el aviso a la persona quedó guardado.
+  final DateTime? descargoHasta;
   final String? obligacionId;
   final DateTime? apelarHasta;
 
@@ -95,7 +100,8 @@ class MiExpediente {
   final EscritoDelCaso? descargo;
   final EscritoDelCaso? apelacion;
 
-  /// Hasta cuándo puede hacer lo que ahora le toca; `null` si no le toca nada.
+  /// Hasta cuándo puede hacer lo que ahora le toca; `null` si no le toca nada o si el plazo todavía no
+  /// empezó ([SituacionDelCaso.esperaALaPersona] los distingue).
   DateTime? get limite => switch (situacion) {
     SituacionDelCaso.puedeResponder => descargoHasta,
     SituacionDelCaso.puedeApelar => apelarHasta,
@@ -110,6 +116,7 @@ EscritoDelCaso? _escrito(Object? v, String enviado, String respondido) {
   return EscritoDelCaso(
     argumento: v['argumento'] as String,
     enviadoEn: DateTime.parse(v[enviado] as String),
+    evidencias: v['evidenciasJson'] as String? ?? '[]',
     aceptado: switch (v['estado']) {
       'ACEPTADO' || 'ACEPTADA' => true,
       'RECHAZADO' || 'RECHAZADA' => false,
@@ -117,6 +124,8 @@ EscritoDelCaso? _escrito(Object? v, String enviado, String respondido) {
     },
     respuesta: v['resolucion'] as String?,
     respondidoEn: _fecha(v[respondido]),
-    responderAntesDe: _fecha(v['resolverAntesDe']),
+    responderAntesDe: v['estado'] == 'DESISTIDA'
+        ? null
+        : _fecha(v['resolverAntesDe']),
   );
 }
