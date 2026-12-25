@@ -178,6 +178,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - montoTotal: Decimal
     - moneda: String
     - estado: String <<BORRADOR | APROBADA | RECIBIDA_PARCIAL | RECIBIDA_TOTAL | CANCELADA>>
+    - creadaPor: UUID
     - aprobadaPor: UUID
     - creadaEn: DateTime
     --
@@ -516,6 +517,7 @@ entity "orden_compra" as ordcom {
   monto_total : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
   estado : VARCHAR(15) <<CK, IDX>>
+  # creada_por : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   creada_en : TIMESTAMPTZ
 }

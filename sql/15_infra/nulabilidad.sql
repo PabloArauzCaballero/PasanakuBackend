@@ -378,6 +378,7 @@ ALTER TABLE erp.factura_proveedor ALTER COLUMN orden_compra_id DROP NOT NULL;
 ALTER TABLE erp.linea_plantilla_asiento ALTER COLUMN monto_referencial DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN centro_costo_id DROP NOT NULL;
+ALTER TABLE erp.orden_compra ALTER COLUMN creada_por DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_en DROP NOT NULL;

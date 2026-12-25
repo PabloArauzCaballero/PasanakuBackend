@@ -31,6 +31,7 @@
 #   AP-CU102-02  DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero
 #   AP-CU102-03  ORDEN_SIN_APROBACION         · la orden sigue en BORRADOR
 #   AP-CU102-04  FILTRO_DE_LISTADO_INVALIDO   · listado de ordenes: cursor a medias o estado desconocido
+#   AP-CU102-05  MISMO_CREADOR_Y_APROBADOR    · R-CTB-14: la orden la aprueba otra persona que quien la creo
 #
 # CU-103 · Registrar y pagar una factura de proveedor
 #   AP-CU103-01  PERIODO_CERRADO              · la emision cae en un mes ya cerrado
@@ -39,6 +40,7 @@
 #   AP-CU103-04  MONTO_PAGO_MAYOR_AL_SALDO    · el pago excede el saldo pendiente
 #   AP-CU103-05  CLAVE_DE_IDEMPOTENCIA_REUTILIZADA · R-CTB-11: esa clave ya es de otro pago de la factura
 #   AP-CU103-06  FILTRO_DE_LISTADO_INVALIDO   · listado de facturas: cursor a medias o estado desconocido
+#   AP-CU103-07  MONEDA_DISTINTA              · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
