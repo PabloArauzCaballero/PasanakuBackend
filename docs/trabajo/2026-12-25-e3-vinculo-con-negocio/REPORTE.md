@@ -2,7 +2,7 @@
 
 > **AVANCE: 4 / 4 — 100 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-vinculo-con-negocio-local`, sobre `920fdd7c2`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-vinculo-con-negocio-local`, sobre `a2cdfbb8e`
 - Peldaño de evidencia alcanzado: `TESTED`. Falta verlo con núcleo real, que escribe E1.
 
 ## Completado
@@ -29,7 +29,7 @@ verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 
 ### Seguridad (regla 90.6)
 - Amenaza: alguien del negocio firma la liberación de su propio retiro.
-- Control: `UsuariosDelSocioRepositorio.vinculadoDesde`; la consulta solo la acepta de `SERVICIO_NUCLEO_FINANCIERO`.
+- Control: `VinculosConElNegocio`; la consulta solo la acepta de `SERVICIO_NUCLEO_FINANCIERO`.
 - Prueba: `VinculoConElNegocioWebTest` (401 y 403) y `CU145VinculoConElNegocioTest` con el rol real de la base.
 - Riesgo residual: el de abajo.
 
@@ -46,5 +46,5 @@ ninguno
 ## Decisiones y ambigüedades
 | Pregunta | Supuesto tomado | A quién |
 |---|---|---|
-| ¿La condición 188 alcanza a beneficiarios finales y a representantes legales anteriores? | Todavía no | la orquestadora |
-| Número de contrato | publicidad 4.2.0 | F1 |
+| ¿La condición 188 alcanza a beneficiarios finales y a representantes legales anteriores? | Va en la condición 190 (E7), dentro de `VinculosConElNegocio` | resuelto por la orquestadora |
+| Número de contrato | hoy dice 4.2.0; F1 fijó 5.1.0, porque antes entra 5.0.0 de E16. Se cambia al unir con esa versión | resuelto |

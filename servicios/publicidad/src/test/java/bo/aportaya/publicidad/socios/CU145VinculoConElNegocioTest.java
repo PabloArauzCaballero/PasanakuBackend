@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CU145VinculoConElNegocioTest extends BaseDeSocios {
 
     private boolean vinculado(UUID socio, UUID persona) {
-        return cu145.vinculado(socio, persona, 12, sesionDe(usuario()));
+        return vinculos.vinculado(socio, persona, 12, sesionDe(usuario()));
     }
 
     private void revocar(UUID socio, UUID persona, UUID admin) {
@@ -80,7 +80,7 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
         assertThat(vinculado(socio, persona)).isTrue();
         bajaHace(socio, persona, "12 months");
         assertThat(vinculado(socio, persona)).as("a los 12 meses justos").isFalse();
-        assertThat(cu145.vinculado(socio, persona, 13, sesionDe(usuario())))
+        assertThat(vinculos.vinculado(socio, persona, 13, sesionDe(usuario())))
                 .as("con un plazo más largo")
                 .isTrue();
     }

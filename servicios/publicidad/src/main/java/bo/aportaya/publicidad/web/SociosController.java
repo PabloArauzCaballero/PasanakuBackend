@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
+import bo.aportaya.publicidad.socios.aplicacion.VinculosConElNegocio;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.web.MapeoDePerfil;
 import bo.aportaya.publicidad.socios.web.MapeoDeUsuarios;
@@ -37,13 +38,16 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     private ObjectProvider<CU145UsuariosDelSocio> cu145;
     private ObjectProvider<CU146PerfilDelSocio> cu146;
     private ObjectProvider<CambiarAccesoDelUsuario> accesos;
+    private ObjectProvider<VinculosConElNegocio> vinculos;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
     void conUsuarios(
             ObjectProvider<CU145UsuariosDelSocio> cu145,
             ObjectProvider<CU146PerfilDelSocio> cu146,
-            ObjectProvider<CambiarAccesoDelUsuario> accesos) {
+            ObjectProvider<CambiarAccesoDelUsuario> accesos,
+            ObjectProvider<VinculosConElNegocio> vinculos) {
+        this.vinculos = vinculos;
         this.accesos = accesos;
         this.cu145 = cu145;
         this.cu146 = cu146;
@@ -93,7 +97,7 @@ public class SociosController extends RutasDelExpedienteDeSocio {
             UUID socioId, UUID usuarioId, Integer meses) {
         Traza.marcarCasoDeUso("CU-145", "vinculo");
         return ResponseEntity.ok(new VinculoConElNegocio(
-                socioId, usuarioId, cu145.getObject().vinculado(socioId, usuarioId, meses, sesion.actual())));
+                socioId, usuarioId, vinculos.getObject().vinculado(socioId, usuarioId, meses, sesion.actual())));
     }
 
     @Override
