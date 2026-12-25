@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 7 / 7 — 100,0 %.**
+> **AVANCE: 9 / 9 — 100,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -15,6 +15,8 @@
 | H1.S1.M5 | El portal dice «Pago revertido», con texto e ícono | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
 | H2.S1.M1 | Una compra cuyo saldo llegó tarde y se devolvió no vuelve a «apartada» | la prueba nueva: en rojo antes del cambio, en verde después | PASS |
 | H2.S1.M2 | La prueba del almacén mide el error y los pedidos, no los segundos | `test --tests '*AlmacenDelSocio*'` | PASS |
+| H2.S1.M3 | El portal explica qué hacer si el acceso no tiene rol (`AP-CU145-16`) | `yarn test`, `yarn typecheck`, `yarn lint` | PASS |
+| H2.S1.M4 | Los usuarios de prueba usan un código sin repetir | `integrationTest` de publicidad | PASS |
 
 ## A medias
 ninguna

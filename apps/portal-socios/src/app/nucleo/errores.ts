@@ -44,6 +44,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU145-03': 'Solo un administrador de tu negocio puede hacer esto.',
   'AP-CU145-04': 'Tu negocio no puede quedarse sin un administrador activo. Designá a otra persona antes.',
   'AP-CU145-05': 'No pudimos registrar la invitación ahora. Probá de nuevo en un momento: no se duplica.',
+  'AP-CU145-16': 'Tu acceso a este negocio no tiene un rol asignado. Pedile a quien administra el negocio que te invite de nuevo.',
   'AP-CU145-07': 'Ese correo pertenece al personal de AportaYa. Usá el correo de la persona en tu negocio.',
   'AP-CU146-01': 'Ese dato lo cambia Operaciones. Escribinos si hay que corregirlo.',
   'AP-CU147-01': 'El producto cambió de estado mientras tanto. Actualizá la lista y probá de nuevo.',
