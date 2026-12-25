@@ -169,6 +169,8 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # nucleo-financiero · CU-15: la pagina publica que comprueba un extracto (https), que va en su QR. Vacia: solo el codigo.
+    "URL_COMPROBAR_EXTRACTO": "",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): con ella la billetera
     # del socio le pide a publicidad la representacion (CU-148/149). Vacias en el repo: las pone quien opera el entorno;
     # sin cuenta, la billetera del socio responde 503 (falla cerrado). A medias, nucleo-financiero NO arranca.
@@ -495,6 +497,8 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # nucleo-financiero · CU-15: la pagina publica que comprueba un extracto (https), que va en su QR. Vacia: solo el codigo.
+    "URL_COMPROBAR_EXTRACTO": "${URL_COMPROBAR_EXTRACTO:-}",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): se carga en
     # Coolify, mismo patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta: la billetera del socio
     # responde 503 (falla cerrado).

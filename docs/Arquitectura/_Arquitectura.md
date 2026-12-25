@@ -103,6 +103,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-072 Retiro del organizador profesional\|072]] | Qué hace el servicio `organizador` tras D25 | **Se queda reducido** (automatización, estado para `publicidad`, CU-93 a confirmar); el creador con KYC administra sin custodia. Propuesta, pendiente de Pablo |
 | [[ADR-076 Sin hilos virtuales y arranque sin broker\|076]] | Qué hilos usan HTTP, consumidores y tareas en Java 21, y qué pasa sin Kafka | **Hilos de plataforma**; los oyentes arrancan cuando el broker contesta; readiness no depende de Kafka (enmienda a ADR-015) | — |
 | [[ADR-093 Las pruebas corren con el rol real de la base\|093]] | Con qué rol de base corren las pruebas de integración | **El código bajo prueba con `svc_*` y la sesión real** (`ComoElServicio`); el dueño solo para fixturas · la persona lee y el servicio escribe como sistema tras validar · sin `FOR UPDATE` en append-only · control en CI por operación (`verificar_rol_real.py`) | — |
+| [[ADR-097 El extracto sale del libro y se comprueba sin decir de quien es\|097]] | Cómo se emite un extracto y cómo lo comprueba un tercero | **Desde el libro, en una sola foto, y solo si cierra** · código al azar con su huella en la base · la comprobación pública no dice de quién es ni cuánto · el archivo no se guarda | — |
 
 ## Decisiones superadas
 

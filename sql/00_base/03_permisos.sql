@@ -185,6 +185,7 @@ REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON nucleo_financiero.estado_cuenta_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;

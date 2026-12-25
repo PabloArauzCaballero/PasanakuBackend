@@ -394,7 +394,7 @@ PREFIJOS = {
     # la Ola 2 no comparten controladores con los de la Ola 1.
     "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
+    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/extractos"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
     "notificaciones":    ["/notificaciones"],
@@ -445,7 +445,9 @@ RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/sesion", "/usuarios", "/cuenta"],  # login, MFA, refresh, registro, invitacion y recuperacion de acceso (GU-C)
     # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
-    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
+    # CU-15: `/extractos` porque generar un PDF cuesta, y porque `/extractos/comprobacion` no tiene sesion: el tope frena a
+    # quien quiera adivinar codigos.
+    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio", "/extractos"],
     # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
     # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
@@ -544,6 +546,8 @@ APPEND_ONLY = {
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
+    # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.
+    "estado_cuenta_billetera",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",

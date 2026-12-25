@@ -1,0 +1,161 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Formato;
+import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Motivo;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** CU-15 · Quien puede bajar un extracto, y como lo comprueba quien lo recibe. */
+class CU15ComprobarExtractoTest extends BaseDeExtracto {
+
+    private static final ContextoSesion PUBLICO = ContextoSesion.deSistema(
+            UUID.fromString("00000000-0000-0000-0000-0000000000f6"),
+            new Traza(UUID.randomUUID().toString()));
+
+    private static Persona conSaldo() {
+        var p = persona();
+        entra(p.cuenta(), "123.45", enLaPaz("2026-11-05T10:00:00"));
+        return p;
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un extracto descargado · Cuando un tercero comprueba su código sin tener cuenta · Entonces sabe que es auténtico, cuándo se emitió y de qué período · Y no sabe de quién es ni cuánto dice")
+    void autentico() {
+        var csv = bajar(conSaldo(), "2026-11-01", "2026-11-30", Formato.CSV);
+
+        var visto = descarga.comprobar(codigoDe(csv).toLowerCase(java.util.Locale.ROOT).replace("-", " "), PUBLICO);
+
+        assertThat(visto).hasValueSatisfying(c -> {
+            assertThat(c.desde()).isEqualTo(LocalDate.parse("2026-11-01"));
+            assertThat(c.hasta()).isEqualTo(LocalDate.parse("2026-11-30"));
+            assertThat(c.emitidoEn()).isNotNull();
+            assertThat(c.toString()).doesNotContain("123.45");
+        });
+    }
+
+    @Test
+    @DisplayName("rechaza un codigo inventado, incompleto o con otros signos, sin distinguirlos")
+    void inventado() {
+        for (String codigo : new String[] {"00000-00000-00000-00000", "ABC", "", "' OR 1=1 --", "💸".repeat(20)}) {
+            assertThat(descarga.comprobar(codigo, PUBLICO)).as(codigo).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("rechaza bajar el extracto ajeno sin el permiso, igual que el de una cuenta que no existe")
+    void ajeno() {
+        var dueña = conSaldo();
+        var otra = persona();
+        for (UUID cuenta : new UUID[] {dueña.cuenta(), UUID.randomUUID()}) {
+            assertThatThrownBy(() -> descarga.descargar(
+                            pedido(
+                                    cuenta,
+                                    "2026-11-01",
+                                    "2026-11-30",
+                                    Formato.CSV,
+                                    Optional.of(Motivo.RECLAMO),
+                                    false),
+                            otra.ctx()))
+                    .hasMessage("No hay permiso para emitir el extracto de esa cuenta.");
+        }
+        assertThat(emisiones(dueña)).isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza a un operador sin motivo; con motivo lo baja enmascarado y deja rastro de exportacion")
+    void operador() {
+        var dueña = conSaldo();
+        var operador = sesion(fixtura.usuario(), "BACKOFFICE");
+
+        assertThatThrownBy(() -> descarga.descargar(
+                        pedido(dueña.cuenta(), "2026-11-01", "2026-11-30", Formato.CSV, Optional.empty(), true),
+                        operador))
+                .extracting("codigo.valor")
+                .isEqualTo("AP-CU15-06");
+        assertThat(emisiones(dueña)).isZero();
+
+        var csv = descarga.descargar(
+                pedido(dueña.cuenta(), "2026-11-01", "2026-11-30", Formato.CSV, Optional.of(Motivo.RECLAMO), true),
+                operador);
+
+        String numero = (String) dueno.fetchValue(
+                "SELECT numero_cuenta FROM nucleo_financiero.cuenta_billetera WHERE id = ?", dueña.cuenta());
+        assertThat(String.join("\n", renglones(csv)))
+                .contains("Cuenta;****" + numero.substring(numero.length() - 4))
+                .doesNotContain(numero);
+        var rastro = dueno.fetchOne(
+                """
+                SELECT operacion, justificacion, cantidad_registros, host(ip_origen) AS ip
+                  FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                """,
+                operador.usuarioId(),
+                dueña.id());
+        assertThat(rastro.get("operacion")).isEqualTo("EXPORTACION");
+        assertThat(rastro.get("justificacion", String.class)).endsWith("Motivo: RECLAMO");
+        assertThat(rastro.get("cantidad_registros")).isEqualTo(1);
+        assertThat(rastro.get("ip")).isEqualTo(IP);
+        assertThat(rastro.toString()).doesNotContain("123.45");
+        assertThat(emisiones(dueña)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza emitir si el cierre sellado contradice al libro, y deja el aviso del descuadre")
+    void descuadre() {
+        var p = conSaldo();
+        fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-30"), new BigDecimal("999.00"), 1);
+
+        assertThatThrownBy(() -> bajar(p, "2026-11-01", "2026-11-30", Formato.PDF))
+                .extracting("codigo.valor")
+                .isEqualTo("AP-CU15-02");
+
+        assertThat(emisiones(p)).isZero();
+        assertThat(contar(
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.extracto_descuadrado' AND agregado_id = ?
+                        """,
+                        p.cuenta()))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("cuadre: un cierre corrido tarde, con plata que entro despues de ese dia, no traba el extracto")
+    void cierreTardio() {
+        var p = conSaldo();
+        entra(p.cuenta(), "10.00", enLaPaz("2026-12-01T09:00:00"));
+        // El cierre del 30 corrio hoy y guardo el saldo de hoy.
+        fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-30"), new BigDecimal("133.45"), 2);
+
+        assertThat(renglones(bajar(p, "2026-11-01", "2026-11-30", Formato.CSV))).contains("Saldo final;123,45");
+    }
+
+    @Test
+    @DisplayName("rechaza editar la constancia de un extracto ya entregado")
+    void constanciaInmutable() {
+        var p = conSaldo();
+        bajar(p, "2026-11-01", "2026-11-30", Formato.CSV);
+        assertThatThrownBy(() -> dueno.execute(
+                        """
+                        UPDATE nucleo_financiero.estado_cuenta_billetera SET saldo_final = 1, saldo_inicial = 1
+                         WHERE cuenta_billetera_id = ?
+                        """,
+                        p.cuenta()))
+                .hasMessageContaining("append-only");
+    }
+
+    private static int emisiones(Persona p) {
+        return contar(
+                "SELECT count(*) FROM nucleo_financiero.estado_cuenta_billetera WHERE cuenta_billetera_id = ?",
+                p.cuenta());
+    }
+}

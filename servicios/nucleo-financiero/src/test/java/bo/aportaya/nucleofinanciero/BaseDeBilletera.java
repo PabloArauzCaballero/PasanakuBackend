@@ -162,7 +162,13 @@ abstract class BaseDeBilletera {
                 new ExtractoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto(
+                        new Datos(dsl),
+                        new CuentaBilleteraRepositorio(),
+                        new bo.aportaya.nucleofinanciero.infraestructura.ExtractoDelLibroRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema()));
         bloqueoCU = new CU17BloquearPorAutoridad(
                 new Datos(dsl),
                 new BloqueoRepositorio(),

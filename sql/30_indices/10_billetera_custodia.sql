@@ -253,8 +253,16 @@ CREATE INDEX IF NOT EXISTS ix_bloqueo_saldo_estado
 CREATE INDEX IF NOT EXISTS ix_estado_cuenta_billetera_cuenta_billetera_id
   ON nucleo_financiero.estado_cuenta_billetera (cuenta_billetera_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_cuenta_billetera_cuenta_billetera_id_periodo_33629d
-  ON nucleo_financiero.estado_cuenta_billetera (cuenta_billetera_id, periodo_hasta, periodo_desde);
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_estado_cuenta_billetera_huella_codigo'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_estado_cuenta_billetera_huella_codigo;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_cuenta_billetera_huella_codigo
+  ON nucleo_financiero.estado_cuenta_billetera (huella_codigo);
 
 CREATE INDEX IF NOT EXISTS ix_certificado_saldo_cuenta_billetera_id
   ON nucleo_financiero.certificado_saldo (cuenta_billetera_id);

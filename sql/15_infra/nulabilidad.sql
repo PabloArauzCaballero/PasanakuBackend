@@ -750,6 +750,12 @@ ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN moneda DROP NO
 ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN monto_esperado DROP NOT NULL;
 ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN monto_informado DROP NOT NULL;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN entregado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN formato DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN huella_codigo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN moneda DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN motivo_tercero DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN solicitado_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN url_archivo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN transaccion_id DROP NOT NULL;

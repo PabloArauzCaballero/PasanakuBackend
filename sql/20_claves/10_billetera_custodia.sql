@@ -104,6 +104,11 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera
   ADD CONSTRAINT fk_estado_cuenta_billetera_cuenta_billetera_id
   FOREIGN KEY (cuenta_billetera_id) REFERENCES nucleo_financiero.cuenta_billetera (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera DROP CONSTRAINT IF EXISTS fk_estado_cuenta_billetera_solicitado_por;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera
+  ADD CONSTRAINT fk_estado_cuenta_billetera_solicitado_por
+  FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.evaluacion_antifraude DROP CONSTRAINT IF EXISTS fk_evaluacion_antifraude_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude
   ADD CONSTRAINT fk_evaluacion_antifraude_cuenta_billetera_id

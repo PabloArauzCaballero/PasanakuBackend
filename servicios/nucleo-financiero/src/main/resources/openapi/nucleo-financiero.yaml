@@ -36,7 +36,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -913,10 +913,64 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaExtracto' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU15-01 PERIODO_SIN_CIERRES · AP-CU15-02 EXTRACTO_NO_CUADRA
-          # AP-CU15-03 SIN_PERMISO_SOBRE_LA_CUENTA
+          # AP-CU15-01 PERIODO_SIN_CIERRES (solo el certificado) · AP-CU15-02 EXTRACTO_NO_CUADRA
+          # AP-CU15-03 SIN_PERMISO_SOBRE_LA_CUENTA · AP-CU15-04 RANGO_INVALIDO · AP-CU15-05 EXTRACTO_DEMASIADO_LARGO
         '401':
           $ref: '#/components/responses/NoAutenticado'
+
+  /extractos:
+    post:
+      operationId: descargarExtracto              # CU-15 (2.2.0)
+      summary: Bajar el extracto de un periodo en PDF o CSV
+      description: >-
+        Saldo inicial, cada movimiento con el saldo que deja, totales y saldo final, desde el libro. Si los saldos no
+        coinciden NO se emite. Cada descarga queda registrada y lleva su propio codigo de comprobacion, asi que repetir
+        el pedido entrega otro documento igual de valido y no mueve dinero. El de otra persona exige
+        BILLETERA_VER_TERCEROS y un motivo, y deja rastro de exportacion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDescargaDeExtracto' }
+      responses:
+        '200':
+          description: El archivo, en el formato pedido
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU15-02 a AP-CU15-05 · AP-CU15-06 FALTA_EL_MOTIVO
+        '503':
+          description: AP-CU15-07 DEMASIADOS_A_LA_VEZ. Reintentar segun Retry-After
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /extractos/comprobacion:
+    post:
+      operationId: comprobarExtracto              # CU-15 (2.2.0)
+      summary: Comprobar, sin sesion, que un extracto lo emitio AportaYa
+      description: >-
+        Responde si es autentico, cuando se emitio y de que periodo. Nunca de quien es ni cuanto dice. La huella permite
+        saber si el archivo fue alterado: se compara en el navegador, sin subirlo. Un codigo mal escrito y uno inventado
+        responden igual.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaComprobacionDeExtracto' }
+      responses:
+        '200':
+          description: El resultado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaComprobacionDeExtracto' }
 
   /billetera/cierres:
     post:
@@ -1776,11 +1830,43 @@ components:
         cuentaBilleteraId: { type: string, format: uuid }
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
+        saldoInicial: { $ref: '#/components/schemas/Dinero' }
+        totalDebitos: { $ref: '#/components/schemas/Dinero' }
+        totalCreditos: { $ref: '#/components/schemas/Dinero' }
         saldoFinal: { $ref: '#/components/schemas/Dinero' }
         cantidadMovimientos: { type: integer }
         hashArchivo: { type: string, minLength: 64, maxLength: 64, nullable: true }
         emitido: { type: boolean }
         motivoDelBloqueo: { type: string, nullable: true }
+    EntradaDescargaDeExtracto:
+      type: object
+      additionalProperties: false
+      required: [cuentaBilleteraId, desde, hasta, formato]
+      properties:
+        cuentaBilleteraId: { type: string, format: uuid }
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date, description: 'Incluido. Como mucho hoy, y hasta 366 dias desde el inicio.' }
+        formato: { type: string, enum: [PDF, CSV] }
+        motivo:
+          type: string
+          description: Obligatorio al bajar el de otra persona; en el propio se ignora.
+          enum: [RECLAMO, REQUERIMIENTO_AUTORIDAD, PEDIDO_DEL_TITULAR, CONTROL_INTERNO]
+    EntradaComprobacionDeExtracto:
+      type: object
+      additionalProperties: false
+      required: [codigo]
+      properties:
+        codigo: { type: string, minLength: 1, maxLength: 40, description: Con o sin guiones. }
+    SalidaComprobacionDeExtracto:
+      type: object
+      additionalProperties: false
+      required: [autentico]
+      properties:
+        autentico: { type: boolean }
+        emitidoEn: { type: string, format: date-time }
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        huellaDelArchivo: { type: string, minLength: 64, maxLength: 64, description: SHA-256 del archivo entregado. }
     EntradaCierre:
       type: object
       additionalProperties: false

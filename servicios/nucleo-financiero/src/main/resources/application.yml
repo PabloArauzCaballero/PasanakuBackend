@@ -74,6 +74,10 @@ aportaya:
     # en cada despliegue es otra fila, y equivocarla mueve dinero al lugar equivocado.
     cuenta-puente: ${CUENTA_PUENTE_CUSTODIA}
 
+  extracto:
+    # CU-15: la pagina publica donde se comprueba un extracto; va en su QR. Vacia: el QR lleva solo el codigo.
+    url-comprobacion: ${URL_COMPROBAR_EXTRACTO:}
+
   billetera:
     # Cuantas lineas del libro devuelve, como maximo, la consulta de movimientos recientes.
     # El contrato tambien lo acota (1..100); esto es el tope del caso de uso, no del esquema.

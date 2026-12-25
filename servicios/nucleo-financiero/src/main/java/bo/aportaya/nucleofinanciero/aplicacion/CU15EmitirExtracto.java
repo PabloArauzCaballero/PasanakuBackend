@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.Extracto;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -18,13 +19,14 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-15 · Emitir extracto y certificado de saldo.
  *
- * <p>**Si el extracto no cuadra, no se emite.** Un extracto con una cifra que no
- * coincide con el cierre diario es peor que no tener extracto: la persona lo usa para
+ * <p>**Si el extracto no cuadra, no se emite** ({@link ArmarExtracto}). Uno con una cifra
+ * que no coincide es peor que no tener extracto: la persona lo usa para
  * un tramite, se lo rechazan, y descubre el error cuando ya le costo algo. La emision
  * se bloquea y el descuadre queda registrado para que alguien lo mire.
  *
@@ -40,102 +42,72 @@ public class CU15EmitirExtracto {
     private final CuentaBilleteraRepositorio cuentas;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final ArmarExtracto armar;
 
     public CU15EmitirExtracto(
             Datos datos,
             ExtractoRepositorio extractos,
             CuentaBilleteraRepositorio cuentas,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            ArmarExtracto armar) {
         this.datos = datos;
         this.extractos = extractos;
         this.cuentas = cuentas;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.armar = armar;
     }
 
-    @Transactional
+    /**
+     * El resumen que se ve en pantalla antes de bajar el archivo ({@link CU15DescargarExtracto}).
+     *
+     * <p>Un descuadre se DEVUELVE en vez de lanzarse: el criterio pide bloquear la emision y dejar constancia, y una
+     * excepcion revierte la constancia.
+     */
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public SalidaExtracto emitir(EntradaExtracto entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
+        // AP-CU15-03: solo el titular, o quien tenga permiso explicito sobre la cuenta.
+        var armado = armar.armar(
+                entrada.cuentaBilleteraId(), entrada.desde(), entrada.hasta(), entrada.tienePermisoDelegado(), ctx);
         return datos.conContexto(ctx, dsl -> {
-            var cuenta = cuentas.ver(dsl, entrada.cuentaBilleteraId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(15, 3), "Esa billetera no existe."));
-
-            // AP-CU15-03: solo el titular, o quien tenga permiso explicito sobre la
-            // cuenta. El extracto es de los datos mas sensibles que hay.
-            if (!cuenta.usuarioId().equals(ctx.usuarioId()) && !entrada.tienePermisoDelegado()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(15, 3), "No hay permiso para emitir el extracto de esa cuenta.");
-            }
-
-            // D9 (regla 90.2.7): leer el extracto de OTRA persona deja rastro de lectura, escrito aca en el servidor y
-            // en la misma transaccion: si el rastro no se escribe, no se devuelve el extracto. El rastro dice quien,
-            // de quien, que clase de dato y desde donde; nunca los importes ni los movimientos leidos.
-            if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
-                extractos.registrarLecturaAjena(dsl, ctx.usuarioId(), cuenta.usuarioId(), entrada.ipOrigen(), ahora);
-            }
-
-            // AP-CU15-01.
-            var cierreFinal = extractos
-                    .cierreDelDia(dsl, cuenta.id(), entrada.hasta())
-                    .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(15, 1),
-                            "No hay cierre diario del " + entrada.hasta() + ": el periodo esta incompleto."));
-
-            Dinero calculado = extractos.saldoCalculadoHasta(dsl, cuenta.id(), entrada.hasta());
-
-            // AP-CU15-02. El cierre diario es la referencia: si el recalculo no le da
-            // igual, algo se movio despues de cerrar y hay que averiguar que.
-            if (!calculado.equals(cierreFinal.disponible())) {
-                outbox.emitir(
+            // D9 (regla 90.2.7): leer el extracto de OTRA persona deja rastro de lectura, en la misma transaccion: si el
+            // rastro no se escribe, no se devuelve el extracto. Dice quien, de quien y desde donde; nunca los importes.
+            if (!armado.titularId().equals(ctx.usuarioId())) {
+                extractos.registrarLecturaAjena(
                         dsl,
-                        new EventoDominio(
-                                "nucleo_financiero.extracto_descuadrado",
-                                "saldo_diario_billetera",
-                                cuenta.id(),
-                                Map.of(
-                                        "fecha", entrada.hasta().toString(),
-                                        "segunElCierre",
-                                                cierreFinal.disponible().toString(),
-                                        "segunElLibro", calculado.toString()),
-                                UUID.fromString(ctx.traza().id())));
-                // Se DEVUELVE en vez de lanzar, y no es un descuido: lanzar revierte
-                // la transaccion y con ella el evento que acaba de registrar el
-                // descuadre. El criterio pide las dos cosas —bloquear la emision y
-                // dejar constancia—, y una excepcion solo consigue la primera. Quien
-                // llama traduce esto a AP-CU15-02 en la frontera HTTP, donde ya no
-                // hay nada que revertir.
+                        ctx.usuarioId(),
+                        armado.titularId(),
+                        entrada.ipOrigen(),
+                        reloj.ahora().atOffset(ZoneOffset.UTC));
+            }
+            var extracto = armado.extracto();
+            if (armado.contradiccion().isPresent()) {
                 return new SalidaExtracto(
-                        cuenta.id(),
-                        entrada.desde(),
-                        entrada.hasta(),
-                        cierreFinal.disponible(),
-                        0,
+                        armado.cuentaId(),
+                        extracto,
+                        armado.contradiccion().get(),
                         null,
                         false,
-                        "El extracto no cuadra con el cierre del dia: segun el cierre " + cierreFinal.disponible()
-                                + " y segun el libro " + calculado + ".");
+                        "El extracto no cuadra con el cierre del dia: ya avisamos para que lo revisen.");
             }
-
-            int movimientos = extractos.contarMovimientos(dsl, cuenta.id(), entrada.desde(), entrada.hasta());
-            String hash = sellar(cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos);
-
             outbox.emitir(
                     dsl,
                     new EventoDominio(
                             "nucleo_financiero.extracto_emitido",
                             "cuenta_billetera",
-                            cuenta.id(),
+                            armado.cuentaId(),
                             Map.of(
-                                    "desde",
-                                    entrada.desde().toString(),
-                                    "hasta",
-                                    entrada.hasta().toString()),
+                                    "desde", entrada.desde().toString(),
+                                    "hasta", entrada.hasta().toString()),
                             UUID.fromString(ctx.traza().id())));
-
-            return new SalidaExtracto(
-                    cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos, hash, true, null);
+            String hash = sellar(
+                    armado.cuentaId(),
+                    entrada.desde(),
+                    entrada.hasta(),
+                    extracto.saldoFinal(),
+                    extracto.lineas().size());
+            return new SalidaExtracto(armado.cuentaId(), extracto, extracto.saldoFinal(), hash, true, null);
         });
     }
 
@@ -224,13 +196,16 @@ public class CU15EmitirExtracto {
      */
     public record SalidaExtracto(
             UUID cuentaBilleteraId,
-            LocalDate desde,
-            LocalDate hasta,
+            Extracto extracto,
             Dinero saldoFinal,
-            int cantidadMovimientos,
             String hashArchivo,
             boolean emitido,
-            String motivoDelBloqueo) {}
+            String motivoDelBloqueo) {
+
+        public int cantidadMovimientos() {
+            return extracto.lineas().size();
+        }
+    }
 
     public record EntradaCertificado(
             UUID cuentaBilleteraId, LocalDate fechaCorte, String motivo, String urlDocumento) {}

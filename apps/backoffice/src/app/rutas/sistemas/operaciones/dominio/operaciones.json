@@ -51941,9 +51941,9 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU15-01",
+        "codigo": "AP-CU15-03",
         "http": null,
-        "condicion": "PERIODO_SIN_CIERRES · AP-CU15-02 EXTRACTO_NO_CUADRA",
+        "condicion": "SIN_PERMISO_SOBRE_LA_CUENTA · AP-CU15-04 RANGO_INVALIDO · AP-CU15-05 EXTRACTO_DEMASIADO_LARGO",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -55330,6 +55330,27 @@
           "descripcion": "Campo hasta de la operación"
         },
         {
+          "nombre": "saldoInicial",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo saldoInicial de la operación"
+        },
+        {
+          "nombre": "totalDebitos",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo totalDebitos de la operación"
+        },
+        {
+          "nombre": "totalCreditos",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo totalCreditos de la operación"
+        },
+        {
           "nombre": "saldoFinal",
           "tipo": "Dinero",
           "requerido": true,
@@ -55375,6 +55396,18 @@
       "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "desde": "2026-10-20",
       "hasta": "2026-10-20",
+      "saldoInicial": {
+        "monto": {},
+        "moneda": {}
+      },
+      "totalDebitos": {
+        "monto": {},
+        "moneda": {}
+      },
+      "totalCreditos": {
+        "monto": {},
+        "moneda": {}
+      },
       "saldoFinal": {
         "monto": {},
         "moneda": {}
@@ -55402,6 +55435,240 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-descargarExtracto",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/extractos",
+    "operationId": "descargarExtracto",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Bajar el extracto de un periodo en PDF o CSV",
+    "explicacionNegocio": "Saldo inicial, cada movimiento con el saldo que deja, totales y saldo final, desde el libro. Si los saldos no coinciden NO se emite. Cada descarga queda registrada y lleva su propio codigo de comprobacion, asi que repetir el pedido entrega otro documento igual de valido y no mueve dinero. El de otra persona exige BILLETERA_VER_TERCEROS y un motivo, y deja rastro de exportacion.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `descargarExtracto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `descargarExtracto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDescargaDeExtracto",
+      "campos": [
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaBilleteraId de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Incluido. Como mucho hoy, y hasta 366 dias desde el inicio."
+        },
+        {
+          "nombre": "formato",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PDF, CSV",
+          "descripcion": "Campo formato de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: RECLAMO, REQUERIMIENTO_AUTORIDAD, PEDIDO_DEL_TITULAR, CONTROL_INTERNO",
+          "descripcion": "Obligatorio al bajar el de otra persona; en el propio se ignora."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "formato": "PDF",
+      "motivo": "RECLAMO"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo, en el formato pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU15-07 DEMASIADOS_A_LA_VEZ. Reintentar segun Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-comprobarExtracto",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/extractos/comprobacion",
+    "operationId": "comprobarExtracto",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Comprobar, sin sesion, que un extracto lo emitio AportaYa",
+    "explicacionNegocio": "Responde si es autentico, cuando se emitio y de que periodo. Nunca de quien es ni cuanto dice. La huella permite saber si el archivo fue alterado: se compara en el navegador, sin subirlo. Un codigo mal escrito y uno inventado responden igual.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `comprobarExtracto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `comprobarExtracto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaComprobacionDeExtracto",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Con o sin guiones."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaComprobacionDeExtracto",
+      "campos": [
+        {
+          "nombre": "autentico",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo autentico de la operación"
+        },
+        {
+          "nombre": "emitidoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emitidoEn de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "huellaDelArchivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 64",
+          "descripcion": "SHA-256 del archivo entregado."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "autentico": true,
+      "emitidoEn": "2026-10-20T14:30:00Z",
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "huellaDelArchivo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El resultado",
+        "siguiente": "Respuesta de la operación"
       }
     ],
     "flujo": {

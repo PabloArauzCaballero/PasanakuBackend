@@ -6,8 +6,8 @@ tabla: estado_cuenta_billetera
 clase: EstadoCuentaBilletera
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 13
-fk_salientes: 1
+columnas: 18
+fk_salientes: 2
 fk_entrantes: 0
 append_only: false
 ---
@@ -22,14 +22,19 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `cuenta_billetera_id` | UUID | FK IDX | no | FK, IDX |
-| `periodo_desde` | DATE | UQ | no | UQ+cuenta_billetera_id+periodo_hasta |
+| `solicitado_por` | UUID | FK | sí | FK, NULL |
+| `periodo_desde` | DATE | — | no | — |
 | `periodo_hasta` | DATE | — | no | — |
+| `moneda` | CHAR(3) | — | sí | NULL |
+| `formato` | VARCHAR(3) | — | sí | CK, NULL |
+| `huella_codigo` | VARCHAR(64) | UQ | sí | UQ, NULL |
+| `motivo_tercero` | VARCHAR(25) | — | sí | CK, NULL |
 | `saldo_inicial` | DECIMAL(16,2) | — | no | — |
 | `total_creditos` | DECIMAL(16,2) | — | no | — |
 | `total_debitos` | DECIMAL(16,2) | — | no | — |
 | `saldo_final` | DECIMAL(16,2) | — | no | — |
 | `cantidad_movimientos` | INTEGER | — | no | — |
-| `url_archivo` | VARCHAR(255) | — | no | — |
+| `url_archivo` | VARCHAR(255) | — | sí | NULL |
 | `hash_archivo` | VARCHAR(64) | — | no | — |
 | `emitido_en` | TIMESTAMPTZ | — | no | — |
 | `entregado_en` | TIMESTAMPTZ | — | sí | NULL |
@@ -41,6 +46,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_extracto_cuadra` | CHECK | `saldo_final`, `saldo_inicial`, `total_creditos`, `total_debitos` |
+| `ck_extracto_emision_completa` | CHECK | `entregado_en`, `formato`, `huella_codigo`, `moneda`, `motivo_tercero`, `periodo_desde`, `periodo_hasta`, `solicitado_por`, `url_archivo` |
 | `ck_extracto_hash` | CHECK | `hash_archivo` |
 
 ## Claves foráneas salientes
@@ -48,10 +54,11 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `cuenta_billetera_id` | [[cuenta_billetera]] | 10 | no | [[estado_cuenta_billetera.cuenta_billetera_id → cuenta_billetera]] |
+| `solicitado_por` | [[usuario]] | ↗ 01 | sí | [[estado_cuenta_billetera.solicitado_por → usuario]] |
 
 ## Entidades vecinas
 
-[[cuenta_billetera]]
+[[cuenta_billetera]] · [[usuario]]
 
 ## Ver también
 
