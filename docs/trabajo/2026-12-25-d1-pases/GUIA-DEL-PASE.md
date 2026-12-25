@@ -178,7 +178,7 @@ piezas() {
   mira "comisiones viejas al mayor (E15, condicion 28)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAsientos.java 'esMadreDe'
   mira "transferir por nombre a una sola persona (#1153)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-19 +DESTINO_NO_VERIFICABLE'
   if git -C "$r" show "$c:servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml" 2>/dev/null | grep -q AP-CU11-25; then
-    git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
+    git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && git -C "$r" grep -q esOtro "$c" -- apps/movil/lib/dominio/cu11_retirar_saldo.dart && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
   mira "plazos de las compras, freno (E1, condicion 250)" docker-compose.coolify.yml 'APORTAYA_RETENCION_VENCIMIENTO_CRON'
