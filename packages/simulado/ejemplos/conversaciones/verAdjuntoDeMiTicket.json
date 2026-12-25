@@ -1,0 +1,38 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "verAdjuntoDeMiTicket",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "url": "url",
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "url": "url",
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "url": "url",
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-verAdjuntoDeMiTicket-rechazo"
+      }
+    }
+  }
+}
