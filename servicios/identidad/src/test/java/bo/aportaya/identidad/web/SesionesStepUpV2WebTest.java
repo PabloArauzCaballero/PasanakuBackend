@@ -133,7 +133,7 @@ class SesionesStepUpV2WebTest {
     }
 
     @Test
-    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 25 actos")
+    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 26 actos")
     void participanteNoPideNingunActo() throws Exception {
         String[] entregas = {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"};
         String[] nucleo = {"APROBAR_RETIRO", "RECHAZAR_RETIRO"};
@@ -145,12 +145,13 @@ class SesionesStepUpV2WebTest {
             n += participante(cuerpo("aportaya-nucleo-financiero", acto, "6000.00", "BOB"));
         }
         n += participante(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", CUENTA));
+        n += participante(sinMonto("aportaya-notificaciones", "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", CUENTA));
         for (var acto : bo.aportaya.identidad.dominio.ActoDeGobierno.values()) {
             String recurso = acto.conRecurso() ? ",\"recurso\":\"" + ENTREGA + "\"" : "";
             n += participante("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-identidad\",\"acto\":\"" + acto.name()
                     + "\"" + recurso + "}");
         }
-        assertThat(n).isEqualTo(25);
+        assertThat(n).isEqualTo(26);
         verifyNoInteractions(cu04StepUp);
     }
 
@@ -241,5 +242,18 @@ class SesionesStepUpV2WebTest {
         abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", "la-cuenta"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("E6 · 201 con el acto de notificaciones; con otra audiencia, 422")
+    @SuppressWarnings("unchecked")
+    void cambiarProveedorDeMensajeria() throws Exception {
+        when(cu04StepUp.abrir(eq("ADMIN"), any(Optional.class), any()))
+                .thenReturn(new CU04StepUp.Desafio(UUID.fromString(CUENTA), Instant.parse("2026-12-25T12:05:00Z")));
+        abrir(sinMonto("aportaya-notificaciones", "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", CUENTA))
+                .andExpect(status().isCreated());
+        abrir(sinMonto("aportaya-entregas", "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", CUENTA))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
     }
 }

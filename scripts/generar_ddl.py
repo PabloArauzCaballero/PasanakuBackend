@@ -42,6 +42,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
+                    LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
@@ -994,6 +995,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_migracion') THEN
     CREATE ROLE rol_migracion NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    CREATE ROLE rol_alarmas NOLOGIN;
+  END IF;
 END $$;
 """, encoding="utf-8")
 
@@ -1205,6 +1209,7 @@ def escribir_permisos_finales():
         L.append(f"GRANT SELECT ON {ESQUEMA_COMUN}.{tabla} TO {rol_de(duenio)};")
     L.append("")
     L += _grants_de_reportes()
+    L += _grants_de_alarmas()
     for e in esquemas:
         L.append(f"GRANT SELECT ON ALL TABLES IN SCHEMA {e} TO rol_auditor;")
     L.append("")
@@ -1296,6 +1301,20 @@ def _grants_de_reportes():
         L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
     for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
         L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("")
+    return L
+
+
+def _grants_de_alarmas():
+    """E6 · SELECT por columna para el evaluador de alarmas (modelo.py -> LECTURA_DE_ALARMAS y el outbox)."""
+    L = ["-- E6 · Lectura del evaluador de alarmas: SELECT por columna, enumerado en",
+         "--   modelo.py -> LECTURA_DE_ALARMAS, y el estado del outbox de cada servicio. No escribe nada."]
+    columnas = {**LECTURA_DE_ALARMAS,
+                **{f"{e}.evento_dominio": LECTURA_DEL_OUTBOX_PARA_ALARMAS for e in esquemas_de_servicio()}}
+    for e in sorted({clave.split(".")[0] for clave in columnas}):
+        L.append(f"GRANT USAGE ON SCHEMA {e} TO {LECTOR_DE_ALARMAS};")
+    for clave, cols in sorted(columnas.items()):
+        L.append(f"GRANT SELECT ({', '.join(cols)}) ON {clave} TO {LECTOR_DE_ALARMAS};")
     L.append("")
     return L
 

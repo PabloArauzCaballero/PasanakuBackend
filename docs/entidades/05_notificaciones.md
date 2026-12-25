@@ -291,6 +291,30 @@ del cobro de todos los grupos ese día.
 
 ---
 
+### `CambioProveedor` / `cambio_proveedor`
+
+**Qué es.** La propuesta de encender, apagar o cambiar la prioridad de un proveedor de mensajería, con su motivo y con quién la propuso y quién la resolvió.
+
+**Para qué sirve (negocio).** Apagar por error el proveedor que lleva los avisos de cobro deja a la gente sin enterarse de que le vence el aporte. Pedir dos personas evita que un descuido, o una sola cuenta robada, corte los avisos.
+
+**Por qué debe existir.** Cambiar la fila del proveedor a mano no deja rastro de quién lo hizo, cuándo ni por qué.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por proveedor (`uq_cambio_proveedor_pendiente`). La base impide que quien propone sea quien revisa (`ck_cambio_proveedor_cuatro_ojos`). `prioridad_anterior` es la que tenía al proponer: si cambió entre medio, no se aplica.
+
+*Fuente: E6 (2026-12-25); NIST SP 800-53 r5, AC-3(2).*
+
+### `EvidenciaStepUpMensajeria` / `evidencia_step_up_mensajeria`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up que emite `identidad`) ya se usó para proponer o para aprobar un cambio de proveedor.
+
+**Para qué sirve (negocio).** Que cada firma la confirme la persona con su segundo factor, una vez por acto: una sesión robada no alcanza para tocar los avisos.
+
+**Por qué debe existir.** La evidencia vale minutos. Sin guardar su consumo, la misma serviría de nuevo en otra réplica o tras un reinicio.
+
+**A nivel de sistema.** `jti` único: el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera. Append-only. Se consume en la transacción del acto: si el acto revierte, la evidencia no se gastó.
+
+*Fuente: E6 (2026-12-25); mismo patrón que `entregas.evidencia_step_up_entrega`.*
+
 ### `ColaEnvio` / `cola_envio`
 
 **Qué es.** La cola de trabajo de los envíos pendientes.

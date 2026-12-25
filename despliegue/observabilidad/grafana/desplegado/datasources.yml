@@ -1,0 +1,14 @@
+# La unica fuente del Grafana DESPLEGADO (E6): Prometheus. Tempo y Loki solo existen en observabilidad/compose.yml.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s      # los servicios empujan cada 30 s (METRICAS_OTLP_PASO)

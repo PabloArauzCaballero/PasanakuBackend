@@ -18,16 +18,27 @@ Que hace, por regla:
 Codigos de salida: 0 nada disparado - 3 hay alarmas - 4 hay alarmas SIN destinatario (nadie a
 quien avisar es un fallo de la propia alarma) - 2 error de ejecucion.
 
-No envia nada: la entrega es de `notificaciones` (CU-80). Los umbrales de reglas.yml son
+Modo continuo (E6, 2026-12-25), el que corre en el despliegue:
+    python3 evaluar_alarmas.py --psql psql --continuo 60 --estado /estado
+Cada 60 segundos evalua todo y AVISA solo: deja una alerta en la campana del backoffice (avisos internos) para el rol
+responsable y el de escalamiento, con la cuenta de servicio SERVICIO_ALARMAS. Un aviso por alarma: si no se pudo entregar, lo
+reintenta en la vuelta siguiente con la misma clave. Ver avisos.py y despliegue/TEST.md.
+
+Las reglas con `fuente: prometheus` se evaluan solo con --prometheus (o PROMETHEUS_URL). Los umbrales de reglas.yml son
 sinteticos (apto_produccion: false) y el script lo repite en cada salida mientras sea asi.
 """
 import argparse
 import datetime
 import json
+import os
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 
 import yaml
@@ -52,7 +63,10 @@ def consultar(psql, sql, variables):
     orden = shlex.split(psql) + ["-v", "ON_ERROR_STOP=1", "-q", "-tA", "-F", "|"]
     for clave, valor in variables.items():
         orden += ["-v", f"{clave}={valor}"]
-    resultado = subprocess.run(orden, input=sql, capture_output=True, text=True, encoding="utf-8")
+    try:
+        resultado = subprocess.run(orden, input=sql, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    except subprocess.TimeoutExpired as e:
+        raise ErrorDeEjecucion("la base no contesto en 60 s") from e
     if resultado.returncode != 0:
         raise ErrorDeEjecucion(resultado.stderr.strip() or "psql fallo")
     return [linea.split("|") for linea in resultado.stdout.splitlines() if linea.strip()]
@@ -84,6 +98,42 @@ def sql_de(regla, clave, config):
     return texto
 
 
+def consultar_prometheus(url, promql, parametros):
+    """Cuantos casos devuelve la regla. Sin resultado es cero; sin respuesta es ErrorDeEjecucion, nunca cero."""
+    for clave, valor in parametros.items():
+        promql = re.sub(rf":{clave}\b", valor, promql)
+    pedido = f"{url.rstrip('/')}/api/v1/query?" + urllib.parse.urlencode({"query": promql})
+    try:
+        with urllib.request.urlopen(pedido, timeout=5) as r:
+            cuerpo = json.load(r)
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise ErrorDeEjecucion(f"Prometheus no responde: {type(e).__name__}") from e
+    if cuerpo.get("status") != "success":
+        raise ErrorDeEjecucion("Prometheus rechazo la consulta")
+    series = cuerpo["data"]["result"]
+    return max((int(float(s["value"][1])) for s in series), default=0)
+
+
+def promql_de(regla, config):
+    """La consulta de la regla. `@servicios_esperados` es una serie por servicio que tiene que existir, este o no en Prometheus."""
+    if "@servicios_esperados" not in regla["detector"]:
+        return regla["detector"]
+    series = [f'label_replace(vector(1), "service_name", "{e.replace("_", "-")}", "", "")' for e in config["outbox"]["esquemas"]]
+    return regla["detector"].replace("@servicios_esperados", " or ".join(series))
+
+
+def contar(psql, prometheus, regla, config, parametros):
+    """El conteo del detector, contra la fuente de la regla."""
+    if regla.get("fuente") != "prometheus":
+        return int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
+    try:
+        return consultar_prometheus(prometheus, promql_de(regla, config), parametros)
+    except ErrorDeEjecucion:
+        if regla.get("sin_fuente_dispara"):
+            return 1
+        raise
+
+
 def destinatarios(psql, rol):
     filas = consultar(
         psql,
@@ -112,14 +162,17 @@ def anotar(ruta, evento):
             f.write(json.dumps(evento, ensure_ascii=False) + "\n")
 
 
-def evaluar(psql, ruta_registro):
+def evaluar(psql, ruta_registro, prometheus=None):
     config = yaml.safe_load(REGLAS.read_text(encoding="utf-8"))
     parametros = {k: str(v) for k, v in config["parametros"].items()}
     previo = leer_registro(ruta_registro)
     disparadas = []
     sin_destinatario = 0
     for regla in config["reglas"]:
-        conteo = int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
+        if regla.get("fuente") == "prometheus" and not prometheus:
+            print(f"[{regla['id']}] {regla['nombre']}: sin evaluar (falta --prometheus)")
+            continue
+        conteo = contar(psql, prometheus, regla, config, parametros)
         abierta = previo.get(regla["id"], {}).get("tipo") == "alarma_disparada"
         if conteo == 0:
             if abierta:
@@ -133,7 +186,7 @@ def evaluar(psql, ruta_registro):
                 print(f"[{regla['id']}] {regla['nombre']}: en orden")
             continue
 
-        evidencia = consultar(psql, sql_de(regla, "evidencia", config), parametros)
+        evidencia = consultar(psql, sql_de(regla, "evidencia", config), parametros) if "evidencia" in regla else []
         nivel, quienes = "responsable", destinatarios(psql, regla["responsable_rol"])
         if not quienes:
             nivel, quienes = "escalamiento", destinatarios(psql, regla["escalamiento_rol"])
@@ -169,9 +222,18 @@ def main():
     ap.add_argument("--psql", required=True, help="comando psql completo, p. ej. 'docker exec -i CT psql -U u -d d'")
     ap.add_argument("--registro", help="archivo JSON-por-linea donde queda constancia de cada alarma")
     ap.add_argument("--json", action="store_true", help="ademas, imprime las alarmas disparadas como JSON")
+    ap.add_argument("--prometheus", default=os.environ.get("PROMETHEUS_URL"), help="URL de Prometheus para las reglas por metricas")
+    ap.add_argument("--continuo", type=int, metavar="SEGUNDOS", help="evalua y avisa cada tantos segundos, sin terminar")
+    ap.add_argument("--estado", default="/estado", help="carpeta donde el modo continuo guarda que ya aviso")
     args = ap.parse_args()
+    if args.continuo:
+        import avisos
+        try:
+            return avisos.correr(args.psql, args.prometheus, args.continuo, pathlib.Path(args.estado))
+        except KeyboardInterrupt:  # la imagen base (postgres) para sus contenedores con SIGINT
+            return 0
     try:
-        config, disparadas, sin_destinatario = evaluar(args.psql, args.registro)
+        config, disparadas, sin_destinatario = evaluar(args.psql, args.registro, args.prometheus)
     except ErrorDeEjecucion as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
