@@ -109,7 +109,7 @@ class AportesControllerWebTest {
         @Test
         @DisplayName("201 cuando el cobro se acredita ahora")
         void cobroNuevo() throws Exception {
-            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                     .thenReturn(salida(true));
 
             cobrar().andExpect(status().isCreated())
@@ -122,7 +122,7 @@ class AportesControllerWebTest {
         @Test
         @DisplayName("200 cuando el reintento devuelve el pago que ya existia — no 201 ni 409")
         void reintento() throws Exception {
-            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                     .thenReturn(salida(false));
 
             cobrar().andExpect(status().isOk())
@@ -133,12 +133,12 @@ class AportesControllerWebTest {
         @Test
         @DisplayName("la clave de idempotencia de la CABECERA es la que llega al caso de uso")
         void laClaveViajaEntera() throws Exception {
-            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                     .thenReturn(salida(true));
 
             cobrar().andExpect(status().isCreated());
 
-            verify(conSaldo).pagar(eq(CLAVE), eq(OBLIGACION), any(), eq(true), any(), any());
+            verify(conSaldo).pagar(eq(CLAVE), eq(OBLIGACION), any(), eq(true), any(), any(), any());
 
             // Si la clave se perdiera o se reescribiera en la pagina, el caso de uso
             // trataria cada reintento como un cobro nuevo — y el participante pagaria
@@ -166,7 +166,7 @@ class AportesControllerWebTest {
             cobrar().andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU21-06"));
             org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any());
+                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any());
         }
 
         @Test
@@ -177,7 +177,7 @@ class AportesControllerWebTest {
             cobrar().andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU21-07"));
             org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any());
+                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any());
         }
 
         @Test
@@ -186,13 +186,14 @@ class AportesControllerWebTest {
             when(grupos.admisibilidad(DUENO, PERIODO))
                     .thenReturn(java.util.Optional.of(
                             new bo.aportaya.aportes.aplicacion.HechosDeGrupos.Admisibilidad(true, false)));
-            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                     .thenThrow(new ErrorDeNegocio(CodigoError.de(21, 4), "El periodo ya se cerro."));
 
             cobrar().andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU21-04"));
             // El periodo cerrado llega como false: el caso de uso es quien lo rechaza.
-            org.mockito.Mockito.verify(conSaldo).pagar(eq(CLAVE), eq(OBLIGACION), any(), eq(false), any(), any());
+            org.mockito.Mockito.verify(conSaldo)
+                    .pagar(eq(CLAVE), eq(OBLIGACION), any(), eq(false), any(), any(), any());
         }
 
         @Test
@@ -202,13 +203,13 @@ class AportesControllerWebTest {
             cobrar().andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU21-01"));
             org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any());
+                    .pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any());
         }
 
         @Test
         @DisplayName("422: la regla del caso de uso sale con su codigo y sin filtrar nada")
         void reglaDeNegocio() throws Exception {
-            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+            when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                     .thenThrow(new ErrorDeNegocio(
                             CodigoError.de(21, 3),
                             "El aporte no cubre la obligacion.",

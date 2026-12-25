@@ -1,8 +1,22 @@
 package bo.aportaya.aportes;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
+import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
+import bo.aportaya.aportes.aplicacion.PertenenciaDelParticipante;
+import bo.aportaya.aportes.dominio.SegundoFactorDePago;
+import bo.aportaya.aportes.infraestructura.EstadoDelParticipanteRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -61,5 +75,45 @@ class CU21PagoAutomaticoRechazosTest extends BaseDePagoAutomatico {
 
         grupos.abierto = true;
         assertThat(correr().pedidas()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · en la espera tras recuperar la clave, lo encendido antes se sigue cobrando; encender otro grupo no vale y ahí no se cobra")
+    void enLaEsperaSoloLoDeAntes() {
+        UUID persona = fixtura.usuario();
+        var deAntes = encendida(persona, 0);
+        var otro = encendida(persona, 0);
+        fijar(otro.participanteId(), false, persona);
+        var tx = transaccion.getTransactionManager();
+        var datos = new Datos(dsl);
+        var preferencia = new PagoAutomaticoDeLaPersona(
+                datos,
+                new PagoAutomaticoRepositorio(),
+                new PertenenciaDelParticipante(
+                        datos,
+                        tx,
+                        new EstadoDelParticipanteRepositorio(),
+                        new ObligacionRepositorio(),
+                        new PagoRepositorio(),
+                        (participante, periodo) -> Optional.of(new HechosDeGrupos.Admisibilidad(true, true))),
+                grupos,
+                tx,
+                new ConfirmacionDePago(
+                        (usuario, evidencia, acto) -> Optional.of(new SegundoFactorDePago.Confirmacion(
+                                Instant.now().plusSeconds(60), Optional.of(Instant.now()))),
+                        true,
+                        new SimpleMeterRegistry()));
+
+        assertThatThrownBy(() -> preferencia.fijar(
+                        otro.participanteId(),
+                        true,
+                        Optional.of(new ConfirmacionDePago.Presentada(UUID.randomUUID(), "vale")),
+                        contextoDe(persona)))
+                .hasMessageContaining("no vale");
+
+        assertThat(correr().pedidas()).isEqualTo(1);
+        assertThat(pagos(deAntes.id())).isEqualTo(1);
+        assertThat(pagos(otro.id())).isZero();
     }
 }

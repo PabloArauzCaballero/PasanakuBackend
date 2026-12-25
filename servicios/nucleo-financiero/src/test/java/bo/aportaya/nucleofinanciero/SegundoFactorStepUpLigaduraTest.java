@@ -75,8 +75,8 @@ class SegundoFactorStepUpLigaduraTest extends BaseDeBilletera {
                 .path("vectoresPorProposito");
         int mios = 0;
         for (JsonNode v : vectores) {
-            // Los dirigidos a aportes no los verifica este servicio: su mitad es LigaduraDePagoTest.
-            if (v.path("audiencia").asText("").equals("aportaya-aportes")) {
+            // Los que dicen otra audiencia los verifica otro servicio: su mitad del pacto se prueba alla.
+            if (v.hasNonNull("audiencia")) {
                 continue;
             }
             mios++;

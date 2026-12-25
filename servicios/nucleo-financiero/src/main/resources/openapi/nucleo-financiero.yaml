@@ -57,7 +57,7 @@ info:
 
 
     3.2.0 (2026-12-25) · COMPRAR EN EL MERCADO ENTRE PERSONAS PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). `retenerSaldo` con
-    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.11.0 con `proposito`
+    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.15.0 con `proposito`
     COMPRA_EN_MERCADO y `ligadura` con `instrumentoDestinoId` = la oferta (`referenciaId`, ahora obligatoria con ese motivo) y
     `claveIdempotencia` = la `Idempotency-Key` de la retencion. Sin ella AP-CU13-12; si no vale, AP-CU13-13; no se aparta nada.
     Repetir la misma clave devuelve la misma retencion. Ningun cliente usaba ese motivo; no tiene interruptor.

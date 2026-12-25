@@ -155,6 +155,7 @@ public class CU04StepUp {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
+        EsperaTrasRecuperarClave.exigirCumplida(datos, accesos, proposito, enfriamientoDelFactor, reloj.ahora(), ctx);
         if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
@@ -238,6 +239,9 @@ public class CU04StepUp {
                                 dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
+        // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
+        var recuperada = EsperaTrasRecuperarClave.exigirCumplida(
+                datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
@@ -249,7 +253,8 @@ public class CU04StepUp {
                 vigenciaDeLaEvidencia,
                 LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
-                a.huellaDeLigadura());
+                a.huellaDeLigadura(),
+                recuperada);
         UUID jti = jtiDe(emitida.token());
         if (AtaduraDeEvidencia.PROPOSITO.equals(a.proposito())) {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla

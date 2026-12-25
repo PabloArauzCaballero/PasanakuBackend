@@ -14,9 +14,9 @@
 #   AP-CU21-02  MONTO_NO_COINCIDE     · el monto no cuadra con lo que se debe
 #   AP-CU21-03  SALDO_INSUFICIENTE    · no alcanza para el pendiente; se le pregunta a nucleo-financiero ANTES de cobrar
 #   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
-#   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
-#   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
-#   AP-CU21-17  GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite
+#   AP-CU21-13  CONFIRMACION_REQUERIDA · falta el segundo factor (4.0.0)
+#   AP-CU21-14  CONFIRMACION_INVALIDA  · el segundo factor no vale para esto (4.0.0)
+#   AP-CU21-17  GRUPO_POSTERIOR_A_LA_CLAVE · en la espera tras recuperar la clave, la cuota de un grupo al que entro despues (4.0.0)
 #   AP-CU21-18  PAGO_EN_PROCESO        · esa cuota ya tiene un pago esperando el debito (3.0.0)
 #   AP-CU21-19  SALDO_COMPROMETIDO     · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)
 #   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
@@ -82,14 +82,15 @@ info:
 
     4.0.0 (2026-12-25) · PAGAR LA CUOTA CON SALDO PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
     98.1.3), por eso major: `pagarCuotaConSaldo` sin confirmacion se rechaza (AP-CU21-13) y no cobra nada. COMO SE CONFIRMA: desafio
-    de identidad 2.11.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
+    de identidad 2.15.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
     `instrumentoDestinoId` = la obligacion, `monto` = su pendiente, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago.
     Vencida, de otra persona, otro acto, otra obligacion, otro importe u otra clave: AP-CU21-14; si cambio el pendiente, hay que
     volver a leer la cuota y confirmar de nuevo. Repetir un pago hecho con la misma clave devuelve el original sin pedirla. El
     pago automatico no la pide en cada cuota: ENCENDERLO (`fijarMiPagoAutomatico`) la pide una vez, con `proposito`
-    PAGO_AUTOMATICO; apagarlo no. CONVIVENCIA: solo en perfiles de prueba,
+    PAGO_AUTOMATICO; apagarlo no. TRAS RECUPERAR LA CLAVE: durante la espera de 24 horas se paga la cuota de un grupo en el que la
+    persona ya estaba; la de uno al que entro despues, o si no se puede saber, es 422 AP-CU21-17 y no se cobra. CONVIVENCIA: solo en perfiles de prueba,
     `CUOTA_EXIGIR_SEGUNDO_FACTOR=false` admite que falte mientras se actualiza la app; en produccion ese valor impide arrancar.
-    ORDEN DE DESPLIEGUE: base, identidad 2.11.0, aportes, app. Consumidor: app movil.
+    ORDEN DE DESPLIEGUE: base, grupos 3.1.0, identidad 2.15.0, aportes, app. Consumidor: app movil.
 
 
     3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es
@@ -192,6 +193,7 @@ paths:
         # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
         # AP-CU21-13 falta la confirmacion · AP-CU21-14 la confirmacion no vale para este pago
+        # AP-CU21-17 GRUPO_POSTERIOR_A_LA_CLAVE: recupero su clave hace menos de 24 horas y entro despues a ese grupo
         # AP-CU21-03 SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago
         # AP-CU21-18 PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco
 

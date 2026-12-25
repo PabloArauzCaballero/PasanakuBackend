@@ -32,6 +32,8 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
     /** Lo que dice la evidencia: cuando confirmo la persona. La firma se prueba en {@link CU21CuotaConfirmadaTest}. */
     private Instant confirmadoEn = Instant.now().plusSeconds(60);
 
+    private Optional<Instant> recuperada = Optional.empty();
+
     @BeforeEach
     void armarPreferencia() {
         preferencia = preferencia(CONECTADO);
@@ -45,8 +47,10 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
                 ajenos,
                 transaccionesDelServicio,
                 new ConfirmacionDePago(
-                        (usuario, evidencia, acto) ->
-                                "vale".equals(evidencia) ? Optional.of(confirmadoEn) : Optional.empty(),
+                        (usuario, evidencia, acto) -> "vale".equals(evidencia)
+                                ? Optional.of(new bo.aportaya.aportes.dominio.SegundoFactorDePago.Confirmacion(
+                                        confirmadoEn, recuperada))
+                                : Optional.empty(),
                         true,
                         new SimpleMeterRegistry()));
     }
@@ -212,5 +216,26 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
         assertThat(preferencia.ver(participante, como(nueva))).contains(false);
         assertThatThrownBy(() -> preferencia.fijar(participante, true, Optional.empty(), como(nueva)))
                 .hasMessageContaining("segundo factor");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza encenderlo en la espera tras recuperar la clave (AP-CU21-14); el que ya estaba, sigue y se apaga")
+    void enLaEsperaSoloSeApaga() {
+        Caso c = caso();
+        UUID mia = c.primera().participanteId();
+        preferencia.fijar(mia, true, CONFIRMADA, como(c.usuario()));
+
+        recuperada = Optional.of(Instant.now().minusSeconds(60));
+
+        assertThat(preferencia.ver(mia, como(c.usuario())))
+                .as("sigue encendido")
+                .contains(true);
+        assertThat(preferencia.fijar(mia, false, Optional.empty(), como(c.usuario())))
+                .contains(false);
+        confirmadoEn = Instant.now().plusSeconds(60);
+        assertThatThrownBy(() -> preferencia.fijar(mia, true, CONFIRMADA, como(c.usuario())))
+                .hasMessageContaining("no vale");
+        assertThat(preferencia.ver(mia, como(c.usuario()))).contains(false);
     }
 }

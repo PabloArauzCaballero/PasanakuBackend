@@ -27,6 +27,9 @@ class SegundoFactorDePagoPorJwt implements SegundoFactorDePago {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(SegundoFactorDePagoPorJwt.class);
 
+    /** Segundos desde 1970; {@code identidad} lo pone solo durante la espera que sigue a recuperar la clave. */
+    private static final String CLAVE_RECUPERADA_EN = "claveRecuperadaEn";
+
     private final JwtDecoder decodificador;
 
     SegundoFactorDePagoPorJwt(JwtDecoder decodificador) {
@@ -34,7 +37,7 @@ class SegundoFactorDePagoPorJwt implements SegundoFactorDePago {
     }
 
     @Override
-    public Optional<Instant> confirmadoEn(UUID usuarioId, String evidencia, LigaduraDePago acto) {
+    public Optional<Confirmacion> confirmacion(UUID usuarioId, String evidencia, LigaduraDePago acto) {
         Jwt jwt;
         try {
             jwt = decodificador.decode(evidencia);
@@ -53,6 +56,20 @@ class SegundoFactorDePagoPorJwt implements SegundoFactorDePago {
                 && ligada != null
                 && MessageDigest.isEqual(
                         ligada.getBytes(StandardCharsets.UTF_8), acto.huella().getBytes(StandardCharsets.UTF_8));
-        return vale ? Optional.ofNullable(jwt.getIssuedAt()) : Optional.empty();
+        if (!vale || jwt.getIssuedAt() == null) {
+            return Optional.empty();
+        }
+        Object recuperada = jwt.getClaim(CLAVE_RECUPERADA_EN);
+        if (recuperada == null) {
+            return Optional.of(new Confirmacion(jwt.getIssuedAt(), Optional.empty()));
+        }
+        // Esta, pero no se entiende: no se la puede tratar como si no estuviera, porque es lo que frena un robo de
+        // cuenta.
+        if (!(recuperada instanceof Long || recuperada instanceof Integer) || ((Number) recuperada).longValue() <= 0) {
+            BITACORA.warn("Confirmacion rechazada: la marca de recuperacion es ilegible");
+            return Optional.empty();
+        }
+        return Optional.of(new Confirmacion(
+                jwt.getIssuedAt(), Optional.of(Instant.ofEpochSecond(((Number) recuperada).longValue()))));
     }
 }

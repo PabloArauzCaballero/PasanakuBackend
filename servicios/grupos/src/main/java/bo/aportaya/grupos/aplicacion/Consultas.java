@@ -202,8 +202,9 @@ public class Consultas {
     /** La admisibilidad de un pago: de quien es el participante y si el periodo sigue abierto. */
     @Transactional(readOnly = true)
     public Admisibilidad admisibilidadDePago(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
-        boolean esMio =
-                datos.conContexto(ctx, dsl -> consultas.esElParticipanteDe(dsl, participanteId, ctx.usuarioId()));
+        Optional<java.time.OffsetDateTime> desde =
+                datos.conContexto(ctx, dsl -> consultas.participaDesde(dsl, participanteId, ctx.usuarioId()));
+        boolean esMio = desde.isPresent();
         // El estado del periodo no es dato de nadie: se lee con rol de sistema y solo sale un booleano.
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
@@ -214,11 +215,18 @@ public class Consultas {
                 ? datos.conContexto(interno, dsl -> consultas.rotuloDelPeriodo(dsl, periodoId, participanteId))
                         .map(r -> new Rotulo(r.grupoNombre(), r.periodoNumero()))
                 : Optional.empty();
-        return new Admisibilidad(esMio, abierto, rotulo);
+        return new Admisibilidad(esMio, abierto, rotulo, desde);
     }
 
-    /** {@code rotulo} vacio si no es del titular o el periodo no es de su grupo (B-58). */
-    public record Admisibilidad(boolean esDelUsuario, boolean periodoAbierto, Optional<Rotulo> rotulo) {}
+    /**
+     * {@code rotulo} vacio si no es del titular o el periodo no es de su grupo (B-58). {@code participaDesde}, solo al
+     * titular: tras recuperar la clave aportes solo cobra la cuota de un grupo en el que ya estaba (CU-09 §5).
+     */
+    public record Admisibilidad(
+            boolean esDelUsuario,
+            boolean periodoAbierto,
+            Optional<Rotulo> rotulo,
+            Optional<java.time.OffsetDateTime> participaDesde) {}
 
     /** El nombre del grupo y el numero del periodo que se informan a aportes (B-58). */
     public record Rotulo(String grupoNombre, int periodoNumero) {}

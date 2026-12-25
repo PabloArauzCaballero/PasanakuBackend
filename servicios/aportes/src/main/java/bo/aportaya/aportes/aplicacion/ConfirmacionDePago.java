@@ -50,8 +50,47 @@ public class ConfirmacionDePago {
         }
     }
 
+    /**
+     * La cuota se puede pagar en la espera que sigue a recuperar la clave, si la persona ya estaba en ese grupo: si no, caeria en
+     * mora. En uno al que entro despues, no: quien tomo la cuenta podria meterla en un grupo suyo y pagarse. Sin la fecha, tampoco.
+     */
+    void exigirParaLaCuota(
+            UUID obligacionId,
+            Dinero importe,
+            String clave,
+            Optional<Presentada> presentada,
+            Optional<Instant> participaDesde,
+            ContextoSesion ctx) {
+        var recuperada = confirmar(ActoConfirmado.PAGO_CUOTA, obligacionId, importe, clave, presentada, ctx)
+                .flatMap(SegundoFactorDePago.Confirmacion::claveRecuperadaEn);
+        if (recuperada.isPresent()
+                && participaDesde.filter(d -> d.isBefore(recuperada.get())).isEmpty()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 17),
+                    "Recuperaste tu clave hace poco, y a este grupo entraste despues o no pudimos comprobarlo. Vas a poder"
+                            + " pagar cuando termine la espera de 24 horas. No se te cobro nada.");
+        }
+    }
+
     /** @return cuando se confirmo; vacio si falta y el interruptor lo perdona. */
     Optional<Instant> exigir(
+            ActoConfirmado acto,
+            UUID destino,
+            Dinero importe,
+            String clave,
+            Optional<Presentada> presentada,
+            ContextoSesion ctx) {
+        var confirmada = confirmar(acto, destino, importe, clave, presentada, ctx);
+        // identidad no firma esto durante la espera; si igual llegara, no vale.
+        if (confirmada
+                .flatMap(SegundoFactorDePago.Confirmacion::claveRecuperadaEn)
+                .isPresent()) {
+            throw noVale();
+        }
+        return confirmada.map(SegundoFactorDePago.Confirmacion::cuando);
+    }
+
+    private Optional<SegundoFactorDePago.Confirmacion> confirmar(
             ActoConfirmado acto,
             UUID destino,
             Dinero importe,
@@ -71,7 +110,7 @@ public class ConfirmacionDePago {
         }
         var ligadura = new LigaduraDePago(acto, p.cuentaBilleteraId(), destino, importe, clave);
         return Optional.of(segundoFactor
-                .confirmadoEn(ctx.usuarioId(), p.evidenciaMfa(), ligadura)
+                .confirmacion(ctx.usuarioId(), p.evidenciaMfa(), ligadura)
                 .orElseThrow(ConfirmacionDePago::noVale));
     }
 
