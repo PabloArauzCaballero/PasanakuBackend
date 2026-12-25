@@ -2,9 +2,9 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador;
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador.Situacion;
 import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
-import bo.aportaya.identidad.aplicacion.InvitacionDeOperador;
-import bo.aportaya.identidad.aplicacion.InvitacionDeOperador.Situacion;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -28,7 +28,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
         assertThat(estado.ultima().orElseThrow().destinoEnmascarado()).startsWith("o***@");
 
         UUID fallido = recienDadoDeAlta("+59176197002");
-        InvitacionDeOperador conProveedorCaido = conProveedorCaido();
+        CU197InvitacionDeOperador conProveedorCaido = conProveedorCaido();
         assertThat(consultar(conProveedorCaido, fallido).situacion()).isEqualTo(Situacion.SIN_INVITACION);
         reenviar(conProveedorCaido, fallido);
         assertThat(consultar(conProveedorCaido, fallido).situacion()).isEqualTo(Situacion.SIN_CONFIRMAR);
@@ -108,12 +108,12 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
         return usuario;
     }
 
-    private InvitacionDeOperador.Estado consultar(InvitacionDeOperador servicio, UUID usuario) {
+    private CU197InvitacionDeOperador.Estado consultar(CU197InvitacionDeOperador servicio, UUID usuario) {
         return comoServicio(() -> servicio.consultar(usuario, comoOperador(UUID.randomUUID())))
                 .orElseThrow();
     }
 
-    private void reenviar(InvitacionDeOperador servicio, UUID usuario) {
+    private void reenviar(CU197InvitacionDeOperador servicio, UUID usuario) {
         comoServicio(() -> servicio.reenviar(
                 usuario, "No le llegó el correo", comoOperador(UUID.randomUUID()), "127.0.0.1", "prueba"));
     }
@@ -124,7 +124,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
                 usuario);
     }
 
-    private InvitacionDeOperador conProveedorCaido() {
+    private CU197InvitacionDeOperador conProveedorCaido() {
         Datos datos = new Datos(dsl);
         var emisorCaido = new EmisorDeInvitaciones(
                 PiezasDeOperador.tokens(),
@@ -136,7 +136,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,
                 "https://backoffice.ejemplo.test");
-        return new InvitacionDeOperador(
+        return new CU197InvitacionDeOperador(
                 datos, new InvitacionesDeOperadorRepositorio(), emisorCaido, Reloj.delSistema());
     }
 }

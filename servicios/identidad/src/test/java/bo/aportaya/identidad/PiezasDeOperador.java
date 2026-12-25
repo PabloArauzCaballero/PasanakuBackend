@@ -1,9 +1,11 @@
 package bo.aportaya.identidad;
 
-import bo.aportaya.identidad.aplicacion.AccesoDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
+import bo.aportaya.identidad.aplicacion.CU194AccesoDeOperador;
 import bo.aportaya.identidad.aplicacion.CodigosDeRespaldo;
+import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.RegistroDeEnvios;
+import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.CodigosDeRespaldoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
@@ -43,8 +45,8 @@ public final class PiezasDeOperador {
                 bitacora());
     }
 
-    public static AccesoDeOperador acceso() {
-        return new AccesoDeOperador(
+    public static CU194AccesoDeOperador acceso() {
+        return new CU194AccesoDeOperador(
                 new FactorTotpRepositorio(),
                 correos(),
                 tokens(),
@@ -55,6 +57,19 @@ public final class PiezasDeOperador {
 
     public static RegistroDeEnvios envios(Datos datos, PlatformTransactionManager gestor) {
         return new RegistroDeEnvios(datos, tokens(), Reloj.delSistema(), gestor);
+    }
+
+    /** El emisor de invitaciones como en un entorno desplegado: URL https obligatoria. */
+    public static EmisorDeInvitaciones emisor(
+            TokensDeCuentaRepositorio tokens, CorreoDeCuenta correo, Datos datos, PlatformTransactionManager gestor) {
+        return new EmisorDeInvitaciones(
+                tokens,
+                correo,
+                bitacora(),
+                Reloj.delSistema(),
+                envios(datos, gestor),
+                false,
+                "https://backoffice.ejemplo.test");
     }
 
     static BitacoraDeCuenta bitacora() {

@@ -1,6 +1,7 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +22,11 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
 
         assertThatThrownByAprobar(solicitud, comoOperador(usuario));
         assertThat(sesionesVivasDe(usuario)).isEqualTo(2);
+        assertThatThrownBy(() -> dsl.execute(
+                        "UPDATE identidad.solicitud_recuperacion_acceso SET decidida_por = usuario_id WHERE id = ?",
+                        solicitud))
+                .as("R-SEG-16: la base tampoco deja que el titular decida su pedido")
+                .hasMessageContaining("ck_recuperacion_no_autoaprobada");
 
         aprobar(solicitud);
 
@@ -97,7 +103,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
     }
 
     private void aprobar(UUID solicitud) {
-        UUID aprobador = fixtura.usuario("+59179"
+        UUID aprobador = operadorConClaveInutilizable("+59179"
                 + (100000 + java.util.concurrent.ThreadLocalRandom.current().nextInt(900000)));
         comoServicio(() -> recuperaciones.aprobar(
                 solicitud, "Verifiqué su identidad en persona", "evidencia", comoOperador(aprobador)));

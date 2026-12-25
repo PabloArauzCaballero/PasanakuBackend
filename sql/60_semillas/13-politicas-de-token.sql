@@ -45,3 +45,8 @@ INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intent
   ('REINSCRIPCION_FACTOR', 86400, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-11-24T00:00:00-04:00'),
   ('INVITACION_SOCIO', 259200, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-12-05T00:00:00-04:00')
 ON CONFLICT (proposito, vigente_desde) DO NOTHING;
+
+-- CU-194 (ADR-092): permiso para activar el primer autenticador desde el ingreso, después de comprobar la clave y un código del correo. Diez minutos, un solo uso, opaco. NIST SP 800-63B-4 limita a 10 minutos y a un uso los códigos para vincular un autenticador; el plazo es parámetro a confirmar con seguridad.
+INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia, canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde) VALUES
+  ('ENROLAMIENTO_FACTOR', 600, 32, 5, 0, 0, 20, 'RESPUESTA_HTTPS', FALSE, TRUE, '2026-12-25T00:00:00-04:00')
+ON CONFLICT (proposito, vigente_desde) DO NOTHING;

@@ -2,7 +2,6 @@ package bo.aportaya.identidad.socios;
 
 import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
-import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
@@ -132,14 +131,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
         correo = new CorreoEnMemoria();
-        var emisor = new EmisorDeInvitaciones(
-                tokens,
-                correo,
-                bitacora,
-                Reloj.delSistema(),
-                PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
-                false,
-                "https://backoffice.ejemplo.invalid");
+        var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,

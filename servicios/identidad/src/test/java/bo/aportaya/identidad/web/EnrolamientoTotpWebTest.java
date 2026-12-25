@@ -50,7 +50,7 @@ class EnrolamientoTotpWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.RegenerarRespaldos regenerarRespaldos;
+    private bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos regenerarRespaldos;
 
     @MockitoBean
     private RenovarSesion renovarSesion;

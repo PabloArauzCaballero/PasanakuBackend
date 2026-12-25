@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.InvitacionEmitida;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,13 +12,6 @@ import org.springframework.stereotype.Component;
 public class InvitacionesDeOperadorRepositorio {
 
     private static final String PROPOSITO = "INVITACION_OPERADOR";
-
-    public record Ultima(
-            String estado,
-            String destinoEnmascarado,
-            OffsetDateTime emitidaEn,
-            OffsetDateTime enviadaEn,
-            OffsetDateTime venceEn) {}
 
     public record Operador(UUID usuarioId, String estado, boolean conClave) {}
 
@@ -38,7 +32,7 @@ public class InvitacionesDeOperadorRepositorio {
                         Boolean.TRUE.equals(f.get("con_clave", Boolean.class))));
     }
 
-    public Optional<Ultima> ultima(DSLContext dsl, UUID usuarioId) {
+    public Optional<InvitacionEmitida> ultima(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional(
                         """
                         SELECT estado, destino_enmascarado, emitido_en, enviado_en, expira_en
@@ -47,7 +41,7 @@ public class InvitacionesDeOperadorRepositorio {
                         """,
                         usuarioId,
                         PROPOSITO)
-                .map(f -> new Ultima(
+                .map(f -> new InvitacionEmitida(
                         f.get("estado", String.class),
                         f.get("destino_enmascarado", String.class),
                         f.get("emitido_en", OffsetDateTime.class),

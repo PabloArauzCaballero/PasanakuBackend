@@ -1,11 +1,11 @@
 package bo.aportaya.identidad;
 
 import bo.aportaya.identidad.aplicacion.CU04Autenticar;
+import bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos;
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
 import bo.aportaya.identidad.aplicacion.IntentosDeRotacionTotp;
-import bo.aportaya.identidad.aplicacion.InvitacionDeOperador;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
-import bo.aportaya.identidad.aplicacion.RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
@@ -48,8 +48,8 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
     protected DesafioPorTipo desafio;
     protected bo.aportaya.identidad.aplicacion.EnrolarTotp enrolar;
     protected RotarTotp rotar;
-    protected RegenerarRespaldos regenerar;
-    protected InvitacionDeOperador invitacion;
+    protected CU195RegenerarRespaldos regenerar;
+    protected CU197InvitacionDeOperador invitacion;
 
     @BeforeEach
     void armarAcceso() {
@@ -98,15 +98,15 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
                 PiezasDeOperador.respaldos());
         rotar = new RotarTotp(
                 datos, factores, new AccesoRepositorio(), intentos, enrolar, Reloj.delSistema(), Duration.ofHours(24));
-        regenerar = new RegenerarRespaldos(
+        regenerar = new CU195RegenerarRespaldos(
                 datos,
                 factores,
                 intentos,
                 PiezasDeOperador.respaldos(),
                 PiezasDeOperador.bitacora(),
                 Reloj.delSistema());
-        invitacion =
-                new InvitacionDeOperador(datos, new InvitacionesDeOperadorRepositorio(), emisor, Reloj.delSistema());
+        invitacion = new CU197InvitacionDeOperador(
+                datos, new InvitacionesDeOperadorRepositorio(), emisor, Reloj.delSistema());
     }
 
     protected <T> T comoServicio(Supplier<T> acto) {

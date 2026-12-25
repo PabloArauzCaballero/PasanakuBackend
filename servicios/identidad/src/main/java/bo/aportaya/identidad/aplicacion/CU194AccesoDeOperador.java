@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * (CU-195) y frenar una recuperacion ajena cuando el dueno demuestra que conserva su telefono (CU-196).
  */
 @Component
-public class AccesoDeOperador {
+public class CU194AccesoDeOperador {
 
     private static final String CORREO = "CORREO";
 
@@ -33,7 +33,7 @@ public class AccesoDeOperador {
     private final CodigosDeRespaldo respaldos;
     private final BitacoraDeCuenta bitacora;
 
-    public AccesoDeOperador(
+    public CU194AccesoDeOperador(
             FactorTotpRepositorio factores,
             CorreoDeAccesoRepositorio correos,
             TokensDeCuentaRepositorio tokens,

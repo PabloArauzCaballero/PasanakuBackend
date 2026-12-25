@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * de respaldo: quien encontro la hoja con los codigos no puede fabricarse un juego nuevo. Los anteriores dejan de servir.
  */
 @Service
-public class RegenerarRespaldos {
+public class CU195RegenerarRespaldos {
 
     private final Datos datos;
     private final FactorTotpRepositorio factores;
@@ -28,7 +28,7 @@ public class RegenerarRespaldos {
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
 
-    public RegenerarRespaldos(
+    public CU195RegenerarRespaldos(
             Datos datos,
             FactorTotpRepositorio factores,
             IntentosDeRotacionTotp intentos,

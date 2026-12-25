@@ -1,6 +1,7 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
@@ -31,6 +32,9 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
         assertThat(segundo.usuarioId()).isEmpty();
         assertThat(segundo.sesionId()).isEmpty();
         assertThat(sesionesVivasDe(usuario)).isZero();
+        assertThatThrownBy(() -> fixtura.sesionAbierta(usuario))
+                .as("la base tampoco la deja abrir")
+                .hasMessageContaining("R-SEG-10");
         assertThat(contar(
                         "SELECT count(*) FROM identidad.token_verificacion WHERE usuario_id = ? AND hash_token = ?",
                         usuario,

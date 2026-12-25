@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -35,7 +36,9 @@ public class SembrarOperadores {
     public enum Resultado {
         INVITADO,
         YA_EXISTIA,
-        REINTENTADO
+        REINTENTADO,
+        /** Se le emitio la invitacion, pero el proveedor no acepto el correo. */
+        CORREO_NO_SALIO
     }
 
     private static final String MOTIVO = "Siembra de operadores desde la lista del entorno";
@@ -71,18 +74,41 @@ public class SembrarOperadores {
         var ctx = ContextoSesion.deSistema(
                 SiembraDeOperadoresRepositorio.OTORGANTE,
                 new Traza(UUID.randomUUID().toString()));
-        var roles = transaccion.execute(e -> datos.conContexto(ctx, siembra::rolesInternos));
+        var roles = rolesInternos(ctx);
         var lista = ListaDeSiembra.leer(texto, roles.stream().map(Rol::codigo).toList());
         Map<Resultado, Integer> cuentas = new EnumMap<>(Resultado.class);
         for (Rol rol : roles) {
             String correo = lista.get(rol.codigo());
             if (correo != null) {
-                Resultado resultado =
-                        transaccion.execute(e -> datos.conContexto(ctx, dsl -> sembrar(dsl, rol, correo, ctx)));
-                cuentas.merge(resultado, 1, Integer::sum);
+                cuentas.merge(enSuTransaccion(rol, correo, ctx), 1, Integer::sum);
             }
         }
         return cuentas;
+    }
+
+    private List<Rol> rolesInternos(ContextoSesion ctx) {
+        return transaccion.execute(e -> datos.conContexto(ctx, siembra::rolesInternos));
+    }
+
+    private Resultado enSuTransaccion(Rol rol, String correo, ContextoSesion ctx) {
+        Resultado resultado = transaccion.execute(e -> datos.conContexto(ctx, dsl -> sembrar(dsl, rol, correo, ctx)));
+        // El correo sale despues de ese commit: recien ahora se sabe si el proveedor lo acepto.
+        boolean quedoSinSalir = resultado != Resultado.YA_EXISTIA
+                && transaccion.execute(e -> datos.conContexto(ctx, dsl -> nuncaSalio(dsl, correo)));
+        return quedoSinSalir ? Resultado.CORREO_NO_SALIO : resultado;
+    }
+
+    private boolean nuncaSalio(DSLContext dsl, String correo) {
+        return siembra.porCorreo(dsl, correo)
+                .filter(usuario -> nuncaSalio(dsl, usuario))
+                .isPresent();
+    }
+
+    private boolean nuncaSalio(DSLContext dsl, UUID usuario) {
+        return invitaciones
+                .ultima(dsl, usuario)
+                .filter(u -> u.enviadaEn() == null && "EMITIDO".equals(u.estado()))
+                .isPresent();
     }
 
     private Resultado sembrar(DSLContext dsl, Rol rol, String correo, ContextoSesion ctx) {
@@ -113,12 +139,8 @@ public class SembrarOperadores {
                 .operador(dsl, usuario)
                 .filter(o -> !o.conClave() && "ACTIVO".equals(o.estado()))
                 .isPresent();
-        boolean nuncaSalio = invitaciones
-                .ultima(dsl, usuario)
-                .filter(u -> u.enviadaEn() == null && "EMITIDO".equals(u.estado()))
-                .isPresent();
         if (!esperaSuInvitacion
-                || !nuncaSalio
+                || !nuncaSalio(dsl, usuario)
                 || invitaciones.esperaHasta(dsl, usuario, ahora).isPresent()) {
             return Resultado.YA_EXISTIA;
         }

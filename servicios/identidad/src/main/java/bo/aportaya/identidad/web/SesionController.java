@@ -1,9 +1,9 @@
 package bo.aportaya.identidad.web;
 
+import bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.CerrarSesion;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
-import bo.aportaya.identidad.aplicacion.RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.identidad.web.generado.SesionApi;
@@ -46,7 +46,7 @@ public class SesionController implements SesionApi {
     private final bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion;
     private final EnrolarTotp enrolarTotp;
     private final RotarTotp rotarTotp;
-    private final RegenerarRespaldos regenerarRespaldos;
+    private final CU195RegenerarRespaldos regenerarRespaldos;
 
     public SesionController(
             RenovarSesion refresco,
@@ -58,7 +58,7 @@ public class SesionController implements SesionApi {
             bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
             EnrolarTotp enrolarTotp,
             RotarTotp rotarTotp,
-            RegenerarRespaldos regenerarRespaldos) {
+            CU195RegenerarRespaldos regenerarRespaldos) {
         this.refresco = refresco;
         this.acceso = acceso;
         this.cookie = cookie;

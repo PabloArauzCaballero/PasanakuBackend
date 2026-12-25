@@ -171,14 +171,14 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP · Cuando ingresa · Entonces AP-CU04-06 y no se manda correo, igual que hoy")
-    void apagadoIgualQueHoy() {
+            "Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP · Cuando ingresa · Entonces solo puede activar su autenticador (AP-CU04-14) y no se abre sesion")
+    void apagadoSoloActivaElAutenticador() {
         Operador op = operadorConCorreo();
 
         ResultadoDeAutenticacion resultado = ingresar(cu04, op, Optional.empty());
 
-        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-06");
-        assertThat(enviadosA(op.correo())).isEmpty();
+        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-14");
+        assertThat(enviadosA(op.correo())).hasSize(1);
         assertThat(sesionesDe(op.id())).isZero();
     }
 

@@ -247,6 +247,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                         .DSL
                         .field("usuario_id")
                         .eq(operador)
+                        .and(org.jooq.impl.DSL.field("tipo").eq("TOTP"))
                         .and(org.jooq.impl.DSL.field("activo").isTrue())
                         .and(org.jooq.impl.DSL.field("confirmado_en").isNotNull()));
     }

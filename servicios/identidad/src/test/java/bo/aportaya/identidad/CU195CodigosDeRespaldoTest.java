@@ -95,7 +95,7 @@ class CU195CodigosDeRespaldoTest extends BaseDeAccesoDeOperador {
                 () -> enrolar.confirmar(nuevo.factorId(), totp(nuevo.semillaBase32()), comoOperador(usuario)));
 
         assertThat(hecho.codigosDeRespaldo()).hasSize(10).doesNotContainAnyElementsOf(viejos);
-        assertThat(factorConfirmadoDe(usuario)).isEqualTo(11);
+        assertThat(factorConfirmadoDe(usuario)).isEqualTo(1);
         assertThat(codigoDe(ingresar(usuario, CLAVE, null, viejos.get(2)))).isEqualTo("AP-CU04-04");
     }
 

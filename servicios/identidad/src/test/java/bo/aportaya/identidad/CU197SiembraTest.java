@@ -64,6 +64,11 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
                         """,
                         "persona+super_admin@" + dominio))
                 .isEqualTo("SUPER_ADMIN");
+        assertThatThrownBy(() -> dsl.execute(
+                        "UPDATE identidad.asignacion_rol SET otorgada_por = usuario_id WHERE usuario_id = (SELECT id FROM identidad.usuario WHERE correo = ?)",
+                        "persona+super_admin@" + dominio))
+                .as("R-SEG-07: nadie se otorga su propio rol; lo otorga la cuenta de la siembra")
+                .hasMessageContaining("ck_asignacion_no_autoasignada");
         assertThat(contar(
                         """
                         SELECT count(*) FROM identidad.usuario u JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
@@ -110,7 +115,7 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
                 PiezasDeOperador.envios(new Datos(dsl), transaccion.getTransactionManager()),
                 false,
                 "https://backoffice.ejemplo.test");
-        assertThat(sembrador(caido).ejecutar(lista)).containsKey(Resultado.INVITADO);
+        assertThat(sembrador(caido).ejecutar(lista)).containsExactlyEntriesOf(Map.of(Resultado.CORREO_NO_SALIO, 1));
         dsl.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = now() - interval '6 minutes' WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE correo LIKE ?)",
                 "%@" + dominio);

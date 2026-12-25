@@ -50,7 +50,7 @@ public class CU04Autenticar {
     private final Outbox outbox;
     private final Reloj reloj;
     private final FactorPorCorreoDeOperador correoDeOperador;
-    private final AccesoDeOperador operador;
+    private final CU194AccesoDeOperador operador;
     private final CierreDeIntento cierre;
 
     private final CredencialSenuelo senuelo;
@@ -65,7 +65,7 @@ public class CU04Autenticar {
             Outbox outbox,
             Reloj reloj,
             FactorPorCorreoDeOperador correoDeOperador,
-            AccesoDeOperador operador) {
+            CU194AccesoDeOperador operador) {
         this.operador = operador;
         this.correoDeOperador = correoDeOperador;
         this.datos = datos;

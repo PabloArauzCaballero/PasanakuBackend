@@ -36,7 +36,7 @@ class UsuariosInternosExportacionWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.InvitacionDeOperador invitacionDeOperador;
+    private bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador invitacionDeOperador;
 
     @MockitoBean
     private GestionarUsuariosInternos casoDeUso;

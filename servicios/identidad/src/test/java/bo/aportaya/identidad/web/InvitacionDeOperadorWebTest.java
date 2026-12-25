@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.identidad.aplicacion.InvitacionDeOperador;
-import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio.Ultima;
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador;
+import bo.aportaya.identidad.dominio.InvitacionEmitida;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -45,16 +45,17 @@ class InvitacionDeOperadorWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private InvitacionDeOperador invitacion;
+    private CU197InvitacionDeOperador invitacion;
 
     @Test
     @DisplayName("correcto: quien lee ve el estado y quien gestiona reenvia; el correo vuelve enmascarado")
     void correcto() throws Exception {
         var ahora = OffsetDateTime.parse("2026-12-25T12:00:00Z");
         when(invitacion.consultar(eq(ID), any()))
-                .thenReturn(Optional.of(new InvitacionDeOperador.Estado(
-                        InvitacionDeOperador.Situacion.ENVIADA,
-                        Optional.of(new Ultima("ENVIADO", "o***@example.com", ahora, ahora, ahora.plusDays(3))),
+                .thenReturn(Optional.of(new CU197InvitacionDeOperador.Estado(
+                        CU197InvitacionDeOperador.Situacion.ENVIADA,
+                        Optional.of(
+                                new InvitacionEmitida("ENVIADO", "o***@example.com", ahora, ahora, ahora.plusDays(3))),
                         false,
                         ahora.plusMinutes(5))));
         when(invitacion.reenviar(eq(ID), any(), any(), any(), any())).thenReturn(true);

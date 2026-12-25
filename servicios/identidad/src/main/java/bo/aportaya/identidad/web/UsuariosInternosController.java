@@ -2,10 +2,10 @@ package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador;
 import bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
-import bo.aportaya.identidad.aplicacion.InvitacionDeOperador;
 import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
@@ -44,7 +44,7 @@ public class UsuariosInternosController extends RutasDeAccesos {
     private final ExportarUsuariosInternos exportacion;
     private final ResolverNombresDeUsuariosInternos nombres;
     private final SesionDeLaPeticion sesion;
-    private final InvitacionDeOperador invitacion;
+    private final CU197InvitacionDeOperador invitacion;
     private final HttpServletRequest peticion;
 
     public UsuariosInternosController(
@@ -56,7 +56,7 @@ public class UsuariosInternosController extends RutasDeAccesos {
             GobiernoDeAccesos gobierno,
             CU08DarDeBaja baja,
             CU08InformeDeAccesos informe,
-            InvitacionDeOperador invitacion,
+            CU197InvitacionDeOperador invitacion,
             HttpServletRequest peticion) {
         super(gobierno, baja, informe, sesion);
         this.casoDeUso = casoDeUso;

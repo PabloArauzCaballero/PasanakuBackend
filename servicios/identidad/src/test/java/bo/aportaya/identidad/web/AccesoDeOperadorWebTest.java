@@ -12,10 +12,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.CerrarSesion;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
-import bo.aportaya.identidad.aplicacion.RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -57,7 +57,7 @@ class AccesoDeOperadorWebTest {
     private RotarTotp rotarTotp;
 
     @MockitoBean
-    private RegenerarRespaldos regenerar;
+    private CU195RegenerarRespaldos regenerar;
 
     private static RequestPostProcessor token(String rol) {
         return jwt().jwt(t -> t.subject(TITULAR.toString())

@@ -1,9 +1,9 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.InvitacionEmitida;
 import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio;
 import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio.Operador;
-import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio.Ultima;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * su clave.
  */
 @Service
-public class InvitacionDeOperador {
+public class CU197InvitacionDeOperador {
 
     public enum Situacion {
         SIN_INVITACION,
@@ -34,14 +34,15 @@ public class InvitacionDeOperador {
         ANULADA
     }
 
-    public record Estado(Situacion situacion, Optional<Ultima> ultima, boolean puedeReenviar, OffsetDateTime desde) {}
+    public record Estado(
+            Situacion situacion, Optional<InvitacionEmitida> ultima, boolean puedeReenviar, OffsetDateTime desde) {}
 
     private final Datos datos;
     private final InvitacionesDeOperadorRepositorio repositorio;
     private final EmisorDeInvitaciones emisor;
     private final Reloj reloj;
 
-    public InvitacionDeOperador(
+    public CU197InvitacionDeOperador(
             Datos datos, InvitacionesDeOperadorRepositorio repositorio, EmisorDeInvitaciones emisor, Reloj reloj) {
         this.datos = datos;
         this.repositorio = repositorio;
@@ -108,7 +109,7 @@ public class InvitacionDeOperador {
         return new Estado(situacion, ultima, desde.isEmpty(), desde.orElse(null));
     }
 
-    static Situacion situacionDe(Ultima ultima, OffsetDateTime ahora) {
+    static Situacion situacionDe(InvitacionEmitida ultima, OffsetDateTime ahora) {
         boolean vencida = !ultima.venceEn().isAfter(ahora);
         return switch (ultima.estado()) {
             case "CONSUMIDO" -> Situacion.ACEPTADA;
