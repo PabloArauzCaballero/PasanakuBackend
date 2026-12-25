@@ -70,16 +70,7 @@ public class CU08AsignarRol {
                 throw new ErrorDeNegocio(CodigoError.de(8, 2), "Un rol de grupo necesita decir de que grupo se trata.");
             }
 
-            Set<String> resultantes =
-                    new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, entrada.usuarioId()), ahora));
-            resultantes.addAll(accesos.permisosDelRol(dsl, entrada.rolId()));
-            SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
-                    .ifPresent(par -> {
-                        throw new ErrorDeNegocio(
-                                CodigoError.de(8, 3),
-                                "Nadie autoriza y ejecuta la misma operacion.",
-                                Map.of("parIncompatible", par));
-                    });
+            Set<String> resultantes = exigirSinConflicto(dsl, entrada.usuarioId(), entrada.rolId(), ahora);
 
             UUID asignacionId = escribir(dsl, entrada, ctx, ahora);
 
@@ -117,6 +108,20 @@ public class CU08AsignarRol {
             }
             throw rechazo;
         }
+    }
+
+    /** Los permisos que la persona reuniria con ese rol; rechaza si completan un par incompatible (R-SEG-04). */
+    Set<String> exigirSinConflicto(DSLContext dsl, UUID usuarioId, UUID rolId, OffsetDateTime ahora) {
+        Set<String> resultantes = new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, usuarioId), ahora));
+        resultantes.addAll(accesos.permisosDelRol(dsl, rolId));
+        SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
+                .ifPresent(par -> {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(8, 3),
+                            "Nadie autoriza y ejecuta la misma operacion.",
+                            Map.of("parIncompatible", par));
+                });
+        return resultantes;
     }
 
     /** Quien otorgo que a quien, con que justificacion (CU-08 flujo 3, GU-07). */

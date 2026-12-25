@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.8.0   # 2.8.0 = E13 (ADR-095; semantica, sin cambio de forma): `correo` y `telefono` del personal interno salen enmascarados, `busqueda` del personal mira nombre y codigo publico pero no el correo, y `buscarParticipantes` tiene tope por hora (429). 2.7.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.9.0   # 2.9.0 = E13 (ADR-095, aditivo): `asignarRolDeOperador` responde 202 si el rol tiene un permiso ALTO o CRITICO, y las solicitudes de rol suman el tipo ASIGNAR. 2.8.0 = E13 (ADR-095; semantica, sin cambio de forma): `correo` y `telefono` del personal interno salen enmascarados, `busqueda` del personal mira nombre y codigo publico pero no el correo, y `buscarParticipantes` tiene tope por hora (429). 2.7.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1225,6 +1225,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAsignacionDeRol' }
+        '202':
+          description: >-
+            El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con
+            `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AsignacionPendienteDeAprobacion' }
         '200':
           description: Ya existia una asignacion viva igual; se devuelve sin cambios
           content:
@@ -3223,6 +3230,14 @@ components:
           description: true = rol GLOBAL y el destinatario sin TOTP confirmado (SIN_MFA_CONFIGURADO, AP-CU08-05)
         yaExistia: { type: boolean }
 
+    AsignacionPendienteDeAprobacion:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, rolCodigo]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+
     EntradaRevocacionDeRol:
       type: object
       additionalProperties: false
@@ -3362,7 +3377,9 @@ components:
       required: [id, tipo, codigo, nombre, permisos, motivo, propuestaPor, propuestaEn]
       properties:
         id: { type: string, format: uuid }
-        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR] }
+        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR, ASIGNAR] }
+        usuarioId: { type: string, format: uuid, nullable: true, description: En ASIGNAR, quien recibiria el rol }
+        vigenteHasta: { type: string, format: date-time, nullable: true, description: En ASIGNAR, hasta cuando }
         rolId: { type: string, format: uuid, nullable: true }
         codigo: { type: string }
         nombre: { type: string }

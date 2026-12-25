@@ -50,7 +50,9 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 6. Editar sigue el mismo camino: el nombre, la descripción y los permisos cambian; el código
    no. Solo **agregar** permisos de riesgo `ALTO` o `CRÍTICO` exige cuatro ojos; quitar
    permisos nunca.
-7. Retirar escribe `retirado_en` (la fila no se borra) y deja `identidad.rol_retirado`.
+7. Dar a una persona un rol con un permiso `ALTO` o `CRÍTICO` (CU-08) usa la misma bandeja, con tipo `ASIGNAR` (ADR-095):
+   la asignación se escribe recién cuando otra persona, que no la pidió ni la recibe, la aprueba. Queda a nombre de quien aprobó.
+8. Retirar escribe `retirado_en` (la fila no se borra) y deja `identidad.rol_retirado`.
 
 ## Flujos alternativos
 
@@ -99,6 +101,7 @@ const ERRORES_CU135 = {
   APROBADOR_ES_EL_PROPONENTE:   'AP-CU135-12',
   ASIGNADO_QUEDARIA_EN_CONFLICTO: 'AP-CU135-13',
   SOLICITUD_YA_RESUELTA:        'AP-CU135-14',
+  SOLICITUD_DESACTUALIZADA:     'AP-CU135-15',
 } as const;
 ```
 
@@ -118,6 +121,7 @@ const ERRORES_CU135 = {
 | `APROBADOR_ES_EL_PROPONENTE` | Quien propuso intentó resolver |
 | `ASIGNADO_QUEDARIA_EN_CONFLICTO` | Un titular vigente quedaría con un par incompatible |
 | `SOLICITUD_YA_RESUELTA` | La solicitud ya no está pendiente |
+| `SOLICITUD_DESACTUALIZADA` | Desde que se pidió dar el rol cambiaron sus permisos, venció el plazo o la persona ya no está activa |
 
 ### Contrato de eventos (bitácora) · forma v1
 

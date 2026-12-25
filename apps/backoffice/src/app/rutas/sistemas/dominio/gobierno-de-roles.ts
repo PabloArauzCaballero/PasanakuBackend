@@ -16,7 +16,10 @@ export type EntradaDeEdicionDeRol = { nombre: string; descripcion?: string | nul
 export type EntradaConMotivo = { motivo: string; evidenciaMfa: string }
 export type SolicitudDeRol = {
   id: string
-  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR'
+  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR' | 'ASIGNAR'
+  /** En `ASIGNAR`, quién recibiría el rol y hasta cuándo. */
+  usuarioId?: string | null
+  vigenteHasta?: string | null
   rolId?: string | null
   codigo: string
   nombre: string

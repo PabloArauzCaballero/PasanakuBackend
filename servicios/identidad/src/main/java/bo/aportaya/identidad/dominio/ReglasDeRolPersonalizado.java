@@ -32,6 +32,7 @@ public final class ReglasDeRolPersonalizado {
     public static final CodigoError APROBADOR_ES_EL_PROPONENTE = CodigoError.de(CU, 12);
     public static final CodigoError ASIGNADO_QUEDARIA_EN_CONFLICTO = CodigoError.de(CU, 13);
     public static final CodigoError SOLICITUD_YA_RESUELTA = CodigoError.de(CU, 14);
+    public static final CodigoError SOLICITUD_DESACTUALIZADA = CodigoError.de(CU, 15);
 
     /** El ambito unico de un rol personalizado. */
     public static final String AMBITO = AmbitoDeRol.GLOBAL.name();

@@ -18,6 +18,18 @@ export type EntradaAsignacionDeRol = {
   evidenciaMfa: string
 }
 /** `SalidaAsignacionDeRol`. `yaExistia`: ya había una asignación viva igual (200, no escribió nada). `requiereMfa`: el destinatario aún no tiene TOTP y no podrá entrar. */
+/** 202: el rol tiene un permiso de riesgo alto o crítico y espera a que otra persona lo apruebe (ADR-095). */
+export type AsignacionPendienteDeAprobacion = { solicitudId: string; rolCodigo: string }
+export type RespuestaDeAsignacion = SalidaAsignacionDeRol | AsignacionPendienteDeAprobacion
+export const quedoPendiente = (r: RespuestaDeAsignacion): r is AsignacionPendienteDeAprobacion => 'solicitudId' in r
+
+/** Lo que se le dice a quien asignó: la misma frase en el listado y en la ficha. */
+export function avisoDeAsignacion(r: RespuestaDeAsignacion): string {
+  if (quedoPendiente(r)) return `El rol ${r.rolCodigo} quedó pendiente: tiene permisos de riesgo alto o crítico y otra persona lo tiene que aprobar en «Roles internos». Todavía no lo tiene.`
+  if (r.yaExistia) return `Ya tenía el rol ${r.rolCodigo} con ese ámbito: no se cambió nada.`
+  return `Rol ${r.rolCodigo} asignado.${r.requiereMfa ? ' Todavía no tiene segundo factor confirmado: no podrá entrar hasta configurarlo.' : ''}`
+}
+
 export type SalidaAsignacionDeRol = {
   asignacionId: string
   usuarioId: string
@@ -80,8 +92,8 @@ export function cursorDespuesDe(filas: readonly UsuarioInternoDeLista[]): Cursor
   return ultima?.creadoEn ? { antesDe: ultima.creadoEn, antesDeId: ultima.id } : null
 }
 
-export function asignarRolDeOperador(http: HttpClient, gateway: string, usuarioId: string, entrada: EntradaAsignacionDeRol): Observable<SalidaAsignacionDeRol> {
-  return http.post<SalidaAsignacionDeRol>(`${gateway}/usuarios-internos/${usuarioId}/asignaciones`, entrada, { context: contextoIdempotente() })
+export function asignarRolDeOperador(http: HttpClient, gateway: string, usuarioId: string, entrada: EntradaAsignacionDeRol): Observable<RespuestaDeAsignacion> {
+  return http.post<RespuestaDeAsignacion>(`${gateway}/usuarios-internos/${usuarioId}/asignaciones`, entrada, { context: contextoIdempotente() })
 }
 
 export function revocarAsignacionDeRol(http: HttpClient, gateway: string, asignacionId: string, entrada: EntradaRevocacionDeRol): Observable<SalidaRevocacionDeRol> {

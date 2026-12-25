@@ -1,11 +1,13 @@
+import { DatePipe } from '@angular/common'
 import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 import { accionesDeRoles, solicitudesDeRol, type SalidaDeRol, type SolicitudDeRol } from '../dominio/gobierno-de-roles'
 
-const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear rol', EDITAR: 'Editar rol', RETIRAR: 'Retirar rol' }
+const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear rol', EDITAR: 'Editar rol', RETIRAR: 'Retirar rol', ASIGNAR: 'Dar el rol' }
 
 /**
  * Las solicitudes a cuatro ojos pendientes (GU-16): lo que una persona propuso y otra tiene que aprobar o rechazar. Quien
@@ -14,17 +16,20 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
 @Component({
   selector: 'ap-panel-de-solicitudes-de-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDeSeccion, DialogoDeActo, EstadoDePantalla],
+  imports: [Boton, CabeceraDeSeccion, DatePipe, DialogoDeActo, EstadoDePantalla, RouterLink],
   template: `
     <section aria-labelledby="titulo-solicitudes" class="panel">
       <ap-cabecera-de-seccion idTitulo="titulo-solicitudes" icono="aprobar" titulo="Pendientes de una segunda persona" />
-      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="No hay cambios de rol esperando aprobación. Cuando alguien proponga un rol con permisos de riesgo alto o crítico, aparece acá para que otra persona lo resuelva." explicacionVacio="Nadie tiene que aprobar nada ahora. Si esperabas una solicitud, revisá que la persona haya enviado el cambio de rol." etiquetaDeCarga="Cargando solicitudes" (reintentar)="recurso.reload()">
+      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="No hay nada esperando aprobación. Cuando alguien proponga o asigne un rol con permisos de riesgo alto o crítico, aparece acá para que otra persona lo resuelva." explicacionVacio="Nadie tiene que aprobar nada ahora. Si esperabas una solicitud, revisá que la persona haya enviado el cambio de rol." etiquetaDeCarga="Cargando solicitudes" (reintentar)="recurso.reload()">
         <ul class="lista">
           @for (s of solicitudes(); track s.id) {
             <li>
               <div class="que">
                 <strong>{{ tipo(s) }} · {{ s.nombre }}</strong> <code>{{ s.codigo }}</code>
                 <span class="sub">{{ s.permisos.length }} {{ s.permisos.length === 1 ? 'permiso' : 'permisos' }} · motivo: {{ s.motivo }}</span>
+                @if (s.usuarioId; as destinatario) {
+                  <span class="sub"><a [routerLink]="['/sistemas/usuarios-internos', destinatario]">Ver a quién se le daría</a> · {{ s.vigenteHasta ? 'hasta el ' + (s.vigenteHasta | date: 'dd/MM/yyyy') : 'sin fecha de fin' }}</span>
+                }
               </div>
               <div class="acciones">
                 <ap-boton variante="primario" tamano="sm" (pulsado)="resolver.set({ s, modo: 'aprobar' })">Aprobar</ap-boton>
@@ -36,7 +41,7 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
       </ap-estado-de-pantalla>
 
       @if (resolver(); as r) {
-        <ap-dialogo-de-acto [atadura]="{ acto: r.modo === 'aprobar' ? 'APROBAR_SOLICITUD_DE_ROL' : 'RECHAZAR_SOLICITUD_DE_ROL', recurso: r.s.id }" [titulo]="(r.modo === 'aprobar' ? 'Aprobar: ' : 'Rechazar: ') + tipo(r.s) + ' ' + r.s.codigo" [textoDeConfirmar]="r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="r.modo === 'aprobar' ? 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.'" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: r.modo === 'aprobar' ? 'APROBAR_SOLICITUD_DE_ROL' : 'RECHAZAR_SOLICITUD_DE_ROL', recurso: r.s.id }" [titulo]="(r.modo === 'aprobar' ? 'Aprobar: ' : 'Rechazar: ') + tipo(r.s) + ' ' + r.s.codigo" [textoDeConfirmar]="r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="r.modo === 'aprobar' ? r.s.tipo === 'ASIGNAR' ? 'La persona recibe el rol ahora, con tu nombre como quien lo otorgó.' : 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.'" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
           <p>Permisos: {{ r.s.permisos.join(', ') }}</p>
         </ap-dialogo-de-acto>
       }

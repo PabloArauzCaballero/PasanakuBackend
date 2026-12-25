@@ -166,7 +166,7 @@ abstract class BaseDeGobiernoCU08 {
         semilla.execute(
                 """
                 INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
-                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'ALTO', true)
+                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'MEDIO', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 codigo);

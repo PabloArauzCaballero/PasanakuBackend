@@ -15,7 +15,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { mensajeDeError } from '../compartido/carga'
 import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
-import { PERMISO_DE_EXPORTAR_PERSONAL, accionesDeAccesos, cursorDespuesDe, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
+import { PERMISO_DE_EXPORTAR_PERSONAL, accionesDeAccesos, avisoDeAsignacion, cursorDespuesDe, quedoPendiente, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type RespuestaDeAsignacion, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { ESTADO, TONO, estaBloqueado, estaDeBaja, estadoDe, segundoFactor } from './estado-del-usuario'
@@ -192,9 +192,9 @@ export class PantallaUsuariosInternos {
     this.recargar()
   }
 
-  protected onRolAsignado(r: { yaExistia: boolean; requiereMfa: boolean; rolCodigo: string }): void {
+  protected onRolAsignado(r: RespuestaDeAsignacion): void {
     this.rolDe.set(null)
-    this.aviso.set(r.yaExistia ? `Esa persona ya tenía el rol ${r.rolCodigo} con ese ámbito: no se cambió nada.` : `Rol ${r.rolCodigo} asignado.${r.requiereMfa ? ' Todavía no tiene segundo factor confirmado: no podrá entrar hasta configurarlo.' : ''}`)
-    this.recargar()
+    this.aviso.set(avisoDeAsignacion(r))
+    if (!quedoPendiente(r)) this.recargar()
   }
 }

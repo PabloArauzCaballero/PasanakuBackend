@@ -133,6 +133,10 @@ public class RolesController implements RolesApi {
         SolicitudDeRol salida = new SolicitudDeRol();
         salida.setId(s.id());
         salida.setTipo(SolicitudDeRol.TipoEnum.fromValue(s.tipo()));
+        s.asignacion().ifPresent(a -> {
+            salida.setUsuarioId(a.usuarioId());
+            salida.setVigenteHasta(a.vigenteHasta().orElse(null));
+        });
         salida.setRolId(s.rolId());
         salida.setCodigo(s.codigo());
         salida.setNombre(s.nombre());

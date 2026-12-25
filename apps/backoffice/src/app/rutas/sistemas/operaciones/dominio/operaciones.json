@@ -38482,6 +38482,12 @@
         "siguiente": "FIN"
       },
       {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud",
+        "siguiente": "FIN"
+      },
+      {
         "codigo": "HTTP_400",
         "http": 400,
         "condicion": "El cuerpo no cumple el contrato (campo no declarado, justificacion corta)",
@@ -39393,6 +39399,8 @@
       {
         "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "tipo": "CREAR",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "vigenteHasta": "2026-10-20T14:30:00Z",
         "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "codigo": "Ejemplo de texto",
         "nombre": "Ejemplo de texto",

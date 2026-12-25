@@ -204,6 +204,18 @@ public class RolesPersonalizadosRepositorio {
                 .get(S_ID);
     }
 
+    /** La solicitud que ya espera por el mismo rol para la misma persona. */
+    public Optional<UUID> asignacionPendiente(DSLContext dsl, UUID rolId, UUID usuarioId) {
+        return dsl.select(S_ID)
+                .from(SOLICITUD)
+                .where(S_TIPO.eq("ASIGNAR"))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .and(S_ROL.eq(rolId))
+                .and(DSL.condition("propuesta ->> 'usuarioId' = ?", usuarioId.toString()))
+                .limit(1)
+                .fetchOptional(S_ID);
+    }
+
     public Optional<FilaDeSolicitud> solicitud(DSLContext dsl, UUID id) {
         return dsl.select(S_ID, S_TIPO, S_ROL, S_PROPUESTA, S_MOTIVO, S_ESTADO, S_PROPUESTA_POR, S_PROPUESTA_EN)
                 .from(SOLICITUD)

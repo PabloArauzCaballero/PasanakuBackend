@@ -3,7 +3,7 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { ListaDeOpciones, type Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { mensajeDeError } from '../compartido/carga'
-import { accionesDeAccesos, rolesAsignables, type AmbitoDeRol, type SalidaAsignacionDeRol } from '../dominio/gobierno-de-accesos'
+import { accionesDeAccesos, rolesAsignables, type AmbitoDeRol, type RespuestaDeAsignacion } from '../dominio/gobierno-de-accesos'
 import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 
@@ -37,7 +37,7 @@ export function finDelDia(fecha: string): string | null {
         <p class="aviso" role="alert">{{ errorDeCatalogo() }}</p>
       } @else {
         <div class="campos">
-          <ap-lista-de-opciones etiqueta="Rol" [opciones]="opcionesDeRol()" [(valor)]="rolId" textoVacio="Elegí un rol" [error]="errorDeCampo('rol')" ayuda="Solo se ofrecen roles de personal interno." />
+          <ap-lista-de-opciones etiqueta="Rol" [opciones]="opcionesDeRol()" [(valor)]="rolId" textoVacio="Elegí un rol" [error]="errorDeCampo('rol')" ayuda="Solo se ofrecen roles de personal interno. Si el rol tiene permisos de riesgo alto o crítico, otra persona lo tiene que aprobar." />
           <ap-lista-de-opciones etiqueta="Ámbito" [opciones]="ambitos" [(valor)]="ambito" [error]="errorDeCampo('ambito')" />
           @if (ambito() === 'GRUPO') {
             <ap-campo etiqueta="Identificador del grupo" [(valor)]="ambitoId" marcador="UUID del grupo" [error]="ambitoId() !== '' && !idValido() ? 'Tiene que ser un identificador (UUID) válido.' : undefined" />
@@ -55,8 +55,8 @@ export function finDelDia(fecha: string): string | null {
 export class ModalAsignarRol {
   readonly usuarioId = input.required<string>()
   readonly cerrar = output<void>()
-  /** La asignación quedó (o ya existía): quien aloja recarga y cuenta lo que pasó. */
-  readonly guardado = output<SalidaAsignacionDeRol>()
+  /** La asignación quedó, ya existía o espera a una segunda persona: quien aloja recarga y cuenta lo que pasó. */
+  readonly guardado = output<RespuestaDeAsignacion>()
 
   private readonly acciones = accionesDeAccesos()
   protected readonly roles = rolesAsignables()
@@ -96,6 +96,6 @@ export class ModalAsignarRol {
     })
 
   protected alCompletar(salida: unknown): void {
-    this.guardado.emit(salida as SalidaAsignacionDeRol)
+    this.guardado.emit(salida as RespuestaDeAsignacion)
   }
 }
