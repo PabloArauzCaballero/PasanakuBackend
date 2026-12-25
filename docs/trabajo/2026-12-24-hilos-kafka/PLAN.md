@@ -51,7 +51,7 @@
 | H3.S1.M1 | Memoria en 512 MB / 0,5 CPU, notificaciones, antes y después | cifras de ambos | `docker stats` en `evidencia/` | HECHO |
 | H3.S1.M2 | ADR que enmienda ADR-015 | archivo existe y enlazado | `ls` + diff | HECHO |
 | H3.S1.M3 | testBarrido, verificar_criterios, pruebas de módulos tocados | exit 0 | salidas | HECHO |
-| H3.S1.M4 | REPORTE.md y PR | PR abierto | enlace | TODO |
+| H3.S1.M4 | REPORTE.md y PR | PR abierto | enlace | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

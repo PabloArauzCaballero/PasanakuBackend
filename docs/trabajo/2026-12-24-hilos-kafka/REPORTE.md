@@ -1,10 +1,10 @@
 # Reporte — N1 · hilos de Kafka y arranque sin Kafka
 
-> **AVANCE: 11 / 12 — 91,7 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 - Fecha: 2026-12-24 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/n1-hilos-kafka-20261224`
 - Peldaño: `TESTED` (regresión de `test`, `webTest`, `integrationTest`). Nada desplegado ni verificado en TEST.
-- Aviso: en la regresión completa previa a la fusión con `dev` hubo **1 fallo intermitente** (`CU17ListadoTest`).
+- Sobre el árbol fusionado con `dev` (e225f924): **8329 pruebas, 0 fallos**. Antes de fusionar hubo 1 intermitente (`CU17ListadoTest`).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -19,18 +19,19 @@
 | H2.S3.M1 | Readiness UP sin broker; métrica `aportaya.kafka.broker.disponible` | ídem | PASS |
 | H3.S1.M1 | Memoria de `notificaciones` antes y después | `docker stats` | `evidencia/memoria.txt` |
 | H3.S1.M2 | ADR-076, enmienda ADR-015 | `python3 scripts/verificar_boveda.py` | TODO OK |
-| H3.S1.M3 | Barrido, formato, verificadores, pruebas, cobertura (ramas 0,77; piso 0,64) | ver Evidencia | verde, salvo el intermitente de arriba |
+| H3.S1.M3 | Barrido, formato, verificadores, pruebas, cobertura (ramas 0,77; piso 0,64) | ver Evidencia | verde |
+| H3.S1.M4 | Reporte y PR contra `dev` | `gh api .../pulls` | PR abierto desde la rama |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H3.S1.M4 | TODO | Se cierra al abrir el PR |
+ninguna
 
 ## Evidencia
 ```text
+árbol fusionado con dev: testBarrido spotlessCheck test webTest integrationTest -> BUILD SUCCESSFUL, 8329 pruebas, 0 fallos
+  (una corrida previa se cortó a los 590 s por mi propio timeout; en ella TokenDeAltaFirmadoTest de kyc excedió 5 s)
 pruebas (antes de fusionar dev): 8300 ejecutadas, 1 fallo (CU17ListadoTest, nucleo-financiero)
   repetición aislada: pasa en la rama y en dev · módulo completo --rerun: 2 de 2 en verde
 sin broker 20 s: pendientes=30, avisos propios=1, lineas de log=56 (954 antes de cambiar el sondeo)
