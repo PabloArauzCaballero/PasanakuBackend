@@ -45,7 +45,7 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
             assertThat(e.horas()).isZero();
         });
 
-        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         assertThat(espera(orden))
                 .singleElement()
                 .satisfies(e -> assertThat(e.retiro().estado()).isEqualTo("EN_PROCESO"));
