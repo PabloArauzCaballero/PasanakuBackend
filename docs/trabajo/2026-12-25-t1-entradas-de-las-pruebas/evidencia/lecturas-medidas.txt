@@ -1,0 +1,50 @@
+Archivos del repositorio abiertos por cada tarea (jdk.FileRead, umbral 0; no registra recorrer carpetas)
+_plataforma_comun-mensajeria__test {'contratos/pactos': 1}
+_plataforma_comun-mensajeria__testBarrido {'plataforma/comun-mensajeria/src/test/java': 28, 'plataforma/comun-mensajeria/src/main/java': 21}
+_plataforma_comun-pruebas__contractTest {'sql/10_tablas': 384, 'servicios/*/src/main/java': 216, 'scripts/generar_compose.py': 1, 'servicios/*/src/main/resources': 17, 'servicios/*/README.md': 17, 'sql/15_infra': 15, 'sql/40_reglas': 1, 'docs/operacion': 5, 'infra/seeders': 1, 'despliegue/alertas': 1, 'scripts/modelo.py': 1}
+_plataforma_comun-pruebas__test {'servicios/*/build/generated/openapi': 175, 'buildSrc/src': 1, 'buildSrc/plantillas-openapi': 2}
+_plataforma_comun-pruebas__testBarrido {'servicios/*/src/main/java': 1667, 'plataforma/*/src/test/java': 110, 'servicios/*/build/generated/openapi': 936, 'plataforma/*/src/main/java': 133, 'servicios/*/src/main/resources': 34, 'plataforma/*/src/testFixtures/java': 7, 'plataforma/*/src/test/resources': 1, 'scripts/nuevo_servicio.py': 1}
+_plataforma_comun-web__testBarrido {'plataforma/comun-web/src/test/java': 33, 'plataforma/comun-web/src/main/java': 54, 'plataforma/comun-web/src/testFixtures/java': 7}
+_servicios_aportes__contractTest {'contratos/pactos': 2}
+_servicios_aportes__test {'contratos/pactos': 6}
+_servicios_aportes__testBarrido {'servicios/aportes/src/main/java': 121, 'servicios/aportes/src/test/java': 131}
+_servicios_aportes__webTest {'contratos/pactos': 4}
+_servicios_auditoria__test {'contratos/pactos': 1}
+_servicios_auditoria__testBarrido {'servicios/auditoria/src/test/java': 71, 'servicios/auditoria/src/main/java': 88}
+_servicios_conversaciones__testBarrido {'servicios/conversaciones/src/test/java': 54, 'servicios/conversaciones/src/main/java': 81}
+_servicios_cumplimiento__testBarrido {'servicios/cumplimiento/src/test/java': 113, 'servicios/cumplimiento/src/main/java': 118}
+_servicios_entregas__contractTest {'contratos/pactos': 2}
+_servicios_entregas__test {'contratos/pactos': 4, 'servicios/grupos/src/main/resources': 1}
+_servicios_entregas__testBarrido {'servicios/entregas/src/main/java': 95, 'servicios/entregas/src/test/java': 104}
+_servicios_entregas__webTest {'contratos/pactos': 1}
+_servicios_erp__testBarrido {'servicios/erp/src/main/java': 33, 'servicios/erp/src/test/java': 38}
+_servicios_garantia__contractTest {'contratos/pactos': 1}
+_servicios_garantia__test {'contratos/pactos': 11, 'servicios/grupos/src/main/resources': 1}
+_servicios_garantia__testBarrido {'servicios/garantia/src/test/java': 87, 'servicios/garantia/src/main/java': 91}
+_servicios_garantia__webTest {'contratos/pactos': 1}
+_servicios_grupos__contractTest {'contratos/pactos': 1, 'servicios/transparencia/src/main/resources': 1}
+_servicios_grupos__test {'sql/10_tablas': 2}
+_servicios_grupos__testBarrido {'servicios/grupos/src/test/java': 153, 'servicios/grupos/src/main/java': 131}
+_servicios_identidad__contractTest {'servicios/kyc/src/main/resources': 1, 'contratos/pactos': 6, 'servicios/grupos/src/main/resources': 1, 'servicios/identidad/src/main/resources': 1}
+_servicios_identidad__test {'servicios/identidad/src/test/java': 198, 'infra/seeders': 1, 'contratos/pactos': 1}
+_servicios_identidad__testBarrido {'servicios/identidad/src/main/java': 215, 'servicios/identidad/src/test/java': 199}
+_servicios_inversiones__contractTest {'contratos/pactos': 1}
+_servicios_inversiones__testBarrido {'servicios/inversiones/src/main/java': 61, 'servicios/inversiones/src/test/java': 47}
+_servicios_kyc__contractTest {'contratos/pactos': 4, 'servicios/identidad/src/main/resources': 1}
+_servicios_kyc__testBarrido {'servicios/kyc/src/test/java': 44, 'servicios/kyc/src/main/java': 46}
+_servicios_kyc__webTest {'contratos/pactos': 2}
+_servicios_notificaciones__test {'contratos/pactos': 8}
+_servicios_notificaciones__testBarrido {'servicios/notificaciones/src/main/java': 90, 'servicios/notificaciones/src/test/java': 77}
+_servicios_nucleo-financiero__test {'contratos/pactos': 1, 'servicios/aportes/src/main/resources': 1, 'servicios/tarifas/src/main/resources': 1, 'servicios/grupos/src/main/java': 1, 'servicios/identidad/src/main/java': 1}
+_servicios_nucleo-financiero__testBarrido {'servicios/nucleo-financiero/src/test/java': 253, 'servicios/nucleo-financiero/src/main/java': 210}
+_servicios_nucleo-financiero__webTest {'contratos/pactos': 3}
+_servicios_organizador__test {'servicios/grupos/src/main/resources': 1, 'contratos/pactos': 1}
+_servicios_organizador__testBarrido {'servicios/organizador/src/test/java': 22, 'servicios/organizador/src/main/java': 25}
+_servicios_publicidad__testBarrido {'servicios/publicidad/src/test/java': 102, 'servicios/publicidad/src/main/java': 119}
+_servicios_tarifas__test {'contratos/pactos': 1}
+_servicios_tarifas__testBarrido {'servicios/tarifas/src/main/java': 72, 'servicios/tarifas/src/test/java': 77}
+_servicios_tarifas__webTest {'contratos/pactos': 3}
+_servicios_transparencia__contractTest {'servicios/grupos/src/main/resources': 1, 'contratos/pactos': 1}
+_servicios_transparencia__test {'contratos/pactos': 8}
+_servicios_transparencia__testBarrido {'servicios/transparencia/src/test/java': 70, 'servicios/transparencia/src/main/java': 71}
+_servicios_transparencia__webTest {'contratos/pactos': 1}
