@@ -186,7 +186,7 @@ ver("12 limitar a una sucursal real", c.http("PATCH", f"{sub}/{beto['representan
 tb = ingresar(f"beto{n}@ejemplo.invalid", persona_de(beto["usuarioId"]))
 ss = ver("12 mira las sucursales", c.http("GET", f"/socios/{A}/sucursales", tb), 200)
 cierto("12 ve solo la suya", [x["sucursalId"] for x in (ss.get("items") or ss.get("sucursales") or [])] == [centro])
-ver("12 no toca la ajena", c.http("PUT", f"/socios/{A}/sucursales/{norte}", tb, {"nombre": "X", "estado": "ACTIVA", **local}, idem=True), 403)
+ver("12 no toca la ajena", c.http("PUT", f"/socios/{A}/sucursales/{norte}", tb, {"nombre": "Ajena", "estado": "ACTIVA", **local}, idem=True), 403)
 ver("12 ventas de su sucursal", c.http("GET", f"/socios/{A}/ventas", tb), 200)
 ver("12 no ve los numeros de todo el negocio", c.http("GET", f"/socios/{A}/analitica", tb), 403, "AP-CU150-02")
 ver("11 la unica administradora no se puede quitar", c.http("POST", f"{sub}/{u['representanteId']}/revocacion", adm, {}, idem=True), 409, "AP-CU145-04")

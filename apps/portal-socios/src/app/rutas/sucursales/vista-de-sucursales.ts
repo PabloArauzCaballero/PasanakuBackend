@@ -6,7 +6,7 @@ import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pa
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import { SocioActivo } from '../../nucleo/socio-activo'
+import { crearPermiso, SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { resumenDelHorario, type Lista, type Sucursal } from './dominio/sucursales'
@@ -23,10 +23,10 @@ import { FormularioDeSucursal } from './formulario-de-sucursal'
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Cuenta" titulo="Sucursales" descripcion="Dónde atendés y dónde retiran tus clientes. La tienda ordena los productos por cercanía a ellas." />
-      @if (administra()) { <ap-boton variante="primario" icono="mas" (pulsado)="abrir(null)">Nueva sucursal</ap-boton> }
+      @if (abreNuevas()) { <ap-boton variante="primario" icono="mas" (pulsado)="abrir(null)">Nueva sucursal</ap-boton> }
     </div>
     @if (aviso(); as a) { <ap-alerta tono="ok">{{ a }}</ap-alerta> }
-    <ap-estado-de-pantalla [recurso]="sucursales" [vacio]="sinItems" [mensajeVacio]="mensajeVacio()" [accionVacio]="administra() ? 'Crear la primera sucursal' : undefined" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando las sucursales" (reintentar)="sucursales.reload()">
+    <ap-estado-de-pantalla [recurso]="sucursales" [vacio]="sinItems" [mensajeVacio]="mensajeVacio()" [accionVacio]="abreNuevas() ? 'Crear la primera sucursal' : undefined" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando las sucursales" (reintentar)="sucursales.reload()">
       <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="sucursales.reload()" /></ng-template>
       <ap-tabla-de-datos titulo="Sucursales del negocio" [tituloVisible]="false" [columnas]="columnas()" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Sucursales">
         <ng-template #celda let-s let-c="columna">
@@ -57,7 +57,9 @@ export class VistaDeSucursales {
   private readonly url = crearUrlDelSocio()
   private readonly socio = inject(SocioActivo)
   readonly sucursales = httpResource<Lista>(() => this.url('/sucursales'))
-  protected readonly administra = computed(() => this.socio.rol() === 'ADMIN')
+  protected readonly administra = crearPermiso('SUCURSALES_GESTIONAR', (rol) => rol === 'ADMIN')
+  /** Quien trabaja solo en algunas sucursales edita esas, pero no abre otras (AP-CU168-01). */
+  protected readonly abreNuevas = computed(() => this.administra() && this.socio.socio()?.todasLasSucursales !== false)
   protected readonly filas = computed<Sucursal[]>(() => (this.sucursales.hasValue() ? this.sucursales.value().items : []))
   protected readonly elegida = signal<Sucursal | null>(null)
   protected readonly editando = signal(false)

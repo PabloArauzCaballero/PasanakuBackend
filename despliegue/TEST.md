@@ -797,6 +797,8 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
 | `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | publicidad arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `SOCIOS_CUENTAS_PIMIENTA` | `nucleo-financiero` (CU-149) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | registrar la cuenta bancaria de un negocio responde 503 y ningún expediente se puede aprobar (E7, C12). No se cambia después de cargar cuentas: las huellas dejan de coincidir |
+| `SOCIOS_KYB_UMBRAL_PARTICIPACION` | `publicidad` (CU-143) | no | porcentaje desde el que un beneficiario final se declara; por omisión `20` (D.S. 4904, art. 17) | vale 20 |
 | `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
@@ -839,7 +841,7 @@ El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/gen
 `despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
 cuestan caro»):
 
-1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER`, `SOCIOS_CUENTAS_PIMIENTA` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
 2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
    A mano:
 

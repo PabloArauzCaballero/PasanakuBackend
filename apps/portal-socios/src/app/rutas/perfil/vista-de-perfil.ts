@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core'
 import type { EntradaPerfilDelSocio, PerfilDelPortal } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
@@ -14,7 +14,7 @@ import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
 import type { Plano } from '../../nucleo/plano'
-import { SocioActivo } from '../../nucleo/socio-activo'
+import { crearPermiso } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 
 type Perfil = Plano<PerfilDelPortal>
@@ -73,7 +73,6 @@ const MAXIMO_CORREO = 120
 export class VistaDePerfil {
   private readonly url = crearUrlDelSocio()
   private readonly api = crearApiDelSocio()
-  private readonly socio = inject(SocioActivo)
   private readonly clave = new ClaveDeOperacion()
   readonly perfil = httpResource<Perfil>(() => this.url('/perfil'))
 
@@ -84,7 +83,7 @@ export class VistaDePerfil {
   protected readonly enviando = signal(false)
   protected readonly guardado = signal(false)
   protected readonly error = signal<ErrorDeFormulario<Editable> | null>(null)
-  protected readonly puedeEditar = computed(() => this.socio.rol() === 'ADMIN')
+  protected readonly puedeEditar = crearPermiso('PERFIL_EDITAR', (rol) => rol === 'ADMIN')
 
   protected readonly legales = computed<ClaveValor[]>(() => {
     const p = this.perfil.hasValue() ? this.perfil.value() : null

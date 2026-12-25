@@ -35,6 +35,7 @@ import { OPCIONES_DE_PLANTILLA } from './dominio/usuarios'
     @else {
       <ap-grupo-radio etiqueta="Dónde" [opciones]="donde()" [elegido]="acceso().todas ? 'todas' : 'algunas'" (elegidoChange)="poner({ todas: $event === 'todas' })" />
       @if (!acceso().todas) {
+        <p class="nota">Ve solo las ventas de esas sucursales. La analítica no, porque es de todo el negocio.</p>
         @if (sucursales.isLoading()) { <ap-esqueleto forma="filas" [lineas]="2" etiqueta="Cargando las sucursales" /> }
         @else if (activas().length) {
           <fieldset>
@@ -51,6 +52,8 @@ import { OPCIONES_DE_PLANTILLA } from './dominio/usuarios'
   `,
   styles: `
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    /* El control nativo va oculto con posición absoluta: sin esto queda fuera del cajón que se desplaza y el foco por teclado no lo trae a la vista. */
+    ap-casilla, ap-grupo-radio { display: block; position: relative; }
     .areas { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--s7) * 4)), 1fr)); }
     fieldset { display: grid; align-content: start; justify-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
     legend { padding: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }

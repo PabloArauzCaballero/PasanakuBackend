@@ -3,7 +3,7 @@ import { toObservable } from '@angular/core/rxjs-interop'
 import { filter, map, of, take, timeout } from 'rxjs'
 import { PLAZO_DE_ARRANQUE_MS } from './arranque'
 import { type CanMatchFn, Router } from '@angular/router'
-import { permite, type Vista } from './roles'
+import { abre, type Vista } from './roles'
 import { Sesion } from './sesion'
 import { SocioActivo } from './socio-activo'
 
@@ -23,7 +23,7 @@ export function paraRol(vista: Vista): CanMatchFn {
   return () => {
     const socio = inject(SocioActivo)
     const router = inject(Router)
-    const decidir = () => !socio.socio() || permite(vista, socio.rol()) || router.createUrlTree(['/sin-acceso'])
+    const decidir = () => !socio.socio() || abre(vista, socio.socio()) || router.createUrlTree(['/sin-acceso'])
     const resuelta = () => socio.mios.hasValue() || !!socio.mios.error()
     if (resuelta()) return decidir()
     return toObservable(computed(resuelta), { injector: inject(Injector) }).pipe(

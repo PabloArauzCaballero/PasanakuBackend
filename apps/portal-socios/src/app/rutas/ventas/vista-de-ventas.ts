@@ -13,6 +13,7 @@ import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segment
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
+import { crearPermiso } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
@@ -56,7 +57,7 @@ const FILTROS: Segmento[] = [
               @if (vencida(v)) { <span class="sub">Venció el plazo: el dinero vuelve al cliente.</span> }
               @else if (seEntrega(v) && v.venceEn) { <span class="sub">Entregá antes del <ap-fecha [iso]="v.venceEn" /></span> }
               @else if (v.estado === 'ENTREGA_CONFIRMADA') { <span class="sub">El pago se está completando.</span> }
-              @if (seEntrega(v)) { <ap-boton tamano="sm" variante="primario" icono="entrega" (pulsado)="entregar(v)">Confirmar entrega<span class="oculto"> de {{ v.titulo }}</span></ap-boton> }</span>
+              @if (entrega() && seEntrega(v)) { <ap-boton tamano="sm" variante="primario" icono="entrega" (pulsado)="entregar(v)">Confirmar entrega<span class="oculto"> de {{ v.titulo }}</span></ap-boton> }</span>
             }
             @case ('monto') { <ap-monto [monto]="v.monto.monto" [moneda]="v.monto.moneda" /> }
             @case ('comprador') { {{ v.comprador || 'Cliente' }} }
@@ -79,6 +80,7 @@ const FILTROS: Segmento[] = [
 })
 export class VistaDeVentas {
   private readonly url = crearUrlDelSocio()
+  protected readonly entrega = crearPermiso('VENTAS_ENTREGAR')
   protected readonly filtros = FILTROS
   protected readonly estado = signal('')
   readonly ventas = httpResource<Pagina>(() => this.url('/ventas', { estado: this.estado(), limite: LIMITE_DE_LISTA }))

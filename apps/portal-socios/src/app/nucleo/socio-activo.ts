@@ -1,10 +1,10 @@
 import { httpResource } from '@angular/common/http'
-import { computed, inject, Injectable, linkedSignal } from '@angular/core'
+import { computed, inject, Injectable, linkedSignal, type Signal } from '@angular/core'
 import type { BilleteraDeSocio } from 'clientes/angular/nucleo-financiero'
 import type { ListaDeMisSocios } from 'clientes/angular/publicidad'
 import { GATEWAY } from './gateway'
 import type { Plano } from './plano'
-import { permite, type Vista } from './roles'
+import { abre, type Permiso, type Rol, type Vista } from './roles'
 import { Sesion } from './sesion'
 
 export type MiSocio = Plano<ListaDeMisSocios>['items'][number]
@@ -39,7 +39,7 @@ export class SocioActivo {
    */
   readonly billetera = httpResource<Plano<BilleteraDeSocio>>(() => {
     const id = this.elegidoId()
-    return id && permite('retirar', this.rol()) ? `${this.gateway}/billeteras-de-socio/${encodeURIComponent(id)}` : undefined
+    return id && abre('retirar', this.socio()) ? `${this.gateway}/billeteras-de-socio/${encodeURIComponent(id)}` : undefined
   })
   readonly retirosHabilitados = computed(() => this.billetera.hasValue() && this.billetera.value().retirosHabilitados)
 
@@ -48,7 +48,16 @@ export class SocioActivo {
   }
 
   puede(vista: Vista): boolean {
-    if (!permite(vista, this.rol())) return false
+    if (!abre(vista, this.socio())) return false
     return vista !== 'retirar' || this.retirosHabilitados()
   }
+}
+
+/**
+ * Si la persona puede hacer esa acción en el negocio elegido (E7, CU-145), para no ofrecerle un botón que el servidor
+ * rechaza. Mientras el servidor no informe `permisos`, decide lo que decía el rol.
+ */
+export function crearPermiso(permiso: Permiso, segunElRol: (rol: Rol | null) => boolean = () => true): Signal<boolean> {
+  const activo = inject(SocioActivo)
+  return computed(() => activo.socio()?.permisos?.includes(permiso) ?? segunElRol(activo.rol()))
 }

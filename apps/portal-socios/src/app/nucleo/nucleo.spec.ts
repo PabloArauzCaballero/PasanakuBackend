@@ -10,7 +10,7 @@ import { ClaveDeOperacion } from './clave-de-operacion'
 import { mensajeDe, sinConfirmar, traducir, type ErrorTraducido } from './errores'
 import { GW } from './gateway'
 import { conClave } from './interceptores'
-import { MATRIZ, permite } from './roles'
+import { MATRIZ, PERMISO_DE, abre, nombreDelAcceso, permite } from './roles'
 import { Sesion } from './sesion'
 import { SocioActivo } from './socio-activo'
 
@@ -43,6 +43,20 @@ describe('roles · matriz de vistas (D14, CU-145 a CU-150)', () => {
     for (const v of ['billetera', 'productos', 'importar', 'ventas'] as const) expect(permite(v, 'ATENCION')).toBe(false)
     for (const v of ['analitica', 'resenas', 'sugerencias', 'perfil'] as const) expect(permite(v, 'ATENCION')).toBe(true)
   })
+  it('correcto: con permisos a medida manda el permiso, no el rol aproximado (CU-145)', () => {
+    const jefa = { rol: 'ATENCION' as const, plantilla: 'A_MEDIDA', permisos: ['USUARIOS_ADMINISTRAR' as const, 'PRODUCTOS_VER' as const], todasLasSucursales: true }
+    expect((Object.keys(PERMISO_DE) as (keyof typeof PERMISO_DE)[]).filter((v) => abre(v, jefa))).toEqual(['productos', 'usuarios'])
+    expect(nombreDelAcceso(jefa)).toBe('A medida')
+  })
+
+  it('límite: la analítica no se abre a quien trabaja en algunas sucursales; sin permisos informados decide el rol', () => {
+    const ventas = { rol: 'VENTAS' as const, permisos: ['ANALITICA_VER' as const, 'VENTAS_VER' as const] }
+    expect(abre('analitica', { ...ventas, todasLasSucursales: false })).toBe(false)
+    expect(abre('ventas', { ...ventas, todasLasSucursales: false })).toBe(true)
+    expect(abre('analitica', { rol: 'VENTAS' })).toBe(true)
+    expect(abre('usuarios', null)).toBe(false)
+  })
+
   it('ADMIN ve todo y nadie sin rol ve nada', () => {
     for (const v of Object.keys(MATRIZ) as (keyof typeof MATRIZ)[]) {
       expect(permite(v, 'ADMIN')).toBe(true)

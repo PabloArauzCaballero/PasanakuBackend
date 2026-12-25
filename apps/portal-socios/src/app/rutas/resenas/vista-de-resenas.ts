@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import type { PaginaDeResenas } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -7,7 +7,7 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segmentado/selector-segmentado'
 import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
-import { SocioActivo } from '../../nucleo/socio-activo'
+import { crearPermiso } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { decimal } from '../analitica/dominio/analitica'
 import { LIMITE_DE_LISTA } from '../comun/estados'
@@ -53,14 +53,13 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
 })
 export class VistaDeResenas {
   private readonly url = crearUrlDelSocio()
-  private readonly socio = inject(SocioActivo)
   protected readonly filtros = FILTROS
   protected readonly sinResponder = signal('')
   readonly resenas = httpResource<Pagina>(() => this.url('/resenas', { sinResponder: this.sinResponder() === 'si', limite: LIMITE_DE_LISTA }))
   protected readonly mas = crearMasPorCursor<Resena>(this.resenas, (cursor) => this.url('/resenas', { sinResponder: this.sinResponder() === 'si', limite: LIMITE_DE_LISTA, cursor }))
   protected readonly items = this.mas.items
   protected readonly resumen = computed(() => (this.resenas.hasValue() && this.resenas.value().resumen.cantidad ? this.resenas.value().resumen : null))
-  protected readonly puedeResponder = computed(() => this.socio.rol() !== 'VENTAS')
+  protected readonly puedeResponder = crearPermiso('RESENAS_RESPONDER', (rol) => rol !== 'VENTAS')
   protected readonly aviso = signal<string | null>(null)
   protected readonly sinItems = (p: Pagina): boolean => p.items.length === 0
   protected readonly decimal = decimal
