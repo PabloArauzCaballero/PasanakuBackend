@@ -30,6 +30,7 @@
 #   AP-CU112-03  MODERADOR_ES_EL_ANUNCIANTE  · R-PUB-05: quien sube no se autoaprueba
 #   AP-CU112-04  FILTRO_DE_LISTADO_INVALIDO · estado de moderacion que no existe o cursor a medias
 #   AP-CU112-05  DUENO_NO_VERIFICABLE        · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)
+#   AP-CU112-06  PIEZA_CAMBIO_AL_REVISARLA   · 409: el contenido no es el que leyo quien modera; se vuelve a leer
 #
 # CU-113 · Entregar un anuncio y medir su desempeno
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
@@ -110,10 +111,15 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.1.0
+  version: 5.0.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-25) · condicion 126, INCOMPATIBLE (reglas 96.4.1 y 98.1.3): `moderarPiezaCreativa` exige `versionLeida`, la
+    `version` que ahora trae cada pieza de `listarPiezasCreativas`; si la pieza cambio responde 409 AP-CU112-06. Servidor y
+    backoffice se despliegan juntos: es el unico consumidor.
 
 
     4.1.0 (2026-12-25) · E8 · LIQUIDAR LA PUBLICIDAD (CU-114). COMPATIBLE EN FORMA: ningun campo cambia. `liquidarPeriodo` solo
@@ -1205,7 +1211,8 @@ paths:
       summary: CU-112 · Un moderador aprueba o rechaza la pieza
       description: >-
         Exige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un
-        rechazo exige motivo.
+        rechazo exige motivo. La decision lleva la version que se leyo en listarPiezasCreativas: si el contenido cambio
+        despues, no se registra nada y hay que leerlo de nuevo.
       parameters:
         - $ref: '#/components/parameters/PiezaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1220,6 +1227,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRevision' }
+        '409':
+          description: AP-CU112-06, la pieza cambio despues de leerla
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/anuncios:
@@ -3082,8 +3094,12 @@ components:
     EntradaRevision:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [versionLeida, decision]
       properties:
+        versionLeida:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: La `version` de la pieza que se tuvo en pantalla (listarPiezasCreativas).
         decision: { type: string, enum: [APROBADA, RECHAZADA] }
         motivo:
           type: [string, 'null']
@@ -3731,7 +3747,7 @@ components:
     PiezaEnLista:
       type: object
       additionalProperties: false
-      required: [piezaCreativaId, anuncianteId, titulo, urlRecurso, tipoRecurso, estadoModeracion, creadaEn]
+      required: [piezaCreativaId, anuncianteId, titulo, urlRecurso, tipoRecurso, version, estadoModeracion, creadaEn]
       properties:
         piezaCreativaId: { type: string, format: uuid }
         anuncianteId: { type: string, format: uuid }
@@ -3739,6 +3755,7 @@ components:
         texto: { type: [string, 'null'] }
         urlRecurso: { type: string }
         tipoRecurso: { type: string, enum: [IMAGEN, VIDEO] }
+        version: { type: string, description: 'Huella del titulo, el texto y el recurso; se devuelve al moderar.' }
         estadoModeracion: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
         creadaEn: { type: string, format: date-time }
     Error:

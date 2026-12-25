@@ -108,6 +108,13 @@ public class ControladorDeEnsayo {
         return Map.of("estado", "ok");
     }
 
+    @GetMapping("/ensayo/en-restriccion/con-interruptor")
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = "ensayo.suspendida.puede")
+    public String enRestriccionConInterruptor() {
+        return "ok";
+    }
+
     @GetMapping("/ensayo/con-parametro")
     @Permiso("BILLETERA_VER")
     public Map<String, String> conParametro(@RequestParam String desde) {

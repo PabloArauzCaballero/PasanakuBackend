@@ -29,10 +29,19 @@ ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHA
 COMMENT ON COLUMN aportes.reembolso.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE auditoria.incidente_operativo ADD COLUMN IF NOT EXISTS origen_evento VARCHAR(80);
+COMMENT ON COLUMN auditoria.incidente_operativo.origen_evento IS 'NULL';
+ALTER TABLE auditoria.incidente_operativo ADD COLUMN IF NOT EXISTS origen_id UUID;
+COMMENT ON COLUMN auditoria.incidente_operativo.origen_id IS 'NULL';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
+ALTER TABLE conversaciones.boleto_tiempo_real ADD COLUMN IF NOT EXISTS ambito VARCHAR(20);
+ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_ambito;
+ALTER TABLE conversaciones.boleto_tiempo_real ADD CONSTRAINT ck_boleto_tiempo_real_ambito CHECK (ambito IN ('CHAT', 'SOPORTE_OPERADOR', 'SOPORTE_PERSONA'));
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.ambito IS 'CK, NULL';
+ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS cuenta_suspendida BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
@@ -127,6 +136,8 @@ ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTA
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
 ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS leido_por UUID;
+COMMENT ON COLUMN notificaciones.aviso_interno.leido_por IS 'NULL';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;
 COMMENT ON COLUMN notificaciones.version_plantilla.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS estado_revision VARCHAR(15);
@@ -176,6 +187,8 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS intentos_de_cier
 COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS pago_revertido_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.pago_revertido_en IS 'cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS pieza_creativa_id UUID;
+COMMENT ON COLUMN publicidad.compra_a_aliado.pieza_creativa_id IS 'FK, NULL, IDX';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;

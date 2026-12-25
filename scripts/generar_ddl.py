@@ -42,6 +42,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
+                    LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
@@ -91,6 +92,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
     # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
     ("orden_cobro", "monto_comision"),
+    # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
+    ("ticket_atencion", "cuenta_suspendida"),
 }
 
 COLUMNAS_AGREGADAS = {
@@ -109,6 +112,15 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · de que hecho nacio el incidente (alarmas de E6): el mismo hecho no abre dos. NULL en los de antes y en los
+    # que abre una persona.
+    ("incidente_operativo", "origen_evento"),
+    ("incidente_operativo", "origen_id"),
+    # 2026-12-25 · condicion 173: quien vio el aviso de la campana. NULL en los de antes y en los que nadie marco.
+    ("aviso_interno", "leido_por"),
+    # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
+    # los del chat del marketplace, que siguen valiendo solo para el chat.
+    ("boleto_tiempo_real", "ambito"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
@@ -144,6 +156,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),
+    # 2026-12-25 · condicion 126: el titulo y la imagen que tenia el producto al comprarlo. NULL en las compras de antes: se
+    # fija con la pieza vigente cuando el socio corrige el producto (CU-147).
+    ("compra_a_aliado", "pieza_creativa_id"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
@@ -366,6 +381,8 @@ FRECUENCIA = ["CONTINUA", "DIARIA", "SEMANAL", "QUINCENAL", "MENSUAL",
 ESTADO_FISCAL = ["PENDIENTE", "VALIDADA", "RECHAZADA", "ANULADA", "EMITIDA_OFFLINE"]
 
 VALORES = {
+    # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
+    ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,
@@ -1013,6 +1030,7 @@ def generar():
     escribir_correccion_gu17()
     escribir_correccion_r1014()
     escribir_correccion_topes_de_publicidad()
+    escribir_correccion_compra_pieza()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1075,6 +1093,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_migracion') THEN
     CREATE ROLE rol_migracion NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    CREATE ROLE rol_alarmas NOLOGIN;
   END IF;
 END $$;
 """, encoding="utf-8")
@@ -1306,6 +1327,7 @@ def escribir_permisos_finales():
         L.append(f"GRANT SELECT ON {ESQUEMA_COMUN}.{tabla} TO {rol_de(duenio)};")
     L.append("")
     L += _grants_de_reportes()
+    L += _grants_de_alarmas()
     for e in esquemas:
         L.append(f"GRANT SELECT ON ALL TABLES IN SCHEMA {e} TO rol_auditor;")
     L.append("")
@@ -1322,6 +1344,11 @@ def escribir_permisos_finales():
         else:
             L.append(f"REVOKE UPDATE, DELETE ON {e}.{tabla} FROM {rol_de(e)};")
     L.append("")
+    L += ["-- R-CTB-22 · ningun servicio escribe el plan de cuentas: el saldo lo suma el trigger, con el dueño. Queda UPDATE sobre",
+          "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
+          "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
+          "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()
     L.append("-- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero")
@@ -1417,6 +1444,20 @@ def _grants_de_reportes():
         L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
     for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
         L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("")
+    return L
+
+
+def _grants_de_alarmas():
+    """E6 · SELECT por columna para el evaluador de alarmas (modelo.py -> LECTURA_DE_ALARMAS y el outbox)."""
+    L = ["-- E6 · Lectura del evaluador de alarmas: SELECT por columna, enumerado en",
+         "--   modelo.py -> LECTURA_DE_ALARMAS, y el estado del outbox de cada servicio. No escribe nada."]
+    columnas = {**LECTURA_DE_ALARMAS,
+                **{f"{e}.evento_dominio": LECTURA_DEL_OUTBOX_PARA_ALARMAS for e in esquemas_de_servicio()}}
+    for e in sorted({clave.split(".")[0] for clave in columnas}):
+        L.append(f"GRANT USAGE ON SCHEMA {e} TO {LECTOR_DE_ALARMAS};")
+    for clave, cols in sorted(columnas.items()):
+        L.append(f"GRANT SELECT ({', '.join(cols)}) ON {clave} TO {LECTOR_DE_ALARMAS};")
     L.append("")
     return L
 
@@ -1737,6 +1778,32 @@ BEGIN
 END $topes$;
 """
     (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
+
+
+def escribir_correccion_compra_pieza():
+    """Condicion 126: las compras de antes de que se guardara la pieza se quedan con la que hoy tiene su producto.
+
+    Se hace una vez al aplicar el esquema y no cuando el negocio corrige el producto: ahi bloqueaba el producto y despues
+    sus compras, al reves que una cancelacion, y las dos se trababan.
+    """
+    L = ["-- Condicion 126 · que se compro: las compras sin pieza toman la que tiene hoy su producto.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. Solo completa lo que falta; las compras nuevas ya guardan su pieza. Segunda corrida: 0 filas.",
+         "-- Lo que se corrigio ANTES de este cambio no quedo guardado en ningun lado: esa compra muestra lo corregido.",
+         "-- REVERSA: no hace falta. Sin la pieza, las consultas usan la del producto, como antes.",
+         "",
+         "SET CONSTRAINTS ALL IMMEDIATE;",
+         "UPDATE publicidad.compra_a_aliado c",
+         "   SET pieza_creativa_id = p.pieza_creativa_id",
+         "  FROM publicidad.publicacion_comercial p",
+         " WHERE p.id = c.publicacion_comercial_id AND c.pieza_creativa_id IS NULL;",
+         "SET CONSTRAINTS ALL DEFERRED;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_126_pieza_de_la_compra.sql").write_text("\n".join(L), encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2770,6 +2837,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
           "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
+    L += ["", "-- 2c\'\') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).",
+          "\\ir 15_infra/correccion_126_pieza_de_la_compra.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

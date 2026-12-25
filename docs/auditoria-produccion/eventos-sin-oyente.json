@@ -152,26 +152,6 @@
    "duena": "E12 · avisos obligatorios",
    "que_falta": "El pedido de aviso por la API se acepta y nadie lo despacha."
   },
-  "nucleo_financiero.extracto_descuadrado": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "nucleo_financiero.discrepancia_detectada": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "tarifas.liquidacion_descuadrada": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "transparencia.cadena_rota": {
-   "duena": "E6 · alarmas",
-   "que_falta": "Falta abrir el incidente."
-  },
-  "transparencia.sorteo_verificacion_fallida": {
-   "duena": "E6 · alarmas",
-   "que_falta": "Falta abrir el incidente."
-  },
   "publicidad.campana_rechazada": {
    "duena": "E8 · publicidad",
    "que_falta": "El anunciante no recibe el motivo, que solo viaja en el evento."
@@ -223,6 +203,10 @@
   "erp.hecho_contable_anulado": {
    "duena": "E14 · erp",
    "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
+  },
+  "notificaciones.alarmas_sin_revisar": {
+   "duena": "E13",
+   "que_falta": "El correo a los superusuarios cuando las alarmas dejan de revisarse. Está escrito en su rama; la campana ya avisa."
   }
  },
  "oyentes_sin_emisor": {

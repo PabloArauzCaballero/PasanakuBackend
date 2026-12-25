@@ -1,0 +1,13 @@
+# Los tableros salen SOLO del repositorio (E6): se generan con ../../generar_tableros.py y en la pantalla no se pueden
+# guardar cambios. https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards
+apiVersion: 1
+
+providers:
+  - name: aportaya
+    folder: AportaYa
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/tableros

@@ -161,6 +161,14 @@
           "descripcion": "Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona"
         },
         {
+          "codigo": "SERVICIO_ALARMAS",
+          "nombre": "Identidad de servicio: evaluador de alarmas",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta"
+        },
+        {
           "codigo": "SERVICIO_KYC",
           "nombre": "Identidad de servicio: kyc (titular y correo del alta)",
           "ambito": "GLOBAL",
@@ -764,6 +772,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "TICKET_ATENDER",
+          "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
+          "recurso": "ticket_atencion",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "RECLAMO_ATENDER",
           "descripcion": "Atender y responder reclamos",
           "recurso": "reclamo_cliente",
@@ -1219,6 +1236,15 @@
           "recurso": "socio_comercial",
           "accion": "OPERAR",
           "requiere_mfa": true,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ALARMA_EMITIR",
+          "descripcion": "Dejar un aviso de alerta operativa en la campana de los operadores (E6, CU-80); solo avisos de tipo ALERTA y dirigidos a un rol",
+          "recurso": "aviso_interno",
+          "accion": "EMITIR",
+          "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
         },
@@ -1970,6 +1996,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
           }
         },
         {
@@ -4335,6 +4371,16 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "SERVICIO_ALARMAS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ALARMA_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "AUDITOR_READONLY"
           },
           "permiso_id": {
@@ -4400,6 +4446,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
           }
         },
         {

@@ -37,6 +37,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CUSTODIA_CONCILIAR',
     'CIERRE_DIARIO_EJECUTAR',
   ],
+  // CU-161 (ADR-075): los tickets de soporte. Un permiso propio: atenderlos no da reclamos ni billeteras, ni al revés.
+  'ver:soporte': ['TICKET_ATENDER'],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.
   // Carril B · L2: las colas de UIF, requerimientos, actas, continuidad, riesgo e incidentes (CU-43/45/94/56/54/55) las abre el
   // ROL del plan §3 (oficial, riesgos, seguridad, auditor), no AUDITORIA_LEER: ese permiso lo tienen casi todos los roles y le

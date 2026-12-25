@@ -33,6 +33,9 @@ void main() {
     '/identidad/avisos',
     '/identidad/baja',
     '/soporte/ayuda',
+    '/soporte/tickets',
+    '/soporte/tickets/nuevo',
+    '/soporte/tickets/demo',
     '/sesion/verificacion',
   ];
   const soloSinSesion = [
@@ -59,7 +62,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(45));
+      expect(rutas, hasLength(48));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

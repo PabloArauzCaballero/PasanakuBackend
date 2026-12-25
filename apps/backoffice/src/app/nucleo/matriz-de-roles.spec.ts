@@ -34,9 +34,8 @@ const ESPERADO: Record<string, string[]> = {
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
   APROBADOR_PUBLICIDAD: ['publicidad'],
   MODERADOR_CONTENIDO: ['publicidad'],
-  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`, TABLERO_COMERCIAL_VER). Desde CU-132
-  // (2026-11-23) TARIFARIO_ADMINISTRAR —que COMERCIAL ya tenía por CU-36— propone y aprueba parámetros financieros
-  // (decisión de Pablo), así que abre Configuración, y en ella solo «Parámetros financieros». El servidor ya lo autorizaba.
+  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`). Desde CU-132 (2026-11-23) TARIFARIO_ADMINISTRAR
+  // propone y aprueba parámetros financieros (decisión de Pablo): abre Configuración, y en ella solo «Parámetros financieros».
   COMERCIAL: ['configuracion'],
   // Roles de la app: no son de backoffice. Un participante o un organizador que llegara con su token no abre NINGUNA sección.
   PARTICIPANTE: [],
@@ -56,6 +55,7 @@ const ESPERADO: Record<string, string[]> = {
   AUDITOR_READONLY: ['operacion', 'contabilidad', 'configuracion'],
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
+  SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
@@ -89,8 +89,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta y dos roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(52)
+  it('el catálogo parseado tiene los cincuenta y tres roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(53)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 

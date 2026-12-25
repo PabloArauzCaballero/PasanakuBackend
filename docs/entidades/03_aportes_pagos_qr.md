@@ -631,6 +631,25 @@ línea no puede cuadrar.
 
 ---
 
+### `ControlSaldoContable` / `control_saldo_contable`
+
+**Qué es.** La constancia de cada comparación entre el saldo guardado de las cuentas
+contables y la suma del mayor: cuándo corrió, cuántas cuentas miró y cuántas no
+coinciden.
+
+**Para qué sirve (negocio).** El saldo de `cuenta_contable` avanza con cada movimiento
+para no volver a sumar el libro entero. Este control prueba, todos los días, que ese
+atajo sigue diciendo lo mismo que el mayor. Una diferencia avisa y frena el cierre de
+mes (R-CTB-22).
+
+**Por qué debe existir.** Sin constancia no se distingue «todo coincide» de «el control
+dejó de correr».
+
+**A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. `detalle` dice
+qué cuentas difieren y por cuánto. No corrige nada: la causa la mira Contabilidad.
+
+---
+
 ### `CierreDiario` / `cierre_diario`
 
 **Qué es.** El corte del día: cuánto se recaudó, cuánto se concilió, cuánto quedó

@@ -13,8 +13,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class AporteAplicadoRepositorio {
 
-    /** El aporte que salio de una billetera: la transaccion, su asiento y las dos cuentas que movio. */
-    public record AporteAplicado(UUID transaccionId, UUID asientoId, UUID cuentaDelPagador, UUID cuentaDestino) {}
+    /**
+     * El aporte que salio de una billetera: la transaccion, su asiento y las dos cuentas que movio. El tipo de la cuenta que
+     * recibio dice de quien era la plata; el de la transaccion no: un recargo es RECARGO_MORA vaya al fondo o al grupo.
+     */
+    public record AporteAplicado(
+            UUID transaccionId,
+            UUID asientoId,
+            UUID cuentaDelPagador,
+            UUID cuentaDestino,
+            String tipoDeCuentaDestino) {}
 
     /**
      * El aporte cobrado de ESE pago (clave {@code aporte-cobrado:<pagoId>}), sea quien sea el titular: el reembolso lo
@@ -38,8 +46,13 @@ public class AporteAplicadoRepositorio {
                             .where(DSL.field("transaccion_id", UUID.class).eq(id))
                             .and(DSL.field("sentido", String.class).eq(sentido))
                             .fetchOne(DSL.field("cuenta_billetera_id", UUID.class));
+            UUID destino = cuenta.apply("CREDITO");
+            String tipoDelDestino = dsl.select(DSL.field("tipo", String.class))
+                    .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                    .where(DSL.field("id", UUID.class).eq(destino))
+                    .fetchOne(DSL.field("tipo", String.class));
             return Optional.of(new AporteAplicado(
-                    id, tx.get("asiento_contable_id", UUID.class), cuenta.apply("DEBITO"), cuenta.apply("CREDITO")));
+                    id, tx.get("asiento_contable_id", UUID.class), cuenta.apply("DEBITO"), destino, tipoDelDestino));
         });
     }
 }

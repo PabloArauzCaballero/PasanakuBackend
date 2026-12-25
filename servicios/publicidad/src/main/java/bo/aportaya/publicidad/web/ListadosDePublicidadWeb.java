@@ -101,6 +101,7 @@ final class ListadosDePublicidadWeb {
                     r.setTexto(p.texto().orElse(null));
                     r.setUrlRecurso(p.urlRecurso());
                     r.setTipoRecurso(PiezaEnLista.TipoRecursoEnum.fromValue(p.tipoRecurso()));
+                    r.setVersion(p.version());
                     r.setEstadoModeracion(PiezaEnLista.EstadoModeracionEnum.fromValue(p.estadoModeracion()));
                     r.setCreadaEn(p.creadaEn());
                     return r;

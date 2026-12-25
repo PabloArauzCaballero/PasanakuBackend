@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -115,6 +116,14 @@ public class CU112ModerarPieza {
                 }
             });
 
+            // AP-CU112-06 · se decide sobre lo que se leyo. La pieza esta bloqueada: entre esta comparacion y la
+            // revision
+            // nadie la edita.
+            if (!pieza.version().equals(entrada.versionLeida())) {
+                throw new ConflictoDeEstado(
+                        CodigoError.de(112, 6), "Esa pieza cambio despues de que la leiste: revisala de nuevo.");
+            }
+
             UUID revisionId =
                     creativas.revisar(dsl, pieza.id(), ctx.usuarioId(), decision.decision(), entrada.motivo(), ahora);
 
@@ -143,7 +152,7 @@ public class CU112ModerarPieza {
 
     public record EntradaPieza(UUID anuncianteId, String titulo, String texto, String urlRecurso, String tipoRecurso) {}
 
-    public record EntradaRevision(UUID piezaCreativaId, String decision, String motivo) {}
+    public record EntradaRevision(UUID piezaCreativaId, String versionLeida, String decision, String motivo) {}
 
     public record Salida(UUID revisionId, String estadoModeracion) {}
 }

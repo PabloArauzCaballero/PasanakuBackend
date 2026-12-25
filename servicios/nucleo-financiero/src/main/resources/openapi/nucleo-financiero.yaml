@@ -70,6 +70,10 @@ info:
     `listarOperacionesDeUnaPersona` y `verOperacionConfirmada` para `cumplimiento` (CU-41, CU-42). Evento nuevo `nucleo_financiero.transaccion_aplicada`: solo el identificador de la
     transaccion. Ningun consumidor existente cambia. ORDEN DE DESPLIEGUE: base, nucleo-financiero y cumplimiento.
 
+    3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
+    `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
+
+
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
     `consultarDestinoDeTransferencia` responden AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22
     con importe cero. `concepto` no admite caracteres de control (400). Un cliente que no conozca los codigos nuevos muestra
@@ -1705,9 +1709,9 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION] }
             minItems: 1
-            maxItems: 4
+            maxItems: 5
           style: form
           explode: false
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
@@ -2733,9 +2737,12 @@ components:
           type: string
           enum: [BOB, USD]
           description: 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
-        estado: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+        estado:
+          type: string
+          enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION]
+          description: PENDIENTE_DE_RESTITUCION = se autorizo, pero la plata ya se habia gastado y no se movio nada (AP-CU14-03).
         solicitadaEn: { type: string, format: date-time }
-        ejecutadaEn: { type: [string, 'null'], format: date-time }
+        ejecutadaEn: { type: [string, 'null'], format: date-time, description: Nula mientras no se haya devuelto la plata. }
     PaginaDeBloqueos:
       type: object
       additionalProperties: false

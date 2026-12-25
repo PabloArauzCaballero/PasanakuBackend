@@ -1,0 +1,37 @@
+Recorrido repetido tras las correcciones de R3 (jar, PostgreSQL con svc_conversaciones, Kafka, MinIO, JWT). Datos sinteticos.
+OK    · abrir y reintentar da el mismo ticket · 201 200
+OK    · la persona no ve prioridad, responsable ni version
+OK    · sin sesion 401
+OK    · otra persona 404 al leer, escribir y cerrar
+OK    · operador sin TICKET_ATENDER 403 en bandeja, notas y toma
+OK    · la persona 403 en la bandeja
+OK    · token de otro servicio 401
+OK    · aparece en la bandeja con plazo
+OK    · responder sin tomarlo se rechaza
+OK    · dos operadores toman a la vez: gana uno · 200 409 AP-CU161-01
+OK    · nota interna
+OK    · responder
+OK    · el socket de la persona avisa, sin contenido · {"tipo":"novedad_soporte","ticketId":"c7a9f9ca-207b-44b3-ae87-e7aea5c131b9","secuencia":2}
+OK    · el del operador avisa con version · {"tipo":"novedad_soporte","ticketId":"c7a9f9ca-207b-44b3-ae87-e7aea5c131b9","secuencia":2,"version":4}
+OK    · foto por el almacen real · 201 image/png
+OK    · una «foto» que no lo es: rechazada · AP-CU160-05
+OK    · mensaje solo con foto
+OK    · la persona recibe los bytes de la foto, sin cache y sin enlace interno · 200 image/png 70 bytes
+OK    · el operador recibe los bytes de la foto, sin cache y sin enlace interno · 200 image/png 70 bytes
+OK    · la foto sin sesion 401 y sin permiso 403
+OK    · esperar sin contestar lo ultimo: rechazado · 422 AP-CU160-02
+OK    · esperar con mensaje: plazo en pausa
+OK    · bajar y volver a subir la prioridad deja el mismo vencimiento · 2026-12-28T22:30:00Z -> 2026-12-29T22:30:00Z -> 2026-12-28T22:30:00Z
+OK    · la foto ajena 404
+OK    · resolver con mensaje
+OK    · la persona responde y se reabre · EN_ATENCION
+OK    · la persona cierra; despues no se escribe
+OK    · LA NOTA NO SE FILTRA a la persona por REST ni por socket
+OK    · ni al outbox
+OK    · ni al registro del servicio
+OK    · la otra persona no recibio ningun aviso
+OK    · historial completo · ABIERTO TOMADO NOTA MENSAJE MENSAJE ESTADO ESTADO PRIORIDAD PRIORIDAD ESTADO MENSAJE ESTADO
+OK    · el rol del servicio no puede borrar el historial · ERROR:  permission denied for table evento_ticket
+OK    · el rol del servicio no puede editar una nota · ERROR:  permission denied for table nota_ticket
+OK    · las lecturas del operador dejaron rastro · ficha, hilo, notas e historial
+TODO OK

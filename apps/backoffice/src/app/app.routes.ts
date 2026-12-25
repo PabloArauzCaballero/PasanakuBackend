@@ -112,6 +112,12 @@ export const routes: Routes = [
         loadChildren: () => import('./rutas/operacion/operacion.routes').then((m) => m.rutasOperacion),
       },
       {
+        // CU-161 (ADR-075): los tickets que las personas abren desde la app.
+        path: 'soporte',
+        canMatch: [requierePermiso('ver:soporte')],
+        loadChildren: () => import('./rutas/soporte/soporte.routes').then((m) => m.rutasSoporte),
+      },
+      {
         path: 'cumplimiento',
         canMatch: [requierePermiso('ver:cumplimiento')],
         loadChildren: () => import('./rutas/cumplimiento/cumplimiento.routes').then((m) => m.rutasCumplimiento),

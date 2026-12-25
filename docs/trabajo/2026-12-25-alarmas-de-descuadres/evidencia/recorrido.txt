@@ -1,0 +1,42 @@
+sellar bloque 1 201 
+sellar bloque 2 201 
+1. todo en orden
+   incidentes: ninguno
+   alarmas: 
+2. alguien altera el primer bloque en la base; nadie consulta nada
+   llego: True
+   incidentes: INC-20261225-374C SEV1 transparencia DETECTADO «La historia sellada de un grupo aparece alterada»
+   alarmas: [ALR-21] historia_alterada: DISPARADA (1)
+3. el control corre dos veces mas
+   incidentes: INC-20261225-374C SEV1 transparencia DETECTADO «La historia sellada de un grupo aparece alterada»
+   avisos emitidos: 2 · consultas publicas anotadas: 0
+4. se restaura el bloque y Ana (Sistemas) resuelve el incidente
+   DETECTADO -> MITIGADO: 200
+   MITIGADO -> POST_MORTEM: 200
+   POST_MORTEM -> RESUELTO: 200
+   incidentes: INC-20261225-374C SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+   alarmas: 
+5. vuelve a aparecer alterado
+   incidentes: INC-20261225-374C SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-8D79 SEV1 transparencia DETECTADO «La historia sellada de un grupo aparece alterada»
+   DETECTADO -> MITIGADO: 200
+   MITIGADO -> POST_MORTEM: 200
+   POST_MORTEM -> RESUELTO: 200
+6. Beto (Contabilidad) cierra un mes que no cuadra
+   respuesta: 422 AP-CU35-03
+   llego: True
+   incidentes: INC-20261225-374C SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-8D79 SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-5E49 SEV2 tarifas DETECTADO «La liquidación del mes no cuadra con el libro contable»
+   alarmas: [ALR-22] cuentas_que_no_cuadran: DISPARADA (1)
+7. auditoria apagada, el cierre se intenta con otro mes
+   respuesta: 422 AP-CU35-03
+   incidentes: INC-20261225-374C SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-8D79 SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-5E49 SEV2 tarifas DETECTADO «La liquidación del mes no cuadra con el libro contable»
+   al volver: True
+   incidentes: INC-20261225-374C SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-8D79 SEV1 transparencia RESUELTO «La historia sellada de un grupo aparece alterada»
+               INC-20261225-5E49 SEV2 tarifas DETECTADO «La liquidación del mes no cuadra con el libro contable»
+               INC-20261225-1C64 SEV2 tarifas DETECTADO «La liquidación del mes no cuadra con el libro contable»
+datos en los incidentes con importes: 0
