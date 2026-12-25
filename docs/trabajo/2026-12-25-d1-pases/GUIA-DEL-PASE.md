@@ -1384,7 +1384,7 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 
 **Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
-**Alta de un negocio** (condición 116), si el pase la trae: hacen falta **tres personas distintas**. La tercera, con el rol `OFICIAL_CUMPLIMIENTO`, abre y revisa el poder del representante; sin esa revisión, el alta no se aprueba. Antes de probarla, contar quiénes lo tienen:
+**Alta de un negocio** (condición 116), si el pase la trae: hacen falta **tres personas distintas**: quien carga (`OPERADOR_PUBLICIDAD`), quien revisa el poder del representante (`OFICIAL_CUMPLIMIENTO`, en Cumplimiento → Poderes por revisar) y quien aprueba (otra con `OPERADOR_PUBLICIDAD`). Sin esa revisión, el alta no se aprueba. Antes de probarla, contar quiénes lo tienen:
 
 ```bash
 sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'OFICIAL_CUMPLIMIENTO' AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())"

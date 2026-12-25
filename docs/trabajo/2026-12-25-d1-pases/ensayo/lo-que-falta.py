@@ -2,14 +2,14 @@
 import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
-116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 y revisan la de E7 | 9 (#1175) y última | E7 junta la 116, la 216 y la 218 en una sola punta (publicidad 6.0.0, cumplimiento 3.2.0); espera el permiso del usuario
+116 | E13 y E7 | R4 y R6 ya aprobaron la de E13 y revisan la de E7 | 9 (#1175) y última | E7 la juntó con la 216 y la 218 en dc742fa6e, sobre `dev` f1bf21630; en local, 42 de 42 con servicios reales. Sin subir: espera el permiso del usuario
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
 181 | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app `-h4` de E2: espera el permiso del usuario
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
-216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
-218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
+216 | E7 | R4 y R2 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
+218 | E7 | R4 | última | Dentro de dc742fa6e (E7), sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R5, R1 y R7 ya aprobaron | última (d430fcbb1, contiene la 219 y #1174); **frena** | T2 en ejecución sobre d430fcbb1. TEST no se abre sin esta rama. La función completa va después
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía

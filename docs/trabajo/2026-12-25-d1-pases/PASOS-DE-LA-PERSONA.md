@@ -29,6 +29,6 @@ Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensa
 | 19 | Avisar que TEST volvió: actualizar la app antes de entrar. Si el pase trae la 225, avisar a quien mira los tableros que grupos y volumen comprometido suben de golpe por una corrección | Paso 7 | — |
 | 20 | Prender lo automático | Paso 8 | Los dos temporizadores en la lista |
 
-**Necesita a otras personas:** Contabilidad (avisada antes, por lo atrasado que se asienta), alguien de Sistemas que vea la alarma, dos personas de prueba para el paso 16, dos oficiales de Cumplimiento (`OFICIAL_CUMPLIMIENTO`) para probar el alta de un negocio y las apelaciones, y quien decide si hay que volver atrás.
+**Necesita a otras personas:** Contabilidad (avisada antes, por lo atrasado que se asienta), alguien de Sistemas que vea la alarma, dos personas de prueba para el paso 16, dos oficiales de Cumplimiento (`OFICIAL_CUMPLIMIENTO`) y dos operadoras de publicidad (`OPERADOR_PUBLICIDAD`) para probar el alta de un negocio y las apelaciones, y quien decide si hay que volver atrás.
 
 **Volver atrás:** «Si algo sale mal», en la guía. Se pierde lo que se haya cargado en TEST después del respaldo del paso 8.
