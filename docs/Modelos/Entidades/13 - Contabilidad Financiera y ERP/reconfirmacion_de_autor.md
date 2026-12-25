@@ -22,7 +22,7 @@ append_only: true
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `documento_tipo` | VARCHAR(10) | UQ | no | CK, UQ+documento_id |
+| `documento_tipo` | VARCHAR(20) | UQ | no | CK, UQ+documento_id |
 | `documento_id` | UUID | — | no | — |
 | `reconfirmada_por` | UUID | FK IDX | no | FK, IDX |
 | `reconfirmada_en` | TIMESTAMPTZ | — | no | — |

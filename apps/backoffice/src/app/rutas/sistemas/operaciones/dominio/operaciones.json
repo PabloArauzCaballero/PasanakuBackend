@@ -21968,6 +21968,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -21988,7 +21994,7 @@
     "modulo": "erp",
     "cu": "CU-101",
     "proposito": "CU-101 · Aprueba el presupuesto y lo deja vigente",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PRESUPUESTO.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PRESUPUESTO. Lo aprueba otra persona que quien lo creo o le agrego partidas; uno de antes, sin autor, primero se reconfirma (reconfirmarAutor). Si no, 422 AP-CU101-05.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarPresupuesto`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -22109,6 +22115,12 @@
         "codigo": "AP-CU101-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -22280,6 +22292,12 @@
         "codigo": "AP-CU101-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -18,8 +18,8 @@ Las **24 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[periodo_contable]] | 7 | 1 | 5 |
 | [[cierre_periodo_contable]] | 8 | 2 | 0 |
 | [[centro_costo]] | 5 | 0 | 4 |
-| [[presupuesto]] | 7 | 3 | 1 |
-| [[partida_presupuestaria]] | 7 | 3 | 1 |
+| [[presupuesto]] | 8 | 4 | 1 |
+| [[partida_presupuestaria]] | 8 | 4 | 1 |
 | [[tercero_comercial]] | 10 | 2 | 3 |
 | [[orden_compra]] | 11 | 4 | 1 |
 | [[factura_proveedor]] | 16 | 6 | 4 |

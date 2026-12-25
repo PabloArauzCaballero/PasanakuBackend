@@ -85,11 +85,12 @@ export const textosContabilidad = {
       explicacion: 'Se cargaron antes de que el sistema guardara quién los cargaba. Hasta que alguien los reconfirme, sus facturas no se aprueban ni se pagan.',
       vacio: 'No hay documentos por reconfirmar',
       explicacionVacio: 'Todos los proveedores, órdenes y facturas dicen quién los cargó. No tenés que hacer nada.',
-      tipos: { PROVEEDOR: 'Proveedor', ORDEN: 'Orden de compra', FACTURA: 'Factura' } as const,
+      tipos: { PROVEEDOR: 'Proveedor', ORDEN: 'Orden de compra', FACTURA: 'Factura', PRESUPUESTO: 'Presupuesto' } as const,
       nombre: (tipo: string, numero: string | null, proveedor: string) => (numero ? `${tipo} ${numero} de ${proveedor}` : `${tipo} ${proveedor}`),
       confirmar: {
         PROVEEDOR: 'Vas a quedar como responsable de este proveedor: después no vas a poder aprobar ni pagar sus facturas. No se deshace.',
         ORDEN: 'Vas a quedar como responsable de esta orden: después no vas a poder aprobarla, ni aprobar sus facturas. No se deshace.',
+        PRESUPUESTO: 'Vas a quedar como responsable de este presupuesto: después no vas a poder aprobarlo. No se deshace.',
         FACTURA: 'Vas a quedar como responsable de esta factura: después no vas a poder aprobarla ni pagarla. No se deshace.',
       },
       motivo: 'Qué revisaste',

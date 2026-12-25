@@ -127,6 +127,7 @@ package "Centros de costo y presupuesto" {
     - ejercicioFiscalId: UUID
     - nombre: String
     - estado: EstadoPresupuesto
+    - creadoPor: UUID
     - aprobadoPor: UUID
     - aprobadoEn: DateTime
     --
@@ -142,6 +143,7 @@ package "Centros de costo y presupuesto" {
     - montoPresupuestado: Decimal
     - moneda: String
     - montoEjecutado: Decimal
+    - agregadaPor: UUID
     --
     + desviacion(): Decimal
   }
@@ -238,7 +240,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
 
   class ReconfirmacionDeAutor {
     - id: UUID
-    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA>>
+    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO>>
     - documentoId: UUID
     - reconfirmadaPor: UUID
     - reconfirmadaEn: DateTime
@@ -545,6 +547,7 @@ entity "presupuesto" as presup {
   # ejercicio_fiscal_id : UUID <<FK, IDX>>
   nombre : VARCHAR(100)
   estado : VARCHAR(15) <<CK, IDX>>
+  # creado_por : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   aprobado_en : TIMESTAMPTZ <<NULL>>
 }
@@ -558,6 +561,7 @@ entity "partida_presupuestaria" as partpre {
   monto_presupuestado : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
   monto_ejecutado : DECIMAL(14,2)
+  # agregada_por : UUID <<FK, NULL>>
 }
 
 entity "tercero_comercial" as tercom {
@@ -731,7 +735,7 @@ entity "aprobacion_factura_proveedor" as aprfac {
 entity "reconfirmacion_de_autor" as reconf {
   * id : UUID <<PK>>
   --
-  documento_tipo : VARCHAR(10) <<CK, UQ+documento_id>>
+  documento_tipo : VARCHAR(20) <<CK, UQ+documento_id>>
   documento_id : UUID
   # reconfirmada_por : UUID <<FK, IDX>>
   reconfirmada_en : TIMESTAMPTZ

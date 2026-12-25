@@ -4177,6 +4177,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
+| R-CTB-22 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, no cambia más que lo ejecutado | Control interno · segregación | [[CU-101 Presupuestar por centro de costo]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4572,6 +4573,7 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_autor(p_tipo TEXT, p_id UUID) RETURNS UUID
       WHEN 'PROVEEDOR' THEN (SELECT creado_por FROM erp.tercero_comercial WHERE id = p_id)
       WHEN 'ORDEN' THEN (SELECT creada_por FROM erp.orden_compra WHERE id = p_id)
       WHEN 'FACTURA' THEN (SELECT registrada_por FROM erp.factura_proveedor WHERE id = p_id)
+      WHEN 'PRESUPUESTO' THEN (SELECT creado_por FROM erp.presupuesto WHERE id = p_id)
     END,
     (SELECT reconfirmada_por FROM erp.reconfirmacion_de_autor WHERE documento_tipo = p_tipo AND documento_id = p_id))
 $$ LANGUAGE sql STABLE;
@@ -4614,6 +4616,7 @@ BEGIN
   v_existe := CASE NEW.documento_tipo
     WHEN 'PROVEEDOR' THEN EXISTS (SELECT 1 FROM tercero_comercial WHERE id = NEW.documento_id)
     WHEN 'ORDEN' THEN EXISTS (SELECT 1 FROM orden_compra WHERE id = NEW.documento_id)
+    WHEN 'PRESUPUESTO' THEN EXISTS (SELECT 1 FROM presupuesto WHERE id = NEW.documento_id AND estado = 'BORRADOR')
     ELSE EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id) END;
   IF NOT v_existe THEN
     RAISE EXCEPTION 'R-CTB-15: el documento % % no existe', NEW.documento_tipo, NEW.documento_id;
@@ -4716,6 +4719,79 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_buscable(p_texto TEXT) RETURNS TEXT AS $$
 $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
 CREATE INDEX IF NOT EXISTS ix_tercero_comercial_busqueda
   ON erp.tercero_comercial USING gin (erp.fn_ctb_buscable(razon_social) public.gin_trgm_ops);
+
+-- R-CTB-22 · quien crea un presupuesto o le agrega partidas no lo aprueba
+-- Nace en borrador y dice quién lo creó; cada partida, quién la agregó. Uno de antes, sin autor, lo reconfirma una persona
+-- (R-CTB-15) y lo aprueba otra. Aprobado, ya no cambia: solo se mueve lo ejecutado.
+-- «PRESUPUESTO» no entraba en los diez caracteres con que nació la columna.
+ALTER TABLE reconfirmacion_de_autor ALTER COLUMN documento_tipo TYPE VARCHAR(20);
+
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_presupuesto() RETURNS trigger AS $$
+DECLARE
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.creado_por IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-22: el presupuesto dice quién lo creó';
+    END IF;
+    IF NEW.aprobado_por IS NOT NULL OR NEW.estado <> 'BORRADOR' THEN
+      RAISE EXCEPTION 'R-CTB-22: un presupuesto nace en BORRADOR; lo aprueba después otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF (NEW.creado_por, NEW.centro_costo_id, NEW.ejercicio_fiscal_id, NEW.nombre)
+     IS DISTINCT FROM (OLD.creado_por, OLD.centro_costo_id, OLD.ejercicio_fiscal_id, OLD.nombre) THEN
+    RAISE EXCEPTION 'R-CTB-22: el presupuesto % no cambia de autor, centro, ejercicio ni nombre', OLD.id;
+  END IF;
+  IF OLD.estado <> 'BORRADOR' AND (NEW.estado = 'BORRADOR'
+     OR (NEW.aprobado_por, NEW.aprobado_en) IS DISTINCT FROM (OLD.aprobado_por, OLD.aprobado_en)) THEN
+    RAISE EXCEPTION 'R-CTB-22: el presupuesto % ya se aprobó; no vuelve atrás ni cambia de aprobador', OLD.id;
+  END IF;
+  IF OLD.estado = 'BORRADOR' AND NEW.estado <> 'BORRADOR' THEN
+    v_autor := erp.fn_ctb_autor('PRESUPUESTO', OLD.id);
+    IF v_autor IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-22: no consta quién creó el presupuesto %; antes lo reconfirma otra persona', OLD.id;
+    END IF;
+    -- Aprobar sin firma lo frena ck_presupuesto_aprobacion; cerrar sin haber aprobado, esto.
+    IF (NEW.aprobado_por IS NULL AND NEW.estado <> 'APROBADO') OR NEW.aprobado_por = v_autor OR EXISTS (
+         SELECT 1 FROM partida_presupuestaria WHERE presupuesto_id = OLD.id AND agregada_por = NEW.aprobado_por) THEN
+      RAISE EXCEPTION 'R-CTB-22: el presupuesto % lo aprueba otra persona que quien lo creó o le agregó partidas', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_presupuesto_segregacion
+  BEFORE INSERT OR UPDATE ON presupuesto
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_presupuesto();
+
+CREATE OR REPLACE FUNCTION fn_ctb_partida_con_autor() RETURNS trigger AS $$
+DECLARE
+  v_estado TEXT;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF to_jsonb(NEW) - 'monto_ejecutado' IS DISTINCT FROM to_jsonb(OLD) - 'monto_ejecutado' THEN
+      RAISE EXCEPTION 'R-CTB-22: de la partida % solo cambia lo ejecutado', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  -- La fila del presupuesto queda tomada: aprobarlo a la vez espera y ve esta partida.
+  SELECT estado INTO v_estado FROM presupuesto WHERE id = coalesce(NEW.presupuesto_id, OLD.presupuesto_id) FOR SHARE;
+  IF v_estado <> 'BORRADOR' THEN
+    RAISE EXCEPTION 'R-CTB-22: el presupuesto está %; sus partidas ya no cambian', v_estado;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-CTB-22: una partida no se borra: no quedaría quién la sacó';
+  END IF;
+  IF NEW.agregada_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-22: la partida dice quién la agregó';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_partida_presupuestaria_autor
+  BEFORE INSERT OR UPDATE OR DELETE ON partida_presupuestaria
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_partida_con_autor();
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.

@@ -85,7 +85,8 @@ public class CU102ReconfirmarAutor {
     public enum Tipo {
         PROVEEDOR,
         ORDEN,
-        FACTURA
+        FACTURA,
+        PRESUPUESTO
     }
 
     public record Documento(Tipo tipo, UUID id, Optional<String> referencia, String razonSocial) {}

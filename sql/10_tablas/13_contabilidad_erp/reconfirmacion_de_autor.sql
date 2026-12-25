@@ -5,14 +5,18 @@
 
 CREATE TABLE IF NOT EXISTS erp.reconfirmacion_de_autor (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
-  documento_tipo                     VARCHAR(10) NOT NULL,
+  documento_tipo                     VARCHAR(20) NOT NULL,
   documento_id                       UUID NOT NULL,
   reconfirmada_por                   UUID NOT NULL,
   reconfirmada_en                    TIMESTAMPTZ NOT NULL,
   motivo                             VARCHAR(300) NOT NULL,
   CONSTRAINT pk_reconfirmacion_de_autor PRIMARY KEY (id),
-  CONSTRAINT ck_reconfirmacion_de_autor_documento_tipo CHECK (documento_tipo IN ('FACTURA', 'ORDEN', 'PROVEEDOR'))
+  CONSTRAINT ck_reconfirmacion_de_autor_documento_tipo CHECK (documento_tipo IN ('FACTURA', 'ORDEN', 'PRESUPUESTO', 'PROVEEDOR'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE erp.reconfirmacion_de_autor DROP CONSTRAINT IF EXISTS ck_reconfirmacion_de_autor_documento_tipo;
+ALTER TABLE erp.reconfirmacion_de_autor ADD CONSTRAINT ck_reconfirmacion_de_autor_documento_tipo CHECK (documento_tipo IN ('FACTURA', 'ORDEN', 'PRESUPUESTO', 'PROVEEDOR'));
 
 COMMENT ON TABLE erp.reconfirmacion_de_autor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó.';
 COMMENT ON COLUMN erp.reconfirmacion_de_autor.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

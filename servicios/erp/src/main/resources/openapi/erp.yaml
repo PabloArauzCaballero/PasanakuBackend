@@ -29,6 +29,7 @@
 #   AP-CU101-02  PRESUPUESTO_DUPLICADO        · ya hay presupuesto para ese centro y ejercicio
 #   AP-CU101-03  PARTIDA_SOBRE_PRESUPUESTO_CERRADO · un presupuesto cerrado no admite partidas
 #   AP-CU101-04  FILTRO_DE_LISTADO_INVALIDO   · listado de partidas: cursor a medias o estado desconocido
+#   AP-CU101-05  MISMO_CREADOR_Y_APROBADOR    · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas
 #
 # CU-102 · Dar de alta un tercero comercial y su orden de compra
 #   AP-CU102-01  TERCERO_BLOQUEADO            · el tercero existe pero no esta ACTIVO
@@ -252,7 +253,9 @@ paths:
     post:
       operationId: aprobarPresupuesto
       summary: CU-101 · Aprueba el presupuesto y lo deja vigente
-      description: Exige CONTABILIDAD_ERP_PRESUPUESTO.
+      description: >-
+        Exige CONTABILIDAD_ERP_PRESUPUESTO. Lo aprueba otra persona que quien lo creo o le agrego partidas; uno de antes, sin
+        autor, primero se reconfirma (reconfirmarAutor). Si no, 422 AP-CU101-05.
       parameters:
         - $ref: '#/components/parameters/PresupuestoId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1089,7 +1092,7 @@ components:
           items: { $ref: '#/components/schemas/PagoDeFactura' }
     TipoDeDocumento:
       type: string
-      enum: [PROVEEDOR, ORDEN, FACTURA]
+      enum: [PROVEEDOR, ORDEN, FACTURA, PRESUPUESTO]
     DocumentoSinAutor:
       type: object
       additionalProperties: false
