@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -24,6 +25,7 @@ import org.springframework.messaging.Message;
 class RelevoOrdenRepositorioTest extends BaseDePruebaMensajeria {
 
     private static final int TANDA = 100;
+    private static final org.jooq.Table<?> EVENTOS = DSL.table(DSL.name(ESQUEMA, "evento_dominio"));
 
     private final Outbox outbox = new Outbox(ESQUEMA);
     private final UUID persona = UUID.randomUUID();
@@ -72,8 +74,7 @@ class RelevoOrdenRepositorioTest extends BaseDePruebaMensajeria {
         }
         // La fila 1 pasa a ser la mas nueva y la 100 la mas vieja: en la tabla quedan al reves de como tienen que
         // salir.
-        dsl.execute("UPDATE " + ESQUEMA
-                + ".evento_dominio SET ocurrido_en = now() - make_interval(secs => (payload->>'n')::int)");
+        dsl.execute("UPDATE {0} SET ocurrido_en = now() - make_interval(secs => (payload->>'n')::int)", EVENTOS);
 
         relevar();
 
@@ -85,7 +86,7 @@ class RelevoOrdenRepositorioTest extends BaseDePruebaMensajeria {
     void unaTransaccion() {
         dsl.transaction(t -> IntStream.rangeClosed(1, 50).forEach(i -> emitir(t.dsl(), i)));
 
-        assertThat(dsl.fetchValue("SELECT count(DISTINCT ocurrido_en)::int FROM " + ESQUEMA + ".evento_dominio"))
+        assertThat(dsl.fetchValue("SELECT count(DISTINCT ocurrido_en)::int FROM {0}", EVENTOS))
                 .isEqualTo(50);
         relevar();
 
