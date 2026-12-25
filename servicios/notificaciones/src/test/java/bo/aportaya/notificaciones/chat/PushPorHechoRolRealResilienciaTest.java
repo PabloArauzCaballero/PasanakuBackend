@@ -8,10 +8,7 @@ import bo.aportaya.notificaciones.infraestructura.push.EnrutadorDePush;
 import bo.aportaya.notificaciones.infraestructura.push.HechoDelEnvio;
 import bo.aportaya.notificaciones.infraestructura.simulado.MensajeriaSimulada;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.SQLDialect;
@@ -20,8 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -34,19 +29,7 @@ class PushPorHechoRolRealResilienciaTest extends BaseDePushDelChat {
 
     @BeforeEach
     void armarConElRolDelServicio() {
-        var c = BaseDePrueba.contenedor();
-        DataSource fuente =
-                new DelegatingDataSource(
-                        new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
-                    @Override
-                    public Connection getConnection() throws SQLException {
-                        Connection conexion = super.getConnection();
-                        try (Statement s = conexion.createStatement()) {
-                            s.execute("SET ROLE svc_notificaciones");
-                        }
-                        return conexion;
-                    }
-                };
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         var transacciones = new DataSourceTransactionManager(fuente);
         Datos datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         enrutador = new EnrutadorDePush(
@@ -118,7 +101,11 @@ class PushPorHechoRolRealResilienciaTest extends BaseDePushDelChat {
         assertThat(aporte.datos()).containsEntry("ruta", "/pasanaku/mi-estado");
         assertThat(retiro.titulo()).isEqualTo("Tu retiro está en camino");
         assertThat(retiro.datos()).containsEntry("ruta", "/billetera/extracto");
-        assertThat(aporte.toString() + retiro).doesNotContain("350");
+        for (var aviso : java.util.List.of(aporte, retiro)) {
+            assertThat(aviso.titulo() + aviso.cuerpo()).doesNotContain("350");
+            // Los datos son solo estos dos. El identificador es al azar y puede traer «350»: no se busca ahi.
+            assertThat(aviso.datos()).containsOnlyKeys("envioId", "ruta");
+        }
     }
 
     @Test
