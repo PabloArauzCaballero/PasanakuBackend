@@ -46,7 +46,7 @@ ninguna
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
-- Con #998 y #977 (`96fb94f15`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 507, `identidad` 1089, `cumplimiento` 615; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Backoffice: 2000.
+- Con #998 y la punta definitiva de #977 (`9f85a84bc`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 591, `identidad` 1089; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Con la punta anterior de #977, que no difiere en estas partes: `cumplimiento` 615, backoffice 2000 con tipos y lint, y app 2225 con `analyze`.
 - Esquema y semillas dos veces sobre bases creadas con `dev`, con `test` e74ddb1b6 y una nueva: 0 errores. Humo 167 OK, 0 FALLA en las tres.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).

@@ -1,0 +1,5 @@
+servicio pruebas fallos errores salteadas
+notificaciones 435 0 0 0
+nucleo-financiero 1100 0 0 0
+entregas 472 0 0 0
+comun-pruebas check: BUILD SUCCESSFUL

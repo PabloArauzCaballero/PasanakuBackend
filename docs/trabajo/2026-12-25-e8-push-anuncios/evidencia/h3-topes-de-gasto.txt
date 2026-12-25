@@ -67,3 +67,6 @@ Backoffice: 1963 pruebas y tipos. Total: 0 fallas, 0 salteadas.
 - Dos pruebas de F1.L5.M29 esperaban el 422 y se actualizaron por esta decisión: siguen exigiendo que el consumido no pase el total.
 - Una vista que no entra en un tope sigue respondiendo 422 y no se muestra.
 publicidad: integrationTest 400 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 754. 0 fallas, 0 salteadas.
+
+--- Unión final con #977 9f85a84bc (trae #1080 y dev) ---
+Sin conflictos de código. Se verifica en la punta de #999, que contiene esta: ver el reporte de esa rama.

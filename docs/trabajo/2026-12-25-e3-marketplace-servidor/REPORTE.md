@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 69 / 71 — 97,2 %.**
+> **AVANCE: 70 / 72 — 97,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El alta de un negocio, la compra y la entrega se recorrieron con los 17
@@ -64,6 +64,7 @@
 | H8.S1.M22 | El beneficiario final se criba con su nombre y su documento, también con pasaporte | `--tests '*CU143Pacto*'` en publicidad y en cumplimiento | PASS; antes, 503 AP-CU143-08 y ningún negocio nuevo se aprobaba |
 | H8.S1.M23 | Un negocio nuevo se aprueba con los servicios reales | recorrido `d` y `e` de T2 | PASS, ver `evidencia/alta-de-negocio-real.txt` |
 | H8.S1.M24 | publicidad avisa al arrancar si se exige un nivel de identidad que nadie puede alcanzar | `:servicios:publicidad:test --tests '*ConfiguracionDeSocios*'` | PASS; guía en `despliegue/TEST.md` |
+| H8.S1.M25 | Unión con #1080 (`3a9f8a04e`) y pruebas de pantalla del alta al día | los e2e completos y las suites | PASS, ver Evidencia |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 | H6.S1.M12 | La compra contra el núcleo real, también si publicidad muere a mitad | recorrido con servicios reales de T2 y R2 sobre `d4613912c` | PASS: 3 de 3 cortes, una compra y una retención; AP-CU13-12 y AP-CU13-13; asiento 80 = 80 |
@@ -79,6 +80,24 @@ ninguna
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
+Sobre la unión con #1080 (`3a9f8a04e`), que trae `dev` `fe36bf9ca`:
+```text
+testClasses de todo el repositorio y spotlessCheck: BUILD SUCCESSFUL
+esquema: SIN DERIVA desde dev (fe36bf9ca) y desde test, 77297 objetos · semillas dos veces: filas 1504 -> 1504
+prueba_humo.sql: 159 OK, 0 FALLA, 0 errores de sintaxis · scripts/test_*.py: salida 0
+publicidad:     integración 373 · web 202 · unitarias 129 · contrato 17 · barrido 2
+identidad:      integración 534 · web 243 · unitarias 272 · contrato 22 · barrido 3
+cumplimiento:   integración 428 · web 138 · unitarias 49 · barrido 2
+notificaciones: integración 266 · web 63 · unitarias 167 · barrido 2
+contratos de todos los servicios y barrido general: en verde · seis verificadores: 0
+app móvil: 2219 pruebas y 32 de accesibilidad
+```
+Sobre `9d4c2386b` (la unión con la punta anterior de #1080; la nueva no cambia ni esas pantallas ni sus contratos):
+```text
+backoffice: e2e 693 passed, lint 0 · portal: e2e 60 passed, vitest 0, lint 0 · typecheck de las webs 0
+```
+En la primera pasada, seis pruebas unitarias vencieron su tope de 5 segundos (o de 3) mientras corría la app móvil en la misma
+máquina. Repetidas sin esa carga, las tres suites completas pasan: 568 de 568. No se tocó ningún tope.
 Sobre `b1ce5beca`, después del arreglo del cribado y con la punta final de #978:
 ```text
 publicidad:   integración 364 · web 202 · unitarias 129 · contrato 17 · barrido 2
@@ -192,7 +211,6 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 
 ## Riesgos residuales y deuda
 - **Antes de desplegar sin la rama de E7**: poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`. El valor por defecto, `INTERMEDIO`, no lo otorga ningún proceso y nadie puede ser representante legal. Ya pasa en `dev`.
-- Un producto aprobado que el negocio corrige no puede volver a la venta. Ya pasaba en `dev`; el arreglo está escrito y va en un PR aparte (E16).
 - Si el negocio edita un producto que todavía nadie revisó, quien modera puede aprobar un contenido distinto del que leyó. Ya pasaba en `dev`; va en el PR siguiente.
 - Reversar una compra ya pagada (CU-14) corrige el dinero y el mayor, pero publicidad la sigue mostrando `PAGADA`: el negocio la ve cobrada. Lo encontró T2; va en el PR siguiente.
 - Si la persona compra con otra clave mientras la primera está cortada, son dos compras y se apartan dos saldos: la app tiene que conservar la clave (E4).
