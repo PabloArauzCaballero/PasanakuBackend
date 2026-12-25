@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +16,15 @@ class TarjetaDelVendedor extends ConsumerWidget {
   const TarjetaDelVendedor({
     super.key,
     required this.nombre,
+    required this.socioId,
     required this.logoUrl,
     required this.alTocar,
   });
   final String nombre;
   final String? logoUrl;
+
+  /// De acá sale el tono de sus iniciales: el mismo en la ficha, su página y el chat.
+  final String socioId;
   final VoidCallback alTocar;
 
   @override
@@ -40,6 +45,7 @@ class TarjetaDelVendedor extends ConsumerWidget {
           children: [
             Avatar(
               nombre: nombre,
+              tinte: tinteDe(socioId),
               tamano: Espacio.s7,
               imagen: logo == null
                   ? null

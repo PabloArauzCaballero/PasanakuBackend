@@ -37,7 +37,7 @@ class DetalleDeLaOferta extends ConsumerWidget {
           monto: o.precio,
           moneda: o.moneda,
           etiqueta: TextosDeLaTienda.precio,
-          estilo: Tipo.cifra.copyWith(color: t.text),
+          estilo: Tipo.tituloPantalla.copyWith(color: t.text),
         ),
         const SizedBox(height: Espacio.s1),
         Semantics(
@@ -70,6 +70,7 @@ class DetalleDeLaOferta extends ConsumerWidget {
         const SizedBox(height: Espacio.s4),
         TarjetaDelVendedor(
           nombre: o.socioNombre,
+          socioId: o.socioId,
           logoUrl: p.aliado.logoUrl,
           alTocar: () => context.push(rutaDelSocio(o.socioId)),
         ),

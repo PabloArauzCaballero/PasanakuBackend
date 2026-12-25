@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/icono_de_categoria.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/texto_grande.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/moleculas/estrellas.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -28,6 +29,7 @@ class CabeceraDelSocio extends ConsumerWidget {
     final categoria = p.categoriaPrincipal;
     final avatar = Avatar(
       nombre: p.nombre,
+      tinte: tinteDe(p.socioId),
       tamano: Espacio.s7 + Espacio.s4,
       imagen: logo == null ? null : ref.watch(imagenDeLaTiendaProvider)(logo),
     );
@@ -47,6 +49,7 @@ class CabeceraDelSocio extends ConsumerWidget {
         if (categoria != null)
           DatoConIcono(
             icono: iconoDeCategoria(categoria.codigo),
+            tinte: tinteDeCategoria(categoria.codigo),
             texto: categoria.nombre,
           ),
         Estrellas(

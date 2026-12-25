@@ -1,6 +1,8 @@
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/interruptor.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
@@ -78,15 +80,23 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
           const TituloDeSeccion(titulo: TextosDelPermisoDeAvisos.seEligen),
           Tarjeta(
             nivel: NivelDeTarjeta.plana,
-            child: Interruptor(
-              etiqueta: TextosDelPermisoDeAvisos.interruptor,
-              detalle: _guardando
-                  ? TextosDelPermisoDeAvisos.guardando
-                  : permiso.otorgado
-                  ? TextosDelPermisoDeAvisos.permitido
-                  : TextosDelPermisoDeAvisos.apagado,
-              valor: permiso.otorgado,
-              onChanged: _guardando ? null : _cambiar,
+            child: Row(
+              children: [
+                const IconoEnDisco(icono: IconosDeMarca.novedades),
+                const SizedBox(width: Espacio.s3),
+                Expanded(
+                  child: Interruptor(
+                    etiqueta: TextosDelPermisoDeAvisos.interruptor,
+                    detalle: _guardando
+                        ? TextosDelPermisoDeAvisos.guardando
+                        : permiso.otorgado
+                        ? TextosDelPermisoDeAvisos.permitido
+                        : TextosDelPermisoDeAvisos.apagado,
+                    valor: permiso.otorgado,
+                    onChanged: _guardando ? null : _cambiar,
+                  ),
+                ),
+              ],
             ),
           ),
           if (_resultado != null) ...[
@@ -100,17 +110,20 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (icono, texto) in const [
+                for (final (icono, tinte, texto) in const [
                   (
                     IconosDeMarca.billetera,
+                    Tinte.cielo,
                     TextosDelPermisoDeAvisos.deLaCuenta,
                   ),
                   (
                     IconosDeMarca.aportar,
+                    Tinte.miel,
                     TextosDelPermisoDeAvisos.deLosAportes,
                   ),
                   (
                     IconosDeMarca.custodia,
+                    Tinte.uva,
                     TextosDelPermisoDeAvisos.deLaSeguridad,
                   ),
                 ])
@@ -118,7 +131,7 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
                     padding: const EdgeInsets.only(bottom: Espacio.s3),
                     child: Row(
                       children: [
-                        Icon(icono, size: Espacio.s5, color: t.brandTexto),
+                        IconoEnDisco(icono: icono, tinte: tinte),
                         const SizedBox(width: Espacio.s3),
                         Expanded(
                           child: Text(

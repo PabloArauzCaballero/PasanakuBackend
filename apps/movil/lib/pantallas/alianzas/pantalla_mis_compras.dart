@@ -1,5 +1,4 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/mis_compras.dart';
+import 'esqueleto_de_mis_compras.dart';
 import 'pie_del_catalogo.dart';
 import 'rutas_de_la_tienda.dart';
 import 'tarjeta_de_mi_compra.dart';
@@ -29,7 +29,7 @@ class PantallaMisCompras extends ConsumerWidget {
       child: EstadoDePantalla<EstadoDeMisCompras>(
         valor: compras,
         etiquetaDeCarga: TextosDeMisCompras.cargando,
-        esqueleto: const Esqueleto(filas: 4, alto: Espacio.s7),
+        esqueleto: const EsqueletoDeMisCompras(),
         reintentar: () => ref.invalidate(misComprasProvider),
         vacio: (d) => d.items.isEmpty,
         tituloVacio: TextosDeMisCompras.vacioTitulo,

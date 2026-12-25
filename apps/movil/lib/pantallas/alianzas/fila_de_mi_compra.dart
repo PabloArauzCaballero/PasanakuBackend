@@ -78,7 +78,7 @@ class FilaDeMiCompra extends StatelessWidget {
           monto: c.monto.monto,
           moneda: c.monto.moneda.value,
           etiqueta: TextosDeLaTienda.precio,
-          estilo: Tipo.cuerpo.copyWith(color: t.text),
+          estilo: Tipo.titulo3.copyWith(color: t.text),
         ),
         const SizedBox(height: Espacio.s1),
         DatoConIcono(

@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/icono_de_categoria.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/atomos/respaldo_de_foto.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,7 @@ class FotoDeLaOferta extends ConsumerWidget {
           ? IconosDeMarca.inventario
           : iconoDeCategoria(codigo),
       radio: radio,
+      tinte: codigo == null ? Tinte.marca : tinteDeCategoria(codigo),
     );
     final foto = ClipRRect(
       borderRadius: BorderRadius.circular(radio),
