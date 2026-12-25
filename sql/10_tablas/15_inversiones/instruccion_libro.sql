@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS inversiones.instruccion_libro (
   CONSTRAINT ck_instruccion_libro_estado CHECK (estado IN ('PENDIENTE', 'APLICADA', 'FALLIDA'))
 );
 
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE inversiones.instruccion_libro DROP CONSTRAINT IF EXISTS ck_instruccion_libro_tipo;
+ALTER TABLE inversiones.instruccion_libro ADD CONSTRAINT ck_instruccion_libro_tipo CHECK (tipo IN ('RETENER', 'LIBERAR', 'DEBITAR', 'ACREDITAR', 'RENDIR'));
+
 COMMENT ON TABLE inversiones.instruccion_libro IS 'Módulo 15 — Inversiones voluntarias. La intención persistida de un efecto sobre la billetera del titular: retener, liberar, debitar o acreditar.';
 COMMENT ON COLUMN inversiones.instruccion_libro.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN inversiones.instruccion_libro.origen_tipo IS 'CK: ORDEN | RESCATE, IDX';
