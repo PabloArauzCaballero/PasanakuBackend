@@ -81,7 +81,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     private static ServicioNoDisponible sinRespuesta() {
         return new ServicioNoDisponible(
-                CodigoError.de(12, 21),
+                CodigoError.de(12, 19),
                 "No pudimos confirmar a quien le estas mandando. Espera un momento y volve a intentar: no se va a repetir.",
                 REINTENTAR_EN_SEGUNDOS);
     }

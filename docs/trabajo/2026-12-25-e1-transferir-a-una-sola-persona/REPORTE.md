@@ -2,7 +2,7 @@
 
 # Reporte — Transferir por nombre exige que sea una sola persona
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h39` (sobre el tramo 2A)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h42` (sobre el tramo 2A sin la cuota con segundo factor)
 - Peldaño: `TESTED` en cada servicio, con PostgreSQL y el rol real; entre ellos, un doble del otro.
 
 ## Completado

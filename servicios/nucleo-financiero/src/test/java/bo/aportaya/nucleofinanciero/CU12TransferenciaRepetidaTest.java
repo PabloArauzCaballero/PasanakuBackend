@@ -64,7 +64,7 @@ class CU12TransferenciaRepetidaTest extends BaseDeTransferenciaConfirmada {
             var r = transferir("40.00", UUID.randomUUID(), null);
 
             assertThat(r.estado()).as("grupos " + grupos).isEqualTo(503);
-            assertThat(r.codigo()).as("grupos " + grupos).isEqualTo("AP-CU12-21");
+            assertThat(r.codigo()).as("grupos " + grupos).isEqualTo("AP-CU12-19");
         }
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();

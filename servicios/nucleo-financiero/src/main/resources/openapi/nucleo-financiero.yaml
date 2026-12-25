@@ -45,7 +45,7 @@
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
 #                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
-#   AP-CU12-21  DESTINO_SIN_CONFIRMAR   · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
+#   AP-CU12-19  DESTINO_NO_VERIFICABLE  · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
@@ -62,7 +62,7 @@ info:
     o pagado y pedido hace menos de 10 minutos, 422 AP-CU11-25 y no se pide otro; si es otro, se repite con `esOtro: true` y la misma clave.
     `consultarRetencionDeCompra` (nueva, solo `SERVICIO_PUBLICIDAD`): si quedo saldo apartado para una compra.
 
-    3.21.0 (2026-12-25) · ADITIVO: transferir y ver el destino contestan 503 AP-CU12-21 si `grupos` no responde: no es un rechazo, se
+    3.21.0 (2026-12-25) · ADITIVO: transferir y ver el destino contestan 503 AP-CU12-19 si `grupos` no responde: no es un rechazo, se
     repite con la misma clave. Repetir una transferencia hecha con la misma clave devuelve su comprobante sin volver a
     resolver el nombre ni compararlo: `destinatarioId` es quien la recibio.
     AP-CU12-02 en un alias es que no hay una sola persona con ese nombre entre los companeros de quien envia.
@@ -1036,7 +1036,7 @@ paths:
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
         '503':
           description: >-
-            `grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento:
+            `grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento:
             repetir con la misma `Idempotency-Key` (cabecera Retry-After).
           content:
             application/json:
@@ -1067,7 +1067,7 @@ paths:
           # AP-CU12-02 DESTINO_INEXISTENTE
         '503':
           description: >-
-            `grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento:
+            `grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento:
             repetir con la misma `Idempotency-Key` (cabecera Retry-After).
           content:
             application/json:
