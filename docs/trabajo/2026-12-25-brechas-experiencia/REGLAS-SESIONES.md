@@ -328,6 +328,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 180 | PRODUCCIÓN | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | E11 |
 | 181 | TEST | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda | E1, E2, E3, E4, E6 |
 | 182 | PRODUCCIÓN | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas; una sola pieza común | E6 y dueñas de cada servicio |
+| 183 | TEST | Los mensajes de error entre servicios usan un texto propio y fijo, también en los registros | E6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
