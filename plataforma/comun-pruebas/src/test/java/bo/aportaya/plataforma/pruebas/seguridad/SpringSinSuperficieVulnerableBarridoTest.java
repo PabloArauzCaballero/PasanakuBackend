@@ -45,11 +45,15 @@ class SpringSinSuperficieVulnerableBarridoTest {
             "@ModelAttribute",
             "@InitBinder",
             "DataBinder",
-            "BeanWrapper");
+            "BeanWrapper",
+            // GHSA-qrf8-rpgm-gx6r (CVE-2026-59414) y GHSA-jvvm-h938-83p5 (CVE-2026-59273): matchers de Boot y Security.
+            "EndpointRequest",
+            "PathRequest",
+            "ELRequestMatcher");
 
     @Test
     @DisplayName(
-            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT, errores escapados a HTML ni data binding (CVE-2026-47890, -47884, -59281 y -59282)")
+            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT, errores escapados a HTML data binding ni matchers vulnerables (CVE-2026-47890, -47884, -59281, -59282, -59414 y -59273)")
     void sinSseNiVistas() {
         List<String> usos = new ArrayList<>();
         for (Path fuente : fuentesDeProduccion(raiz())) {

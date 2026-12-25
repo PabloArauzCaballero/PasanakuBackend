@@ -53,3 +53,6 @@ CVE-2026-111108 exp:2027-01-24
 CVE-2026-111115 exp:2027-01-24
 # CVE-2026-150246 (login/passwd de la base noble): no se exceptua, se corrige instalando 4ubuntu3.4 en el
 # Dockerfile (noble-security), igual que libc6 y apt.
+# CVE-2026-59414 (CRITICAL, spring-boot-autoconfigure y actuator-autoconfigure 3.5.16, arreglo solo en Boot 4):
+# EndpointRequest/PathRequest con barra final. No se usan (barrido). Misma decision y vencimiento.
+CVE-2026-59414 exp:2027-01-24

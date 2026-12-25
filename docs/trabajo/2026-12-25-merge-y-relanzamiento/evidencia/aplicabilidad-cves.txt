@@ -37,3 +37,17 @@ grep -r 'tomcat[^=]*10.1.60' --include=*.lockfile --include=*.kts -> 0 archivos 
 7) login/passwd — corregido en vez de exceptuado (2026-12-25)
 archive.ubuntu.com noble-security y noble-updates: login 1:4.13+dfsg1-4ubuntu3.4, passwd 1:4.13+dfsg1-4ubuntu3.4
 despliegue/Dockerfile: se agregan login passwd al apt-get install --no-install-recommends existente; se quita CVE-2026-150246 de .trivyignore.
+
+8) Segunda tanda — OSV-Scanner en #974 (job 159812804305, head 6107e7475): 91 vulns no filtradas
+npm (yarn.lock), con parche -> se SUBEN por resolutions en package.json:
+  domutils 4.0.2 -> 4.1.0 (GHSA-42h4, -5pwf, -67qx, -f3vc, -pvqx, -qx47) · hono 4.13.19 -> 4.13.26 (GHSA-fchq)
+  parse5 8.0.1 -> 8.1.1 (GHSA-wp8c) · probe-image-size 7.4.0 -> 7.5.0 (GHSA-5v8x, -7pqp, -gvwc)
+  api.osv.dev sobre las versiones nuevas: [] las cuatro. corepack yarn install --mode=update-lockfile: exit 0.
+Maven, sin parche en Boot 3.5.16 / Security 6.5.11 -> excepcion 2027-01-24:
+  GHSA-qrf8-rpgm-gx6r CVE-2026-59414 CRITICAL (EndpointRequest/PathRequest): grep en produccion -> 0
+  GHSA-jvvm-h938-83p5 CVE-2026-59273 (ELRequestMatcher): grep -> 0
+  GHSA-vj7f-9q44-g5xv CVE-2026-59276 (comparaciones no constantes): ConfiguracionDeSeguridad.java:50-51 csrf disable,
+    STATELESS, oauth2ResourceServer; sin formLogin/httpBasic/rememberMe/oauth2Login. Lista de componentes del advisory
+    NO leida completa (api.osv.dev la trunca; github.com/advisories no accesible desde la sesion).
+GHSA-vfj7-8cjw-p6xm (braces): withdrawn 2026-10-23 -> excepcion quitada («unused ignore»).
+Barrido con EndpointRequest/PathRequest/ELRequestMatcher: limpio 2/2; con EndpointRequest temporal: 1 falla (exit 1).
