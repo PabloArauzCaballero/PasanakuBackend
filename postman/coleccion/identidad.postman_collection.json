@@ -665,10 +665,10 @@
             }
           ]
         },
-        "description": "## Primera firma - la persona de las fotos es la duena\n\nExige `RECUPERACION_PERSONA_VERIFICAR` y segundo factor. Comparar con el expediente de identidad.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verificarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/verificacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-09` | Autoaprobacion |\n| `AP-CU09-18` | Correo de otra cuenta |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Primera firma - la persona de las fotos es la duena\n\nExige `RECUPERACION_PERSONA_VERIFICAR` y segundo factor. Comparar con el expediente de identidad.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verificarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/verificacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-09` | Autoaprobacion |\n| `AP-CU09-18` | Correo de otra cuenta |\n| `AP-CU09-19` | Otro pedido en curso |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"comprobadaEnVivo\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -751,10 +751,10 @@
             }
           ]
         },
-        "description": "## Segunda firma - la da OTRA persona y empieza la espera\n\nExige `RECUPERACION_PERSONA_APROBAR` y segundo factor. Avisa a la duena por todos sus canales de siempre.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/aprobacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-17` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Segunda firma - la da OTRA persona y empieza la espera\n\nExige `RECUPERACION_PERSONA_APROBAR` y segundo factor. Avisa a la duena por todos sus canales de siempre.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/aprobacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-17` | Misma persona |\n| `AP-CU09-20` | Falta comprobacion en vivo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"comprobadaEnVivo\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -837,10 +837,10 @@
             }
           ]
         },
-        "description": "## Rechazar el pedido\n\nExige cualquiera de los dos permisos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `rechazarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/rechazo` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rechazar el pedido\n\nExige cualquiera de los dos permisos. Sirve hasta que la persona elige su clave: tambien con el pedido aprobado o con el codigo mandado, que deja de servir.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `rechazarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/recuperaciones-asistidas/{id}/rechazo` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"comprobadaEnVivo\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2254,7 +2254,7 @@
           ],
           "variable": []
         },
-        "description": "## No fui yo - frenar la recuperacion de mi cuenta\n\nCon la sesion de la duena. Frena todo pedido vivo sobre SU cuenta e invalida el codigo que hubiera salido. Repetirlo responde lo mismo con cero.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `frenarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/cuenta/recuperacion-asistida/freno` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## No fui yo - frenar la recuperacion de mi cuenta\n\nCon una sesion de la cuenta. La primera vez cancela todo pedido vivo e invalida el codigo que hubiera salido. La segunda no cancela - el pedido pasa a dos personas del equipo que comprueban la identidad en vivo, y desde ahi esta sesion ya no lo alcanza. Repetirlo sin pedidos vivos responde cero.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `frenarRecuperacionAsistida` |\n| **Ruta** | `POST /api/v1/cuenta/recuperacion-asistida/freno` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2499,10 +2499,10 @@
             }
           ]
         },
-        "description": "## Aprobar una recuperacion (a cuatro ojos)\n\nExige `SEGURIDAD_ACCESO_RESTABLECER`. El aprobador no puede ser el titular (`AP-CU09-09`; ademas lo rechaza la base, R-SEG-13). Fija `enfriamiento_hasta`; la invitacion se emite recien al cumplirse. Idempotente por contenido: aprobar de nuevo una ya aprobada por la misma persona devuelve la misma solicitud.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarRecuperacion` |\n| **Ruta** | `POST /api/v1/cuenta/recuperaciones/{id}/aprobacion` |\n| **Permiso** | `SEGURIDAD_ACCESO_RESTABLECER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-17` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar una recuperacion (a cuatro ojos)\n\nExige `SEGURIDAD_ACCESO_RESTABLECER`. El aprobador no puede ser el titular (`AP-CU09-09`; ademas lo rechaza la base, R-SEG-13). Fija `enfriamiento_hasta`; la invitacion se emite recien al cumplirse. Idempotente por contenido: aprobar de nuevo una ya aprobada por la misma persona devuelve la misma solicitud.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarRecuperacion` |\n| **Ruta** | `POST /api/v1/cuenta/recuperaciones/{id}/aprobacion` |\n| **Permiso** | `SEGURIDAD_ACCESO_RESTABLECER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-17` | Misma persona |\n| `AP-CU09-20` | Falta comprobacion en vivo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"comprobadaEnVivo\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2589,7 +2589,7 @@
         "description": "## Rechazar una recuperacion\n\nExige `SEGURIDAD_ACCESO_RESTABLECER` y motivo. El titular no puede decidir la suya.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `rechazarRecuperacion` |\n| **Ruta** | `POST /api/v1/cuenta/recuperaciones/{id}/rechazo` |\n| **Permiso** | `SEGURIDAD_ACCESO_RESTABLECER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"comprobadaEnVivo\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

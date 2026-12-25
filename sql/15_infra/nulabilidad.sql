@@ -636,6 +636,7 @@ ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN clave_reverso DROP NOT 
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN clave_selfie DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN completada_en DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN emitida_en DROP NOT NULL;
+ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN en_vivo_desde DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN enviada_en DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN espera_hasta DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN fotos_de_baja_en DROP NOT NULL;

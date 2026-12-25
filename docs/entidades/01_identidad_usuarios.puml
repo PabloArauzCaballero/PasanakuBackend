@@ -1412,11 +1412,14 @@ entity "recuperacion_asistida" as recasi {
   motivo_rechazo : VARCHAR(200) <<NULL>>
   espera_hasta : TIMESTAMPTZ <<NULL>>
   frenada_en : TIMESTAMPTZ <<NULL>>
+  en_vivo_desde : TIMESTAMPTZ <<NULL>>
+  verificada_en_vivo : BOOLEAN
+  aprobada_en_vivo : BOOLEAN
   # token_id : UUID <<FK, NULL, UQ>>
   emitida_en : TIMESTAMPTZ <<NULL>>
   completada_en : TIMESTAMPTZ <<NULL>>
   fotos_de_baja_en : TIMESTAMPTZ <<NULL>>
-  ip_origen : INET
+  ip_origen : INET <<IDX>>
 }
 
 usuario ||--o| dir : "reside en"

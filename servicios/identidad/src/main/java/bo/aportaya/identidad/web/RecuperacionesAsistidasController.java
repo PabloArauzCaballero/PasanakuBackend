@@ -69,7 +69,12 @@ public class RecuperacionesAsistidasController implements RecuperacionesAsistida
     public ResponseEntity<RecuperacionAsistida> verificarRecuperacionAsistida(
             UUID id, EntradaDecisionDeRecuperacion cuerpo) {
         Traza.marcarCasoDeUso("CU-09", id.toString());
-        return ResponseEntity.ok(decision.verificar(id, cuerpo.getMotivo(), cuerpo.getEvidenciaMfa(), sesion.actual()));
+        return ResponseEntity.ok(decision.verificar(
+                id,
+                cuerpo.getMotivo(),
+                Boolean.TRUE.equals(cuerpo.getComprobadaEnVivo()),
+                cuerpo.getEvidenciaMfa(),
+                sesion.actual()));
     }
 
     @Override
@@ -77,7 +82,12 @@ public class RecuperacionesAsistidasController implements RecuperacionesAsistida
     public ResponseEntity<RecuperacionAsistida> aprobarRecuperacionAsistida(
             UUID id, EntradaDecisionDeRecuperacion cuerpo) {
         Traza.marcarCasoDeUso("CU-09", id.toString());
-        return ResponseEntity.ok(decision.aprobar(id, cuerpo.getMotivo(), cuerpo.getEvidenciaMfa(), sesion.actual()));
+        return ResponseEntity.ok(decision.aprobar(
+                id,
+                cuerpo.getMotivo(),
+                Boolean.TRUE.equals(cuerpo.getComprobadaEnVivo()),
+                cuerpo.getEvidenciaMfa(),
+                sesion.actual()));
     }
 
     @Override

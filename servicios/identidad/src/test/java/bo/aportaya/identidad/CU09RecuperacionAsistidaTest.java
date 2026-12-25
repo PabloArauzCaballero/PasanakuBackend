@@ -154,7 +154,7 @@ class CU09RecuperacionAsistidaTest extends BaseDeRecuperacionAsistida {
     void vence() {
         Pedido p = enRevision(persona());
         avanzar(Duration.ofDays(7).plusSeconds(1));
-        servicio.execute(t -> freno.vencer(new Traza(UUID.randomUUID().toString())));
+        vencimiento.ejecutar(new Traza(UUID.randomUUID().toString()));
         assertThat(ayuda.consultar(p.id(), p.credencial(), origen()).estado()).isEqualTo("VENCIDA");
         rechaza("AP-CU09-12", () -> verificar(p.id(), ana));
         verify(almacen, org.mockito.Mockito.atLeast(3)).marcarDeBaja(any(), any());

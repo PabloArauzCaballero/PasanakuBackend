@@ -64,7 +64,12 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    la cuenta y los teléfonos de antes dejan de ser conocidos. Después rige la espera para sacar plata. El recorrido es el
    mismo exista o no la cuenta: el pedido se guarda sin persona, el equipo no lo ve y vence solo a los siete días.
    Quien también perdió su aplicación de códigos lo declara al pedir; el equipo lo ve antes de firmar y, al completarse, la
-   anterior deja de servir. El equipo ve además cuántas veces la dueña frenó un pedido y si hay otro sin terminar. Hay topes
+   anterior deja de servir. El equipo ve además cuántas veces se frenó un pedido y si hay otro sin terminar. Uno solo por
+   cuenta puede pasar la verificación: el segundo recibe `OTRO_PEDIDO_EN_CURSO` con cuál resolver, y el equipo puede
+   rechazar uno aunque ya esté aprobado. Un freno solo dice que salió de una sesión de la cuenta: puede ser la
+   dueña o quien tenga su teléfono. Por eso el primero cancela y el segundo no: el pedido pierde las firmas que tenía y
+   pasa a dos personas que comprueban la identidad **en vivo** (lo exige la base). Desde ahí esa sesión no lo alcanza ni
+   ve cómo sigue, quien pidió ve que lo van a citar, y no sale plata de la cuenta hasta que se resuelva. Hay topes
    de pedidos por origen y por correo, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
    fotos se dan de baja a los 90 días de terminado el pedido (plazo a confirmar con Cumplimiento).
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas

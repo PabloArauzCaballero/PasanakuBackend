@@ -48,7 +48,6 @@ class RecuperacionConAyuda {
   RecuperacionConAyuda(this._ref);
   final Ref _ref;
   static const _clave = 'recuperacion-asistida';
-
   CuentaApi get _api => CuentaApi(_ref.read(dioProvider));
 
   Future<PedidoAsistido?> guardado() async {
@@ -169,9 +168,11 @@ class RecuperacionConAyuda {
         (await _api.consultarRecuperacionEnEspera()).data?.habilitadaDesde,
   );
 
-  Future<int> frenar() => _conErrores(
-    () async => _dato((await _api.frenarRecuperacionAsistida()).data).frenadas,
-  );
+  /// `true` si no se canceló: era la segunda vez y lo resuelve el equipo.
+  Future<bool> frenar() => _conErrores(() async {
+    final r = await _api.frenarRecuperacionAsistida();
+    return _dato(r.data).pasoAlEquipo ?? false;
+  });
 
   static SeguimientoAsistido _seguimiento(EstadoDeRecuperacionAsistida e) =>
       SeguimientoAsistido(

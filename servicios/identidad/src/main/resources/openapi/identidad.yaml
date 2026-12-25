@@ -338,6 +338,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU08-09 · AP-CU09-09 AUTOAPROBACION · AP-CU09-11 · AP-CU09-12 · AP-CU09-18 CORREO_DE_OTRA_CUENTA
+          # AP-CU09-19 OTRO_PEDIDO_EN_CURSO (`detalle.pedidoEnCurso`: el que hay que resolver primero)
 
   /recuperaciones-asistidas/{id}/aprobacion:
     post:
@@ -369,13 +370,15 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU08-09 · AP-CU09-09 · AP-CU09-11 · AP-CU09-12 · AP-CU09-17 MISMA_PERSONA · AP-CU09-18
+          # AP-CU09-20 FALTA_COMPROBACION_EN_VIVO (tambien al verificar)
 
   /recuperaciones-asistidas/{id}/rechazo:
     post:
       operationId: rechazarRecuperacionAsistida
       summary: Rechazar el pedido
       description: >-
-        Exige cualquiera de los dos permisos.
+        Exige cualquiera de los dos permisos. Sirve hasta que la persona elige su clave: tambien con el pedido aprobado o
+        con el codigo mandado, que deja de servir.
       security:
         - bearerAuth: []
       tags: [RecuperacionesAsistidas]
@@ -866,8 +869,9 @@ paths:
       operationId: frenarRecuperacionAsistida # CU-09 §4b
       summary: No fui yo - frenar la recuperacion de mi cuenta
       description: >-
-        Con la sesion de la duena. Frena todo pedido vivo sobre SU cuenta e invalida el codigo que hubiera salido.
-        Repetirlo responde lo mismo con cero.
+        Con una sesion de la cuenta. La primera vez cancela todo pedido vivo e invalida el codigo que hubiera salido. La
+        segunda no cancela - el pedido pasa a dos personas del equipo que comprueban la identidad en vivo, y desde ahi esta
+        sesion ya no lo alcanza. Repetirlo sin pedidos vivos responde cero.
       security:
         - bearerAuth: []
       tags: [Cuenta]
@@ -3108,7 +3112,7 @@ components:
       properties:
         estado:
           type: string
-          enum: [FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA, RECHAZADA, FRENADA, COMPLETADA, VENCIDA]
+          enum: [FOTOS_PENDIENTES, EN_REVISION, EN_VIVO, EN_ESPERA, LISTA, RECHAZADA, FRENADA, COMPLETADA, VENCIDA]
         fotos:
           type: array
           maxItems: 3
@@ -3134,6 +3138,9 @@ components:
       required: [frenadas]
       properties:
         frenadas: { type: integer, minimum: 0 }
+        pasoAlEquipo:
+          type: boolean
+          description: Era la segunda vez. No se cancelo - lo resuelven dos personas que comprueban la identidad en vivo.
     RecuperacionAsistida:
       type: object
       additionalProperties: false
@@ -3147,7 +3154,7 @@ components:
         enviadaEn: { type: string, format: date-time }
         correoNuevoDeOtraCuenta: { type: boolean, description: 'El correo nuevo ya es de otra cuenta; asi no se puede aprobar.' }
         perdioAutenticador: { type: boolean, description: 'Declaro que perdio su aplicacion de codigos; al completar deja de servir.' }
-        vecesFrenada: { type: integer, minimum: 0, description: 'Cuantas veces la duena dijo que no fue ella.' }
+        vecesFrenada: { type: integer, minimum: 0, description: 'Cuantos pedidos por esta cuenta se frenaron desde una sesion abierta. No dice quien lo hizo.' }
         otrosPedidosVivos: { type: integer, minimum: 0, description: 'Otros pedidos sin terminar por la misma cuenta.' }
         verificadaPor: { type: string, format: uuid, nullable: true }
         verificadaEn: { type: string, format: date-time, nullable: true }
@@ -3159,6 +3166,8 @@ components:
         rechazadaEn: { type: string, format: date-time, nullable: true }
         motivoRechazo: { type: string, maxLength: 200, nullable: true }
         esperaHasta: { type: string, format: date-time, nullable: true }
+        enVivoDesde: { type: string, format: date-time, nullable: true, description: 'Se freno dos veces - cada firma exige `comprobadaEnVivo`.' }
+        correoDeContacto: { type: string, maxLength: 150, nullable: true, description: 'Solo con `enVivoDesde` - para citarla.' }
     SalidaRecuperacionesAsistidas:
       type: object
       additionalProperties: false
@@ -3248,6 +3257,10 @@ components:
       required: [motivo]
       properties:
         motivo: { type: string, minLength: 10, maxLength: 200 }
+        comprobadaEnVivo:
+          type: boolean
+          default: false
+          description: Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20).
         evidenciaMfa:
           type: string
           minLength: 20

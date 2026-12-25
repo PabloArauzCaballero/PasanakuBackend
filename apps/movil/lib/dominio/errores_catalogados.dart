@@ -106,8 +106,8 @@ const Map<String, String> claveDeLaCuenta = {
   'AP-CU09-04':
       'Ese código no es correcto o ya no sirve. Revisalo o pedí otro.',
   'AP-CU09-14':
-      'Cambiaste tu contraseña hace poco. Por seguridad, sacar plata y cambiar tu '
-      'autenticador quedan en pausa por un tiempo.',
+      'Por seguridad, sacar plata y cambiar tu autenticador quedan en pausa por un '
+      'tiempo.',
   'AP-CU09-15': 'Ese pedido ya no sirve. Empezá uno nuevo.',
   'AP-CU09-16': 'Faltan fotos: tu carnet por los dos lados y tu cara.',
 };

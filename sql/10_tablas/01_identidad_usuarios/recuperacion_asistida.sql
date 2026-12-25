@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS identidad.recuperacion_asistida (
   motivo_rechazo                     VARCHAR(200),
   espera_hasta                       TIMESTAMPTZ,
   frenada_en                         TIMESTAMPTZ,
+  en_vivo_desde                      TIMESTAMPTZ,
+  verificada_en_vivo                 BOOLEAN DEFAULT FALSE NOT NULL,
+  aprobada_en_vivo                   BOOLEAN DEFAULT FALSE NOT NULL,
   token_id                           UUID,
   emitida_en                         TIMESTAMPTZ,
   completada_en                      TIMESTAMPTZ,
@@ -62,7 +65,9 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.rechazada_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_rechazo IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.espera_hasta IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS 'NULL';
+COMMENT ON COLUMN identidad.recuperacion_asistida.en_vivo_desde IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS 'FK, NULL, UQ';
 COMMENT ON COLUMN identidad.recuperacion_asistida.emitida_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.completada_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_de_baja_en IS 'NULL';
+COMMENT ON COLUMN identidad.recuperacion_asistida.ip_origen IS 'IDX';

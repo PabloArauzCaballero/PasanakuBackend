@@ -137,7 +137,8 @@ abstract class RutasDeRecuperacionAsistida extends RutasDeClaveOlvidada {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaFrenoDeRecuperacion> frenarRecuperacionAsistida() {
         Traza.marcarCasoDeUso("CU-09", "asistida-frenar");
-        return ResponseEntity.ok(new SalidaFrenoDeRecuperacion(freno.frenar(sesionDeLaDuena.actual())));
+        var hecho = freno.frenar(sesionDeLaDuena.actual());
+        return ResponseEntity.ok(new SalidaFrenoDeRecuperacion(hecho.frenadas()).pasoAlEquipo(hecho.pasoAlEquipo()));
     }
 
     private static ResponseEntity<EstadoDeRecuperacionAsistida> estado(CU09RecuperarConAyuda.Estado e) {

@@ -61,6 +61,12 @@ abstract final class TextosDeAsistida {
       'Dos personas del equipo miran tus fotos. Volvé a esta pantalla para ver '
           'cómo sigue: no hace falta que mandes otro pedido.',
     ),
+    'EN_VIVO' => (
+      'Tenemos que verte',
+      'Alguien con acceso a la cuenta frenó tu pedido más de una vez. El equipo te va a '
+          'escribir a tu correo de ahora para verte por videollamada o en una oficina. '
+          'Tené tu carnet a mano.',
+    ),
     'EN_ESPERA' => (
       'Tu pedido está aprobado',
       'Por seguridad hay que esperar. Vas a poder elegir tu contraseña desde el '
@@ -97,6 +103,11 @@ abstract final class TextosDeAsistida {
   static const frenada = 'Listo, la frenamos';
   static const frenadaDetalle =
       'Nadie va a entrar con ese pedido. Cambiá tu contraseña si creés que alguien la sabe.';
+  static const enManosDelEquipo = 'Lo va a resolver el equipo';
+  static const enManosDelEquipoDetalle =
+      'Es la segunda vez que se frena. Dos personas van a comprobar en vivo quién es antes de '
+      'que alguien entre. Mientras tanto no se puede sacar plata de la cuenta. Si sos vos, '
+      'escribinos por soporte.';
   static const cambiarClave = 'Cambiar mi contraseña';
   static const nadaTitulo = 'Tu cuenta está tranquila';
   static const nadaDetalle = 'Nadie está pidiendo recuperarla con otro correo.';

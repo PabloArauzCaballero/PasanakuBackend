@@ -514,11 +514,14 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.rechazada_en IS '[NEGOCIO] Mar
 COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(200), opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.espera_hasta IS '[NEGOCIO] Atributo que representa espera hasta en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS '[NEGOCIO] Marca temporal o fecha de frenada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.en_vivo_desde IS '[NEGOCIO] Atributo que representa en vivo desde en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_en_vivo IS '[NEGOCIO] Atributo que representa verificada en vivo en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.aprobada_en_vivo IS '[NEGOCIO] Atributo que representa aprobada en vivo en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`, restricción UNIQUE, sensibilidad SECRETO.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.emitida_en IS '[NEGOCIO] Marca temporal o fecha de emitida en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.completada_en IS '[NEGOCIO] Marca temporal o fecha de completada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_de_baja_en IS '[NEGOCIO] Marca temporal o fecha de fotos de baja en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON COLUMN identidad.recuperacion_asistida.ip_origen IS '[NEGOCIO] Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. [SISTEMA] inet, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.ip_origen IS '[NEGOCIO] Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. [SISTEMA] inet, obligatoria (NOT NULL), con índice B-tree.';
 
 -- ===========================================================================
 -- MÓDULO 02 — GRUPOS, CUPOS, TURNOS Y GOBERNANZA

@@ -3116,6 +3116,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_viva
 -- persona haga las dos partes, que la dueña decida la suya, y que salga un código sin las dos firmas y su espera.
 ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_dos_personas;
 ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_firmas_completas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_en_vivo;
 ALTER TABLE recuperacion_asistida
   ADD CONSTRAINT ck_recuperacion_asistida_dos_personas CHECK (
         (verificada_por IS NULL OR aprobada_por IS NULL OR verificada_por <> aprobada_por)
@@ -3131,7 +3132,12 @@ ALTER TABLE recuperacion_asistida
              aprobada_por IS NOT NULL AND aprobada_en IS NOT NULL AND motivo_aprobacion IS NOT NULL
          AND espera_hasta > aprobada_en))
     AND (estado NOT IN ('EMITIDA','COMPLETADA') OR (token_id IS NOT NULL AND emitida_en >= espera_hasta))
-    AND (estado <> 'RECHAZADA' OR (rechazada_por IS NOT NULL AND rechazada_en IS NOT NULL AND motivo_rechazo IS NOT NULL)));
+    AND (estado <> 'RECHAZADA' OR (rechazada_por IS NOT NULL AND rechazada_en IS NOT NULL AND motivo_rechazo IS NOT NULL))),
+  -- Un pedido que se frenó dos veces solo avanza si cada una de las dos personas comprobó la identidad en vivo.
+  ADD CONSTRAINT ck_recuperacion_asistida_en_vivo CHECK (
+        en_vivo_desde IS NULL
+     OR ((estado NOT IN ('VERIFICADA','APROBADA','EMITIDA','COMPLETADA') OR verificada_en_vivo)
+     AND (estado NOT IN ('APROBADA','EMITIDA','COMPLETADA') OR aprobada_en_vivo)));
 
 -- Una sola con identidad verificada a la vez por persona. En revisión puede haber varias: que alguien mande un pedido
 -- ajeno no le cierra el camino a la dueña.
