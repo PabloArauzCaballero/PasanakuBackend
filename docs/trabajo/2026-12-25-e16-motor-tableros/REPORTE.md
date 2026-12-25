@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 31 / 52 — 59,6 %.**
+> **AVANCE: 32 / 52 — 61,5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
 - Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, sin revisar
@@ -35,6 +35,7 @@
 | H1.S3.M9 | Una compra ya no mejora la cobertura, y se ve si falta plata en custodia (`-h8`) | `*CUIndicadoresDeTesoreria*` | falla sin los negocios, pasa con ellos; `evidencia/h8-correcciones.txt` |
 | H1.S3.M10 | De «aportes cobrados» menos «pagó tarde» ya no sale lo de quienes pagaron a tiempo (`-h8`) | `*CUAtaque*` | tres semillas; el control sí los encuentra; ídem |
 | H1.S3.M11 | La cobertura en dos números y su diferencia en plata, que también marca lo que sobra (`-h12`, `b482f8352`) | `*CUIndicadoresDeTesoreria*`, backoffice y `tableros-por-rol.e2e.ts` | 757, 1.840 y capturas miradas; sin revisar todavía |
+| H1.S3.M12 | Una comisión retenida ya no tapa un faltante: se ve lo que queda sin explicar (`-h13`, `2ddd81375`) | `*CUIndicadoresDeCustodia*`, backoffice y `tableros-por-rol.e2e.ts` | 758 y 1.840, 0 fallas; sin contar lo retenido, falla |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
 | H1.S3.M8 | Un importe que es casi todo de una persona no se publica a las áreas (`-h11`) | `*CUAtaque*`, `*CUOcultamiento*` | ídem |
@@ -54,7 +55,7 @@ ninguna
 `evidencia/h1-s1-rojo.txt` (siete pruebas fallando antes del arreglo) y `evidencia/h1-s1-verde.txt`.
 Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwright/backoffice/visual/l13/`, y todavía no hay PR ni corrida de CI donde publicarlas.
 
-Bloqueado: H1.S3.M12. Una comisión cobrada baja lo que se debe y no saca plata de la custodia, así que «sobra plata» quedaría encendido siempre. Contabilidad tiene que decir qué sobrante es normal (decisión de negocio, `DECISION_REQUIRED`). La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
+La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 
 ## No cubierto
 - El gráfico no se probó con un lector de pantalla real ni en el celular con el dedo: sí con teclado, con axe y en capturas.
@@ -94,6 +95,7 @@ Bloqueado: H1.S3.M12. Una comisión cobrada baja lo que se debe y no saca plata 
 - `scripts/test_listar_topicos.py` tiene tres fallas en `conversaciones` y `notificaciones`. Ya estaban en la base de la rama y son de otros módulos: no se tocaron.
 
 ## Decisiones y ambigüedades
+- Lo retenido es 4.1.01, 4.1.02, 2.2.01 y 2.2.02, menos lo devengado sin cobrar (1.2.01). Decisión provisoria de la orquestadora; a confirmar con Contabilidad. Cuando exista el traspaso a la empresa hay que restar su cuenta de destino, porque ese asiento no baja el ingreso.
 - La cobertura cuenta como respaldo lo que está en 1.1.02, porque el fondo de garantía asienta ahí los aportes y su deuda ya se cuenta. Si para Contabilidad eso no es respaldo, cambia la fórmula. A confirmar con Contabilidad.
 - «Dinero de clientes» sigue sin incluir a los negocios: tienen su propio número. A confirmar con Contabilidad.
 - D1 a D6 rigen con la recomendación del PLAN, como provisorias, según la orquestadora. Falta la respuesta del usuario.
