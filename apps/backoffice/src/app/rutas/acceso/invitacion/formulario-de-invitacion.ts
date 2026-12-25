@@ -69,7 +69,7 @@ export class FormularioDeInvitacion {
 
   protected readonly pideClaveNueva = computed(() => this.consulta().alcance !== 'FACTOR')
   protected readonly requisitos = computed(() => requisitosDeClave(this.claveNueva(), this.repeticion()))
-  protected readonly textoDeEnviar = computed(() => ({ ALTA: 'Activar mi cuenta', CLAVE: 'Cambiar mi clave', FACTOR: 'Registrar mi autenticador' })[this.consulta().alcance as AlcanceDeInvitacion])
+  protected readonly textoDeEnviar = computed(() => ({ ALTA: 'Activar mi cuenta', CLAVE: 'Cambiar mi clave', FACTOR: 'Registrar mi autenticador', ENROLAR: 'Activar mi autenticador' })[this.consulta().alcance as AlcanceDeInvitacion])
   private readonly delServidor = (campo: string) => (this.errorDelServidor()?.campo === campo ? this.errorDelServidor()!.mensaje : undefined)
   protected readonly errorClaveActual = computed(() => this.local()['claveActual'] ?? this.delServidor('claveActual'))
   protected readonly errorClaveNueva = computed(() => this.local()['claveNueva'] ?? this.delServidor('claveNueva'))

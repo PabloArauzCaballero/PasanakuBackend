@@ -43,6 +43,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
+            bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador.class,
+            bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
             bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
             bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,

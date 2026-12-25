@@ -63,7 +63,7 @@ normas: [ASFI Consumidor Financiero]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El extracto no cuadra con el saldo diario | Se bloquea la emisión, se abre [[descuadre_custodia]] o [[incidente_operativo]] |
-| 1a | Período sin cierres diarios completos | Se emite igual: el cierre lo corre una persona y no puede dejar a nadie sin su extracto (ADR-097) |
+| 1a | Período sin cierres diarios completos | Se emite igual, con la leyenda «incluye días que Contabilidad todavía no cerró»: el cierre lo corre una persona y no puede dejar a nadie sin su extracto (ADR-097; provisorio hasta que lo confirme el dueño) |
 | 4b | `identidad` no contesta el nombre del titular | No se emite y se pide intentar más tarde: ningún extracto sale sin nombre |
 | 4a | El período no entra en un PDF | Se rechaza y se sugiere pedirlo por mes o en CSV; nunca se corta |
 | — | El código está mal escrito o es inventado | La misma respuesta en los dos casos: no es auténtico |

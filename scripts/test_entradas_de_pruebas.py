@@ -27,6 +27,7 @@ CASOS = (
     ("sql/40_reglas/restricciones.sql", "\n-- cambio de prueba\n", None),
     ("contratos/pactos/grupos-entregas-participaciones.json", "\n", None),
     ("servicios/tarifas/src/main/resources/openapi/tarifas.yaml", "\n# cambio de prueba\n", None),
+    ("servicios/grupos/src/test/resources/fixtures/calendario-de-aportes.json", "\n", None),
     ("servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU20CrearGrupo.java", "\n// cambio de prueba\n",
      # nucleo-financiero nombra ese archivo desde una prueba suya; testBarrido de grupos lee su propio texto.
      DE_COMUN | {":servicios:grupos:testBarrido", ":servicios:nucleo-financiero:test"}),
