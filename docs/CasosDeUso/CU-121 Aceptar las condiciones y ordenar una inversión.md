@@ -72,6 +72,7 @@ normas: [Consentimiento versionado, Prohibido inferir parámetros financieros]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | La moneda no es `BOB` | `AP-CU121-08`; no se escribe nada |
+| — | El interruptor de inversiones nuevas está apagado (así viene en todos los ambientes, [[ADR-094 El rescate de una inversión devuelve capital propio]]) | `AP-CU121-09`; no hay orden ni saldo apartado. Repetir una orden que ya existe responde igual, y los rescates siguen |
 | 2a | Misma clave y mismo contenido (reintento, o doce pedidos simultáneos) | Se devuelve la orden original: una orden, una posición y un solo débito en el libro (clave única por titular) |
 | 2b | Misma clave y **otro** monto o contenido | `AP-CU121-06`; no se crea nada nuevo |
 | 3a | Producto inexistente, inactivo o sin versión vigente | `AP-CU121-01` |
@@ -127,6 +128,7 @@ export const ErroresCU121 = {
   IDEMPOTENCIA_CONTENIDO_DISTINTO: 'AP-CU121-06',
   NO_SE_PUDO_VERIFICAR_SALDO: 'AP-CU121-07',
   MONEDA_NO_SOPORTADA: 'AP-CU121-08',
+  INVERSIONES_NUEVAS_CERRADAS: 'AP-CU121-09',
 } as const
 ```
 
@@ -140,6 +142,7 @@ export const ErroresCU121 = {
 | `IDEMPOTENCIA_CONTENIDO_DISTINTO` | La clave ya se usó con otra orden distinta |
 | `NO_SE_PUDO_VERIFICAR_SALDO` | El libro no respondió: no se reservó nada |
 | `MONEDA_NO_SOPORTADA` | La moneda no es bolivianos |
+| `INVERSIONES_NUEVAS_CERRADAS` | Las inversiones nuevas están cerradas por configuración (`INVERSIONES_ORDENES_HABILITADAS`) |
 
 ## Descomposición atómica
 
@@ -184,6 +187,10 @@ servicio solo ve por contrato.
 ## Criterios de aceptación
 
 ```gherkin
+Dada una inversion hecha antes de apagar
+Cuando se repite el pedido o se rescata
+Entonces la orden responde igual y el capital vuelve
+
 Dado saldo libre
 Cuando invierte voluntariamente
 Entonces reserva el importe y guarda el consentimiento con la version y el hash que acepto
