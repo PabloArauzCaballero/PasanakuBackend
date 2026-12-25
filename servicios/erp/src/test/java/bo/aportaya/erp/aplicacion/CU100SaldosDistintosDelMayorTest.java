@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-100 · AP-CU100-12. */
-class SaldosDistintosDelMayorTest {
+class CU100SaldosDistintosDelMayorTest {
 
     private static DataAccessException rechazo(String funcion) {
         return new DataAccessException(
@@ -18,7 +18,8 @@ class SaldosDistintosDelMayorTest {
     }
 
     @Test
-    @DisplayName("un saldo distinto del mayor se vuelve AP-CU100-12, tambien pasando antes por la otra traduccion")
+    @DisplayName(
+            "rechaza R-CTB-22: un saldo distinto del mayor se vuelve AP-CU100-12, tambien pasando antes por la otra traduccion")
     void seTraduce() {
         var error = SaldosDistintosDelMayor.traducir(
                 AsientosSinPeriodo.traducir(rechazo("fn_ctb_cierre_con_saldos_del_mayor")));
@@ -28,7 +29,7 @@ class SaldosDistintosDelMayorTest {
     }
 
     @Test
-    @DisplayName("cualquier otro fallo queda como esta")
+    @DisplayName("rechaza solo eso: cualquier otro fallo queda como esta")
     void otroFallo() {
         var otro = rechazo("fn_ctb_cierre_del_periodo");
         var sinMensaje = new IllegalStateException();

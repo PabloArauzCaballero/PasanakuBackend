@@ -183,7 +183,7 @@ $q$);
 -- 69 → 70 al sellar notificaciones.evidencia_step_up_mensajeria (E6, 2026-12-25): una evidencia usada no se borra ni se reusa.
 -- 70 → 71 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
 -- 71 → 72 al sellar garantia.devolucion_sin_saldo (R-GAR-20, 2026-12-25).
--- 72 → 73 al sellar nucleo_financiero.control_saldo_contable, la constancia del control diario (condicion 68, 2026-12-25).
+-- 72 → 73 al sellar nucleo_financiero.control_saldo_contable (R-CTB-22, 2026-12-25).
 SELECT CASE WHEN count(*) = 73
             THEN 'OK    · R-AUD-01 las 73 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 73 tablas selladas' END
@@ -412,6 +412,30 @@ SELECT pg_temp.debe_pasar('R-CTB-01 asiento contra período abierto aceptado', $
           'aa000000-0000-0000-0000-000000000010', 'BORRADOR')
 $q$);
 
+-- R-CTB-01 · el asiento sin período recibe el de su fecha; con ese cerrado, el siguiente abierto
+SELECT pg_temp.debe_pasar('R-CTB-01 asiento sin período recibe el que le toca', $q$
+  INSERT INTO periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado)
+  VALUES ('aa000000-0000-0000-0000-000000000012',
+          'aa000000-0000-0000-0000-000000000001', 3, '2999-03-01', '2999-03-31', 'ABIERTO');
+  INSERT INTO asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES
+    ('aa000000-0000-0000-0000-000000000021', '2999-01-31 23:59:59-04', 'ultimo segundo de enero', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR'),
+    ('aa000000-0000-0000-0000-000000000022', '2999-02-10 12:00:00-04', 'febrero ya cerro', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR');
+  DO $d$ BEGIN
+    IF (SELECT array_agg(right(periodo_contable_id::text, 2) ORDER BY id) FROM asiento_contable
+         WHERE id IN ('aa000000-0000-0000-0000-000000000021', 'aa000000-0000-0000-0000-000000000022'))
+       IS DISTINCT FROM ARRAY['10', '12'] THEN
+      RAISE EXCEPTION 'el período asignado no es el esperado';
+    END IF;
+  END $d$
+$q$);
+-- R-CTB-17 · un período cerrado no cambia más, y ninguno se cierra sin pasar por EN_CIERRE
+SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
+  UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);
+SELECT pg_temp.debe_fallar('R-CTB-17 cerrar un período sin pasar por EN_CIERRE', $q$
+  UPDATE periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO' $q$);
+
 -- R-CTB-02 · una cuenta sumarizadora no recibe movimientos
 SELECT pg_temp.debe_pasar('alta de cuenta contable sumarizadora', $q$
   INSERT INTO cuenta_contable (id, codigo, nombre, tipo, naturaleza,
@@ -430,6 +454,37 @@ SELECT pg_temp.debe_pasar('R-CTB-02 movimiento sobre cuenta de movimiento acepta
   INSERT INTO movimiento_contable (asiento_id, cuenta_id, debe, haber, descripcion)
   VALUES ('aa000000-0000-0000-0000-000000000020',
           'cc000000-0000-0000-0000-00000000000d', 100, 0, 'movimiento valido')
+$q$);
+
+-- R-CTB-22 · el saldo avanza con el movimiento, nadie más lo escribe y una diferencia frena el cierre
+SELECT CASE WHEN (SELECT saldo FROM cuenta_contable WHERE id = 'cc000000-0000-0000-0000-00000000000d') = 100
+             AND NOT EXISTS (SELECT 1 FROM fn_ctb_saldos_distintos())
+            THEN 'OK    · R-CTB-22 el movimiento sumó lo suyo y todo saldo es el del mayor'
+            ELSE 'FALLA · R-CTB-22 hay un saldo distinto del mayor' END;
+SELECT CASE WHEN has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'nombre', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'INSERT')
+             AND NOT has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_recalcular_saldo(uuid)', 'EXECUTE')
+             AND has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+             AND NOT has_function_privilege('svc_publicidad', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+            THEN 'OK    · R-CTB-22 el servicio no puede escribir el saldo contable'
+            ELSE 'FALLA · R-CTB-22 el servicio puede escribir el saldo contable' END;
+SELECT pg_temp.debe_pasar('R-CTB-22 con una diferencia no se cierra el mes', $q$
+  DO $d$
+  DECLARE v_error TEXT := '';
+  BEGIN
+    BEGIN
+      UPDATE cuenta_contable SET saldo = saldo + 1 WHERE id = 'cc000000-0000-0000-0000-00000000000d';
+      UPDATE periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid()
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+      UPDATE periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+    EXCEPTION WHEN OTHERS THEN v_error := SQLERRM;
+    END;
+    IF v_error NOT LIKE 'R-CTB-22:%' THEN
+      RAISE EXCEPTION 'no lo frenó R-CTB-22 sino: %', v_error;
+    END IF;
+  END $d$
 $q$);
 
 -- R-CTB-02 · una cuenta no es su propio padre
