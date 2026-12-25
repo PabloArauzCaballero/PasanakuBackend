@@ -2,6 +2,7 @@ package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
+import bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador;
 import bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
@@ -12,6 +13,8 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDesbloqueoUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaNombresDeUsuariosInternos;
+import bo.aportaya.identidad.web.generado.modelo.EntradaReenvioDeInvitacion;
+import bo.aportaya.identidad.web.generado.modelo.EstadoDeInvitacionDeOperador;
 import bo.aportaya.identidad.web.generado.modelo.NombreDeUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
@@ -21,8 +24,10 @@ import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +44,8 @@ public class UsuariosInternosController extends RutasDeAccesos {
     private final ExportarUsuariosInternos exportacion;
     private final ResolverNombresDeUsuariosInternos nombres;
     private final SesionDeLaPeticion sesion;
+    private final CU197InvitacionDeOperador invitacion;
+    private final HttpServletRequest peticion;
 
     public UsuariosInternosController(
             GestionarUsuariosInternos casoDeUso,
@@ -48,13 +55,17 @@ public class UsuariosInternosController extends RutasDeAccesos {
             SesionDeLaPeticion sesion,
             GobiernoDeAccesos gobierno,
             CU08DarDeBaja baja,
-            CU08InformeDeAccesos informe) {
+            CU08InformeDeAccesos informe,
+            CU197InvitacionDeOperador invitacion,
+            HttpServletRequest peticion) {
         super(gobierno, baja, informe, sesion);
         this.casoDeUso = casoDeUso;
         this.listado = listado;
         this.exportacion = exportacion;
         this.nombres = nombres;
         this.sesion = sesion;
+        this.invitacion = invitacion;
+        this.peticion = peticion;
     }
 
     @Override
@@ -109,6 +120,31 @@ public class UsuariosInternosController extends RutasDeAccesos {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(casoDeUso.actualizar(id, entrada, ctx));
+    }
+
+    /** CU-197: el destino vuelve enmascarado; la ficha ya muestra el correo a quien puede leerlo. */
+    @Override
+    @Permiso("USUARIOS_INTERNOS_LEER")
+    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    public ResponseEntity<EstadoDeInvitacionDeOperador> consultarInvitacionDeOperador(UUID id) {
+        return invitacion
+                .consultar(id, sesion.actual())
+                .map(InvitacionDeOperadorMapeo::aSalida)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("USUARIOS_INTERNOS_GESTIONAR")
+    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+    public ResponseEntity<EstadoDeInvitacionDeOperador> reenviarInvitacionDeOperador(
+            UUID id, EntradaReenvioDeInvitacion entrada) {
+        String agente = Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido");
+        if (!invitacion.reenviar(id, entrada.getMotivo(), sesion.actual(), OrigenDeLaPeticion.ip(), agente)) {
+            return ResponseEntity.notFound().build();
+        }
+        // Se lee DESPUES del commit: el correo sale recien ahi, y la respuesta dice si el proveedor lo acepto.
+        return consultarInvitacionDeOperador(id);
     }
 
     /**

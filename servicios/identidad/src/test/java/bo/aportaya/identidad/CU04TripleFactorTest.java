@@ -10,7 +10,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase;
-import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafioLocal;
 import bo.aportaya.identidad.infraestructura.DesafioPorTipo;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
@@ -83,10 +82,11 @@ class CU04TripleFactorTest extends BaseDeCU04 {
                 new AccesoRepositorio(),
                 new Argon2Hasheador("pimienta-de-prueba"),
                 desafio,
-                new CorreoDeAccesoRepositorio(proteccion),
+                PiezasDeOperador.correos(),
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                FactorPorCorreoDeOperador.APAGADO);
+                FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
     }
 
     private ResultadoDeAutenticacion ingresar(String clave, String email, String totp) {

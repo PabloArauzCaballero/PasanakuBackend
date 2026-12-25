@@ -74,6 +74,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_token_de_invitacion
 export 'package:aportaya_cliente_identidad/src/model/entrada_validacion_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_verificacion_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/error.dart';
+export 'package:aportaya_cliente_identidad/src/model/estado_de_invitacion_de_operador.dart';
 export 'package:aportaya_cliente_identidad/src/model/estado_de_verificacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/evidencia_de_medida.dart';
 export 'package:aportaya_cliente_identidad/src/model/expediente_de_medida.dart';
@@ -99,6 +100,7 @@ export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.da
 export 'package:aportaya_cliente_identidad/src/model/salida_autenticacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_baja_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_cambio_de_clave.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_codigos_de_respaldo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_completar_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_confirmacion_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_consulta_invitacion.dart';

@@ -1,0 +1,9 @@
+Tras la revision de R4.
+$ ./gradlew :servicios:identidad:test webTest contractTest testBarrido → BUILD SUCCESSFUL in 53s
+$ ./gradlew :servicios:identidad:integrationTest → BUILD SUCCESSFUL in 2m 53s
+
+test: 267 pruebas, 0 fallos
+webTest: 234 pruebas, 0 fallos
+contractTest: 22 pruebas, 0 fallos
+testBarrido: 3 pruebas, 0 fallos
+integrationTest: 484 pruebas, 0 fallos

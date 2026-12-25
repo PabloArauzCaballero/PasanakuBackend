@@ -189,6 +189,10 @@ paths:
           # AP-CU04-02 tambien para cuenta no habilitada (SUSPENDIDO, BLOQUEADO_SEGURIDAD, BAJA_VOLUNTARIA, BAJA_LABORAL, ELIMINADO)
           # AP-CU04-13 TRIPLE_FACTOR_REQUERIDO: SUPER_ADMIN necesita codigoCorreo y TOTP, ademas de su credencial.
           # AP-CU04-10 FACTOR_ENVIADO_POR_CORREO: el codigo ya salio al correo verificado (vence en 10 minutos)
+          # AP-CU04-14 ENROLAMIENTO_REQUERIDO (CU-194): operador sin autenticador; el codigo ya salio a su correo.
+          #   Con `codigoCorreo` valido responde 200 con `enrolamiento` y SIN tokenAcceso ni cookie.
+          # AP-CU04-15 CORREO_NO_ENVIADO: el proveedor no acepto el mensaje; se puede reintentar.
+          # AP-CU09-13 RECUPERACIONES_ENCADENADAS (CU-196): sin autenticador y con la clave recuperada hace menos de 72 h.
       # Con `plataforma: WEB` la respuesta 200 trae ademas `Set-Cookie: aportaya_refresco`
       # (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/sesion), el refresh de ADR-010.
       # Android/iOS reciben el refresh rotatorio en tokenRefresco (cuerpo); WEB lo recibe
@@ -318,6 +322,33 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+
+  /sesion/factores/respaldo:
+    post:
+      operationId: regenerarCodigosDeRespaldo   # CU-195
+      summary: Generar codigos de respaldo nuevos y anular los anteriores
+      description: >-
+        El titular sale del token. Exige un codigo vigente de su autenticador (no admite uno de respaldo) y aplica la
+        politica de intentos y bloqueo del ingreso. Devuelve los codigos UNA sola vez; en la base queda solo su hash.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionTotp' }
+      responses:
+        '201':
+          description: Codigos nuevos
+          headers:
+            Cache-Control:
+              description: La respuesta lleva credenciales; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCodigosDeRespaldo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-07 NO_ES_PERSONAL_INTERNO
+          # AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -1066,6 +1097,49 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
         '404': { $ref: '#/components/responses/ReglaDeNegocio' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}/invitacion:
+    get:
+      operationId: consultarInvitacionDeOperador   # CU-197
+      summary: Saber si la invitacion del operador salio, se uso o vencio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Estado de la ultima invitacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: reenviarInvitacionDeOperador    # CU-197
+      summary: Mandar otra invitacion al correo registrado y anular la anterior
+      description: >-
+        Solo mientras la persona no definio su clave. El destino es siempre el correo registrado: no se puede indicar
+        otro. Hay una espera entre envios y un tope diario (politica INVITACION_OPERADOR). El cooldown hace que repetir
+        el pedido no mande dos correos.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReenvioDeInvitacion' }
+      responses:
+        '200':
+          description: Estado de la invitacion nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-10 CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR
 
   /usuarios-internos/{id}/roles:
     put:
@@ -2393,7 +2467,7 @@ components:
       additionalProperties: false
       required: [alcance, venceEn, requiereClaveActual, requiereFactor]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         nombres: { type: string, maxLength: 80 }
         venceEn: { type: string, format: date-time }
         requiereClaveActual: { type: boolean }
@@ -2413,8 +2487,43 @@ components:
       additionalProperties: false
       required: [alcance, sesionesCerradas]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         sesionesCerradas: { type: integer, minimum: 0 }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    CodigosDeRespaldo:
+      type: array
+      description: 'CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva.'
+      maxItems: 10
+      items: { type: string, maxLength: 40 }
+    SalidaCodigosDeRespaldo:
+      type: object
+      additionalProperties: false
+      required: [codigos]
+      properties:
+        codigos: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    EntradaReenvioDeInvitacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+    EstadoDeInvitacionDeOperador:
+      type: object
+      additionalProperties: false
+      required: [estado, puedeReenviar]
+      properties:
+        estado:
+          type: string
+          enum: [SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA, VENCIDA, ANULADA]
+          description: >-
+            SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto:
+            no prueba que la persona lo haya leido.
+        destinoEnmascarado: { type: string, maxLength: 40 }
+        emitidaEn:          { type: string, format: date-time }
+        enviadaEn:          { type: string, format: date-time }
+        venceEn:            { type: string, format: date-time }
+        puedeReenviar:      { type: boolean }
+        reenviarDesde:      { type: string, format: date-time, description: Presente si hay que esperar para reenviar. }
     EntradaCambioDeClave:
       type: object
       additionalProperties: false
@@ -2776,6 +2885,7 @@ components:
       required: [confirmado]
       properties:
         confirmado: { type: boolean, description: 'true si el titular tiene un TOTP activo y confirmado.' }
+        codigosDeRespaldoDisponibles: { type: integer, minimum: 0, description: 'CU-195: cuantos quedan sin usar.' }
     EntradaRotacionTotp:
       type: object
       additionalProperties: false
@@ -2795,6 +2905,7 @@ components:
       properties:
         factorId:     { type: string, format: uuid }
         confirmadoEn: { type: string, format: date-time }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
     SalidaDesafioDeStepUp:
       type: object
       additionalProperties: false
@@ -2826,8 +2937,8 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP] }
-        valor: { type: string, maxLength: 12 }
+        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP, RESPALDO] }
+        valor: { type: string, maxLength: 40 }
     EntradaAutenticacion:
       type: object
       additionalProperties: false
@@ -2863,6 +2974,7 @@ components:
         expiraEn:                { type: string, format: date-time }
         requiereFactorAdicional: { type: boolean }
         dispositivoConfiable:    { type: boolean }
+        enrolamiento:            { $ref: '#/components/schemas/PermisoDeEnrolamiento' }
         tokenAcceso:
           type: string
           description: >-
@@ -2875,6 +2987,16 @@ components:
             Solo para ANDROID/IOS: token rotatorio que el teléfono guarda en almacenamiento
             seguro y manda en el cuerpo a /sesion/refrescar. WEB recibe el valor solo en
             la cookie HttpOnly.
+    PermisoDeEnrolamiento:
+      type: object
+      additionalProperties: false
+      description: >-
+        CU-194: permiso opaco, corto y de un solo uso para activar el primer autenticador. No es un token de acceso: solo
+        lo aceptan, en el cuerpo, las operaciones de `/cuenta/invitacion`.
+      required: [token, venceEn]
+      properties:
+        token:   { type: string, minLength: 20, maxLength: 200 }
+        venceEn: { type: string, format: date-time }
     EntradaRenovacion:
       type: object
       additionalProperties: false
