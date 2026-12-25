@@ -1254,7 +1254,7 @@ components:
       additionalProperties: false
       required: [edicion, nombre, titulo, cuerpo, ruta, publico, objetivo]
       properties:
-        edicion: { type: integer, minimum: 1, description: La edicion que se esta corrigiendo. }
+        edicion: { type: integer, minimum: 1, maximum: 2147483647, description: La edicion que se esta corrigiendo. }
         nombre: { type: string, minLength: 1, maxLength: 80, description: Para reconocerla en la lista. No lo ve quien recibe el aviso. }
         titulo: { type: string, minLength: 1, maxLength: 50 }
         cuerpo: { type: string, minLength: 1, maxLength: 150 }
@@ -1267,13 +1267,13 @@ components:
       additionalProperties: false
       required: [edicion]
       properties:
-        edicion: { type: integer, minimum: 1 }
+        edicion: { type: integer, minimum: 1, maximum: 2147483647 }
     EntradaRechazoDeCampana:
       type: object
       additionalProperties: false
       required: [edicion, motivo]
       properties:
-        edicion: { type: integer, minimum: 1 }
+        edicion: { type: integer, minimum: 1, maximum: 2147483647 }
         motivo: { type: string, minLength: 1, maxLength: 300 }
     CampanaPush:
       type: object

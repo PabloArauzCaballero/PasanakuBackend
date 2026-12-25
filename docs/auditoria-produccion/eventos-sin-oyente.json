@@ -1,5 +1,7 @@
 {
  "informativos": {
+  "garantia.disolucion_cancelada": "Rastro de quién canceló una disolución que solo estaba calculada (CU-67): no movió plata y nadie tiene que actuar.",
+  "garantia.reemplazo_cancelado": "Rastro de quién canceló un reemplazo sin ejecutar (CU-66): el cupo no cambió y nadie tiene que actuar.",
   "notificaciones.campana_push_actualizada": "Rastro de quién cambió el estado de una campaña (CU-180). El envío lo hace el trabajo del propio servicio leyendo su tabla (CU-181), no este evento.",
   "notificaciones.politica_de_avisos_cambiada": "Rastro de quién propuso, aprobó o rechazó la política de avisos (CU-181). La política se lee de la base en cada envío; nadie tiene que actuar.",
   "grupos.cupo_traspasado": "El efecto en otros servicios viaja por grupos.turnos_asignados, que entregas escucha (CU64TraspasarCupo).",
@@ -192,10 +194,6 @@
    "duena": "E12 · notificaciones",
    "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
   },
-  "nucleo_financiero.cuenta_de_negocio_registrada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "SEGURIDAD. Lo escucha publicidad y avisa por publicidad.cuenta_de_negocio_cambiada; entra con la rama de E3. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
-  },
   "erp.hecho_contable": {
    "duena": "E14 · erp",
    "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
@@ -203,10 +201,6 @@
   "erp.hecho_contable_anulado": {
    "duena": "E14 · erp",
    "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
-  },
-  "notificaciones.alarmas_sin_revisar": {
-   "duena": "E13",
-   "que_falta": "El correo a los superusuarios cuando las alarmas dejan de revisarse. Está escrito en su rama; la campana ya avisa."
   }
  },
  "oyentes_sin_emisor": {
@@ -222,14 +216,6 @@
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
   },
-  "publicidad.compra_actualizada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el aviso de la compra no sale."
-  },
-  "publicidad.cuenta_de_negocio_cambiada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "E3 lo tiene escrito en local; falta subirlo, en su PR siguiente a #977. Hasta entonces ese aviso no sale."
-  },
   "publicidad.reclamo_de_entrega_abierto": {
    "duena": "E3 · publicidad",
    "que_falta": "Lo emite una rama de E3 que todavía no entró. El oyente espera."
@@ -243,7 +229,7 @@
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 140,
+ "tope_sin_revisar": 130,
  "sin_revisar": [
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
@@ -254,19 +240,12 @@
   "auditoria.reporte_ejecutado",
   "conversaciones.conversacion_iniciada",
   "cumplimiento.acta_comite_cerrada",
-  "cumplimiento.alerta_triada",
   "cumplimiento.caso_abierto",
-  "cumplimiento.caso_decidido",
-  "cumplimiento.caso_lft_abierto",
   "cumplimiento.contrato_aceptado",
   "cumplimiento.evaluacion_producto_aprobada",
   "cumplimiento.evaluacion_producto_creada",
-  "cumplimiento.kyc_revisado",
-  "cumplimiento.limites_evaluados",
   "cumplimiento.oficial_designado",
   "cumplimiento.oficial_relevado",
-  "cumplimiento.pep_declarado",
-  "cumplimiento.perfil_desviado",
   "cumplimiento.prueba_continuidad_registrada",
   "cumplimiento.reclamo_elevado",
   "cumplimiento.reclamo_ingresado",
@@ -277,9 +256,6 @@
   "cumplimiento.requerimiento_recibido",
   "cumplimiento.requerimiento_respondido",
   "cumplimiento.servicio_rechazado_por_alcance",
-  "cumplimiento.uif_declaracion_recibida",
-  "cumplimiento.uif_operacion_general",
-  "cumplimiento.uif_umbral_alcanzado",
   "entregas.cuenta_destino_revision_pedida",
   "entregas.cuenta_destino_verificada",
   "entregas.entrega_autorizada",

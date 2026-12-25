@@ -19,6 +19,7 @@ export 'package:aportaya_cliente_identidad/src/api/participantes_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/roles_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/tutoriales_api.dart';
 
+export 'package:aportaya_cliente_identidad/src/model/alarma_por_avisar.dart';
 export 'package:aportaya_cliente_identidad/src/model/archivo_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/asignacion_pendiente_de_aprobacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/borrador_onboarding.dart';
@@ -39,6 +40,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_alta_usuario_intern
 export 'package:aportaya_cliente_identidad/src/model/entrada_asignacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_asignar_roles_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_autenticacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_aviso_de_alarmas.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_baja_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_busqueda_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_busqueda_por_telefono.dart';
@@ -108,6 +110,7 @@ export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_autenticacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_aviso_de_alarmas.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_baja_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_cambio_de_clave.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_codigos_de_respaldo.dart';

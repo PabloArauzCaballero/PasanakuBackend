@@ -39,6 +39,9 @@ class ContactoEnGrupoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
     private ConsultarContactoEnGrupo contactos;
 
     @Test

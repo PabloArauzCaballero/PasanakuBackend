@@ -730,7 +730,7 @@ package "Continuidad del Grupo" {
     - totalAportadoGrupo: Decimal
     - totalEntregado: Decimal
     - saldoADistribuir: Decimal
-    - estado: String <<INICIADA | CALCULADA | EJECUTADA | CERRADA>>
+    - estado: String <<INICIADA | CALCULADA | EJECUTADA | CERRADA | CANCELADA>>
     - iniciadaEn: DateTime
     - cerradaEn: DateTime
     --

@@ -1,17 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, input, output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, output } from '@angular/core'
 import { Boton } from '../boton/boton'
 import { CampoBusqueda } from '../campo-busqueda/campo-busqueda'
 import { ListaDeOpciones, type Opcion } from '../lista-de-opciones/lista-de-opciones'
 import { Tooltip } from '../tooltip/tooltip'
 import { Icono } from '../icono/icono'
+import { BusquedaDemorada } from './busqueda-demorada'
 
 /** Un selector de la barra: su nombre (la clave en la URL), su etiqueta, sus opciones y el valor vigente. */
 export type Selector = { nombre: string; etiqueta: string; opciones: readonly Opcion[]; valor: string; ayuda?: string; textoTodos?: string }
 
-const ESPERA_DE_BUSQUEDA_MS = 350
-
 /**
- * La barra de filtros de un listado: el buscador (que espera a que se deje de escribir antes de avisar), un selector
+ * La barra de filtros de un listado: el buscador (que espera a que se deje de escribir antes de avisar: {@link BusquedaDemorada}), un selector
  * por criterio con una opción «Todos» explicada, y «Limpiar». Va en una fila sobre el lienzo, sin tarjeta: la tarjeta
  * con media fila vacía pesaba más que la tabla que filtra (2026-10-27). Es presentacional: quien la aloja guarda el
  * estado y vuelve a la primera página al cambiar un filtro.
@@ -54,27 +53,26 @@ const ESPERA_DE_BUSQUEDA_MS = 350
     ap-boton { flex: none; }
   `,
 })
-export class BarraDeFiltros implements OnDestroy {
+export class BarraDeFiltros implements OnInit {
   readonly etiqueta = input('Filtros')
   readonly etiquetaDeBusqueda = input('Buscar')
   readonly ayudaDeBusqueda = input<string>()
   readonly busqueda = input('')
   readonly selectores = input<readonly Selector[]>([])
   readonly textoLimpiar = input('Limpiar')
+  /** Al volver atrás, aplicar lo que se estaba escribiendo al salir. Nunca donde se busca a personas: ahí se descarta. */
+  readonly recordarAlVolver = input(false)
   readonly busquedaChange = output<string>()
   readonly selectorChange = output<{ nombre: string; valor: string }>()
   readonly limpiar = output<void>()
   readonly hayFiltros = computed(() => this.busqueda() !== '' || this.selectores().some((s) => s.valor !== ''))
-  private temporizador: ReturnType<typeof setTimeout> | undefined
+  private readonly demorada = new BusquedaDemorada((texto) => this.busquedaChange.emit(texto), () => `${this.etiqueta()} · ${this.etiquetaDeBusqueda()}`, () => this.recordarAlVolver())
 
-  escribir(valor: string): void {
-    clearTimeout(this.temporizador)
-    // Borrar con la cruz avisa al instante: la persona ya decidió.
-    if (valor === '') return this.busquedaChange.emit(valor)
-    this.temporizador = setTimeout(() => this.busquedaChange.emit(valor), ESPERA_DE_BUSQUEDA_MS)
+  ngOnInit(): void {
+    this.demorada.recuperar()
   }
 
-  ngOnDestroy(): void {
-    clearTimeout(this.temporizador)
+  escribir(valor: string): void {
+    this.demorada.escribir(valor)
   }
 }

@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.5.0
+  version: 3.8.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -506,7 +506,7 @@ paths:
         - name: estado
           in: query
           required: false
-          schema: { type: string, enum: [ABIERTO, APROBADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+          schema: { type: string, enum: [ABIERTO, APROBADO, CANCELADO, EJECUTADO, EXPIRADO, RECHAZADO] }
         - name: referenciaAfectadaId
           in: query
           required: false
@@ -547,6 +547,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-01 PROPONENTE_NO_HABILITADO · AP-CU63-02 ACUERDO_DUPLICADO
           # AP-CU63-06 TRASPASO_SIN_ENTRANTE (TRASPASO_CUPO sin cupo, sin quien entra, o quien entra no participa)
+          # AP-CU63-07 DISOLUCION_NO_DISPONIBLE · AP-CU63-09 TRASPASO_NO_DISPONIBLE (apagados: tampoco se votan)
 
   /acuerdos/{acuerdoId}/votos:
     post:
@@ -577,7 +578,30 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-03 VOTO_YA_EMITIDO · AP-CU63-04 VOTACION_CERRADA
-          # AP-CU63-05 PARTE_INTERESADA
+          # AP-CU63-05 PARTE_INTERESADA · AP-CU63-07 DISOLUCION_NO_DISPONIBLE · AP-CU63-09 TRASPASO_NO_DISPONIBLE
+
+  /acuerdos/{acuerdoId}/cancelacion:
+    post:
+      operationId: cancelarAcuerdo             # CU-63
+      summary: Cancelar una votación abierta
+      description: >-
+        Solo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible.
+        Repetirla devuelve lo mismo.
+      parameters:
+        - name: acuerdoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Votación cancelada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAcuerdo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU63-01 NO_EXISTE (tampoco si es ajeno) · AP-CU63-08 VOTACION_YA_TERMINADA
 
   /grupos/{grupoId}/retiros:
     post:
@@ -656,6 +680,8 @@ paths:
       operationId: traspasarCupo               # CU-64
       summary: Traspasar un cupo a otro participante
       description: >-
+        Todavia no esta disponible: apagado por omision (TRASPASO_DE_CUPO_HABILITADO), responde 422 AP-CU64-08.
+
         Lo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese
         cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se
         exige, decision 2026-10-30). El acuerdo se usa una sola vez.
@@ -693,6 +719,7 @@ paths:
           # AP-CU64-01 CUPO_NO_TRASPASABLE     · AP-CU64-02 SALIENTE_CON_DEUDA
           # AP-CU64-03 ENTRANTE_SIN_KYC        · AP-CU64-04 ENTRANTE_SIN_REPUTACION
           # AP-CU64-05 ACUERDO_REQUERIDO       · AP-CU64-06 NO_ES_TITULAR
+          # AP-CU64-08 TRASPASO_NO_DISPONIBLE  (interruptor apagado, como viene; el reintento de uno ya hecho contesta igual)
           # Etapa minima (2026-10-30): quien entra por debajo de la etapa minima del grupo es
           # AP-CU64-04 ENTRANTE_SIN_REPUTACION (detalle.etapaMinima): el codigo de este caso de uso
           # para ese mismo motivo, no AP-CU68-03. Su desbloqueo excedido: AP-CU69-18.
@@ -1503,7 +1530,7 @@ components:
       properties:
         acuerdoId:            { type: string, format: uuid }
         tipo:                 { type: string, description: Tipo del contrato (TRASPASO_CUPO, PERMUTA, ...) }
-        estado:               { type: string, enum: [ABIERTO, APROBADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+        estado:               { type: string, enum: [ABIERTO, APROBADO, CANCELADO, EJECUTADO, EXPIRADO, RECHAZADO] }
         descripcion:          { type: string }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:    { type: [string, 'null'], format: uuid, description: En un traspaso, quien entra al cupo }
@@ -1823,6 +1850,9 @@ components:
             nueva que publica `iniciarGrupo` al achicar). La acepta con `firmarReglamentoDelGrupo`
             enviando `reglamento.hash`. Distinto de `debeFirmar`, que es la primera firma de quien
             fue aceptado y todavia tiene el cupo RESERVADO.
+        traspasoDisponible:
+          type: boolean
+          description: Si hoy se puede ceder el cupo (CU-64). Si no viene, es que no.
         etapaMinima:
           type: [string, 'null']
           pattern: '^[A-Z][A-Z_]{1,29}$'

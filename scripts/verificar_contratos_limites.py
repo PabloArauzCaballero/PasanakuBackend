@@ -53,6 +53,25 @@ FORMATOS_QUE_SON_TEXTO = {None, "email", "password", "hostname", "ipv4", "ipv6"}
 FORMATOS_CON_LARGO = FORMATOS_QUE_SON_TEXTO | {"uri"}
 
 # Servicios cuyo contrato este carril corrige de verdad. El resto es hallazgo.
+# Lo que ya estaba en los servicios que no bloquean, uno por uno. Solo puede bajar: uno nuevo es rojo aunque otro servicio
+# haya corregido uno. Un servicio que no esta aca no puede tener ninguno.
+TOPE_PENDIENTES = {
+    "auditoria": 3,
+    "conversaciones": 1,
+    "cumplimiento": 11,
+    "entregas": 2,
+    "erp": 3,
+    "garantia": 3,
+    "grupos": 1,
+    "identidad": 4,
+    "kyc": 1,
+    "notificaciones": 8,
+    "nucleo-financiero": 1,
+    "organizador": 8,
+    "publicidad": 3,
+    "tarifas": 5,
+    "transparencia": 32,
+}
 CORRIGE_ESTE_CARRIL = {"aportes"}
 
 
@@ -225,6 +244,9 @@ def main(argv: list[str] | None = None) -> int:
         return _self_test()
 
     por_servicio = relevar()
+    if not por_servicio:
+        print("FALLA no se encontro ningun contrato en servicios/: este control no miro nada.")
+        return 1
     total = sum(len(v) for v in por_servicio.values())
     print(f"servicios revisados con contrato OpenAPI · hallazgos totales: {total}")
 
@@ -238,6 +260,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{len(pendientes)} hallazgos en servicios sin dueño de este gate todavia (no bloquean):")
         for h in pendientes:
             print(f"  - {h}")
+
+    for servicio in sorted(set(por_servicio) | set(TOPE_PENDIENTES)):
+        hay, tope = len(por_servicio.get(servicio, [])), TOPE_PENDIENTES.get(servicio, 0)
+        if servicio in CORRIGE_ESTE_CARRIL or args.estricto:
+            continue
+        if hay > tope:
+            bloquean.append(f"{servicio}: {hay} pendientes y su tope es {tope}: hay uno nuevo, ponele limites")
+        elif hay < tope:
+            print(f"AVISO {servicio}: quedan {hay} pendientes, baja su tope de {tope}")
 
     if bloquean:
         print(f"\n{len(bloquean)} FALLAS (bloquean):")

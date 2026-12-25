@@ -274,6 +274,14 @@ Dado el tope diario del correo lleno para lo obligatorio
 Cuando se despacha
 Entonces la seguridad sale igual y lo obligatorio espera en la cola sin gastar intentos ni ir a la cola muerta
 
+Dado el cupo de correo de las alarmas lleno
+Cuando se despacha
+Entonces la alarma espera y el aviso a la persona sale
+
+Dado el cupo de los avisos a las personas lleno
+Cuando se despacha
+Entonces el aviso espera y la alarma sale
+
 Dado que Gmail corta por cuota
 Cuando se despacha muchas veces
 Entonces el aviso sigue en la cola, sin gastar intentos ni bajar la salud del proveedor

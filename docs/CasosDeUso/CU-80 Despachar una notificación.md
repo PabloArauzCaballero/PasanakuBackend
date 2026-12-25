@@ -60,6 +60,7 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
 | — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO` para el afectado y `ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO` para los demás. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
+| — | El evaluador de alarmas pide avisar a los superusuarios de sistemas (`POST /identidad/avisos/superusuarios` de identidad, que publica `identidad.aviso_a_superusuarios_solicitado`, v1: `version`, `destinatarios`, `alarmas` con `codigo`, `situacion` y `prueba`), o `notificaciones` publica `notificaciones.alarmas_sin_revisar` porque el evaluador dejó de andar, e identidad pide el mismo aviso | Se despacha `ALARMA_CRITICA_DEL_SISTEMA` por CORREO, uno por persona con todas las alarmas del pedido. Solo códigos y situaciones: ningún importe ni dato de personas. Los destinatarios son quienes tienen `SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `SYSTEMS_ADMIN` con la cuenta activa; si no hay ninguno, identidad responde `AP-CU08-19` y no sale nada. Repetir la clave o el evento no manda otro. Tiene su propia parte del cupo de correo, contada en correos: con ella llena, las alarmas esperan y los avisos a las personas siguen saliendo, y al revés. Que es una prueba lo dice el pedido, no el número de la alarma |
 | — | Identidad publica a qué correo confirmado se le puede escribir a una persona (`identidad.correo_de_contacto_actualizado`, v1: `usuarioId`, `correoCifrado`, `versionLlave`, `vigenteDesde`) | Se registra como único canal CORREO activo en [[canal_vinculado]]; la casilla anterior deja de serlo. `correoCifrado` vacío: ya no hay correo confirmado. El correo viaja cifrado y atado a la persona ([[ADR-092 Primer autenticador, códigos de respaldo e invitaciones]]). Quien pidió no recibir correos sigue sin recibirlos |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
@@ -172,6 +173,23 @@ Entonces el estado es SUPRIMIDA con su motivo y no hay envío
 Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil
+
+# Alarmas críticas por correo (condición 173)
+Dadas dos alarmas en un pedido
+Cuando notificaciones lo consume dos veces
+Entonces cada superusuario tiene un solo correo con las dos, sin variables sin resolver
+
+Dado un superusuario sin correo comprobado
+Cuando notificaciones consume el pedido
+Entonces a él no le sale y queda el rastro, y a los demás sí
+
+Dada la alarma de prueba
+Cuando notificaciones consume el pedido
+Entonces el correo dice que es una prueba
+
+Dada una alarma reservada de Cumplimiento junto con otra
+Cuando notificaciones consume el pedido
+Entonces sale en un correo aparte que no dice cuál es
 
 # Aviso de cambio de acceso de operador (CU-08 → CU-80)
 Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado

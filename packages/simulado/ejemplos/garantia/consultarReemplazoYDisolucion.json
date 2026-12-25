@@ -1,0 +1,54 @@
+{
+  "servicio": "garantia",
+  "operacion": "consultarReemplazoYDisolucion",
+  "metodo": "get",
+  "ruta": "/garantia/grupos/{grupoId}/reemplazo-y-disolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitado": true,
+        "iniciados": [
+          {
+            "id": "54a293c5-b1b1-407f-8513-83ba0653a444",
+            "tipo": "DISOLUCION",
+            "estado": "estado",
+            "iniciadoEn": "2026-01-15T10:30:00Z",
+            "sePuedeCancelar": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitado": false,
+        "iniciados": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitado": true,
+        "iniciados": [
+          {
+            "id": "54a293c5-b1b1-407f-8513-83ba0653a444",
+            "tipo": "DISOLUCION",
+            "estado": "estado",
+            "iniciadoEn": "2026-01-15T10:30:00Z",
+            "sePuedeCancelar": true
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU23-01",
+        "mensaje": "Fondo insuficiente",
+        "detalle": {},
+        "trazaId": "traza-consultarReemplazoYDisolucion-rechazo"
+      }
+    }
+  }
+}

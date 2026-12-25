@@ -393,6 +393,7 @@ def main() -> int:
             mal.append(f"{s}: {v['hueco']} huecos > tope {tope[s]}")
         elif s not in tope and tope and v["hueco"]:
             mal.append(f"{s}: servicio sin tope con {v['hueco']} huecos")
+    mal += [f"{s}: esta en el tope y no se encontro su contrato: no se miro" for s in tope if s not in res]
     if a.bajar_tope or not tope:
         nuevo = {s: min(v["hueco"], tope.get(s, v["hueco"])) for s, v in res.items()}
         TOPE.write_text(json.dumps(nuevo, indent=2, sort_keys=True) + "\n", encoding="utf-8")

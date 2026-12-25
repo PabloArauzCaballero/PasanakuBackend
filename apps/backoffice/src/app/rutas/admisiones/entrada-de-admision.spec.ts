@@ -89,7 +89,7 @@ describe('EntradaDeAdmision · Bandeja de solicitudes de ingreso', () => {
     expect(texto).toContain('Aceptada')
   })
 
-  it('filtra solicitudes por término de búsqueda y por estado mediante queryParams', async () => {
+  it('filtra solicitudes por término de búsqueda, que no va a la dirección, y por estado, que sí', async () => {
     const fixture = TestBed.createComponent(EntradaDeAdmision)
     fixture.detectChanges()
 
@@ -100,14 +100,18 @@ describe('EntradaDeAdmision · Bandeja de solicitudes de ingreso', () => {
     const comp = fixture.componentInstance
     expect(comp['encontradas']()).toHaveLength(3)
 
-    // Navegamos con filtro de búsqueda en la URL
-    await router.navigate(['/admisiones'], { queryParams: { q: 'elena' } })
+    // El nombre de una persona vive en memoria: ni la dirección ni el historial lo llevan.
+    comp['buscar']('elena')
     await fixture.whenStable()
+    expect(router.url).not.toContain('elena')
     fixture.detectChanges()
 
     const encontrados = comp['encontradas']()
     expect(encontrados).toHaveLength(1)
     expect(encontrados[0]?.postulante).toBe('Elena Quispe')
+
+    comp['limpiarTodo']()
+    expect(comp['encontradas']()).toHaveLength(3)
 
     // Probamos filtro por estado
     await router.navigate(['/admisiones'], { queryParams: { estado: 'PENDIENTE' } })

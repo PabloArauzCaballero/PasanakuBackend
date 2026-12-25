@@ -159,6 +159,8 @@ def main() -> int:
         DECLARACION.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         sobran = []
     mal = comparar(emitidos, escuchados, d) + prohibidos(por_notificaciones)
+    if not emitidos or not escuchados:
+        mal.append(f"se encontraron {len(emitidos)} emisores y {len(escuchados)} oyentes: el recorrido no encontro el codigo")
     if a.lista:
         for lista in ("falta_oyente", "oyentes_sin_emisor"):
             for e, v in d[lista].items():

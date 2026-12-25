@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.GestionYaIniciada;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
@@ -14,6 +15,7 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,7 @@ public class CU66ReemplazarParticipante {
     private final ExpedienteRepositorio expedientes;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final InterruptorDeReemplazoYDisolucion interruptor;
 
     public CU66ReemplazarParticipante(
             Datos datos,
@@ -48,7 +51,8 @@ public class CU66ReemplazarParticipante {
             DeudaRepositorio deudas,
             ExpedienteRepositorio expedientes,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            InterruptorDeReemplazoYDisolucion interruptor) {
         this.datos = datos;
         this.gestion = gestion;
         this.fondos = fondos;
@@ -56,6 +60,7 @@ public class CU66ReemplazarParticipante {
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.interruptor = interruptor;
     }
 
     /**
@@ -65,6 +70,7 @@ public class CU66ReemplazarParticipante {
      */
     @Transactional
     public SalidaReemplazo proponer(EntradaReemplazo entrada, ContextoSesion ctx) {
+        interruptor.exigirReemplazo();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx.comoSistema(), dsl -> {
@@ -131,6 +137,7 @@ public class CU66ReemplazarParticipante {
     /** Ejecuta el reemplazo aprobado. El cupo cambia de manos. */
     @Transactional
     public SalidaReemplazo ejecutar(UUID reemplazoId, ContextoSesion ctx) {
+        interruptor.exigirReemplazo();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -152,8 +159,44 @@ public class CU66ReemplazarParticipante {
     /** Aprueba el reemplazo propuesto: es el grupo el que decide quien entra. */
     @Transactional
     public boolean aprobar(UUID reemplazoId, ContextoSesion ctx) {
+        interruptor.exigirReemplazo();
         return datos.conContexto(
                 ctx, dsl -> gestion.cambiarEstadoDeReemplazo(dsl, reemplazoId, "PROPUESTO", "APROBADO"));
+    }
+
+    /**
+     * Cancela un reemplazo que todavia no se ejecuto; anda tambien con el interruptor apagado. Quien llama ya fue
+     * validado como administrador del grupo. Repetirlo devuelve lo mismo sin volver a emitir.
+     */
+    @Transactional
+    public String cancelar(UUID reemplazoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
+            if (gestion.cancelarReemplazo(dsl, reemplazoId)) {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "garantia.reemplazo_cancelado",
+                                "reemplazo_participante",
+                                reemplazoId,
+                                Map.of(
+                                        "canceladoPor",
+                                        ctx.usuarioId().toString(),
+                                        "momento",
+                                        reloj.ahora().toString()),
+                                UUID.fromString(ctx.traza().id())));
+                return GestionRepositorio.REEMPLAZO_CANCELADO;
+            }
+            return gestion.estadoDelReemplazo(dsl, reemplazoId)
+                    .filter(GestionRepositorio.REEMPLAZO_CANCELADO::equals)
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(66, 12), "Ese reemplazo ya se ejecutó: no se puede cancelar."));
+        });
+    }
+
+    /** Los reemplazos de un grupo, los mas nuevos primero. Quien llama ya fue validado como su administrador. */
+    @Transactional(readOnly = true)
+    public List<GestionYaIniciada> delGrupo(UUID grupoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx.comoSistema(), dsl -> gestion.reemplazosDelGrupo(dsl, grupoId));
     }
 
     public record EntradaReemplazo(
