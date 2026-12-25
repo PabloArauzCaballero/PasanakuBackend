@@ -12,6 +12,8 @@ class FotoDelMensaje extends ConsumerWidget {
   const FotoDelMensaje({super.key, required this.mensaje});
   final Mensaje mensaje;
 
+  static const _ancho = Espacio.s7 * 6;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Tokens.of(context);
@@ -20,7 +22,9 @@ class FotoDelMensaje extends ConsumerWidget {
       conversacionId: mensaje.conversacionId,
       adjuntoId: a.adjuntoId,
     );
-    final url = ref.watch(urlDeAdjuntoProvider(clave));
+    final bytes = ref.watch(bytesDeAdjuntoProvider(clave));
+    // Se decodifica al tamaño en que se ve: una foto de cámara entera son decenas de MB.
+    final anchoReal = (_ancho * MediaQuery.devicePixelRatioOf(context)).round();
     final proporcion = (a.ancho ?? 4) / (a.alto ?? 3);
     final alt = mensaje.tipo == TipoMensaje.instantanea
         ? TextosDelChat.instantanea
@@ -29,7 +33,7 @@ class FotoDelMensaje extends ConsumerWidget {
       button: true,
       label: TextosDelChat.fotoNoCargo,
       child: InkWell(
-        onTap: () => ref.invalidate(urlDeAdjuntoProvider(clave)),
+        onTap: () => ref.invalidate(bytesDeAdjuntoProvider(clave)),
         child: Center(
           child: Text(
             TextosDelChat.fotoNoCargo,
@@ -41,19 +45,22 @@ class FotoDelMensaje extends ConsumerWidget {
     );
     return ConstrainedBox(
       // Tope de ancho: en escritorio la foto no ocupa más que la pantalla.
-      constraints: const BoxConstraints(maxWidth: Espacio.s7 * 6),
+      constraints: const BoxConstraints(maxWidth: _ancho),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Radios.md),
         child: AspectRatio(
           aspectRatio: proporcion.clamp(0.5, 2),
           child: ColoredBox(
             color: t.surface2,
-            child: url.when(
+            child: bytes.when(
               loading: () =>
                   Semantics(label: alt, child: const SizedBox.expand()),
               error: (_, _) => respaldo(),
-              data: (u) => Image(
-                image: ref.watch(imagenDeAdjuntoProvider)(u),
+              data: (b) => Image(
+                image: ResizeImage(
+                  ref.watch(imagenDeAdjuntoProvider)(b),
+                  width: anchoReal,
+                ),
                 fit: BoxFit.cover,
                 semanticLabel: alt,
                 errorBuilder: (_, _, _) => respaldo(),

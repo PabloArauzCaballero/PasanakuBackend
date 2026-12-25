@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../dominio/api_de_conversaciones.dart';
@@ -13,6 +15,8 @@ class ApiDeConversacionesDio implements ApiDeConversaciones {
 
   static const _base = '/conversaciones';
   String _c(String id) => '$_base/${Uri.encodeComponent(id)}';
+  String _a(String c, String a) =>
+      '${_c(c)}/adjuntos/${Uri.encodeComponent(a)}';
   String _m(String c, String m) =>
       '${_c(c)}/mensajes/${Uri.encodeComponent(m)}';
 
@@ -89,16 +93,15 @@ class ApiDeConversacionesDio implements ApiDeConversaciones {
   );
 
   @override
-  Future<Uri> verAdjunto(String conversacionId, String adjuntoId) async {
-    final j = await pedirJson(
-      () => _dio.get(
-        '${_c(conversacionId)}/adjuntos/${Uri.encodeComponent(adjuntoId)}',
-      ),
-    );
-    final url = j['url'];
+  Future<Uri> verAdjunto(String c, String a) async {
+    final url = (await pedirJson(() => _dio.get(_a(c, a))))['url'];
     if (url is! String) throw const FormatException('Contrato roto: url');
     return Uri.parse(url);
   }
+
+  @override
+  Future<Uint8List> verContenidoDeAdjunto(String c, String a) =>
+      pedirBytes((o) => _dio.get('${_a(c, a)}/contenido', options: o));
 
   @override
   Future<Mensaje> reaccionar(String c, String m, Reaccion r) async =>

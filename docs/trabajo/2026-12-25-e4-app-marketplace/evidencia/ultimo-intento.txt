@@ -1,0 +1,8 @@
+# H6.S1.M15 — el minuto cuenta desde el último intento (2026-12-25, local)
+# Sin el arreglo (git stash de lib/) las 3 pruebas nuevas fallaron; con él:
+$ flutter test test/alianzas/compra_en_duda_test.dart
+00:04 +32: All tests passed!                                                                                                                                                                           
+$ yarn workspace @aportaya/movil test:front
+05:39 +2324: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!

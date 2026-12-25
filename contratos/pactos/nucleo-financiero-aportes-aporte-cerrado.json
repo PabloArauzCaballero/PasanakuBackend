@@ -1,0 +1,29 @@
+{
+  "productor": "nucleo-financiero",
+  "consumidor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11, R-BIL-51)",
+  "descripcion": "Un grupo termino y la cuota de quien se fue vuelve con el reparto (CU-215). Desde ahi aportes no pide ni aprueba un reembolso de ese pago, y rechaza los que estaban pedidos. Uno por aporte cerrado, tambien los que quedaron en cero.",
+  "topico": "aportaya.nucleo_financiero.aporte_cerrado",
+  "tipo": "nucleo_financiero.aporte_cerrado",
+  "agregado": "transaccion_billetera",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "pagoId": "uuid del pago de aportes que esa transaccion aplico",
+    "grupoId": "uuid del grupo que termino"
+  },
+  "consumidorExige": [
+    "pagoId"
+  ],
+  "ejemplo": {
+    "pagoId": "f0000000-0000-4000-8000-000000000001",
+    "grupoId": "f0000000-0000-4000-8000-000000000002"
+  },
+  "garantias": [
+    "repetido no cambia nada",
+    "si el pago no existe se reintenta, no se descarta"
+  ]
+}

@@ -44,8 +44,12 @@ class ProductosDeLosHilos
     final borrador = ref.read(borradorProvider(id));
     final libre = borrador.trim().isEmpty || borrador == previo?.sugerido;
     final hablabanDe = previo?.producto.publicacionId ?? c.publicacionOrigenId;
+    // Al iniciar desde un producto, el servidor deja un aviso suyo en el hilo: eso no es hablar.
+    final soloElAviso = c.ultimoMensaje?.tipo == TipoMensaje.sistema;
     final yaHablaron =
-        c.ultimaSecuencia > 0 && hablabanDe == producto.publicacionId;
+        c.ultimaSecuencia > 0 &&
+        !soloElAviso &&
+        hablabanDe == producto.publicacionId;
     if (libre && !yaHablaron) {
       ref.read(borradorProvider(id).notifier).fijar(sugerido);
     }
