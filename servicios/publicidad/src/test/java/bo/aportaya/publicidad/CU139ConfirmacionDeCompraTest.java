@@ -3,15 +3,18 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.DobleDeNucleo.Ligada;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.jooq.impl.DSL;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,34 +58,53 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
             "rechaza una compra sin la confirmación con segundo factor: AP-CU13-12, sin saldo apartado ni stock tomado")
     void sinEvidencia() {
         String clave = UUID.randomUUID().toString();
-        for (String falta : new String[] {null, " "}) {
-            assertThatThrownBy(() -> comprarCon(clave, falta))
-                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-12"));
-        }
-        assertThat(dslFixtura.fetchCount(
-                        DSL.table("publicidad.compra_a_aliado"), DSL.condition("clave_idempotencia = ?", clave)))
-                .as("no queda ninguna compra")
-                .isZero();
-        assertThat(stockReservado(oferta)).isZero();
-        assertThat(nucleo.clavesDeRetencion).as("a nucleo ni se le pregunta").isEmpty();
+        rechazada(clave, null, "AP-CU13-12");
+        rechazada(clave, " ", "AP-CU13-12");
         nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
         assertThat(comprarCon(clave, EVIDENCIA).estado())
                 .as("la misma clave sirve al confirmar")
                 .isEqualTo("RETENIDA");
+        assertThat(stockReservado(oferta)).isEqualTo(1);
+        assertThat(nucleo.retenciones).hasSize(1);
     }
 
     @Test
-    @DisplayName(
-            "reintento sin confirmación de una compra pendiente: AP-CU13-12 y la compra sigue pendiente, no se cierra")
-    void pendienteSinEvidencia() {
-        String clave = UUID.randomUUID().toString();
-        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+    @DisplayName("limite: con la convivencia prendida en núcleo, la compra sin confirmar se acepta; decide núcleo")
+    void convivencia() {
         nucleo.exigeConfirmacion = false;
-        nucleo.alRetener = Resultado.NO_DISPONIBLE;
-        assertThatThrownBy(() -> comprarCon(clave, EVIDENCIA)).isInstanceOf(BilleteraNoDisponible.class);
-        assertThatThrownBy(() -> comprarCon(clave, null))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-12"));
-        assertThat(estadoPorClave(clave)).isEqualTo("PENDIENTE_RETENCION");
+        assertThat(comprarCon(UUID.randomUUID().toString(), null).estado()).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    @DisplayName("concurrencia: confirmar dos veces a la vez la compra que faltaba confirmar toma una sola unidad")
+    void reabrirALaVez() throws Exception {
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        try (var hilos = Executors.newFixedThreadPool(2)) {
+            var a = hilos.submit(() -> comprarCon(clave, EVIDENCIA));
+            var b = hilos.submit(() -> comprarCon(clave, EVIDENCIA));
+            for (var envio : List.of(a, b)) {
+                try {
+                    envio.get();
+                } catch (ExecutionException perdio) {
+                    assertThat(perdio.getCause()).isInstanceOf(ErrorDeNegocio.class);
+                }
+            }
+        }
+        assertThat(comprarCon(clave, null).estado()).isEqualTo("RETENIDA");
+        assertThat(stockReservado(oferta)).isEqualTo(1);
+        assertThat(nucleo.retenciones).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("rechaza reabrir la compra sin confirmar si la oferta se agotó: AP-CU139-03 y no toma stock")
+    void reabrirAgotada() {
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        dslFixtura.execute("UPDATE publicidad.publicacion_comercial SET stock_total = 0 WHERE id = ?", oferta);
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        rechazada(clave, EVIDENCIA, "AP-CU139-03");
     }
 
     @Test

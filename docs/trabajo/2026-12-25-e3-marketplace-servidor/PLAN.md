@@ -176,6 +176,14 @@
 | H8.S1.M5 | Reseñas y sugerencias piden su permiso por las rutas viejas | 403 sin el permiso | `--tests '*CU141CU142ActorAjeno*'` → verde | HECHO |
 | H8.S1.M6 | Integrar la rama de T1 y su control de rol real | sin operaciones nuevas sin probar | `python3 scripts/verificar_rol_real.py` → salida 0 | HECHO |
 | H8.S1.M7 | CU-165 pasa a CU-175 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
+| H8.S1.M8 | Comprar sin confirmar dice que falta confirmar | AP-CU13-12, sin compra ni stock tomado, y la misma clave sirve después | `--tests '*CU139Confirmacion*'` → verde | HECHO |
+| H8.S1.M9 | Las tres subidas de archivos por HTTP real | entran, repetidas no se duplican, otro archivo da 409 | `--tests '*SubidasPorHttpReal*'` → verde | HECHO |
+| H8.S1.M10 | El portal no desborda en tablet con la fuente del CI | 0 px de sobra en las doce vistas | `playwright test` con DejaVu Sans → verde | HECHO |
+| H8.S1.M11 | Barridos del CI: 300 líneas y salidas sensibles | sin excepciones nuevas | `./gradlew testBarrido` de los cuatro módulos → verde | HECHO |
+| H8.S1.M12 | Invitar con un teléfono ajeno no lo delata | aviso neutro, sin señalar el campo | `:servicios:identidad:integrationTest --tests '*CU145Invitar*'` → verde | HECHO |
+| H8.S1.M13 | La prueba del almacén colgado no depende de la carga | baja de 3,5 s a 2,0 s con las mismas aserciones | `test --tests '*AlmacenDelSocioPorMinio*'` → verde | HECHO |
+| H8.S1.M14 | Una comisión mal cargada no deja al negocio sin cobrar, y la métrica no nace en 0 | AP-CU13-06 se reintenta; la métrica aparece con la primera medición | `test --tests '*BilleteraPorHttp*'` y `integrationTest --tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `flutter test` → verde | TODO |
 
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -194,6 +202,8 @@
 - El aviso de miembros (F9) y R-PUB-22 salieron de esta rama: los hacen E7 y E5.
 - Se agregaron H6 y H7 por la revisión de R2, la decisión del usuario sobre el segundo factor y el modelo de permisos de E7.
 - ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
+- Se agregaron H8.S1.M8 a M13 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
+- El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 
 ## Riesgos y bloqueos previstos

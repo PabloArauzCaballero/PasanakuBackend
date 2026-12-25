@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -197,5 +198,11 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
                         .get(0, String.class))
                 .isEqualTo("PRE_REGISTRO/NINGUNO/Ana/Prueba");
         assertThat(rechazo(correoNuevo(), telefono, LocalDate.of(1990, 1, 1))).isEqualTo("AP-CU145-10");
+        assertThatThrownBy(() -> invitar(UUID.randomUUID(), correoNuevo(), telefono, LocalDate.of(1990, 1, 1)))
+                .as("no confirma que ese telefono tiene cuenta")
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.getMessage()).doesNotContainIgnoringCase("telefono");
+                    assertThat(e.detalle()).isEmpty();
+                });
     }
 }

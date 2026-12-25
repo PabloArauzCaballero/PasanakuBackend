@@ -81,10 +81,20 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 "referenciaTipo", "COMPRA_A_ALIADO",
                 "referenciaId", a.compraId().toString(),
                 "expiraEn", a.expiraEn().toString()));
-        Map<String, Object> confirmacion = new java.util.LinkedHashMap<>(
-                Map.of("publicacionId", a.publicacionId().toString(), "claveDeCompra", a.claveDeCompra()));
-        a.evidenciaMfa().ifPresent(e -> confirmacion.put("evidenciaMfa", e));
-        cuerpo.put("confirmacionDeCompra", confirmacion);
+        // Sin evidencia no va el campo: vacio es un 400 de esquema. Si se admite o falta confirmar (AP-CU13-12) lo
+        // decide
+        // nucleo, que es quien tiene la exigencia.
+        a.evidenciaMfa()
+                .filter(e -> !e.isBlank())
+                .ifPresent(e -> cuerpo.put(
+                        "confirmacionDeCompra",
+                        Map.of(
+                                "publicacionId",
+                                a.publicacionId().toString(),
+                                "claveDeCompra",
+                                a.claveDeCompra(),
+                                "evidenciaMfa",
+                                e)));
         Optional<UUID> socio;
         try {
             socio = socioDeLaCompra.de(a.compraId());
@@ -203,10 +213,11 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             return Resultado.NO_DISPONIBLE;
         }
         return switch (codigo) {
-            // Tarifas no le contesto a nucleo, o nucleo no reconocio a este servicio: se arregla del otro lado y la
-            // misma
-            // operacion despues sale bien. Cerrarla como rechazo dejaba al negocio sin cobrar para siempre.
-            case "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
+            // Tarifas no contesto o tiene mal cargada la comision, falta una cuenta de sistema, o nucleo no reconocio a
+            // este servicio: se arregla
+            // del
+            // otro lado y la misma operacion despues sale bien. Como rechazo, el negocio no cobraba nunca.
+            case "AP-CU13-06", "AP-CU13-07", "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
             case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
             case "AP-CU13-03" -> Resultado.YA_CERRADA;
             case "AP-CU13-12" -> Resultado.SIN_CONFIRMACION;

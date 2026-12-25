@@ -22,7 +22,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
- * {@link AccesosDeIdentidad} por identidad 2.7.0 (prefijo {@code /usuarios-de-socio}) con la identidad de SERVICIO de publicidad (regla 98.6), la
+ * {@link AccesosDeIdentidad} por identidad 2.9.0 (prefijo {@code /usuarios-de-socio}) con la identidad de SERVICIO de publicidad (regla 98.6), la
  * MISMA {@code Idempotency-Key}, tiempo maximo y circuit breaker. FALLBACK (falla cerrado): sin credencial, red, timeout,
  * circuito abierto, 401/403, 5xx o cuerpo ilegible → NO_DISPONIBLE. Un 422 de identidad es un rechazo con su codigo
  * (solo un AP-…, nunca el mensaje). El correo va en el cuerpo, jamas en la URL ni en la bitacora (regla 90.2).

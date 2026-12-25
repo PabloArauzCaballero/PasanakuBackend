@@ -119,10 +119,46 @@ class BilleteraPorHttpTest {
     }
 
     @Test
+    @DisplayName("límite: sin confirmación no viaja el campo entero (vacío sería un 400 de esquema); decide núcleo")
+    void retenerSinConfirmacion() throws IOException {
+        for (String falta : new String[] {null, " "}) {
+            var a = apartado(BigDecimal.TEN);
+            contra(422, error("AP-CU13-12"), SERVICIO)
+                    .retener(
+                            new Apartado(
+                                    a.compraId(),
+                                    a.cuentaBilleteraId(),
+                                    a.monto(),
+                                    a.moneda(),
+                                    a.expiraEn(),
+                                    a.publicacionId(),
+                                    a.claveDeCompra(),
+                                    java.util.Optional.ofNullable(falta)),
+                            "k");
+            assertThat(cuerpoRecibido.get())
+                    .contains("COMPRA_A_ALIADO")
+                    .doesNotContain("confirmacionDeCompra")
+                    .doesNotContain("evidenciaMfa");
+        }
+    }
+
+    @Test
     @DisplayName(
-            "límite: lo que se arregla del otro lado (tarifas sin contestar, servicio sin permiso, 429) se reintenta")
+            "límite: lo que se arregla del otro lado (tarifas sin contestar o mal cargada, servicio sin permiso, 429) se reintenta")
     void pasajeros() throws IOException {
-        for (var caso : java.util.Map.of("AP-CU13-11", 422, "AP-CU13-09", 403, "AP-SEG-01", 403, "OTRO", 429)
+        for (var caso : java.util.Map.of(
+                        "AP-CU13-06",
+                        422,
+                        "AP-CU13-07",
+                        422,
+                        "AP-CU13-11",
+                        422,
+                        "AP-CU13-09",
+                        403,
+                        "AP-SEG-01",
+                        403,
+                        "OTRO",
+                        429)
                 .entrySet()) {
             assertThat(contra(caso.getValue(), error(caso.getKey()), SERVICIO)
                             .pagar(RETENCION, "k")
@@ -206,7 +242,7 @@ class BilleteraPorHttpTest {
     @Test
     @DisplayName("inválido: otro 4xx → RECHAZADA (definitivo); 4xx ilegible → RECHAZADA")
     void rechazos() throws IOException {
-        assertThat(contra(422, error("AP-CU13-07"), SERVICIO)
+        assertThat(contra(422, error("AP-CU13-05"), SERVICIO)
                         .pagar(RETENCION, "k")
                         .resultado())
                 .isEqualTo(Resultado.RECHAZADA);

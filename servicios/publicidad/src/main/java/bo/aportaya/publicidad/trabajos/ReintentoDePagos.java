@@ -22,19 +22,23 @@ public class ReintentoDePagos {
     private static final int POR_CORRIDA = 50;
 
     private final CU139ComprarAAliado compras;
+    private final MeterRegistry metricas;
     private final AtomicInteger trabadas = new AtomicInteger();
 
     public ReintentoDePagos(CU139ComprarAAliado compras, MeterRegistry metricas) {
         this.compras = compras;
-        Gauge.builder("aportaya.publicidad.compras.trabadas", trabadas, AtomicInteger::get)
-                .description("Compras con plata apartada que ya no se arreglan solas: las tiene que mirar Operaciones")
-                .register(metricas);
+        this.metricas = metricas;
     }
 
     /** Sin candado: cada replica mide lo mismo de la base, asi que ninguna queda informando un numero viejo. */
     @Scheduled(fixedDelayString = "${aportaya.publicidad.entrega.reintento-intervalo}")
     public void medir() {
         trabadas.set(compras.trabadas());
+        // Recien con la primera medicion: naciendo en 0, cada reinicio daba por resuelta una alarma que seguia activa.
+        // Registrarla de nuevo devuelve la misma.
+        Gauge.builder("aportaya.publicidad.compras.trabadas", trabadas, AtomicInteger::get)
+                .description("Compras con plata apartada que ya no se arreglan solas: las tiene que mirar Operaciones")
+                .register(metricas);
     }
 
     @Scheduled(fixedDelayString = "${aportaya.publicidad.entrega.reintento-intervalo}")
