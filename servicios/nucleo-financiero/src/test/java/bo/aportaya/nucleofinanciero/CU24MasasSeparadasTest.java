@@ -4,8 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.dominio.HechoDelErp.Tipo;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -33,10 +39,7 @@ class CU24MasasSeparadasTest extends BaseDeHechosDelErp {
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
 
         // Un borrador al que las lineas le llegan en otra transaccion tampoco puede mezclarlas.
-        UUID borrador = UUID.randomUUID();
-        dsl.execute(
-                "INSERT INTO nucleo_financiero.asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES (?, now(), 'borrador', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
-                borrador);
+        UUID borrador = borrador();
         linea(borrador, propio);
         assertThatThrownBy(() -> linea(borrador, custodia))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
@@ -46,11 +49,56 @@ class CU24MasasSeparadasTest extends BaseDeHechosDelErp {
         assertThat(asientosDe(pago)).isEmpty();
     }
 
-    private static void linea(UUID asiento, UUID cuenta) {
+    @Test
+    @DisplayName("concurrencia: dos lineas que entran a la vez al mismo borrador, una de cada lado, no pasan las dos")
+    void dosLineasALaVez() throws Exception {
+        UUID propio = delPlan("1.1.04", "ACTIVO", "DEUDORA");
+        UUID custodia = delPlan("1.1.01", "ACTIVO", "DEUDORA");
+        UUID borrador = borrador();
+        try (var una = BaseDePrueba.conexion();
+                var otra = BaseDePrueba.conexion()) {
+            una.setAutoCommit(false);
+            otra.setAutoCommit(false);
+            agregarYMirar(una, borrador, propio);
+            var segunda = CompletableFuture.supplyAsync(() -> {
+                try {
+                    agregarYMirar(otra, borrador, custodia);
+                    return "";
+                } catch (SQLException e) {
+                    return e.getMessage();
+                }
+            });
+            assertThatThrownBy(() -> segunda.get(2, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
+            una.commit();
+
+            assertThat(segunda.get(20, TimeUnit.SECONDS)).contains("R-CTB-24");
+        }
+    }
+
+    /** Lo que hace el COMMIT, sin soltar todavia la transaccion. */
+    private static void agregarYMirar(Connection c, UUID asiento, UUID cuenta) throws SQLException {
+        try (var ps = c.prepareStatement(LINEA);
+                var st = c.createStatement()) {
+            ps.setObject(1, asiento);
+            ps.setObject(2, cuenta);
+            ps.execute();
+            st.execute("SET CONSTRAINTS ALL IMMEDIATE");
+        }
+    }
+
+    private static final String LINEA =
+            "INSERT INTO nucleo_financiero.movimiento_contable (asiento_id, cuenta_id, debe, haber, moneda, descripcion) VALUES (?, ?, 1, 0, 'BOB', 'x')";
+
+    private static UUID borrador() {
+        UUID id = UUID.randomUUID();
         dsl.execute(
-                "INSERT INTO nucleo_financiero.movimiento_contable (asiento_id, cuenta_id, debe, haber, moneda, descripcion) VALUES (?, ?, 1, 0, 'BOB', 'x')",
-                asiento,
-                cuenta);
+                "INSERT INTO nucleo_financiero.asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES (?, now(), 'borrador', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
+                id);
+        return id;
+    }
+
+    private static void linea(UUID asiento, UUID cuenta) {
+        dsl.execute(LINEA, asiento, cuenta);
     }
 
     /** El codigo real, que es lo que mira la regla: otra prueba pudo haberla creado. */
