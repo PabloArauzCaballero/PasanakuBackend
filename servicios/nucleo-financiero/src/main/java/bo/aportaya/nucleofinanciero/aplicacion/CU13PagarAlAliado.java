@@ -152,7 +152,7 @@ public class CU13PagarAlAliado {
                         Map.of("estado", retencion.estado()));
             }
             Dinero precio = retencion.monto();
-            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, "comision-" + retencion.id())
+            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, java.util.UUID.nameUUIDFromBytes(("comision-" + retencion.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(13, 11),
                             "No se pudo saber la comision de la compra: no se paga sin conocer el reparto."));

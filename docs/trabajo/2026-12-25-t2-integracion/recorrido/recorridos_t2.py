@@ -68,9 +68,9 @@ def tok(n):
     p = persona(n)
     if n not in TOK or time.time() - TOK[n][1] > 600: TOK[n] = (c.ingresar(p["tel"], PREP["clave"], PREP["huella"], p["sem"], n)[0], time.time())
     return TOK[n][0]
-def evidencia(n, destino, monto, clave):
+def evidencia(n, destino, monto, clave, proposito="RETIRO"):
     p = persona(n); t = tok(n)
-    d = ok(http("POST", "/sesiones/desafios", t, {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": p["cta"], "instrumentoDestinoId": destino, "monto": monto, "moneda": "BOB", "claveIdempotencia": clave}}, idem=True), "abrir desafio")
+    d = ok(http("POST", "/sesiones/desafios", t, {"proposito": proposito, "ligadura": {"cuentaBilleteraId": p["cta"], "instrumentoDestinoId": destino, "monto": monto, "moneda": "BOB", "claveIdempotencia": clave}}, idem=True), "abrir desafio")
     if d.get("tipoDeFactor") not in (None, "TOTP"): raise Corte(f"desafio pide {d.get('tipoDeFactor')} con TOTP enrolado")
     return ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", t, {"factor": {"tipo": "TOTP", "valor": paso_libre(p["sem"])}}), "verificar desafio")["evidencia"]
 def saldo(n):
@@ -86,6 +86,10 @@ def asiento(origen, que, tope=45):
             return "; ".join(f"n.º {a['numero']} {a['origenTipo']} debe {a['totalDebe']} = haber {a['totalHaber']}" for a in r["items"])
         if time.time() > fin: return None
         time.sleep(1.5)
+def por_glosa(ref, que):
+    """La API filtra por el origen (la transaccion); de la operacion a su asiento solo se llega por la glosa."""
+    o = c.esperar(f"SELECT origen_id FROM nucleo_financiero.asiento_contable WHERE glosa LIKE '%{ref}%' ORDER BY numero DESC LIMIT 1", tope_s=40)
+    return asiento(o, que, 5) if o else None
 def recargar(n, monto):
     p = persona(n); o = ok(http("POST", "/billetera/recargas", tok(n), {"cuentaBilleteraId": p["cta"], "monto": bob(monto), "medio": "QR"}, idem=True), "pedir recarga")
     k = str(uuid.uuid4()); r = ok(http("POST", f"/recargas-de-prueba/{o['ordenRecargaId']}/pago", tok(n), idem=k), "simular el pago"); r2 = http("POST", f"/recargas-de-prueba/{o['ordenRecargaId']}/pago", tok(n), idem=k)
@@ -109,7 +113,7 @@ def b():
     k = str(uuid.uuid4()); cuerpo = {"contenido": q["contenido"], "cuentaOrigenId": ana["cta"], "monto": bob("35.50")}
     sin = http("POST", "/billetera/qr/pagos", tok("ana"), cuerpo, idem=str(uuid.uuid4()))
     if sin.estado < 400: raise Corte("pago sin segunda confirmacion")
-    antes = saldo("ana"); ev = evidencia("ana", l["destinoDeConfirmacion"], "35.50", k)
+    antes = saldo("ana"); ev = evidencia("ana", l["destinoDeConfirmacion"], "35.50", k, "PAGO_QR")
     p = ok(http("POST", "/billetera/qr/pagos", tok("ana"), {**cuerpo, "evidenciaMfa": ev}, idem=k), "pagar"); d = saldo("ana")
     if round(float(antes[0]) - float(d[0]), 2) != 35.5: raise Corte(f"saldo {antes} -> {d}")
     s = asiento(p["transaccionId"], "pago QR")
@@ -139,7 +143,7 @@ def cc_():
     antes = saldo("ana"); k = str(uuid.uuid4()); ev = evidencia("ana", ana["destino"], "100.00", k)
     o = ok(http("POST", "/billetera/retiros", tok("ana"), {**cuerpo, "evidenciaMfa": ev}, idem=k), "retirar")
     d = ok(http("POST", f"/pagos-de-prueba/retiros/{o['ordenRetiroId']}/desembolso", tok("ana"), {"resultado": "PAGADO"}, idem=True), "simular el desembolso")
-    f = saldo("ana"); s = asiento(o["ordenRetiroId"], "retiro")
+    f = saldo("ana"); s = por_glosa(o["ordenRetiroId"], "retiro")
     if not s: raise Corte(f"retiro {d['estado']}, saldo {antes} -> {f}, sin asiento en 45 s")
     return f"sin confirmar -> {sin.estado} {sin.get('codigo')}; {d['estado']}; saldo {antes} -> {f}; {s}"
 
@@ -209,7 +213,7 @@ def e():
     est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda z: z == "PAGADA", 45)
     d_ = saldo("ana"); bi = ok(http("GET", f"/billeteras-de-socio/{s}", tok("dueno")), "billetera del negocio")
     notas.append(f"compra {est}; ana {antes} -> {d_}; negocio disponible {bi['disponible']['monto']}")
-    a1 = asiento(co["compraId"], "compra", 30); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
+    a1 = asiento(co["compraId"], "compra", 5) or por_glosa(co["compraId"], "compra"); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
     E["compra"] = co["compraId"]; guardar()
     if est != "PAGADA" or mal.estado < 300 or not a1: raise Corte(" · ".join(notas))
     return " · ".join(notas)
@@ -242,7 +246,7 @@ def r3():
     with cf.ThreadPoolExecutor(6) as x: rs = list(x.map(lambda _: comprar(E["socio"]["suc"][0], clave=k), range(6)))
     a1 = saldo("ana"); ids = {r.get("compraId") for r in rs if r.estado in (200, 201)}; baja = round(float(a0[0]) - float(a1[0]), 2)
     if baja != 80 or len(ids) != 1: raise Corte(f"compra x6: estados {[r.estado for r in rs]}, compras {len(ids)}, bajo {baja}")
-    l = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", T, {"monto": bob("10.00")}), "QR"); q = ok(http("POST", "/billetera/qr/lecturas", T, {"contenido": l["contenido"]}), "leer"); k = str(uuid.uuid4()); ev = evidencia("ana", q["destinoDeConfirmacion"], "10.00", k); b0 = saldo("ana"); T = tok("ana")
+    l = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", T, {"monto": bob("10.00")}), "QR"); q = ok(http("POST", "/billetera/qr/lecturas", T, {"contenido": l["contenido"]}), "leer"); k = str(uuid.uuid4()); ev = evidencia("ana", q["destinoDeConfirmacion"], "10.00", k, "PAGO_QR"); b0 = saldo("ana"); T = tok("ana")
     cu = {"contenido": l["contenido"], "cuentaOrigenId": E["ana"]["cta"], "monto": bob("10.00"), "evidenciaMfa": ev}
     with cf.ThreadPoolExecutor(6) as x: qs = list(x.map(lambda _: http("POST", "/billetera/qr/pagos", T, cu, idem=k), range(6)))
     b1 = saldo("ana"); baja2 = round(float(b0[0]) - float(b1[0]), 2)
