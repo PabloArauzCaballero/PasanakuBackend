@@ -72,7 +72,7 @@ Conviene empezar por el rol `SUPER_ADMIN`.
 | `Lista de siembra, linea N` | Corregir esa entrada y redesplegar. No se creó a nadie |
 | `siembra de operadores interrumpida` | Reiniciar identidad: sigue donde quedó |
 | `CORREO_NO_SALIO=n` | Gmail rechazó el envío: credencial vencida o tope diario. Corregir y reiniciar identidad **pasados cinco minutos**: reintenta solo esas |
-| Definió la contraseña y cerró antes del QR | Ingresar igual con correo y contraseña: llega un código y de ahí se activa el autenticador |
+| La cuenta ya tenía contraseña y nunca activó un autenticador | Ingresar con correo y contraseña: llega un código al correo y de ahí se activa |
 | Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, *Mi perfil → Autenticador* para enrolar otro |
 | Perdió el teléfono y los códigos | «No puedo entrar». Lo aprueba otra persona y el enlace sale a las 24 horas |
 
