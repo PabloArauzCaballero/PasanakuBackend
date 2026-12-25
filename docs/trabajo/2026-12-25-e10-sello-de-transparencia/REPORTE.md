@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 15 / 15 — 100 %.**
 
 # Reporte — Los grupos nuevos vuelven a sellar su historia (E10)
 
@@ -19,6 +19,10 @@
 | H1.S2.M4 | Un control diario encuentra asientos sin sellar en cualquier grupo y los publica en una métrica y un WARN | núcleo y aportes reales, `ControlDeAsientosSinSellarResilienciaTest` 6/0 | PASS |
 | H1.S2.M5 | Dos avisos a la vez terminan bien los dos; ninguno va a la cola muerta | Kafka real | PASS |
 | H1.S2.M6 | A mano se exige `asientoId`; un bloque sellado con el orden anterior verifica | web y PostgreSQL | PASS |
+| H2.S1.M1 | Los avisos que R2 vio caer en la cadena de #1048 son de este defecto: `AP-CU72-08`, 5 avisos × 7 intentos | 17 servicios y Kafka reales | [salida](./evidencia/cadena-1048.txt) |
+| H2.S1.M2 | Reprocesados: 3 sellos, 7 asientos una vez cada uno. Otra vez: 5 `DUPLICADO` y base idéntica | runbook | PASS |
+| H2.S1.M3 | Dos recorridos completos con este cambio: 11 de 11 avisos sellados, ninguno en la cola | `ciclo_central_recorrido.py` | PASS |
+| H2.S1.M4 | El comando del procedimiento no arrancaba para ningún servicio; corregido | `docker compose run` | PASS |
 
 ## A medias
 ninguna
@@ -39,8 +43,9 @@ ninguna
 ## No cubierto
 - **Un bloque sellado antes de este cambio con asientos del mismo instante sigue figurando roto.** Ya pasaba y no se
   puede corregir sin reescribir la cadena. No se buscó si hay alguno en TEST.
-- TEST: no se tocó. El reproceso se probó con un aviso creado por la prueba, no con los siete que encontró T2.
-- `garantia` y `entregas` como procesos reales: sus avisos usan el mismo camino, con el mayor doblado.
+- TEST: no se tocó. El reproceso se probó con avisos de la cadena real en local, no con los siete que encontró T2.
+- `garantia` como proceso real: su aviso de disolución usa el mismo camino, con el mayor doblado. El de `entregas` ya se
+  probó en la cadena real.
 - Los 5.000 hechos que declara el contrato como máximo por respuesta: no se midió un grupo tan grande.
 
 ## Desvíos del plan
@@ -53,7 +58,9 @@ ninguna
 - **Orden de despliegue:** primero el núcleo. Al revés, el 404 se toma como «no contestó» y los avisos esperan en la cola muerta.
 - Un aviso sin asientos nuevos en su ventana (`AP-CU72-06`) sigue yendo a la cola muerta, como antes.
 - **Un asiento posterior al último aviso de un grupo cerrado se detecta, pero no se sella solo**: lo sella una persona.
-  Hacerlo automático queda para otro PR. Se detecta a los 7 días si al grupo no le quedan cuotas por cobrar, y a los
+  **No es un caso raro: pasó en los tres grupos que terminaron en la cadena real**, porque el asiento del último
+  hecho entra alrededor de un segundo después de su aviso. Hacerlo automático queda para otro PR; el aviso natural es
+  `grupos.ciclo_cerrado`, que trae #1048. Se detecta a los 7 días si al grupo no le quedan cuotas por cobrar, y a los
   75 si le quedan (los dos plazos son supuestos). Un grupo disuelto con cuotas impagas que nadie anuló espera los 75.
 - La métrica necesita una alarma; es de E6.
 - Si el asiento de un aviso tarda más de 45 s en llegar al mayor, el aviso termina bien sin él. Lo recoge el sello siguiente

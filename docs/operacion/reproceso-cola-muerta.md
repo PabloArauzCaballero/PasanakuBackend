@@ -46,11 +46,12 @@ La partición se destraba sola al existir la DLT: el mensaje fallido entra en el
      --property print.headers=true --property print.value=false
    ```
 3. Correr el reproceso como proceso de una vez, con la imagen y la configuración del servicio que consume ese tópico
-   (sin web, sin listeners, sin relevo del outbox):
+   (sin abrir ningún puerto, sin listeners, sin relevo del outbox). Va `SERVER_PORT=-1` y no
+   `SPRING_MAIN_WEB_APPLICATION_TYPE=none`: sin web el servicio no arranca, porque el control de permisos necesita las rutas:
    ```bash
    docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml run --rm --no-deps \
      -e APORTAYA_KAFKA_REPROCESO_TOPICO=aportaya.<esquema>.<hecho> \
-     -e SPRING_MAIN_WEB_APPLICATION_TYPE=none \
+     -e SERVER_PORT=-1 \
      -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false \
      -e APORTAYA_OUTBOX_HABILITADO=false \
      <servicio>

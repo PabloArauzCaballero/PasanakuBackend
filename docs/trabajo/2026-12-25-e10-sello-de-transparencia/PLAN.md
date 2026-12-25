@@ -39,3 +39,16 @@
 | H1.S2.M5 | El aviso que pierde contra otro termina bien, sin ir a la cola muerta | Dos avisos a la vez con Kafka real: cero en las dos colas | `SelloDesdeLaColaMuertaResilienciaTest` | HECHO |
 | H1.S2.M6 | A mano, un hecho del mayor lleva su asiento; un bloque viejo sigue verificando | 422 sin él; íntegra | `SellarCadenaWebTest`, `SelloTardioResilienciaTest` | HECHO |
 | H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | HECHO |
+
+## H2 — La cadena real de #1048, con y sin este cambio
+**CA:** Dado el recorrido real con los 17 servicios, cuando se cobra cada período, entonces ningún aviso cae en la cola de fallidos, y los que cayeron antes se recuperan sin repetir un sello.
+**DoD:** el mismo recorrido sobre `517d9e5c5` solo y con este cambio encima; causa leída en la cola y en el núcleo; reproceso dos veces.
+**Estado:** HECHO
+
+### H2.S1 — Recorrido y reproceso
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Reproducir la caída y leer la causa | Consumidor y código del rechazo, con el mismo instante en los dos servicios | cabeceras de la cola y registro del núcleo | HECHO |
+| H2.S1.M2 | Desplegar encima, con los mismos datos, y reprocesar dos veces | Primera: sellados; segunda: base idéntica | runbook | HECHO |
+| H2.S1.M3 | Recorrido nuevo sin ninguna caída, también con la configuración de TEST | Cero avisos nuevos en la cola | `ciclo_central_recorrido.py` | HECHO |
+| H2.S1.M4 | El comando del procedimiento arranca | Sale 0 y no abre puertos | `docker compose run` | HECHO |
