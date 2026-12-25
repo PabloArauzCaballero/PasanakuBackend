@@ -1,0 +1,8 @@
+$ yarn ng test --watch=false
+packages/ui: 266 en verde · apps/backoffice: 1940 en verde · apps/portal-socios: 131 en verde
+$ yarn typecheck · yarn lint
+sin errores
+
+$ yarn playwright test --trace off   (E2E completos del backoffice)
+EN CURSO al escribir esto. Un rojo hasta ahora: accesibilidad.e2e.ts:15 (tablero) fallo una vez y paso al reintento; causa sin
+confirmar.
