@@ -12,7 +12,8 @@ public final class EnCaminoAlBanco {
 
     public static boolean dejar(DSLContext dsl, UUID ordenId) {
         if (!new OrdenRetiroRepositorio().enviarAlProveedor(dsl, ordenId)) {
-            throw new IllegalStateException("la orden no quedo en camino: no existe, ya termino o esta conexion no la ve");
+            throw new IllegalStateException(
+                    "la orden no quedo en camino: no existe, ya termino o esta conexion no la ve");
         }
         return true;
     }

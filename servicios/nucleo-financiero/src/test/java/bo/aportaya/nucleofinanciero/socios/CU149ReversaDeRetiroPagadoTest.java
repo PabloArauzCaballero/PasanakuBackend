@@ -38,7 +38,7 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
         cuentaLista();
         var r = retirar("300.00", UUID.randomUUID().toString());
         UUID orden = r.salida().ordenRetiroId();
-        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
         assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("700.00");
 
