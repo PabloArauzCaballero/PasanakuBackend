@@ -2522,9 +2522,14 @@ components:
     EntradaLiberacionDeRetiros:
       type: object
       additionalProperties: false
-      required: [ordenIds]
+      required: [ordenIds, declaroNoTenerParte]
       properties:
         ordenIds: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+        declaroNoTenerParte:
+          type: boolean
+          description: >-
+            Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda
+            registrado con la firma.
     SalidaLiberacionDeRetiros:
       type: object
       additionalProperties: false

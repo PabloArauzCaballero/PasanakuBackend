@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.List;
 import java.util.UUID;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -50,7 +51,8 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
                             .as("se pregunta fuera de la transaccion")
                             .isFalse();
                     return persona.equals(ana.usuarioId()) ? deAna : Vinculo.AJENA;
-                });
+                },
+                new Outbox("nucleo_financiero"));
     }
 
     private static ContextoSesion tesorera() {
@@ -78,54 +80,77 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
     @DisplayName("rechaza · con parte en el negocio no propone ni autoriza, tampoco en un lote")
     void conParte() {
         deAna = Vinculo.PARTE;
-        rechazado("AP-CU11-24", () -> liberar.proponer(List.of(orden, otra), ana));
+        rechazado("AP-CU11-24", () -> liberar.proponer(List.of(orden, otra), true, ana));
         nadieFirmo();
 
-        liberar.proponer(List.of(orden, otra), beto);
-        rechazado("AP-CU11-24", () -> liberar.autorizar(List.of(orden, otra), ana));
-        assertThat(liberar.autorizar(List.of(orden, otra), carla)).isEqualTo(2);
+        liberar.proponer(List.of(orden, otra), true, beto);
+        rechazado("AP-CU11-24", () -> liberar.autorizar(List.of(orden, otra), true, ana));
+        assertThat(liberar.autorizar(List.of(orden, otra), true, carla)).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("rechaza · sin declarar que no se tiene parte no se firma; declarado, cada firma queda registrada con su persona")
+    void declaracion() {
+        rechazado("AP-CU11-24", () -> liberar.proponer(List.of(orden), false, beto));
+        nadieFirmo();
+        liberar.proponer(List.of(orden), true, beto);
+        rechazado("AP-CU11-24", () -> liberar.autorizar(List.of(orden), false, carla));
+        liberar.autorizar(List.of(orden), true, carla);
+        liberar.autorizar(List.of(orden), true, carla);
+
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT payload ->> 'firma', payload ->> 'firmadaPor', payload ->> 'declaraSinParte'
+                                  FROM nucleo_financiero.evento_dominio
+                                 WHERE tipo = 'nucleo_financiero.liberacion_firmada' AND agregado_id = ? ORDER BY 1 DESC
+                                """,
+                                orden)
+                        .map(f -> f.get(0) + " " + f.get(1) + " " + f.get(2)))
+                .containsExactly(
+                        "PROPUESTA " + beto.usuarioId() + " true", "LIBERACION " + carla.usuarioId() + " true");
     }
 
     @Test
     @DisplayName("rechaza · si no se puede saber nadie firma: 503 para reintentar, y la propuesta hecha queda")
     void noSeSabe() {
-        liberar.proponer(List.of(orden), beto);
+        liberar.proponer(List.of(orden), true, beto);
         deAna = Vinculo.NO_SE_SABE;
         for (ThrowingCallable intento : List.<ThrowingCallable>of(
-                () -> liberar.proponer(List.of(otra), ana), () -> liberar.autorizar(List.of(orden), ana))) {
+                () -> liberar.proponer(List.of(otra), true, ana), () -> liberar.autorizar(List.of(orden), true, ana))) {
             assertThatThrownBy(intento)
                     .isInstanceOfSatisfying(
                             ServicioNoDisponible.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-26"));
         }
-        assertThat(liberar.autorizar(List.of(orden), carla)).isOne();
+        assertThat(liberar.autorizar(List.of(orden), true, carla)).isOne();
     }
 
     @Test
     @DisplayName(
             "rechaza · quien propuso se sumo al negocio antes de la segunda firma: su propuesta se retira y otra persona la hace de nuevo")
     void seSumoDespues() {
-        liberar.proponer(List.of(orden), ana);
-        liberar.proponer(List.of(otra), beto);
+        liberar.proponer(List.of(orden), true, ana);
+        liberar.proponer(List.of(otra), true, beto);
         deAna = Vinculo.PARTE;
 
-        rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden, otra), carla));
+        rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden, otra), true, carla));
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
-        rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden), carla));
-        assertThat(liberar.proponer(List.of(orden, otra), beto))
+        rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden), true, carla));
+        assertThat(liberar.proponer(List.of(orden, otra), true, beto))
                 .as("la de otra sigue propuesta")
                 .isOne();
-        assertThat(liberar.autorizar(List.of(orden, otra), carla)).isEqualTo(2);
+        assertThat(liberar.autorizar(List.of(orden, otra), true, carla)).isEqualTo(2);
     }
 
     @Test
     @DisplayName("reintento · repetir la autorizacion de una ya liberada no la deshace, aunque quien propuso hoy tenga parte")
     void yaLiberada() {
-        liberar.proponer(List.of(orden), ana);
-        assertThat(liberar.autorizar(List.of(orden), beto)).isOne();
+        liberar.proponer(List.of(orden), true, ana);
+        assertThat(liberar.autorizar(List.of(orden), true, beto)).isOne();
         deAna = Vinculo.PARTE;
 
-        assertThat(liberar.autorizar(List.of(orden), beto)).isZero();
+        assertThat(liberar.autorizar(List.of(orden), true, beto)).isZero();
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE id = ? AND liberada_por IS NOT NULL",
                         orden))

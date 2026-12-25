@@ -59122,6 +59122,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo ordenIds de la operación"
+        },
+        {
+          "nombre": "declaroNoTenerParte",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda registrado con la firma."
         }
       ]
     },
@@ -59140,7 +59147,8 @@
     "payloadEjemplo": {
       "ordenIds": [
         "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-      ]
+      ],
+      "declaroNoTenerParte": true
     },
     "payloadRespuesta": {
       "firmados": 0
@@ -59229,6 +59237,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo ordenIds de la operación"
+        },
+        {
+          "nombre": "declaroNoTenerParte",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda registrado con la firma."
         }
       ]
     },
@@ -59247,7 +59262,8 @@
     "payloadEjemplo": {
       "ordenIds": [
         "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-      ]
+      ],
+      "declaroNoTenerParte": true
     },
     "payloadRespuesta": {
       "firmados": 0

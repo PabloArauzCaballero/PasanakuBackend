@@ -95,7 +95,7 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         var r = mvc.perform(ruta.with(Sesiones.enSesion(quien, UUID.randomUUID(), "TESORERIA", permisos))
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ordenIds\":[\"%s\"]}".formatted(orden)))
+                        .content("{\"ordenIds\":[\"%s\"],\"declaroNoTenerParte\":true}".formatted(orden)))
                 .andReturn()
                 .getResponse();
         return new Http(r.getStatus(), r.getContentAsString());
@@ -108,6 +108,7 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         UUID orden = retiroPedido("10.00");
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
+        UUID socio = UUID.randomUUID();
         String proponer = "/contabilidad/retiros-pendientes/liberaciones";
         assertThat(firmar(post(proponer), ana, orden, "AUDITORIA_LEER").estado())
                 .isEqualTo(403);
@@ -119,13 +120,22 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
 
         dslFixtura.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'SOCIO_COMERCIAL', socio_comercial_id = ?, usuario_id = NULL WHERE id = ?",
-                UUID.randomUUID(),
+                socio,
                 billetera);
         assertThat(pendientes("", "AUDITORIA_LEER")
                         .json()
                         .at("/items/0/liberacion")
                         .asText())
                 .isEqualTo("FALTA_PROPONER");
+        assertThat(firmar(post(proponer), ana, orden, "TESORERIA_OPERAR").codigo())
+                .as("publicidad no contesta: nadie firma")
+                .isEqualTo("AP-CU11-26");
+        for (UUID quien : new UUID[] {ana, beto}) {
+            otros.contesta(
+                    "/socios/interno/" + socio + "/vinculos/" + quien,
+                    200,
+                    "{\"socioId\":\"%s\",\"usuarioId\":\"%s\",\"vinculado\":false}".formatted(socio, quien));
+        }
         var primera = firmar(post(proponer), ana, orden, "TESORERIA_OPERAR");
         assertThat(primera.estado()).as(primera.crudo()).isEqualTo(200);
         assertThat(primera.json().path("firmados").asInt()).isOne();

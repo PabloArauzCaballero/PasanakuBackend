@@ -14,7 +14,7 @@
 | H1.S1.M4 | Lo pedido antes de encender el despacho espera dos firmas de Tesorería: con una, o dos de la misma persona, no sale; el lote es todo o nada; repetir la firma no cambia nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | PASS |
 | H1.S1.M6 | Quien pidió el retiro no puede ser ninguna de las dos firmas, tampoco escribiendo en la base. La regla se mira otra vez al poner la orden en camino, así que no sale por ningún otro lado | `*CU149Despacho*` | SIN CORRER |
 | H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | SIN CORRER |
-| H1.S1.M8 | Quien es o fue parte del negocio en los últimos doce meses no firma (AP-CU11-24). Si no se puede comprobar, 503 AP-CU11-26. Si quien propuso se sumó después, su propuesta se retira y se hace de nuevo | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | SIN CORRER |
+| H1.S1.M8 | Quien es o fue parte del negocio en los últimos doce meses no firma (AP-CU11-24). Si no se puede comprobar, 503 AP-CU11-26. Si quien propuso se sumó después, su propuesta se retira y se hace de nuevo. Quien firma declara que no tiene parte, y cada firma queda en `evento_dominio` con su persona | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | SIN CORRER |
 | H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | SIN CORRER |
 
 ## A medias
@@ -54,7 +54,7 @@ ninguno
 
 ## Riesgos residuales y deuda
 - `publicidad` contesta por un doble: `consultarVinculoConElNegocio` la escribe E3 y todavía no existe. Hasta que esté desplegada, nadie puede firmar.
-- Esa consulta no conoce a los beneficiarios finales ni a quien fue representante legal y ya fue reemplazado. A confirmar con quien escribió la condición 188.
+- Esa consulta no conoce a los beneficiarios finales ni a quien fue representante legal y ya fue reemplazado: es la condición 190, de otra sesión. Mientras tanto lo cubre la declaración, y sin la 190 los retiros de negocio no se encienden en producción.
 - Sin `SOCIOS_RETIROS_DESPACHO_DESDE` no sale solo ningún retiro de negocio: hay que cargar la fecha al encender. Una fecha vieja mandaría lo acumulado; la carga quien despliega.
 - En pruebas, terminar un retiro de negocio a mano también respeta la regla: sin la fecha, o pedido antes, hacen falta las firmas.
 - Las firmas quedan en la orden, con persona y hora; no se publica un aviso aparte.

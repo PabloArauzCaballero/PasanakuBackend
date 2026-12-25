@@ -11636,7 +11636,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ],\n  \"declaroNoTenerParte\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11734,7 +11734,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{id}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{id}}\"\n  ],\n  \"declaroNoTenerParte\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11798,7 +11798,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ],\n  \"declaroNoTenerParte\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11866,7 +11866,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"declaroNoTenerParte\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11940,7 +11940,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ],\n  \"declaroNoTenerParte\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12039,7 +12039,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{id}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{id}}\"\n  ],\n  \"declaroNoTenerParte\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12104,7 +12104,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
+              "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ],\n  \"declaroNoTenerParte\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12173,7 +12173,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"declaroNoTenerParte\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -146,7 +147,8 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
                 transaccion.getTransactionManager(),
                 new RetirosPendientesRepositorio(),
                 new BanderaDeRetirosDeSocio(true, desde),
-                (negocio, persona) -> Vinculo.AJENA);
+                (negocio, persona) -> Vinculo.AJENA,
+                new Outbox("nucleo_financiero"));
     }
 
     private static ContextoSesion tesorera() {
@@ -172,19 +174,19 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
         var liberar = liberar(manana);
         var ana = tesorera();
         var beto = tesorera();
-        rechazado("AP-CU11-23", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), beto)));
-        assertThat(transaccion.<Integer>execute(t -> liberar.proponer(List.of(orden), ana)))
+        rechazado("AP-CU11-23", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), true, beto)));
+        assertThat(transaccion.<Integer>execute(t -> liberar.proponer(List.of(orden), true, ana)))
                 .isOne();
-        assertThat(transaccion.<Integer>execute(t -> liberar.proponer(List.of(orden), beto)))
+        assertThat(transaccion.<Integer>execute(t -> liberar.proponer(List.of(orden), true, beto)))
                 .as("ya estaba propuesto")
                 .isZero();
-        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), ana)));
+        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), true, ana)));
         despachar(true, manana);
         assertThat(estadoDe(orden)).as("con una sola firma no sale").isEqualTo("AUTORIZADA");
 
-        assertThat(transaccion.<Integer>execute(t -> liberar.autorizar(List.of(orden), beto)))
+        assertThat(transaccion.<Integer>execute(t -> liberar.autorizar(List.of(orden), true, beto)))
                 .isOne();
-        assertThat(transaccion.<Integer>execute(t -> liberar.autorizar(List.of(orden), beto)))
+        assertThat(transaccion.<Integer>execute(t -> liberar.autorizar(List.of(orden), true, beto)))
                 .as("repetir no cambia nada")
                 .isZero();
         despachar(true, manana);
@@ -198,14 +200,14 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
         var liberar = liberar(manana);
         rechazado(
                 "AP-CU11-23",
-                () -> transaccion.execute(t -> liberar.proponer(List.of(orden, UUID.randomUUID()), tesorera())));
+                () -> transaccion.execute(t -> liberar.proponer(List.of(orden, UUID.randomUUID()), true, tesorera())));
         rechazado(
                 "AP-CU11-23",
                 () -> transaccion.execute(
-                        t -> liberar("2026-01-01T00:00:00-04:00").proponer(List.of(orden), tesorera())));
+                        t -> liberar("2026-01-01T00:00:00-04:00").proponer(List.of(orden), true, tesorera())));
 
-        transaccion.execute(t -> liberar.proponer(List.of(orden), tesorera()));
-        transaccion.execute(t -> liberar.autorizar(List.of(orden), tesorera()));
+        transaccion.execute(t -> liberar.proponer(List.of(orden), true, tesorera()));
+        transaccion.execute(t -> liberar.autorizar(List.of(orden), true, tesorera()));
         enPublicidad.set(Optional.of(new Freno(true, 1)));
         despachar(true, manana);
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
@@ -216,9 +218,9 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
     void quienLoPidio() {
         String manana = OffsetDateTime.now().plusDays(1).toString();
         var liberar = liberar(manana);
-        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.proponer(List.of(orden), admin)));
-        transaccion.execute(t -> liberar.proponer(List.of(orden), tesorera()));
-        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), admin)));
+        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.proponer(List.of(orden), true, admin)));
+        transaccion.execute(t -> liberar.proponer(List.of(orden), true, tesorera()));
+        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), true, admin)));
 
         for (String firma : List.of("liberacion_propuesta", "liberada")) {
             assertThatThrownBy(() -> dslFixtura.execute(
