@@ -1,18 +1,18 @@
-> **AVANCE: 0 / 5 — 0,0 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — Saber cuándo se mandó un retiro al banco, y mostrárselo a Cumplimiento
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h46`, sobre `…-h38`
-- Peldaño de evidencia alcanzado: `WRITTEN`
+- Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED` en el servidor, con PostgreSQL real. Sin cumplimiento llamando ni TEST.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | La hora ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | SIN CORRER |
-| H1.S1.M2 | El esquema se aplica dos veces sobre base nueva y sobre la anterior, sin tocar filas | `base.sh`, verificación de deriva | SIN CORRER |
-| H1.S1.M3 | Cumplimiento ve los mandados desde una hora, los que seguían en curso, los pagados después y los que no tienen hora; otro permiso, 403; mirar deja rastro | `*CU149RetirosEnviados*` | SIN CORRER |
-| H1.S1.M5 | Los dos P3 de R1: una firma retirada queda en el rastro, y lo que se pregunta para firmar un lote tiene tope | `*QuienTieneParte*`, `*CU149FirmaConVinculo*` | SIN CORRER |
-| H1.S1.M4 | Regresión de `nucleo-financiero`, `auditoria` y barrido | cinco corredores, `testBarrido` | SIN CORRER |
+| H1.S1.M1 | La hora ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | PASS |
+| H1.S1.M2 | El esquema se aplica dos veces sobre base nueva y sobre la anterior, sin tocar filas | `base.sh`, verificación de deriva | PASS |
+| H1.S1.M3 | Cumplimiento ve los mandados desde una hora, los que seguían en curso, los pagados después y los que no tienen hora; otro permiso, 403; mirar deja rastro | `*CU149RetirosEnviados*` | PASS |
+| H1.S1.M5 | Los dos P3 de R1: una firma retirada queda en el rastro, y lo que se pregunta para firmar un lote tiene tope | `*QuienTieneParte*`, `*CU149FirmaConVinculo*` | PASS |
+| H1.S1.M4 | Regresión de `nucleo-financiero`, `auditoria` y barrido | cinco corredores, `testBarrido` | PASS |
 
 ## A medias
 ninguna
@@ -35,6 +35,7 @@ Asientos, reversa y redondeo no cambian: es una hora y una lectura. Idempotencia
 
 ## No cubierto
 - Con la pantalla, los servicios reales y TEST.
+- `test:front` y `lint` sobre esta rama: se corren sobre la punta de más arriba, que incluye este contrato.
 - Relojes desfasados más de 60 segundos entre servicios.
 
 ## Desvíos del plan

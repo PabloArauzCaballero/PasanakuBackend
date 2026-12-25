@@ -24,17 +24,17 @@
 - Ambigüedades: ninguna. Permiso, margen y forma los confirmó E7; F1 dio el número.
 
 ## H1 — Cumplimiento sabe qué salió
-**CA:** Dado un negocio con retiros mandados antes y después de una hora, cuando Cumplimiento pregunta, entonces ve los de después y los que no tienen hora, y queda registrado que miró. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un negocio con retiros mandados antes y después de una hora, cuando Cumplimiento pregunta, entonces ve los de después y los que no tienen hora, y queda registrado que miró. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La hora y la lectura
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La hora de envío | Ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | TODO |
-| H1.S1.M2 | El esquema | Se aplica dos veces sobre base nueva y sobre la de la rama anterior, sin tocar filas | `base.sh` y verificación de deriva | TODO |
-| H1.S1.M3 | La lectura | Los de después, los sin hora y los que a esa hora seguían en curso; sin permiso, 403; deja rastro | `*CU149RetirosEnviados*` | TODO |
-| H1.S1.M5 | Los dos P3 de R1 en #1125 | Una propuesta retirada queda en el rastro; lo que se pregunta para una firma tiene un tope de 10 segundos y el lote, de 20 retiros | `*QuienTieneParte*`, `*CU149FirmaConVinculo*` | TODO |
-| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | TODO |
+| H1.S1.M1 | La hora de envío | Ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | HECHO |
+| H1.S1.M2 | El esquema | Se aplica dos veces sobre base nueva y sobre la de la rama anterior, sin tocar filas | `base.sh` y verificación de deriva | HECHO |
+| H1.S1.M3 | La lectura | Los de después, los sin hora y los que a esa hora seguían en curso; sin permiso, 403; deja rastro | `*CU149RetirosEnviados*` | HECHO |
+| H1.S1.M5 | Los dos P3 de R1 en #1125 | Una propuesta retirada queda en el rastro; lo que se pregunta para una firma tiene un tope de 10 segundos y el lote, de 20 retiros | `*QuienTieneParte*`, `*CU149FirmaConVinculo*` | HECHO |
+| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
