@@ -3,11 +3,12 @@ import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 p = D / 'MATRIZ-CONDICIONES.md'; m = p.read_text()
 test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') if re.match(r'^\| \d+(-[AB])? \|', l) and l.split('|')[-2].strip().startswith('TEST')}
-FUSIONADA = {'176': '#1145, dentro de #1173; R6 cumplida en f1bf21630, con respuestas simuladas',
+FUSIONADA = {'64-A': 'la cubre la 185; T2 comprobó en ejecución, sobre 4452dfc2a, que están apagados. El resto es la 237, de producción',
+            '176': '#1145, dentro de #1173; R6 cumplida en f1bf21630, con respuestas simuladas',
             '34': '#1098, dentro de #1173',
             '35': '#1163, dentro de #1173',
             '158': '#1163, dentro de #1173',
-            '185': '#1155, dentro de #1173',
+            '185': '#1155, dentro de #1173; T2 la comprobó en ejecución sobre 4452dfc2a',
             '198': '934cf308f, dentro de #1173',
             '4': '#982',
             '5': '#996',
@@ -101,7 +102,6 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
 SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol',
-            '64-A': 'la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción',
             '144': 'crear y comparar los canales, paso 5-B',
             '2': 'cargar las dos variables',
             '3': 'recorrido de T2',

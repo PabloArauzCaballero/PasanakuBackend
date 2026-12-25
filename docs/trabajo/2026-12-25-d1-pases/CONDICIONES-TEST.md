@@ -1,14 +1,14 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:08 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:12 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 65 |
+| 1. Ya fusionada en `dev` | 66 |
 | 2. Aprobada, esperando CI y fusión | 32 |
 | 3. Todavía sin aprobar | 28: 21 en revisión, 1 en trabajo y 6 esperando al usuario |
-| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 14 |
+| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **139** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
@@ -44,6 +44,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
+- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados en TEST, con error claro; lo cubre la 185 (la cubre la 185; T2 comprobó en ejecución, sobre 4452dfc2a, que están apagados. El resto es la 237, de producción)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **67** · Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban (#1053)
 - **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
@@ -74,7 +75,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
 - **172** · Una cuota no figura pagada si su plata ya volvió (#1159)
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (#1161, R5)
-- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, dentro de #1173)
+- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, dentro de #1173; T2 la comprobó en ejecución sobre 4452dfc2a)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (#1157, R3)
 - **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
 - **136** · Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro (#1120)
@@ -168,7 +169,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **27** · Representantes de negocio activos sin rol (asignar los roles)
 - **41** · El dueño del esquema tiene `BYPASSRLS` o es superusuario (mirar el permiso)
 - **59** · Transferir y comprar exigen segundo factor en TEST (cargar las dos variables)
-- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados en TEST, con error claro; lo cubre la 185 (la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción)
 - **70** · En TEST nadie suspende cuentas, salvo una persona de prueba, y ninguna suspensión ocurre sola (E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol)
 - **99** · Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa (lanzar la corrida completa)
 - **144** · Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios (crear y comparar los canales, paso 5-B)

@@ -31,6 +31,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, ya en `dev`), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `REEMPLAZO_Y_DISOLUCION_HABILITADO` | no | E12 `-h24` (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto. La leen `garantia` y `grupos` |
+| `RECARGA_VENCIDAS_CADA` y `RECARGA_VENCIDAS_PLAZO` | no | #1186 (E6), condición 203 | No cargarlas | Valen `PT15M` y `PT72H`, que es lo correcto |
 | `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` | no | E5, condición 38 | **no cargarla**, ni en TEST ni en producción | Queda en `false`, que es lo correcto. La lee `aportes` |
 | `TRASPASO_DE_CUPO_HABILITADO` | no | E12 (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto |
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7` y E2 `-h4`, en un mismo PR | **`true`** desde la instalación, con la app nueva publicada antes (paso 5) | Queda en `false`: se paga la cuota sin confirmar, y el pase no se da por cerrado |
