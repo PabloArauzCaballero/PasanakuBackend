@@ -4784,6 +4784,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
+| R-CTB-21 | Cada extracto emitido dice a nombre de quién salió, quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -5067,10 +5068,12 @@ ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emisio
 ALTER TABLE estado_cuenta_billetera
   ADD CONSTRAINT ck_extracto_emision_completa CHECK (
       (huella_codigo IS NULL AND formato IS NULL AND moneda IS NULL
-       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND url_archivo IS NOT NULL)
+       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND titular_nombre IS NULL
+       AND url_archivo IS NOT NULL)
    OR (huella_codigo IS NOT NULL AND huella_codigo ~ '^[0-9a-f]{64}$'
        AND formato IS NOT NULL AND moneda IN ('BOB', 'USD') AND moneda IS NOT NULL
        AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
+       AND titular_nombre IS NOT NULL AND btrim(titular_nombre) <> ''
        AND periodo_desde <= periodo_hasta)
   );
 -- R-CTB-30 · una factura de publicidad, una cuenta por cobrar

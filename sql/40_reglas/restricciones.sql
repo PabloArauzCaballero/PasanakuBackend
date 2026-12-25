@@ -5016,10 +5016,12 @@ ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emisio
 ALTER TABLE estado_cuenta_billetera
   ADD CONSTRAINT ck_extracto_emision_completa CHECK (
       (huella_codigo IS NULL AND formato IS NULL AND moneda IS NULL
-       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND url_archivo IS NOT NULL)
+       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND titular_nombre IS NULL
+       AND url_archivo IS NOT NULL)
    OR (huella_codigo IS NOT NULL AND huella_codigo ~ '^[0-9a-f]{64}$'
        AND formato IS NOT NULL AND moneda IN ('BOB', 'USD') AND moneda IS NOT NULL
        AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
+       AND titular_nombre IS NOT NULL AND btrim(titular_nombre) <> ''
        AND periodo_desde <= periodo_hasta)
   );
 -- R-CTB-30 · una factura de publicidad, una cuenta por cobrar

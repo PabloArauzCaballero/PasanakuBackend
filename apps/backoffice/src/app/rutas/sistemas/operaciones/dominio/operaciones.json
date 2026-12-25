@@ -48258,6 +48258,119 @@
     }
   },
   {
+    "id": "identidad-consultarNombreDelTitular",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/titulares/nombre",
+    "operationId": "consultarNombreDelTitular",
+    "modulo": "identidad",
+    "cu": "CU-15",
+    "proposito": "[INTERNA · SOLO nucleo-financiero] El nombre que se imprime en un extracto de cuenta",
+    "explicacionNegocio": "nucleo-financiero no guarda el nombre de nadie: lo pide al emitir un extracto (CU-15) y lo imprime. Exige la identidad de servicio SERVICIO_NUCLEO_FINANCIERO; cualquier otra sesion recibe 403. Devuelve SOLO el nombre: ni documento, ni telefono, ni correo. Quien pidio el extracto viaja en Token-Del-Operador, con las mismas reglas que `consultarTitulares`: BACKOFFICE, CUMPLIMIENTO y AUDITOR leen a cualquiera; una persona, solo a si misma. Cada lectura queda en comun.registro_acceso_datos a su nombre. El identificador viaja en el cuerpo, nunca en la URL.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarNombreDelTitular`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `consultarNombreDelTitular`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeNombreDelTitular",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "NombreDelTitular",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombreCompleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 161",
+          "descripcion": "Campo nombreCompleto de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreCompleto": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El nombre de esa persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta Token-Del-Operador o el cuerpo no cumple el esquema (AP-VAL-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es nucleo-financiero, o quien pidio el extracto no puede leer a esa persona (AP-SEG-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No hay una cuenta con ese identificador. Sin cuerpo.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-comprobarVerificacionDeCorreo",
     "servicio": "identidad",
     "metodo": "POST",
@@ -70572,6 +70685,12 @@
         "http": null,
         "condicion": "SIN_PERMISO_SOBRE_LA_CUENTA · AP-CU15-04 RANGO_INVALIDO · AP-CU15-05 EXTRACTO_DEMASIADO_LARGO",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU15-07",
+        "http": null,
+        "condicion": "DEMASIADOS_A_LA_VEZ · AP-CU15-08 TITULAR_NO_DISPONIBLE (identidad no dio el nombre: no se emite un",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -75536,7 +75655,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "AP-CU15-07 DEMASIADOS_A_LA_VEZ. Reintentar segun Retry-After",
+        "condicion": "AP-CU15-07 DEMASIADOS_A_LA_VEZ · AP-CU15-08 TITULAR_NO_DISPONIBLE (identidad no dio el nombre: no se emite un extracto sin el). Reintentar segun Retry-After",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

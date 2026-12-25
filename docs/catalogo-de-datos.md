@@ -9453,7 +9453,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Para qué sirve.** No basta con que el usuario pueda ver sus movimientos en pantalla: hay que **emitir** el extracto, guardarlo con su hash y poder demostrar que se puso a disposición. Esa es una obligación típica de transparencia con el consumidor financiero, y también lo que el usuario necesita para un trámite de crédito o un juicio.
 
-**Cómo se comprueba.** Cada documento lleva un código al azar. Acá solo queda su huella: quien lee la tabla no puede fabricar un documento que pase por auténtico. `motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21).
+**Cómo se comprueba.** Cada documento lleva un código al azar. Acá solo queda su huella: quien lee la tabla no puede fabricar un documento que pase por auténtico. `motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21). `titular_nombre` es el nombre que salió impreso, tal como lo tenía `identidad` ese día; no se muestra a quien comprueba el código.
 
 **Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`)
 
@@ -9470,6 +9470,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 | `formato` | VARCHAR(3) | Atributo que representa formato en el modelo de `estado_cuenta_billetera`. | VARCHAR(3), opcional. | NINGUNA |
 | `huella_codigo` | VARCHAR(64) | Código normalizado o mnemotécnico de huella. | VARCHAR(64), opcional, restricción única. | NINGUNA |
 | `motivo_tercero` | VARCHAR(25) | Atributo que representa motivo tercero en el modelo de `estado_cuenta_billetera`. | VARCHAR(25), opcional. | NINGUNA |
+| `titular_nombre` | VARCHAR(161) | Atributo que representa titular nombre en el modelo de `estado_cuenta_billetera`. | VARCHAR(161), opcional. | NINGUNA |
 | `saldo_inicial` | DECIMAL(16,2) | Atributo que representa saldo inicial en el modelo de `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `total_creditos` | DECIMAL(16,2) | Importe monetario correspondiente a creditos en `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `total_debitos` | DECIMAL(16,2) | Importe monetario correspondiente a debitos en `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria. | NINGUNA |

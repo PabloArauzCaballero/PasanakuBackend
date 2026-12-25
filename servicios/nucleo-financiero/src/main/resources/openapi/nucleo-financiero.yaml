@@ -3,7 +3,7 @@
 # otro carril genere el cliente y programe contra vos sin esperar a que termines.
 #
 # Prefijos reservados de este servicio: /billetera /custodia /puntos-atencion /contabilidad
-#   /recargas-de-prueba /billeteras-de-socio /pagos-de-prueba
+#   /recargas-de-prueba /billeteras-de-socio /pagos-de-prueba /extractos
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
@@ -1289,7 +1289,7 @@ paths:
 
   /extractos:
     post:
-      operationId: descargarExtracto              # CU-15 (2.2.0)
+      operationId: descargarExtracto              # CU-15 (3.1.0)
       summary: Bajar el extracto de un periodo en PDF o CSV
       description: >-
         Saldo inicial, cada movimiento con el saldo que deja, totales y saldo final, desde el libro. Si los saldos no
@@ -1313,7 +1313,9 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU15-02 a AP-CU15-05 · AP-CU15-06 FALTA_EL_MOTIVO
         '503':
-          description: AP-CU15-07 DEMASIADOS_A_LA_VEZ. Reintentar segun Retry-After
+          description: >-
+            AP-CU15-07 DEMASIADOS_A_LA_VEZ · AP-CU15-08 TITULAR_NO_DISPONIBLE (identidad no dio el nombre: no se emite un
+            extracto sin el). Reintentar segun Retry-After
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1322,7 +1324,7 @@ paths:
 
   /extractos/comprobacion:
     post:
-      operationId: comprobarExtracto              # CU-15 (2.2.0)
+      operationId: comprobarExtracto              # CU-15 (3.1.0)
       summary: Comprobar, sin sesion, que un extracto lo emitio AportaYa
       description: >-
         Responde si es autentico, cuando se emitio y de que periodo. Nunca de quien es ni cuanto dice. La huella permite

@@ -103,6 +103,10 @@ aportaya:
     maximo-de-dias: 366              # un año, tambien el bisiesto
     # Lo que entra comodo en memoria en un servicio de 512 MB. Pasarlo es un rechazo, nunca un corte.
     maximo-de-movimientos: 50000
+    titular:
+      # El nombre se le pide a identidad con la cuenta de servicio de nucleo (NUCLEO_FINANCIERO_SERVICIO_*). Sin respuesta
+      # o sin esa cuenta, 503: no se emite un extracto sin nombre.
+      timeout: PT2S
 
   billetera:
     # Cuantas lineas del libro devuelve, como maximo, la consulta de movimientos recientes.

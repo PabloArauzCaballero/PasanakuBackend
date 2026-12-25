@@ -109,7 +109,7 @@ class CU15DescargarExtractoTest extends BaseDeExtracto {
                 orden,
                 p.cuenta(),
                 "extracto-" + orden);
-        mover(
+        UUID recarga = mover(
                 p.cuenta(),
                 "RECARGA",
                 "ORDEN_RECARGA",
@@ -118,9 +118,19 @@ class CU15DescargarExtractoTest extends BaseDeExtracto {
                 "25.00",
                 "Recarga acreditada",
                 enLaPaz("2026-11-06T10:00:00"));
+        mover(
+                p.cuenta(),
+                "REVERSO",
+                "AJUSTE",
+                recarga,
+                false,
+                "25.00",
+                "Reverso de: Recarga acreditada",
+                enLaPaz("2026-11-07T10:00:00"));
 
         assertThat(renglones(bajar(p, "2026-11-01", "2026-11-30", Formato.CSV)))
                 .anyMatch(r -> r.startsWith("06/11/2026 10:00;[SIMULADO] Depósito a tu cuenta;"))
+                .anyMatch(r -> r.startsWith("07/11/2026 10:00;[SIMULADO] Corrección de una operación anterior;"))
                 .anyMatch(r -> r.startsWith("05/11/2026 10:00;Depósito a tu cuenta;"))
                 .anyMatch(r -> r.startsWith("Aviso;"));
     }
@@ -217,6 +227,8 @@ class CU15DescargarExtractoTest extends BaseDeExtracto {
         assertThat(fila.get("saldo_final", BigDecimal.class)).isEqualByComparingTo("12.34");
         assertThat(fila.get("solicitado_por", UUID.class)).isEqualTo(p.id());
         assertThat(fila.get("motivo_tercero")).isNull();
+        assertThat(fila.get("titular_nombre")).isEqualTo(TITULAR);
+        assertThat(renglones(csv)).contains("Titular;" + TITULAR);
         assertThat(fila.toString()).doesNotContain(codigoDe(csv));
         assertThat(contar(
                         """

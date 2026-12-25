@@ -546,6 +546,8 @@ para un trámite de crédito o un juicio.
 huella: quien lee la tabla no puede fabricar un documento que pase por auténtico.
 `motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La
 fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21).
+`titular_nombre` es el nombre que salió impreso, tal como lo tenía `identidad` ese
+día; no se muestra a quien comprueba el código.
 
 ---
 

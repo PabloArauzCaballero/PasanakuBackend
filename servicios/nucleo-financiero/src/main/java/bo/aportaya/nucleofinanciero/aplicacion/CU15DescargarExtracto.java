@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto.Armado;
 import bo.aportaya.nucleofinanciero.dominio.CodigoDeComprobacion;
 import bo.aportaya.nucleofinanciero.dominio.puertos.DibujanteDeQr;
+import bo.aportaya.nucleofinanciero.dominio.puertos.NombreDelTitular;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisionDeExtractoRepositorio.Emision;
 import bo.aportaya.plataforma.datos.Datos;
@@ -42,12 +43,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class CU15DescargarExtracto {
 
     private static final int REINTENTAR_EN_SEGUNDOS = 5;
+    private static final int REINTENTAR_SIN_NOMBRE_EN_SEGUNDOS = 60;
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final ArmarExtracto armar;
     private final EmisionDeExtractoRepositorio emisiones;
     private final DibujanteDeQr qr;
+    private final NombreDelTitular nombres;
     private final Outbox outbox;
     private final Reloj reloj;
     private final SecureRandom azar = new SecureRandom();
@@ -58,6 +61,7 @@ public class CU15DescargarExtracto {
             ArmarExtracto armar,
             EmisionDeExtractoRepositorio emisiones,
             DibujanteDeQr qr,
+            NombreDelTitular nombres,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -65,6 +69,7 @@ public class CU15DescargarExtracto {
         this.armar = armar;
         this.emisiones = emisiones;
         this.qr = qr;
+        this.nombres = nombres;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -82,14 +87,22 @@ public class CU15DescargarExtracto {
                     "No podemos emitir este extracto porque los saldos no coinciden. Ya avisamos para que lo revisen.");
         }
 
+        // Fuera de toda transaccion, y antes de generar nada: un extracto sin nombre no se emite.
+        String titular = nombres.de(armado.titularId())
+                .orElseThrow(() -> new ServicioNoDisponible(
+                        CodigoError.de(15, 8),
+                        "No pudimos preparar tu extracto en este momento. Intentá de nuevo más tarde.",
+                        REINTENTAR_SIN_NOMBRE_EN_SEGUNDOS));
+
         Instant ahora = reloj.ahora();
         var codigo = CodigoDeComprobacion.nuevo(azar);
         var salida = new ByteArrayOutputStream();
-        var resumen = escribir(pedido.formato(), ctx.usuarioId(), armado, codigo, ahora, salida);
+        var resumen = escribir(pedido.formato(), ctx.usuarioId(), titular, armado, codigo, ahora, salida);
 
         var emision = new Emision(
                 armado.cuentaId(),
                 ctx.usuarioId(),
+                titular,
                 ajena ? pedido.motivo().map(Enum::name) : Optional.empty(),
                 armado.extracto(),
                 pedido.formato().name(),
@@ -111,11 +124,12 @@ public class CU15DescargarExtracto {
     private EscritorDeDocumento.Resumen escribir(
             Formato formato,
             UUID solicitante,
+            String titular,
             Armado armado,
             CodigoDeComprobacion codigo,
             Instant ahora,
             ByteArrayOutputStream salida) {
-        var documento = DocumentoDeExtracto.de(armado, codigo, qr.dibujar(codigo), ahora);
+        var documento = DocumentoDeExtracto.de(titular, armado, codigo, qr.dibujar(codigo), ahora);
         var escritor = formato == Formato.PDF ? PdfDeDocumento.para(solicitante) : CsvDeDocumento.paraPersonas();
         try {
             return escritor.escribir(documento, DocumentoDeExtracto.filas(armado.extracto()), salida);

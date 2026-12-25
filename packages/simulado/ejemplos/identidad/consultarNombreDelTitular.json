@@ -1,0 +1,54 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarNombreDelTitular",
+  "metodo": "post",
+  "ruta": "/usuarios/titulares/nombre",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "596d8462-6be3-4868-828e-5c0ac5515cca",
+        "nombreCompleto": "nombreCompleto"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "596d8462-6be3-4868-828e-5c0ac5515cca",
+        "nombreCompleto": "nombreCompleto"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "596d8462-6be3-4868-828e-5c0ac5515cca",
+        "nombreCompleto": "nombreCompleto"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "usuarioId": "596d8462-6be3-4868-828e-5c0ac5515cca",
+        "nombreCompleto": "nombreCompleto"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU15-01",
+        "mensaje": "Periodo sin cierres",
+        "detalle": {},
+        "trazaId": "traza-consultarNombreDelTitular-rechazo"
+      }
+    }
+  }
+}

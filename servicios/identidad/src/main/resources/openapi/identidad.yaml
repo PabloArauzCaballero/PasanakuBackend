@@ -1106,6 +1106,47 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /usuarios/titulares/nombre:
+    post:
+      operationId: consultarNombreDelTitular       # CU-15 (2.9.0)
+      summary: "[INTERNA · SOLO nucleo-financiero] El nombre que se imprime en un extracto de cuenta"
+      description: >-
+        nucleo-financiero no guarda el nombre de nadie: lo pide al emitir un extracto (CU-15) y lo imprime. Exige la
+        identidad de servicio SERVICIO_NUCLEO_FINANCIERO; cualquier otra sesion recibe 403. Devuelve SOLO el nombre: ni
+        documento, ni telefono, ni correo. Quien pidio el extracto viaja en Token-Del-Operador, con las mismas reglas que
+        `consultarTitulares`: BACKOFFICE, CUMPLIMIENTO y AUDITOR leen a cualquiera; una persona, solo a si misma. Cada
+        lectura queda en comun.registro_acceso_datos a su nombre. El identificador viaja en el cuerpo, nunca en la URL.
+      parameters:
+        - name: Token-Del-Operador
+          in: header
+          required: true
+          description: El token de acceso de quien pidio el extracto. No reemplaza al Authorization. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeNombreDelTitular' }
+      responses:
+        '200':
+          description: El nombre de esa persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NombreDelTitular' }
+        '400':
+          description: Falta Token-Del-Operador o el cuerpo no cumple el esquema (AP-VAL-02)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es nucleo-financiero, o quien pidio el extracto no puede leer a esa persona (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No hay una cuenta con ese identificador. Sin cuerpo.
+
   /usuarios/verificaciones/correo/{verificacionId}/comprobacion:
     post:
       operationId: comprobarVerificacionDeCorreo
@@ -2917,6 +2958,19 @@ components:
         apellidos: { type: string }
         telefono:  { type: string }
         correo:    { type: string }
+    ConsultaDeNombreDelTitular:
+      type: object
+      additionalProperties: false
+      required: [usuarioId]
+      properties:
+        usuarioId: { type: string, format: uuid }
+    NombreDelTitular:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombreCompleto]
+      properties:
+        usuarioId:      { type: string, format: uuid }
+        nombreCompleto: { type: string, minLength: 1, maxLength: 161 }
     CorreoAComprobar:
       type: object
       additionalProperties: false

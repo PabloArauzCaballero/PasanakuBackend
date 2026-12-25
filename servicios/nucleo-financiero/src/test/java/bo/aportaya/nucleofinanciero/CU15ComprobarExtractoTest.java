@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Formato;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Motivo;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -40,7 +41,7 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
             assertThat(c.desde()).isEqualTo(LocalDate.parse("2026-11-01"));
             assertThat(c.hasta()).isEqualTo(LocalDate.parse("2026-11-30"));
             assertThat(c.emitidoEn()).isNotNull();
-            assertThat(c.toString()).doesNotContain("123.45");
+            assertThat(c.toString()).doesNotContain("123.45").doesNotContain(TITULAR);
         });
     }
 
@@ -104,6 +105,25 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
     }
 
     @Test
+    @DisplayName("rechaza emitir sin el nombre del titular: pide intentar mas tarde y no deja constancia ni rastro")
+    void sinNombre() {
+        var p = conSaldo();
+        nombreEnIdentidad = Optional.empty();
+        try {
+            assertThatThrownBy(() -> bajar(p, "2026-11-01", "2026-11-30", Formato.PDF))
+                    .isInstanceOf(ServicioNoDisponible.class)
+                    .hasMessageContaining("más tarde")
+                    .extracting("codigo.valor")
+                    .isEqualTo("AP-CU15-08");
+        } finally {
+            nombreEnIdentidad = Optional.of(TITULAR);
+        }
+        assertThat(emisiones(p)).isZero();
+        bajar(p, "2026-11-01", "2026-11-30", Formato.PDF);
+        assertThat(emisiones(p)).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("rechaza emitir si el cierre sellado contradice al libro, y deja el aviso del descuadre")
     void descuadre() {
         var p = conSaldo();
@@ -132,6 +152,28 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
         fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-30"), new BigDecimal("133.45"), 2);
 
         assertThat(renglones(bajar(p, "2026-11-01", "2026-11-30", Formato.CSV))).contains("Saldo final;123,45");
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: el cierre vio el segundo pago y no el primero, que confirmo despues; no es un descuadre")
+    void cierreEnElMedio() {
+        var hoy = LocalDate.now(bo.aportaya.plataforma.dominio.Reloj.ZONA);
+        var ahora = java.time.OffsetDateTime.now();
+        for (String[] caso : new String[][] {{"143.45", "sale"}, {"138.45", "no sale"}}) {
+            var p = conSaldo();
+            entra(p.cuenta(), "10.00", ahora.minusSeconds(3));
+            entra(p.cuenta(), "20.00", ahora.minusSeconds(2));
+            fixtura.cierreDelDia(p.cuenta(), hoy, new BigDecimal(caso[0]), 2);
+            if (caso[1].equals("sale")) {
+                assertThat(renglones(bajar(p, "2026-11-01", hoy.toString(), Formato.CSV)))
+                        .contains("Saldo final;153,45");
+            } else {
+                assertThatThrownBy(() -> bajar(p, "2026-11-01", hoy.toString(), Formato.CSV))
+                        .extracting("codigo.valor")
+                        .isEqualTo("AP-CU15-02");
+            }
+        }
     }
 
     @Test
