@@ -52,20 +52,32 @@ public class ComprasRepositorio {
 
     public Optional<Tercero> terceroPorDocumento(DSLContext dsl, String numeroDocumento) {
         return dsl.select(
-                        DSL.field("id", UUID.class), DSL.field("tipo", String.class), DSL.field("estado", String.class))
+                        DSL.field("id", UUID.class),
+                        DSL.field("tipo", String.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("razon_social", String.class))
                 .from(DSL.table(DSL.name("erp", "tercero_comercial")))
                 .where(DSL.field("numero_documento", String.class).eq(numeroDocumento))
                 .fetchOptional(f -> new Tercero(
-                        f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
+                        f.get("id", UUID.class),
+                        f.get("tipo", String.class),
+                        f.get("estado", String.class),
+                        f.get("razon_social", String.class)));
     }
 
     public Optional<Tercero> terceroPorId(DSLContext dsl, UUID id) {
         return dsl.select(
-                        DSL.field("id", UUID.class), DSL.field("tipo", String.class), DSL.field("estado", String.class))
+                        DSL.field("id", UUID.class),
+                        DSL.field("tipo", String.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("razon_social", String.class))
                 .from(DSL.table(DSL.name("erp", "tercero_comercial")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(f -> new Tercero(
-                        f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
+                        f.get("id", UUID.class),
+                        f.get("tipo", String.class),
+                        f.get("estado", String.class),
+                        f.get("razon_social", String.class)));
     }
 
     /** Alta de la factura. Nace sin aprobar y dice quien la cargo: aprobarla es otra fila, de otra persona (R-CTB-15). */
@@ -279,5 +291,5 @@ public class ComprasRepositorio {
             OffsetDateTime fechaPago,
             boolean anulado) {}
 
-    public record Tercero(UUID id, String tipo, String estado) {}
+    public record Tercero(UUID id, String tipo, String estado, String razonSocial) {}
 }

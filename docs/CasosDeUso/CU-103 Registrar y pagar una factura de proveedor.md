@@ -157,7 +157,8 @@ export const ErroresCU103 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: es gestión administrativa interna.
-- **Backoffice:** Cuentas por pagar con vencimiento destacado, acción de aprobar
+- **Backoffice:** La factura se carga desde su orden aprobada, con lo que le queda por facturar a la vista. Cuentas
+  por pagar con vencimiento destacado, acción de aprobar
   y de pagar separadas por permiso.
 
   Si el ambiente todavía no registra pagos, el listado trae `pagoHabilitado: false`: la pantalla lo dice y no ofrece la acción.

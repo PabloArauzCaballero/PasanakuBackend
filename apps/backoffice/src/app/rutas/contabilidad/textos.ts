@@ -67,6 +67,17 @@ export const textosContabilidad = {
     sobreEjecutado: 'Sobre lo presupuestado',
     estados: { BORRADOR: 'Borrador', APROBADO: 'Aprobado', CERRADO: 'Cerrado' } as const,
   },
+  altas: {
+    explicacionProveedor: 'Un documento es un solo proveedor. Vas a quedar como responsable del alta: sus facturas las aprueba y las paga otra persona.',
+    explicacionOrden: 'Nace en borrador: la aprueba otra persona, y recién ahí se le cargan facturas.',
+    explicacionFactura: (proveedor: string) => `Factura de ${proveedor}. Cargarla no la paga: la aprueba otra persona y la paga Tesorería.`,
+    sinProveedores: 'No hay proveedores. Dá de alta al primero para poder crearle una orden de compra.',
+    estadosProveedor: { ACTIVO: 'Activo', BLOQUEADO: 'Bloqueado', INACTIVO: 'Inactivo' } as const,
+    yaExistia: (nombre: string) => `Ese documento ya es de «${nombre}». No se creó otro: usá ese proveedor, y si el nombre no es el que esperabas, revisá el documento.`,
+    proveedorCreado: (nombre: string) => `«${nombre}» ya se puede elegir en una orden de compra.`,
+    ordenCreada: (numero: string) => `La orden ${numero} quedó en borrador. La tiene que aprobar otra persona.`,
+    facturaCargada: (numero: string) => `La factura ${numero} quedó registrada en «Facturas de proveedor». La tiene que aprobar otra persona.`,
+  },
   compras: {
     titulo: 'Compras y cuentas por pagar',
     proposito: 'Que ninguna obligación de pagar exista antes de una orden autorizada, y que quien aprueba la factura no sea quien la paga.',

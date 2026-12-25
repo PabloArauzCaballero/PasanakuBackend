@@ -30,7 +30,7 @@ class CU102ProveedoresTest extends BaseDeErp {
 
     private UUID alta(String tipo, String razonSocial, String documento) {
         var entrada = new EntradaTercero(tipo, razonSocial, documento, null, null);
-        return transaccion.execute(t -> terceroCU.darDeAlta(entrada, compras));
+        return transaccion.execute(t -> terceroCU.darDeAlta(entrada, compras).id());
     }
 
     private Pagina<Proveedor, OffsetDateTime> buscar(String texto, Pagina<Proveedor, OffsetDateTime> anterior) {

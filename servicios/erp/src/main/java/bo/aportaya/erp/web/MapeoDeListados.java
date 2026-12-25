@@ -54,7 +54,9 @@ final class MapeoDeListados {
                 .centroCostoNombre(o.centroCostoNombre().orElse(null))
                 .estado(OrdenEnLista.EstadoEnum.fromValue(o.estado()))
                 .monto(dinero(o.monto()))
-                .creadaEn(o.creadaEn());
+                .creadaEn(o.creadaEn())
+                .porFacturar(dinero(o.porFacturar()))
+                .creadaPorLaSesion(o.creadaPorLaSesion());
     }
 
     static FacturaEnLista factura(FilasDeErp.Factura f) {

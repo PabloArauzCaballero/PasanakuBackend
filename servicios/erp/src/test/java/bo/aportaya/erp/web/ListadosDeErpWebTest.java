@@ -137,7 +137,9 @@ class ListadosDeErpWebTest {
                 Optional.empty(),
                 "BORRADOR",
                 bob("90.00"),
-                OffsetDateTime.parse("2026-03-01T15:00:00Z"));
+                OffsetDateTime.parse("2026-03-01T15:00:00Z"),
+                bob("40.00"),
+                true);
         when(listados.ordenes(any(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.empty(), Optional.empty()));
 
@@ -147,6 +149,8 @@ class ListadosDeErpWebTest {
                         .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].monto.monto").value("90.00"))
+                .andExpect(jsonPath("$.items[0].porFacturar.monto").value("40.00"))
+                .andExpect(jsonPath("$.items[0].creadaPorLaSesion").value(true))
                 .andExpect(jsonPath("$.items[0].terceroRazonSocial").value("Imprenta SRL"))
                 .andExpect(jsonPath("$.items[0].descripcion").doesNotExist())
                 .andExpect(jsonPath("$.proximoAntesDe").doesNotExist());

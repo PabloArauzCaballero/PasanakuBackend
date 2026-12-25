@@ -79,6 +79,7 @@ export const ErroresCU102 = {
   MISMO_CREADOR_Y_APROBADOR: 'AP-CU102-05',
   IMPORTE_NO_ADMITIDO: 'AP-CU102-06',
   RECONFIRMACION_NO_ADMITIDA: 'AP-CU102-07',
+  ORDEN_REPETIDA: 'AP-CU102-08',
 } as const
 ```
 
@@ -91,6 +92,7 @@ export const ErroresCU102 = {
 | `MISMO_CREADOR_Y_APROBADOR` | Aprueba la misma persona que creó la orden (`R-CTB-14`), o la orden es anterior a guardar su autor y nadie la reconfirmó |
 | `IMPORTE_NO_ADMITIDO` | La orden no es en bolivianos, o su importe no es positivo con hasta dos decimales |
 | `RECONFIRMACION_NO_ADMITIDA` | El documento ya tiene autor o no existe, falta el motivo, o esa persona ya aprobó o pagó con él |
+| `ORDEN_REPETIDA` | Ya hay una orden de compra con ese número |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 
@@ -119,8 +121,9 @@ export const ErroresCU102 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: gestión administrativa interna.
-- **Backoffice:** Alta de proveedor, listado de órdenes de compra con filtro por
-  estado y centro de costo.
+- **Backoffice:** «Proveedores», con su alta: si el documento ya estaba, dice de quién es y no crea otro. «Órdenes de
+  compra», con filtro por estado y centro de costo, y la orden nueva, que elige el proveedor por su nombre. Cada orden
+  dice cuánto le queda por facturar, y quien la creó no ve «Aprobar».
 
 ## Restricciones aplicables
 
@@ -164,6 +167,14 @@ Entonces el sistema rechaza la operación
 Dados dos proveedores, un cliente y un nombre con acentos
 Cuando Compras busca sin acentos ni mayusculas
 Entonces encuentra solo al proveedor, con el final de su documento y nada mas de el
+
+Dado un documento que ya es de un proveedor
+Cuando se lo carga con otra razon social
+Entonces no se crea otro y la respuesta dice cual es la registrada
+
+Dada una orden aprobada con una factura vigente y otra anulada
+Cuando Contabilidad mira la lista de ordenes
+Entonces ve cuanto queda por facturar y si la creo ella
 
 Dadas tres ordenes de compra creadas una tras otra
 Cuando Contabilidad las recorre de a dos

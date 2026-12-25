@@ -48,7 +48,9 @@ public final class FilasDeErp {
             Optional<String> centroCostoNombre,
             String estado,
             Dinero monto,
-            OffsetDateTime creadaEn) {}
+            OffsetDateTime creadaEn,
+            Dinero porFacturar,
+            boolean creadaPorLaSesion) {}
 
     public record Factura(
             UUID facturaProveedorId,

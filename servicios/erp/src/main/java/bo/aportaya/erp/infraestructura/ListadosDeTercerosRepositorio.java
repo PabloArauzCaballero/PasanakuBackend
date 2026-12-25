@@ -17,11 +17,15 @@ import org.springframework.stereotype.Component;
 public class ListadosDeTercerosRepositorio {
 
     public List<Orden> ordenes(
-            DSLContext dsl, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+            DSLContext dsl, UUID sesion, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
         return dsl.fetch(
                         """
                 SELECT o.id, o.numero, o.tercero_comercial_id, t.razon_social, o.centro_costo_id,
-                       cc.nombre AS centro_nombre, o.estado, o.monto_total, o.moneda, o.creada_en
+                       cc.nombre AS centro_nombre, o.estado, o.monto_total, o.moneda, o.creada_en,
+                       COALESCE(erp.fn_ctb_autor('ORDEN', o.id) = ?, false) AS creada_por_la_sesion,
+                       GREATEST(0, o.monto_total - (SELECT COALESCE(sum(f.monto), 0) FROM erp.factura_proveedor f
+                                         WHERE f.orden_compra_id = o.id AND f.estado <> 'ANULADA'
+                                           AND NOT erp.fn_ctb_anulado('FACTURA', f.id))) AS por_facturar
                   FROM erp.orden_compra o
                   JOIN erp.tercero_comercial t ON t.id = o.tercero_comercial_id
                   LEFT JOIN erp.centro_costo cc ON cc.id = o.centro_costo_id
@@ -30,6 +34,7 @@ public class ListadosDeTercerosRepositorio {
                  ORDER BY o.creada_en DESC, o.id DESC
                  LIMIT ?
                 """,
+                        sesion,
                         ListadosDeErpRepositorio.arreglo(estados),
                         antesDe,
                         antesDe,
@@ -45,7 +50,9 @@ public class ListadosDeTercerosRepositorio {
                         f.get("estado", String.class),
                         f.get("monto_total", BigDecimal.class),
                         ListadosDeErpRepositorio.moneda(f),
-                        f.get("creada_en", OffsetDateTime.class)));
+                        f.get("creada_en", OffsetDateTime.class),
+                        f.get("por_facturar", BigDecimal.class),
+                        f.get("creada_por_la_sesion", Boolean.class)));
     }
 
     /**
@@ -208,7 +215,9 @@ public class ListadosDeTercerosRepositorio {
             String estado,
             BigDecimal monto,
             String moneda,
-            OffsetDateTime creadaEn) {}
+            OffsetDateTime creadaEn,
+            BigDecimal porFacturar,
+            boolean creadaPorLaSesion) {}
 
     public record Factura(
             UUID id,

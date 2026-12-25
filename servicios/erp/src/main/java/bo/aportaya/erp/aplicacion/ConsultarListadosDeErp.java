@@ -130,7 +130,10 @@ public class ConsultarListadosDeErp {
     public Pagina<Orden, OffsetDateTime> ordenes(Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
         var estados = exigir(filtro, ESTADOS_ORDEN, CodigoError.de(102, 4));
         var items = datos
-                .conContexto(ctx, dsl -> terceros.ordenes(dsl, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                .conContexto(
+                        ctx,
+                        dsl -> terceros.ordenes(
+                                dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(o -> new Orden(
                         o.id(),
@@ -141,7 +144,9 @@ public class ConsultarListadosDeErp {
                         Optional.ofNullable(o.centroCostoNombre()),
                         o.estado(),
                         dinero(o.monto(), o.moneda()),
-                        o.creadaEn()))
+                        o.creadaEn(),
+                        dinero(o.porFacturar(), o.moneda()),
+                        o.creadaPorLaSesion()))
                 .toList();
         return pagina(items, filtro.limite(), Orden::creadaEn, Orden::ordenCompraId);
     }

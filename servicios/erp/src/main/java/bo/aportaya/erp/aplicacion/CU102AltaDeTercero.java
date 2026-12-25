@@ -47,7 +47,7 @@ public class CU102AltaDeTercero {
     }
 
     @Transactional
-    public UUID darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
+    public AltaDeTercero darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             var existente = compras.terceroPorDocumento(dsl, entrada.numeroDocumento());
             if (existente.isPresent()) {
@@ -60,8 +60,9 @@ public class CU102AltaDeTercero {
                                     .formatted(existente.get().tipo()));
                 }
                 // El reintento es inocuo: devuelve el que hay en vez de crear un
-                // duplicado que despues permitiria pagar dos veces.
-                return existente.get().id();
+                // duplicado que despues permitiria pagar dos veces. Y lo dice, con su nombre:
+                // quien cargo otra razon social tiene que ver a quien le va a comprar.
+                return new AltaDeTercero(existente.get().id(), existente.get().razonSocial(), true);
             }
             UUID id = compras.altaDeTercero(
                     dsl,
@@ -82,7 +83,7 @@ public class CU102AltaDeTercero {
                             // contrato con este id.
                             Map.of("tipo", entrada.tipo(), "terceroId", id.toString()),
                             UUID.fromString(ctx.traza().id())));
-            return id;
+            return new AltaDeTercero(id, entrada.razonSocial(), false);
         });
     }
 
@@ -104,15 +105,25 @@ public class CU102AltaDeTercero {
                         CodigoError.de(102, 1), "Ese tercero es cliente, no proveedor: no se le compra.");
             }
 
-            UUID id = ordenes.crearOrden(
-                    dsl,
-                    entrada.terceroId(),
-                    entrada.centroCostoId(),
-                    entrada.numero(),
-                    entrada.descripcion(),
-                    entrada.monto(),
-                    entrada.moneda(),
-                    ctx.usuarioId());
+            UUID id;
+            try {
+                id = ordenes.crearOrden(
+                        dsl,
+                        entrada.terceroId(),
+                        entrada.centroCostoId(),
+                        entrada.numero(),
+                        entrada.descripcion(),
+                        entrada.monto(),
+                        entrada.moneda(),
+                        ctx.usuarioId());
+            } catch (org.jooq.exception.IntegrityConstraintViolationException
+                    | org.springframework.dao.DataIntegrityViolationException e) {
+                if (e.getMessage() == null || !e.getMessage().contains("uq_orden_compra_numero")) {
+                    throw e;
+                }
+                throw new ErrorDeNegocio(
+                        CodigoError.de(102, 8), "Ya hay una orden de compra con el numero " + entrada.numero() + ".");
+            }
 
             outbox.emitir(
                     dsl,
@@ -165,6 +176,9 @@ public class CU102AltaDeTercero {
 
     public record EntradaTercero(
             String tipo, String razonSocial, String numeroDocumento, String email, UUID cuentaContableId) {}
+
+    /** {@code yaExistia}: el documento ya era de ese tercero y no se creo otro; {@code razonSocial} es la registrada. */
+    public record AltaDeTercero(UUID id, String razonSocial, boolean yaExistia) {}
 
     public record EntradaOrden(
             UUID terceroId, UUID centroCostoId, String numero, String descripcion, BigDecimal monto, String moneda) {}

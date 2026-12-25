@@ -178,9 +178,13 @@ public class ErpController extends FacturasDeProveedorController {
     public ResponseEntity<SalidaTercero> darDeAltaTercero(UUID idempotencyKey, EntradaTercero cuerpo) {
         Traza.marcarCasoDeUso("CU-102", "alta-tercero"); // nunca el documento: regla 90.2.1
 
-        UUID id = cu102.darDeAlta(MapeoDeErp.tercero(cuerpo), sesion.actual());
+        var alta = cu102.darDeAlta(MapeoDeErp.tercero(cuerpo), sesion.actual());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new SalidaTercero().terceroComercialId(id));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new SalidaTercero()
+                        .terceroComercialId(alta.id())
+                        .razonSocial(alta.razonSocial())
+                        .yaExistia(alta.yaExistia()));
     }
 
     @Override
