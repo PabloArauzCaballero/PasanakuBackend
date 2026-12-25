@@ -13,7 +13,7 @@ FILAS = '''
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
-250 | E1, con E3 | R1 y R7 | última (6e968e9c7); **frena** | La regresión y los vistos. Las consultas y la comprobación ya están en la guía
+250 | E1, con E3 | R1 y R7 | última (59e8c56a6); **frena** | Los vistos sobre esa punta. Las consultas y la comprobación ya están en la guía
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
 261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | El arreglo, los vistos, y la consulta de E6 para la guía
 262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta

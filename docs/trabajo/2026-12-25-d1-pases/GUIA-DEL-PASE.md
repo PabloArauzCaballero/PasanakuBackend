@@ -1422,7 +1422,7 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 m=$(sin_pagar -tA -F'|' | awk -F'|' '$1 == 1 {v=1; n += $4} END {print v ? n+0 : "sin leer"}'); [ "$m" = 0 ] && echo SEGUIR || echo "PARAR: $m"
 ```
 
-   Con `PARAR`, **no encender**: avisar a E1 y a E3, resolver cada una, y repetir hasta que diga `SEGUIR`.
+   Con `PARAR`, **no encender**: `APORTAYA_RETENCION_VENCIMIENTO_CRON` sigue en `-`. Avisar a la orquestadora, a E1 y a E3 con la cantidad. **Nadie corrige datos a mano.** Se repite, y se enciende recién cuando diga `SEGUIR`; mientras tanto el pase queda sin cerrar.
 
 2. **Encender:** borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` de Coolify y redesplegar `nucleo-financiero`. Si en el paso 3 eran más de 50 compras, avisar antes a E1: cada una manda avisos y puede agotar el tope del día.
 3. Cinco minutos después, comprobar que quedó encendido y que corre:
