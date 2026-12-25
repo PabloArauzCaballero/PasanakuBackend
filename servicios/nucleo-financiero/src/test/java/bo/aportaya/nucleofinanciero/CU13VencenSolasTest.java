@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 
 /**
@@ -17,6 +18,7 @@ import org.springframework.test.context.TestPropertySource;
  * alguien saca el trabajo programado, falla: el metodo existia hacia meses y sus pruebas lo llamaban a mano.
  */
 @TestPropertySource(properties = "aportaya.retencion.vencimiento.cron=* * * * * *")
+@DirtiesContext
 class CU13VencenSolasTest extends BaseConRolReal {
 
     @Autowired
@@ -33,16 +35,16 @@ class CU13VencenSolasTest extends BaseConRolReal {
             "Dada una retención vencida y no ejecutada · Cuando corre el proceso diario · Entonces queda LIBERADA y el saldo vuelve a disponible")
     void sinLlamarANadie() {
         UUID vencida = UUID.randomUUID();
-        UUID vigente = UUID.randomUUID();
+        UUID enElMargen = UUID.randomUUID();
         dslFixtura.execute(
                 """
                 INSERT INTO nucleo_financiero.retencion_saldo (id, cuenta_billetera_id, motivo, referencia_tipo, referencia_id, monto, estado, expira_en)
-                VALUES (?, ?, 'COMPRA_A_ALIADO', 'COMPRA_A_ALIADO', gen_random_uuid(), 80.00, 'VIGENTE', now() - interval '12 minutes'),
-                       (?, ?, 'COMPRA_A_ALIADO', 'COMPRA_A_ALIADO', gen_random_uuid(), 30.00, 'VIGENTE', now() + interval '1 day')
+                VALUES (?, ?, 'COMPRA_A_ALIADO', 'COMPRA_A_ALIADO', gen_random_uuid(), 80.00, 'VIGENTE', now() - interval '25 hours'),
+                       (?, ?, 'COMPRA_A_ALIADO', 'COMPRA_A_ALIADO', gen_random_uuid(), 30.00, 'VIGENTE', now() - interval '23 hours')
                 """,
                 vencida,
                 billetera,
-                vigente,
+                enElMargen,
                 billetera);
 
         Espera.hasta(
@@ -51,7 +53,7 @@ class CU13VencenSolasTest extends BaseConRolReal {
                 "que alguien suelte la retencion vencida",
                 () -> "LIBERADA".equals(estadoDe(vencida)));
 
-        assertThat(estadoDe(vigente)).isEqualTo("VIGENTE");
+        assertThat(estadoDe(enElMargen)).isEqualTo("VIGENTE");
         assertThat(dslFixtura
                         .fetchOne(
                                 "SELECT saldo_disponible::text FROM nucleo_financiero.cuenta_billetera WHERE id = ?",

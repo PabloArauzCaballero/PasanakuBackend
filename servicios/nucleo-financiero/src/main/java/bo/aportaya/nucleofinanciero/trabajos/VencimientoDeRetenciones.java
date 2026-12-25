@@ -43,7 +43,7 @@ public class VencimientoDeRetenciones {
                 .register(metricas);
     }
 
-    @Scheduled(cron = "${aportaya.retencion.vencimiento.cron:40 * * * * *}", zone = "America/La_Paz")
+    @Scheduled(cron = "${aportaya.retencion.vencimiento.cron}", zone = "America/La_Paz")
     public void correr() {
         ContextoSesion sistema =
                 ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
