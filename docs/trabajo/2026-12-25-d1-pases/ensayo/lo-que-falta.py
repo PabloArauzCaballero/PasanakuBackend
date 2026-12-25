@@ -19,7 +19,7 @@ FILAS = '''
 214 | E16 | R6 y R4 | última | Los vistos sobre 17fee4237
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
-63 | E8 | R2 | última | Escrita, sin subir (aefee4756, destino `-h5`)
+63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
 111 | E9 | R3 | última | Escrita en c82a92772, sin subir: espera el permiso del usuario
 127 | E9 | R3 | última | En el mismo commit que la 111
 217 | E6 y E14 | R5 | última, **obligatoria** | Hecha en 56a63aaeb; falta R5
@@ -37,6 +37,6 @@ tex = dict(re.findall(r'^- \*\*([\dAB-]+)\*\* · (.*?)(?: \([^()]*(?:\([^()]*\)[
 assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len(F) == len(tex)
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
-o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con el visto de R6 y el de R5 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
+o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con R5 y R7 conformes (F1); falta el visto de R6 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: `dev` ya lo resuelve de otra forma (F1). Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))
