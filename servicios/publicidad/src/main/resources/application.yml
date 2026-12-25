@@ -33,6 +33,8 @@ aportaya:
     persistida: true
   esquema: publicidad
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).

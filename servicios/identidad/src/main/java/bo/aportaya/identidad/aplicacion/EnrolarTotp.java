@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,6 +70,14 @@ public class EnrolarTotp {
         this.reloj = reloj;
     }
 
+    private EsperaTrasRecuperarClave espera;
+
+    /** CU-09 §5: quien acaba de recuperar su clave no enrola ni cambia el autenticador hasta cumplir el plazo. */
+    @Autowired
+    void conEspera(EsperaTrasRecuperarClave esperaTrasRecuperar) {
+        this.espera = esperaTrasRecuperar;
+    }
+
     /** La semilla en claro sale SOLO en esta respuesta; no se loguea ni se vuelve a mostrar. */
     public record Inicio(UUID factorId, String semillaBase32, String uriOtpauth) {}
 
@@ -100,6 +109,9 @@ public class EnrolarTotp {
 
     /** Creates the seed, stores it encrypted as a pending factor and returns it once. Reused by {@link RotarTotp}. */
     Inicio nuevoPendiente(org.jooq.DSLContext dsl, UUID usuarioId) {
+        if (espera != null) {
+            espera.exigirCumplida(dsl, usuarioId);
+        }
         String semilla = SemillaTotp.nueva(azar);
         String cifrado = CifradorSimetrico.cifrar(semilla, llaves.llaveVigente());
         UUID id = factores.iniciar(dsl, usuarioId, cifrado, llaves.vigente());

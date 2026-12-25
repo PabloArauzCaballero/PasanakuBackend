@@ -327,6 +327,19 @@ Entonces la nueva rige y la anterior queda cerrada
 Dado una versión nueva PENDIENTE
 Cuando otro operador la rechaza con motivo
 Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
+
+Dada una persona que recuperó su clave y tiene teléfono y correo vinculados
+Cuando notificaciones recibe el aviso dos veces
+Entonces sale una vez por la bandeja, una por el teléfono y una por el correo
+Y su bandeja tiene una sola fila
+
+Dada una persona que recuperó su clave sin teléfono ni correo vinculados
+Cuando notificaciones recibe el aviso
+Entonces queda en su bandeja
+
+Dada una persona que cambió su clave con la sesión abierta
+Cuando notificaciones recibe el aviso
+Entonces su bandeja dice que la cambió con la contraseña anterior
 ```
 
 ## Ver también
