@@ -2289,7 +2289,9 @@ DECLARE
       'orden_retiro','orden_recarga',
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
-      'solicitud_organizador'];
+      'solicitud_organizador',
+      -- E3 (CU-162): los guardados de la tienda son de quien los guarda y de nadie mas.
+      'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
   -- NO puede escribirlas: editar su propio `organizador` seria subirse los limites, y
@@ -2310,7 +2312,12 @@ DECLARE
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
-                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
+                                      'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
+                                      -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
+                                      -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
+                                      -- sigue siendo del sistema, despues de que el caso de uso autorizo.
+                                      'compra_a_aliado','representante_socio_comercial'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2348,6 +2355,9 @@ BEGIN
            || 'SELECT 1 FROM identidad.alcance_invitacion a JOIN identidad.usuario u '
            || 'ON u.telefono_e164=a.telefono_destino WHERE a.token_id=token_verificacion.id '
            || 'AND u.id=fn_seg_usuario_actual()))';
+    ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
+      -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
+      cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN
@@ -4415,6 +4425,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere, y no cambia de compra, socio, autor ni clave | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
 | R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-17 | Una sucursal tiene ubicación dentro de rango, horario en lista y nombre único en su negocio; una compra solo se retira en una sucursal activa de ese negocio y no la cambia después | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) | [[CU-161 Administrar las sucursales del socio]] · [[CU-139 Comprar a un aliado con saldo retenido]] |
+| R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
+| R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-162 Guardar publicaciones de la tienda]] |
+| R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-160 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-160 Entregar una compra con un código de un solo uso]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 
 ```sql
@@ -4758,6 +4773,108 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
+
+-- R-PUB-17 · sucursales (E3, CU-161): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+ALTER TABLE publicidad.sucursal_socio
+  ADD CONSTRAINT ck_sucursal_socio_ubicacion CHECK (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180),
+  ADD CONSTRAINT ck_sucursal_socio_horario CHECK (jsonb_typeof(horario) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sucursal_socio_nombre
+  ON publicidad.sucursal_socio (socio_comercial_id, publicidad.normalizar_busqueda(nombre));
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_socio_ubicacion
+  ON publicidad.sucursal_socio (latitud, longitud)
+  WHERE estado = 'ACTIVA';
+
+-- R-PUB-17 · distancia en metros sobre la esfera (haversine, radio medio IUGG 6 371 008,8 m). Entera: el cursor de la
+-- tienda la compara por igualdad. `least(1, ...)` evita que el redondeo pase de 1 en puntos opuestos.
+CREATE OR REPLACE FUNCTION publicidad.distancia_metros(
+  lat1 NUMERIC, lon1 NUMERIC, lat2 NUMERIC, lon2 NUMERIC) RETURNS INTEGER AS $$
+  SELECT round(2 * 6371008.8 * asin(sqrt(least(1,
+           power(sin(radians((lat2 - lat1)::float8) / 2), 2)
+           + cos(radians(lat1::float8)) * cos(radians(lat2::float8))
+             * power(sin(radians((lon2 - lon1)::float8) / 2), 2)))))::integer
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_compra_sucursal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.sucursal_socio_id IS DISTINCT FROM OLD.sucursal_socio_id THEN
+      RAISE EXCEPTION 'R-PUB-17: la compra % no cambia de sucursal', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.sucursal_socio_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.sucursal_socio s
+        WHERE s.id = NEW.sucursal_socio_id AND s.socio_comercial_id = NEW.socio_comercial_id
+          AND s.estado = 'ACTIVA') THEN
+    RAISE EXCEPTION 'R-PUB-17: la sucursal % no entrega esta compra', NEW.sucursal_socio_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_compra_a_aliado_sucursal
+  BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
+
+-- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
+-- varias filas y el estado intermedio repite lugares.
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT ck_publicacion_imagen_orden CHECK (orden BETWEEN 1 AND 9);
+
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT uq_publicacion_imagen_orden UNIQUE (publicacion_comercial_id, orden) DEFERRABLE INITIALLY DEFERRED;
+
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162).
+ALTER TABLE publicidad.publicacion_guardada
+  ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
+  ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC);
+
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-160); usado o anulado es terminal.
+ALTER TABLE publicidad.codigo_de_entrega
+  ADD CONSTRAINT ck_codigo_de_entrega_vigencia CHECK (vence_en > emitido_en),
+  ADD CONSTRAINT ck_codigo_de_entrega_cierre CHECK (usado_en IS NULL OR anulado_en IS NULL),
+  ADD CONSTRAINT ck_codigo_de_entrega_hash CHECK (codigo_hash ~ '^[0-9a-f]{64}$');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_codigo_de_entrega_vigente
+  ON publicidad.codigo_de_entrega (compra_a_aliado_id)
+  WHERE usado_en IS NULL AND anulado_en IS NULL;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_codigo_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.usado_en IS NOT NULL OR OLD.anulado_en IS NOT NULL
+     OR NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.codigo_hash IS DISTINCT FROM OLD.codigo_hash
+     OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en
+     OR NEW.intentos < OLD.intentos THEN
+    RAISE EXCEPTION 'R-PUB-20: el codigo % ya se cerro o no admite ese cambio', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_codigo_de_entrega_terminal
+  BEFORE UPDATE ON publicidad.codigo_de_entrega
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
+
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-160). Las confirmadas antes de esta regla no se tocan: el
+-- trigger mira la TRANSICION.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
+     AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
+          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+    RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
+  BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
 ```
 
 ---

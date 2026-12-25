@@ -7,9 +7,9 @@ clase: SocioComercial
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 11
-fk_salientes: 1
-fk_entrantes: 6
+columnas: 14
+fk_salientes: 2
+fk_entrantes: 10
 append_only: false
 ---
 
@@ -48,6 +48,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `representante_legal_id` | [[usuario]] | ↗ 01 | sí | [[socio_comercial.representante_legal_id → usuario]] |
 | `verificado_por` | [[usuario]] | ↗ 01 | sí | [[socio_comercial.verificado_por → usuario]] |
 
 ## Referenciada por
@@ -56,18 +57,18 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[anunciante]] | `socio_comercial_id` | 14 | [[anunciante.socio_comercial_id → socio_comercial]] |
 | [[compra_a_aliado]] | `socio_comercial_id` | 14 | [[compra_a_aliado.socio_comercial_id → socio_comercial]] |
-| `representante_legal_id` | [[usuario]] | ↗ 01 | sí | [[socio_comercial.representante_legal_id → usuario]] |
+| [[documento_socio_comercial]] | `socio_comercial_id` | 14 | [[documento_socio_comercial.socio_comercial_id → socio_comercial]] |
+| [[expediente_kyb_socio]] | `socio_comercial_id` | 14 | [[expediente_kyb_socio.socio_comercial_id → socio_comercial]] |
+| [[importacion_catalogo]] | `socio_comercial_id` | 14 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] |
 | [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
 | [[representante_socio_comercial]] | `socio_comercial_id` | 14 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
 | [[resena_compra]] | `socio_comercial_id` | 14 | [[resena_compra.socio_comercial_id → socio_comercial]] |
+| [[sucursal_socio]] | `socio_comercial_id` | 14 | [[sucursal_socio.socio_comercial_id → socio_comercial]] |
 | [[sugerencia_socio]] | `socio_comercial_id` | 14 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] |
 
 ## Entidades vecinas
 
-[[anunciante]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sugerencia_socio]] · [[usuario]]
-| [[documento_socio_comercial]] | `socio_comercial_id` | 14 | [[documento_socio_comercial.socio_comercial_id → socio_comercial]] |
-| [[expediente_kyb_socio]] | `socio_comercial_id` | 14 | [[expediente_kyb_socio.socio_comercial_id → socio_comercial]] |
-| [[importacion_catalogo]] | `socio_comercial_id` | 14 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] |
+[[anunciante]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Ver también
 

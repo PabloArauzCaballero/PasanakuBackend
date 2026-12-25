@@ -116,6 +116,12 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_en IS 'cuándo se confirmó la entrega con el código.';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_por UUID;
+COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_por IS 'qué usuario del negocio la confirmó.';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;
+COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS 'la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;

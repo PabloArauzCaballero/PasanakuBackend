@@ -3,27 +3,31 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-entidades: 22
+entidades: 31
 ---
 
 # 14 — Publicidad y Campañas · entidades
 
-Las **22 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
+Las **31 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[socio_comercial]] | 11 | 1 | 6 |
-| [[anunciante]] | 7 | 1 | 2 |
+| [[socio_comercial]] | 14 | 2 | 10 |
+| [[anunciante]] | 8 | 1 | 2 |
 | [[cuenta_publicitaria]] | 7 | 1 | 2 |
 | [[campana_publicitaria]] | 11 | 2 | 1 |
 | [[segmento_audiencia]] | 6 | 1 | 1 |
 | [[espacio_publicitario]] | 6 | 0 | 1 |
 | [[conjunto_anuncios]] | 10 | 3 | 1 |
-| [[pieza_creativa]] | 8 | 1 | 3 |
-| [[publicacion_comercial]] | 13 | 3 | 2 |
-| [[compra_a_aliado]] | 15 | 3 | 3 |
+| [[pieza_creativa]] | 8 | 1 | 4 |
+| [[publicacion_comercial]] | 13 | 3 | 5 |
+| [[compra_a_aliado]] | 18 | 5 | 4 |
+| [[sucursal_socio]] | 13 | 1 | 1 |
+| [[publicacion_imagen]] | 6 | 2 | 0 |
+| [[publicacion_guardada]] | 4 | 2 | 0 |
+| [[codigo_de_entrega]] | 8 | 1 | 0 |
 | [[representante_socio_comercial]] | 7 | 3 | 0 |
 | [[expediente_kyb_socio]] | 13 | 3 | 0 |
 | [[documento_socio_comercial]] | 11 | 2 | 0 |
@@ -37,7 +41,7 @@ Las **22 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[compra_a_aliado_operacion]] | 5 | 1 | 0 |
 | [[revision_creativa]] | 6 | 2 | 0 |
 | [[anuncio]] | 6 | 2 | 1 |
-| [[impresion_anuncio]] | 6 | 2 | 2 |
-| [[clic_anuncio]] | 6 | 2 | 1 |
+| [[impresion_anuncio]] | 7 | 2 | 2 |
+| [[clic_anuncio]] | 7 | 2 | 1 |
 | [[conversion_anuncio]] | 6 | 2 | 0 |
 | [[factura_publicidad]] | 9 | 3 | 0 |

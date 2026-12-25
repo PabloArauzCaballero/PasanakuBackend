@@ -34,7 +34,10 @@ normas: [Política comercial interna, Regla 96.3.2 (precondición en la escritur
    la tienda (CU-138/140).
 5. Edita (`editarProductoDelSocio`): precio y stock al instante; título, texto o imagen vuelven a
    moderación. Las compras ya hechas conservan el precio copiado (CU-139).
-6. Pausa, reanuda o retira con la precondición en la escritura (`UPDATE … WHERE estado = …`).
+6. Suma hasta nueve fotos más (`agregarFotoDeProducto`), las ordena y las quita. Cada una es una
+   [[publicacion_imagen]] con su propia [[pieza_creativa]]: se ve en la tienda cuando la aprueban, sin sacar
+   el producto de la venta. A toda imagen se le quitan los metadatos (ubicación incluida) antes de guardarla.
+7. Pausa, reanuda o retira con la precondición en la escritura (`UPDATE … WHERE estado = …`).
 
 ## Flujos alternativos
 
@@ -43,6 +46,8 @@ normas: [Política comercial interna, Regla 96.3.2 (precondición en la escritur
 | 2a | Categoría inexistente o inactiva | 422 `AP-CU147-03` |
 | 2b | Imagen con tipo real no admitido o de más de 5 MB | 422 `AP-CU147-05` / 413 |
 | 4a | Publicar con la pieza sin aprobar | 409 `AP-CU147-02` |
+| 6c | Una foto más de las nueve | 422 `AP-CU147-06` |
+| 6d | El orden enviado no nombra exactamente las fotos actuales | 409 `AP-CU147-07` |
 | 6a | Una acción que no aplica al estado (p. ej. reanudar algo publicado o tocar algo retirado) | 409 `AP-CU147-01` |
 | 6b | Dos acciones a la vez sobre el mismo producto | Gana la primera; la otra recibe 409 `AP-CU147-01` |
 | — | Un usuario `ATENCION` | 403 `AP-CU147-04` |
@@ -75,6 +80,8 @@ export const ErroresCU147 = {
   CATEGORIA_DESCONOCIDA: 'AP-CU147-03',
   ROL_INSUFICIENTE: 'AP-CU147-04',
   IMAGEN_NO_ADMITIDA: 'AP-CU147-05',
+  LIMITE_DE_FOTOS: 'AP-CU147-06',
+  FOTOS_CAMBIARON: 'AP-CU147-07',
 } as const
 ```
 
@@ -85,6 +92,8 @@ export const ErroresCU147 = {
 | `CATEGORIA_DESCONOCIDA` | La categoría no existe o está inactiva |
 | `ROL_INSUFICIENTE` | El rol del usuario en el socio no gestiona productos |
 | `IMAGEN_NO_ADMITIDA` | La imagen no es JPEG, PNG ni WebP por su contenido |
+| `LIMITE_DE_FOTOS` | El producto ya tiene nueve fotos además de la portada |
+| `FOTOS_CAMBIARON` | Las fotos cambiaron mientras se ordenaban: hay que volver a leerlas |
 
 ## Descomposición atómica
 
@@ -109,7 +118,7 @@ export const ErroresCU147 = {
 ## Restricciones aplicables
 
 `R-PUB-07` (precio en bolivianos y vigencia coherente) · `R-PUB-04` (moderación previa) ·
-`R-PUB-09` (categoría codificada).
+`R-PUB-09` (categoría codificada) · `R-PUB-18` (hasta nueve fotos, cada una con su pieza).
 
 ## Evidencia que deja
 
@@ -133,6 +142,10 @@ Entonces una de las dos acciones gana y la otra recibe 409 AP-CU147-01
 Dado un usuario ATENCION del socio
 Cuando intenta crear un producto
 Entonces recibe 403 AP-CU147-04
+
+Dado un producto PUBLICADA
+Cuando el negocio le suma una foto
+Entonces el producto sigue a la venta y la foto se ve recién cuando moderación la aprueba
 ```
 
 ## Ver también

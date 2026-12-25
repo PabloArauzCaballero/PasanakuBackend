@@ -7,9 +7,9 @@ clase: CompraAAliado
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 15
-fk_salientes: 3
-fk_entrantes: 3
+columnas: 18
+fk_salientes: 5
+fk_entrantes: 4
 append_only: false
 ---
 
@@ -36,6 +36,9 @@ append_only: false
 | `motivo_cierre` | VARCHAR(40) | — | sí | NULL |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `actualizada_en` | TIMESTAMPTZ | — | no | — |
+| `sucursal_socio_id` | UUID | FK IDX | sí | FK, IDX, NULL |
+| `entregada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `entregada_por` | UUID | FK | sí | FK, NULL |
 
 ## Reglas del catálogo
 
@@ -52,20 +55,23 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `comprada_por` | [[usuario]] | ↗ 01 | no | [[compra_a_aliado.comprada_por → usuario]] |
+| `entregada_por` | [[usuario]] | ↗ 01 | sí | [[compra_a_aliado.entregada_por → usuario]] |
 | `publicacion_comercial_id` | [[publicacion_comercial]] | 14 | no | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] |
 | `socio_comercial_id` | [[socio_comercial]] | 14 | no | [[compra_a_aliado.socio_comercial_id → socio_comercial]] |
+| `sucursal_socio_id` | [[sucursal_socio]] | 14 | sí | [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] |
 
 ## Referenciada por
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
+| [[codigo_de_entrega]] | `compra_a_aliado_id` | 14 | [[codigo_de_entrega.compra_a_aliado_id → compra_a_aliado]] |
 | [[compra_a_aliado_operacion]] | `compra_a_aliado_id` | 14 | [[compra_a_aliado_operacion.compra_a_aliado_id → compra_a_aliado]] |
 | [[resena_compra]] | `compra_a_aliado_id` | 14 | [[resena_compra.compra_a_aliado_id → compra_a_aliado]] |
 | [[sugerencia_socio]] | `compra_a_aliado_id` | 14 | [[sugerencia_socio.compra_a_aliado_id → compra_a_aliado]] |
 
 ## Entidades vecinas
 
-[[compra_a_aliado_operacion]] · [[publicacion_comercial]] · [[resena_compra]] · [[socio_comercial]] · [[sugerencia_socio]] · [[usuario]]
+[[codigo_de_entrega]] · [[compra_a_aliado_operacion]] · [[publicacion_comercial]] · [[resena_compra]] · [[socio_comercial]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Notas del modelo
 
