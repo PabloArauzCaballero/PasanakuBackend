@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 30 — 73,3 %.**
+> **AVANCE: 32 / 36 — 88,9 %.**
 
 # Reporte — Acceso de personas
 
@@ -23,6 +23,9 @@
 | H2.S1.M5 | Consulta de solo lectura de cuentas con edad, fecha o nombre inválidos (rama `-h3`) | `psql -f despliegue/diagnosticos/altas_con_datos_invalidos.sql` | PASS: encuentra los siete casos sembrados y no cambia datos |
 | H1.S1.M9 | Durante la espera la cuota propia se paga con código, solo en un grupo en el que ya estaba (rama `-h7`, con la mitad de aportes de E1) | `integrationTest --tests '*CuotaTrasRecuperarClave*'` y recorrido con identidad, grupos, aportes y nucleo-financiero reales | PASS, 5 pruebas y 14 pasos (`evidencia/h1-cuota-en-la-espera.txt` en `-h7`) |
 | H2.S1.M1 a M4 | El alta exige 18 años, una fecha posible y un nombre, en el servidor y en la base; la ficha muestra la edad y señala a un menor (rama `-h5`, #1098) | suites de identidad y kyc, 282 pruebas y 9 e2e del backoffice | PASS |
+| H3.S1.M1 a M4 | Fallos ajenos ya no dejan afuera a la dueña: espera el lugar desde donde se falla, y desde uno nuevo se entra con un código (#1163) | `integrationTest --tests '*CU04Freno*'` y recorrido con dos réplicas detrás de Kong | PASS; recorrido 20 de 20 en `849acba84` |
+| H5.S1.M1 a M3 | Los correos con código se reparten por uso, y confirmar operaciones tiene lugares que no usa nadie más (#1163) | suites de identidad, kyc, notificaciones y auditoria en `99d306f56` | PASS, 2.387 pruebas, 0 fallas |
+| H6.S1.M1 a M3 | La persona lee, contesta y apela la medida de su cuenta (rama `-h17`) | suite completa de identidad en `934cf308f` | PASS, 1.221 pruebas, 0 fallas |
 | H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
 
 ## A medias
@@ -50,7 +53,6 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M10 | TODO | La segunda barrera en `comun-web`; va después de la condición 35 |
-| H3.S1.M1 a M4 | TODO en esta rama | En la rama `-h8`: escrito, con pruebas en verde; falta la regresión, el recorrido real y R4 |
 
 ## Evidencia
 
@@ -75,8 +77,8 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## No cubierto
 
-- Mientras `CUOTA_EXIGIR_SEGUNDO_FACTOR` esté en false (así queda en TEST hasta que esté la app de E2), una cuota se paga con saldo sin código y sin mirar la espera. Hasta encenderlo, esa parte de la condición no se cumple ahí.
-- Invertir no pide segundo factor: la espera no lo alcanza.
+- La cuota con segundo factor (rama `-h16`) sale junto con la app de E2; hasta entonces esa parte no está activa.
+- Inversiones queda fuera de esta parte.
 - El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.
 - El recorrido por Kong: se llamó a identidad directo. Las rutas y su límite están generados y verificados, no ejercitados.
 - La app en un teléfono físico o emulador.

@@ -85,14 +85,14 @@
 
 **CA:** Dada una cuenta con intentos fallidos ajenos, cuando su dueña entra desde su dispositivo conocido, entonces entra.
 **DoD:** pruebas de concurrencia con rol real.
-**Estado:** EN CURSO (rama `-h8`; condición 35)
+**Estado:** EN CURSO (#1163, condición 35: escrito y probado; falta el CI)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
-| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | TODO |
-| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | TODO |
-| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | TODO |
+| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | HECHO |
+| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*CU04FrenoDeIngreso*'` | HECHO |
+| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*CU04FrenoDeIngreso*'` | HECHO |
+| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*CU04FrenoSinDelatar*'` y recorrido con dos réplicas | HECHO |
 
 ## H4 — Una cuenta suspendida puede pagar su cuota (P1, rama `-h4`)
 
@@ -112,13 +112,40 @@
 | H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*CuotaTrasRecuperarClave*'` y recorrido con cuatro servicios (rama `-h7`) | HECHO |
 | H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `test --tests '*SalidasDeDinero*'` | TODO |
 
+## H5 — Los correos con código alcanzan para todos (condición 158, #1163)
+
+**CA:** Dada una parte de los envíos agotada, cuando otra persona necesita un código de otra parte, entonces lo recibe.
+**DoD:** pruebas contra PostgreSQL con los números reales de la configuración.
+**Estado:** EN CURSO (falta el CI)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Cupo por parte, persona y red | Cada tope rechaza el siguiente y dice desde cuándo | `integrationTest --tests '*CupoDeCorreos*'` | HECHO |
+| H5.S1.M2 | Las invitaciones de negocios tienen su parte, con tope por negocio | Agotarla no le saca lugar a nadie más | `integrationTest --tests '*CupoDeSocios*'` | HECHO |
+| H5.S1.M3 | Confirmar operaciones no comparte sus lugares | Con las otras cinco partes agotadas a la vez, conserva su tope entero | `integrationTest --tests '*CupoDeSocios*'` | HECHO |
+
+## H6 — La persona se defiende de una medida sobre su cuenta (condición 198, rama `-h17`)
+
+**CA:** Dada una medida que ya se le avisó, cuando la persona entra con su acceso normal, entonces la consulta, presenta su descargo y apela.
+**DoD:** pruebas con el rol real del servicio y el de la persona, y la negativa de otra persona.
+**Estado:** EN CURSO (falta la revisión de R4)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Consultar, contestar y apelar con el rol de la persona | Las tres operaciones pasan y no traen notas internas | `integrationTest --tests '*CU134TitularConSuRol*'` | HECHO |
+| H6.S1.M2 | Lo que anota el personal no cambia lo que ella lee | Dos recorridos con notas distintas dan lecturas y errores idénticos | `integrationTest --tests '*CU134CausalReservada*'` | HECHO |
+| H6.S1.M3 | Una sola respuesta para lo que no es suyo o no se le avisó | Inventada, ajena abierta, ajena cerrada y propia sin avisar responden igual | `integrationTest --tests '*CU134TitularConSuRol*'` | HECHO |
+
 ## Agregado después del plan
 
 | ID | Trabajo | Estado |
 |---|---|---|
 | Condición 112 | Alta o cambio del segundo factor desde una sesión abierta: clave, código a un contacto confirmado, aviso y espera | TODO (PRODUCCIÓN) |
 | Condición 122 | Ejecutar el cierre de billetera con dos personas y todos los frenos de nuevo | TODO (PRODUCCIÓN) |
-| `GET /identidad/medidas-cuenta/mia` | Lo que ve una cuenta suspendida, sin el motivo (rama `-h9`) | TODO |
+| Condición 157 | Texto de la medida escrito para la persona y revisado por otra, y `GET /identidad/medidas-cuenta/mia` (rama `-h9`) | EN CURSO (PRODUCCIÓN) |
+| Condición 199 | Cuándo una persona queda avisada, con E12 | EN CURSO (PRODUCCIÓN) |
+| Condiciones 149, 177 y 191 | Bloqueo del personal, credencial de servicio y búsqueda de personas | TODO (PRODUCCIÓN) |
+| Cuota con segundo factor | Unida en la rama `-h16`; sale junto con la app de E2 | EN CURSO |
 | `consultarTitularParaCobro` | Lectura de grupos para el cobro automático de #1061 | TODO |
 
 Estas filas no entran en el porcentaje: todavía no tienen microtareas.
