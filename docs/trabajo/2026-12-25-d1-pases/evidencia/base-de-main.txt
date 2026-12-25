@@ -1,0 +1,9 @@
+== guion de antes
+main con datos: 1544 filas
+vieja: salida 1 · psql:/tmp/expandir.sql:31754: ERROR:  check constraint "ck_cuenta_benef_verificada_ref" of relation "cuenta_bancaria_beneficiario" is violated by some row|esquema: la expansion fallo|
+== con el arreglo
+main con datos: 1544 filas
+vieja: salida 3 · esquema: restricciones CHECK actualizadas: 26|psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: ERROR:  cannot drop table reporte_operacion_sospechosa because other objects depend on it|
+== con el arreglo, sin resolver el retiro en revision
+main con datos: 1544 filas
+vieja: salida 1 · psql:/tmp/expandir.sql:38110: ERROR:  check constraint "ck_orden_retiro_estado" of relation "orden_retiro" is violated by some row|esquema: la expansion fallo|

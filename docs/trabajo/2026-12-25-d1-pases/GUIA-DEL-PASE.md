@@ -129,22 +129,42 @@ salida del comando de Coolify lleva la credencial: no separarlo de lo que sigue 
 sql -X <<'Q'
 SET row_security = off;
 WITH p AS (
-  SELECT u.id, u.codigo_publico, coalesce(btrim(u.correo), '') = '' AS sin_correo,
+  SELECT u.id, u.codigo_publico, u.estado, coalesce(btrim(u.correo), '') = '' AS sin_correo,
+         EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND a.revocada_en IS NULL
+                    AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND r.codigo = 'SUPER_ADMIN') AS super,
+         EXISTS (SELECT 1 FROM identidad.credencial_acceso c WHERE c.usuario_id = u.id) AS clave,
          EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id) AS interno,
-         EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.proposito = 'VERIFICACION_CORREO' AND t.estado = 'CONSUMIDO') AS confirmo,
+         EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.estado = 'CONSUMIDO' AND t.proposito IN
+                    ('VERIFICACION_CORREO', 'INVITACION_OPERADOR', 'RECUPERACION_OPERADOR_CLAVE', 'REINSCRIPCION_FACTOR')) AS confirmo,
+         EXISTS (SELECT 1 FROM identidad.solicitud_recuperacion_acceso s WHERE s.usuario_id = u.id AND s.alcance = 'CLAVE'
+                    AND (s.estado IN ('APROBADA', 'EMITIDA') OR s.estado = 'COMPLETADA' AND s.completada_en > now() - interval '72 hours')) AS espera,
          EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.confirmado_en IS NOT NULL) AS tuvo,
          EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo AND f.confirmado_en IS NOT NULL
                     AND f.secreto_cifrado NOT LIKE 'enc:v1:sintetico-%') AS tiene
     FROM identidad.usuario u
-   WHERE u.estado = 'ACTIVO' AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
-           WHERE a.usuario_id = u.id AND a.ambito = 'GLOBAL' AND a.revocada_en IS NULL AND r.codigo NOT IN ('PARTICIPANTE', 'ORGANIZADOR') AND r.codigo NOT LIKE 'SERVICIO_%'))
-SELECT codigo_publico, CASE WHEN tuvo THEN 'tuvo autenticador y hoy no sirve: no puede activar otro sin ayuda' WHEN sin_correo THEN 'no tiene correo'
-         ELSE 'nadie comprobo su correo' END AS motivo
-  FROM p WHERE NOT tiene AND (tuvo OR sin_correo OR NOT (interno OR confirmo)) ORDER BY 1;
+   WHERE u.estado NOT IN ('ELIMINADO', 'BAJA_LABORAL', 'BAJA_VOLUNTARIA')
+     AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND a.ambito = 'GLOBAL' AND a.revocada_en IS NULL
+           AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND r.codigo NOT IN ('PARTICIPANTE', 'ORGANIZADOR', 'ANUNCIANTE') AND r.codigo NOT LIKE 'SERVICIO_%')
+), m AS (
+  SELECT codigo_publico, super, CASE
+      WHEN estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') THEN 'MIRAR: la cuenta esta ' || estado || '; confirmar que es a proposito'
+      WHEN NOT clave THEN 'MIRAR: no acepto la invitacion; mandarle otra'
+      WHEN super AND NOT confirmo THEN 'FRENA: SUPER_ADMIN siempre recibe un codigo por correo, y nadie comprobo el suyo'
+      WHEN tiene THEN NULL
+      WHEN tuvo THEN 'FRENA: tuvo autenticador y hoy no sirve; no puede activar otro sin ayuda'
+      WHEN sin_correo THEN 'FRENA: no tiene correo'
+      WHEN NOT (interno OR confirmo) THEN 'FRENA: nadie comprobo su correo'
+      WHEN espera THEN 'FRENA: recupero la clave hace poco; puede activar el autenticador a las 72 horas o al cerrarse el pedido' END AS que
+    FROM p)
+SELECT codigo_publico, super AS super_admin, que FROM m WHERE que IS NOT NULL ORDER BY que, codigo_publico;
 Q
 ```
 
-Tiene que salir `(0 rows)`. Si hay filas, **parar** y resolver cada una antes: cargarle o comprobarle el correo, o quitarle el rol si ya no trabaja.
+Ninguna fila puede decir `FRENA`. Si alguna lo dice, **parar** y resolverla antes: comprobarle el correo, o quitarle el rol si ya no trabaja. Las que dicen `MIRAR` no
+frenan: confirmar que es a propósito.
+
+- La consulta no puede ver si alguien cambió su correo después de comprobarlo. Para los dos administradores, la prueba buena es que entren (paso 7-C).
+- **`MFA_LLAVES` no se toca si ya tiene valor**: con otra llave, nadie que ya tenga autenticador podría entrar.
 
 ## Paso 2 · Frenar lo automático
 
@@ -612,6 +632,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
+- [ ] Pedir y descargar un extracto desde la app. Si responde 503, falta la cuenta de servicio de `nucleo-financiero`.
 - [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
       y volver a entrar. Tiene que quedar activo y con su billetera.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
@@ -642,6 +663,7 @@ Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5).
 - `docker logs` de identidad tiene que mostrar `siembra de operadores:` con `CORREO_NO_SALIO=0`. No muestra correos.
 - [ ] Hay **dos personas activas o más** que pueden restablecer accesos (`SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `RESPONSABLE_SEGURIDAD`), cada una con sus códigos de
       respaldo guardados. Con una sola, si pierde el teléfono queda afuera.
+- [ ] Hay **al menos una persona en Tesorería y otra distinta en Contabilidad**. Con una sola en los dos lados, hay operaciones que nadie puede terminar.
 - Los avisos de seguridad por correo todavía no salen, ni con `gmail_api`. Es conocido y no frena el pase.
 
 ## Paso 8 · Volver a prender lo automático

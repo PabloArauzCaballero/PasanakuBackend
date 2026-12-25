@@ -35,6 +35,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | rama E12 `-h3`, sin PR | `1:<llave>` y `1`. **No reemplazarla después**: agregar una versión | No salen avisos por correo |
 | `CRIBADO_LISTAS_SIMULADAS` | no | #977 (E7) | `true`, solo en TEST | Queda en `false`: el control responde 503 y ningún alta de proveedor termina |
+| `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada** | Queda en `false`, que es lo decidido |
 | `GRAFANA_ADMIN_PASSWORD` | 🔒 | #979 | 16 caracteres o más. Obligatoria para Coolify | Grafana no arranca; el resto sigue |
 | `ALARMAS_BD_CLAVE` | 🔒 | #979 | 24 caracteres o más | Parte de las alarmas no se evalúa |

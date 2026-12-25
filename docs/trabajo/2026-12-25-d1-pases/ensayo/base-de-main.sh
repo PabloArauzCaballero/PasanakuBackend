@@ -9,12 +9,14 @@ f() { docker exec -w /sql $N psql -U pasanaku -d vieja -X -q -v ON_ERROR_STOP=1 
 q() { docker exec -i $N psql -U pasanaku -d "$1" -X -tA -v ON_ERROR_STOP=1; }
 echo "alter database vieja set app.entorno='dev'" | q vieja >/dev/null
 f /sql/aplicar.sql; f /sql/60_semillas/sembrar.sql; f /sql/61_dev/sembrar_dev.sql
+# Freno A PROPOSITO (F2.L4.M01): un retiro EN_REVISION espera una segunda firma que ya no existe, y lo resuelve una persona. Se resuelve aca.
+[ "${DEJAR_EN_REVISION:-}" = 1 ] || echo "set session_replication_role=replica; update nucleo_financiero.orden_retiro set estado='RECHAZADA' where estado='EN_REVISION'" | q vieja >/dev/null
 filas() { q vieja <<'E' | sort
 select format('select %L||'' ''||count(*) from %I.%I;', schemaname||'.'||tablename, schemaname, tablename) from pg_tables where schemaname not in ('pg_catalog','information_schema') order by 1 \gexec
 E
 }
 filas > /tmp/$N.antes; echo "main con datos: $(awk '{s+=$2} END {print s}' /tmp/$N.antes) filas"
-aplicar() { docker run --network $N -e PGHOST=$N -e PGUSER=pasanaku -e PGPASSWORD=sintetica -e PGDATABASE=$1 -e ROLES_CLAVE=sintetica "$2" > /tmp/$N.log 2>&1 && r=0 || r=$?; echo "$1: salida $r · $(grep -E 'ERROR|CHECK|fallo|no cumplen|esquema: listo' /tmp/$N.log | tr '\n' '|')"; [ $r = 0 ]; }
+aplicar() { docker run --network $N -e PGHOST=$N -e PGUSER=pasanaku -e PGPASSWORD=sintetica -e PGDATABASE=$1 -e ROLES_CLAVE=sintetica "$2" > /tmp/$N.log 2>&1 && r=0 || r=$?; echo "$1: salida $r · $(grep -E 'ERROR|CHECK act|CHECK agr|fallo|no cumplen|esquema: listo' /tmp/$N.log | tr '\n' '|')"; [ $r = 0 ]; }
 aplicar vieja "$2"; aplicar vieja "$2"; filas > /tmp/$N.despues
 echo "tablas con menos filas: $(join /tmp/$N.antes /tmp/$N.despues | awk '$3<$2' | tr '\n' ' ')"
 echo 'create database nueva' | q postgres >/dev/null; aplicar nueva "$2"
