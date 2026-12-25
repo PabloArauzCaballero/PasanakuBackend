@@ -36,8 +36,11 @@ grupos RutasDeSolicitudes.decidirSolicitudDeIngreso ADMIN_PLATAFORMA
 grupos RutasDelGrupo.consultarGrupoDeBackoffice ADMIN_PLATAFORMA
 grupos RutasDelGrupo.listarGruposDeBackoffice ADMIN_PLATAFORMA
 grupos SustituirAdministrador a-mano ADMIN_PLATAFORMA
-identidad BitacoraDeAccesos a-mano OFICIAL_CUMPLIMIENTO
-identidad BitacoraDeCuenta a-mano OFICIAL_CUMPLIMIENTO
+identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA
+identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO
+identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD
+identidad AvisoDeAcceso a-mano SUPER_ADMIN
+identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN
 identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA
 identidad PerfilDeAcceso a-mano SOPORTE
 identidad UsuarioRepositorio a-mano SUPER_ADMIN

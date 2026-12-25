@@ -5,18 +5,27 @@ import bo.aportaya.identidad.dominio.Enmascarado;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeParticipante.Fila;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
+import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.ParticipantesRepositorio;
+import bo.aportaya.identidad.infraestructura.TopeDeConsultas;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +43,17 @@ public class CU134ConsultarParticipante {
     private final MedidasDeCuentaRepositorio medidas;
     private final EvidenciaDeStepUp evidencias;
     private final Reloj reloj;
+    private final AvisoDeAcceso aviso;
+    private final Topes topes;
+
+    /** Cuantas busquedas por hora puede hacer una persona, y cuantas de ellas por telefono. */
+    public record Topes(int porHora, int porTelefonoPorHora) {
+        public Topes {
+            if (porHora < 1 || porTelefonoPorHora < 1) {
+                throw new IllegalStateException("aportaya.identidad.busqueda-de-participantes: los topes son >= 1");
+            }
+        }
+    }
 
     public CU134ConsultarParticipante(
             Datos datos,
@@ -41,11 +61,27 @@ public class CU134ConsultarParticipante {
             MedidasDeCuentaRepositorio medidas,
             EvidenciaDeStepUp evidencias,
             Reloj reloj) {
+        this(datos, participantes, medidas, evidencias, reloj, new Outbox("identidad"), 120, 30);
+    }
+
+    @Autowired
+    public CU134ConsultarParticipante(
+            Datos datos,
+            ParticipantesRepositorio participantes,
+            MedidasDeCuentaRepositorio medidas,
+            EvidenciaDeStepUp evidencias,
+            Reloj reloj,
+            Outbox outbox,
+            @Value("${aportaya.identidad.busqueda-de-participantes.tope-por-hora:120}") int porHora,
+            @Value("${aportaya.identidad.busqueda-de-participantes.tope-por-telefono-por-hora:30}")
+                    int porTelefonoPorHora) {
         this.datos = datos;
         this.participantes = participantes;
         this.medidas = medidas;
         this.evidencias = evidencias;
         this.reloj = reloj;
+        this.aviso = new AvisoDeAcceso(outbox, new GobiernoDeAccesosRepositorio());
+        this.topes = new Topes(porHora, porTelefonoPorHora);
     }
 
     public record Busqueda(
@@ -73,6 +109,7 @@ public class CU134ConsultarParticipante {
         exigirJustificacion(b.justificacion());
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
+            contarBusqueda(dsl, b, ctx, ahora);
             List<Fila> filas = participantes.buscar(
                     dsl,
                     b.codigoPublico(),
@@ -82,8 +119,22 @@ public class CU134ConsultarParticipante {
                     b.antesDeId(),
                     Math.max(1, Math.min(50, b.limite())),
                     ahora);
-            // Una fila de rastro por persona devuelta: el rastro dice a quien se vio, no solo que se busco.
-            // Sin resultados no se leyo el dato de nadie.
+            // Una fila de rastro por persona devuelta: el rastro dice a quien se vio, no solo que se busco. Sin
+            // resultados tambien queda una, con cantidad 0 y el propio actor como afectado: no se fabrica rastro sobre
+            // una persona que no esta, y lo que se escribio en el filtro no se guarda.
+            if (filas.isEmpty()) {
+                participantes.registrarLectura(
+                        dsl,
+                        ctx.usuarioId(),
+                        ctx.usuarioId(),
+                        b.telefonoE164().isPresent() ? "TELEFONO" : "FICHA_PARTICIPANTE",
+                        "BUSQUEDA",
+                        b.justificacion(),
+                        b.ticketSoporteId(),
+                        0,
+                        ip,
+                        ahora);
+            }
             for (Fila f : filas) {
                 participantes.registrarLectura(
                         dsl,
@@ -101,6 +152,39 @@ public class CU134ConsultarParticipante {
                     .map(f -> new Resumen(f, Enmascarado.nombreAbreviado(f.nombres(), f.apellidos())))
                     .toList();
         });
+    }
+
+    /**
+     * El rastro de una busqueda que freno el tope: es la senal de alguien probando numeros. Va en su propia transaccion,
+     * porque la de la busqueda se deshizo con el rechazo.
+     */
+    @Transactional
+    public void registrarFrenada(Busqueda b, String ip, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            participantes.registrarLectura(
+                    dsl,
+                    ctx.usuarioId(),
+                    ctx.usuarioId(),
+                    b.telefonoE164().isPresent() ? "TELEFONO" : "FICHA_PARTICIPANTE",
+                    "BUSQUEDA",
+                    "Frenada por el tope de busquedas por hora",
+                    null,
+                    0,
+                    ip,
+                    ahora());
+            return null;
+        });
+    }
+
+    private void contarBusqueda(DSLContext dsl, Busqueda b, ContextoSesion ctx, OffsetDateTime ahora) {
+        boolean dentro = TopeDeConsultas.contar(dsl, ctx.usuarioId(), "BUSQUEDA_PARTICIPANTE", topes.porHora(), ahora)
+                && (b.telefonoE164().isEmpty()
+                        || TopeDeConsultas.contar(
+                                dsl, ctx.usuarioId(), "BUSQUEDA_PARTICIPANTE_TEL", topes.porTelefonoPorHora(), ahora));
+        if (!dentro) {
+            throw new LimiteDeUsoExcedido(
+                    Duration.between(ahora, ahora.truncatedTo(ChronoUnit.HOURS).plusHours(1)));
+        }
     }
 
     @Transactional
@@ -154,6 +238,14 @@ public class CU134ConsultarParticipante {
                     String tipo = "CORREO".equals(campo) ? "CORREO" : "TELEFONO";
                     participantes.registrarLectura(
                             dsl, ctx.usuarioId(), usuarioId, tipo, "LECTURA", justificacion, null, 1, ip, ahora);
+                    aviso.pedir(
+                            dsl,
+                            "DATO_PERSONAL_VISTO_COMPLETO",
+                            "identidad.dato_revelado",
+                            ctx.usuarioId(),
+                            Optional.empty(),
+                            BitacoraDeAccesos.correlacionDe(ctx),
+                            ahora);
                     return "CORREO".equals(campo) ? f.correo() : f.telefonoE164();
                 }));
     }

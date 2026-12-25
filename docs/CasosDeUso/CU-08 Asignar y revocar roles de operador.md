@@ -156,6 +156,8 @@ export const ErroresCU08 = {
   OPERADOR_MENOR_DE_EDAD:       'AP-CU08-14',
   FECHA_YA_DECLARADA:           'AP-CU08-15',
   OPERACION_RETIRADA:           'AP-CU08-16',
+  INVITACION_YA_USADA:          'AP-CU08-17',
+  ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
 } as const
 ```
 
@@ -177,6 +179,8 @@ export const ErroresCU08 = {
 | `OPERADOR_MENOR_DE_EDAD` | `AP-CU08-14` · el alta de un operador con menos de 18 años cumplidos hoy (A9, decisión de Pablo 2026-11-26); cumplirlos hoy mismo alcanza |
 | `FECHA_YA_DECLARADA` | `AP-CU08-15` · se intenta completar la fecha de nacimiento de un operador que ya tiene una (GU-17/A8: solo se completa a quien está «sin dato»; no se reescribe) |
 | `OPERACION_RETIRADA` | `AP-CU08-16` · HTTP 410 · el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` (GU-05) fue retirado: cambiaba roles sin step-up (R2-01). Responde sin efecto a quien tiene el permiso; sin permiso, 403 |
+| `INVITACION_YA_USADA` | `AP-CU08-17` · la persona ya definió su clave: no hay invitación que reenviar (CU-197) |
+| `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -206,7 +210,9 @@ el vencimiento: los valores del catálogo de `bitacora_evento` que lee el consum
 Pedido de aviso `identidad.aviso_de_acceso_solicitado` (agregado `usuario`, id del
 afectado): `version`, `eventoNotificable` = `ACCESO_DE_OPERADOR_CAMBIADO`, `eventoOrigen`
 (el tipo de arriba), `accion`, `afectadoId`, `canal` = `CORREO` y `destinatarios`: el
-afectado y los oficiales de cumplimiento vigentes y activos (decisión P-5). **Solo
+afectado y quienes tienen vigente y activo alguno de estos roles: `SUPER_ADMIN`, `ADMIN_PLATAFORMA`, `SYSTEMS_ADMIN`,
+`RESPONSABLE_SEGURIDAD` u `OFICIAL_CUMPLIMIENTO` (P-5, ampliada por ADR-095). También avisan los cambios de roles
+personalizados (CU-135) y la revelación de un dato (CU-134). Con más de 50 destinatarios se parte en varios pedidos. **Solo
 identificadores**: el correo lo resuelve `notificaciones` por el canal verificado; nunca
 viaja correo, teléfono ni documento (regla 90.2.1). Cambiar esta forma de forma
 incompatible sube `version`.
@@ -231,7 +237,7 @@ incompatible sube `version`.
 | `rol.asignado` | Aviso al destinatario y al oficial de cumplimiento | `ACCESOS_ADMINISTRAR` |
 | `rol.revocado` | Invalidación de sesiones y aviso | `ACCESOS_ADMINISTRAR` |
 | `rol.vencido` | Trabajo diario de caducidad; informe semanal de accesos vivos | — |
-| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y al oficial de cumplimiento | — |
+| `identidad.aviso_de_acceso_solicitado` | Correo al afectado y a Sistemas, Seguridad y Cumplimiento | — |
 
 ## Interfaz
 
@@ -464,4 +470,4 @@ Entonces se asigna y no se rompe lo bueno
 
 ## Ver también
 
-[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[CU-49 Designar al oficial de cumplimiento y capacitar]] · [[CU-55 Gestionar un incidente de seguridad]] · [[CU-90 Postular a organizador y habilitarse]] · [[CU-91 Firmar y rescindir el contrato de organizador]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] · [[CU-136 Gobernar las cuentas de servicio con credencial de un solo uso]]
+[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[CU-49 Designar al oficial de cumplimiento y capacitar]] · [[CU-55 Gestionar un incidente de seguridad]] · [[CU-90 Postular a organizador y habilitarse]] · [[CU-91 Firmar y rescindir el contrato de organizador]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] · [[CU-136 Gobernar las cuentas de servicio con credencial de un solo uso]] · [[CU-197 Invitar operadores por correo y sembrar uno por rol]]

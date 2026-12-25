@@ -1,14 +1,13 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -26,12 +25,6 @@ import org.springframework.stereotype.Component;
 public class BitacoraDeCuenta {
 
     static final String VERSION = "1";
-    static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
-    /** El NOMBRE del canal, no una direccion: la direccion la resuelve notificaciones. */
-    static final String CANAL_DEL_AVISO = "CORREO";
-
-    static final String ROL_QUE_SE_ENTERA = "OFICIAL_CUMPLIMIENTO";
-
     /** Quien actua cuando es la propia persona, sin sesion (el enlace del correo). */
     public static final String ROL_DEL_TITULAR = "TITULAR_DE_LA_CUENTA";
 
@@ -50,7 +43,13 @@ public class BitacoraDeCuenta {
         RECUPERACION_EMITIDA("identidad.usuario_interno_recuperacion_emitida"),
         CLAVE_RESTABLECIDA("identidad.usuario_interno_clave_restablecida"),
         FACTOR_REINSCRITO("identidad.usuario_interno_factor_reinscrito"),
-        CLAVE_CAMBIADA("identidad.usuario_interno_clave_cambiada");
+        CLAVE_CAMBIADA("identidad.usuario_interno_clave_cambiada"),
+        INVITACION_REENVIADA("identidad.usuario_interno_invitacion_reenviada"),
+        ENROLAMIENTO_INICIADO("identidad.usuario_interno_enrolamiento_iniciado"),
+        FACTOR_ACTIVADO("identidad.usuario_interno_factor_activado"),
+        RESPALDO_USADO("identidad.usuario_interno_respaldo_usado"),
+        RESPALDO_REGENERADO("identidad.usuario_interno_respaldo_regenerado"),
+        RECUPERACION_CANCELADA("identidad.usuario_interno_recuperacion_cancelada");
 
         private final String tipoDeEvento;
 
@@ -66,10 +65,17 @@ public class BitacoraDeCuenta {
     /** Quien actuo y desde donde: lo que el consumidor de auditoria lee de la carga. */
     public record Actor(UUID id, String rol, String origen) {}
 
+    /** La propia persona, sin sesion: el ingreso y los enlaces de un solo uso. */
+    public static Actor titular(UUID usuarioId) {
+        return new Actor(usuarioId, ROL_DEL_TITULAR, ORIGEN_PUBLICO);
+    }
+
     private final Outbox outbox;
+    private final AvisoDeAcceso aviso;
 
     public BitacoraDeCuenta(Outbox outbox) {
         this.outbox = outbox;
+        this.aviso = new AvisoDeAcceso(outbox, new GobiernoDeAccesosRepositorio());
     }
 
     public void registrar(
@@ -93,38 +99,6 @@ public class BitacoraDeCuenta {
         carga.putAll(detalle);
         outbox.emitir(dsl, new EventoDominio(accion.tipoDeEvento(), "usuario", afectadoId, carga, correlacion));
 
-        Set<String> destinatarios = new LinkedHashSet<>();
-        destinatarios.add(afectadoId.toString());
-        oficialesVigentes(dsl, ahora).forEach(oficial -> destinatarios.add(oficial.toString()));
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "identidad.aviso_de_acceso_solicitado",
-                        "usuario",
-                        afectadoId,
-                        Map.of(
-                                "version", VERSION,
-                                "eventoNotificable", EVENTO_NOTIFICABLE,
-                                "eventoOrigen", accion.tipoDeEvento(),
-                                "accion", accion.name(),
-                                "afectadoId", afectadoId.toString(),
-                                "canal", CANAL_DEL_AVISO,
-                                "destinatarios", List.copyOf(destinatarios)),
-                        correlacion));
-    }
-
-    private List<UUID> oficialesVigentes(DSLContext dsl, OffsetDateTime ahora) {
-        return dsl.fetch(
-                        """
-                        SELECT DISTINCT a.usuario_id FROM identidad.asignacion_rol a
-                        JOIN identidad.rol r ON r.id = a.rol_id
-                        JOIN identidad.usuario u ON u.id = a.usuario_id
-                        WHERE r.codigo = ? AND a.revocada_en IS NULL
-                          AND (a.vigente_hasta IS NULL OR a.vigente_hasta > ?::timestamptz)
-                          AND u.estado = 'ACTIVO'
-                        """,
-                        ROL_QUE_SE_ENTERA,
-                        ahora)
-                .map(fila -> fila.get(0, UUID.class));
+        aviso.pedir(dsl, accion.name(), accion.tipoDeEvento(), afectadoId, Optional.of(afectadoId), correlacion, ahora);
     }
 }

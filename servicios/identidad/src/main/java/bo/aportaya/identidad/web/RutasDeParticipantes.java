@@ -23,6 +23,7 @@ import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
 import bo.aportaya.identidad.web.generado.modelo.PaginaDeParticipantes;
 import bo.aportaya.identidad.web.generado.modelo.ParticipanteResumen;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
@@ -71,18 +72,22 @@ abstract class RutasDeParticipantes implements IdentidadApi {
     @Permiso("PARTICIPANTES_LEER")
     public ResponseEntity<PaginaDeParticipantes> buscarParticipantes(EntradaBusquedaParticipantes e) {
         ContextoSesion ctx = sesion.actual();
-        var filas = consulta.buscar(
-                new CU134ConsultarParticipante.Busqueda(
-                        Optional.ofNullable(e.getCodigoPublico()),
-                        Optional.ofNullable(e.getTelefonoE164()),
-                        Optional.ofNullable(e.getEstado()).map(Object::toString),
-                        e.getJustificacion(),
-                        e.getTicketSoporteId(),
-                        Optional.ofNullable(e.getAntesDe()),
-                        Optional.ofNullable(e.getAntesDeId()),
-                        e.getLimite() == null ? 20 : e.getLimite()),
-                ip(),
-                ctx);
+        var busqueda = new CU134ConsultarParticipante.Busqueda(
+                Optional.ofNullable(e.getCodigoPublico()),
+                Optional.ofNullable(e.getTelefonoE164()),
+                Optional.ofNullable(e.getEstado()).map(Object::toString),
+                e.getJustificacion(),
+                e.getTicketSoporteId(),
+                Optional.ofNullable(e.getAntesDe()),
+                Optional.ofNullable(e.getAntesDeId()),
+                e.getLimite() == null ? 20 : e.getLimite());
+        List<CU134ConsultarParticipante.Resumen> filas;
+        try {
+            filas = consulta.buscar(busqueda, ip(), ctx);
+        } catch (LimiteDeUsoExcedido frenada) {
+            consulta.registrarFrenada(busqueda, ip(), ctx);
+            throw frenada;
+        }
         return ResponseEntity.ok(new PaginaDeParticipantes()
                 .filas(filas.stream()
                         .map(r -> new ParticipanteResumen()

@@ -67,7 +67,7 @@ export class PantallaUsuariosInternos {
   protected readonly identidad = (u: Usuario) => u.id
   protected readonly listado = crearListado<Usuario>({
     filas: this.cargadas,
-    camposDeBusqueda: ['nombres', 'apellidos', 'correo', 'codigoPublico', 'departamento', 'cargo', (u) => u.roles.join(' ')],
+    camposDeBusqueda: ['nombres', 'apellidos', 'codigoPublico', 'departamento', 'cargo', (u) => u.roles.join(' ')],
     filtros: [
       { nombre: 'estado', etiqueta: 'Estado', valor: (u) => u.estado, texto: (v) => ESTADO[v] ?? v },
       { nombre: 'departamento', etiqueta: 'Departamento', valor: (u) => u.departamento },
