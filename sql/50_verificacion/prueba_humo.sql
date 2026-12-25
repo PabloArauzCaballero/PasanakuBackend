@@ -837,5 +837,26 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)
             ELSE 'FALLA · ' || codigo || ' NO existe en la base' END
   FROM esperadas ORDER BY codigo;
 
+-- ---------------------------------------------------------------------
+-- R-SEG · Funciones con los privilegios del dueño, y roles de servicio
+-- ---------------------------------------------------------------------
+-- Se leen del catálogo y no de una lista: una función nueva entra sola en el control.
+WITH definer AS (
+  SELECT p.oid::regprocedure::text AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS ruta
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE p.prosecdef AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e'))
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$') = 0
+            THEN 'OK    · orden de búsqueda fijo en las ' || count(*) || ' funciones SECURITY DEFINER'
+            ELSE 'FALLA · funciones SECURITY DEFINER sin el orden de búsqueda fijo: '
+                 || coalesce(string_agg(fn, ', ' ORDER BY fn) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$'), 'no hay ninguna') END
+  FROM definer;
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE puede) = 0
+            THEN 'OK    · ninguno de los ' || count(*) || ' roles de servicio crea objetos en la base'
+            ELSE 'FALLA · roles de servicio que crean objetos en la base: ' || coalesce(string_agg(rolname, ', ' ORDER BY rolname) FILTER (WHERE puede), 'no hay roles') END
+  FROM (SELECT rolname, has_database_privilege(rolname, current_database(), 'TEMP') OR has_database_privilege(rolname, current_database(), 'CREATE')
+               OR EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND has_schema_privilege(rolname, n.oid, 'CREATE')) AS puede
+          FROM pg_roles WHERE rolname LIKE 'svc\_%') s;
+
 \echo ''
 \echo 'Prueba de humo terminada: toda línea debe empezar con OK.'
