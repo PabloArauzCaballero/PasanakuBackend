@@ -2,7 +2,7 @@
 #23 6.507 > Task :plataforma:comun-web:compileJava FROM-CACHE
 #23 6.606 
 #23 6.606 > Task :plataforma:comun-web:erroresCatalogo
-#23 6.606 catalogo de errores: 263 restricciones -> 140 reglas · errores-restricciones.properties
+#23 6.606 catalogo de errores: 262 restricciones -> 140 reglas · errores-restricciones.properties
 #23 6.606 mensajes de regla: 0 · errores-reglas.properties
 #23 6.606   AVISO: 140 reglas con restriccion y sin fila en la boveda: R-AUD-05, R-AUD-06, R-AUD-07, R-AUD-08, R-AUD-11, R-BIL-02, R-BIL-04, R-BIL-05
 #23 6.606 
