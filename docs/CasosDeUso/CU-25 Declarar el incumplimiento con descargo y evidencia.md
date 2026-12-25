@@ -376,6 +376,10 @@ Dada una cuota que vencio con la cuenta suspendida
 Cuando pasa la fecha limite o se rechaza su apelacion
 Entonces queda retenida y a la vista de Cumplimiento, y corre entera cuando la cuenta vuelve
 
+Dada una cuenta que se suspende el ultimo minuto del ultimo dia para pagar
+Cuando se mira por que esta frenado su plazo
+Entonces cuenta como que vencio suspendida, y un minuto despues ya no
+
 Dada una cuota que vencio antes de que se suspendiera la cuenta
 Cuando la suspenden dos veces, la segunda el ultimo dia
 Entonces no queda firme mientras tanto y cada vez sigue con los dias que le quedaban
