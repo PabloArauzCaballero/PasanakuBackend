@@ -90,6 +90,7 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
   })
 
   it.each([
+    [IndicadorMotivoOcultoEnum.UnaParteDomina, 'es de una sola persona'],
     [IndicadorMotivoOcultoEnum.SoloLibro, 'Lo ven solo Tesorería'],
     [IndicadorMotivoOcultoEnum.SoloPorMes, 'Se publica por mes, no por día'],
     [IndicadorMotivoOcultoEnum.FaltanMeses, 'sus doce meses'],

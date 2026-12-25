@@ -133,7 +133,10 @@ public class ConsumidorDeIndicadoresKafka {
         if (!cuerpo.get("personas").canConvertToInt()) {
             throw new IllegalArgumentException("El evento cuenta personas de una forma que no se entiende");
         }
-        return new Detras(cuerpo.get("personas").asLong(), siONo(cuerpo, "esSaldo"));
+        return new Detras(
+                cuerpo.get("personas").asLong(),
+                siONo(cuerpo, "esSaldo"),
+                cuerpo.hasNonNull("margen") ? new BigDecimal(texto(cuerpo, "margen")) : null);
     }
 
     /** Ausente es no. Mal escrito se rechaza: leerlo como «no» mostraria a las areas algo que es solo para el libro. */

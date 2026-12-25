@@ -1,5 +1,6 @@
 package bo.aportaya.plataforma.mensajeria;
 
+import java.math.BigDecimal;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.ResultQuery;
@@ -13,8 +14,14 @@ import org.jooq.ResultQuery;
  * cualquier cuenta con varios meses, el ultimo aporta cinco personas que ningun otro mes puede cancelar.
  *
  * @param esSaldo una foto al cierre: el valor del año es el de su ultimo mes, no la suma
+ * @param margen solo de un importe: lo que aportan todos menos los dos mas grandes, en porcentaje del mas grande. Con poco margen,
+ *     quien puso la segunda parte resta la suya y sabe casi exacto cuanto puso la primera (regla del p %, ADR-098)
  */
-public record PersonasDetras(long total, boolean esSaldo) {
+public record PersonasDetras(long total, boolean esSaldo, BigDecimal margen) {
+
+    public PersonasDetras(long total, boolean esSaldo) {
+        this(total, esSaldo, null);
+    }
 
     /** @param quienes una columna {@code uuid}; las filas sin dueño conocido no se cuentan */
     public static PersonasDetras contar(DSLContext dsl, ResultQuery<? extends Record> quienes) {
@@ -24,9 +31,32 @@ public record PersonasDetras(long total, boolean esSaldo) {
                 false);
     }
 
-    /** Es de una foto al cierre: aca se cuenta a quienes ENTRARON en el periodo y siguen, no a todos los que estan. */
-    public PersonasDetras deUnSaldo() {
-        return new PersonasDetras(total, true);
+    /**
+     * De un importe: quienes y cuanto pusieron.
+     *
+     * @param aportes dos columnas, {@code uuid} y {@code numeric}. Lo que no se sabe de quien es va con {@code null}: no suma
+     *     personas, y para el margen cuenta como si fuera todo de una sola
+     */
+    public static PersonasDetras deImportes(DSLContext dsl, ResultQuery<? extends Record> aportes) {
+        Record r = dsl.fetchSingle(
+                """
+                WITH h (quien, monto) AS ({0}),
+                     p AS (SELECT quien, SUM(monto) AS m FROM h GROUP BY quien HAVING SUM(monto) > 0)
+                SELECT count(quien),
+                       CASE WHEN MAX(m) > 0 THEN LEAST(trunc((SUM(m) - MAX(m) - COALESCE((array_agg(m ORDER BY m DESC))[2], 0)) / MAX(m) * 100, 2), 999999) END
+                  FROM p
+                """,
+                aportes);
+        return new PersonasDetras(r.get(0, Long.class), false, r.get(1, BigDecimal.class));
+    }
+
+    /**
+     * De un saldo: restando dos cierres se ve a quienes entraron, y mirando uno solo, a quienes estan. Cuentan las personas que
+     * entraron, y vale el margen mas chico de los dos grupos.
+     */
+    public static PersonasDetras deUnSaldo(PersonasDetras entraron, PersonasDetras estan) {
+        BigDecimal margen = entraron.margen == null || estan.margen == null ? null : entraron.margen.min(estan.margen);
+        return new PersonasDetras(entraron.total, true, margen);
     }
 
     /**

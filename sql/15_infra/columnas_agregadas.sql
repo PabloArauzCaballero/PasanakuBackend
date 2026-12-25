@@ -29,6 +29,8 @@ ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS cantidad_correcciones SMALLINT DEFAULT 0 NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS es_saldo BOOLEAN DEFAULT FALSE NOT NULL;
+ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS margen NUMERIC(8,2);
+COMMENT ON COLUMN auditoria.indicador_kpi.margen IS 'NULL';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS personas INTEGER;
 COMMENT ON COLUMN auditoria.indicador_kpi.personas IS 'NULL';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS solo_libro BOOLEAN DEFAULT FALSE NOT NULL;

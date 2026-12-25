@@ -87,7 +87,7 @@ class CUIndicadoresPorKafkaTest {
     private static String calculado(String periodo, String valor, String unidad) {
         return """
                 {"codigo":"%s","nombre":"Por Kafka","valor":"%s","unidad":"%s","periodo":"%s","casos":6,\
-                "provisorio":false,"dimension":"GLOBAL","reconstruible":true,"personas":6}"""
+                "provisorio":false,"dimension":"GLOBAL","reconstruible":true,"personas":6,"margen":"90.00"}"""
                 .formatted(CODIGO, valor, unidad, periodo);
     }
 

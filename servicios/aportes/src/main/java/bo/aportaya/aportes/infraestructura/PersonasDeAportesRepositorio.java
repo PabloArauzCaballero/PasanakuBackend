@@ -50,12 +50,12 @@ public class PersonasDeAportesRepositorio {
 
     /** Las que pagaron en el periodo una obligacion ya vencida, sin los pagos que se reversaron dentro de el. */
     public PersonasDetras quePagaronTarde(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
-        return contar(
+        return deImportes(
                 dsl,
                 """
-                SELECT q.usuario_pagador_id
+                SELECT q.usuario_pagador_id, p.monto
                   FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id AND o.tipo = 'APORTE_PERIODICO'
-                  JOIN quien q ON q.participante_id = o.participante_id
+                  LEFT JOIN quien q ON q.participante_id = o.participante_id
                  WHERE p.moneda = ?
                    AND (COALESCE(p.fecha_hora_acreditacion, p.fecha_hora_pago) AT TIME ZONE 'America/La_Paz')::date
                        > o.fecha_fin_gracia
@@ -74,23 +74,31 @@ public class PersonasDeAportesRepositorio {
     }
 
     /**
-     * Un saldo: las que entraron en el periodo y todavia deben. El corte es el de {@code dineroEnMora}: la gracia que vence el
-     * ultimo dia del mes ya esta en el saldo de ESE mes, y contarla en el siguiente taparia a la unica que entro despues.
+     * Un saldo: las que entraron en el periodo y todavia deben, y para el margen tambien todas las que deben. El corte es el de
+     * {@code dineroEnMora}: la gracia que vence el ultimo dia del mes ya esta en el saldo de ESE mes, y contarla en el siguiente
+     * taparia a la unica que entro despues.
      */
     public PersonasDetras delDineroEnMora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
-        return contar(
-                        dsl,
-                        """
-                        SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o
-                          JOIN quien q ON q.participante_id = o.participante_id
-                         WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.saldo_pendiente > 0
-                           AND o.fecha_fin_gracia BETWEEN ? AND ?
-                           AND o.estado NOT IN ('ANULADO', 'EXONERADO', 'CONDONADO', 'PAGADO', 'CUBIERTO_POR_GARANTIA')
-                        """,
-                        moneda,
-                        desde,
-                        hasta)
-                .deUnSaldo();
+        return PersonasDetras.deUnSaldo(deben(dsl, desde, hasta, moneda), deben(dsl, LocalDate.EPOCH, hasta, moneda));
+    }
+
+    private static PersonasDetras deben(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+        return deImportes(
+                dsl,
+                """
+                SELECT q.usuario_pagador_id, o.saldo_pendiente FROM aportes.obligacion_aporte o
+                  LEFT JOIN quien q ON q.participante_id = o.participante_id
+                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.saldo_pendiente > 0
+                   AND o.fecha_fin_gracia BETWEEN ? AND ?
+                   AND o.estado NOT IN ('ANULADO', 'EXONERADO', 'CONDONADO', 'PAGADO', 'CUBIERTO_POR_GARANTIA')
+                """,
+                moneda,
+                desde,
+                hasta);
+    }
+
+    private static PersonasDetras deImportes(DSLContext dsl, String cuales, Object... valores) {
+        return PersonasDetras.deImportes(dsl, DSL.resultQuery("{0} {1}", DSL.sql(QUIEN), DSL.sql(cuales, valores)));
     }
 
     private static PersonasDetras contar(DSLContext dsl, String cuales, Object... valores) {

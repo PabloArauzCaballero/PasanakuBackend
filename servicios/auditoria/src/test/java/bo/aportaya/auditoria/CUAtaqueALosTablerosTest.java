@@ -29,6 +29,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
 
     private static final int MINIMO = 5;
+    private static final BigDecimal MARGEN = new BigDecimal("25");
     private static final List<String> SERIES = List.of("CARGADO", "RETIRADO", "RECUPERADO", "INVERTIDO", "MORA");
     private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
@@ -39,7 +40,7 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
     private OperacionesSinteticas operaciones;
 
     @ParameterizedTest(name = "semilla {0}")
-    @ValueSource(longs = {20261225, 7, 404})
+    @ValueSource(longs = {20261225, 11, 404})
     @DisplayName("ataque: con todo lo que ve un área ninguna cuenta deja a menos de cinco personas")
     void noSeDespejaNada(long semilla) {
         operaciones = new OperacionesSinteticas(semilla);
@@ -77,7 +78,7 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
     }
 
     @ParameterizedTest(name = "semilla {0}")
-    @ValueSource(longs = {20261225, 7, 404})
+    @ValueSource(longs = {20261225, 11, 404})
     @DisplayName("control: mirando solo el mínimo de cada valor, como antes, el atacante despeja a personas")
     void elControlEncuentraLaFuga(long semilla) {
         operaciones = new OperacionesSinteticas(semilla);
@@ -126,7 +127,10 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
         casos = hechos.size();
         if (!e.serie().equals("MORA")) {
             long personas = OperacionesSinteticas.personas(hechos, e.periodo());
-            var detras = new Detras(personas, OperacionesSinteticas.esSaldo(e.serie()));
+            var detras = new Detras(
+                    personas,
+                    OperacionesSinteticas.esSaldo(e.serie()),
+                    OperacionesSinteticas.margen(e.serie(), hechos, e.periodo()));
             llega(e.periodo(), pesos(hechos).toString(), unidad, detras, false);
             if (e.serie().equals("RETIRADO")) {
                 razon(e, hechos);
@@ -153,9 +157,14 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
                         .divide(pesos(cargado), 4, RoundingMode.HALF_EVEN)
                         .toString(),
                 "RAZON",
-                Math.min(
-                        OperacionesSinteticas.personas(cargado, e.periodo()),
-                        OperacionesSinteticas.personas(retirado, e.periodo())));
+                new Detras(
+                        Math.min(
+                                OperacionesSinteticas.personas(cargado, e.periodo()),
+                                OperacionesSinteticas.personas(retirado, e.periodo())),
+                        false,
+                        OperacionesSinteticas.margen("CARGADO", cargado, e.periodo())
+                                .min(OperacionesSinteticas.margen("RETIRADO", retirado, e.periodo()))),
+                false);
     }
 
     private static long distintas(List<Hecho> hechos) {
@@ -214,6 +223,11 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
                 todas.add(operaciones.suma(publicado));
             }
         });
+        if (!serie.equals("MORA")) {
+            // Quien puso la segunda parte mas grande resta la suya: no puede quedarle casi lo que puso la primera.
+            meses.forEach((p, h) ->
+                    assertThat(OperacionesSinteticas.margen(serie, h, p)).isGreaterThanOrEqualTo(MARGEN));
+        }
         Indicador anio = visto.get("2044");
         if (anio != null) {
             assertThat(total(anio))

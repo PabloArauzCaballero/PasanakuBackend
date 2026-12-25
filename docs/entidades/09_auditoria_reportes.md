@@ -318,6 +318,10 @@ viaja con la fila.
 el mínimo de privacidad y el valor se publicaría identificando a las personas que lo
 componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del
+más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular
+cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
 `unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad:
 un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
 

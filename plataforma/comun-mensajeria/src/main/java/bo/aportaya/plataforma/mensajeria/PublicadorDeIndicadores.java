@@ -100,6 +100,9 @@ public final class PublicadorDeIndicadores {
         if (personas != null) {
             carga.put("personas", personas.total());
             carga.put("esSaldo", personas.esSaldo());
+            if (personas.margen() != null) {
+                carga.put("margen", personas.margen().toPlainString());
+            }
         }
         return Optional.of(new EventoDominio(
                 modulo + ".indicador_calculado",

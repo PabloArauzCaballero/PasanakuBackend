@@ -37,19 +37,22 @@ public class IndicadoresDeInversionRepositorio {
                 .map(r -> new Suma(r.get(0, String.class), r.get(1, BigDecimal.class), r.get(2, Long.class)));
     }
 
-    /** Quienes abrieron una posicion en el periodo y la tenian al cierre ({@link PersonasDetras}). */
+    /** Quienes abrieron una posicion en el periodo y la tenian al cierre, y para el margen tambien todos los que tenian una. */
     public PersonasDetras personas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        return PersonasDetras.contar(
-                        dsl,
-                        DSL.resultQuery(
-                                """
-                                SELECT usuario_id FROM inversiones.posicion_inversion
-                                 WHERE fecha_constitucion BETWEEN ? AND ?
-                                   AND (cerrada_en IS NULL OR (cerrada_en AT TIME ZONE 'America/La_Paz')::date > ?)
-                                """,
-                                desde,
-                                hasta,
-                                hasta))
-                .deUnSaldo();
+        return PersonasDetras.deUnSaldo(tenian(dsl, desde, hasta), tenian(dsl, LocalDate.EPOCH, hasta));
+    }
+
+    private static PersonasDetras tenian(DSLContext dsl, LocalDate abiertaDesde, LocalDate cierre) {
+        return PersonasDetras.deImportes(
+                dsl,
+                DSL.resultQuery(
+                        """
+                        SELECT usuario_id, principal FROM inversiones.posicion_inversion
+                         WHERE fecha_constitucion BETWEEN ? AND ?
+                           AND (cerrada_en IS NULL OR (cerrada_en AT TIME ZONE 'America/La_Paz')::date > ?)
+                        """,
+                        abiertaDesde,
+                        cierre,
+                        cierre));
     }
 }

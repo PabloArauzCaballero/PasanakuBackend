@@ -86,9 +86,9 @@ class CUOcultamientoDeTotalesTest extends BaseDeOcultamiento {
 
         definicion();
         for (int m = 1; m <= 12; m++) {
-            llega("2044-%02d".formatted(m), String.valueOf(m * 100), "BOB", new Detras(8L, true), false);
+            llega("2044-%02d".formatted(m), String.valueOf(m * 100), "BOB", new Detras(8L, true, HOLGADO), false);
         }
-        llega("2044", "1234", "BOB", new Detras(90L, true), false);
+        llega("2044", "1234", "BOB", new Detras(90L, true, HOLGADO), false);
         anioDeLasAreas("1200");
     }
 }

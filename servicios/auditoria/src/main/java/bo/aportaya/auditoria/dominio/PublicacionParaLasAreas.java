@@ -22,6 +22,8 @@ public final class PublicacionParaLasAreas {
         /** Es un año al que le falta algun mes publicado. */
         FALTAN_MESES,
         POCAS_PERSONAS,
+        /** Una sola persona puso casi todo: otra que participo podria calcular cuanto (regla del p %). */
+        UNA_PARTE_DOMINA,
         /** Se publica cuando paso una semana del cierre. */
         TODAVIA_NO,
         /** Se calculo despues de esa semana, y lo publicado no cambia: no va a salir. */
@@ -40,7 +42,13 @@ public final class PublicacionParaLasAreas {
 
     /** Por que no se ve algo que no esta publicado. */
     public static MotivoOculto motivo(
-            String periodo, int minimo, Optional<Integer> personas, boolean soloLibro, boolean aTiempo) {
+            String periodo,
+            int minimo,
+            Optional<Integer> personas,
+            Optional<BigDecimal> margen,
+            BigDecimal margenMinimo,
+            boolean soloLibro,
+            boolean aTiempo) {
         if (soloLibro) {
             return MotivoOculto.SOLO_LIBRO;
         }
@@ -52,6 +60,9 @@ public final class PublicacionParaLasAreas {
         }
         if (personas.filter(p -> p >= minimo).isEmpty()) {
             return MotivoOculto.POCAS_PERSONAS;
+        }
+        if (margen.filter(m -> m.compareTo(margenMinimo) < 0).isPresent()) {
+            return MotivoOculto.UNA_PARTE_DOMINA;
         }
         return aTiempo ? MotivoOculto.TODAVIA_NO : MotivoOculto.FUERA_DE_PLAZO;
     }

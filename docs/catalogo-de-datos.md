@@ -1029,6 +1029,8 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 `casos` es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
 `unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
 
 `cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas.
@@ -1055,6 +1057,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `provisorio` | BOOLEAN | Atributo que representa provisorio en el modelo de `indicador_kpi`. | BOOLEAN, obligatoria. | NINGUNA |
 | `casos` | INTEGER | Atributo que representa casos en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
 | `personas` | INTEGER | Atributo que representa personas en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
+| `margen` | DECIMAL(8,2) | Atributo que representa margen en el modelo de `indicador_kpi`. | DECIMAL(8,2), opcional. | NINGUNA |
 | `es_saldo` | BOOLEAN | Indicador booleano que señala si saldo en `indicador_kpi`. | BOOLEAN, obligatoria, sensibilidad financiero. | FINANCIERO |
 | `solo_libro` | BOOLEAN | Atributo que representa solo libro en el modelo de `indicador_kpi`. | BOOLEAN, obligatoria. | NINGUNA |
 | `cantidad_correcciones` | SMALLINT | Atributo que representa cantidad correcciones en el modelo de `indicador_kpi`. | SMALLINT, obligatoria. | NINGUNA |

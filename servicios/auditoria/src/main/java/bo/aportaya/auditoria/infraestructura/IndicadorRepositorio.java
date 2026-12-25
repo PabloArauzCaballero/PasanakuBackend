@@ -28,12 +28,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadorRepositorio {
 
+    static final String[] MONEDAS =
+            Arrays.stream(Moneda.values()).map(Enum::name).toArray(String[]::new);
     private static final org.jooq.Name TABLA = DSL.name("auditoria", "indicador_kpi");
     private static final org.jooq.Name DEFINICION = DSL.name("auditoria", "definicion_indicador");
-
     private static final org.jooq.Field<String> UNIDAD = DSL.field("k.unidad", String.class);
     private static final org.jooq.Field<Integer> CORRECCIONES = DSL.field("k.cantidad_correcciones", Integer.class);
-
     private static final org.jooq.Name PUBLICADOS = DSL.name("auditoria", "indicador_publicado");
     private static final Condition PUBLICADO = DSL.field("p.id").isNotNull();
     private static final Condition ES_SU_PUBLICACION = DSL.field("p.codigo")
@@ -53,6 +53,7 @@ public class IndicadorRepositorio {
             boolean provisorio,
             Optional<Integer> casos,
             Optional<Integer> personas,
+            Optional<BigDecimal> margen,
             boolean soloLibro,
             boolean visible,
             String familia,
@@ -86,6 +87,7 @@ public class IndicadorRepositorio {
                         DSL.field("k.provisorio", Boolean.class).as("provisorio"),
                         loQueVe(publico, "casos", Integer.class).as("casos"),
                         DSL.field("k.personas", Integer.class).as("personas"),
+                        DSL.field("k.margen", BigDecimal.class).as("margen"),
                         DSL.field("k.solo_libro", Boolean.class).as("solo_libro"),
                         DSL.field(directo(publico).or(PUBLICADO)).as("visible"),
                         DSL.field("d.familia", String.class).as("familia"),
@@ -252,9 +254,7 @@ public class IndicadorRepositorio {
     private static Condition directo(Publico publico) {
         Condition directo = DSL.field("dk.minimo_casos", Integer.class).le(0);
         return publico == Publico.LIBRO
-                ? directo.or(UNIDAD.in(
-                                Arrays.stream(Moneda.values()).map(Enum::name).toList()))
-                        .or(DSL.field("k.solo_libro", Boolean.class))
+                ? directo.or(UNIDAD.in(MONEDAS)).or(DSL.field("k.solo_libro", Boolean.class))
                 : directo;
     }
 
@@ -271,7 +271,7 @@ public class IndicadorRepositorio {
 
     /** La unidad de un importe es su moneda. */
     public static boolean esImporte(String unidad) {
-        return Arrays.stream(Moneda.values()).anyMatch(m -> m.name().equals(unidad));
+        return List.of(MONEDAS).contains(unidad);
     }
 
     private static Fila aFila(Record f) {
@@ -285,6 +285,7 @@ public class IndicadorRepositorio {
                 Boolean.TRUE.equals(f.get("provisorio", Boolean.class)),
                 Optional.ofNullable(f.get("casos", Integer.class)),
                 Optional.ofNullable(f.get("personas", Integer.class)),
+                Optional.ofNullable(f.get("margen", BigDecimal.class)),
                 f.get("solo_libro", Boolean.class),
                 f.get("visible", Boolean.class),
                 f.get("familia", String.class),

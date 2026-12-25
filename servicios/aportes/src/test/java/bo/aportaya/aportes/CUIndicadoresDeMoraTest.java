@@ -249,10 +249,40 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
 
         assertThat(alCierreDeEnero.indicador().valor()).isEqualByComparingTo("2000.00");
         assertThat(alCierreDeEnero.personas().total()).isEqualTo(4);
+        assertThat(alCierreDeEnero.personas().margen())
+                .as("cuatro que deben lo mismo")
+                .isEqualByComparingTo("200");
         assertThat(alCierreDeFebrero.indicador().valor()).isEqualByComparingTo("2500.00");
         assertThat(alCierreDeFebrero.personas().total())
                 .as("de febrero es una sola: con las cuatro de enero pasaría el mínimo")
                 .isEqualTo(1);
+        assertThat(alCierreDeFebrero.personas().margen()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    @DisplayName("la gracia de una cuota no se mueve: si alguien agrega una reprogramación, contar quién entró cambia")
+    void nadieMueveLaGracia() throws java.io.IOException {
+        // delDineroEnMora cuenta como nueva la deuda cuya gracia vencio en el mes. Si una ya vencida pasa a otro mes,
+        // contaria dos
+        // veces: quien lo agregue tiene que contar «no estaba en el cierre anterior» y recien entonces cambiar esta
+        // prueba.
+        var cambia =
+                java.util.regex.Pattern.compile("(?is)update\\s+aportes\\.obligacion_aporte[^;]*fecha_fin_gracia\\s*="
+                        + "|\\.update\\([^;]*obligacion_aporte[^;]*\\.set\\(DSL\\.field\\(\"fecha_fin_gracia");
+        assertThat(cambia.matcher("UPDATE aportes.obligacion_aporte SET fecha_fin_gracia = ?")
+                        .find())
+                .isTrue();
+        try (var fuentes = java.nio.file.Files.walk(java.nio.file.Path.of("src/main/java"))) {
+            assertThat(fuentes.filter(f -> f.toString().endsWith(".java")).filter(f -> {
+                        try {
+                            return cambia.matcher(java.nio.file.Files.readString(f))
+                                    .find();
+                        } catch (java.io.IOException ilegible) {
+                            throw new java.io.UncheckedIOException(ilegible);
+                        }
+                    }))
+                    .isEmpty();
+        }
     }
 
     /** El dinero en mora de ese mes, calculado la madrugada siguiente. */

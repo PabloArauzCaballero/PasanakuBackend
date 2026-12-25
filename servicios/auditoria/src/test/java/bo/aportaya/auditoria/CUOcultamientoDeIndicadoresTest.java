@@ -8,6 +8,7 @@ import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.PuntoDeSerie;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -103,7 +104,7 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
     @Test
     @DisplayName("solo para el libro: lo que combina saldos no lo ven las áreas ni por mes, aunque haya mil personas")
     void soloLibro() {
-        llega("2044-02", "85", "PORCENTAJE", new Detras(1000L, true), true);
+        llega("2044-02", "85", "PORCENTAJE", new Detras(1000L, true, HOLGADO), true);
 
         assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SOLO_LIBRO);
         vale(ve(Publico.LIBRO, "2044-02"), "85");
@@ -139,6 +140,24 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
         llega("2044-02", "10", "PORCENTAJE", Detras.SIN_CONTAR, false);
 
         assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
+    }
+
+    @Test
+    @DisplayName("dominancia: con cincuenta personas, si una puso casi todo el importe no sale; una tasa no se mide")
+    void unaParteDomina() {
+        llega("2044-01", "1000.00", "BOB", new Detras(50L, false, new BigDecimal("24.99")), false);
+        llega("2044-02", "1000.00", "BOB", new Detras(50L, false, new BigDecimal("25.00")), false);
+        llega("2044-03", "1000.00", "BOB", new Detras(50L, false, null), false);
+        llega("2044-04", "12", "PORCENTAJE", new Detras(50L, false, null), false);
+
+        assertThat(ve(Publico.AREAS, "2044-01").oculto()).contains(MotivoOculto.UNA_PARTE_DOMINA);
+        assertThat(ve(Publico.AREAS, "2044-01").casos()).isEmpty();
+        vale(ve(Publico.LIBRO, "2044-01"), "1000");
+        vale(ve(Publico.AREAS, "2044-02"), "1000");
+        assertThat(ve(Publico.AREAS, "2044-03").valor())
+                .as("un importe sin medir no se muestra")
+                .isEmpty();
+        vale(ve(Publico.AREAS, "2044-04"), "12");
     }
 
     @Test

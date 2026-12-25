@@ -116,6 +116,10 @@ class CUReversoEnSuFechaTest extends BaseDeAportes {
                     tx);
         });
         assertThat(personas(abril)).isEqualTo(1);
+        assertThat(leer(d -> mayor.personasPorTipo(d, "APORTE_A_GRUPO", abril.rango(), Moneda.BOB))
+                        .margen())
+                .as("la billetera del grupo no es otra persona")
+                .isEqualByComparingTo("0");
         assertThat(aportes(abril).total().monto()).isEqualByComparingTo("80.00");
 
         transaccion.executeWithoutResult(t -> {

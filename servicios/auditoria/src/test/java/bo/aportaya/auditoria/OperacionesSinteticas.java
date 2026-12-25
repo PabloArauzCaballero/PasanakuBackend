@@ -1,11 +1,15 @@
 package bo.aportaya.auditoria;
 
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -58,7 +62,8 @@ final class OperacionesSinteticas {
             LocalDate dia = diaDe(mes);
             LocalDate sabido = azar(60) == 0 ? dia.plusDays(45) : dia;
             int persona = azar(CON_IMPORTES);
-            long importe = 1 + azar(9_000_000);
+            // Cada tanto, un importe tan grande que solo el es casi todo el mes.
+            long importe = 1 + azar(!serie.equals("CARGADO") && azar(25) == 0 ? 2_000_000_000 : 9_000_000);
             hechos.add(new Hecho(incognitas, serie, persona, dia, sabido, 1, importe));
             LocalDate reverso = sabido.plusDays(1 + azar(80));
             if (azar(esSaldo(serie) ? 2 : 6) == 0 && !reverso.isAfter(FIN)) {
@@ -121,16 +126,39 @@ final class OperacionesSinteticas {
         return cuales.stream().mapToLong(h -> h.signo() * h.importe()).sum();
     }
 
-    /** Como las cuentan los servicios: las que operaron en ese periodo y no se les deshizo dentro de el. */
-    static long personas(List<Hecho> cuales, String periodo) {
-        LocalDate inicio = PeriodoDeTablero.de(periodo).rango().inicio();
+    /** Lo que puso cada persona, como lo miden los servicios: operado en ese periodo y sin lo que se deshizo dentro de el. */
+    static Map<Integer, Long> porPersona(List<Hecho> cuales, LocalDate desde) {
         var deshechas =
                 cuales.stream().filter(h -> h.signo() < 0).map(Hecho::incognita).collect(Collectors.toSet());
         return cuales.stream()
-                .filter(h -> h.signo() > 0 && !h.dia().isBefore(inicio) && !deshechas.contains(h.incognita()))
-                .mapToInt(Hecho::persona)
-                .distinct()
-                .count();
+                .filter(h -> h.signo() > 0 && !h.dia().isBefore(desde) && !deshechas.contains(h.incognita()))
+                .collect(Collectors.groupingBy(Hecho::persona, Collectors.summingLong(Hecho::importe)));
+    }
+
+    static long personas(List<Hecho> cuales, String periodo) {
+        return porPersona(cuales, inicio(periodo)).size();
+    }
+
+    /** El de los que operaron en el periodo y, en un saldo, tambien el de todos los que estan. */
+    static BigDecimal margen(String serie, List<Hecho> cuales, String periodo) {
+        BigDecimal propio = margen(porPersona(cuales, inicio(periodo)));
+        return esSaldo(serie) ? propio.min(margen(porPersona(cuales, LocalDate.EPOCH))) : propio;
+    }
+
+    /** Lo de todos menos los dos mayores, en porcentaje del mayor. */
+    static BigDecimal margen(Map<Integer, Long> partes) {
+        var mayores = partes.values().stream().sorted(Comparator.reverseOrder()).toList();
+        if (mayores.size() < 3) {
+            return BigDecimal.ZERO;
+        }
+        long resto = mayores.stream().skip(2).mapToLong(Long::longValue).sum();
+        return BigDecimal.valueOf(resto)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(mayores.getFirst()), 2, RoundingMode.DOWN);
+    }
+
+    private static LocalDate inicio(String periodo) {
+        return PeriodoDeTablero.de(periodo).rango().inicio();
     }
 
     /** Los dias del primer trimestre con hechos de cualquier serie, los doce meses y el año. */

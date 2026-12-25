@@ -48,19 +48,22 @@ public class IndicadoresDelMayorRepositorio {
     }
 
     /**
-     * Las dueñas de las billeteras que movio cada una de esas transacciones en el periodo, sin las que se reversaron dentro de el
-     * ({@link PersonasDetras}).
+     * Las dueñas de las billeteras que movio cada una de esas transacciones en el periodo y cuanto, sin las que se reversaron
+     * dentro de el ({@link PersonasDetras}).
      */
     public PersonasDetras personasPorTipo(DSLContext dsl, String tipo, Periodo periodo, Moneda moneda) {
-        return PersonasDetras.contar(
+        return PersonasDetras.deImportes(
                 dsl,
                 DSL.resultQuery(
                         """
-                        SELECT c.usuario_id
+                        SELECT u.usuario_id, i.monto
                           FROM nucleo_financiero.transaccion_billetera t
                           JOIN nucleo_financiero.asiento_contable a ON a.origen_id = t.id AND a.estado = 'CONFIRMADO'
-                          JOIN nucleo_financiero.movimiento_billetera b ON b.transaccion_id = t.id
-                          JOIN nucleo_financiero.cuenta_billetera c ON c.id = b.cuenta_billetera_id AND c.moneda = ?
+                          JOIN LATERAL (SELECT SUM(m.debe) AS monto FROM nucleo_financiero.movimiento_contable m
+                                         WHERE m.asiento_id = a.id AND m.moneda = ?) i ON i.monto > 0
+                          LEFT JOIN LATERAL (SELECT DISTINCT c.usuario_id FROM nucleo_financiero.movimiento_billetera b
+                                               JOIN nucleo_financiero.cuenta_billetera c ON c.id = b.cuenta_billetera_id
+                                              WHERE b.transaccion_id = t.id AND c.usuario_id IS NOT NULL) u ON true
                          WHERE t.tipo = ? AND t.estado IN ('APLICADA', 'REVERSADA')
                            AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                            AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable r
@@ -74,20 +77,24 @@ public class IndicadoresDelMayorRepositorio {
                         periodo.fin()));
     }
 
-    /** Lo mismo para los asientos que tocaron las cuentas 4.1. Un asiento sin transaccion de billetera no dice de quien es. */
+    /** Lo mismo para los asientos que tocaron las cuentas 4.1. Sin transaccion de billetera no se sabe de quien es. */
     public PersonasDetras personasPorComision(DSLContext dsl, Periodo periodo, Moneda moneda) {
-        return PersonasDetras.contar(
+        return PersonasDetras.deImportes(
                 dsl,
                 DSL.resultQuery(
                         """
-                        SELECT cb.usuario_id
-                          FROM nucleo_financiero.movimiento_contable m
-                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
-                          JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado = 'CONFIRMADO'
-                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = a.origen_id OR t.asiento_contable_id = a.id
-                          JOIN nucleo_financiero.movimiento_billetera b ON b.transaccion_id = t.id
-                          JOIN nucleo_financiero.cuenta_billetera cb ON cb.id = b.cuenta_billetera_id
-                         WHERE (c.codigo = '4.1' OR c.codigo LIKE '4.1.%') AND m.moneda = ?
+                        SELECT u.usuario_id, i.monto
+                          FROM nucleo_financiero.asiento_contable a
+                          JOIN LATERAL (SELECT SUM(m.haber - m.debe) AS monto FROM nucleo_financiero.movimiento_contable m
+                                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                                         WHERE m.asiento_id = a.id AND m.moneda = ?
+                                           AND (c.codigo = '4.1' OR c.codigo LIKE '4.1.%')) i ON i.monto > 0
+                          LEFT JOIN LATERAL (SELECT DISTINCT cb.usuario_id FROM nucleo_financiero.transaccion_billetera t
+                                               JOIN nucleo_financiero.movimiento_billetera b ON b.transaccion_id = t.id
+                                               JOIN nucleo_financiero.cuenta_billetera cb ON cb.id = b.cuenta_billetera_id
+                                              WHERE (t.id = a.origen_id OR t.asiento_contable_id = a.id)
+                                                AND cb.usuario_id IS NOT NULL) u ON true
+                         WHERE a.estado = 'CONFIRMADO'
                            AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                            AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable r
                                             WHERE r.asiento_reversa_id = a.id

@@ -316,6 +316,7 @@ package "Reportes y Explotacion" {
     - provisorio: Boolean
     - casos: Integer
     - personas: Integer
+    - margen: Decimal
     - esSaldo: Boolean
     - soloLibro: Boolean
     - cantidadCorrecciones: Integer
@@ -770,6 +771,7 @@ entity "indicador_kpi" as kpi {
   provisorio : BOOLEAN
   casos : INTEGER <<NULL>>
   personas : INTEGER <<NULL>>
+  margen : DECIMAL(8,2) <<NULL>>
   es_saldo : BOOLEAN
   solo_libro : BOOLEAN
   cantidad_correcciones : SMALLINT

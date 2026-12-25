@@ -168,10 +168,15 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
         LocalDate d = dia();
         UUID grupo = fixtura.grupoConformado(3);
         fixtura.participantesConCupo(grupo, 3);
+        fixtura.periodo(grupo, 1, new java.math.BigDecimal("300.00"));
         transicion(grupo, "CONFORMADO", "EN_CURSO", d);
         dsl.execute("UPDATE grupos.grupo SET estado = 'EN_CURSO' WHERE id = ?", grupo);
 
         assertThat(volumen(d.minusDays(5), d)).as("el grupo arrancó en el mes").isEqualTo(3);
+        assertThat(leer(x -> personas.delVolumenComprometido(x, d.minusDays(5), d, "BOB"))
+                        .margen())
+                .as("tres que comprometen lo mismo, y nadie más")
+                .isEqualByComparingTo("100");
         assertThat(volumen(d.plusDays(1), d.plusDays(20)))
                 .as("ingresaron hoy, pero su grupo ya estaba en el total del mes anterior")
                 .isZero();

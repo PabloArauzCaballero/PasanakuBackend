@@ -46,11 +46,17 @@ public class CU98PublicarTablero {
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
+    private final MargenMinimo margenMinimo;
 
-    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
+    public CU98PublicarTablero(
+            Datos datos,
+            IndicadorRepositorio indicadores,
+            IndicadorSinValorRepositorio huecos,
+            MargenMinimo margenMinimo) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
+        this.margenMinimo = margenMinimo;
     }
 
     @Transactional(readOnly = true)
@@ -162,6 +168,8 @@ public class CU98PublicarTablero {
                                 entrada.periodo(),
                                 fila.minimoCasos(),
                                 fila.personas(),
+                                fila.margen(),
+                                margenMinimo.porcentaje(),
                                 fila.soloLibro(),
                                 RegistroDeIndicadores.aTiempo(entrada.periodo(), fila.calculadoEn())))
                         : Optional.empty(),

@@ -34,7 +34,8 @@ class PublicadorDeIndicadoresTest {
     }
 
     private static Calculado de(Indicador indicador, String nombre) {
-        return Calculado.reconstruible(indicador, nombre).con(new PersonasDetras(6, false));
+        return Calculado.reconstruible(indicador, nombre)
+                .con(new PersonasDetras(6, false, new java.math.BigDecimal("180.25")));
     }
 
     @Test

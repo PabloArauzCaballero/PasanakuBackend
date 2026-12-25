@@ -28,9 +28,10 @@ public class IndicadorPublicadoRepositorio {
      * Publica los meses de ese indicador que cerraron hace mas de {@code espera} dias, con lo ultimo calculado HASTA ese dia y si
      * tenian el minimo de personas. Lo que se calcula despues no cambia el valor ni la decision: un mes que saliera semanas mas
      * tarde se podria comparar con lo que ya se veia. Mira todos los pendientes y no solo el que llego: si una noche el trabajo
-     * no corrio, el mes sale con el proximo mensaje.
+     * no corrio, el mes sale con el proximo mensaje. Un importe sin medir, o con menos de {@code margenMinimo}, no sale.
      */
-    public void publicarMeses(DSLContext dsl, String codigo, LocalDate hoy, int espera, OffsetDateTime ahora) {
+    public void publicarMeses(
+            DSLContext dsl, String codigo, LocalDate hoy, int espera, OffsetDateTime ahora, BigDecimal margenMinimo) {
         dsl.execute(
                 """
                 INSERT INTO auditoria.indicador_publicado
@@ -46,6 +47,7 @@ public class IndicadorPublicadoRepositorio {
                          ORDER BY k.unidad, k.periodo, k.calculado_en DESC, k.cantidad_correcciones DESC) u
                  WHERE u.minimo_casos > 0 AND NOT u.solo_libro AND u.personas >= u.minimo_casos
                    AND u.hasta < ?
+                   AND CASE WHEN u.margen IS NULL THEN u.unidad <> ALL (?::varchar[]) ELSE u.margen >= ? END
                    AND NOT EXISTS (SELECT 1 FROM auditoria.indicador_sin_valor s
                                     WHERE s.codigo = u.codigo AND s.periodo = u.periodo AND s.reconstruible
                                       AND (s.unidad IS NULL OR s.unidad = u.unidad) AND s.calculado_en > u.calculado_en
@@ -55,7 +57,9 @@ public class IndicadorPublicadoRepositorio {
                 ahora,
                 espera,
                 codigo,
-                hoy);
+                hoy,
+                IndicadorRepositorio.MONEDAS,
+                margenMinimo);
     }
 
     /** Publica los años cuyos doce meses estan publicados o no tuvieron nada. */

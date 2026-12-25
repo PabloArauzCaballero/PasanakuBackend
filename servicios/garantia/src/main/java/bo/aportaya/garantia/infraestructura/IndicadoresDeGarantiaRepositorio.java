@@ -60,11 +60,11 @@ public class IndicadoresDeGarantiaRepositorio {
 
     /** De quienes eran los incumplimientos que el fondo cubrio (ADR-098). */
     public PersonasDetras personasCubiertas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        return PersonasDetras.contar(
+        return PersonasDetras.deImportes(
                 dsl,
                 DSL.resultQuery(
                         """
-                        SELECT r.usuario_id
+                        SELECT r.usuario_id, c.monto_cubierto
                           FROM garantia.cobertura_incumplimiento c
                           JOIN garantia.registro_incumplimiento r ON r.id = c.registro_id
                          WHERE c.aplicada_en IS NOT NULL AND c.estado NOT IN ('RECHAZADA', 'REVERSADA')
@@ -76,11 +76,11 @@ public class IndicadoresDeGarantiaRepositorio {
 
     /** Quienes devolvieron algo de lo que el fondo cubrio, sin lo que se revirtio dentro del periodo. */
     public PersonasDetras personasQueDevolvieron(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        return PersonasDetras.contar(
+        return PersonasDetras.deImportes(
                 dsl,
                 DSL.resultQuery(
                         """
-                        SELECT d.usuario_id
+                        SELECT d.usuario_id, a.monto
                           FROM garantia.abono_recuperacion a
                           JOIN garantia.deuda_participante d ON d.id = a.deuda_id
                          WHERE (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?

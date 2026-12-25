@@ -27,6 +27,9 @@ import org.junit.jupiter.api.BeforeEach;
 /** Lo que comparten las pruebas del ocultamiento: valores que llegan y lo que cada publico ve, con el rol real. */
 abstract class BaseDeOcultamiento extends BaseDeAuditoria {
 
+    /** Un margen con el que nadie domina. */
+    protected static final BigDecimal HOLGADO = new BigDecimal("300");
+
     protected static final AtomicInteger SECUENCIA = new AtomicInteger();
 
     protected final RegistroDeIndicadores registro = new RegistroDeIndicadores(
@@ -34,6 +37,7 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
             new IndicadorGuardadoRepositorio(),
             new IndicadorSinValorRepositorio(),
             new IndicadorPublicadoRepositorio(),
+            new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
             Reloj.delSistema());
 
     /** Cuando se calculo lo que llega; nulo: la ultima noche en que ese periodo se recalcula. */
@@ -51,7 +55,7 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
     }
 
     protected void llega(String periodo, String valor, String unidad, long personas) {
-        llega(periodo, valor, unidad, new Detras(personas, false), false);
+        llega(periodo, valor, unidad, new Detras(personas, false, HOLGADO), false);
     }
 
     protected void llega(String periodo, String valor, String unidad, Detras detras, boolean soloLibro) {

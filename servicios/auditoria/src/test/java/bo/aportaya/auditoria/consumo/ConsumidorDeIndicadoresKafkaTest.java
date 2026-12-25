@@ -73,7 +73,10 @@ class ConsumidorDeIndicadoresKafkaTest {
     @DisplayName("inválido: personas que no son un número, o «solo para el libro» mal escrito, se rechazan")
     void personasMalFormadas() {
         for (String mal : List.of(
-                "\"personas\":\"seis\"}", "\"personas\":6,\"soloLibro\":\"si\"}", "\"personas\":6,\"esSaldo\":1}")) {
+                "\"personas\":\"seis\"}",
+                "\"personas\":6,\"soloLibro\":\"si\"}",
+                "\"personas\":6,\"margen\":\"mucho\"}",
+                "\"personas\":6,\"esSaldo\":1}")) {
             assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leer(registro(BUENO.replace("}", "," + mal))))
                     .isInstanceOf(IllegalArgumentException.class);
         }
@@ -91,7 +94,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.valor()).isEqualByComparingTo(ejemplo.path("valor").asText());
         assertThat(e.unidad()).isEqualTo(ejemplo.path("unidad").asText());
         assertThat(e.casos()).isEqualTo(ejemplo.path("casos").asLong());
-        assertThat(e.detras()).isEqualTo(new Detras(6L, false));
+        assertThat(e.detras()).isEqualTo(new Detras(6L, false, new java.math.BigDecimal("180.25")));
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
         }

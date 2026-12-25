@@ -23,6 +23,7 @@
   "reconstruible": "booleano; ausente = false. true: si un recálculo da otro valor, auditoria guarda la corrección",
   "personas": "entero: personas (o grupos, si el indicador cuenta grupos) DISTINTAS que operaron en el período y a quienes no se les deshizo dentro de él; quien solo tuvo un reverso de otro mes no cuenta. En un saldo, quienes entraron en el período y siguen al cierre; en una tasa, el menor entre los que sí y los que no. Ausente = no se contaron, y con un mínimo declarado las áreas no lo ven",
   "esSaldo": "booleano; ausente = false. true: es una foto al cierre, el valor del año es el de su último mes",
+  "margen": "cadena decimal, solo en importes: lo que aportan todos menos los dos más grandes, en porcentaje del más grande. Ausente en un importe = no se midió, y las áreas no lo ven. Nunca sale de auditoria",
   "soloLibro": "booleano; ausente = false. true: combina saldos y lo ven solo los cargos que ya ven el libro"
  },
  "consumidorExige": [
@@ -45,6 +46,7 @@
   "reconstruible": true,
   "personas": 6,
   "esSaldo": false,
+  "margen": "180.25",
   "soloLibro": false
  },
  "garantias": [

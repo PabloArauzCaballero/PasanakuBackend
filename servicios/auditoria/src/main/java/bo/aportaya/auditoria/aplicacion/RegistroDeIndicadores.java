@@ -68,9 +68,9 @@ public class RegistroDeIndicadores {
             Detras detras,
             boolean soloLibro) {}
 
-    /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. */
-    public record Detras(Long total, boolean esSaldo) {
-        public static final Detras SIN_CONTAR = new Detras(null, false);
+    /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. {@code margen}, solo de un importe. */
+    public record Detras(Long total, boolean esSaldo, BigDecimal margen) {
+        public static final Detras SIN_CONTAR = new Detras(null, false, null);
     }
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
@@ -80,6 +80,7 @@ public class RegistroDeIndicadores {
     private final IndicadorGuardadoRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
     private final IndicadorPublicadoRepositorio publicados;
+    private final MargenMinimo margenMinimo;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
@@ -88,11 +89,13 @@ public class RegistroDeIndicadores {
             IndicadorGuardadoRepositorio indicadores,
             IndicadorSinValorRepositorio huecos,
             IndicadorPublicadoRepositorio publicados,
+            MargenMinimo margenMinimo,
             Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
         this.publicados = publicados;
+        this.margenMinimo = margenMinimo;
         this.reloj = reloj;
     }
 
@@ -119,6 +122,7 @@ public class RegistroDeIndicadores {
                     e.casos(),
                     e.detras().total(),
                     e.detras().esSaldo(),
+                    e.detras().margen(),
                     e.soloLibro(),
                     e.provisorio(),
                     e.calculadoEn());
@@ -151,7 +155,8 @@ public class RegistroDeIndicadores {
     private void publicar(DSLContext dsl, String codigo, OffsetDateTime calculadoEn) {
         LocalDate hoy = calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        publicados.publicarMeses(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
+        publicados.publicarMeses(
+                dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora, margenMinimo.porcentaje());
         publicados.publicarAnios(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
     }
 

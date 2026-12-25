@@ -2806,6 +2806,8 @@ COMMENT ON TABLE auditoria.indicador_kpi IS '[NEGOCIO] Los indicadores de negoci
 
 `casos` es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
 `unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
 
 `cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas. [SISTEMA] Esquema `auditoria`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `auditoria`.';
@@ -2823,6 +2825,7 @@ COMMENT ON COLUMN auditoria.indicador_kpi.variacion_periodo_anterior IS '[NEGOCI
 COMMENT ON COLUMN auditoria.indicador_kpi.provisorio IS '[NEGOCIO] Atributo que representa provisorio en el modelo de `indicador_kpi`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_kpi.casos IS '[NEGOCIO] Atributo que representa casos en el modelo de `indicador_kpi`. [SISTEMA] integer, opcional.';
 COMMENT ON COLUMN auditoria.indicador_kpi.personas IS '[NEGOCIO] Atributo que representa personas en el modelo de `indicador_kpi`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN auditoria.indicador_kpi.margen IS '[NEGOCIO] Atributo que representa margen en el modelo de `indicador_kpi`. [SISTEMA] decimal(8,2), opcional.';
 COMMENT ON COLUMN auditoria.indicador_kpi.es_saldo IS '[NEGOCIO] Indicador booleano que señala si saldo en `indicador_kpi`. [SISTEMA] boolean, obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN auditoria.indicador_kpi.solo_libro IS '[NEGOCIO] Atributo que representa solo libro en el modelo de `indicador_kpi`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_kpi.cantidad_correcciones IS '[NEGOCIO] Atributo que representa cantidad correcciones en el modelo de `indicador_kpi`. [SISTEMA] smallint, obligatoria (NOT NULL).';

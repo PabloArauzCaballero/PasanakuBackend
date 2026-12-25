@@ -59,25 +59,34 @@ public class PersonasDeGruposRepositorio {
     }
 
     /**
-     * Un saldo: las que tienen cupo en un grupo que arranco en el periodo. Quien toma el cupo de otro en un grupo que ya andaba no
-     * agrega nada al total, asi que no cuenta. El primer dia tampoco: el valor anterior es una foto tomada esa madrugada, y pudo
-     * incluir lo que arranco en las primeras horas.
+     * Un saldo: las que tienen cupo en un grupo que arranco en el periodo, y para el margen tambien todas las que tienen uno. Quien
+     * toma el cupo de otro en un grupo que ya andaba no agrega nada al total, asi que no cuenta. El primer dia tampoco: el valor
+     * anterior es una foto tomada esa madrugada, y pudo incluir lo que arranco en las primeras horas.
      */
     public PersonasDetras delVolumenComprometido(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
-        return PersonasDetras.contar(
-                        dsl,
-                        DSL.resultQuery(
-                                """
-                                SELECT p.usuario_id FROM grupos.participante p JOIN grupos.grupo g ON g.id = p.grupo_id
-                                  JOIN LATERAL (SELECT min(h.fecha_hora) AS cuando FROM grupos.historial_estado_grupo h
-                                                 WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
-                                 WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
-                                   AND (a.cuando AT TIME ZONE 'America/La_Paz')::date > ?
-                                   AND (a.cuando AT TIME ZONE 'America/La_Paz')::date <= ?
-                                """,
-                                moneda,
-                                desde,
-                                hasta))
-                .deUnSaldo();
+        return PersonasDetras.deUnSaldo(
+                comprometen(dsl, desde, hasta, moneda), comprometen(dsl, LocalDate.EPOCH, hasta, moneda));
+    }
+
+    /** Con {@code despuesDe} en el origen entran todas, tambien las de un grupo sin historial. */
+    private static PersonasDetras comprometen(DSLContext dsl, LocalDate despuesDe, LocalDate hasta, String moneda) {
+        return PersonasDetras.deImportes(
+                dsl,
+                DSL.resultQuery(
+                        """
+                        SELECT p.usuario_id, g.monto_aporte * (SELECT count(*) FROM grupos.cupo c WHERE c.participante_id = p.id)
+                                             * (SELECT count(*) FROM grupos.periodo pe WHERE pe.grupo_id = g.id
+                                                   AND pe.estado NOT IN ('LIQUIDADO', 'CERRADO', 'CANCELADO'))
+                          FROM grupos.participante p JOIN grupos.grupo g ON g.id = p.grupo_id
+                          JOIN LATERAL (SELECT COALESCE(min(h.fecha_hora), 'epoch'::timestamptz + interval '2 days') AS cuando
+                                          FROM grupos.historial_estado_grupo h
+                                         WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
+                         WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
+                           AND (a.cuando AT TIME ZONE 'America/La_Paz')::date > ?
+                           AND (a.cuando AT TIME ZONE 'America/La_Paz')::date <= ?
+                        """,
+                        moneda,
+                        despuesDe,
+                        hasta));
     }
 }
