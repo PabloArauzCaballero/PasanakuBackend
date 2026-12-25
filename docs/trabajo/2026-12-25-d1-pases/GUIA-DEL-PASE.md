@@ -1570,6 +1570,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   - **159**, elegir a la persona de la lista al transferir (#1138): solo si el pase trae #1153, que rechaza un nombre repetido.
   - **8**, el libro de asientos en el backoffice (#1076): solo si esa pantalla no entra en el pase.
   - **197**, el aviso de un reembolso cerrado por reversa: sin requisito.
+- **Reversar una cuota pagada por QR** (condición 201): si el pase no trae la 201, en TEST **nadie reversa cuotas pagadas por QR** hasta tenerla. Avisarles antes de abrir a quienes pueden pedir o autorizar un reverso.
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
 - **Código de retiro de un negocio atado al importe y al destino** (condición 108, #1113): `SOCIOS_RETIRO_EXIGIR_LIGADO=false` hasta que esté desplegado el portal nuevo de E9; ese día pasa a `true`.
 

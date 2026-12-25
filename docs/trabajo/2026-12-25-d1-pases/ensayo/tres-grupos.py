@@ -43,7 +43,8 @@ APROBADA = {'34': '#1098; choca con `dev`',
 SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B', '2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify',
             '27': 'asignar los roles', '41': 'mirar el permiso', '59': 'cargar las dos variables', '99': 'lanzar la corrida completa', '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'172': '#1159',
+ENVIADAS = {'201': 'E15, en curso; la revisan R1 y R7. Si no llega, la guía trae la restricción',
+            '172': '#1159',
             '135': '#1159',
             '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '58': 'sin rama encontrada; E10',

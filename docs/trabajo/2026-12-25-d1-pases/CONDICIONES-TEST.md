@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:10 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 19:12 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 37 |
 | 2. Aprobada, esperando CI y fusión | 30 |
-| 3. Todavía sin aprobar | 40: 34 en revisión, 1 en trabajo y 5 esperando al usuario |
+| 3. Todavía sin aprobar | 41: 35 en revisión, 1 en trabajo y 5 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **118** |
+| **Total** | **119** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -127,6 +127,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
 - **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
+- **201** · Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR (E15, en curso; la revisan R1 y R7. Si no llega, la guía trae la restricción)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

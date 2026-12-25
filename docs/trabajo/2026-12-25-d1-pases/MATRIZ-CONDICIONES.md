@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 203: 1 cerrada, 25 preparadas, 177 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 205: 1 cerrada, 25 preparadas, 179 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -212,6 +212,8 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | Abierta | No lo reproduje | E12 | TEST y producción |
 | 198 | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | Abierta | No lo reproduje | E17 | TEST |
 | 199 | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | Abierta | No lo reproduje | E17, con E12 | Producción |
+| 200 | Tesorería cierra una restitución pendiente como recuperada, acordada en pagos o asumida por la empresa (aprobado por el usuario), entre dos personas, con constancia y asiento; nunca se descuenta sola del saldo | Abierta | No lo reproduje | E11, con E6 | Producción |
+| 201 | Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR | Abierta | No lo reproduje | E15 (R1, R7) | TEST y producción |
 
 ## Fuera de la lista, y también frena
 
