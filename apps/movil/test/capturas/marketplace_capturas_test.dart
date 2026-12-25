@@ -3,6 +3,8 @@ library;
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/localizacion.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
@@ -18,6 +20,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../alianzas/doble_de_la_tienda.dart';
 import '../comun.dart';
+import '../comun_retiro.dart';
 import '../conversaciones/apoyo/api_falsa.dart';
 import '../conversaciones/apoyo/grabadora_falsa.dart';
 import '../conversaciones/apoyo/sinteticos.dart';
@@ -71,17 +74,31 @@ Map<String, dynamic> _oferta(
 
 Dio _doble({String escena = ''}) {
   final (:dio, :adaptador) = dioSimulado();
+  final procesando = escena == 'compra-PENDIENTE_RETENCION';
   final compra = miCompra(
     1,
-    estado: 'RETENIDA',
+    estado: procesando ? 'PENDIENTE_RETENCION' : 'RETENIDA',
     puedeCalificar: false,
-    puedeRetirar: true,
+    puedeRetirar: !procesando,
     venceEn: '2027-01-01T15:00:00Z',
     imagenUrl: _foto('almacen'),
     sucursal: sucursal(1),
+    reclamo: switch (escena) {
+      'reclamo' => reclamo(),
+      'reclamo-revision' => reclamo(miRespuestaEn: '2026-12-03T15:00:00Z'),
+      _ => null,
+    },
   );
-  void get(String ruta, Object cuerpo, {int estado = 200}) =>
-      adaptador.onGet(ruta, (s) => s.reply(estado, cuerpo));
+  void get(
+    String ruta,
+    Object cuerpo, {
+    int estado = 200,
+    Map<String, Object>? consulta,
+  }) => adaptador.onGet(
+    ruta,
+    (s) => s.reply(estado, cuerpo),
+    queryParameters: consulta,
+  );
   get('/publicidad/categorias', {
     'items': [
       for (final (i, (codigo, nombre)) in const [
@@ -120,12 +137,40 @@ Dio _doble({String escena = ''}) {
     '/publicidad/socios/$socioA/catalogo',
     pagina([for (var i = 0; i < 4; i++) _oferta(i)]),
   );
-  get('/publicidad/socios/$socioA/sucursales', {
-    'items': [
-      sucursal(1),
-      sucursal(2, nombre: 'Sucursal Sur', latitud: '-16.541000'),
-    ],
-  });
+  adaptador.onGet(
+    '/publicidad/socios/$socioA/sucursales',
+    (s) => escena == 'sin-sucursales'
+        ? s.reply(500, rechazo('AP-INT-01'))
+        : s.reply(200, {
+            'items': [
+              sucursal(1),
+              if (!escena.startsWith('compra-'))
+                sucursal(2, nombre: 'Sucursal Sur', latitud: '-16.541000'),
+            ],
+          }),
+  );
+  get(
+    '/billetera/cuentas/propia',
+    {'cuentaId': idDe(0xc01), 'moneda': 'BOB', 'estado': 'ACTIVA'},
+    consulta: {'moneda': 'BOB'},
+  );
+  adaptador
+    ..onPost(
+      '/billetera/compras/destino',
+      (s) => s.reply(200, {'destinoDeConfirmacion': 'destino-sintetico'}),
+      data: Matchers.any,
+    )
+    ..onPost(
+      '/publicidad/compras',
+      (s) => s.reply(201, {
+        'compraId': idDe(0x901),
+        'publicacionId': idDe(1),
+        'estado': escena.replaceFirst('compra-', ''),
+        'monto': {'monto': '85.00', 'moneda': 'BOB'},
+        'venceEn': null,
+      }),
+      data: Matchers.any,
+    );
   get('/publicidad/guardados', {
     'items': [
       for (var i = 0; i < 3; i++)
@@ -154,6 +199,7 @@ Dio _doble({String escena = ''}) {
     ),
     data: Matchers.any,
   );
+  conSegundoFactor(adaptador);
   return dio;
 }
 
@@ -176,6 +222,14 @@ Future<void> _montar(
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearAllTestValues);
   final sesion = await sesionActivaDePrueba();
+  final enDuda = ComprasEnDuda(
+    AlmacenEnMemoria(),
+    () async => 'persona-sintetica',
+    DateTime.now,
+  );
+  if (escena == 'compra-EN_DUDA') {
+    await enDuda.guardar(idDe(1), (clave: idDe(0xf01), contenido: 'otro|'));
+  }
   final api = ApiFalsa()
     ..conversacion = conversacionCon(nombre: 'Comercio sintético Uno');
   final enrutador = crearEnrutador(inicial: ruta, sesion: sesion);
@@ -186,6 +240,11 @@ Future<void> _montar(
       overrides: [
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         dioProvider.overrideWithValue(_doble(escena: escena)),
+        comprasEnDudaProvider.overrideWithValue(enDuda),
+        if (escena != 'confirmar')
+          confirmacionDeCompraProvider.overrideWithValue(
+            (_, _, _) async => 'evidencia-sintetica',
+          ),
         sesionProvider.overrideWithValue(sesion),
         apiDeConversacionesProvider.overrideWithValue(api),
         grabadoraDeAudioProvider.overrideWithValue(GrabadoraFalsa()),
@@ -276,6 +335,41 @@ void main() {
       (t) => tocar(t, 'tienda-comprar'),
     ),
     (
+      'compra-confirmar',
+      '/alianzas/tienda/${idDe(1)}',
+      'confirmar',
+      (t) async {
+        await tocar(t, 'tienda-comprar');
+        await t.ensureVisible(find.text('Sucursal Sur').last);
+        await _asentar(t);
+        await t.tap(find.text('Sucursal Sur').last);
+        await _asentar(t);
+        await t.ensureVisible(find.textContaining('Comprar por'));
+        await _asentar(t);
+        await t.tap(find.textContaining('Comprar por'));
+        await _asentar(t);
+      },
+    ),
+    for (final (nombre, escena) in [
+      ('compra-procesando', 'compra-PENDIENTE_RETENCION'),
+      ('compra-en-duda', 'compra-EN_DUDA'),
+      ('compra-rechazada', 'compra-RECHAZADA'),
+      ('compra-ya-cerrada', 'compra-LIBERADA'),
+      ('compra-sin-sucursales', 'sin-sucursales'),
+    ])
+      (
+        nombre,
+        '/alianzas/tienda/${idDe(1)}',
+        escena,
+        (t) async {
+          await tocar(t, 'tienda-comprar');
+          await t.ensureVisible(find.textContaining('Comprar por'));
+          await _asentar(t);
+          await t.tap(find.textContaining('Comprar por'));
+          await _asentar(t);
+        },
+      ),
+    (
       'chat',
       '/alianzas/tienda/${idDe(1)}',
       '',
@@ -297,6 +391,19 @@ void main() {
     ('guardados', '/alianzas/tienda/guardados', '', null),
     ('mis-compras', '/alianzas/tienda/mis-compras', '', null),
     ('mi-compra', '/alianzas/tienda/mis-compras/${idDe(0x901)}', '', null),
+    ('reclamo', '/alianzas/tienda/mis-compras/${idDe(0x901)}', 'reclamo', null),
+    (
+      'reclamo-revision',
+      '/alianzas/tienda/mis-compras/${idDe(0x901)}',
+      'reclamo-revision',
+      null,
+    ),
+    (
+      'reclamo-hoja',
+      '/alianzas/tienda/mis-compras/${idDe(0x901)}',
+      'reclamo',
+      (t) => tocar(t, 'reclamo-responder'),
+    ),
     (
       'codigo',
       '/alianzas/tienda/mis-compras/${idDe(0x901)}',

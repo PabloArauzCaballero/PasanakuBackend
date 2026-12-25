@@ -10,6 +10,7 @@ import 'dominio/compra.dart';
 import 'foto_de_la_oferta.dart';
 import 'textos_de_la_tienda.dart';
 import 'textos_de_mis_compras.dart';
+import 'textos_del_reclamo.dart';
 
 /// Una compra en un renglón: foto, en qué está (con texto, no solo color), qué, cuánto y a
 /// quién. Tocarla abre [alTocar]. La usan la lista y la cabecera del seguimiento.
@@ -64,8 +65,10 @@ class FilaDeMiCompra extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ChipEstado(
-                        texto: TextosDeMisCompras.estado(c.estado),
-                        tono: tonoDe(c.estado),
+                        texto: compra.conReclamo
+                            ? TextosDelReclamo.chip
+                            : TextosDeMisCompras.estado(c.estado),
+                        tono: compra.conReclamo ? Tono.aviso : tonoDe(c.estado),
                       ),
                       const SizedBox(height: Espacio.s1),
                       Text(

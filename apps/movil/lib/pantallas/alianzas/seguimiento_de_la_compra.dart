@@ -10,12 +10,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../conversaciones/boton_escribir_al_socio.dart';
+import 'aviso_del_reclamo.dart';
 import 'dominio/compra.dart';
 import 'fila_de_mi_compra.dart';
 import 'hoja_de_calificar.dart';
 import 'hoja_de_cancelar.dart';
 import 'hoja_del_codigo.dart';
 import 'pasos_de_la_compra.dart';
+import 'retomar_la_compra.dart';
 import 'rutas_de_la_tienda.dart';
 import 'sucursales_de_retiro.dart';
 import 'textos_de_la_tienda.dart';
@@ -50,6 +52,7 @@ class SeguimientoDeLaCompra extends StatelessWidget {
         ),
         Text(TextosDeMisCompras.compradaEl(_dia(b.creadaEn)), style: chico),
         aire,
+        AvisoDelReclamo(compra: c),
         switch (c.estado) {
           MiCompraEstadoEnum.RECHAZADA => const Alerta(
             titulo: TextosDeMisCompras.rechazadaDetalle,
@@ -60,7 +63,9 @@ class SeguimientoDeLaCompra extends StatelessWidget {
           ),
           _ => PasosDeLaCompra(compra: c),
         },
-        if (c.puedeRetirar && c.cancelable) ...[
+        if (c.estado == MiCompraEstadoEnum.PENDIENTE_RETENCION)
+          RetomarLaCompra(publicacionId: b.publicacionId),
+        if (c.puedeRetirar && c.apartada) ...[
           Boton(
             key: const ValueKey('compra-codigo'),
             texto: TextosDeMisCompras.mostrarCodigo,
@@ -70,7 +75,7 @@ class SeguimientoDeLaCompra extends StatelessWidget {
           ),
           aire,
         ],
-        if (sucursal != null && c.cancelable) ...[
+        if (sucursal != null && c.apartada) ...[
           Semantics(
             header: true,
             child: Text(

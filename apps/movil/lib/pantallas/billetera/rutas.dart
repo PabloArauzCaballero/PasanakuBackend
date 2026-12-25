@@ -1,13 +1,18 @@
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart';
 import '../../pantallas/billetera/pantalla_de_saldo.dart';
 import '../../pantallas/billetera/pantalla_extracto.dart';
+import '../../pantallas/billetera/pantalla_pagar_qr.dart';
 import '../../pantallas/billetera/pantalla_qr_de_recarga.dart';
 import '../../pantallas/billetera/pantalla_recargar.dart';
 import '../../pantallas/billetera/pantalla_retirar.dart';
 import '../../pantallas/billetera/pantalla_transferir.dart';
 import '../../pantallas/billetera/resolver_cuenta.dart';
+import '../../pantallas/billetera/seguimiento_de_retiro.dart';
 import '../../pantallas/billetera/textos.dart';
+import '../../pantallas/billetera/textos_de_retiro.dart';
+import '../pasanaku/pantalla_escanear.dart';
 
 /// Las rutas del dominio billetera. **Este archivo lo posee el carril M2**; el shell
 /// solo lo importa. Agregar una pantalla es agregar un archivo acá al lado y una
@@ -45,12 +50,28 @@ final List<RouteBase> rutasBilletera = [
     ),
   ),
   GoRoute(
+    path: rutaDeConfirmarPago,
+    name: 'billetera.confirmar-pago',
+    builder: (context, state) => const PantallaPagarQr(),
+  ),
+  GoRoute(
     path: '/billetera/retirar',
     name: 'billetera.retirar',
     builder: (context, state) => PantallaConCuenta(
       titulo: TextosBilletera.retirar,
       cuentaId: state.uri.queryParameters['cuenta'],
       construir: (id) => PantallaRetirar(cuentaId: id),
+    ),
+  ),
+  GoRoute(
+    path: '/billetera/retiros/:ordenId',
+    name: 'billetera.retiro',
+    builder: (context, state) => PantallaConCuenta(
+      titulo: TextosDeRetiro.seguimiento,
+      cuentaId: state.uri.queryParameters['cuenta'],
+      construir: (id) => PantallaDeSeguimientoDeRetiro(
+        retiro: (cuentaId: id, ordenId: state.pathParameters['ordenId']!),
+      ),
     ),
   ),
   GoRoute(
@@ -72,3 +93,11 @@ final List<RouteBase> rutasBilletera = [
     ),
   ),
 ];
+
+/// «Pagar» de Inicio: el mismo escáner de la barra, pidiendo el QR de un negocio. La monta
+/// `navegacion/rutas.dart` fuera de las pestañas.
+final RouteBase rutaDelEscanerDePago = GoRoute(
+  path: rutaDePagarConQr,
+  name: 'billetera.pagar',
+  builder: (context, state) => const PantallaEscanear(paraPagar: true),
+);

@@ -1,6 +1,7 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 
 import 'lectura_de_la_tienda.dart';
+import 'reclamo_de_entrega.dart';
 import 'sucursal.dart';
 
 /// Una compra propia: lo que da el contrato ([MiCompra]) más lo del retiro (publicidad 3.0.0).
@@ -11,6 +12,7 @@ class Compra {
     this.entregadaEn,
     this.puedeRetirar = false,
     this.sucursal,
+    this.reclamo,
   });
 
   factory Compra.desde(Json j) {
@@ -21,6 +23,7 @@ class Compra {
       entregadaEn: fecha(j['entregadaEn']),
       puedeRetirar: j['puedeRetirar'] == true,
       sucursal: sucursalDesde(j['sucursal']),
+      reclamo: reclamoDesde(j['reclamo']),
     );
   }
 
@@ -36,6 +39,9 @@ class Compra {
   /// Dónde se retira; `null` si se acuerda por mensaje.
   final SucursalDeRetiro? sucursal;
 
+  /// El reclamo del comercio por una entrega sin código, si lo hay.
+  final ReclamoDeEntrega? reclamo;
+
   String get id => base.compraId;
   MiCompraEstadoEnum get estado => base.estado;
 
@@ -48,6 +54,13 @@ class Compra {
   bool get calificable =>
       base.puedeCalificar && entregada && base.resenaId == null;
 
-  /// Se cancela solo mientras la plata está apartada (CU-139; después, AP-CU139-06).
-  bool get cancelable => estado == MiCompraEstadoEnum.RETENIDA;
+  bool get apartada => estado == MiCompraEstadoEnum.RETENIDA;
+  bool get conReclamo => reclamo?.vivo ?? false;
+
+  /// Soporte ya decidió y la plata todavía no se movió.
+  bool get aplicandoLaDecision => apartada && reclamo != null && !conReclamo;
+
+  /// Se cancela solo mientras la plata está apartada (CU-139; después, AP-CU139-06) y sin reclamo:
+  /// ahí decide soporte, y lo decidido ya no se cambia desde acá.
+  bool get cancelable => apartada && reclamo == null;
 }

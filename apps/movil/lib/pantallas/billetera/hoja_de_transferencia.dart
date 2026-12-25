@@ -18,6 +18,7 @@ Future<bool> confirmarTransferencia(
   required String destino,
   required String concepto,
   required EntradaTransferenciaDestinoTipoEnum tipo,
+  required String destinatario,
 }) async {
   final confirmo = await HojaDeConfirmacion.mostrar<bool>(
     context,
@@ -28,6 +29,7 @@ Future<bool> confirmarTransferencia(
         destino: destino,
         concepto: concepto,
         tipo: tipo,
+        destinatario: destinatario,
       ),
       textoConfirmar: TextosBilletera.confirmarTransferencia,
       onConfirmar: () => Navigator.of(context).pop(true),
@@ -43,11 +45,15 @@ class _Resumen extends StatelessWidget {
     required this.destino,
     required this.concepto,
     required this.tipo,
+    required this.destinatario,
   });
   final String monto;
   final String destino;
   final String concepto;
   final EntradaTransferenciaDestinoTipoEnum tipo;
+
+  /// La cuenta que recibe, enmascarada, como la dijo el servidor.
+  final String destinatario;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +69,10 @@ class _Resumen extends StatelessWidget {
         const SizedBox(height: Espacio.s4),
         ContactoDeTransferencia(destino: destino, tipo: tipo),
         const SizedBox(height: Espacio.s2),
+        FilaDeDato(
+          etiqueta: TextosBilletera.resumenCuentaQueRecibe,
+          valor: destinatario,
+        ),
         FilaDeDato(etiqueta: TextosBilletera.resumenConcepto, valor: concepto),
         const SizedBox(height: Espacio.s3),
         const Alerta(titulo: TextosBilletera.resumenAvisoTransferencia),
