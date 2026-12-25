@@ -90,23 +90,23 @@
 - QR con `com.google.zxing:core`, aprobado por la orquestadora; se justifica en ADR-097.
 
 ### H4.S1 — Servidor
-**CA:** sale del libro y no se emite si no cierra. **DoD:** pruebas abajo. **Estado:** EN CURSO
+**CA:** sale del libro y no se emite si no cierra. **DoD:** pruebas abajo. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Composición con saldo corrido, en día de La Paz | Mes vacío, 23:59 y 00:00, y 5000 movimientos cierran | `integrationTest --tests '*Extracto*'` | TODO |
-| H4.S1.M2 | PDF y CSV | Los totales del archivo son los del libro; un concepto con fórmula sale neutralizado | `test --tests '*Extracto*'` | TODO |
-| H4.S1.M3 | Código y comprobación pública | Uno inventado se rechaza; la respuesta no trae cuenta ni importes | `integrationTest --tests '*VerificarExtracto*'` | TODO |
-| H4.S1.M4 | Solo la persona; el backoffice, con motivo de una lista | Ajena, rechazo; con motivo, rastro de exportación | `webTest` y prueba con el rol real | TODO |
-| H4.S1.M5 | Registro inmutable de cada emisión (R-CTB-21) | La base rechaza una emisión sin formato, moneda o solicitante, y su edición | `integrationTest --tests '*CU15Rechazos*'` | TODO |
+| H4.S1.M1 | Composición con saldo corrido, en día de La Paz | Mes vacío, 23:59 y 00:00, y 5000 movimientos cierran | `integrationTest --tests '*Extracto*'` | HECHO |
+| H4.S1.M2 | PDF y CSV | Los totales del archivo son los del libro; un concepto con fórmula sale neutralizado | `test --tests '*Extracto*'` | HECHO |
+| H4.S1.M3 | Código y comprobación pública | Uno inventado se rechaza; la respuesta no trae cuenta ni importes | `integrationTest --tests '*VerificarExtracto*'` | HECHO |
+| H4.S1.M4 | Solo la persona; el backoffice, con motivo de una lista | Ajena, rechazo; con motivo, rastro de exportación | `webTest` y prueba con el rol real | HECHO |
+| H4.S1.M5 | Registro inmutable de cada emisión (R-CTB-21) | La base rechaza una emisión sin formato, moneda o solicitante, y su edición | `integrationTest --tests '*CU15Rechazos*'` | HECHO |
 
 ### H4.S2 — App y web
 **CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | App: elegir mes o rango, descargar y compartir | Cuatro estados resueltos | `flutter test` | TODO |
-| H4.S2.M2 | Página web para comprobar un extracto | Auténtico, alterado e inexistente se distinguen | pruebas de la web | TODO |
+| H4.S2.M1 | App: elegir mes o rango, descargar y compartir | Cuatro estados resueltos | `flutter test` | A MEDIAS |
+| H4.S2.M2 | Página web para comprobar un extracto | Auténtico, alterado e inexistente se distinguen | pruebas de la web | HECHO |
 | H4.S2.M3 | Backoffice: descargar el de otra persona con motivo | Sin motivo no se puede | `yarn test:front` | TODO |
 
 ## H5 — Reportes contables descargables

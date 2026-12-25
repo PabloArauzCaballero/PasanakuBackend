@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 31 — 9,7 %.**
+> **AVANCE: 9 / 28 — 32,1 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
@@ -12,6 +12,12 @@
 | H1.S1.M1 | #976, #991, #1006, #1007 y el libro de E11 compilan juntos | `testClasses` | PASS |
 | H1.S1.M2 | 15 asientos que proponen otros servicios, contra el plan real: 8 no entraban | `*CU24MatrizContableTest` | Ejecutado · `evidencia/matriz.txt` |
 | H1.S1.M3 | Matriz con huecos y dudas, entregada a la orquestadora y a R1 | mensajes | Entregada |
+| H4.S1.M1 | Extracto con saldo corrido: mes vacío, 23:59/00:00 y 5000 movimientos | `integrationTest --tests '*CU15*'` | PASS · `evidencia/extracto.txt` |
+| H4.S1.M2 | PDF y CSV; un concepto con fórmula sale neutralizado | mismo comando | PASS |
+| H4.S1.M3 | Código y comprobación pública sin datos de la persona | mismo comando y `webTest` | PASS |
+| H4.S1.M4 | Ajeno rechazado; con permiso y motivo, rastro | mismo comando, con el rol real | PASS |
+| H4.S1.M5 | Constancia inmutable y completa (R-CTB-21) | `rechaza por R-CTB-21` | PASS |
+| H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
 ## A medias
 Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ninguna está aprobada por R1 sobre su punta ni fusionada.
@@ -51,6 +57,18 @@ Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ni
 - Qué no anda: nada conocido.
 - Qué falta exactamente: revisión de R1. El caso en dólares no se ejecutó.
 - Dónde quedó: subida; peldaño `TESTED`.
+
+### H4.S2.M1 — Descargar desde la app (`-h11`, b597a1046)
+- Qué anda: elegir mes o fechas y descargar, con cada rechazo explicado; 1776 pruebas de la app y la compilación web en verde.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: compilar Android e iOS (el código nativo no se compiló acá) y probar en un teléfono.
+- Dónde quedó: subida, apilada sobre `-h8` y `-h10`.
+
+### Condición 67 — Asientos cruzados que se trababan (PR #1053)
+- Qué anda: 120 operaciones cruzadas con el rol real sin trabas; antes, «deadlock detected». R1 lo aprobó.
+- Qué no anda: una operación con dos asientos de cuentas distintas no está cubierta.
+- Qué falta exactamente: CI en verde y fusión.
+- Dónde quedó: punta 386df0122.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
