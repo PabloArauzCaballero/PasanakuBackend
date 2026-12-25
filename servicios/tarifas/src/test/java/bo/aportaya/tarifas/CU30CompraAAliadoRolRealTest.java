@@ -182,7 +182,7 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("limite: mientras cotiza, la reserva dura 30 segundos y no un día")
+    @DisplayName("reintento: mientras cotiza, la reserva dura 30 segundos y no un día")
     void plazoDeLaReserva() throws Exception {
         conComision();
         UUID retencion = UUID.randomUUID();
