@@ -13,6 +13,9 @@ export const ESTADO_DE_VENTA: Readonly<Record<string, Rotulo>> = {
   PAGO_FALLIDO: { texto: 'Pago fallido', tono: 'error', icono: 'advertencia' },
 }
 
+/** El pago de una venta ya entregada se devolvió: se dice en lugar del estado, que sigue siendo «pagada» en el contrato. */
+export const PAGO_REVERTIDO: Rotulo = { texto: 'Pago revertido', tono: 'error', icono: 'advertencia' }
+
 export const ESTADO_DE_PRODUCTO: Readonly<Record<string, Rotulo>> = {
   BORRADOR: { texto: 'Borrador', tono: 'neutro', icono: 'editar' },
   PUBLICADA: { texto: 'Publicado', tono: 'ok', icono: 'aprobar' },

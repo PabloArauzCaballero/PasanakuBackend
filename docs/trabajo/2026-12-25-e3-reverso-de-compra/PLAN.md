@@ -1,0 +1,34 @@
+# Plan — E3 · Una compra cuyo pago se reversó se ve como revertida
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `2026-12-25-e3-marketplace-servidor` (#977)
+- Resultado observable: cuando Operaciones reversa el pago de una compra ya entregada, el negocio la ve «Pago revertido» en Ventas y quien compró, en «Mis compras», en vez de seguir figurando como cobrada.
+- Kill-test: reversar el pago de una compra `PAGADA` y mirar Ventas: si sigue diciendo «Liberada», esto no está hecho.
+
+## Alcance
+- IN: consumir `nucleo_financiero.transaccion_reversada`, guardar la fecha, mostrarla en los dos contratos y en el portal, y el pacto.
+- OUT: los avisos (van con los eventos de compra), la pantalla de la app (E4), devolver stock, y quién asume la pérdida.
+- Ambigüedades registradas: ¿quién asume la pérdida si el negocio ya entregó, y puede reclamar? A confirmar con el usuario. Supuesto: solo se muestra.
+
+## Hallazgos
+- El evento ya existe. Para el pago a un aliado lleva `origenTipo = COMPRA_A_ALIADO` y `origenId` = la retención (`CU13PagarAlAliado`, `EventosDelReverso`).
+- Una compra pasa a `PAGADA` después de la entrega, y puede enterarse del pago más tarde que del reverso. Por eso se busca por la retención y no se exige `PAGADA`: el orden de llegada no importa.
+- El estado no cambia: un valor nuevo en el enumerado rompería a una app vieja. Se agrega `pagoRevertidoEn`.
+
+## H1 — La compra se ve como lo que es
+**CA:** Dada una compra pagada, cuando su pago se reversa, entonces el negocio y quien compró la ven revertida. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H1.S1 — Servidor y portal
+**CA:** ver H1. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Columna `pago_revertido_en` en el modelo | se aplica dos veces y la bóveda es coherente | `psql -f sql/aplicar.sql` ×2 y `verificar_boveda.py` → salida 0 | HECHO |
+| H1.S1.M2 | El consumidor la marca una vez, en cualquier orden | repetido o antes de `PAGADA`, una sola marca; el stock no vuelve | `integrationTest --tests '*CU139PagoRevertido*'` → verde | HECHO |
+| H1.S1.M3 | Ventas y «Mis compras» la devuelven | `pagoRevertidoEn` en los dos contratos | `webTest --tests '*Ventas*' --tests '*MisCompras*'` → verde | HECHO |
+| H1.S1.M4 | Pacto con núcleo | la prueba del consumidor sale del archivo | `integrationTest --tests '*CU139PagoRevertido*'` → verde | HECHO |
+| H1.S1.M5 | El portal dice «Pago revertido» | en 3 anchos y 2 temas, sin depender del color | `yarn test:e2e` y capturas miradas | HECHO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Se apoya en #977 sin fusionar | rehacer si cambia | rama aparte, sobre su punta |

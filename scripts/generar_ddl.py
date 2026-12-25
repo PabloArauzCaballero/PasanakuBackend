@@ -102,6 +102,8 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · E3 (CU-14, CU-139): cuando se reverso el pago. NULL en las de antes: no se registraba.
+    ("compra_a_aliado", "pago_revertido_en"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

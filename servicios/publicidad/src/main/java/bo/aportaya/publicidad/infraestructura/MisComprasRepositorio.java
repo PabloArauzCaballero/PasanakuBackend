@@ -25,7 +25,7 @@ public class MisComprasRepositorio {
                    pc.id AS pieza_id, CASE WHEN pc.tipo_recurso = 'IMAGEN' AND pc.estado_moderacion = 'APROBADA'
                                            THEN pc.url_recurso END AS recurso,
                    c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id, c.expira_en, c.entregada_en,
-                   c.sucursal_socio_id
+                   c.sucursal_socio_id, c.pago_revertido_en
               FROM publicidad.compra_a_aliado c
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
@@ -61,7 +61,8 @@ public class MisComprasRepositorio {
                 Optional.ofNullable(f.get("resena_id", UUID.class)),
                 Optional.ofNullable(f.get("expira_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("entregada_en", OffsetDateTime.class)),
-                Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)));
+                Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)),
+                Optional.ofNullable(f.get("pago_revertido_en", OffsetDateTime.class)));
     }
 
     public record MiCompra(
@@ -79,5 +80,6 @@ public class MisComprasRepositorio {
             Optional<UUID> resenaId,
             Optional<OffsetDateTime> venceEn,
             Optional<OffsetDateTime> entregadaEn,
-            Optional<UUID> sucursalId) {}
+            Optional<UUID> sucursalId,
+            Optional<OffsetDateTime> pagoRevertidoEn) {}
 }

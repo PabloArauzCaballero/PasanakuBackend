@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, signal, inject } from '@angular/core'
-import type { PaginaDeVentasDelSocio } from 'clientes/angular/publicidad'
+import type { PaginaDeVentasDelSocio, VentaDelSocio } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -14,7 +14,7 @@ import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de
 import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
-import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
+import { ESTADO_DE_VENTA, PAGO_REVERTIDO, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 import { SocioActivo } from '../../nucleo/socio-activo'
@@ -53,8 +53,10 @@ const FILTROS: Segmento[] = [
             @case ('creadaEn') { <ap-fecha [iso]="v.creadaEn" /> }
             @case ('titulo') { <span class="pila"><span class="ajusta">{{ v.titulo }}</span> @if (v.sucursal) { <span class="sub">Retira en {{ v.sucursal }}</span> }</span> }
             @case ('estado') {
-              <span class="pila"><ap-chip-estado [tono]="rotulo(v.estado).tono" [icono]="rotulo(v.estado).icono">{{ rotulo(v.estado).texto }}</ap-chip-estado>
-              @if (vencida(v)) { <span class="sub">Venció el plazo: el dinero vuelve al cliente.</span> }
+              <span class="pila">@let r = rotulo(v);
+              <ap-chip-estado [tono]="r.tono" [icono]="r.icono">{{ r.texto }}</ap-chip-estado>
+              @if (v.pagoRevertidoEn) { <span class="sub">Se descontó de tu billetera el <ap-fecha [iso]="v.pagoRevertidoEn" />. La entrega sigue registrada.</span> }
+              @else if (vencida(v)) { <span class="sub">Venció el plazo: el dinero vuelve al cliente.</span> }
               @else if (seEntrega(v) && v.venceEn) { <span class="sub">Entregá antes del <ap-fecha [iso]="v.venceEn" /></span> }
               @else if (v.estado === 'ENTREGA_CONFIRMADA') { <span class="sub">El pago se está completando.</span> }
               @if (entrega() && seEntrega(v)) { <ap-boton tamano="sm" variante="primario" icono="entrega" (pulsado)="entregar(v)">Confirmar entrega<span class="oculto"> de {{ v.titulo }}</span></ap-boton> }</span>
@@ -66,7 +68,7 @@ const FILTROS: Segmento[] = [
         </ng-template>
       </ap-tabla-de-datos>
       <ap-ver-mas texto="Ver más ventas" [hayMas]="mas.hayMas()" [cargando]="mas.cargando()" [error]="mas.error()" (pedir)="mas.cargar()" />
-      <ap-nota-de-vista etiqueta="Qué significa cada estado">«Pago retenido»: el cliente pagó y el dinero se libera cuando confirmás la entrega con su código; si vence el plazo, vuelve al cliente. «Liberada»: ya está en tu billetera.</ap-nota-de-vista>
+      <ap-nota-de-vista etiqueta="Qué significa cada estado">«Pago retenido»: el cliente pagó y el dinero se libera cuando confirmás la entrega con su código; si vence el plazo, vuelve al cliente. «Liberada»: ya está en tu billetera. «Pago revertido»: ese pago se devolvió al cliente después de la entrega.</ap-nota-de-vista>
     </ap-estado-de-pantalla>
     <ap-confirmacion-de-entrega [venta]="elegida()" [(abierto)]="confirmando" (confirmada)="alConfirmar($event)" />
   `,
@@ -87,7 +89,7 @@ export class VistaDeVentas {
   protected readonly filas = this.mas.items
   protected readonly sinVentas = (p: Pagina): boolean => p.items.length === 0
   protected readonly porId = (v: Venta): string => v.compraId
-  protected readonly rotulo = (e: string) => rotuloDe(ESTADO_DE_VENTA, e)
+  protected readonly rotulo = (v: Plano<VentaDelSocio>) => (v.pagoRevertidoEn ? PAGO_REVERTIDO : rotuloDe(ESTADO_DE_VENTA, v.estado))
   protected readonly mensajeVacio = computed(() =>
     this.estado()
       ? 'No hay ventas en este estado. Elegí «Todas» para ver el resto.'

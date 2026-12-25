@@ -179,6 +179,10 @@ Dada una compra sin la confirmación con segundo factor
 Cuando llega a núcleo, que es quien sabe si la exige
 Entonces publicidad pasa su respuesta
 
+Dada una compra ya pagada al negocio
+Cuando su pago se reversa
+Entonces el negocio y quien compró la ven revertida, y el stock no vuelve
+
 Dada una sucursal inactiva o de otro negocio
 Cuando alguien compra para retirar ahí
 Entonces recibe AP-CU139-11 y no se reserva stock ni saldo

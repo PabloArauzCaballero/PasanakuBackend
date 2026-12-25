@@ -23,7 +23,7 @@ Las **38 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[conjunto_anuncios]] | 10 | 3 | 1 |
 | [[pieza_creativa]] | 8 | 1 | 4 |
 | [[publicacion_comercial]] | 13 | 3 | 5 |
-| [[compra_a_aliado]] | 21 | 5 | 4 |
+| [[compra_a_aliado]] | 22 | 5 | 4 |
 | [[sucursal_socio]] | 13 | 1 | 1 |
 | [[publicacion_imagen]] | 7 | 2 | 0 |
 | [[publicacion_guardada]] | 5 | 2 | 0 |

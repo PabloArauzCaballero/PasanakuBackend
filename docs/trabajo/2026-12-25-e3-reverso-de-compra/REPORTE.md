@@ -1,0 +1,49 @@
+# Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
+
+> **AVANCE: 5 / 5 — 100,0 %.**
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
+- Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | `pago_revertido_en` en el modelo; el esquema se aplica dos veces | `psql -f sql/aplicar.sql` ×2, `verificar_boveda.py` | PASS, salida 0 |
+| H1.S1.M2 | El reverso marca la compra una vez, llegue antes o después de conocerse el pago; el stock no vuelve | `integrationTest --tests '*CU139PagoRevertido*'` | PASS, con el rol real de la base |
+| H1.S1.M3 | Ventas y «Mis compras» devuelven `pagoRevertidoEn` (contrato 4.1.0, solo agrega) | `webTest` | PASS |
+| H1.S1.M4 | Pacto `nucleo-financiero-publicidad-transaccion-reversada`, lado consumidor | la misma prueba, que lee el archivo | PASS |
+| H1.S1.M5 | El portal dice «Pago revertido», con texto e ícono | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna dentro de este plan
+
+## Evidencia
+```text
+publicidad: integrationTest 364 · webTest 179 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+portal: 157 passed (Vitest) · 60 passed (Playwright)
+aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
+```
+- Artifact de capturas: `portal-socios-capturas`, del CI, cuando haya PR.
+
+### Dinero (regla 91.6)
+Este cambio no mueve dinero: el contra-asiento lo hace núcleo (CU-14). Idempotencia: el mismo evento dos veces no se procesa de nuevo, y otro
+evento del mismo reverso conserva la primera fecha.
+
+## No cubierto
+- Un reverso de núcleo real pasando por Kafka, y el lado productor del pacto (E1).
+- La pantalla de la app (E4) y los avisos a las dos partes (con los eventos de compra, E12).
+
+## Desvíos del plan
+ninguno
+
+## Riesgos residuales y deuda
+- El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
+- `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
+
+## Decisiones y ambigüedades
+| Pregunta para el usuario | Supuesto tomado |
+|---|---|
+| Si se reversa el pago de algo ya entregado, ¿quién asume la pérdida y puede reclamar el negocio? | Solo se muestra: hoy la pérdida queda del lado del negocio |

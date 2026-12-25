@@ -4856,7 +4856,8 @@ COMMENT ON TABLE publicidad.compra_a_aliado IS '[NEGOCIO] la compra de una ofert
 
 - `sucursal_socio_id`: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).
 - `entregada_en`: cuándo se confirmó la entrega con el código.
-- `entregada_por`: qué usuario del negocio la confirmó. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `entregada_por`: qué usuario del negocio la confirmó.
+- `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.compra_a_aliado.publicacion_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `publicacion_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `publicacion_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
@@ -4878,6 +4879,7 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_por IS '[NEGOCIO] qué us
 COMMENT ON COLUMN publicidad.compra_a_aliado.cancelacion_pedida_en IS '[NEGOCIO] Marca temporal o fecha de cancelacion pedida en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS '[NEGOCIO] Atributo que representa intentos de cierre en el modelo de `compra_a_aliado`. [SISTEMA] integer, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS '[NEGOCIO] Marca temporal o fecha de proximo intento en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.pago_revertido_en IS '[NEGOCIO] cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.sucursal_socio IS '[NEGOCIO] un local de un negocio verificado, con dirección, ubicación, horario y estado.
 
 **Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.. sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`, porque sus compras la siguen nombrando (R-PUB-17).

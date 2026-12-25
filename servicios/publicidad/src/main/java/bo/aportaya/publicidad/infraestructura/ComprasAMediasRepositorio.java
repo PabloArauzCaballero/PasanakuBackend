@@ -4,6 +4,7 @@ import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -73,6 +74,23 @@ public final class ComprasAMediasRepositorio {
                         ahora,
                         compraId)
                 == 1;
+    }
+
+    /**
+     * Anota que el pago de la compra de esa retencion se reverso. No exige {@code PAGADA}: publicidad puede enterarse del
+     * pago despues que del reverso. Ni el estado ni el stock cambian: el producto se entrego. Repetirlo conserva la primera.
+     */
+    public Optional<UUID> pagoRevertido(DSLContext dsl, UUID retencionId, OffsetDateTime ahora) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET pago_revertido_en = COALESCE(pago_revertido_en, ?::timestamptz), actualizada_en = ?::timestamptz
+                         WHERE retencion_id = ?::uuid RETURNING id
+                        """,
+                        ahora,
+                        ahora,
+                        retencionId))
+                .map(f -> f.get("id", UUID.class));
     }
 
     /** Deja escrito que quien compro la cancelo: desde aca la entrega no se confirma. Repetirlo conserva el primero. */

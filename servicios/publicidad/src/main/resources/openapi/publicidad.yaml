@@ -101,7 +101,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 4.1.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -3568,6 +3568,7 @@ components:
         resenaId: { type: [string, 'null'], format: uuid }
         venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando el saldo queda apartado' }
         entregadaEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · cuando se confirmo la entrega' }
+        pagoRevertidoEn: { type: [string, 'null'], format: date-time, description: '4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso' }
         puedeRetirar: { type: boolean, description: '4.0.0 · si corresponde ofrecer «Mostrar codigo»; el servidor re-verifica' }
         sucursal:
           description: '4.0.0 · donde se retira; null si no se eligio.'
@@ -4173,6 +4174,7 @@ components:
         creadaEn: { type: string, format: date-time }
         entregadaEn: { type: [string, 'null'], format: date-time }
         venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando se puede confirmar la entrega' }
+        pagoRevertidoEn: { type: [string, 'null'], format: date-time, description: '4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso' }
         sucursal: { type: [string, 'null'], description: '4.0.0 · nombre de la sucursal elegida para retirar' }
     PaginaDeVentasDelSocio:
       type: object

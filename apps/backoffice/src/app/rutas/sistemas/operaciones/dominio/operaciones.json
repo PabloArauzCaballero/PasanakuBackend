@@ -77386,6 +77386,13 @@
           "descripcion": "4.0.0 · hasta cuando se puede confirmar la entrega"
         },
         {
+          "nombre": "pagoRevertidoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso"
+        },
+        {
           "nombre": "sucursal",
           "tipo": [
             "string",
@@ -77413,6 +77420,7 @@
       "creadaEn": "2026-10-20T14:30:00Z",
       "entregadaEn": "2026-10-20T14:30:00Z",
       "venceEn": "2026-10-20T14:30:00Z",
+      "pagoRevertidoEn": "2026-10-20T14:30:00Z",
       "sucursal": "valor"
     },
     "decisiones": [
