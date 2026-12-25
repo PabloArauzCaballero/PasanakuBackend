@@ -164,8 +164,7 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName(
-            "compensa · el freno se mira antes de cada envío, también al reintentar: no se manda hasta liberarlo")
+    @DisplayName("compensa · el freno se mira antes de cada envío, también al reintentar: no se manda hasta liberarlo")
     void alReintentar() {
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();

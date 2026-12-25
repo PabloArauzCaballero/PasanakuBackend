@@ -36,7 +36,8 @@ public interface ContratoDelBancoPagador {
     }
 
     private Respuesta loQueSabe(Salida s) {
-        return banco().consultar(s.clave()).orElseThrow();
+        UUID operacionId = s.clave();
+        return banco().consultar(operacionId).orElseThrow();
     }
 
     @Test
@@ -67,7 +68,9 @@ public interface ContratoDelBancoPagador {
         int antes = operaciones();
         Salida s = salida("120.50");
         if (pierdeLaProximaRespuesta()) {
-            assertThat(intentar(s)).as("sin respuesta se avisa: no se da por hecho").isPresent();
+            assertThat(intentar(s))
+                    .as("sin respuesta se avisa: no se da por hecho")
+                    .isPresent();
         } else {
             banco().pedir(s);
         }
@@ -79,7 +82,8 @@ public interface ContratoDelBancoPagador {
     }
 
     @Test
-    @DisplayName("contrato · rechazo tardio: primero en curso, despues rechazada con motivo; repetir el pedido no la revive")
+    @DisplayName(
+            "contrato · rechazo tardio: primero en curso, despues rechazada con motivo; repetir el pedido no la revive")
     default void rechazoTardio() throws Exception {
         Salida s = salida("80.00");
         banco().pedir(s);

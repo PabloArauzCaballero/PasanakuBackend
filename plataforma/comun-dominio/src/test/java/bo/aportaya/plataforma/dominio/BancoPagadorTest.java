@@ -40,7 +40,8 @@ class BancoPagadorTest {
     }
 
     @Test
-    @DisplayName("rechaza un estado sin lo que le corresponde: pagada sin fecha, rechazada sin motivo, en curso con cualquiera")
+    @DisplayName(
+            "rechaza un estado sin lo que le corresponde: pagada sin fecha, rechazada sin motivo, en curso con cualquiera")
     void coherencia() {
         var ahora = Optional.of(OffsetDateTime.now());
         var motivo = Optional.of(MotivoDeRechazo.SIN_EXPLICAR);

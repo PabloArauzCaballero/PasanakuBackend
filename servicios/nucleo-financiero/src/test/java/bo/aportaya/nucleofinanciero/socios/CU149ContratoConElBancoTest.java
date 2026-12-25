@@ -9,7 +9,8 @@ import java.util.UUID;
 /** El retiro de un negocio cumple el contrato con el banco (condicion 175). */
 class CU149ContratoConElBancoTest extends BaseDeRetiroDeSocio implements ContratoDeQuienPagaPorBanco {
 
-    private final BancoDeEnsayo banco = new BancoDeEnsayo(clave -> escrito(clave).enCamino());
+    private final BancoDeEnsayo banco =
+            new BancoDeEnsayo(clave -> escrito(clave).enCamino());
 
     @Override
     public BancoDeEnsayo banco() {
@@ -17,7 +18,7 @@ class CU149ContratoConElBancoTest extends BaseDeRetiroDeSocio implements Contrat
     }
 
     @Override
-    public UUID preparar() {
+    public UUID unPedido() {
         cuentaLista();
         return retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
     }

@@ -31,7 +31,6 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.math.BigDecimal;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;

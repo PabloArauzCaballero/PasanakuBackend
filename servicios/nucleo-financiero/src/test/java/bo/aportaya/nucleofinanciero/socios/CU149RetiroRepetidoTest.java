@@ -53,10 +53,9 @@ class CU149RetiroRepetidoTest extends BaseDeRetiroDeSocio {
             assertThat(otra).isEqualTo(primero);
         }
         assertThat(ordenes()).isEqualTo(1);
-        assertThatThrownBy(() -> retirar("100.01", clave))
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-13"));
+        assertThatThrownBy(() -> retirar("100.01", clave)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU11-13"));
     }
 
     @Test
@@ -81,9 +80,8 @@ class CU149RetiroRepetidoTest extends BaseDeRetiroDeSocio {
         retirar("100.00", clave);
         socio = UUID.randomUUID();
 
-        assertThatThrownBy(() -> retirar("100.00", clave))
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-01"));
+        assertThatThrownBy(() -> retirar("100.00", clave)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU11-01"));
     }
 }

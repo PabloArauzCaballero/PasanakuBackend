@@ -228,8 +228,8 @@ class ProveedorSimuladoHostilTest {
         assertThatThrownBy(() -> recargas.consultar(referencia))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .isNotInstanceOf(DiscrepanciaDelProveedor.class);
-        assertThatThrownBy(() -> retiros.pedir(
-                        new Salida(referencia, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID())))
+        assertThatThrownBy(
+                        () -> retiros.pedir(new Salida(referencia, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .isNotInstanceOf(DiscrepanciaDelProveedor.class);
     }

@@ -63,7 +63,9 @@ class ArranqueProduccionTest {
         @Test
         void arrancaConSegundoFactorStepUp() {
             assertThat(segundoFactor).isInstanceOf(SegundoFactorStepUp.class);
-            assertThat(banco.habilitado()).as("sin banco contratado no se acepta ni se manda un retiro").isFalse();
+            assertThat(banco.habilitado())
+                    .as("sin banco contratado no se acepta ni se manda un retiro")
+                    .isFalse();
         }
     }
 

@@ -63,7 +63,8 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
     synchronized void resuelve(UUID referencia, String estado) {
         var anterior = operaciones.get(referencia);
         operaciones.put(
-                referencia, confirmacion(referencia, anterior.importe(), estado, UUID.fromString(anterior.referenciaDelBanco())));
+                referencia,
+                confirmacion(referencia, anterior.importe(), estado, UUID.fromString(anterior.referenciaDelBanco())));
     }
 
     synchronized void dice(UUID referencia, String monto, String estado) {
@@ -93,8 +94,7 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
                         Optional.of(MotivoDeRechazo.SIN_EXPLICAR),
                         Optional.empty());
             default ->
-                new Respuesta(
-                        ref, transaccion.toString(), monto, Estado.EN_CURSO, Optional.empty(), Optional.empty());
+                new Respuesta(ref, transaccion.toString(), monto, Estado.EN_CURSO, Optional.empty(), Optional.empty());
         };
     }
 }

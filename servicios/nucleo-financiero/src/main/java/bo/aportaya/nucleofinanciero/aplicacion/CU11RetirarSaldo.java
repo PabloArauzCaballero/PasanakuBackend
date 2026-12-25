@@ -1,14 +1,11 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import io.micrometer.core.instrument.Counter;
@@ -183,5 +180,4 @@ public class CU11RetirarSaldo {
     public record SalidaPago(UUID ordenRetiroId, UUID transaccionId, Dinero saldoDespues) {}
 
     public record SalidaRechazo(UUID ordenRetiroId, String motivo, Dinero saldoDespues) {}
-
 }

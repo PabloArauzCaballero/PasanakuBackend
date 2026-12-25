@@ -10,7 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 /** El retiro de una persona cumple el contrato con el banco (condicion 175), con PostgreSQL y los casos de uso reales. */
 class CU11ContratoConElBancoTest extends BaseDeBilletera implements ContratoDeQuienPagaPorBanco {
 
-    private final BancoDeEnsayo banco = new BancoDeEnsayo(clave -> escrito(clave).enCamino());
+    private final BancoDeEnsayo banco =
+            new BancoDeEnsayo(clave -> escrito(clave).enCamino());
     private final RetirosConProveedor flujo = FlujosDePrueba.retiros(new BancoContratado(banco));
     private EscenarioDeRetiro e;
 
@@ -30,7 +31,7 @@ class CU11ContratoConElBancoTest extends BaseDeBilletera implements ContratoDeQu
     }
 
     @Override
-    public UUID preparar() {
+    public UUID unPedido() {
         return e.solicitar("banco-" + UUID.randomUUID(), "400.00", "5.00").ordenRetiroId();
     }
 

@@ -50,7 +50,8 @@ public interface BancoPagador {
         public Respuesta {
             Objects.requireNonNull(clave, "clave");
             Objects.requireNonNull(importe, "importe");
-            if ((estado == Estado.RECHAZADA) != motivo.isPresent() || (estado == Estado.PAGADA) != pagadaEn.isPresent()) {
+            if ((estado == Estado.RECHAZADA) != motivo.isPresent()
+                    || (estado == Estado.PAGADA) != pagadaEn.isPresent()) {
                 throw new IllegalArgumentException("El estado del banco no trae lo que le corresponde");
             }
         }

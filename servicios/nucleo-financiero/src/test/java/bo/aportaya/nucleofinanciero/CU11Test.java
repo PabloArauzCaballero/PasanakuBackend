@@ -99,8 +99,8 @@ class CU11Test extends BaseDeBilletera {
                 .isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION'"))
                 .isZero();
-        assertThat(transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId())))
-                .isTrue();
+        Boolean enCamino = transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId()));
+        assertThat(enCamino).isTrue();
     }
 
     @Test

@@ -38,8 +38,8 @@ public class RetirosProveedorSimulado implements ProveedorDeRetiros {
     }
 
     @Override
-    public Optional<Respuesta> consultar(UUID clave) {
-        return cliente.consultar(clave).map(r -> {
+    public Optional<Respuesta> consultar(UUID operacionId) {
+        return cliente.consultar(operacionId).map(r -> {
             Estado estado =
                     switch (r.estado()) {
                         case "CONFIRMADO" -> Estado.PAGADA;

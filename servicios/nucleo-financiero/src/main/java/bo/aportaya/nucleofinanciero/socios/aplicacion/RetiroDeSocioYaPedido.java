@@ -41,24 +41,26 @@ final class RetiroDeSocioYaPedido {
 
     /** Espera a la que se este pidiendo con esa clave. Quien llama exige el permiso de verlo antes de mostrarlo. */
     Optional<Hecho> buscar(UUID socioId, Dinero monto, String clave, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> {
-            cuentas.deSocio(dsl, socioId, monto.moneda())
-                    .ifPresent(cuenta -> ordenes.bloquearIdempotencia(dsl, cuenta, clave));
-            return libro.retiroConClave(dsl, socioId, clave)
-                    .flatMap(id -> ordenes.ver(dsl, id))
-                    .map(orden -> new Hecho(
-                            orden.cuentaId(),
-                            orden.solicitado(),
-                            new CU11RetirarSaldo.SalidaRetiro(
-                                    orden.id(),
-                                    orden.estado(),
-                                    orden.costo(),
-                                    orden.neto(),
-                                    orden.retencionId().orElse(null)),
-                            destinos.porId(dsl, orden.instrumentoDestinoId())
-                                    .orElseThrow()
-                                    .enmascarado()));
-        }));
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    cuentas.deSocio(dsl, socioId, monto.moneda())
+                            .ifPresent(cuenta -> ordenes.bloquearIdempotencia(dsl, cuenta, clave));
+                    return libro.retiroConClave(dsl, socioId, clave)
+                            .flatMap(id -> ordenes.ver(dsl, id))
+                            .map(orden -> new Hecho(
+                                    orden.cuentaId(),
+                                    orden.solicitado(),
+                                    new CU11RetirarSaldo.SalidaRetiro(
+                                            orden.id(),
+                                            orden.estado(),
+                                            orden.costo(),
+                                            orden.neto(),
+                                            orden.retencionId().orElse(null)),
+                                    destinos.porId(dsl, orden.instrumentoDestinoId())
+                                            .orElseThrow()
+                                            .enmascarado()));
+                }));
     }
 
     /** @param destino la cuenta a la que se pidio, aunque hoy el negocio tenga otra. */
@@ -66,8 +68,7 @@ final class RetiroDeSocioYaPedido {
 
         void exigirMismoImporte(Dinero pedido) {
             if (!monto.equals(pedido)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(11, 13), "La clave de idempotencia ya identifica otro retiro.");
+                throw new ErrorDeNegocio(CodigoError.de(11, 13), "La clave de idempotencia ya identifica otro retiro.");
             }
         }
     }
