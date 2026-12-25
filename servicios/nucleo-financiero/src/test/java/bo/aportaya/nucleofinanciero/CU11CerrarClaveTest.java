@@ -224,4 +224,28 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
                         UUID.fromString(orden)))
                 .hasMessageContaining("R-BIL-58");
     }
+
+    private static final String MARCA =
+            """
+            INSERT INTO nucleo_financiero.clave_cerrada (recurso, alcance, clave_idempotencia, cerrada_por, cerrada_en)
+            VALUES ('orden_retiro', '%s', '%s', '%s', now())""";
+    private static final String COPIA =
+            """
+            INSERT INTO nucleo_financiero.orden_retiro
+            SELECT (jsonb_populate_record(o, jsonb_build_object('id', gen_random_uuid(), 'clave_idempotencia', '%s',
+                    'retencion_id', NULL, 'transaccion_id', NULL, 'referencia_proveedor', NULL))).*
+              FROM nucleo_financiero.orden_retiro o WHERE o.id = '%s'""";
+
+    @Test
+    @DisplayName("concurrencia · por un camino que no tome el candado del servicio, la base sola decide: el segundo espera y no entra")
+    void laBaseDecideSola() throws Exception {
+        String orden = retirar(UUID.randomUUID()).json().path("ordenRetiroId").asText();
+        for (boolean primeroCierra : new boolean[] {true, false}) {
+            UUID cual = UUID.randomUUID();
+            String marca = MARCA.formatted(billetera, cual, persona);
+            String copia = COPIA.formatted(cual, orden);
+            assertThat(CarreraEnLaBase.elSegundoEspera(primeroCierra ? marca : copia, primeroCierra ? copia : marca))
+                    .contains("R-BIL-58");
+        }
+    }
 }

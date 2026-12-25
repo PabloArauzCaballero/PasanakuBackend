@@ -12,7 +12,7 @@
 
 ## Diseño
 1. Cerrar toma **el mismo candado** que la operación. Si la encuentra hecha, la devuelve. Si no, anota la clave como cerrada. La carrera la decide la base, y cerrar nunca gana sobre algo ya hecho.
-2. Toda operación mira esa marca con el candado tomado: cerrada, 409 `AP-CU00-05`, definitivo. Además un disparador lo impide en la base, por si algún camino no pasara por ahí (R-BIL-58; en `aportes`, R-BIL-59).
+2. Toda operación mira esa marca con el candado tomado: cerrada, 409 `AP-CU00-05`, definitivo. Además lo decide la base sola: los disparadores de las dos puntas toman un mismo candado antes de mirar, así que ningún camino que olvide el del servicio deja una clave cerrada **y** hecha (R-BIL-58; en `aportes`, R-BIL-59).
 3. Si el candado está ocupado, la operación está corriendo: 409 `AP-CU00-02`, y se pregunta de nuevo. No espera.
 4. Preguntar cierra. La app recién pregunta pasados 60 segundos.
 5. `HECHA` quiere decir que existió: con `estado` RECHAZADA o REVERSADA la plata volvió. Trae importe y moneda del servidor.

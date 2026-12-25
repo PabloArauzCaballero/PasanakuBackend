@@ -3919,8 +3919,10 @@ CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
 -- R-BIL-58 · una clave cerrada no se usa: «no se hizo y ya no se va a hacer» es definitivo
 --
 -- Quien no recibio respuesta pregunta por su clave. Si la operacion no esta, se cierra, y el pedido demorado que llegue despues no
--- entra. La carrera la decide el candado consultivo que toman las dos puntas (BloqueoDeIdempotencia); el disparador cubre
--- cualquier camino que no lo tomara. Al reves tambien: no se cierra la clave de algo que ya existe.
+-- entra. Al reves tambien: no se cierra la clave de algo que ya existe.
+--
+-- La carrera la decide la base: los dos disparadores toman el mismo candado antes de mirar, asi el segundo espera al primero y ve lo
+-- que dejo. Sin eso, dos transacciones a la vez no se ven y quedaria cerrada y hecha. No depende de que el servicio tome el suyo.
 --
 -- Las funciones corren con los permisos de quien escribe, a proposito: la marca la ve cualquiera, y se cierra como sistema, que ve
 -- las operaciones. Con los del dueno de la tabla, uno que no fuera superusuario no veria nada y dejaria pasar.
@@ -3943,6 +3945,7 @@ BEGIN
   ELSE
     v_alcance := COALESCE(NEW.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)::text || '|' || NEW.origen_tipo;
   END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-58', TG_TABLE_NAME, v_alcance, NEW.clave_idempotencia), 0));
   IF EXISTS (SELECT 1 FROM nucleo_financiero.clave_cerrada c
               WHERE c.recurso = TG_TABLE_NAME AND c.alcance = v_alcance AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-BIL-58: esa clave se cerro, la operacion ya no se hace' USING ERRCODE = 'check_violation';
@@ -3961,6 +3964,7 @@ CREATE TRIGGER tg_transaccion_clave_abierta
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar() RETURNS trigger AS $$
 DECLARE v_hecha BOOLEAN;
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-58', NEW.recurso, NEW.alcance, NEW.clave_idempotencia), 0));
   IF NEW.recurso = 'orden_retiro' THEN
     v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.orden_retiro o
                         WHERE o.cuenta_billetera_id = NEW.alcance::uuid AND o.clave_idempotencia = NEW.clave_idempotencia);
@@ -3980,8 +3984,7 @@ CREATE TRIGGER tg_clave_cerrada_sin_usar
   BEFORE INSERT ON clave_cerrada
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
 
--- R-BIL-59 · lo mismo que R-BIL-58, para el pago de una cuota. La carrera la decide el bloqueo de la obligacion, que toman las dos
--- puntas; el disparador cubre cualquier camino que no lo tomara.
+-- R-BIL-59 · lo mismo que R-BIL-58, para el pago de una cuota, con el mismo candado en los dos disparadores.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_de_pago_cerrada ON clave_de_pago_cerrada (obligacion_id, clave_idempotencia);
 ALTER TABLE clave_de_pago_cerrada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clave_de_pago_cerrada FORCE ROW LEVEL SECURITY;
@@ -3994,6 +3997,7 @@ CREATE POLICY pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada
 
 CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_abierta() RETURNS trigger AS $$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-59', NEW.obligacion_id, NEW.clave_idempotencia), 0));
   IF EXISTS (SELECT 1 FROM aportes.clave_de_pago_cerrada c
               WHERE c.obligacion_id = NEW.obligacion_id AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-BIL-59: esa clave se cerro, el pago ya no se hace' USING ERRCODE = 'check_violation';
@@ -4007,6 +4011,7 @@ CREATE TRIGGER tg_pago_clave_abierta
 
 CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_sin_usar() RETURNS trigger AS $$
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-59', NEW.obligacion_id, NEW.clave_idempotencia), 0));
   IF EXISTS (SELECT 1 FROM aportes.pago p
               WHERE p.obligacion_id = NEW.obligacion_id AND p.clave_idempotencia = NEW.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-BIL-59: ese pago ya existe, su clave no se cierra' USING ERRCODE = 'check_violation';

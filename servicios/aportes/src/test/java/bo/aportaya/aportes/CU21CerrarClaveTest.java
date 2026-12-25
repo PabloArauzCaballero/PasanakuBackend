@@ -169,4 +169,28 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
                         pago))
                 .hasMessageContaining("R-BIL-59");
     }
+
+    @Test
+    @DisplayName("concurrencia · por un camino que no bloquee la cuota, la base sola decide: el segundo espera y no entra (R-BIL-59)")
+    void laBaseDecideSola() throws Exception {
+        tiene("100.00", "BOB");
+        UUID pago = pagoDe(pagar(UUID.randomUUID()));
+        for (boolean primeroCierra : new boolean[] {true, false}) {
+            UUID cual = UUID.randomUUID();
+            String marca =
+                    """
+                    INSERT INTO aportes.clave_de_pago_cerrada (obligacion_id, clave_idempotencia, cerrada_por, cerrada_en)
+                    VALUES ('%s', '%s', '%s', now())"""
+                            .formatted(obligacion, cual, persona);
+            String copia =
+                    """
+                    INSERT INTO aportes.pago
+                    SELECT (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'clave_idempotencia', '%s',
+                            'referencia_proveedor', 'tardio-%s'))).*
+                      FROM aportes.pago p WHERE p.id = '%s'"""
+                            .formatted(cual, cual, pago);
+            assertThat(CarreraEnLaBase.elSegundoEspera(primeroCierra ? marca : copia, primeroCierra ? copia : marca))
+                    .contains("R-BIL-59");
+        }
+    }
 }
