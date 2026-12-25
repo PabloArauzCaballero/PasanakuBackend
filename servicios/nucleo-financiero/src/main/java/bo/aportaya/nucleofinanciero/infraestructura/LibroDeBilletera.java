@@ -74,10 +74,14 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** El grupo, el asiento del mayor y, si es un rescate, la orden de inversion de la que sale (R-BIL-39). Opcionales. */
-    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId, Optional<UUID> ordenInversionId) {
+    /** Opcionales: {@code ordenInversionId}, solo en un rescate (R-BIL-39); {@code participanteId}, solo en un aporte (CU-215). */
+    public record Vinculos(
+            Optional<UUID> grupoId,
+            Optional<UUID> asientoId,
+            Optional<UUID> ordenInversionId,
+            Optional<UUID> participanteId) {
         public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
-            this(grupoId, asientoId, Optional.empty());
+            this(grupoId, asientoId, Optional.empty(), Optional.empty());
         }
 
         public static Vinculos ninguno() {
@@ -136,6 +140,7 @@ public class LibroDeBilletera {
 
         String hashAnterior = ultimoHash(dsl);
         UUID ordenDeInversion = vinculos.ordenInversionId().orElse(null);
+        UUID participante = vinculos.participanteId().orElse(null);
         dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("tipo", String.class), tipo)
@@ -149,6 +154,7 @@ public class LibroDeBilletera {
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
                 .set(DSL.field("orden_inversion_id", UUID.class), ordenDeInversion)
+                .set(DSL.field("participante_id", UUID.class), participante)
                 .set(DSL.field("canal", String.class), canal)
                 .set(DSL.field("iniciada_por", UUID.class), iniciadaPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
@@ -285,11 +291,7 @@ public class LibroDeBilletera {
         try {
             byte[] resumen = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(material.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder texto = new StringBuilder(resumen.length * 2);
-            for (byte b : resumen) {
-                texto.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
-            }
-            return texto.toString();
+            return java.util.HexFormat.of().formatHex(resumen);
         } catch (java.security.NoSuchAlgorithmException imposible) {
             throw new IllegalStateException("Toda JVM trae SHA-256", imposible);
         }

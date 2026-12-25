@@ -5,6 +5,7 @@ import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
+import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -30,6 +31,7 @@ public class Consultas {
     private final ConsultasRepositorio consultas;
     private final TurnoRepositorio turnos = new TurnoRepositorio();
     private final CalendarioDeAportesRepositorio calendarios;
+    private final CompaneroRepositorio companeros = new CompaneroRepositorio();
 
     public Consultas(Datos datos, ConsultasRepositorio consultas, CalendarioDeAportesRepositorio calendarios) {
         this.datos = datos;
@@ -51,7 +53,8 @@ public class Consultas {
 
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAlias(String alias, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> consultas.usuarioDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
+        return usuarios.size() == 1 ? Optional.of(usuarios.getFirst().usuarioId()) : Optional.empty();
     }
 
     /**
@@ -60,13 +63,30 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
-        var usuarios = datos.conContexto(ctx, dsl -> consultas.usuariosDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
         if (usuarios.size() > 1) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
                     "Hay mas de una persona con ese alias: no se puede elegir el destino.");
         }
-        return usuarios.stream().findFirst();
+        return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
+    }
+
+    private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
+            String nombre, boolean conmigo, ContextoSesion ctx) {
+        UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+        var encontrados = datos.conContexto(
+                sistema(ctx), dsl -> companeros.conEseNombre(dsl, queVe, nombre, ctx.usuarioId(), conmigo));
+        // Una sola persona, pero que hoy no puede recibir: no hay destino.
+        return encontrados.size() == 1 && !encontrados.getFirst().recibe()
+                ? java.util.List.of()
+                : encontrados.stream()
+                        .map(CompaneroRepositorio.Encontrado::companero)
+                        .toList();
+    }
+
+    private static ContextoSesion sistema(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
     }
 
     @Transactional(readOnly = true)

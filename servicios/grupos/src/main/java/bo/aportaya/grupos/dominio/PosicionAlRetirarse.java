@@ -47,6 +47,11 @@ public record PosicionAlRetirarse(Tipo tipo, Dinero monto, Momento momentoDeLiqu
                 : new PosicionAlRetirarse(Tipo.ACREEDORA, aFavor, Momento.AL_CIERRE_DEL_CICLO);
     }
 
+    /** Lo que se le devuelve: cero si no le queda nada a favor. */
+    public Dinero aFavor() {
+        return tipo == Tipo.ACREEDORA ? monto : Dinero.cero(monto.moneda());
+    }
+
     /** Sin plan de pago aceptado, un retiro deudor no se aprueba. */
     public boolean exigePlanDePago() {
         return tipo == Tipo.DEUDORA;
