@@ -1,4 +1,4 @@
-Parte 2 de la app (código Dart, sin pantallas) contra servicios reales. Copia local descartable: E3 e8db63cd6 + E1 39b6c06ed + #991 (8a72b3b56).
+Parte 2 de la app (código Dart, sin pantallas) contra servicios reales. Copia local descartable: E3 3b9c6bf41 + E1 39b6c06ed + #991: 8a72b3b56 en las tres compras sin comisión, b029a5846 en las dos con comisión.
 5 de 17 servicios; S3 es un doble; datos sintéticos. A las dos cuentas se les puso un TOTP conocido; ningún cambio de código ni de permisos del servidor.
 La unión de E1 y E3 tuvo dos conflictos (scripts/modelo.py e identidad.yaml), resueltos a mano solo en esa copia.
 
