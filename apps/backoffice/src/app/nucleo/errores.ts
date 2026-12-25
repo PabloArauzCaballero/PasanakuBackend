@@ -48,6 +48,14 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU90-07': 'Faltan datos de la decisión. Elegí el resultado y escribí el motivo.',
   'AP-CU90-08': 'La postulación cambió mientras la mirabas. Actualizá el expediente y revisá la última decisión antes de repetir.',
   'AP-CU69-05': 'Esa invitación ya no es válida.',
+  // CU-15 · bajar el extracto de otra persona.
+  'AP-CU15-02': 'No se puede emitir este extracto porque los saldos no coinciden. Ya quedó avisado para que lo revisen.',
+  'AP-CU15-03': 'No se puede emitir el extracto de esa cuenta.',
+  'AP-CU15-04': 'Revisá las fechas: hasta hoy, y como mucho un año.',
+  'AP-CU15-05': 'El período no entra en un solo archivo. Pedilo por mes, o completo en planilla (CSV).',
+  'AP-CU15-06': 'Falta elegir el motivo.',
+  'AP-CU15-07': 'Ya se están preparando otros extractos. Probá de nuevo en unos segundos.',
+  'AP-CU15-08': 'No pudimos obtener el nombre del titular, y un extracto no sale sin él. Probá de nuevo más tarde.',
   'AP-CU14-02': 'Quien autoriza un reverso no puede ejecutarlo. Es otra persona.',
   'AP-CU52-03': 'Un reclamo favorable no se cierra sin registrar la reparación.',
   // Carril B · bandejas y acciones de los contratos de carril A (textos propuestos por cada lote; el código sale del YAML).

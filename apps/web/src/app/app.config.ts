@@ -1,12 +1,13 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core'
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http'
-import { provideRouter, withComponentInputBinding } from '@angular/router'
+import { provideRouter, UrlSerializer, withComponentInputBinding } from '@angular/router'
 import { provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser'
 import { routes } from './app.routes'
 import { erroresInterceptor } from './nucleo/errores.interceptor'
 import { timeoutInterceptor } from './nucleo/timeout.interceptor'
 import { trazaInterceptor } from './nucleo/traza.interceptor'
 import { GATEWAY, gatewayPorDefecto } from './nucleo/gateway'
+import { DireccionesRotas } from './nucleo/direcciones-rotas'
 import { conRecargaPorVersionNueva } from './nucleo/version-nueva'
 import { proveerTutorialesDelSitio } from './tutoriales/proveer'
 
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding(), conRecargaPorVersionNueva()),
+    { provide: UrlSerializer, useClass: DireccionesRotas },
     // Hidratación incremental: los verificadores se hidratan cuando se ven; el contenido no.
     provideClientHydration(withEventReplay(), withIncrementalHydration()),
     provideHttpClient(withFetch(), withInterceptors([trazaInterceptor, erroresInterceptor, timeoutInterceptor])),
