@@ -7,9 +7,14 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
+import org.jooq.SelectFieldOrAsterisk;
+import org.jooq.SelectOnConditionStep;
+import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -104,37 +109,64 @@ public class LecturaDeExpedientes {
                         f.get(dPresentado)));
     }
 
-    private static final String APELACIONES =
-            """
-            SELECT r.id, r.usuario_id, r.codigo_expediente, r.tipo, r.severidad, r.monto_involucrado, d.resuelto_por,
-                   a.estado, a.argumento, a.presentada_en, a.fecha_limite_resolucion, a.resolucion, a.resuelta_en
-              FROM garantia.apelacion_sancion a
-              JOIN garantia.sancion s ON s.id = a.sancion_id
-              JOIN garantia.registro_incumplimiento r ON r.id = s.registro_id
-              LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
-            """;
-
-    private static final String SIN_RESOLVER = " WHERE a.estado IN ('PRESENTADA', 'ADMITIDA', 'EN_REVISION')";
+    private static final Condition SIN_RESOLVER =
+            de("a", "estado", String.class).in("PRESENTADA", "ADMITIDA", "EN_REVISION");
+    private static final Field<OffsetDateTime> PRESENTADA_EN = de("a", "presentada_en", OffsetDateTime.class);
+    private static final Field<UUID> APELACION_ID = de("a", "id", UUID.class);
 
     /** Las apelaciones sin resolver, de la mas antigua a la mas reciente, con desempate estable por id. */
     public List<Apelacion> apelacionesPendientes(DSLContext dsl, int limite, int desplazamiento) {
-        return dsl.resultQuery(
-                        APELACIONES + SIN_RESOLVER + " ORDER BY a.presentada_en, a.id LIMIT ? OFFSET ?",
-                        limite,
-                        desplazamiento)
+        return apelaciones(dsl)
+                .where(SIN_RESOLVER)
+                .orderBy(PRESENTADA_EN.asc(), APELACION_ID.asc())
+                .limit(limite)
+                .offset(desplazamiento)
                 .fetch(LecturaDeExpedientes::apelacion);
     }
 
     public long contarApelacionesPendientes(DSLContext dsl) {
-        return dsl.fetchOne("SELECT count(*) FROM (" + APELACIONES + SIN_RESOLVER + ") p")
-                .get(0, Long.class);
+        return dsl.fetchCount(apelaciones(dsl).where(SIN_RESOLVER));
     }
 
     /** La apelacion del expediente: a lo sumo una por sancion y una sancion por expediente; si no, la mas reciente. */
     public Optional<Apelacion> apelacionDe(DSLContext dsl, UUID expedienteId) {
-        return dsl.resultQuery(
-                        APELACIONES + " WHERE r.id = ? ORDER BY a.presentada_en DESC, a.id LIMIT 1", expedienteId)
+        return apelaciones(dsl)
+                .where(de("r", "id", UUID.class).eq(expedienteId))
+                .orderBy(PRESENTADA_EN.desc(), APELACION_ID.asc())
+                .limit(1)
                 .fetchOptional(LecturaDeExpedientes::apelacion);
+    }
+
+    private static SelectOnConditionStep<Record> apelaciones(DSLContext dsl) {
+        return dsl.select(List.<SelectFieldOrAsterisk>of(
+                        de("r", "id", UUID.class),
+                        de("r", "usuario_id", UUID.class),
+                        de("r", "codigo_expediente", String.class),
+                        de("r", "tipo", String.class),
+                        de("r", "severidad", String.class),
+                        de("r", "monto_involucrado", BigDecimal.class),
+                        de("d", "resuelto_por", UUID.class),
+                        de("a", "estado", String.class),
+                        de("a", "argumento", String.class),
+                        PRESENTADA_EN,
+                        de("a", "fecha_limite_resolucion", OffsetDateTime.class),
+                        de("a", "resolucion", String.class),
+                        de("a", "resuelta_en", OffsetDateTime.class)))
+                .from(tabla("apelacion_sancion").as("a"))
+                .join(tabla("sancion").as("s"))
+                .on(de("s", "id", UUID.class).eq(de("a", "sancion_id", UUID.class)))
+                .join(tabla("registro_incumplimiento").as("r"))
+                .on(de("r", "id", UUID.class).eq(de("s", "registro_id", UUID.class)))
+                .leftJoin(tabla("descargo_participante").as("d"))
+                .on(de("d", "registro_id", UUID.class).eq(de("r", "id", UUID.class)));
+    }
+
+    private static Table<Record> tabla(String nombre) {
+        return DSL.table(DSL.name("garantia", nombre));
+    }
+
+    private static <T> Field<T> de(String alias, String columna, Class<T> tipo) {
+        return DSL.field(DSL.name(alias, columna), tipo);
     }
 
     private static Apelacion apelacion(Record f) {

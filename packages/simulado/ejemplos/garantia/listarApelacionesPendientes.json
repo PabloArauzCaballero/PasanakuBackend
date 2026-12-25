@@ -10,20 +10,20 @@
         "items": [
           {
             "expedienteId": "49c5497b-11e8-4c21-882d-d55a5bade59c",
-            "codigoExpediente": "codigoExpediente",
-            "tipo": "tipo",
-            "severidad": "severidad",
+            "codigoExpediente": "EXP-SINT-0001",
+            "tipo": "APORTE_IMPAGO",
+            "severidad": "MODERADA",
             "montoInvolucrado": {
-              "monto": "4.44",
+              "monto": "500.00",
               "moneda": "BOB"
             },
-            "presentadaEn": "2026-01-15T10:30:00Z",
-            "resolverAntesDe": "2026-01-15T10:30:00Z",
-            "impedimento": "ES_EL_IMPUTADO"
+            "presentadaEn": "2026-01-20T10:30:00Z",
+            "resolverAntesDe": "2026-01-25T10:30:00Z",
+            "impedimento": null
           }
         ],
         "pagina": 1,
-        "limite": 1,
+        "limite": 25,
         "total": 1
       }
     },

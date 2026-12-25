@@ -20,47 +20,47 @@
 ## H1 — Cumplimiento resuelve una apelación desde el portal
 **CA:** Dado un descargo rechazado y apelado, cuando otra persona de Cumplimiento lo abre y decide con un motivo, entonces la apelación queda resuelta y sale de la lista; si es quien rechazó el descargo, no puede y se le dice por qué.
 **DoD:** suites de garantía y portal en verde · E2E con capturas miradas · recorrido con servicios reales · REPORTE.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — El servidor deja leer la apelación
 **CA:** Dado una apelación abierta, cuando la consulta quien tiene el permiso, entonces la recibe con su argumento, su plazo y si puede resolverla.
 **DoD:** `./gradlew :servicios:garantia:check :servicios:garantia:integrationTest` en verde.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato de garantía 5.3.0 | Tiene la lista de pendientes, la apelación en el expediente y el motivo obligatorio | `python3 scripts/verificar_contratos_limites.py` → 0 | EN CURSO |
-| H1.S1.M2 | Lista de pendientes | La más antigua primero; las resueltas no salen; dice si quien pregunta puede resolverla | `CU25LecturaDeApelacionesTest` → verde | TODO |
-| H1.S1.M3 | Apelación en el expediente | Trae argumento, plazo y resolución; nulo si no hay | `CU25LecturaDeApelacionesTest` → verde | TODO |
-| H1.S1.M4 | Permisos de la lista | Sin el permiso 403, sin sesión 401, y no se lee nada | `LecturaDeApelacionesWebTest` → verde | TODO |
-| H1.S1.M5 | Motivo obligatorio | Vacío o solo espacios es 400 y no llega al caso de uso | `LecturaDeApelacionesWebTest` → verde | TODO |
-| H1.S1.M6 | Rastro de lectura | La lista deja una fila por persona leída, sin importes | `CU25LecturaDeApelacionesTest` → verde | TODO |
-| H1.S1.M7 | Derivados del contrato al día | Los verificadores no marcan diferencias | verificadores de `scripts/` → 0 | TODO |
+| H1.S1.M1 | Contrato de garantía 5.3.0 | Tiene la lista de pendientes, la apelación en el expediente y el motivo obligatorio | `python3 scripts/verificar_contratos_limites.py` → 0 | HECHO |
+| H1.S1.M2 | Lista de pendientes | La más antigua primero; las resueltas no salen; dice si quien pregunta puede resolverla | `CU25LecturaDeApelacionesTest` → verde | HECHO |
+| H1.S1.M3 | Apelación en el expediente | Trae argumento, plazo y resolución; nulo si no hay | `CU25LecturaDeApelacionesTest` → verde | HECHO |
+| H1.S1.M4 | Permisos de la lista | Sin el permiso 403, sin sesión 401, y no se lee nada | `LecturaDeApelacionesWebTest` → verde | HECHO |
+| H1.S1.M5 | Motivo obligatorio | Vacío o solo espacios es 400 y no llega al caso de uso | `LecturaDeApelacionesWebTest` → verde | HECHO |
+| H1.S1.M6 | Rastro de lectura | La lista deja una fila por persona leída, sin importes | `CU25LecturaDeApelacionesTest` → verde | HECHO |
+| H1.S1.M7 | Derivados del contrato al día | Los verificadores no marcan diferencias | verificadores de `scripts/` → 0 | HECHO |
 
 ### H1.S2 — La pantalla
 **CA:** Dado el permiso, cuando se entra a «Apelaciones por resolver», entonces se listan, se abren y se resuelven, con sus cuatro estados.
 **DoD:** `yarn typecheck && yarn lint && yarn test:front --watch=false` en verde y capturas miradas.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Lista con antigüedad y plazo | Muestra hace cuántos días espera y si el plazo venció, con palabras | `bandeja-de-apelaciones.spec` → verde | TODO |
-| H1.S2.M2 | Ficha del caso | Se leen el expediente, el descargo, por qué se rechazó y lo que alegó al apelar | `pantalla-de-apelacion.spec` → verde | TODO |
-| H1.S2.M3 | Resolver con motivo y confirmación | Sin motivo no envía; con confirmación envía una sola vez | `pantalla-de-apelacion.spec` → verde | TODO |
-| H1.S2.M4 | Misma persona que decidió | Antes de escribir se le dice que la resuelve otra persona; si el servidor lo rechaza, también | `pantalla-de-apelacion.spec` → verde | TODO |
-| H1.S2.M5 | Menú, ruta y permiso | Entra solo quien tiene `INCUMPLIMIENTO_RESOLVER` | `menu-y-guardias.spec` → verde | TODO |
-| H1.S2.M6 | Accesibilidad | axe sin fallas; con teclado se llega, se confirma y el foco no se pierde | specs a11y y E2E → verde | TODO |
-| H1.S2.M7 | Capturas 360/768/1280, claro y oscuro | Las cuatro situaciones y el rechazo se ven bien | E2E `apelaciones` y mirarlas | TODO |
+| H1.S2.M1 | Lista con antigüedad y plazo | Muestra hace cuántos días espera y si el plazo venció, con palabras | `bandeja-de-apelaciones.spec` → verde | HECHO |
+| H1.S2.M2 | Ficha del caso | Se leen el expediente, el descargo, por qué se rechazó y lo que alegó al apelar | `pantalla-de-apelacion.spec` → verde | HECHO |
+| H1.S2.M3 | Resolver con motivo y confirmación | Sin motivo no envía; con confirmación envía una sola vez | `pantalla-de-apelacion.spec` → verde | HECHO |
+| H1.S2.M4 | Misma persona que decidió | Antes de escribir se le dice que la resuelve otra persona; si el servidor lo rechaza, también | `pantalla-de-apelacion.spec` → verde | HECHO |
+| H1.S2.M5 | Menú, ruta y permiso | Entra solo quien tiene `INCUMPLIMIENTO_RESOLVER` | `menu-y-guardias.spec` → verde | HECHO |
+| H1.S2.M6 | Accesibilidad | axe sin fallas; con teclado se llega, se confirma y el foco no se pierde | specs a11y y E2E → verde | HECHO |
+| H1.S2.M7 | Capturas 360/768/1280, claro y oscuro | Las cuatro situaciones y el rechazo se ven bien | E2E `apelaciones` y mirarlas | HECHO |
 
 ### H1.S3 — Prueba de verdad
 **CA:** Dado los servicios encendidos, cuando se recorre el caso entero, entonces la base guarda lo decidido.
 **DoD:** salida del recorrido en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Recorrido con garantía real | La misma persona recibe AP-CU25-09 y otra la resuelve, desde el portal | recorrido con `mora_ciclo.py` u otro equivalente → salida pegada | TODO |
-| H1.S3.M2 | Regresión | Suites de garantía, portal, simulado y verificadores en verde | salidas pegadas | TODO |
+| H1.S3.M1 | Recorrido con garantía real | La misma persona recibe AP-CU25-09 y otra la resuelve, desde el portal | recorrido con `mora_ciclo.py` u otro equivalente → salida pegada | HECHO |
+| H1.S3.M2 | Regresión | Suites de garantía, portal, simulado y verificadores en verde | salidas pegadas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
