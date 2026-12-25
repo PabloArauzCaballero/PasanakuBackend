@@ -110,6 +110,7 @@ abstract class BaseDeTarifas {
                 new FacturaRepositorio(),
                 devengos,
                 servicioFiscal,
+                tarifarios,
                 outbox,
                 Reloj.delSistema(),
                 NIT_EMISOR,

@@ -75746,6 +75746,133 @@
     }
   },
   {
+    "id": "tarifas-calcularImpuestos",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/facturas/impuestos",
+    "operationId": "calcularImpuestos",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Los impuestos de un importe en una fecha",
+    "explicacionNegocio": "La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa la alicuota y el metodo que regian en `fecha`. En una nota de credito va la fecha de la factura ORIGINAL. Metodos: INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No guarda nada.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `calcularImpuestos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "impuesto",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `impuesto` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_calcularImpuestos",
+      "campos": [
+        {
+          "nombre": "fecha",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro fecha"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro monto"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        },
+        {
+          "nombre": "incluidos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "true si el importe ya los contiene; false si es el neto y hay que sumarlos"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ImpuestosDeUnImporte",
+      "campos": [
+        {
+          "nombre": "neto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo neto de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        },
+        {
+          "nombre": "impuestos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo impuestos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fecha": "1",
+      "monto": "1",
+      "moneda": "1",
+      "incluidos": "1"
+    },
+    "payloadRespuesta": {
+      "neto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "total": {
+        "monto": {},
+        "moneda": {}
+      },
+      "impuestos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El neto, el total y cada impuesto; siempre suman",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "tarifas-emitirFactura",
     "servicio": "tarifas",
     "metodo": "POST",
@@ -75792,8 +75919,8 @@
         {
           "nombre": "montoIva",
           "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
           "descripcion": "Campo montoIva de la operación"
         },
         {

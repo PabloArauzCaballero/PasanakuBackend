@@ -33,6 +33,8 @@
 #   AP-CU32-02  SERVICIO_FISCAL_CAIDO  · se emite offline bajo evento significativo
 #   AP-CU32-03  DOCUMENTO_RECHAZADO    · el servicio de impuestos rechazo el envio
 #   AP-CU32-04  FACTURA_YA_EMITIDA     · un devengo, una factura (R-TAR-09)
+#   AP-CU32-05  IVA_NO_COINCIDE        · el IVA informado no es el que calcula el servidor para esa fecha
+#   AP-CU32-06  SIN_IMPUESTOS_DE_ESA_FECHA · el catalogo no tiene impuestos para la fecha: no se contesta cero
 #
 # CU-33 · Devolver comision y emitir nota de credito
 #   AP-CU33-01  EXCEDE_LO_COBRADO      · contra lo YA devuelto, no contra lo cobrado
@@ -280,6 +282,32 @@ paths:
                   aceptada: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+
+  /facturas/impuestos:
+    get:
+      operationId: calcularImpuestos           # CU-32 (condicion 155)
+      summary: Los impuestos de un importe en una fecha
+      description: >-
+        La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa
+        la alicuota y el metodo que regian en `fecha`. En una nota de credito va la fecha de la factura ORIGINAL. Metodos:
+        INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No
+        guarda nada.
+      parameters:
+        - { name: fecha, in: query, required: true, schema: { type: string, format: date } }
+        - { name: monto, in: query, required: true, schema: { type: string, pattern: '^\d{1,12}\.\d{2}$' } }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
+        - name: incluidos
+          in: query
+          required: true
+          description: true si el importe ya los contiene; false si es el neto y hay que sumarlos
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: El neto, el total y cada impuesto; siempre suman
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImpuestosDeUnImporte' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU32-06 sin impuestos para esa fecha
 
   /facturas:
     post:
@@ -870,11 +898,31 @@ components:
     EntradaFactura:
       type: object
       additionalProperties: false
-      required: [devengoId, montoIva]
+      required: [devengoId]
       properties:
         devengoId: { type: string, format: uuid }
-        montoIva:  { $ref: '#/components/schemas/Dinero' }
+        montoIva:
+          $ref: '#/components/schemas/Dinero'
+          description: Opcional. Lo calcula el servidor; si viene y no coincide, 422 AP-CU32-05
         urlPdf:    { type: [string, 'null'] }
+    ImpuestosDeUnImporte:
+      type: object
+      additionalProperties: false
+      required: [neto, total, impuestos]
+      properties:
+        neto:  { $ref: '#/components/schemas/Dinero' }
+        total: { $ref: '#/components/schemas/Dinero' }
+        impuestos: { type: array, items: { $ref: '#/components/schemas/ImpuestoDelImporte' } }
+    ImpuestoDelImporte:
+      type: object
+      additionalProperties: false
+      required: [impuestoId, codigo, alicuota, metodo, monto]
+      properties:
+        impuestoId: { type: string, format: uuid, description: La version del catalogo que se uso }
+        codigo:     { type: string, maxLength: 15 }
+        alicuota:   { type: string, description: 'Fraccion: 0.1300 es 13 %' }
+        metodo:     { type: string, enum: [INCLUIDO_EN_PRECIO, SOBRE_PRECIO] }
+        monto:      { $ref: '#/components/schemas/Dinero' }
     SalidaFactura:
       type: object
       additionalProperties: false

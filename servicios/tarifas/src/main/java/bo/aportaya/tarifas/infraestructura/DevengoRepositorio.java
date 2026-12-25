@@ -201,7 +201,8 @@ public class DevengoRepositorio {
                 DSL.field("monto_total", BigDecimal.class),
                 DSL.field("moneda", String.class),
                 DSL.field("estado", String.class),
-                DSL.field("periodo_contable", String.class));
+                DSL.field("periodo_contable", String.class),
+                DSL.field("fecha_devengo", OffsetDateTime.class));
     }
 
     private Devengo aDevengo(org.jooq.Record f) {
@@ -213,7 +214,8 @@ public class DevengoRepositorio {
                 Dinero.de(f.get("monto_comision", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
                 f.get("estado", String.class),
-                f.get("periodo_contable", String.class));
+                f.get("periodo_contable", String.class),
+                f.get("fecha_devengo", OffsetDateTime.class));
     }
 
     public record Devengo(
@@ -223,5 +225,6 @@ public class DevengoRepositorio {
             Dinero montoComision,
             Dinero montoTotal,
             String estado,
-            String periodoContable) {}
+            String periodoContable,
+            OffsetDateTime devengadoEn) {}
 }

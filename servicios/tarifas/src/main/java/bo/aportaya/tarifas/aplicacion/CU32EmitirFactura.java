@@ -9,16 +9,20 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.dominio.CodigoUnicoDeFactura;
+import bo.aportaya.tarifas.dominio.ImpuestosDelImporte;
 import bo.aportaya.tarifas.dominio.PlazoDeContingencia;
 import bo.aportaya.tarifas.dominio.puertos.ServicioDeImpuestos;
 import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
 import bo.aportaya.tarifas.infraestructura.FacturaRepositorio;
+import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +48,7 @@ public class CU32EmitirFactura {
     private final FacturaRepositorio facturas;
     private final DevengoRepositorio devengos;
     private final ServicioDeImpuestos impuestos;
+    private final TarifarioRepositorio tarifarios;
     private final Outbox outbox;
     private final Reloj reloj;
     private final String nitEmisor;
@@ -56,6 +61,7 @@ public class CU32EmitirFactura {
             FacturaRepositorio facturas,
             DevengoRepositorio devengos,
             ServicioDeImpuestos impuestos,
+            TarifarioRepositorio tarifarios,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.facturacion.nit-emisor}") String nitEmisor,
@@ -66,6 +72,7 @@ public class CU32EmitirFactura {
         this.facturas = facturas;
         this.devengos = devengos;
         this.impuestos = impuestos;
+        this.tarifarios = tarifarios;
         this.outbox = outbox;
         this.reloj = reloj;
         this.nitEmisor = nitEmisor;
@@ -124,6 +131,12 @@ public class CU32EmitirFactura {
                                 + "pero el documento no se puede emitir hasta que los complete.");
             }
 
+            Dinero iva = ivaDe(dsl, devengo);
+            if (entrada.montoIva() != null && !entrada.montoIva().equals(iva)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(32, 5), "El IVA informado no es el que corresponde a esa comision en su fecha.");
+            }
+
             UUID contingenciaId = null;
             String estadoFiscal = "VALIDADA";
             if (servicioCaido) {
@@ -174,7 +187,7 @@ public class CU32EmitirFactura {
                     cuf,
                     cufd,
                     devengo.montoTotal(),
-                    entrada.montoIva(),
+                    iva,
                     estadoFiscal,
                     contingenciaId,
                     selloDe(cuf),
@@ -223,6 +236,29 @@ public class CU32EmitirFactura {
 
     public record ConsultaFiscal(String cufd, boolean servicioCaido) {}
 
+    /** El IVA lo pone el servidor (condicion 155): con la alicuota y el metodo que regian el dia que nacio la comision. */
+    private Dinero ivaDe(DSLContext dsl, DevengoRepositorio.Devengo devengo) {
+        boolean gravada = tarifarios
+                .conceptoPorId(dsl, devengo.conceptoId())
+                .map(TarifarioRepositorio.Concepto::gravadoIva)
+                .orElse(false);
+        if (!gravada) {
+            return Dinero.cero(devengo.montoTotal().moneda());
+        }
+        var delDia =
+                tarifarios
+                        .impuestosVigentes(
+                                dsl, LocalDate.ofInstant(devengo.devengadoEn().toInstant(), Reloj.ZONA))
+                        .stream()
+                        .filter(i -> "IVA".equals(i.codigo()))
+                        .toList();
+        if (delDia.isEmpty()) {
+            throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para la fecha de esa comision.");
+        }
+        return ImpuestosDelImporte.contenidosEn(devengo.montoTotal(), delDia).impuestos();
+    }
+
+    /** @param montoIva opcional: si viene, tiene que ser el mismo que calcula el servidor. */
     public record EntradaFactura(UUID devengoId, Dinero montoIva, String urlPdf) {}
 
     public record SalidaFactura(

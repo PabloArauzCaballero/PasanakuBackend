@@ -82,10 +82,7 @@ public class PrecioDeUnaOperacion {
                 tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
 
         var calculo = CalculoDeComision.calcular(
-                montoBase,
-                elegido.paraCalculo(regla),
-                tarifarios.impuestosVigentes(dsl, ahora.toLocalDate()),
-                redondeo);
+                montoBase, elegido.paraCalculo(regla), tarifarios.impuestosVigentes(dsl, reloj.hoy()), redondeo);
 
         var desglose = new java.util.ArrayList<>(calculo.desglose());
         lineaDeConversion.ifPresent(desglose::add);
