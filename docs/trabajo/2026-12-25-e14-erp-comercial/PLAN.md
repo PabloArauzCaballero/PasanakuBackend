@@ -1,0 +1,77 @@
+# Plan — ERP comercial
+
+- Fecha: 2026-12-25 · Repos afectados: pasanakubackend · Predecesor: `2026-12-25-brechas-experiencia` (SEGUNDA-TANDA, E14)
+- Resultado observable: cada área entra a su parte del backoffice, hace su trabajo de punta a punta y cada documento muestra su asiento.
+- Kill-test: entrar como Tesorería y pagar una factura que cargó y aprobó otra persona; el pago tiene que mostrar un asiento que cuadre.
+
+## Alcance
+- IN: inventario, propuesta, ADR-096 y las siete entregas de [PROPUESTA.md](./PROPUESTA.md).
+- OUT: motor y reglas de asientos (E15), roles (E13), tableros (E16), alta de negocios (E7), factura de publicidad (E8), libro de asientos (E11), `test` y `main`.
+- Ambigüedades registradas: las siete preguntas de PROPUESTA.md, a confirmar con el usuario; las fiscales, con Contabilidad. Supuesto mientras tanto: la recomendación escrita en cada una, configurable y frenada en producción.
+
+Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se agregan a este plan antes de escribir su código.
+
+## H1 — Inventario y propuesta
+**CA:** Dado el pedido, cuando la orquestadora lee la propuesta, entonces sabe qué existe, qué falta, en qué orden se hace y qué decide el usuario.
+**DoD:** los tres documentos en la rama y la propuesta enviada.
+**Estado:** HECHO
+
+### H1.S1 — Leer y proponer
+**CA:** cada afirmación cita su fuente. **DoD:** `evidencia/lecturas.txt`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Inventario del ERP y de lo ya propuesto | Cita documento o archivo por fila | `evidencia/lecturas.txt` → salidas que lo respaldan | HECHO |
+| H1.S1.M2 | Propuesta por entregas y dudas con recomendación | Siete entregas ordenadas y siete preguntas con recomendación | `grep -c Recomiendo PROPUESTA.md` → 7 | HECHO |
+
+## H2 — Entrega 1 · Comprar y pagar
+**CA:** Dada una compra, cuando tres personas la cargan, la aprueban y la pagan desde la pantalla, entonces queda pagada una sola vez y con sus asientos enlazados.
+**DoD:** pruebas de `erp` y del backoffice en verde, recorrido con servicios reales y rol `svc_erp`, y las cinco evidencias de la regla 91.6.
+**Estado:** TODO
+
+### H2.S1 — Acuerdos y decisión
+**CA:** el contrato con E15 y los permisos con E13 están escritos. **DoD:** ADR-096 en la rama. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | ADR-096: dónde vive cada parte y cómo se enlaza el asiento | Justifica no crear servicio con la regla 98.7 | `ls docs/Arquitectura/ADR-096*` → un archivo | TODO |
+| H2.S1.M2 | Pacto del hecho contable con E15 | Esquema y pacto validan los tres niveles: correcto, límite e inválido | prueba de contrato de `erp` → verde | TODO |
+
+### H2.S2 — Servidor y base
+**CA:** ninguna de las fallas 3 a 6 del inventario se puede repetir. **DoD:** `./gradlew :servicios:erp:check` en verde. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Rechazar el pago en otra moneda que la de la factura | Factura en USD pagada en BOB → 422 y ninguna fila | `:servicios:erp:integrationTest --tests '*CU103*'` → verde | TODO |
+| H2.S2.M2 | Sumar todas las facturas de una orden contra lo aprobado | Dos facturas simultáneas que juntas la superan → una entra | mismo comando → verde | TODO |
+| H2.S2.M3 | Aprobar una factura en un paso propio, por otra persona | Quien la cargó no la aprueba; la base también lo frena | mismo comando → verde | TODO |
+| H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | TODO |
+| H2.S2.M5 | Listar y buscar proveedores con paginación | Página con cursor; sin permiso → 403 | `:servicios:erp:webTest` → verde | TODO |
+| H2.S2.M6 | Guardar el número de operación bancaria del pago | Transferencia sin número → 422 | `--tests '*CU103*'` → verde | TODO |
+| H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | TODO |
+| H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | TODO |
+
+### H2.S3 — Pantallas
+**CA:** cada rol termina su paso sin pedir un identificador. **DoD:** recorrido con servicios reales y capturas en tres anchos y dos temas, miradas. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | Tesorería entra a las facturas y paga | Con solo `CONTABILIDAD_ERP_PAGAR` abre la lista y paga | prueba de menú y guardias → verde | TODO |
+| H2.S3.M2 | Alta de proveedor | Error del servidor junto a su campo, sin perder lo escrito | prueba de la pantalla → verde | TODO |
+| H2.S3.M3 | Nueva orden de compra | Se elige el proveedor por nombre | prueba de la pantalla → verde | TODO |
+| H2.S3.M4 | Registrar factura desde una orden | Muestra cuánto queda de la orden | prueba de la pantalla → verde | TODO |
+| H2.S3.M5 | Ficha de la factura con su asiento | Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
+
+### H2.S4 — Cierre
+**CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S4.M1 | Recorrido real con tres personas | Debe = haber; pago repetido, un solo asiento; anulación, su contra-asiento | consulta al libro pegada en `evidencia/` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| E15 no tiene listo el motor | Sin asiento real | Doble del pacto en tres niveles y prueba final contra el real |
+| `menu.ts` es de E5 y el contrato de publicidad lo comparten E3, E7 y E8 | Choques al fusionar | Pedir el cambio a su dueña; PR chicos desde `dev` |
+| Cuentas e impuestos sin confirmar | Libro mal expuesto | Marca de provisorio y freno en producción |

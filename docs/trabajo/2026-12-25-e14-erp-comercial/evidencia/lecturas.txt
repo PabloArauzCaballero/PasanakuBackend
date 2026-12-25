@@ -1,0 +1,21 @@
+$ grep "aportaya\.erp" en los consumidores (sin contar comentarios)
+0
+$ eventos distintos que emite erp
+14
+$ roles con COMPRAS y con PAGAR en la semilla
+codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_COMPRAS'
+codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_PAGAR'
+codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_PAGAR'
+$ guardia de la ruta de compras
+49:    path: 'compras',
+50-    loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
+51-    title: 'Compras y cuentas por pagar · AportaYa',
+52-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS')],
+53-  },
+$ comparaciones de moneda en CU103
+ninguna
+$ altas de activo_fijo en el servicio
+ninguna
+$ filtro de idempotencia
+22:  idempotencia:
+23-    persistida: true
