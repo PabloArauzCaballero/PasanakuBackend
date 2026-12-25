@@ -291,6 +291,9 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 143 | PRODUCCIÓN | La sanción a quien organiza rige recién después del descargo y la resolución de otra persona; lectura de lo propio | E8 |
 | 144 | TEST | Todos los tópicos y colas de fallidos esperados existen, comprobado en CI y en el servidor antes de levantar servicios | E10, D1 |
 | 145 | TEST | El simulador público de costos usa las operaciones reales del tarifario; sin dato, dice que no pudo calcular | E12 |
+| 146 | PRODUCCIÓN | Simulación pública de costos de solo lectura, con el mismo cálculo que cobra | E1 |
+| 147 | PRODUCCIÓN | El contrato, el tarifario y el servicio dicen y hacen lo mismo con la comisión por turno; espera decisión del usuario | E1 |
+| 148 | PRODUCCIÓN | El control de registros cuenta los que nacen después de generado el reporte de su mes; antes de activar #1107 | E18 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
