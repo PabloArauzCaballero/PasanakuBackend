@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 34
+# Lo que falta aprobar para TEST: 35
 
-Generado el 25/12, 23:56 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 23:57 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@ Generado el 25/12, 23:56 UTC, mirado contra GitHub ese día, con las correccione
 | 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I) |
 | 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase |
 | 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba |
+| 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R3 en #1023; #1014 ya aprobado por R1 | última | R3 en 889ce95a6: su visto era de la punta anterior, 7466e00e1. Hoy GitHub marca #1023 en conflicto con `dev` |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con dc28cc37d (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |

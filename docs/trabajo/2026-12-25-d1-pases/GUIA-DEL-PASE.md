@@ -428,6 +428,11 @@ grep -c 'PAGOS_DE_PRUEBA=true' /opt/aportaya/bin/construir-movil-web.sh
 
 Tiene que salir: `1`.
 
+**Cómo se simulan una carga y un retiro en TEST** (E5; no mueve plata de verdad):
+
+- **Desde la app, solo lo propio:** pedir la recarga y tocar «Simular pago», o pedir el retiro y simular la respuesta del banco. Hace falta la app compilada para pruebas.
+- **Desde el backoffice:** hoy, solo cuotas. Con #1023, también recargas y retiros de otras personas, en Operación → Recargas y retiros → Pagos simulados. E5 lo probó en local con el servicio real, no en el servidor de TEST.
+
 ## Paso 2-B · Mirar la base (no cambia nada)
 
 ```bash

@@ -102,8 +102,7 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '244': 'E4 en f69440212: R2; visto por mensaje de F1; última unión',
             '38': '#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión, donde T2 la repite en corto; falta mirar en la app cómo se ven los dos avisos',
             '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión',
-            '229': '#1032 en bdf2e2d70, R4; última unión',
-            '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
+            '229': '#1032 en bdf2e2d70, R4; última unión'}
 SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol',
             '144': 'crear y comparar los canales, paso 5-B',
             '2': 'cargar las dos variables',
@@ -144,6 +143,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '270': 'E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía',
             '275': 'D1; falta sobre la última unión armada',
             '276': 'E13, desde la -h32; revisan R5 y R4',
+            '234': '#1014 en a0e97c1e3, aprobado por R1; #1023, rehecho en 889ce95a6, espera a R3',
             '277': 'E7, con E3; revisa R2 y prueba T2',
             '279': 'E14; revisan R6 y R1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
