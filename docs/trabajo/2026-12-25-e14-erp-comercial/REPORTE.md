@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 70 / 72 — 97,2 %.**
+> **AVANCE: 71 / 73 — 97,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -71,6 +71,7 @@
 | H2.S3.M20 | En tablet, la desviación del presupuesto se ve sin desplazar la tabla | `visual-presupuesto.e2e.ts`, misma rama 47891667d | PASS, capturas miradas |
 | H2.S3.M18 | Al anular un pago, la pantalla avisa que su comprobante todavía no se puede volver a usar | `visual-anulaciones.e2e.ts`, misma rama 10aa38612 | PASS, capturas miradas |
 | H2.S2.M47 | Un pago cargado con un dato equivocado se vuelve a cargar una vez, enlazado al anulado (R-CTB-57) | `CU210DatoEquivocadoTest`, `visual-dato-equivocado.e2e.ts`, rama `claude/e14-dato-equivocado-20261225` e2a4d11dd | PASS, [salida](./evidencia/saldo-y-dato-equivocado.txt). Falta la revisión de R7 |
+| H2.S2.M48 | `ALR-59`: avisa a los 30 minutos si una compra, un pago o un cobro de la empresa no entró al libro, con su procedimiento | `AlarmaHechosSinAsentarRepositorioTest`, `AlarmasContratoTest`, rama `claude/e14-alarma-hechos-20261225` 56a63aaeb | PASS, [salida](./evidencia/alarma-hechos.txt). Falta la revisión de R7 y R6 |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
@@ -115,6 +116,8 @@ Se agregaron H2.S2.M9 a M14: salieron de las revisiones de R6 y R1.
 Se agregaron H2.S2.M15 a M17: salieron de la revisión de R6 y de la orquestadora. El cierre de mes pasó a un PR propio, #1029.
 Una función de la base que usa el pago no la veía el servicio desplegado. Se corrigió antes de publicar un PR, y las pruebas de `erp` corren ahora con la ruta de esquemas real.
 
+Se agregó H2.S2.M48: salió de la prueba de T2 con Kafka real.
+
 ## Riesgos residuales
 **La segunda aprobación está programada y apagada.** Hasta que E13 siembre el permiso, haya al menos dos personas con él y carguen el tope, alcanza con una aprobación. La pantalla lo dice. E13 ya sembró el permiso, sin cargo, y lo sumó al menú (`claude/e13-roles-segregacion-20261225-h32` 6dba41eb8); qué cargo lo recibe lo decide el usuario.
 
@@ -154,6 +157,8 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 - El archivo de una factura no pasa por un antivirus. Se entrega siempre como descarga, nunca abierto en el sitio.
 - Guardar y leer del almacén no tiene un plazo propio en la plataforma: con el almacén colgado, la subida puede tardar en avisar.
 - Un archivo subido por error no se borra: se sube el correcto al lado (hasta cinco).
+- Mientras Contabilidad no defina la cuenta del banco propio, los pagos y los cobros no se asientan y `ALR-59` queda sonando. Es a propósito.
+- `ALR-59` llega a una persona recién cuando entre #1164, que trae el envío de los avisos.
 
 ## Decisiones y ambigüedades
 - Firma extra en compras: desde Bs 5.000, provisorio. Lo fijó la orquestadora porque el usuario no contestó; a confirmar con el usuario.
