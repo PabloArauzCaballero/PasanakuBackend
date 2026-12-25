@@ -31,7 +31,7 @@
 **CA:** detecta un broker colgado y cuesta menos CPU. **DoD:** medición antes/después y SIGSTOP. **Estado:** TODO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Healthcheck ApiVersions por /dev/tcp, límite y heap en `base.yml` e `infra.yml` | sano→healthy, SIGSTOP→unhealthy | `pruebas/medir_kafka.sh` | TODO |
+| H1.S1.M1 | Healthcheck ApiVersions por /dev/tcp, límite y heap en `base.yml` e `infra.yml` | sano→healthy, SIGSTOP→unhealthy | `pruebas/medir_kafka.sh` | HECHO |
 
 ### H1.S2 — Infraestructura versionada
 **CA:** el compose del host está en el repo sin secretos. **DoD:** control en verde y en rojo ante falta. **Estado:** TODO
