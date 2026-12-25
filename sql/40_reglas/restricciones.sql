@@ -4395,24 +4395,26 @@ REVOKE ALL ON FUNCTION fn_ops_hechos_contables_en_espera() FROM PUBLIC;
 -- De la gente: la custodia (1.1.01), los bancos recaudadores (1.1.02), el efectivo en puntos de atención (1.1.03) y lo que se
 -- les debe a usuarios y grupos (2.1). De la empresa: sus bancos (1.1.04) y todo documento del ERP. Un asiento que toca los dos
 -- lados sería plata de la gente pagando un gasto de la empresa, o al revés. Pasar una comisión ya ganada al banco propio
--- también cae acá: Contabilidad tiene que definir antes cómo se aprueba. Se mira al COMMIT, con las líneas ya escritas.
+-- también cae acá: Contabilidad tiene que definir antes cómo se aprueba. Se mira al COMMIT y por cada línea
+-- que entra: así también la ve en un borrador al que las líneas le llegan después.
 CREATE OR REPLACE FUNCTION fn_ctb_masas_separadas() RETURNS trigger AS $$
-DECLARE v_de_la_gente BOOLEAN; v_de_la_empresa BOOLEAN;
+DECLARE v_de_la_gente BOOLEAN; v_de_la_empresa BOOLEAN; v_origen TEXT;
 BEGIN
+  SELECT origen_tipo INTO v_origen FROM asiento_contable WHERE id = NEW.asiento_id;
   SELECT COALESCE(bool_or(c.codigo ~ '^(1\.1\.0[123]|2\.1)(\.|$)'), FALSE), COALESCE(bool_or(c.codigo ~ '^1\.1\.04(\.|$)'), FALSE)
     INTO v_de_la_gente, v_de_la_empresa
     FROM movimiento_contable m JOIN cuenta_contable c ON c.id = m.cuenta_id
-   WHERE m.asiento_id = NEW.id;
+   WHERE m.asiento_id = NEW.asiento_id;
   IF v_de_la_gente AND (v_de_la_empresa
-       OR NEW.origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP')) THEN
-    RAISE EXCEPTION 'R-CTB-24: el asiento % mezcla plata de la empresa con plata de la gente', NEW.id;
+       OR v_origen IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP')) THEN
+    RAISE EXCEPTION 'R-CTB-24: el asiento % mezcla plata de la empresa con plata de la gente', NEW.asiento_id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS tg_asiento_masas_separadas ON asiento_contable;
-CREATE CONSTRAINT TRIGGER tg_asiento_masas_separadas
-  AFTER INSERT ON asiento_contable
+DROP TRIGGER IF EXISTS tg_movimiento_masas_separadas ON movimiento_contable;
+CREATE CONSTRAINT TRIGGER tg_movimiento_masas_separadas
+  AFTER INSERT ON movimiento_contable
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_masas_separadas();
 

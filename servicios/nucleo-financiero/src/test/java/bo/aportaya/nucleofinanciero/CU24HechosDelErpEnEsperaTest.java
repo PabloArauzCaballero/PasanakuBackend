@@ -9,8 +9,12 @@ import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.infraestructura.HechosDelErpRepositorio;
 import bo.aportaya.nucleofinanciero.trabajos.ReintentarHechosDelErp;
 import bo.aportaya.plataforma.dominio.Reloj;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -130,6 +134,42 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
                         .get(0, Integer.class))
                 .as("los repetidos nombran los mismos dos asientos")
                 .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("cuadre: los dos avisos llevan justo lo que el ERP exige en sus pactos, con la clave que esperan")
+    void pactosConElErp() throws IOException {
+        mes(1, "ABIERTO");
+        UUID factura = UUID.randomUUID();
+        recibir(hecho(Tipo.FACTURA_APROBADA, factura, enero(5), "77.00", null));
+        anular(Tipo.FACTURA_APROBADA, factura, enero(6));
+        asentar(Tipo.FACTURA_APROBADA, factura);
+
+        for (String aviso : List.of("registrado", "reversado")) {
+            var pacto = new ObjectMapper()
+                    .readTree(Path.of(
+                                    "..",
+                                    "..",
+                                    "contratos",
+                                    "pactos",
+                                    "nucleo-financiero-erp-asiento-" + aviso + ".json")
+                            .toFile());
+            var emitido = dsl.fetchOne(
+                    "SELECT payload::text AS carga, agregado FROM nucleo_financiero.evento_dominio WHERE payload->>'origenId' = ? AND tipo = ?",
+                    factura.toString(),
+                    pacto.path("tipo").asText());
+            assertThat(emitido.get("agregado", String.class))
+                    .isEqualTo(pacto.path("agregado").asText());
+            var campos = new ArrayList<String>();
+            new ObjectMapper()
+                    .readTree(emitido.get("carga", String.class))
+                    .fieldNames()
+                    .forEachRemaining(campos::add);
+            var delEjemplo = new ArrayList<String>();
+            pacto.path("ejemplo").fieldNames().forEachRemaining(delEjemplo::add);
+            assertThat(campos).containsExactlyInAnyOrderElementsOf(delEjemplo);
+            pacto.path("consumidorExige").forEach(c -> assertThat(campos).contains(c.asText()));
+        }
     }
 
     private void volverAAvisar(UUID factura, boolean anulacion) {
