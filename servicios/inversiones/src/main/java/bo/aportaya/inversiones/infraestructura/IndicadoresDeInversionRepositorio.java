@@ -1,6 +1,5 @@
 package bo.aportaya.inversiones.infraestructura;
 
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,36 +37,19 @@ public class IndicadoresDeInversionRepositorio {
                 .map(r -> new Suma(r.get(0, String.class), r.get(1, BigDecimal.class), r.get(2, Long.class)));
     }
 
-    /** Quienes abrieron o cerraron una posicion en el periodo, y como tope quienes tienen una viva al cierre (ADR-098). */
-    public PersonasDetras personas(DSLContext dsl, PeriodoDeTablero periodo, int minimo) {
-        LocalDate desde = periodo.rango().inicio();
-        LocalDate hasta = periodo.rango().fin();
-        PersonasDetras loMovieron = PersonasDetras.contar(
-                dsl,
-                periodo,
-                minimo,
-                DSL.resultQuery(
-                        """
-                        SELECT fecha_constitucion, usuario_id FROM inversiones.posicion_inversion
-                         WHERE fecha_constitucion BETWEEN ? AND ?
-                        UNION ALL
-                        SELECT (cerrada_en AT TIME ZONE 'America/La_Paz')::date, usuario_id
-                          FROM inversiones.posicion_inversion
-                         WHERE (cerrada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
-                        """,
-                        desde,
-                        hasta,
-                        desde,
-                        hasta));
-        long laTienen = dsl.fetchSingle(
-                        """
-                        SELECT count(DISTINCT usuario_id) FROM inversiones.posicion_inversion
-                         WHERE fecha_constitucion <= ?
-                           AND (cerrada_en IS NULL OR (cerrada_en AT TIME ZONE 'America/La_Paz')::date > ?)
-                        """,
-                        hasta,
-                        hasta)
-                .get(0, Long.class);
-        return PersonasDetras.deSaldo(loMovieron, laTienen);
+    /** Quienes abrieron una posicion en el periodo y la tenian al cierre ({@link PersonasDetras}). */
+    public PersonasDetras personas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return PersonasDetras.contar(
+                        dsl,
+                        DSL.resultQuery(
+                                """
+                                SELECT usuario_id FROM inversiones.posicion_inversion
+                                 WHERE fecha_constitucion BETWEEN ? AND ?
+                                   AND (cerrada_en IS NULL OR (cerrada_en AT TIME ZONE 'America/La_Paz')::date > ?)
+                                """,
+                                desde,
+                                hasta,
+                                hasta))
+                .deUnSaldo();
     }
 }

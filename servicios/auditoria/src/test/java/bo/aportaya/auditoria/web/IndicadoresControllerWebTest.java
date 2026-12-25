@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
+import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;

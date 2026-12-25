@@ -25,11 +25,6 @@ aportaya:
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
-    # ADR-098: personas distintas detras. Son los `minimo_casos` del catalogo (semilla 23); una prueba los compara.
-    minimos:
-      "[DIAS_LLENADO_GRUPO]": 3
-      "[RETENCION_60D]": 20
-      "[VOLUMEN_COMPROMETIDO]": 5
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}
       dias: ${INDICADORES_RELLENO_DIAS:0}

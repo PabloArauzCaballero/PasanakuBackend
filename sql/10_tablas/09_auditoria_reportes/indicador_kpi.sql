@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS auditoria.indicador_kpi (
   provisorio                         BOOLEAN DEFAULT FALSE NOT NULL,
   casos                              INTEGER,
   personas                           INTEGER,
+  es_saldo                           BOOLEAN DEFAULT FALSE NOT NULL,
+  solo_libro                         BOOLEAN DEFAULT FALSE NOT NULL,
   cantidad_correcciones              SMALLINT DEFAULT 0 NOT NULL,
   calculado_en                       TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_indicador_kpi PRIMARY KEY (id),

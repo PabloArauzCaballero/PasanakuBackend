@@ -421,17 +421,6 @@ ALTER TABLE saldo_diario_billetera
 -- desde <<UQ+...>> en 30_indices; aca se retira la vieja, que descartaba en silencio la segunda moneda y la correccion.
 DROP INDEX IF EXISTS auditoria.uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645;
 
--- ADR-098 · los valores publicados antes de que existiera `indicador_visible` ya se mostraron con el minimo por casos: siguen
--- visibles. Una sola vez, con la tabla todavia vacia; despues, cada valor nuevo pasa por la decision de auditoria.
-INSERT INTO auditoria.indicador_visible (indicador_kpi_id, publico, visible_desde)
-SELECT k.id, p.publico, k.calculado_en
-  FROM auditoria.indicador_kpi k
-  JOIN auditoria.definicion_indicador d ON d.id = k.definicion_indicador_id
- CROSS JOIN (VALUES ('LIBRO'), ('AREAS')) AS p (publico)
- WHERE k.personas IS NULL AND k.casos >= d.minimo_casos
-   AND NOT EXISTS (SELECT 1 FROM auditoria.indicador_visible)
-ON CONFLICT DO NOTHING;
-
 -- R-AUD-08 · no se depura antes de tiempo
 ALTER TABLE expediente_cliente
   ADD CONSTRAINT ck_expediente_retencion_futura

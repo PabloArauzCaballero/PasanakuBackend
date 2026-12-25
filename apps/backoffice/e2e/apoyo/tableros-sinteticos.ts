@@ -11,7 +11,7 @@ import type { Page, Route } from '@playwright/test'
 
 const AHORA = '2026-10-17T06:15:00Z'
 
-type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; oculto?: 'IMPORTE_DIARIO' | 'SE_DEDUCE'; variacion?: string; corregido?: boolean }
+type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; oculto?: 'TODAVIA_NO' | 'SOLO_LIBRO'; variacion?: string; corregido?: boolean }
 
 function indicador(i: Ind) {
   return {
@@ -37,9 +37,9 @@ export const FINANCIERO = salida([
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', valor: '7350.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '-4.00' },
   { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS', corregido: true },
   { codigo: 'SALDO_INVERTIDO', valor: '15000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '0.00' },
-  { codigo: 'TASA_MORA', unidad: 'PORCENTAJE', familia: 'RIESGO', suprimido: true, oculto: 'SE_DEDUCE' },
+  { codigo: 'TASA_MORA', unidad: 'PORCENTAJE', familia: 'RIESGO', suprimido: true, oculto: 'TODAVIA_NO' },
   { codigo: 'IMPAGOS_CUBIERTOS', unidad: 'BOB', familia: 'RIESGO', suprimido: true },
-  { codigo: 'INTERESES_MORA_COBRADOS', unidad: 'BOB', familia: 'FINANZAS', suprimido: true, oculto: 'IMPORTE_DIARIO' },
+  { codigo: 'INTERESES_MORA_COBRADOS', unidad: 'BOB', familia: 'FINANZAS', suprimido: true, oculto: 'TODAVIA_NO' },
   { codigo: 'COMISIONES_COBRADAS', valor: '2750.0000', unidad: 'BOB', familia: 'FINANZAS' },
   { codigo: 'TURNOS_NORMALES', valor: '48', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TURNOS_CIERRE_CICLO', valor: '6', unidad: 'CONTEO', familia: 'FINANZAS' },

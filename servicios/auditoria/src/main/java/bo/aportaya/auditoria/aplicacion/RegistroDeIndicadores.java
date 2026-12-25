@@ -1,13 +1,10 @@
 package bo.aportaya.auditoria.aplicacion;
 
-import bo.aportaya.auditoria.dominio.Publico;
-import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio.Calculado;
-import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
-import bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
@@ -21,7 +18,6 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -69,12 +65,12 @@ public class RegistroDeIndicadores {
             boolean provisorio,
             boolean reconstruible,
             OffsetDateTime calculadoEn,
-            Detras detras) {}
+            Detras detras,
+            boolean soloLibro) {}
 
     /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. */
-    public record Detras(
-            Long total, Set<String> partesOcultas, long enPartesOcultas, boolean esSaldo, boolean deImportes) {
-        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0, false, false);
+    public record Detras(Long total, boolean esSaldo) {
+        public static final Detras SIN_CONTAR = new Detras(null, false);
     }
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
@@ -83,7 +79,7 @@ public class RegistroDeIndicadores {
     private final Datos datos;
     private final IndicadorGuardadoRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
-    private final IndicadorVisibleRepositorio visibles;
+    private final IndicadorPublicadoRepositorio publicados;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
@@ -91,12 +87,12 @@ public class RegistroDeIndicadores {
             Datos datos,
             IndicadorGuardadoRepositorio indicadores,
             IndicadorSinValorRepositorio huecos,
-            IndicadorVisibleRepositorio visibles,
+            IndicadorPublicadoRepositorio publicados,
             Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
-        this.visibles = visibles;
+        this.publicados = publicados;
         this.reloj = reloj;
     }
 
@@ -122,69 +118,41 @@ public class RegistroDeIndicadores {
                     e.periodo(),
                     e.casos(),
                     e.detras().total(),
+                    e.detras().esSaldo(),
+                    e.soloLibro(),
                     e.provisorio(),
                     e.calculadoEn());
-            visibles.deAUno(dsl, e.codigo());
-            var guardado = indicadores.ultimoGuardado(dsl, calculado);
-            if (guardado.isEmpty()) {
-                UUID id = indicadores.guardar(dsl, calculado, 0);
-                decidir(dsl, e, definicion.get().minimoCasos(), id, null);
-                return Resultado.GUARDADO;
-            }
-            if (guardado.get().calculadoEn().isAfter(e.calculadoEn())) {
-                // Llego tarde: lo que hay se calculo despues.
-                return Resultado.YA_ESTABA;
-            }
-            // El importe de un dia que se habia retirado vuelve como correccion aunque sea el mismo.
-            boolean igual = !guardado.get().retirado()
-                    && guardado.get().valor().compareTo(e.valor().setScale(ESCALA, RoundingMode.HALF_UP)) == 0
-                    && guardado.get().casos() == e.casos();
-            UUID anterior = guardado.get().id();
-            if (igual) {
-                // Se decide otra vez: el mes que se retuvo porque faltaba un dia sale cuando ese dia llega.
-                decidir(dsl, e, definicion.get().minimoCasos(), anterior, null);
-                return Resultado.YA_ESTABA;
-            }
-            if (!e.reconstruible()) {
-                return Resultado.YA_ESTABA;
-            }
-            UUID id = indicadores.guardar(dsl, calculado, guardado.get().cantidadCorrecciones() + 1);
-            decidir(dsl, e, definicion.get().minimoCasos(), id, anterior);
-            return Resultado.CORREGIDO;
+            publicados.deAUno(dsl, e.codigo());
+            Resultado resultado = guardar(dsl, e, calculado);
+            publicar(dsl, e.codigo(), e.calculadoEn());
+            return resultado;
         });
     }
 
-    /** @param corregido el valor que este corrige, o nulo */
-    private void decidir(DSLContext dsl, IndicadorCalculado e, int minimo, UUID id, UUID corregido) {
-        var periodo = PeriodoDeTablero.de(e.periodo());
-        LocalDate yaNoCambia = periodo.rango().fin().plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA);
-        var valor = new VisibilidadDeIndicador.Valor(
-                periodo,
-                IndicadorRepositorio.esImporte(e.unidad()),
-                e.detras().deImportes(),
-                minimo,
-                e.detras().total(),
-                e.detras().partesOcultas(),
-                e.detras().enPartesOcultas(),
-                e.detras().esSaldo(),
-                e.reconstruible()
-                        && e.calculadoEn()
-                                .atZoneSameInstant(LA_PAZ)
-                                .toLocalDate()
-                                .isBefore(yaNoCambia),
-                new VisibilidadDeIndicador.Medida(e.valor(), e.casos()));
-        for (Publico publico : Publico.values()) {
-            boolean yaLoVieron = corregido != null && visibles.seMuestra(dsl, corregido, publico);
-            boolean seMuestra = yaLoVieron
-                    // El libro ya ve la operacion que lo cambio. Los demas la verian restando: no se les muestra el
-                    // nuevo.
-                    ? publico == Publico.LIBRO || minimo <= 0
-                    : VisibilidadDeIndicador.seMuestra(
-                            publico, valor, visibles.yaMostrado(dsl, e.codigo(), e.unidad(), e.periodo(), publico));
-            if (seMuestra) {
-                visibles.mostrar(dsl, id, publico, reloj.ahora().atOffset(ZoneOffset.UTC));
-            }
+    private Resultado guardar(DSLContext dsl, IndicadorCalculado e, Calculado calculado) {
+        var guardado = indicadores.ultimoGuardado(dsl, calculado);
+        if (guardado.isEmpty()) {
+            indicadores.guardar(dsl, calculado, 0);
+            return Resultado.GUARDADO;
         }
+        // El importe de un dia que se habia retirado vuelve como correccion aunque sea el mismo.
+        boolean igual = !guardado.get().retirado()
+                && guardado.get().valor().compareTo(e.valor().setScale(ESCALA, RoundingMode.HALF_UP)) == 0
+                && guardado.get().casos() == e.casos();
+        boolean llegoTarde = guardado.get().calculadoEn().isAfter(e.calculadoEn());
+        if (igual || llegoTarde || !e.reconstruible()) {
+            return Resultado.YA_ESTABA;
+        }
+        indicadores.guardar(dsl, calculado, guardado.get().cantidadCorrecciones() + 1);
+        return Resultado.CORREGIDO;
+    }
+
+    /** Lo de las areas sale cuando el mes ya no se recalcula, y desde ahi no cambia (ADR-098). */
+    private void publicar(DSLContext dsl, String codigo, OffsetDateTime calculadoEn) {
+        LocalDate hoy = calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate();
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        publicados.publicarMeses(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
+        publicados.publicarAnios(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
     }
 
     @Transactional
@@ -193,10 +161,21 @@ public class RegistroDeIndicadores {
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         datos.conContexto(ctx, dsl -> {
             if (consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
+                publicados.deAUno(dsl, e.hueco().codigo());
                 huecos.guardar(dsl, e.hueco());
+                publicar(dsl, e.hueco().codigo(), e.hueco().calculadoEn());
             }
             return null;
         });
+    }
+
+    /** Si ese calculo todavia entraba en la publicacion del periodo. */
+    static boolean aTiempo(String periodo, OffsetDateTime calculadoEn) {
+        LocalDate cierre = PeriodoDeTablero.de(periodo).rango().fin();
+        return !calculadoEn
+                .atZoneSameInstant(LA_PAZ)
+                .toLocalDate()
+                .isAfter(cierre.plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA));
     }
 
     /** El primer instante del periodo AAAA, AAAA-MM o AAAA-MM-DD, en hora de La Paz. */

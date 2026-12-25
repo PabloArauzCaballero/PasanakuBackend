@@ -11,7 +11,6 @@ import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -20,19 +19,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeInversion implements CalculadorDeIndicadores {
 
-    private final MinimosDeIndicadores minimos;
-
     private final IndicadoresDeInversionRepositorio repositorio;
 
-    public IndicadoresDeInversion(IndicadoresDeInversionRepositorio repositorio, MinimosDeIndicadores minimos) {
-        this.minimos = minimos;
+    public IndicadoresDeInversion(IndicadoresDeInversionRepositorio repositorio) {
         this.repositorio = repositorio;
     }
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
         return List.of(saldoInvertido(repositorio.invertido(dsl, periodo.rango().fin()))
-                .con(repositorio.personas(dsl, periodo, minimos.de("SALDO_INVERTIDO"))));
+                .con(repositorio.personas(
+                        dsl, periodo.rango().inicio(), periodo.rango().fin())));
     }
 
     /**

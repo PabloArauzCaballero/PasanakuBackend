@@ -9,7 +9,6 @@ import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
-import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -24,14 +23,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
-    private final MinimosDeIndicadores minimos;
-
     private static final Moneda MONEDA = Moneda.BOB;
 
     private final IndicadoresDelMayorRepositorio mayor;
 
-    public IndicadoresFinancieros(IndicadoresDelMayorRepositorio mayor, MinimosDeIndicadores minimos) {
-        this.minimos = minimos;
+    public IndicadoresFinancieros(IndicadoresDelMayorRepositorio mayor) {
         this.mayor = mayor;
     }
 
@@ -45,12 +41,12 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
                                 "COMISIONES_COBRADAS",
                                 "Comisiones cobradas",
                                 mayor.ingresosPorComision(dsl, periodo.rango(), MONEDA))
-                        .con(mayor.personasPorComision(dsl, periodo, MONEDA, minimos.de("COMISIONES_COBRADAS"))));
+                        .con(mayor.personasPorComision(dsl, periodo.rango(), MONEDA)));
     }
 
     private Calculado porTipo(DSLContext dsl, PeriodoDeTablero periodo, String tipo, String codigo, String nombre) {
         return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), MONEDA))
-                .con(mayor.personasPorTipo(dsl, tipo, periodo, MONEDA, minimos.de(codigo)));
+                .con(mayor.personasPorTipo(dsl, tipo, periodo.rango(), MONEDA));
     }
 
     private static Calculado dinero(String codigo, String nombre, Total total) {

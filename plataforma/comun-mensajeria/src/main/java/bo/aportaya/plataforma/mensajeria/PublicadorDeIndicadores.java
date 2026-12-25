@@ -95,13 +95,11 @@ public final class PublicadorDeIndicadores {
         carga.put("provisorio", provisorio);
         carga.put("dimension", "GLOBAL");
         carga.put("reconstruible", calculado.reconstruible());
+        carga.put("soloLibro", calculado.soloLibro());
         PersonasDetras personas = calculado.personas();
         if (personas != null) {
             carga.put("personas", personas.total());
-            carga.put("partesOcultas", personas.partesOcultas());
-            carga.put("personasEnPartesOcultas", personas.enPartesOcultas());
             carga.put("esSaldo", personas.esSaldo());
-            carga.put("deImportes", personas.deImportes());
         }
         return Optional.of(new EventoDominio(
                 modulo + ".indicador_calculado",
