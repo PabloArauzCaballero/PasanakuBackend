@@ -15,5 +15,11 @@ import java.util.UUID;
  */
 public interface TitularDeLaBilletera {
 
+    /**
+     * Lo que contesto quien sabe: si o no.
+     *
+     * @throws bo.aportaya.plataforma.dominio.ServicioNoDisponible AP-CU18-18: no se pudo comprobar. No es un «no»: a la persona
+     *     no se le dice que su nombre no coincide, y la cuenta no se registra (falla cerrado).
+     */
     boolean esElMismo(UUID usuarioId, String nombreDeclarado, String documentoDeclarado);
 }

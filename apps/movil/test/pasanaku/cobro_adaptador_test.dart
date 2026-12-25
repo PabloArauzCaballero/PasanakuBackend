@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aportaya_movil/dominio/errores.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/campos_de_cuenta.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/errores_del_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
@@ -229,6 +230,37 @@ void main() {
                 .having((e) => e.mensaje, 'mensaje', contains('a tu nombre')),
           ),
         );
+      },
+    );
+
+    test(
+      'límite: 503 AP-CU18-18 dice que no se pudo comprobar y no señala un campo',
+      () async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          '/cuentas-bancarias',
+          (s) => s.reply(503, _error('AP-CU18-18')),
+          data: Matchers.any,
+        );
+        await expectLater(
+          CobroPorApi(dio).registrarCuenta(
+            const DatosDeCuenta(
+              tipo: TipoDeCuenta.ahorro,
+              entidadFinanciera: 'B',
+              numeroCuenta: '10000004821',
+              titularNombre: 'Ana Quispe',
+              titularDocumento: '1',
+              moneda: 'BOB',
+            ),
+          ),
+          throwsA(
+            isA<ErrorDeApi>()
+                .having((e) => e.codigo, 'codigo', 'AP-CU18-18')
+                .having((e) => e.mensaje, 'mensaje', contains('más tarde'))
+                .having((e) => e.mensaje, 'mensaje', isNot(contains('nombre'))),
+          ),
+        );
+        expect(campoDelRechazo('AP-CU18-18'), isNull);
       },
     );
   });

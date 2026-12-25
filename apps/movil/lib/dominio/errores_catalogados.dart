@@ -63,6 +63,8 @@ const Map<String, String> cuentaDestino = {
   'AP-CU18-05': 'La moneda no coincide con la de la cuenta. Elegí la correcta.',
   'AP-CU18-06':
       'Ya registraste el máximo de cuentas. Usá una de las que tenés o pedí ayuda a soporte.',
+  'AP-CU18-18':
+      'No pudimos comprobar los datos ahora. Tu cuenta no cambió: probá de nuevo más tarde.',
 };
 
 /// CU-137 · orden de cobro por la calificación, al iniciar el grupo (grupos 2.0.0,

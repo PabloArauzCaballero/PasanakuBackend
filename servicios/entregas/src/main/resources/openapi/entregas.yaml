@@ -26,6 +26,7 @@
 #   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
+#   AP-CU18-18  TITULAR_SIN_COMPROBAR · kyc no pudo contestar si el titular coincide: 503 con Retry-After, sin tocar la cuenta
 #   AP-CU18-17  CURSOR_A_MEDIAS       · la cola por verificar se pidio con despuesDeFecha y sin despuesDeId (5.4.0)
 #
 # CU-22 · Liquidar y entregar el fondo
@@ -326,6 +327,17 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: >-
+            AP-CU18-18 no se pudo comprobar si la cuenta es de quien la registra (kyc no contesto). No es un «no coincide»: la
+            cuenta no se registro ni cambio, y se puede reintentar despues de `Retry-After`.
+          headers:
+            Retry-After:
+              description: Segundos hasta poder reintentar
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cuentas-bancarias/mia:
     get:

@@ -170,6 +170,9 @@ export const ErroresCU18 = {
   evento `entregas.cuenta_destino_revision_pedida`). La decide un SEGUNDO operador, distinto del que rechazó (403
   AP-CU18-15, también en la base por `R-DES-08`) y del titular, por la misma operación y con el mismo acto step-up. La
   decisión nueva es otra fila con `revisa_a_id` = la rechazada, que queda intacta; dos revisiones a la vez dejan una.
+- **Si no se puede comprobar el titular.** Cuando `kyc` no contesta, la cuenta no se registra y la respuesta es 503
+  AP-CU18-18 (`TITULAR_SIN_COMPROBAR`), para reintentar: nunca `TITULAR_NO_COINCIDE`. Queda la métrica
+  `entregas_titularidad_sin_comprobar_total` con su causa.
 - **La cola del operador (condición 78, 2026-12-25; `entregas` 5.4.0).** `GET /cuentas-bancarias/por-verificar` lista las
   cuentas PENDIENTE y EN_REVISION, primero la que más espera (`en_espera_desde`: el registro o el pedido de revisión; las
   anteriores a guardar esa fecha no la tienen y salen primero). Trae el titular y el número enmascarado, nunca el documento
