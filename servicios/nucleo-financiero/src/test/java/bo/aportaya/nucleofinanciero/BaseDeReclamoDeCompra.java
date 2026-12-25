@@ -1,12 +1,17 @@
 package bo.aportaya.nucleofinanciero;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,16 +38,20 @@ abstract class BaseDeReclamoDeCompra extends BaseConRolReal {
     void nuevaCompra() {
         compra = UUID.randomUUID();
         reclamo = UUID.randomUUID();
-        var r = enviar(
-                persona,
-                post("/billetera/retenciones"),
-                UUID.randomUUID(),
-                """
-                {"cuentaBilleteraId":"%s","monto":{"monto":"40.00","moneda":"BOB"},"motivo":"COMPRA_A_ALIADO",
-                 "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s"}"""
-                        .formatted(billetera, compra));
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(201);
-        retencion = UUID.fromString(r.json().path("retencionId").asText());
+        // Apartar el saldo pide el segundo factor y se prueba aparte (CU13CompraConfirmadaTest): aca ya esta apartado.
+        retencion = transaccion
+                .execute(t -> retencionCU.retener(
+                        new EntradaRetencion(
+                                billetera,
+                                Dinero.de("40.00", Moneda.BOB),
+                                "COMPRA_A_ALIADO",
+                                Optional.empty(),
+                                Optional.of("COMPRA_A_ALIADO"),
+                                Optional.of(compra),
+                                Optional.of(OffsetDateTime.now(ZoneOffset.UTC).plusDays(7))),
+                        "ret-" + compra,
+                        contextoDe(persona)))
+                .retencionId();
     }
 
     Http congelar(UUID de, UUID conReclamo) {

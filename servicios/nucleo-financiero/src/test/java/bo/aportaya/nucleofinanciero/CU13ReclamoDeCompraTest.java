@@ -98,19 +98,19 @@ class CU13ReclamoDeCompraTest extends BaseDeReclamoDeCompra {
 
     @Test
     @DisplayName(
-            "rechaza · congelar lo vencido, lo entregado o lo cerrado (03) y un segundo reclamo o uno de otra compra (12)")
+            "rechaza · congelar lo vencido, lo entregado o lo cerrado (03) y un segundo reclamo o uno de otra compra (14)")
     void congelarLoQueNoCorresponde() {
         UUID primera = retencion;
         UUID suReclamo = reclamo;
         assertThat(congelar(primera, suReclamo).estado()).isEqualTo(200);
-        assertThat(congelar(primera, UUID.randomUUID()).codigo()).isEqualTo("AP-CU13-12");
+        assertThat(congelar(primera, UUID.randomUUID()).codigo()).isEqualTo("AP-CU13-14");
 
         nuevaCompra();
-        assertThat(congelar(retencion, suReclamo).codigo()).isEqualTo("AP-CU13-12");
+        assertThat(congelar(retencion, suReclamo).codigo()).isEqualTo("AP-CU13-14");
         assertThat(resolver(retencion, reclamo, "CLIENTE").codigo())
                 .as("sin reclamo no hay nada que resolver")
-                .isEqualTo("AP-CU13-12");
-        assertThat(resolver(primera, reclamo, "NEGOCIO").codigo()).isEqualTo("AP-CU13-12");
+                .isEqualTo("AP-CU13-14");
+        assertThat(resolver(primera, reclamo, "NEGOCIO").codigo()).isEqualTo("AP-CU13-14");
         yaPasoElPlazo(retencion);
         assertThat(congelar(retencion, reclamo).codigo())
                 .as("vencida aunque el trabajo todavia no paso")
@@ -124,7 +124,7 @@ class CU13ReclamoDeCompraTest extends BaseDeReclamoDeCompra {
 
     @Test
     @DisplayName(
-            "rechaza · cancelar una compra en reclamo (AP-CU13-13); la persona tampoco la cierra ni congela ni resuelve (403)")
+            "rechaza · cancelar una compra en reclamo (AP-CU13-15); la persona tampoco la cierra ni congela ni resuelve (403)")
     void nadieMasLaMueve() {
         congelar(retencion, reclamo);
 
@@ -134,7 +134,7 @@ class CU13ReclamoDeCompraTest extends BaseDeReclamoDeCompra {
                 UUID.randomUUID(),
                 "",
                 "SERVICIO_PUBLICIDAD");
-        assertThat(cancelar.codigo()).isEqualTo("AP-CU13-13");
+        assertThat(cancelar.codigo()).isEqualTo("AP-CU13-15");
         for (String ruta : List.of("/reclamo", "/reclamo/resolucion")) {
             var intento = enviar(
                     persona,

@@ -85,8 +85,10 @@ export const ErroresCU13 = {
   SOLO_SERVICIO: 'AP-CU13-09',
   OPERACION_RETIRADA: 'AP-CU13-10',
   COMISION_NO_DISPONIBLE: 'AP-CU13-11',
-  RECLAMO_DE_OTRA_COMPRA: 'AP-CU13-12',
-  COMPRA_EN_RECLAMO: 'AP-CU13-13',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU13-12',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU13-13',
+  RECLAMO_AJENO_O_INEXISTENTE: 'AP-CU13-14',
+  COMPRA_EN_RECLAMO: 'AP-CU13-15',
 } as const
 ```
 
@@ -103,7 +105,9 @@ export const ErroresCU13 = {
 | `SOLO_SERVICIO` | Quien llama no es la identidad de servicio que esta operación exige |
 | `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
 | `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
-| `RECLAMO_DE_OTRA_COMPRA` | La compra ya tiene otro reclamo, no tiene ninguno, o ese reclamo es de otra compra |
+| `SEGUNDO_FACTOR_REQUERIDO` | La compra en la tienda llegó sin la evidencia del segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó o confirma otra cosa: no se aparta saldo |
+| `RECLAMO_AJENO_O_INEXISTENTE` | La compra ya tiene otro reclamo, no tiene ninguno, o ese reclamo es de otra compra |
 | `COMPRA_EN_RECLAMO` | Se quiso cancelar una compra con un reclamo de entrega abierto |
 
 ## Descomposición atómica
@@ -190,6 +194,12 @@ Entonces la plata vuelve a su disponible, el libro no cambia y la decisión cont
 Dada una retención que no es de una compra en el mercado
 Cuando entregas la quiere liberar
 Entonces AP-CU13-08 y no se toca
+
+# Segundo factor de la compra (nucleo-financiero 3.0.0): publicidad lo transporta, este servicio lo verifica
+Dada una compra en la tienda
+Cuando quien compra la confirma con su segundo factor
+Entonces su saldo queda apartado una vez y la evidencia gastada
+Y repetir el pedido devuelve la misma retención sin pedir otra
 ```
 
 ## Ver también

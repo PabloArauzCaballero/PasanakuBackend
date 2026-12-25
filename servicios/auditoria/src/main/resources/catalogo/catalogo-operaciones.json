@@ -34730,7 +34730,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Abrir un desafio de segundo factor para una operacion sensible",
-    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).",
+    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `abrirDesafioDeStepUp`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -34762,7 +34762,7 @@
           "nombre": "proposito",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: RETIRO, CAMBIO_CUENTA, ADMIN",
+          "validacion": "@NotNull / Requerido; Valores: RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA",
           "descripcion": "Campo proposito de la operación"
         },
         {
@@ -34805,7 +34805,7 @@
           "tipo": "LigaduraDeRetiro",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): solo con `proposito: RETIRO`. Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con `proposito` distinto de RETIRO responde 422 AP-CU04-12."
+          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
         }
       ]
     },
@@ -53052,7 +53052,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Aparta saldo sin sacarlo de la cuenta",
-    "explicacionNegocio": "[CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso se ve como retenido y no desaparece. Lo que cambia es que deja de estar disponible mientras dure el motivo.",
+    "explicacionNegocio": "[CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso se ve como retenido y no desaparece. Lo que cambia es que deja de estar disponible mientras dure el motivo. Una compra (`COMPRA_A_ALIADO`) pide siempre el segundo factor de quien compra (3.0.0, `proposito: COMPRA`). Los otros motivos no cambian.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `retenerSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -53151,6 +53151,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "1.10.0 (MKT Ola 2, aditivo y opcional): el socio de la compra retenida. Solo con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05. Con el, `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL del socio y `porLiberar` del portal sale de las retenciones (regla 91.1.5). Sin el, se acredita OBLIGACION_ALIADOS como en 1.9.0."
+        },
+        {
+          "nombre": "confirmacionDeCompra",
+          "tipo": "ConfirmacionDeCompra",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app."
         }
       ]
     },
@@ -53198,7 +53205,12 @@
       "referenciaTipo": "Ejemplo de texto",
       "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "expiraEn": "2026-10-20T14:30:00Z",
-      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "confirmacionDeCompra": {
+        "publicacionId": {},
+        "claveDeCompra": {},
+        "evidenciaMfa": {}
+      }
     },
     "payloadRespuesta": {
       "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -55730,7 +55742,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Transferir saldo entre billeteras",
-    "explicacionNegocio": "La unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre.",
+    "explicacionNegocio": "La unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `transferirSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -55808,6 +55820,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422 AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key."
         }
       ]
     },
@@ -55855,7 +55874,8 @@
         "moneda": {}
       },
       "concepto": "Ejemplo de texto",
-      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -55883,6 +55903,250 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarDestinoDeTransferencia",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/transferencias/destino",
+    "operationId": "consultarDestinoDeTransferencia",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "A quien va una transferencia, antes de confirmarla",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDestinoDeTransferencia",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "valor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo valor de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinoPorConfirmar",
+      "campos": [
+        {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va como `instrumentoDestinoId` en la ligadura del desafio de identidad"
+        },
+        {
+          "nombre": "destinatario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "ALIAS",
+      "valor": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destinatario": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El destino, con la cuenta enmascarada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarDestinoDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/compras/destino",
+    "operationId": "consultarDestinoDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El identificador de una compra, para confirmarla con el segundo factor",
+    "explicacionNegocio": "No mueve ni consulta nada: resume la publicacion y su negocio en el `destinoDeConfirmacion` que va en la ligadura. No dice si la publicacion existe ni si esta a la venta: eso lo decide publicidad al comprar.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDestinoDeCompra",
+      "campos": [
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "socioComercialId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinoPorConfirmar",
+      "campos": [
+        {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va como `instrumentoDestinoId` en la ligadura del desafio de identidad"
+        },
+        {
+          "nombre": "destinatario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destinatario": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El identificador",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -57373,7 +57637,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Máx: 4096",
-          "descripcion": "El JWT de step-up de identidad ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir un pago ya hecho con la misma Idempotency-Key."
+          "descripcion": "El JWT de step-up de identidad (`proposito: PAGO_QR`) ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir un pago ya hecho con la misma Idempotency-Key."
         },
         {
           "nombre": "monto",
@@ -57513,7 +57777,7 @@
       {
         "codigo": "AP-CU12-16",
         "http": null,
-        "condicion": "SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se paga (3.0.0)",
+        "condicion": "SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se mueve saldo (3.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -194,6 +194,8 @@ DE_DESARROLLO = {
     # nucleo-financiero · desarrollo: «simular desembolso» encendido (perfil local). El QR de negocio de prueba necesita un socio
     # ACTIVO: el de 61_dev/28-socios-demo.sql.
     "RETIRO_DESEMBOLSO_MODO": "prueba",
+    "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
+    "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
@@ -536,6 +538,12 @@ DE_ENTORNO = {
     # las enciende en Coolify con RETIRO_DESEMBOLSO_MODO=prueba y el id de un socio ACTIVO en QR_NEGOCIO_DE_PRUEBA_SOCIO.
     # Fuera de los perfiles local/test, con cualquiera de las dos el servicio no arranca (GuardiaDeSimulaciones).
     "RETIRO_DESEMBOLSO_MODO": "${RETIRO_DESEMBOLSO_MODO:-proveedor}",
+    # 3.0.0 · CONVIVENCIA TRANSITORIA: el segundo factor de transferir y comprar es obligatorio y el servicio lo exige por omision.
+    # Aca se apaga a proposito para que TEST siga transfiriendo y comprando mientras la app (E2) y publicidad (E3) no manden la
+    # evidencia; con las dos en dev se vuelve a encender. pagarQr no tiene interruptor. En produccion hay que ponerlos en true:
+    # con false el servicio NO arranca (GuardiaDeSimulaciones).
+    "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
+    "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",

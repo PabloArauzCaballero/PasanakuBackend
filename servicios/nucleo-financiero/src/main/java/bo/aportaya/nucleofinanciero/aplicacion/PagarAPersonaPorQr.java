@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-12 · pagar el QR de una PERSONA: una transferencia comun entre billeteras, atada al QR en la misma transaccion. El de un
- * negocio se paga por {@link PagarANegocioPorQr}. En los dos casos el {@link AutorizacionDePagoQr.Permiso} es obligatorio.
+ * negocio se paga por {@link PagarANegocioPorQr}. En los dos casos el {@link AutorizacionDePago.Permiso} es obligatorio.
  */
 @Service
 public class PagarAPersonaPorQr {
@@ -38,7 +38,7 @@ public class PagarAPersonaPorQr {
     private final QrRepositorio qrs;
     private final LibroDeBilletera libro;
     private final CU12TransferirSaldo transferencias;
-    private final AutorizacionDePagoQr autorizacion;
+    private final AutorizacionDePago autorizacion;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -50,7 +50,7 @@ public class PagarAPersonaPorQr {
             QrRepositorio qrs,
             LibroDeBilletera libro,
             CU12TransferirSaldo transferencias,
-            AutorizacionDePagoQr autorizacion,
+            AutorizacionDePago autorizacion,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -89,7 +89,7 @@ public class PagarAPersonaPorQr {
     }
 
     @Transactional
-    public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePagoQr.Permiso permiso, ContextoSesion ctx) {
+    public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePago.Permiso permiso, ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         UUID id = internos.identificar(entrada.contenido());
         return datos.conContexto(ctx, dsl -> {
@@ -119,7 +119,7 @@ public class PagarAPersonaPorQr {
                 throw claveDeOtroPago();
             }
             if (!esReintento) {
-                autorizacion.gastar(dsl, permiso, qr, entrada, importe, ctx);
+                autorizacion.gastar(dsl, permiso, QrInterno.confirmado(qr, importe, entrada), ctx);
             }
             var comprobante = transferir(dsl, qr, importe, entrada, ctx);
             if (qr.esDinamico() && !qrs.usar(dsl, qr.id(), comprobante.transaccionId(), ahora)) {

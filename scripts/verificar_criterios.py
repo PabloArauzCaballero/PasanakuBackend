@@ -26,6 +26,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import codigos_de_error  # noqa: E402
 from modelo import escenarios_gherkin  # noqa: E402  — UNA sola definicion
 
 # Estos informes se imprimen con acentos, flechas y el punto medio. En Windows la
@@ -158,6 +159,9 @@ def main():
             for c in sorted(set(re.findall(rf"AP-CU{int(nn)}-\d+", texto))):
                 if not any(c in spec for spec in specs):
                     fallas.append(f"{etiqueta}: {c} no declarado en openapi/{'.yaml ni openapi/'.join(contratos)}.yaml")
+    # 4 · un codigo publicado no cambia de significado (los contratos y las fichas, todos juntos)
+    if not args.servicio:
+        fallas += codigos_de_error.fallas()
     print(f"casos de uso implementados y verificados: {verificados}")
     if pendientes:
         print(f"pendientes de implementar ({len(pendientes)}): "

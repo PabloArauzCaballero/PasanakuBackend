@@ -139,7 +139,7 @@ public class CU13ReclamoDeCompra {
     }
 
     private static ErrorDeNegocio deOtro() {
-        return new ErrorDeNegocio(CodigoError.de(13, 12), "Ese reclamo no es el de esta compra.");
+        return new ErrorDeNegocio(CodigoError.de(13, 14), "Ese reclamo no es el de esta compra.");
     }
 
     private static ErrorDeNegocio cerrada(Reclamo r, String mensaje) {

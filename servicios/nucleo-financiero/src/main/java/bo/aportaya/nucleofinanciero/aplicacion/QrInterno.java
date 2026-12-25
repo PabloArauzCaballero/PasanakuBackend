@@ -3,6 +3,8 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.dominio.ClasificadorDeQr;
 import bo.aportaya.nucleofinanciero.dominio.ContenidoDeQr;
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio.Qr;
@@ -125,7 +127,7 @@ public class QrInterno {
                     qr.concepto(),
                     qr.expiraEn(),
                     qrs.negocioDe(dsl, qr.cuentaId()),
-                    DestinoDeConfirmacion.de(qr.id(), qr.cuentaId()));
+                    DestinoDeConfirmacion.dePagoQr(qr.id(), qr.cuentaId()));
         });
     }
 
@@ -141,15 +143,23 @@ public class QrInterno {
 
     /** Que confirma quien paga: el QR, a quien cobra y cuanto, ya validados contra el cobro guardado. */
     @Transactional(readOnly = true)
-    public Acto acto(EntradaPagoQr entrada, ContextoSesion ctx) {
+    public LigaduraDeRetiro acto(EntradaPagoQr entrada, ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         UUID id = identificar(entrada.contenido());
         return datos.conContexto(ctx, dsl -> {
             var qr = qrs.ver(dsl, id).orElseThrow(QrInterno::noValido);
             ReglasDeQr.exigirVigente(qr, ahora);
-            return new Acto(
-                    DestinoDeConfirmacion.de(qr.id(), qr.cuentaId()), ReglasDeQr.importeConfirmado(qr, entrada));
+            return confirmado(qr, ReglasDeQr.importeConfirmado(qr, entrada), entrada);
         });
+    }
+
+    static LigaduraDeRetiro confirmado(Qr qr, Dinero importe, EntradaPagoQr entrada) {
+        return new LigaduraDeRetiro(
+                Proposito.PAGO_QR,
+                entrada.cuentaOrigenId(),
+                DestinoDeConfirmacion.dePagoQr(qr.id(), qr.cuentaId()),
+                importe,
+                entrada.claveIdempotencia());
     }
 
     /** El texto a su cobro: solo un QR interno con firma valida pasa; lo demas se dice por lo que es. */
@@ -181,7 +191,10 @@ public class QrInterno {
 
     /** Del destino solo se muestra el numero de cuenta enmascarado: quien paga confirma, no averigua. */
     String destinatario(DSLContext dsl, Qr qr) {
-        String numero = qrs.numeroDeCuenta(dsl, qr.cuentaId()).orElse("");
+        return enmascarar(qrs.numeroDeCuenta(dsl, qr.cuentaId()).orElse(""));
+    }
+
+    static String enmascarar(String numero) {
         return numero.length() <= 4 ? "****" : "****" + numero.substring(numero.length() - 4);
     }
 
@@ -214,8 +227,6 @@ public class QrInterno {
             return "EntradaPagoQr[cuentaOrigenId=" + cuentaOrigenId + "]";
         }
     }
-
-    public record Acto(UUID destinoDeConfirmacion, Dinero importe) {}
 
     public record ComprobanteQr(
             UUID transaccionId,

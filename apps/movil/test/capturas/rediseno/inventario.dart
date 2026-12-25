@@ -303,6 +303,18 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura(
     'tienda',
+    'mi-compra',
+    '/alianzas/tienda/mis-compras/$_publicacion',
+    patron: ':compraId',
+  ),
+  PantallaDeCaptura(
+    'tienda',
+    'guardados',
+    '/alianzas/tienda/guardados',
+    patron: 'guardados',
+  ),
+  PantallaDeCaptura(
+    'tienda',
     'socio',
     '/alianzas/tienda/socios/$_socio',
     patron: 'socios/:socioId',

@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:identidad:integrationTest --tests *CU04StepUpPorProposito*   (rol svc_identidad, ANTES de corregir CU04StepUp)
+CU04StepUpPorPropositoTest > rls · con svc_identidad la evidencia sale con su proposito y con la huella del pacto, y sirve una vez > [1] proposito=RETIRO FAILED
+    org.jooq.exception.DataAccessException: SQL [INSERT INTO identidad.desafio_step_up (id, usuario_id, proposito, tipo_factor, emitido_en, expira_en,
+                                           audiencia, acto, recurso_id, monto, moneda, ligadura)
+    VALUES (?, ?, ?, ?, ?::timestamptz, ?::timestamptz, ?, ?, ?, ?, ?, ?)
+    ]; ERROR: new row violates row-level security policy for table "desafio_step_up"
+        at org.jooq_3.20.5.POSTGRES.debug(Unknown Source)
+        at app//org.jooq.impl.Tools.translate(Tools.java:3681)

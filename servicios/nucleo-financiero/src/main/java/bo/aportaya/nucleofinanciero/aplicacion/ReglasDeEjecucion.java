@@ -69,7 +69,7 @@ final class ReglasDeEjecucion {
         }
         if (new ReclamoDeRetencionRepositorio().abierto(dsl, retencion.id())) {
             return new ErrorDeNegocio(
-                    CodigoError.de(13, 13),
+                    CodigoError.de(13, 15),
                     "Esa compra tiene un reclamo abierto: la plata la mueve quien lo resuelve.");
         }
         return new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencion.id()));

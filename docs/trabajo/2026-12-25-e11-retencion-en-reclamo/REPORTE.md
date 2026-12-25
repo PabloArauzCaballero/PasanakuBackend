@@ -20,7 +20,7 @@
 ### H1.S2.M2 — PR y avisos
 - Qué anda: reporte y rama subida.
 - Qué no anda: no hay PR.
-- Qué falta exactamente: que entre #976, integrar `dev`, repetir la regresión y abrir el PR.
+- Qué falta exactamente: que entren #976 y #1006 (la rama ya los trae), integrar `dev`, repetir la regresión y abrir el PR.
 - Dónde quedó: la rama; compila y pasa sus pruebas.
 
 ## Pendiente
@@ -46,7 +46,9 @@ Ninguna otra.
 `publicidad` y `conversaciones` contra el núcleo real, una comisión distinta de cero por esta vía, y TEST.
 
 ## Desvíos del plan
-Cancelar una compra en reclamo responde un código propio, `AP-CU13-13`. El contrato pedía rechazarla sin decir cuál.
+Cancelar una compra en reclamo responde un código propio, `AP-CU13-15`. El contrato pedía rechazarla sin decir cuál.
+Mis dos códigos eran 12 y 13, que #1006 ya usa para el segundo factor de la compra; git los unía sin choque. Quedaron en 14 y 15, y
+`verificar_criterios.py` ahora falla si un código tiene dos nombres (24 que ya estaban así quedan listados y solo pueden bajar).
 
 ## Riesgos residuales
 Un `nucleo-financiero` viejo con la base nueva: su vencimiento falla entero si hay una retención en reclamo. Se despliega antes de que `publicidad` congele.
