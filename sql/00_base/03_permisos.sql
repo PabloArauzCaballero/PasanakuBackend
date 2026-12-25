@@ -235,6 +235,7 @@ REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON conversaciones.evento_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
@@ -255,10 +256,12 @@ REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
 REVOKE UPDATE, DELETE ON publicidad.linea_factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON conversaciones.mensaje_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.movimiento_fondo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON conversaciones.nota_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
@@ -296,6 +299,7 @@ REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON conversaciones.version_respuesta_guardada FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:

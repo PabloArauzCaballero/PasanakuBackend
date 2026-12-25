@@ -616,6 +616,10 @@ APPEND_ONLY = {
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).
     "evento_conversacion",
+    # ADR-075: lo que se dijeron la persona y soporte, las notas internas y el historial del ticket son
+    # evidencia de atencion. No se editan ni se borran: se agrega (R-TKT-01).
+    "mensaje_ticket", "nota_ticket", "evento_ticket", "encuesta_ticket",
+    "version_respuesta_guardada",
     # --- M15: inversiones voluntarias ---
     # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
     # documento no se corrige: se agrega una fila nueva (contra-movimiento).
@@ -857,6 +861,8 @@ OVERRIDES = {
 POR_MODULO = {
     # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
     ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
+    ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",
+    ("17", "asignado_a"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria", ("05", "cambio_id"): "cambio_proveedor",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",

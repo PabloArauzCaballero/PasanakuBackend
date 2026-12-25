@@ -195,6 +195,7 @@ public class CU21CompensarAporte {
                                 "monto", pago.monto().toString(),
                                 "moneda", pago.monto().moneda().name(),
                                 "motivo", e.motivo(),
+                                "usuarioId", pagos.quienPago(dsl, pago.id()).map(UUID::toString).orElse(""),
                                 "estadoDeLaObligacion", estadoDeLaCuota),
                         e.correlationId()));
     }

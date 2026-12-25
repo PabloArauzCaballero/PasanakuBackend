@@ -59,22 +59,27 @@ public class CU153MarcarLectura implements LecturaEnVivo {
 
     private Resultado aplicar(ContextoSesion ctx, UUID conversacionId, long hasta) {
         Lado lado = autorizacion.ladoDe(ctx.usuarioId(), conversacionId).orElseThrow(ConversacionNoVisible::new);
-        return datos.conContexto(ctx, dsl -> {
-            long ultima = lecturas.bloquear(dsl, conversacionId).orElseThrow(ConversacionNoVisible::new);
-            if (hasta < 0 || hasta > ultima) {
-                throw new ErrorDeNegocio(FUERA_DE_RANGO, "La secuencia esta fuera de la conversacion");
-            }
-            Avance avance = lecturas.avanzar(dsl, conversacionId, ctx.usuarioId(), lado.name(), hasta);
-            List<Long> versiones = new ArrayList<>();
-            String datosDelEvento = "{\"lado\":\"" + lado.name() + "\",\"hastaSecuencia\":" + hasta + "}";
-            if (avance.entregada() > avance.entregadaAntes()) {
-                versiones.add(publicar(dsl, ctx, conversacionId, "ENTREGADO", datosDelEvento));
-            }
-            if (avance.leida() > avance.leidaAntes() && !lecturas.vistoApagado(dsl, conversacionId)) {
-                versiones.add(publicar(dsl, ctx, conversacionId, "VISTO", datosDelEvento));
-            }
-            return new Resultado(new Posicion(conversacionId, avance.entregada(), avance.leida()), versiones);
-        });
+        // La politica de fila de la posicion y de las preferencias solo deja al sistema, y aca hay que mirar tambien el
+        // visto
+        // del otro lado. El acceso ya se comprobo arriba, por conversacion, y todo se escribe con el id de quien lee.
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    long ultima = lecturas.bloquear(dsl, conversacionId).orElseThrow(ConversacionNoVisible::new);
+                    if (hasta < 0 || hasta > ultima) {
+                        throw new ErrorDeNegocio(FUERA_DE_RANGO, "La secuencia esta fuera de la conversacion");
+                    }
+                    Avance avance = lecturas.avanzar(dsl, conversacionId, ctx.usuarioId(), lado.name(), hasta);
+                    List<Long> versiones = new ArrayList<>();
+                    String datosDelEvento = "{\"lado\":\"" + lado.name() + "\",\"hastaSecuencia\":" + hasta + "}";
+                    if (avance.entregada() > avance.entregadaAntes()) {
+                        versiones.add(publicar(dsl, ctx, conversacionId, "ENTREGADO", datosDelEvento));
+                    }
+                    if (avance.leida() > avance.leidaAntes() && !lecturas.vistoApagado(dsl, conversacionId)) {
+                        versiones.add(publicar(dsl, ctx, conversacionId, "VISTO", datosDelEvento));
+                    }
+                    return new Resultado(new Posicion(conversacionId, avance.entregada(), avance.leida()), versiones);
+                }));
     }
 
     private long publicar(

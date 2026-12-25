@@ -1,0 +1,11 @@
+# Avisos de soporte: conversaciones y notificaciones reales (jar), Kafka y PostgreSQL con svc_conversaciones y svc_notificaciones. Datos sintéticos.
+# El control de vencidos corrió cada 5 s (en la configuración real, cada 5 min). El push sigue apagado: se probó la bandeja.
+OK    · soporte responde y a la persona le aparece en su bandeja · 1
+OK    · el aviso no lleva lo que escribio soporte · {"leida": false, "titulo": "Novedades en tu ticket", "resumen": "Tu ticket SOP-C436VF7Z pasó a respondido. Abrí la app para leerlo.", "leida_en": null, "archivada": false, "url_accion": null}
+OK    · con notificaciones apagado soporte sigue respondiendo
+OK    · y todavia no hay aviso nuevo
+OK    · al volver, el aviso que faltaba llega · 2
+OK    · vencido sin nadie: avisa a los roles de soporte · SOPORTE,SUPPORT_AGENT
+OK    · vencido con dueño: le avisa a esa persona · 1
+OK    · el trabajo vuelve a pasar y no repite ningun aviso
+TODO OK

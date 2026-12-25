@@ -192,3 +192,105 @@ guardarlo permite exigir un solo uso entre réplicas.
 **A nivel de sistema.** Solo el SHA-256 del boleto (`hash_boleto`, regla 90.2.9). `consumido_en` se marca con la
 precondición `consumido_en IS NULL AND vence_en > now()` en la escritura. La base sostiene el un-uso aunque la app falle (R-CHT-07):
 `consumido_en` no vuelve a `NULL` ni se reescribe, el boleto no se re-arma y `vence_en <= emitido_en + 5 min`.
+
+## Paquete: Soporte (ADR-075)
+
+### `TicketAtencion` / `ticket_atencion`
+
+**Qué es.** El pedido de ayuda de una persona a soporte, con su categoría, prioridad, estado, responsable y vencimientos.
+
+**Para qué sirve (negocio).** Que la persona siga su problema con un código y que el equipo sepa qué vence antes (CU-160, CU-161).
+
+**Por qué debe existir.** Es la raíz de autorización: lo ve la persona que lo abrió y quien tiene `TICKET_ATENDER`; nadie más. No es un reclamo formal, que vive en `cumplimiento` (CU-52).
+
+**A nivel de sistema.** `UNIQUE (persona_id, id_cliente)` hace idempotente la apertura. Los vencimientos se calculan en horario de atención y se guardan. `proximo_vencimiento_en` es el que ordena la bandeja, y queda en `NULL` en pausa, resuelto o cerrado. R-TKT-02 y R-TKT-04 sostienen la máquina de estados en la base.
+
+### `MensajeTicket` / `mensaje_ticket`
+
+**Qué es.** Lo que se dijeron la persona y soporte.
+
+**Para qué sirve (negocio).** Conversar sin perder ni repetir mensajes.
+
+**Por qué debe existir.** Es la evidencia de qué se le respondió a la persona.
+
+**A nivel de sistema.** Append-only (R-TKT-01). `secuencia` única por ticket; `UNIQUE (autor_id, id_cliente)`. La base exige que el autor sea de su lado (R-TKT-03).
+
+### `NotaTicket` / `nota_ticket`
+
+**Qué es.** Una nota interna del equipo sobre un ticket.
+
+**Para qué sirve (negocio).** Pasarse contexto entre operadores.
+
+**Por qué debe existir.** Vive aparte del hilo para que ninguna consulta de mensajes la pueda devolver por error.
+
+**A nivel de sistema.** Append-only. Ninguna ruta de participante la lee; el evento que la acompaña lleva solo su id y no se difunde a la persona.
+
+### `EventoTicket` / `evento_ticket`
+
+**Qué es.** El historial del ticket: apertura, toma, reasignación, prioridad, estado, notas y mensajes.
+
+**Para qué sirve (negocio).** Responder quién hizo qué y cuándo.
+
+**Por qué debe existir.** Una atención sobre la plata de alguien tiene que poder reconstruirse.
+
+**A nivel de sistema.** Append-only. `UNIQUE (ticket_atencion_id, version)`. `actor_id` es `NULL` cuando actuó el sistema. `datos` no lleva el texto de mensajes ni de notas.
+
+### `AdjuntoTicket` / `adjunto_ticket`
+
+**Qué es.** Una foto subida a un ticket.
+
+**Para qué sirve (negocio).** Mostrar un comprobante o una pantalla.
+
+**Por qué debe existir.** El archivo vive en el almacén (ADR-034); acá queda su dueño, su huella y su estado.
+
+**A nivel de sistema.** Nace `PENDIENTE`; un mensaje lo ata una vez (R-TKT-03). La clave del objeto no sale del servicio.
+
+### `EncuestaTicket` / `encuesta_ticket`
+
+**Qué es.** Cómo calificó la persona la atención de un ticket ya cerrado: de 1 a 5 y, si quiere, un comentario.
+
+**Para qué sirve (negocio).** Saber si la ayuda sirvió, contado por quien la pidió.
+
+**Por qué debe existir.** Los plazos cumplidos no dicen si el problema se resolvió.
+
+**A nivel de sistema.** Una por ticket (`UNIQUE`), solo de un ticket cerrado (R-TKT-06) e inmutable: append-only.
+
+### `RespuestaGuardada` / `respuesta_guardada`
+
+**Qué es.** Un texto que el equipo de soporte reutiliza, con un título para encontrarlo.
+
+**Para qué sirve (negocio).** Contestar igual y más rápido lo que se pregunta seguido.
+
+**Por qué debe existir.** Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen.
+
+**A nivel de sistema.** La usa cualquiera con `TICKET_ATENDER`; la crea, cambia o archiva solo quien tiene `RESPUESTA_SOPORTE_EDITAR`, porque es texto que sale a nombre de la empresa. `version` evita pisar el cambio de otra persona; el título no se repite entre las activas (R-TKT-07). Archivar no borra. Nunca se envía sola: se copia al borrador.
+
+### `VersionRespuestaGuardada` / `version_respuesta_guardada`
+
+**Qué es.** Cómo quedó una respuesta guardada después de cada cambio, y quién lo hizo.
+
+**Para qué sirve (negocio).** Saber qué texto usaba el equipo en una fecha y quién lo cambió.
+
+**Por qué debe existir.** Es texto que sale a nombre de la empresa: sin historial no se puede explicar por qué se dijo algo.
+
+**A nivel de sistema.** Una fila por versión (`UNIQUE (respuesta_guardada_id, version)`), escrita en la misma transacción que el cambio. Archivar también deja la suya. Append-only.
+
+### `ReclamoEntrega` / `reclamo_entrega`
+
+**Qué es.** El reclamo de un negocio que entregó una compra y no recibió el código del cliente.
+
+**Para qué sirve (negocio).** Que una persona de soporte escuche a los dos y decida a quién le corresponde el dinero retenido.
+
+**Por qué debe existir.** Sin caso ni plazo, el dinero vuelve solo al cliente al vencer la retención aunque el negocio haya entregado.
+
+**A nivel de sistema.** Su `id` es el `reclamoId` de publicidad: el mismo evento dos veces no abre otro. Cuelga de un ticket del cliente. La resolución se escribe una vez (R-TKT-05) y sale por `conversaciones.reclamo_de_entrega_resuelto`; este servicio no mueve dinero.
+
+### `OperadorSoporte` / `operador_soporte`
+
+**Qué es.** Quién usa la bandeja de soporte, con el alias que ven sus compañeros.
+
+**Para qué sirve (negocio).** Elegir a quién reasignar un ticket.
+
+**Por qué debe existir.** El permiso de otra persona vive en identidad; abrir la bandeja con `TICKET_ATENDER` en el token es la prueba local de que lo tiene.
+
+**A nivel de sistema.** Una fila por operador. Solo se reasigna a quien tuvo actividad dentro de la ventana configurada. El alias no se muestra a la persona.

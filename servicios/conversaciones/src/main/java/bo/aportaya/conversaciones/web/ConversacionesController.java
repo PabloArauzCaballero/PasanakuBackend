@@ -9,4 +9,4 @@ import org.springframework.web.bind.annotation.RestController;
  * dependencias por setter, asi este archivo no crece ni se vuelve un punto de conflicto entre lotes.
  */
 @RestController
-public class ConversacionesController extends RutasDeTiempoReal implements ConversacionesApi {}
+public class ConversacionesController extends RutasDeRespuestas implements ConversacionesApi {}

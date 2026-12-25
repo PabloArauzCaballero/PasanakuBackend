@@ -1,0 +1,15 @@
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.volver { justify-self: start; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); }
+.volver:focus-visible, ap-tarjeta a:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+.acciones, .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+@media (min-width: 64rem) { .columnas { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+.columna { display: grid; gap: var(--s4); min-width: 0; }
+.responder { margin-block-start: var(--s4); padding-block-start: var(--s4); border-block-start: var(--borde-fino) solid var(--border); }
+.suave { margin: 0; color: var(--text-2); }
+dl { display: grid; gap: var(--s3); margin: 0 0 var(--s3); }
+dl > div { display: grid; align-items: center; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s2); }
+dt { color: var(--text-2); font: var(--t-cuerpo-chico); }
+dd { margin: 0; overflow-wrap: anywhere; }
+ap-tarjeta a { display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); }

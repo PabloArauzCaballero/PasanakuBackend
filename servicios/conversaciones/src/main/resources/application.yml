@@ -63,7 +63,39 @@ aportaya:
       max-reanudar: 200
       max-eventos-por-reanudacion: 500
       feed-retencion-dias: 30
+    # ADR-075 · soporte. VALORES DE PRUEBA: el horario y los tiempos los define el negocio (pendiente de Pablo). La app
+    # no promete una hora: muestra este horario y dice que es el tiempo de atencion.
+    soporte:
+      dias: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY]
+      desde: "08:30"
+      hasta: "18:30"
+      sla:                                    # en horas DE ATENCION, sin noches, fines de semana ni feriados
+        URGENTE: { primera-respuesta: PT30M, resolucion: PT4H }
+        ALTA: { primera-respuesta: PT2H, resolucion: PT10H }
+        MEDIA: { primera-respuesta: PT4H, resolucion: PT20H }
+        BAJA: { primera-respuesta: PT10H, resolucion: PT50H }
+      prioridad-por-categoria:
+        SEGURIDAD: URGENTE
+        ACCESO: ALTA
+        PAGOS: ALTA
+        BILLETERA: ALTA
+        GRUPO: MEDIA
+        TIENDA: MEDIA
+        CUENTA: MEDIA
+        OTRO: BAJA
+      max-tickets-abiertos: 5
+      mensajes-por-minuto: 20
+      adjuntos-por-minuto: 6
+      cierre-automatico: P7D                  # RESUELTO sin respuesta de la persona
+      operador-activo: P7D                    # a quien se le puede reasignar
+      max-respuestas-guardadas: 200           # activas a la vez; la lista viaja entera
+    soporte-cron: "0 5 * * * *"
+    soporte-vencidos-cron: "0 */5 * * * *"    # un vencido se avisa a lo sumo cinco minutos tarde
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
+    timeout-referencia: PT1S                  # la operacion adjunta a un ticket: si no contesta, queda sin verificar
+    referencia:                               # cuantas se miran hacia atras: el maximo que admite cada dueno
+      movimientos: 100
+      compras: 50
     circuito-publicidad:                      # regla 98.2.3; valores SINTETICOS (sin trafico real medido)
       ventana: 10
       umbral-de-fallos: 50
@@ -74,6 +106,9 @@ aportaya:
   servicios:
     # ADR-070 §2: el socio y el producto los da su dueno por contrato (regla 98.1.1).
     publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    # ADR-075: si la operacion adjunta a un ticket es de quien lo abre.
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    grupos: ${URL_GRUPOS:http://grupos:8080}
 
 management:
   endpoints:

@@ -1,6 +1,8 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/aparicion_escalonada.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_movimiento.dart' as diseno;
 import 'package:aportaya_diseno/moleculas/seccion.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../navegacion/escritorio/corte.dart';
 import '../escritorio/tabla_de_movimientos.dart';
+import '../soporte/tickets/ayuda_con_movimiento.dart';
 import 'textos.dart';
 
 class ListaDeMovimientos extends StatelessWidget {
@@ -109,6 +112,15 @@ class FilaDeMovimiento extends StatelessWidget {
       monto: esCredito ? absoluto : '-$absoluto',
       moneda: movimiento.monto.moneda.value,
       detalle: fecha,
+      // CU-160: tocar abre el detalle con «Pedir ayuda», ya enlazado a este movimiento.
+      onTap: () => verMovimientoYPedirAyuda(
+        context,
+        movimientoId: movimiento.id,
+        concepto: movimiento.glosa,
+        importe:
+            '${esCredito ? '+' : '\u2212'}${formatearMonto(monto: absoluto, moneda: movimiento.monto.moneda.value)}',
+        cuando: Fecha.formatear(movimiento.registradoEn.toIso8601String()),
+      ),
     );
   }
 }

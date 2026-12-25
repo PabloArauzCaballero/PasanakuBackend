@@ -776,6 +776,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "TICKET_ATENDER",
+          "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
+          "recurso": "ticket_atencion",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "RECLAMO_ATENDER",
           "descripcion": "Atender y responder reclamos",
           "recurso": "reclamo_cliente",
@@ -1816,6 +1825,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
           }
         },
         {
@@ -4246,6 +4265,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
           }
         },
         {

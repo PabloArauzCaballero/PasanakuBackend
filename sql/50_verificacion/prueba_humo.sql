@@ -200,6 +200,8 @@ SELECT CASE WHEN count(*) = 70
 -- 69 → 74 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
 -- erp.anulacion_de_documento y erp.resolucion_de_anulacion
 -- (ADR-096, 2026-12-25).
+-- 69 → 72 al sellar mensaje_ticket, nota_ticket y evento_ticket (ADR-075, 2026-12-25).
+-- 72 → 74 al sellar encuesta_ticket (R-TKT-06) y version_respuesta_guardada.
 SELECT CASE WHEN count(*) = 74
             THEN 'OK    · R-AUD-01 las 74 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 74 tablas selladas' END

@@ -74,8 +74,13 @@ final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
     path: '/pasanaku/reclamos/nuevo',
     name: 'pasanaku.reclamo',
-    // CU-52/53: hueco de contrato declarado en el informe — `cumplimiento`
-    // reserva /reclamos pero no publica ninguna operación bajo ese prefijo.
-    builder: (context, state) => const PantallaReclamoPendiente(),
+    // CU-52 · `POST /reclamos/propios` (cumplimiento). Se llega desde Ayuda.
+    builder: (context, state) => const PantallaReclamo(),
+  ),
+  GoRoute(
+    path: '/pasanaku/reclamos',
+    name: 'pasanaku.reclamos',
+    // CU-52 · `GET /reclamos/propios`: los propios, con su plazo y su respuesta.
+    builder: (context, state) => const PantallaMisReclamos(),
   ),
 ];

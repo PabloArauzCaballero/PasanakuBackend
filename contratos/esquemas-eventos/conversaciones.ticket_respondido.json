@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "conversaciones.ticket_respondido",
+  "description": "Carga de aportaya.conversaciones.ticket_respondido. Extraido de: servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/soporte/HistorialDelTicketRepositorio.java",
+  "type": "object",
+  "properties": {
+    "codigo": {},
+    "novedad": {},
+    "personaId": {
+      "type": "string"
+    },
+    "secuencia": {
+      "type": "string"
+    },
+    "ticketId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigo",
+    "novedad",
+    "personaId",
+    "secuencia",
+    "ticketId"
+  ],
+  "additionalProperties": false
+}

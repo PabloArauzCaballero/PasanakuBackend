@@ -183,6 +183,11 @@ CREATE TRIGGER tg_evento_riesgo_operativo_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.evento_riesgo_operativo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_evento_ticket_append_only ON conversaciones.evento_ticket;
+CREATE TRIGGER tg_evento_ticket_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.evento_ticket
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_evidencia_medida_cuenta_append_only ON identidad.evidencia_medida_cuenta;
 CREATE TRIGGER tg_evidencia_medida_cuenta_append_only
   BEFORE UPDATE OR DELETE ON identidad.evidencia_medida_cuenta
@@ -283,6 +288,11 @@ CREATE TRIGGER tg_logro_de_grupo_append_only
   BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_mensaje_ticket_append_only ON conversaciones.mensaje_ticket;
+CREATE TRIGGER tg_mensaje_ticket_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.mensaje_ticket
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_movimiento_billetera_append_only ON nucleo_financiero.movimiento_billetera;
 CREATE TRIGGER tg_movimiento_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.movimiento_billetera
@@ -301,6 +311,11 @@ CREATE TRIGGER tg_movimiento_custodia_append_only
 DROP TRIGGER IF EXISTS tg_movimiento_fondo_append_only ON garantia.movimiento_fondo;
 CREATE TRIGGER tg_movimiento_fondo_append_only
   BEFORE UPDATE OR DELETE ON garantia.movimiento_fondo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_nota_ticket_append_only ON conversaciones.nota_ticket;
+CREATE TRIGGER tg_nota_ticket_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.nota_ticket
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_pago_append_only ON aportes.pago;
@@ -406,6 +421,11 @@ CREATE TRIGGER tg_verificacion_cuenta_destino_append_only
 DROP TRIGGER IF EXISTS tg_version_condiciones_append_only ON inversiones.version_condiciones;
 CREATE TRIGGER tg_version_condiciones_append_only
   BEFORE UPDATE OR DELETE ON inversiones.version_condiciones
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_version_respuesta_guardada_append_only ON conversaciones.version_respuesta_guardada;
+CREATE TRIGGER tg_version_respuesta_guardada_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.version_respuesta_guardada
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_webhook_pasarela_append_only ON aportes.webhook_pasarela;

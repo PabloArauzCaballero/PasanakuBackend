@@ -6396,7 +6396,7 @@ BEGIN
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
-     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en THEN
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en OR NEW.ambito IS DISTINCT FROM OLD.ambito THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % no se re-arma', OLD.id;
   END IF;
   RETURN NEW;
@@ -6426,6 +6426,197 @@ ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_bolet
 ALTER TABLE conversaciones.boleto_tiempo_real
   ADD CONSTRAINT ck_boleto_tiempo_real_vigencia
   CHECK (vence_en > emitido_en AND vence_en <= emitido_en + interval '5 minutes');
+
+
+-- ---------------------------------------------------------------------
+-- R-TKT — Tickets de soporte
+-- ---------------------------------------------------------------------
+
+-- R-TKT-01 · la garantia es el sellado append-only (sql/35_append_only), emitido desde la lista
+-- APPEND_ONLY del modelo: mensaje_ticket, nota_ticket y evento_ticket.
+
+-- R-TKT-02 · identidad fija, contadores que no retroceden y cierre definitivo.
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_ticket_guardas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.persona_id IS DISTINCT FROM OLD.persona_id OR NEW.codigo IS DISTINCT FROM OLD.codigo
+     OR NEW.id_cliente IS DISTINCT FROM OLD.id_cliente OR NEW.categoria IS DISTINCT FROM OLD.categoria
+     OR NEW.asunto IS DISTINCT FROM OLD.asunto OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en
+     OR NEW.referencia_tipo IS DISTINCT FROM OLD.referencia_tipo
+     OR NEW.referencia_id IS DISTINCT FROM OLD.referencia_id THEN
+    RAISE EXCEPTION 'R-TKT-02: el ticket % no cambia de persona ni de origen', OLD.id;
+  END IF;
+  IF NEW.ultima_secuencia < OLD.ultima_secuencia OR NEW.ultima_version < OLD.ultima_version
+     OR NEW.leido_persona < OLD.leido_persona OR NEW.leido_soporte < OLD.leido_soporte THEN
+    RAISE EXCEPTION 'R-TKT-02: los contadores del ticket % no retroceden', OLD.id;
+  END IF;
+  IF OLD.estado = 'CERRADO' AND NEW.estado <> 'CERRADO' THEN
+    RAISE EXCEPTION 'R-TKT-02: el ticket % esta cerrado y no se reabre', OLD.id;
+  END IF;
+  IF OLD.primera_respuesta_en IS NOT NULL
+     AND NEW.primera_respuesta_en IS DISTINCT FROM OLD.primera_respuesta_en THEN
+    RAISE EXCEPTION 'R-TKT-02: la primera respuesta del ticket % no se reescribe', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_ticket_atencion_guardas ON conversaciones.ticket_atencion;
+CREATE TRIGGER tg_ticket_atencion_guardas
+  BEFORE UPDATE ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_ticket_guardas();
+
+-- R-TKT-03 · quien escribe de cada lado.
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_autor_del_lado() RETURNS trigger AS $$
+DECLARE
+  v_persona UUID;
+  v_operador UUID;
+BEGIN
+  SELECT persona_id, asignado_a INTO v_persona, v_operador
+    FROM conversaciones.ticket_atencion WHERE id = NEW.ticket_atencion_id;
+  IF (NEW.lado = 'PERSONA' AND NEW.autor_id IS DISTINCT FROM v_persona)
+     OR (NEW.lado = 'SOPORTE' AND NEW.autor_id IS DISTINCT FROM v_operador) THEN
+    RAISE EXCEPTION 'R-TKT-03: el autor del mensaje % no es de ese lado del ticket', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_mensaje_ticket_autor ON conversaciones.mensaje_ticket;
+CREATE TRIGGER tg_mensaje_ticket_autor
+  BEFORE INSERT ON conversaciones.mensaje_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_autor_del_lado();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_adjunto_atado() RETURNS trigger AS $$
+DECLARE
+  v_ticket UUID;
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.mensaje_ticket_id IS NOT NULL AND NEW.mensaje_ticket_id IS DISTINCT FROM OLD.mensaje_ticket_id THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % ya esta atado a un mensaje', OLD.id;
+    END IF;
+    IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+       OR NEW.subido_por IS DISTINCT FROM OLD.subido_por OR NEW.clave_objeto IS DISTINCT FROM OLD.clave_objeto
+       OR NEW.hash_archivo IS DISTINCT FROM OLD.hash_archivo THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % no cambia de dueno ni de objeto', OLD.id;
+    END IF;
+  END IF;
+  IF NEW.mensaje_ticket_id IS NOT NULL THEN
+    SELECT ticket_atencion_id, autor_id INTO v_ticket, v_autor
+      FROM conversaciones.mensaje_ticket WHERE id = NEW.mensaje_ticket_id;
+    IF v_ticket IS DISTINCT FROM NEW.ticket_atencion_id OR v_autor IS DISTINCT FROM NEW.subido_por THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % no es de ese ticket o de ese autor', NEW.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_adjunto_ticket_atado ON conversaciones.adjunto_ticket;
+CREATE TRIGGER tg_adjunto_ticket_atado
+  BEFORE INSERT OR UPDATE ON conversaciones.adjunto_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_adjunto_atado();
+
+-- R-TKT-04 · estado coherente, y nadie atiende su propio ticket.
+ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS ck_ticket_atencion_no_a_si_mismo;
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT ck_ticket_atencion_no_a_si_mismo CHECK (asignado_a IS NULL OR asignado_a <> persona_id);
+ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS ck_ticket_atencion_coherente;
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT ck_ticket_atencion_coherente CHECK (
+      (estado <> 'ABIERTO' OR asignado_a IS NULL)
+  AND (estado NOT IN ('EN_ATENCION', 'ESPERANDO_PERSONA', 'RESUELTO') OR asignado_a IS NOT NULL)
+  AND ((estado = 'ESPERANDO_PERSONA') = (pausado_desde IS NOT NULL))
+  AND (estado <> 'RESUELTO' OR resuelto_en IS NOT NULL)
+  AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
+  AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
+
+-- R-TKT-05 · una sola resolucion, de alguien que no es parte, y el ticket espera al reclamo.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_coherente;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_coherente CHECK (
+      ((estado = 'RESUELTO') = (resolucion IS NOT NULL))
+  AND ((resolucion IS NULL) = (motivo_resolucion IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_por IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_en IS NULL))
+  AND ((estado = 'CERRADO') = (causa_cierre IS NOT NULL))
+  AND ((causa_cierre IS NULL) = (cerrado_en IS NULL))
+  AND (estado <> 'EN_REVISION' OR respondido_en IS NOT NULL));
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_no_es_parte;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
+      cliente_id <> abierto_por
+  AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
+  END IF;
+  IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+     OR NEW.compra_id IS DISTINCT FROM OLD.compra_id OR NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.abierto_por IS DISTINCT FROM OLD.abierto_por OR NEW.motivo IS DISTINCT FROM OLD.motivo
+     OR NEW.monto IS DISTINCT FROM OLD.monto OR NEW.moneda IS DISTINCT FROM OLD.moneda
+     OR NEW.vence_respuesta_en IS DISTINCT FROM OLD.vence_respuesta_en
+     OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % no cambia de partes, importe ni plazo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reclamo_entrega_guardas ON conversaciones.reclamo_entrega;
+CREATE TRIGGER tg_reclamo_entrega_guardas
+  BEFORE UPDATE ON conversaciones.reclamo_entrega
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_reclamo_guardas();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_espera_al_reclamo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RESUELTO', 'CERRADO') AND NEW.estado IS DISTINCT FROM OLD.estado
+     AND EXISTS (SELECT 1 FROM conversaciones.reclamo_entrega r
+                  WHERE r.ticket_atencion_id = NEW.id AND r.estado IN ('ESPERANDO_CLIENTE', 'EN_REVISION')) THEN
+    RAISE EXCEPTION 'R-TKT-05: el ticket % tiene un reclamo de entrega sin resolver', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_ticket_atencion_espera_al_reclamo ON conversaciones.ticket_atencion;
+CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
+  BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
+-- R-TKT-06 · una encuesta de 1 a 5, y solo de un ticket cerrado (que no se reabre: R-TKT-02).
+ALTER TABLE conversaciones.encuesta_ticket DROP CONSTRAINT IF EXISTS ck_encuesta_ticket_escala;
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT ck_encuesta_ticket_escala CHECK (puntaje BETWEEN 1 AND 5);
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM conversaciones.ticket_atencion t
+                  WHERE t.id = NEW.ticket_atencion_id AND t.estado = 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-06: el ticket % todavia no esta cerrado', NEW.ticket_atencion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_encuesta_ticket_de_cerrado ON conversaciones.encuesta_ticket;
+CREATE TRIGGER tg_encuesta_ticket_de_cerrado
+  BEFORE INSERT ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado();
+
+-- R-TKT-07 · el titulo encuentra una sola respuesta activa, y nadie pisa el cambio de otro.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_respuesta_guardada_titulo_activa
+  ON conversaciones.respuesta_guardada (lower(titulo)) WHERE activa;
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_respuesta_version() RETURNS trigger AS $$
+BEGIN
+  IF NEW.version <> OLD.version + 1 THEN
+    RAISE EXCEPTION 'R-TKT-07: la respuesta guardada % avanza de a una version', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_respuesta_guardada_version ON conversaciones.respuesta_guardada;
+CREATE TRIGGER tg_respuesta_guardada_version
+  BEFORE UPDATE ON conversaciones.respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_respuesta_version();
 
 
 -- ---------------------------------------------------------------------

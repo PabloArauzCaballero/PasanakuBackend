@@ -247,8 +247,15 @@ package "Tiempo real" {
     - ocurridoEn: Instant
   }
 
+  enum AmbitoDeBoleto {
+    CHAT
+    SOPORTE_PERSONA
+    SOPORTE_OPERADOR
+  }
+
   class BoletoTiempoReal {
     - id: UUID
+    - ambito: AmbitoDeBoleto
     - usuarioId: UUID
     - sesionId: UUID
     - hashBoleto: String
@@ -258,6 +265,224 @@ package "Tiempo real" {
   }
 }
 
+package "Soporte (ADR-075)" {
+
+  enum CategoriaTicket {
+    ACCESO
+    SEGURIDAD
+    PAGOS
+    GRUPO
+    BILLETERA
+    TIENDA
+    CUENTA
+    OTRO
+  }
+
+  enum PrioridadTicket {
+    BAJA
+    MEDIA
+    ALTA
+    URGENTE
+  }
+
+  enum EstadoTicket {
+    ABIERTO
+    EN_ATENCION
+    ESPERANDO_PERSONA
+    RESUELTO
+    CERRADO
+  }
+
+  enum ReferenciaDeTicket {
+    MOVIMIENTO
+    GRUPO
+    COMPRA
+  }
+
+  class TicketAtencion <<AR>> {
+    - id: UUID
+    - codigo: String
+    - personaId: UUID
+    - idCliente: UUID
+    - categoria: CategoriaTicket
+    - asunto: String
+    - prioridad: PrioridadTicket
+    - estado: EstadoTicket
+    - asignadoA: UUID
+    - referenciaTipo: ReferenciaDeTicket
+    - referenciaId: UUID
+    - referenciaVerificada: boolean
+    - vencimientoAvisado: DateTime
+    - ultimaSecuencia: long
+    - ultimaVersion: long
+    - leidoPersona: long
+    - leidoSoporte: long
+    - abiertoEn: Instant
+    - ultimoMovimientoEn: Instant
+    - vencePrimeraRespuestaEn: Instant
+    - primeraRespuestaEn: Instant
+    - venceResolucionEn: Instant
+    - proximoVencimientoEn: Instant
+    - pausadoDesde: Instant
+    - resueltoEn: Instant
+    - cerradoEn: Instant
+    + tomar(operador)
+    + reasignar(operador, motivo)
+    + resolver(mensaje)
+    + cerrar()
+  }
+
+  enum LadoTicket {
+    PERSONA
+    SOPORTE
+  }
+
+  class MensajeTicket {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - secuencia: long
+    - autorId: UUID
+    - lado: LadoTicket
+    - idCliente: UUID
+    - texto: String
+    - enviadoEn: Instant
+  }
+
+  class EncuestaTicket {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - puntaje: Entero
+    - comentario: String
+    - creadaEn: Instant
+  }
+
+  class RespuestaGuardada <<AR>> {
+    - id: UUID
+    - titulo: String
+    - texto: String
+    - categoria: CategoriaTicket
+    - activa: Boolean
+    - version: Entero
+    - creadaPor: UUID
+    - actualizadaPor: UUID
+    - creadaEn: Instant
+    - actualizadaEn: Instant
+    + editar(titulo, texto, categoria)
+    + archivar()
+  }
+
+  class VersionRespuestaGuardada {
+    - id: UUID
+    - respuestaGuardadaId: UUID
+    - version: Entero
+    - titulo: String
+    - texto: String
+    - categoria: CategoriaTicket
+    - activa: Boolean
+    - autorId: UUID
+    - ocurridoEn: Instant
+  }
+
+  class NotaTicket {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - autorId: UUID
+    - idCliente: UUID
+    - texto: String
+    - creadaEn: Instant
+  }
+
+  enum TipoEventoTicket {
+    ABIERTO
+    MENSAJE
+    TOMADO
+    REASIGNADO
+    PRIORIDAD
+    ESTADO
+    NOTA
+  }
+
+  class EventoTicket {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - version: long
+    - tipo: TipoEventoTicket
+    - actorId: UUID
+    - datos: Map
+    - ocurridoEn: Instant
+  }
+
+  enum EstadoAdjuntoTicket {
+    PENDIENTE
+    ADJUNTO
+    DE_BAJA
+  }
+
+  class AdjuntoTicket {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - mensajeTicketId: UUID
+    - subidoPor: UUID
+    - claveObjeto: String
+    - tipoDetectado: String
+    - bytes: long
+    - hashArchivo: String
+    - estado: EstadoAdjuntoTicket
+    - creadoEn: Instant
+  }
+
+  enum EstadoReclamoEntrega {
+    ESPERANDO_CLIENTE
+    EN_REVISION
+    RESUELTO
+    CERRADO
+  }
+
+  enum ResolucionDeEntrega {
+    NEGOCIO
+    CLIENTE
+  }
+
+  class ReclamoEntrega <<AR>> {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - compraId: UUID
+    - socioComercialId: UUID
+    - clienteId: UUID
+    - abiertoPor: UUID
+    - motivo: String
+    - monto: Dinero
+    - moneda: Moneda
+    - estado: EstadoReclamoEntrega
+    - venceRespuestaEn: Instant
+    - respondidoEn: Instant
+    - resolucion: ResolucionDeEntrega
+    - motivoResolucion: String
+    - resueltoPor: UUID
+    - resueltoEn: Instant
+    - causaCierre: String
+    - cerradoEn: Instant
+    - abiertoEn: Instant
+    + responder()
+    + resolver(operador, resolucion, motivo)
+    + cerrar(causa)
+  }
+
+  class OperadorSoporte {
+    - id: UUID
+    - operadorId: UUID
+    - alias: String
+    - ultimaActividadEn: Instant
+  }
+}
+
+TicketAtencion "1" *-- "1..*" MensajeTicket
+TicketAtencion "1" *-- "0..*" NotaTicket
+TicketAtencion "1" *-- "1..*" EventoTicket
+MensajeTicket "1" *-- "0..1" AdjuntoTicket
+TicketAtencion "1" *-- "0..1" ReclamoEntrega
+TicketAtencion "1" *-- "0..1" EncuestaTicket
+RespuestaGuardada "1" *-- "1..*" VersionRespuestaGuardada
 Conversacion "1" *-- "1..*" ParticipanteConversacion
 Conversacion "1" *-- "0..*" MensajeChat
 Conversacion "1" *-- "0..*" EventoConversacion
@@ -430,7 +655,166 @@ entity "boleto_tiempo_real" as boleto {
   emitido_en : TIMESTAMPTZ
   vence_en : TIMESTAMPTZ <<IDX>>
   consumido_en : TIMESTAMPTZ <<NULL>>
+  ambito : VARCHAR(20) <<CK, NULL>>
 }
+
+entity "ticket_atencion" as ticket {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(12) <<UQ>>
+  # persona_id : UUID <<FK, IDX>>
+  id_cliente : UUID <<UQ+persona_id>>
+  categoria : VARCHAR(20) <<CK>>
+  asunto : VARCHAR(120)
+  prioridad : VARCHAR(10) <<CK>>
+  estado : VARCHAR(20) <<CK, IDX>>
+  # asignado_a : UUID <<FK, NULL, IDX>>
+  referencia_tipo : VARCHAR(20) <<CK, NULL>>
+  referencia_id : UUID <<NULL>>
+  referencia_verificada : BOOLEAN <<NULL>>
+  vencimiento_avisado : TIMESTAMPTZ <<NULL>>
+  ultima_secuencia : BIGINT <<CK: >= 0>>
+  ultima_version : BIGINT <<CK: >= 0>>
+  leido_persona : BIGINT <<CK: >= 0>>
+  leido_soporte : BIGINT <<CK: >= 0>>
+  abierto_en : TIMESTAMPTZ
+  ultimo_movimiento_en : TIMESTAMPTZ <<IDX>>
+  vence_primera_respuesta_en : TIMESTAMPTZ
+  primera_respuesta_en : TIMESTAMPTZ <<NULL>>
+  vence_resolucion_en : TIMESTAMPTZ
+  proximo_vencimiento_en : TIMESTAMPTZ <<NULL, IDX>>
+  pausado_desde : TIMESTAMPTZ <<NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL, IDX>>
+  cerrado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "mensaje_ticket" as msjticket {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, IDX>>
+  secuencia : BIGINT <<CK: >= 1, UQ+ticket_atencion_id>>
+  # autor_id : UUID <<FK, IDX>>
+  lado : VARCHAR(10) <<CK>>
+  id_cliente : UUID <<UQ+autor_id>>
+  texto : VARCHAR(4000) <<NULL>>
+  enviado_en : TIMESTAMPTZ
+}
+
+entity "nota_ticket" as nota {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, IDX>>
+  # autor_id : UUID <<FK, IDX>>
+  id_cliente : UUID <<UQ+autor_id>>
+  texto : VARCHAR(2000)
+  creada_en : TIMESTAMPTZ
+}
+
+entity "evento_ticket" as evticket {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, IDX>>
+  version : BIGINT <<CK: >= 1, UQ+ticket_atencion_id>>
+  tipo : VARCHAR(20) <<CK>>
+  # actor_id : UUID <<FK, NULL>>
+  datos : JSONB
+  ocurrido_en : TIMESTAMPTZ
+}
+
+entity "adjunto_ticket" as adjticket {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, IDX>>
+  # mensaje_ticket_id : UUID <<FK, NULL, UQ>>
+  # subido_por : UUID <<FK, IDX>>
+  clave_objeto : VARCHAR(500)
+  tipo_detectado : VARCHAR(60)
+  bytes : BIGINT <<CK: > 0>>
+  hash_archivo : CHAR(64)
+  estado : VARCHAR(10) <<CK, IDX>>
+  creado_en : TIMESTAMPTZ
+}
+
+entity "encuesta_ticket" as encuesta {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, UQ>>
+  puntaje : SMALLINT <<CK: >= 1>>
+  comentario : VARCHAR(500) <<NULL>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "respuesta_guardada" as respuesta {
+  * id : UUID <<PK>>
+  --
+  titulo : VARCHAR(80)
+  texto : VARCHAR(4000)
+  categoria : VARCHAR(20) <<CK, NULL>>
+  activa : BOOLEAN
+  version : BIGINT <<CK: >= 1>>
+  # creada_por : UUID <<FK>>
+  # actualizada_por : UUID <<FK>>
+  creada_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+entity "version_respuesta_guardada" as verrespuesta {
+  * id : UUID <<PK>>
+  --
+  # respuesta_guardada_id : UUID <<FK, UQ+version>>
+  version : BIGINT <<CK: >= 1>>
+  titulo : VARCHAR(80)
+  texto : VARCHAR(4000)
+  categoria : VARCHAR(20) <<CK, NULL>>
+  activa : BOOLEAN
+  # autor_id : UUID <<FK, IDX>>
+  ocurrido_en : TIMESTAMPTZ
+}
+
+entity "reclamo_entrega" as recentrega {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, UQ>>
+  compra_id : UUID <<IDX>>
+  socio_comercial_id : UUID <<IDX>>
+  # cliente_id : UUID <<FK, IDX>>
+  # abierto_por : UUID <<FK>>
+  motivo : VARCHAR(1000)
+  monto : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(20) <<CK, IDX>>
+  vence_respuesta_en : TIMESTAMPTZ
+  respondido_en : TIMESTAMPTZ <<NULL>>
+  resolucion : VARCHAR(10) <<CK, NULL>>
+  motivo_resolucion : VARCHAR(1000) <<NULL>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  causa_cierre : VARCHAR(40) <<NULL>>
+  cerrado_en : TIMESTAMPTZ <<NULL>>
+  abierto_en : TIMESTAMPTZ
+}
+
+entity "operador_soporte" as opsoporte {
+  * id : UUID <<PK>>
+  --
+  # operador_id : UUID <<FK, UQ>>
+  alias : VARCHAR(40) <<NULL>>
+  ultima_actividad_en : TIMESTAMPTZ
+}
+
+ticket ||--|{ msjticket : "hilo con la persona"
+ticket ||--o{ nota : "notas internas"
+ticket ||--|{ evticket : "historial"
+ticket ||--o{ adjticket : "adjuntos subidos"
+msjticket ||--o| adjticket : "adjunto"
+ticket ||--o| recentrega : "reclamo de entrega"
+ticket ||--o| encuesta : "como la atendieron"
+respuesta ||--|{ verrespuesta : "quien cambio que"
+
+note right of nota
+  La persona NUNCA recibe una nota: tabla aparte, sin ruta de
+  participante y sin contenido en ningun evento (ADR-075).
+end note
 
 conv ||--|{ partconv : "participantes"
 conv ||--o{ msj : "mensajes"
