@@ -1845,13 +1845,15 @@ RETURNS INTEGER AS $$
 DECLARE
   v_tx RECORD; v_u RECORD; v_usuario UUID;
   v_usd NUMERIC; v_tc NUMERIC; v_acum NUMERIC; v_desde DATE; v_inicio UUID;
-  v_creados INTEGER := 0;
+  v_creados INTEGER := 0; v_filas INTEGER;
 BEGIN
   SELECT * INTO v_tx FROM transaccion_billetera WHERE id = p_transaccion;
   IF v_tx.estado <> 'APLICADA' THEN RETURN 0; END IF;
 
   v_usuario := fn_uif_titular(p_transaccion);
   IF v_usuario IS NULL THEN RETURN 0; END IF;   -- operativa propia: exenta
+
+  -- Dos operaciones simultáneas se ven entre sí porque la cadena de hash del libro las confirma de a una.
 
   SELECT monto_usd, tipo_cambio INTO v_usd, v_tc
     FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, v_tx.ocurrida_en::date);
@@ -1872,11 +1874,21 @@ BEGIN
 
     CONTINUE WHEN v_acum < v_u.umbral_usd;
 
+    -- La ventana empieza en la operación posterior a la última que superó el umbral (R.A. UIF/050/2026, arts. 52 y 53):
+    -- se cita ese registro, que es a lo que apunta operacion_inicio_ventana_id. Vacío si es la primera ventana.
+    IF v_u.es_acumulado THEN
+      SELECT r.id INTO v_inicio FROM registro_operacion_relevante r
+       WHERE r.usuario_id = v_usuario AND r.umbral_reporte_id = v_u.id
+       ORDER BY r.fecha_operacion DESC, r.registrada_en DESC LIMIT 1;
+    END IF;
+
+    -- La operación no se frena por alcanzar un umbral (CU-10 5a, CU-12 4a). El formulario que exige declaración nace
+    -- con el motivo por el que todavía no la tiene (art. 52 par. II y CU-41 5a) y Cumplimiento lo ve pendiente.
     INSERT INTO registro_operacion_relevante (
         usuario_id, transaccion_id, umbral_reporte_id, operacion_inicio_ventana_id,
         formulario, concepto_operacion, es_acumulada, ventana_desde, ventana_hasta,
         monto, moneda, monto_acumulado_ventana, tipo_cambio_aplicado,
-        monto_equivalente_usd, umbral_aplicado_usd, exento,
+        monto_equivalente_usd, umbral_aplicado_usd, exento, motivo_exencion,
         periodo_remision, fecha_operacion, registrada_en)
     VALUES (
         v_usuario, p_transaccion, v_u.id, v_inicio,
@@ -1884,10 +1896,13 @@ BEGIN
         v_desde, CASE WHEN v_u.es_acumulado THEN v_tx.ocurrida_en::date END,
         v_tx.monto_total, v_tx.moneda, v_acum, v_tc,
         v_usd, v_u.umbral_usd, FALSE,
+        CASE WHEN v_u.formulario = 'PCC-01'
+             THEN 'Declaracion de origen y destino pendiente (art. 52 par. II)' END,
         to_char(v_tx.ocurrida_en, 'YYYY-MM'), v_tx.ocurrida_en, now())
     ON CONFLICT (transaccion_id, umbral_reporte_id) DO NOTHING;
 
-    v_creados := v_creados + 1;
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    v_creados := v_creados + v_filas;
   END LOOP;
   RETURN v_creados;
 END $$ LANGUAGE plpgsql;
