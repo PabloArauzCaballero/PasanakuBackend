@@ -38,6 +38,8 @@
 #   AP-CU11-20  CURSOR_NO_VALIDO     · listarMisRetiros: el cursor no se puede leer (2.2.0)
 #   AP-CU12-12  NEGOCIO_NO_VERIFICABLE · no se pudo confirmar que el negocio este activo: no se paga (2.2.0)
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
+#   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr sin evidenciaMfa: no se paga (3.0.0)
+#   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se paga (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio: no se paga (2.2.0)
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
@@ -45,13 +47,24 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.2.0
+  version: 3.0.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    2.2.0 (2026-12-25) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
+    3.0.0 (2026-12-25) · EL PAGO POR QR PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
+    98.1.3), por eso major: `pagarQr` sin `evidenciaMfa` se rechaza con AP-CU12-15, sin importar el monto ni si cobra una
+    persona o un negocio. Es el mismo mecanismo del retiro: `leerQr` devuelve `destinoDeConfirmacion`; la app abre en
+    identidad un desafio `proposito: RETIRO` con `ligadura` (`cuentaBilleteraId` = la que paga, `instrumentoDestinoId` =
+    ese `destinoDeConfirmacion`, `monto`, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago) y manda la
+    evidencia. Vencida, ya usada, sin ligar, de un retiro, de otro QR, otra billetera, otro importe u otra clave:
+    AP-CU12-16 y no se mueve saldo. Repetir un pago ya hecho con la misma clave devuelve el original sin pedir evidencia.
+    Suma `pagadoEn` a `SalidaPagoQr`. Consumidores: la app (que todavia no llama a `pagarQr`). No cambian la transferencia
+    entre personas sin QR ni la compra en la tienda: decision pendiente.
+
+
+    2.2.0 (2026-12-25, sin publicar aparte) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
     `solicitarRetiro` es la `cuentaId` de `GET /cuentas-bancarias/mia` (entregas): la cuenta de cobro propia, VERIFICADA y
     pasado su enfriamiento; cualquier otra se rechaza con AP-CU11-04 (supuesto a confirmar: la cuenta de retiro es la de
     cobro). La orden AUTORIZADA sale sola hacia el proveedor (EN_PROCESO) y termina PAGADA o RECHAZADA. Sin proveedor
@@ -1239,8 +1252,10 @@ paths:
         [CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma
         transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar;
         y una sola vez: el segundo pago, de quien sea, se rechaza. Si el QR es de un NEGOCIO (2.2.0), le acredita el
-        saldo al instante, sin retencion, y deja su asiento en el mayor. Repetir la misma
-        `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo.
+        saldo al instante, sin retencion, y deja su asiento en el mayor. Siempre pide segundo factor (3.0.0): la
+        evidencia confirma la billetera que paga, el QR y su destinatario, el importe, la moneda y la
+        `Idempotency-Key`, y sirve una sola vez. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante
+        sin mover plata de nuevo y sin pedir otra evidencia.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1259,6 +1274,7 @@ paths:
           # AP-CU12-01 SALDO_INSUFICIENTE · AP-CU12-02 destino o titular · AP-CU12-07..10 del QR
           # AP-CU12-11 IMPORTE_NO_CONFIRMADO · AP-CU12-06 la clave ya identifica otro pago
           # AP-CU12-12 NEGOCIO_NO_VERIFICABLE · AP-CU12-13 NEGOCIO_NO_HABILITADO · AP-CU12-14 REPARTO_NO_VERIFICABLE
+          # AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2671,7 +2687,7 @@ components:
     SalidaQrLeido:
       type: object
       additionalProperties: false
-      required: [qrId, clase, modalidad, destinatario]
+      required: [qrId, clase, modalidad, destinatario, destinoDeConfirmacion]
       properties:
         qrId: { type: string, format: uuid }
         clase: { type: string, enum: [INTERNO], description: 'solo se responde por QR internos; los demas se rechazan' }
@@ -2679,6 +2695,11 @@ components:
         monto: { $ref: '#/components/schemas/Dinero' }
         destinatario: { type: string, maxLength: 20, description: 'numero de cuenta enmascarado' }
         negocio: { $ref: '#/components/schemas/NegocioDelQr' }
+        destinoDeConfirmacion:
+          type: string
+          format: uuid
+          description: >-
+            Identifica este QR y a quien cobra. Va como `instrumentoDestinoId` en la ligadura del segundo factor (3.0.0).
         concepto: { type: string, maxLength: 140 }
         expiraEn: { type: string, format: date-time }
     EntradaPagoQr:
@@ -2688,12 +2709,18 @@ components:
       properties:
         contenido: { type: string, maxLength: 2048 }
         cuentaOrigenId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir
+            un pago ya hecho con la misma Idempotency-Key.
         monto:
           $ref: '#/components/schemas/Importe'
     SalidaPagoQr:
       type: object
       additionalProperties: false
-      required: [transaccionId, qrId, monto, destinatario, saldoDespues]
+      required: [transaccionId, qrId, monto, destinatario, saldoDespues, pagadoEn]
       properties:
         transaccionId: { type: string, format: uuid }
         qrId: { type: string, format: uuid }
@@ -2702,6 +2729,7 @@ components:
         negocio: { $ref: '#/components/schemas/NegocioDelQr' }
         concepto: { type: string, maxLength: 140 }
         saldoDespues: { $ref: '#/components/schemas/Dinero' }
+        pagadoEn: { type: string, format: date-time }
     Importe:
       description: >-
         F1.L1.M01 · un importe que ENTRA por el contrato: nunca negativo (regla 91.2.2). El signo lo da la
