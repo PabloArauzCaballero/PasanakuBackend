@@ -8739,6 +8739,25 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `cierre_diario`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `reabierto_en` | TIMESTAMPTZ | Marca temporal o fecha de reabierto en `cierre_diario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `clave_cerrada`
+
+**Qué es.** La constancia de que un pedido de retirar, transferir o pagar no se hizo y ya no se puede hacer.
+
+**Para qué sirve.** Quien no recibió respuesta pregunta y le contestan algo definitivo. Sin esto, «no se hizo» podía dejar de ser cierto un minuto después, cuando el pedido demorado llegaba, y la persona ya había pedido otro.
+
+**Por qué existe.** No alcanza con buscar y no encontrar: hay que impedir que aparezca después.
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `uq_clave_cerrada`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `recurso` | VARCHAR(30) | Atributo que representa recurso en el modelo de `clave_cerrada`. | VARCHAR(30), obligatoria. | NINGUNA |
+| `alcance` | VARCHAR(80) | Atributo que representa alcance en el modelo de `clave_cerrada`. | VARCHAR(80), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `cerrada_por` | UUID | Atributo que representa cerrada por en el modelo de `clave_cerrada`. | UUID, obligatoria. | NINGUNA |
+| `cerrada_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrada en `clave_cerrada`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `conciliacion_custodia`
 
 **Qué es.** El cuadre diario entre lo que el sistema dice que la gente tiene y lo que el banco dice que hay.
