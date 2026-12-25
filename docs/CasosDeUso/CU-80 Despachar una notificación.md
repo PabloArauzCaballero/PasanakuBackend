@@ -60,6 +60,7 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
 | — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO`. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
+| — | Identidad publica a qué correo confirmado se le puede escribir a una persona (`identidad.correo_de_contacto_actualizado`, v1: `usuarioId`, `correoCifrado`, `versionLlave`, `vigenteDesde`) | Se registra como único canal CORREO activo en [[canal_vinculado]]; la casilla anterior deja de serlo. `correoCifrado` vacío: ya no hay correo confirmado. El correo viaja cifrado y atado a la persona ([[ADR-092 Primer autenticador, códigos de respaldo e invitaciones]]). Quien pidió no recibir correos sigue sin recibirlos |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
 ## Postcondiciones
@@ -211,6 +212,10 @@ Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo exter
 Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
 Cuando el envío PUSH va a la cola muerta
 Entonces sale el CORREO y la bandeja sigue con UNA fila
+
+Dado un integrante sin push y con CORREO verificado
+Cuando llega GRUPO_COMPLETO, que no es obligatorio
+Entonces queda en la app y no gasta un correo
 
 Dado un integrante sin ningún canal externo verificado
 Cuando llega GRUPO_COMPLETO
