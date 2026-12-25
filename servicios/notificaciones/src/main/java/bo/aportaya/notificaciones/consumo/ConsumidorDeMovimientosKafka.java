@@ -40,7 +40,13 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.publicidad.cuenta_de_negocio_cambiada",
                 "aportaya.aportes.aporte_compensado",
                 "aportaya.aportes.aporte_revertido",
-                "aportaya.grupos.turnos_asignados"
+                "aportaya.grupos.turnos_asignados",
+                "aportaya.grupos.ciclo_cerrado",
+                "aportaya.aportes.pago_automatico_apagado",
+                "aportaya.aportes.pago_sin_aplicar",
+                "aportaya.aportes.pago_sin_aplicar_resuelto",
+                "aportaya.publicidad.reclamo_de_entrega_abierto",
+                "aportaya.publicidad.reclamo_de_entrega_terminado"
             },
             groupId = "${spring.application.name}-avisos-de-movimientos")
     public void alMoverse(ConsumerRecord<String, String> registro) {

@@ -19,7 +19,14 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('APORTE_REVERTIDO', 'Se reversó un aporte y la cuota vuelve a deberse', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMPRA_REEMBOLSADA', 'Se reversó el pago de una compra ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_REVERTIDA', 'Se reversó el pago de una venta ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('APORTE_ANULADO', 'Se reversó un aporte que no se pagó con saldo; la devolución está en trámite', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('APORTE_ANULADO', 'Se reversó un aporte que no se pagó con saldo; la devolución está en trámite', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('PASANAKU_TERMINADO', 'Terminó el ciclo del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('PAGO_AUTOMATICO_APAGADO', 'Se apagó el pago automático de una cuota', 'TRANSACCIONAL', FALSE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RECLAMO_DE_ENTREGA_ABIERTO', 'El negocio dice que entregó una compra y falta la respuesta del cliente', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RECLAMO_DE_ENTREGA_RESUELTO', 'Se resolvió el reclamo de una entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('PAGO_SIN_APLICAR', 'Entró un pago que todavía no se pudo aplicar a la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('PAGO_APLICADO_DESPUES', 'El pago que estaba sin aplicar quedó en la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -295,7 +302,28 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('ENTREGA_EN_ESPERA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_EN_ESPERA'), 'CORREO', 'Tu entrega está en espera', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_DESTRABADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'IN_APP', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_DESTRABADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'PUSH', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('ENTREGA_DESTRABADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'CORREO', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('ENTREGA_DESTRABADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'CORREO', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PASANAKU_TERMINADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PASANAKU_TERMINADO'), 'IN_APP', 'Tu pasanaku terminó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PASANAKU_TERMINADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PASANAKU_TERMINADO'), 'PUSH', 'Tu pasanaku terminó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PASANAKU_TERMINADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PASANAKU_TERMINADO'), 'CORREO', 'Tu pasanaku terminó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_AUTOMATICO_APAGADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_AUTOMATICO_APAGADO'), 'IN_APP', 'Apagamos el pago automático', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_AUTOMATICO_APAGADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_AUTOMATICO_APAGADO'), 'PUSH', 'Apagamos el pago automático', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_AUTOMATICO_APAGADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_AUTOMATICO_APAGADO'), 'CORREO', 'Apagamos el pago automático', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_ABIERTO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_ABIERTO'), 'IN_APP', '¿Recibiste tu compra?', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_ABIERTO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_ABIERTO'), 'PUSH', '¿Recibiste tu compra?', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_ABIERTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_ABIERTO'), 'CORREO', '¿Recibiste tu compra?', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_RESUELTO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_RESUELTO'), 'IN_APP', 'Se resolvió el reclamo de una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_RESUELTO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_RESUELTO'), 'PUSH', 'Se resolvió el reclamo de una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_DE_ENTREGA_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_DE_ENTREGA_RESUELTO'), 'CORREO', 'Se resolvió el reclamo de una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_SIN_APLICAR_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'IN_APP', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_SIN_APLICAR_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'PUSH', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_SIN_APLICAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'CORREO', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_APLICADO_DESPUES_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'IN_APP', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_APLICADO_DESPUES_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'PUSH', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_APLICADO_DESPUES_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'CORREO', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_DEVUELTO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_DEVUELTO'), 'IN_APP', 'Te devolvimos un pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_DEVUELTO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_DEVUELTO'), 'PUSH', 'Te devolvimos un pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('PAGO_DEVUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_DEVUELTO'), 'CORREO', 'Te devolvimos un pago', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -690,6 +718,41 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_IN_APP'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_PUSH'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_CORREO'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PASANAKU_TERMINADO_IN_APP'), 1, 'es-BO', 'Tu pasanaku terminó', '{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PASANAKU_TERMINADO_PUSH'), 1, 'es-BO', 'Tu pasanaku terminó', '{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PASANAKU_TERMINADO_CORREO'), 1, 'es-BO', 'Tu pasanaku terminó', '{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_AUTOMATICO_APAGADO_IN_APP'), 1, 'es-BO', 'Apagamos el pago automático', '{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_AUTOMATICO_APAGADO_PUSH'), 1, 'es-BO', 'Apagamos el pago automático', '{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_AUTOMATICO_APAGADO_CORREO'), 1, 'es-BO', 'Apagamos el pago automático', '{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_ABIERTO_IN_APP'), 1, 'es-BO', '¿Recibiste tu compra?', '{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.', '{"fecha": "string", "comprobante": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_ABIERTO_PUSH'), 1, 'es-BO', '¿Recibiste tu compra?', '{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.', '{"fecha": "string", "comprobante": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_ABIERTO_CORREO'), 1, 'es-BO', '¿Recibiste tu compra?', '{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "comprobante": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_RESUELTO_IN_APP'), 1, 'es-BO', 'Se resolvió el reclamo de una compra', '{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.', '{"fecha": "string", "comprobante": "string", "respuesta": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_RESUELTO_PUSH'), 1, 'es-BO', 'Se resolvió el reclamo de una compra', '{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.', '{"fecha": "string", "comprobante": "string", "respuesta": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_DE_ENTREGA_RESUELTO_CORREO'), 1, 'es-BO', 'Se resolvió el reclamo de una compra', '{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "comprobante": "string", "respuesta": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_IN_APP'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_PUSH'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_CORREO'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_APLICADO_DESPUES_IN_APP'), 1, 'es-BO', 'Tu pago ya figura en tu cuota', '{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_APLICADO_DESPUES_PUSH'), 1, 'es-BO', 'Tu pago ya figura en tu cuota', '{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_APLICADO_DESPUES_CORREO'), 1, 'es-BO', 'Tu pago ya figura en tu cuota', '{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_DEVUELTO_IN_APP'), 1, 'es-BO', 'Te devolvimos un pago', '{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_DEVUELTO_PUSH'), 1, 'es-BO', 'Te devolvimos un pago', '{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_DEVUELTO_CORREO'), 1, 'es-BO', 'Te devolvimos un pago', '{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

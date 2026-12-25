@@ -1,0 +1,167 @@
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Resultado;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** Fin del pasanaku, pago automatico apagado y reclamo de una entrega. Todo llega a las 03:00. */
+class AvisosQueFaltabanRepositorioTest extends BaseDeMovimientos {
+
+    private static final String CICLO = "grupos.ciclo_cerrado";
+    private static final String APAGADO = "aportes.pago_automatico_apagado";
+    private static final String TERMINADO = "publicidad.reclamo_de_entrega_terminado";
+
+    @Test
+    @DisplayName("tu pasanaku termino: uno por persona, una vez; sin la lista no avisa ni falla")
+    void pasanakuTerminado() {
+        UUID una = fixtura.usuario();
+        UUID otra = fixtura.usuario();
+        UUID grupo = UUID.randomUUID();
+        String cuerpo = "{\"usuarioIds\":[\"%s\",\"%s\"]}".formatted(una, otra);
+
+        llega(CICLO, UUID.randomUUID(), grupo, DE_NOCHE, cuerpo);
+        llega(CICLO, UUID.randomUUID(), grupo, DE_NOCHE, cuerpo);
+
+        assertThat(bandeja(una)).singleElement().asString().startsWith("Tu pasanaku terminó |");
+        assertThat(bandeja(otra)).hasSize(1);
+        assertThat(llega(CICLO, UUID.randomUUID(), grupo, DE_NOCHE, "{\"grupoId\":\"" + grupo + "\"}"))
+                .isEqualTo(Resultado.SIN_DESTINATARIO);
+    }
+
+    @Test
+    @DisplayName("el pago automatico apagado a las 03:00 queda en la app y al telefono sale recien a las 8:00")
+    void pagoAutomaticoApagado() {
+        proveedorDePush();
+        UUID persona = personaConTelefono();
+
+        llega(
+                APAGADO,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                DE_NOCHE,
+                "{\"usuarioId\":\"" + persona + "\",\"motivo\":\"NO_DISPONIBLE\"}");
+
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Apagamos el pago automático |")
+                .contains("No se te cobró nada")
+                .doesNotContain("NO_DISPONIBLE");
+        assertThat(enviosPorPush(persona)).as("nada sale de noche").isZero();
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM notificaciones.cola_envio c
+                          JOIN notificaciones.envio_notificacion e ON e.id = c.envio_id
+                          JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                         WHERE n.usuario_id = ? AND e.canal = 'PUSH' AND c.disponible_en = '2026-12-25T12:00:00Z'::timestamptz
+                        """,
+                        persona))
+                .isEqualTo(1);
+        assertThat(llega(APAGADO, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, "{\"motivo\":\"NO_DISPONIBLE\"}"))
+                .isEqualTo(Resultado.SIN_DESTINATARIO);
+    }
+
+    @Test
+    @DisplayName("reclamo abierto: a quien compro, con su fecha en hora de Bolivia; una fecha ilegible se rechaza")
+    void reclamoAbierto() {
+        UUID cliente = fixtura.usuario();
+        UUID reclamo = UUID.randomUUID();
+        String cuerpo =
+                "{\"reclamoId\":\"%s\",\"compraId\":\"%s\",\"clienteId\":\"%s\",\"responderHasta\":\"2026-12-31T03:59:59Z\"}"
+                        .formatted(reclamo, UUID.randomUUID(), cliente);
+
+        llega("publicidad.reclamo_de_entrega_abierto", UUID.randomUUID(), reclamo, DE_NOCHE, cuerpo);
+
+        assertThat(bandeja(cliente))
+                .singleElement()
+                .asString()
+                .startsWith("¿Recibiste tu compra? |")
+                .contains("hasta el 30/12/2026 23:59");
+        String ilegible = cuerpo.replace("2026-12-31T03:59:59Z", "2026-12-30");
+        assertThatThrownBy(() ->
+                        llega("publicidad.reclamo_de_entrega_abierto", UUID.randomUUID(), reclamo, DE_NOCHE, ilegible))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "A_FAVOR_DEL_NEGOCIO, Se confirmó que recibiste la compra, Se resolvió a favor del negocio",
+        "A_FAVOR_DEL_CLIENTE, Se resolvió a tu favor, Se resolvió a favor del cliente",
+        "ENTREGADA_CON_CODIGO, Mostraste el código, El cliente mostró el código"
+    })
+    @DisplayName("reclamo resuelto: cada parte lee como termino, sin afirmar que la plata ya se movio")
+    void reclamoTerminado(String resultado, String alCliente, String alNegocio) {
+        UUID cliente = fixtura.usuario();
+        UUID negocio = fixtura.usuario();
+        UUID reclamo = UUID.randomUUID();
+
+        llega(TERMINADO, UUID.randomUUID(), reclamo, DE_NOCHE, terminado(reclamo, cliente, negocio, resultado));
+
+        assertThat(bandeja(cliente))
+                .singleElement()
+                .asString()
+                .contains(alCliente)
+                .doesNotContain("devolvi", "saldo");
+        assertThat(bandeja(negocio)).singleElement().asString().contains(alNegocio);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"APLICADO, Tu pago ya figura en tu cuota", "DEVUELTO, Te devolvimos un pago"})
+    @DisplayName(
+            "pago recibido sin aplicar: dice que no pague de nuevo, y despues como se resolvio; al reves no contradice")
+    void pagoSinAplicar(String resultado, String titulo) {
+        UUID persona = fixtura.usuario();
+        UUID orden = UUID.randomUUID();
+        String entro = "{\"ordenId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"500.00\",\"moneda\":\"BOB\"}"
+                .formatted(orden, persona);
+        String resuelto =
+                "{\"ordenId\":\"%s\",\"usuarioId\":\"%s\",\"resultado\":\"%s\"}".formatted(orden, persona, resultado);
+
+        llega("aportes.pago_sin_aplicar", UUID.randomUUID(), orden, DE_NOCHE, entro);
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Recibimos tu pago |")
+                .contains("500.00 BOB", "no pagues de nuevo");
+        llega("aportes.pago_sin_aplicar_resuelto", UUID.randomUUID(), orden, DE_NOCHE, resuelto);
+        llega("aportes.pago_sin_aplicar_resuelto", UUID.randomUUID(), orden, DE_NOCHE, resuelto);
+        assertThat(bandeja(persona)).hasSize(2).anySatisfy(a -> assertThat(a).startsWith(titulo + " |"));
+
+        // Son dos temas: el «resuelto» puede llegar antes.
+        UUID otra = UUID.randomUUID();
+        llega(
+                "aportes.pago_sin_aplicar_resuelto",
+                UUID.randomUUID(),
+                otra,
+                DE_NOCHE,
+                resuelto.replace(orden.toString(), otra.toString()));
+        assertThat(llega(
+                        "aportes.pago_sin_aplicar",
+                        UUID.randomUUID(),
+                        otra,
+                        DE_NOCHE,
+                        entro.replace(orden.toString(), otra.toString())))
+                .isEqualTo(Resultado.SUPERADO);
+    }
+
+    @Test
+    @DisplayName("rechaza: un resultado que no se conoce va a la cola de fallos")
+    void resultadoDesconocido() {
+        UUID reclamo = UUID.randomUUID();
+        String cuerpo = terminado(reclamo, UUID.randomUUID(), UUID.randomUUID(), "OTRO");
+
+        assertThatThrownBy(() -> llega(TERMINADO, UUID.randomUUID(), reclamo, DE_NOCHE, cuerpo))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static String terminado(UUID reclamo, UUID cliente, UUID negocio, String resultado) {
+        return "{\"reclamoId\":\"%s\",\"compraId\":\"%s\",\"clienteId\":\"%s\",\"destinatariosDelNegocio\":[\"%s\"],\"resultado\":\"%s\"}"
+                .formatted(reclamo, UUID.randomUUID(), cliente, negocio, resultado);
+    }
+}

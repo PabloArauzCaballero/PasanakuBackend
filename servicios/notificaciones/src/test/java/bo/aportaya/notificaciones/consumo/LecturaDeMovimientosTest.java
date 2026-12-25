@@ -184,6 +184,25 @@ class LecturaDeMovimientosTest {
         sePuedenEscribir(movimiento);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "grupos-notificaciones-ciclo-cerrado, 3",
+        "aportes-notificaciones-pago-automatico-apagado, 1",
+        "aportes-notificaciones-pago-sin-aplicar, 1",
+        "aportes-notificaciones-pago-sin-aplicar-resuelto, 1",
+        "publicidad-notificaciones-reclamo-de-entrega-abierto, 1",
+        "publicidad-notificaciones-reclamo-de-entrega-terminado, 3"
+    })
+    @DisplayName("pactos en camino (dobles declarados): cada ejemplo avisa a quien le toca, con plantillas que existen")
+    void pactosEnCamino(String nombre, int personas) throws IOException {
+        JsonNode pacto = json(Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json"));
+
+        var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
+
+        assertThat(movimiento.avisos()).hasSize(personas);
+        sePuedenEscribir(movimiento);
+    }
+
     @Test
     @DisplayName("limite: un evento anterior al pacto, o la billetera de un socio, no avisa a nadie")
     void sinTitular() throws IOException {
