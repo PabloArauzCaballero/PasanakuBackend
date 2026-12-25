@@ -94,7 +94,7 @@ class _PantallaCentroDeAyudaState extends ConsumerState<PantallaCentroDeAyuda> {
           children: [
             const CabeceraDeInicio(
               titulo: TextosSoporte.titulo,
-              acciones: [Flexible(child: Align(alignment: AlignmentDirectional.centerEnd, child: AccesosASoporte()))],
+              acciones: [AccesosASoporte()],
             ),
             Text(
               TextosSoporte.proposito,

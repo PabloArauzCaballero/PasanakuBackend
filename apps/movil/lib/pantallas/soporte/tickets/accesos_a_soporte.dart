@@ -14,7 +14,7 @@ const rutaNuevoTicket = '/soporte/tickets/nuevo';
 const rutaNuevoReclamo = '/pasanaku/reclamos/nuevo';
 
 /// La puerta a una persona desde Ayuda, en la cabecera: siempre a la vista y sin empujar
-/// los tutoriales. La elección con su explicación va en la hoja que abre.
+/// los tutoriales (va dentro del `Row` de `CabeceraDeInicio`). La elección con su explicación va en la hoja que abre.
 class AccesosASoporte extends StatelessWidget {
   const AccesosASoporte({super.key});
 
@@ -28,11 +28,17 @@ class AccesosASoporte extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Boton(
-    texto: TextosDeTickets.escribinos,
-    icono: IconosDeMarca.chat,
-    tamano: BotonTamano.sm,
-    onPressed: () => _elegir(context),
+  Widget build(BuildContext context) => Flexible(
+    // Cede ante el título con la letra grande del sistema; si no, queda al borde.
+    child: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Boton(
+        texto: TextosDeTickets.escribinos,
+        icono: IconosDeMarca.chat,
+        tamano: BotonTamano.sm,
+        onPressed: () => _elegir(context),
+      ),
+    ),
   );
 }
 
