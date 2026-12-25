@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 20 / 43 — 46,5 %.**
+> **AVANCE: 20 / 44 — 45,5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
 - Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0` y `-h5` `39c8d65c7`, aprobadas por R6; `-h4` `734fc2559`, `-h6` `92e907baa` y `-h7` `a931f0bdc`, sin aprobar todavía
@@ -38,6 +38,7 @@ ninguna
 |---|---|---|
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M6 y M9 | TODO | Nada |
+| H1.S2.M13, usuario en el evento de período abierto | TODO | Que #1048 de E11 entre a `dev` |
 | H1.S3, H2 y el resto de H3 | TODO | Lo anterior |
 
 ## Evidencia
@@ -74,5 +75,6 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 
 ## Decisiones y ambigüedades
 - D1 a D6 rigen con la recomendación del PLAN, como provisorias, según la orquestadora. Falta la respuesta del usuario.
+- FINANCE_MANAGER no ve importes diarios hasta que E13 confirme que dirige Tesorería o Contabilidad. Dirección espera al usuario.
 - Quién aprueba las metas queda abierto: E13 crea el permiso sin asignarlo.
 - Corrección: informé que el reporte «baja» valores ocultos. Es una fuga latente, porque CU-58 no genera el archivo.

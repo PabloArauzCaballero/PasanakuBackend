@@ -73,6 +73,7 @@
 | H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
 | H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto (`-h7`) | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` → `evidencia/h7-ocultamiento.txt` | HECHO |
 | H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse (P1 de R6, `-h6`) | El tablero dice «sin datos» y «corregido», y la fila queda | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresRetirados*'` | HECHO |
+| H1.S2.M13 | `grupos` manda el usuario de cada cupo en el evento de período abierto, como campo opcional, y `aportes` lo guarda | La persona se cuenta aunque nunca haya emitido una orden, y un evento sin el campo se sigue leyendo | pacto en los dos lados y `:servicios:aportes:integrationTest --tests '*CUIndicadoresDeMora*'` | TODO |
 | H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
 | H1.S2.M10 | El reporte no muestra la variación guardada (P2 de R6, `-h5`) | La columna ya no sale | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` | HECHO |
 | H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor, y lo enviado con el servicio apagado llega al volver | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresPorKafka*'` | HECHO |
