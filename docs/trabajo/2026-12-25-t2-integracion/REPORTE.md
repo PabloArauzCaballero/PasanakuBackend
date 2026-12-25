@@ -117,7 +117,7 @@ Sin reinicios. Prometheus seguía subiendo: su techo no está demostrado.
 ninguna microtarea sin empezar.
 
 ## Evidencia
-- `evidencia/`: `base.txt`, `choque-version.txt`, `recorridos-vuelta-3.txt`, `cuota-vuelta-4.txt`, `ciclo-completo-vuelta-4.txt`, `rescate-inversiones.txt`, `websocket-soporte.txt`, `clave-y-orden-del-cuerpo.txt`, `sello-de-transparencia.txt`.
+- `evidencia/`: `base.txt`, `choque-version.txt`, `recorridos-vuelta-3.txt`, `cuota-vuelta-4.txt`, `ciclo-completo-vuelta-4.txt`, `rescate-inversiones.txt`, `websocket-soporte.txt`, `clave-y-orden-del-cuerpo.txt`, `sello-de-transparencia.txt`, `entrega-sin-asiento.txt`.
 - Guiones: `recorrido/recorridos_t2.py`, `recorrido/ws_soporte.mjs`, `recorrido/webs.js`.
 - Artifact de capturas: ninguno, sin cambio visual propio. Las capturas del recorrido de webs las miré por muestreo y no se versionan.
 
@@ -135,4 +135,5 @@ Las uniones son mías y provisorias: un verde acá no aprueba la fusión de esas
 
 ## Decisiones y ambigüedades
 - El usuario fijó 24 horas de enfriamiento, según E1; mi stack sigue con un valor sintético.
-- Nivel de KYC del representante y quién resuelve una compra con pago rechazado: a confirmar por el usuario.
+- Nivel de KYC del representante: BASICO, decidido por el usuario según la orquestadora; falta que E7 lo suba.
+- Compra entregada con pago rechazado: provisorio de la orquestadora, la alarma ALR-09 abre un caso para Finanzas, que reintenta con la misma clave. A confirmar por el usuario.
