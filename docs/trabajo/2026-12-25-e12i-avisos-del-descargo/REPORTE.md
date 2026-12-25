@@ -1,9 +1,9 @@
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (87dd91ede) · Peldaño: `TESTED`
-- **No entra sola ni antes que la de E4.** Su punta va a cambiar: hay que volver a unirla y repetir las pruebas
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (4bc84f55b) · Peldaño: `TESTED`
+- **No entra sola ni antes que la de E4.** Si su punta vuelve a cambiar, hay que unirla otra vez y repetir las pruebas
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,6 +16,7 @@
 | H1.S2.M2 | Recordatorio, respuesta al descargo, firmeza y respuesta a la apelación | la misma | PASS |
 | H1.S2.M3 | `garantia` recibe la constancia con la fecha que leyó la persona, también con todo suprimido | la misma y `CU80AvisosDelExpedienteKafkaTest` | PASS |
 | H1.S2.M4 | La pantalla bloqueada no muestra monto ni habla de mora | `AvisoEnPantallaBloqueadaTest` | PASS |
+| H1.S2.M5 | Si `garantia` publica el hecho otra vez, la persona no recibe otro aviso y la constancia repite la fecha original | `AvisosDelExpedienteRepositorioTest` | PASS |
 | H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
 
@@ -30,8 +31,8 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 475 0 0 0
-garantia 496 0 0 0   (con la rama de E4)
+notificaciones 476 0 0 0
+garantia 513 0 0 0   (con la rama de E4)
 comun-dominio:test BUILD SUCCESSFUL
 semilla 1 rc=0 65|203|222
 semilla 2 rc=0 65|203|222
@@ -52,12 +53,18 @@ semilla 2 rc=0 65|203|222
 - Un teléfono y un correo reales, y el servidor de TEST.
 
 ## Desvíos del plan
+- E4 cambió la cuenta: el plazo corre desde lo más tardío entre el aviso guardado y su registro. Por eso el aviso dice «al menos
+  hasta» y la fecha exacta se ve en la app.
+- La regla nueva de la base (no se restringe por un expediente que no está firme) dejaba en rojo cuatro pruebas de
+  `RestriccionVigenteProductorContratoTest`, también en la rama de E4. Se cambió cómo arman sus datos, no lo que comprueban.
+- Faltaba declarar `EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO` en `generar_compose.py`.
 - El trabajo corría en una sola transacción y un expediente rechazado sin fecha hacía fallar a todos. Ahora hay una por expediente.
 - Se corrigió con E4 el contrato del plazo: días hábiles en vez de una duración.
 
 ## Riesgos residuales
-- **Expedientes ya abiertos** antes de este cambio: su evento no trae los campos nuevos y va a la cola de fallos. La persona no se
-  entera sola. Hay que listarlos y decidir cómo avisarles antes de llevarlo a TEST.
+- **Expedientes ya abiertos** antes de este cambio: E4 los vuelve a publicar una vez, seis horas después, con los campos nuevos.
+  Los que ya habrían vencido con la cuenta anterior los revisa una persona.
+- `verificar_rol_real.py` da 1 por `PushPorHechoRolRealResilienciaTest`, que es de #978 y no de esta rama. Se resuelve al unir #978.
 - Los días hábiles dependen de los feriados cargados en `catalogo.dia_no_habil`.
 - Dos esquemas de eventos se escribieron a mano porque el extractor no lee cargas de más de diez campos ni campos opcionales.
 

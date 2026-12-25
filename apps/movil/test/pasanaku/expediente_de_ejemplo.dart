@@ -9,6 +9,7 @@ Map<String, dynamic> expediente({
   // Fin del quinto día hábil en La Paz.
   String? hasta = '2027-01-05T03:59:59Z',
   Map<String, dynamic>? descargo,
+  Map<String, dynamic>? apelacion,
 }) => {
   'expedienteId': id,
   'codigoExpediente': 'EXP-SINT-0001',
@@ -29,7 +30,7 @@ Map<String, dynamic> expediente({
     },
   ],
   'descargo': descargo,
-  'apelacion': null,
+  'apelacion': apelacion,
 };
 
 Map<String, dynamic> rechazado() => {

@@ -20,7 +20,18 @@ class EvidenciasDelDescargoTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"no es json", "{}", "", "null", "[1,"})
+    @ValueSource(
+            strings = {
+                "no es json",
+                "{}",
+                "",
+                "null",
+                "[1,",
+                "[] sobra",
+                "[\"\\u0000\"]",
+                "[{\"\\u0000\":1}]",
+                "[1e999999]"
+            })
     @DisplayName("invalido · otra cosa es AP-CU25-13, no un error de la base")
     void ilegibles(String mal) {
         assertThatThrownBy(() -> EvidenciasDelDescargo.legibles(mal))

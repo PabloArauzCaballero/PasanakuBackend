@@ -23,6 +23,7 @@ class EscritoDelCaso {
   const EscritoDelCaso({
     required this.argumento,
     required this.enviadoEn,
+    this.evidencias = '[]',
     this.aceptado,
     this.respuesta,
     this.respondidoEn,
@@ -31,6 +32,9 @@ class EscritoDelCaso {
 
   final String argumento;
   final DateTime enviadoEn;
+
+  /// El arreglo JSON que se mandó con el descargo; la apelación no lleva.
+  final String evidencias;
 
   /// `null` mientras no hay respuesta.
   final bool? aceptado;
@@ -112,6 +116,7 @@ EscritoDelCaso? _escrito(Object? v, String enviado, String respondido) {
   return EscritoDelCaso(
     argumento: v['argumento'] as String,
     enviadoEn: DateTime.parse(v[enviado] as String),
+    evidencias: v['evidenciasJson'] as String? ?? '[]',
     aceptado: switch (v['estado']) {
       'ACEPTADO' || 'ACEPTADA' => true,
       'RECHAZADO' || 'RECHAZADA' => false,
