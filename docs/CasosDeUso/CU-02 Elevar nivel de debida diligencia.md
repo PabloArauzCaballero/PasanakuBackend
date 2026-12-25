@@ -134,6 +134,15 @@ Cuando completa la documentación de nivel ESTANDAR y un analista la aprueba
 Entonces existe una única calificacion_riesgo_cliente vigente con nivel_dd_requerido ESTANDAR
 Y la calificación anterior conserva su vigente_hasta
 
+# Revisión de Cumplimiento en curso (contrato 2.4.0): el pedido espera y nada dice por qué
+Dado una persona con un caso abierto o con las salidas detenidas
+Cuando un analista pide subirla de nivel
+Entonces la respuesta y lo guardado son los de cualquier diligencia que espera
+
+Dado una diligencia que esperaba por una revisión de Cumplimiento
+Cuando la revisión terminó y otra persona da la segunda
+Entonces se completa con el riesgo que le toca
+
 # Cuatro ojos reales (dec6, contrato 2.0.0): la primera firma y la segunda salen del token
 Dado un usuario marcado como PEP
 Cuando UN analista da la primera firma

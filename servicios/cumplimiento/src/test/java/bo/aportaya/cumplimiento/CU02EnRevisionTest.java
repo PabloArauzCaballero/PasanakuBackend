@@ -113,7 +113,7 @@ class CU02EnRevisionTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "límite: con un caso abierto o las salidas detenidas, la respuesta y lo guardado son los de cualquiera que espera")
+            "Dado una persona con un caso abierto o con las salidas detenidas · Cuando un analista pide subirla de nivel · Entonces la respuesta y lo guardado son los de cualquier diligencia que espera")
     void noSeDistingue() {
         UUID deReferencia = pep();
         SalidaDiligencia referencia = elevar(deReferencia, analista());
@@ -151,7 +151,8 @@ class CU02EnRevisionTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("límite: terminada la revision, la segunda persona la completa con el riesgo que le toca")
+    @DisplayName(
+            "Dado una diligencia que esperaba por una revisión de Cumplimiento · Cuando la revisión terminó y otra persona da la segunda · Entonces se completa con el riesgo que le toca")
     void alTerminar() {
         UUID sujeto = conCaso();
         SalidaDiligencia pendiente = elevar(sujeto, analista());
