@@ -95,6 +95,10 @@ docker stop -t 1 "$AJENO_WEB" >/dev/null
 docker stop -t 1 "$AJENO_APORTES" >/dev/null           # apagado: no se debe arrancar
 docker exec "$AJENO_GW" touch /tmp/enfermo             # unhealthy: no se debe reiniciar
 if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify prueba/coolify-doble >/dev/null; fi
+# El contenedor puede venir de otra prueba (probar_reconstruir.sh le deja su propio php): se instala el de esta.
+chmod +x "$T/coolify/php"
+docker cp "$T/coolify/php" coolify:/usr/bin/php
+docker exec coolify sh -c 'echo 0 >/tmp/cola'
 ANTES_AJENOS=$(docker inspect -f '{{.Name}} {{.State.Status}} {{.State.StartedAt}} {{.HostConfig.RestartPolicy.Name}}' "$AJENO_APORTES" "$AJENO_GW" "$AJENO_KAFKA" "$AJENO_WEB")
 
 id_de() { case $1 in aportaya-*) echo "$1" ;; *) docker compose -f "$T/app.yml" ps -aq "$1" ;; esac; }

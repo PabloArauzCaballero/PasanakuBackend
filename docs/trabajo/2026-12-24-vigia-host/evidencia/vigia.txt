@@ -11,6 +11,8 @@
     | fase 4    gateway  running/healthy  restart=unless-stopped
 PASS ve los cinco de infraestructura, el front y los tres servicios
 PASS ningun contenedor de otro proyecto en el inventario
+PASS acepta la infraestructura repartida en varias carpetas
+PASS ignora la infraestructura de una carpeta no declarada
 
 === 2. todo sano: no toca nada
 PASS nada se reinicio
@@ -41,7 +43,7 @@ PASS el front (otra aplicacion de Coolify) tambien vuelve
 PASS no se reinicia antes de tiempo
 
 === 5. dos enfermos: de a UNO, con volcado de hilos de la JVM
-    | volcado de hilos de identidad en /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia5/host/vigia-5/volcados/identidad-20261225T014823Z.txt
+    | volcado de hilos de identidad en /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia-ac4c-2/host/vigia-5/volcados/identidad-20261225T041434Z.txt
     | reiniciando identidad (unhealthy sostenido)
     | ALERTA unhealthy identidad: unhealthy mas de 0s se reinicio
 PASS identidad (fase 2) se reinicio primero
@@ -54,7 +56,7 @@ PASS en la pasada siguiente le toca a aportes
 PASS a un proceso que no es JVM no se le manda SIGQUIT
 
 === 6. servicio COLGADO (SIGSTOP al broker real)
-    broker colgado marcado unhealthy a los 79 s
+    broker colgado marcado unhealthy a los 82 s
     | aportaya-kafka no contesto el volcado de hilos (proceso colgado)
     | reiniciando aportaya-kafka (unhealthy sostenido)
     | ALERTA unhealthy aportaya-kafka: unhealthy mas de 0s se reinicio
@@ -86,7 +88,7 @@ PASS el primero es inmediato
 PASS el segundo espera
 
 === 10. mantenimiento
-    | mantenimiento: no se toca nada hasta quitar /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia5/host/vigia-10/mantenimiento
+    | mantenimiento: no se toca nada hasta quitar /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia-ac4c-2/host/vigia-10/mantenimiento
     | ALERTA mantenimiento vigia: interruptor de mantenimiento activo
 PASS con el interruptor global no arranca
 
@@ -145,10 +147,10 @@ PASS el mismo aviso no se repite en la hora
 PASS cada aviso es JSON valido, firmado y dentro del contrato
 
 === contenedores de OTRO proyecto, antes y despues
-    /otroproyecto-aportes-1 exited 2026-12-25T01:47:44.211357206Z no
-/otroproyecto-gateway-1 running 2026-12-25T01:47:44.328618741Z no
-/otroproyecto-kafka-1 running 2026-12-25T01:47:44.461052223Z no
-/otroproyecto-web-1 exited 2026-12-25T01:47:44.084765048Z no
+    /otroproyecto-aportes-1 exited 2026-12-25T04:13:53.49761614Z no
+/otroproyecto-gateway-1 running 2026-12-25T04:13:53.648557813Z no
+/otroproyecto-kafka-1 running 2026-12-25T04:13:53.801435716Z no
+/otroproyecto-web-1 exited 2026-12-25T04:13:53.35951298Z no
 PASS apagado, enfermo y sano ajenos: estado, arranque y politica intactos
 
 fallos: 0

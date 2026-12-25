@@ -11,7 +11,7 @@
 | H1.S1.M1 | Healthcheck de Kafka sin JVM: 1528 → 50 ms de CPU por revisión; broker con SIGSTOP unhealthy a los 76 s | `pruebas/medir_kafka.sh` | PASS · `evidencia/kafka-healthcheck.txt` |
 | H1.S2.M1 | Infraestructura versionada sin secretos; control de reinicio y healthcheck | `python3 -I scripts/test_generar_compose.py` | 16 OK · `evidencia/controles.txt` |
 | H1.S3.M1 | Grupos sin consumidor y atraso creciente, 45 ms de CPU; atraso igual al de `kafka-consumer-groups` | `pruebas/probar_kafka_estado.sh` | 0 fallos · `evidencia/kafka-estado.txt` |
-| H1.S3.M2 | Vigía: apagado, colgado, política cambiada, tope, ajeno intacto, mantenimiento, despliegue, carga, outbox, aviso firmado | `pruebas/probar_vigia.sh` | 48 PASS, 0 FAIL · `evidencia/vigia.txt` |
+| H1.S3.M2 | Vigía: apagado, colgado, política cambiada, tope, ajeno intacto, mantenimiento, despliegue, carga, outbox, aviso firmado | `pruebas/probar_vigia.sh` | 50 PASS, 0 FAIL · `evidencia/vigia.txt` |
 | H2.S1.M1 | Etiquetas por sha, retención, vuelta atrás, reintento con tope, esquema al final | `pruebas/probar_reconstruir.sh` | 33 PASS, 0 FAIL · `evidencia/reconstruir.txt` |
 | H3.S1.M1 | README, INSTALAR.md, este reporte, PR contra `dev` | — | en disco |
 
