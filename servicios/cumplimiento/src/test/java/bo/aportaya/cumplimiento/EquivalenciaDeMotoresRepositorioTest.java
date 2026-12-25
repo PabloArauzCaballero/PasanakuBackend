@@ -55,7 +55,8 @@ class EquivalenciaDeMotoresRepositorioTest extends EscenarioDeUmbrales {
                 "DROP FUNCTION IF EXISTS fn_uif_disparar_registro()",
                 "DROP FUNCTION IF EXISTS fn_uif_registrar_operacion(UUID)",
                 "DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE, BIGINT)",
-                "DROP FUNCTION IF EXISTS fn_uif_titular(UUID)")) {
+                "DROP FUNCTION IF EXISTS fn_uif_titular(UUID)",
+                "DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE)")) {
             dslFixtura.execute(pieza);
         }
     }

@@ -2,9 +2,10 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.aplicacion.CU41RegistrarPcc01.EntradaUmbral;
 import bo.aportaya.cumplimiento.dominio.ConceptoRog;
+import bo.aportaya.cumplimiento.dominio.CotizacionDelDolar.EnDolares;
 import bo.aportaya.cumplimiento.dominio.OperacionesDelLibro.Operacion;
-import bo.aportaya.cumplimiento.dominio.UmbralAlcanzado;
 import bo.aportaya.cumplimiento.dominio.VentanaDeAcumulacion;
+import bo.aportaya.cumplimiento.infraestructura.CotizacionDelDolarRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio.Medida;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio.Resultado;
@@ -49,6 +50,7 @@ public class EvaluarOperacionUif {
 
     private final Datos datos;
     private final OperacionEvaluadaRepositorio evaluadas;
+    private final CotizacionDelDolarRepositorio cotizaciones;
     private final OperacionRelevanteRepositorio umbrales;
     private final CU41RegistrarPcc01 pcc;
     private final CU42RegistrarRog rog;
@@ -57,12 +59,14 @@ public class EvaluarOperacionUif {
     public EvaluarOperacionUif(
             Datos datos,
             OperacionEvaluadaRepositorio evaluadas,
+            CotizacionDelDolarRepositorio cotizaciones,
             OperacionRelevanteRepositorio umbrales,
             CU41RegistrarPcc01 pcc,
             CU42RegistrarRog rog,
             Reloj reloj) {
         this.datos = datos;
         this.evaluadas = evaluadas;
+        this.cotizaciones = cotizaciones;
         this.umbrales = umbrales;
         this.pcc = pcc;
         this.rog = rog;
@@ -93,27 +97,25 @@ public class EvaluarOperacionUif {
             guardar(dsl, operacion, concepto, fecha, OperacionEvaluadaRepositorio.PENDIENTE_UMBRAL);
             return Salida.PENDIENTE;
         }
-        Optional<BigDecimal> cotizacion = evaluadas.tipoDeCambioAUsd(dsl, operacion.moneda(), fecha);
-        if (cotizacion.isEmpty()) {
+        Optional<EnDolares> medido = cotizaciones.convertir(dsl, operacion.monto(), operacion.moneda(), fecha);
+        if (medido.isEmpty()) {
             guardar(dsl, operacion, concepto, fecha, OperacionEvaluadaRepositorio.PENDIENTE_TIPO_CAMBIO);
             return Salida.PENDIENTE;
         }
-        BigDecimal usd = UmbralAlcanzado.aUsd(operacion.monto(), operacion.moneda(), cotizacion.get());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         evaluadas.guardar(
                 dsl,
                 operacion,
                 concepto,
                 fecha,
-                new Resultado(OperacionEvaluadaRepositorio.EVALUADA, cotizacion.get(), usd, ahora));
+                new Resultado(OperacionEvaluadaRepositorio.EVALUADA, medido.get(), ahora));
 
         var nueva = new Medida(
                 operacion.transaccionId(),
                 concepto,
                 operacion.monto(),
                 operacion.moneda(),
-                cotizacion.get(),
-                usd,
+                medido.get(),
                 fecha,
                 operacion.ocurridaEn());
         for (boolean esPcc : new boolean[] {true, false}) {
@@ -128,7 +130,7 @@ public class EvaluarOperacionUif {
     }
 
     private void guardar(DSLContext dsl, Operacion operacion, String concepto, LocalDate fecha, String estado) {
-        evaluadas.guardar(dsl, operacion, concepto, fecha, new Resultado(estado, null, null, null));
+        evaluadas.guardar(dsl, operacion, concepto, fecha, new Resultado(estado, null, null));
     }
 
     /** Mide la operacion nueva y las posteriores a las que les cambia la ventana, y registra las que alcanzan. */
@@ -199,7 +201,7 @@ public class EvaluarOperacionUif {
                     m.concepto(),
                     m.monto(),
                     m.moneda(),
-                    m.tipoDeCambio(),
+                    m.enDolares(),
                     previo,
                     cierreAnterior,
                     desde,

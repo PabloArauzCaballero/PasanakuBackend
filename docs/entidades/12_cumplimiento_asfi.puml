@@ -341,7 +341,9 @@ package "Monitoreo y reporte de operaciones" {
     - conceptoOperacion: String
     - monto: Decimal
     - moneda: String
-    - tipoCambioAplicado: Decimal
+    - tipoCambioAplicado: Decimal <<bolivianos por dolar>>
+    - cotizacionFecha: Date
+    - cotizacionFuente: String <<BCB | MANUAL>>
     - montoEquivalenteUsd: Decimal
     - fechaOperacion: Date <<dia de La Paz>>
     - ocurridaEn: DateTime
@@ -1354,6 +1356,8 @@ entity "operacion_evaluada_uif" as opevaluif {
   monto : DECIMAL(16,2) <<CK: > 0>>
   moneda : CHAR(3)
   tipo_cambio_aplicado : DECIMAL(12,6) <<NULL>>
+  cotizacion_fecha : DATE <<NULL>>
+  cotizacion_fuente : VARCHAR(15) <<NULL>>
   monto_equivalente_usd : DECIMAL(16,2) <<NULL>>
   fecha_operacion : DATE <<IDX>>
   ocurrida_en : TIMESTAMPTZ

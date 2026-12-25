@@ -694,7 +694,7 @@ dos años después: cada recálculo daría un número distinto.
 momento del hecho. Esta tabla es de dónde sale ese número, y `fuente` dice si vino
 del banco central, de un proveedor o de una carga manual.
 
-**A nivel de sistema.** `UNIQUE (moneda_origen, moneda_destino, fecha)`. La
-función `fn_fx_a_usd()` del motor de umbrales toma la cotización vigente más
-reciente y **falla si no hay ninguna**: es preferible bloquear la operación a
-registrarla con una conversión inventada.
+**A nivel de sistema.** `UNIQUE (moneda_origen, moneda_destino, fecha)`. El
+control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la
+más reciente dentro de su vigencia. **Sin una vigente la operación queda pendiente
+de medir**: no se inventa una conversión ni se la da por no alcanzada.

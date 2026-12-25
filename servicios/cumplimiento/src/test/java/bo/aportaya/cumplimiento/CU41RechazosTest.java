@@ -41,7 +41,7 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal(monto),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -162,7 +162,6 @@ class CU41RechazosTest extends BaseDeCumplimiento {
         // el año que viene daria otro monto.
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         UUID cuentaBob = uif.cuentaBilletera(usuario, "BOB");
-        uif.tipoDeCambio("BOB", "0.143678");
         UUID tx = uif.transaccionConUmbralApagado(umbralId, cuentaBob, "6960.00", "BOB", "RECARGA", ahora);
 
         assertThatThrownBy(() -> transaccion.execute(t -> pccCU.registrar(
@@ -255,6 +254,24 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                         contar(
                                 "SELECT count(*)::int FROM pg_proc WHERE proname = 'fn_uif_formularios_faltantes' AND provolatile = 's' AND NOT prosecdef"))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza por R-UIF-22 una medicion en bolivianos que no dice que cotizacion uso, o que usa una posterior")
+    void rechazaMedicionSinCotizacion() {
+        String medicion =
+                """
+                INSERT INTO cumplimiento.operacion_evaluada_uif
+                    (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto, moneda,
+                     tipo_cambio_aplicado, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion,
+                     ocurrida_en, estado, evaluada_en)
+                VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, ?::date, ?, 100,
+                        DATE '2026-11-10', now(), 'EVALUADA', now())
+                """;
+        assertThat(rechazaLaBase(medicion, null, null)).contains("ck_opevaluif_con_cotizacion");
+        assertThat(rechazaLaBase(medicion, "2026-11-11", "BCB")).contains("ck_opevaluif_con_cotizacion");
+        assertThat(rechazaLaBase(medicion, "2026-11-10", "OTRA")).contains("ck_opevaluif_con_cotizacion");
     }
 
     private static final String OPERACION_EVALUADA =

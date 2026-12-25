@@ -1084,7 +1084,7 @@ cta |o--o{ cta : "agrupa (plan de cuentas)"
 
 note bottom of tcambio
   UNIQUE (moneda_origen, moneda_destino, fecha).
-  Lo consume fn_fx_a_usd() del motor de umbrales de la UIF
+  Lo consume el control de umbrales de la UIF (CU-41, CU-42)
   (M12): el tipo de cambio aplicado se copia al registro de
   la operacion para que el calculo sea reproducible.
 end note

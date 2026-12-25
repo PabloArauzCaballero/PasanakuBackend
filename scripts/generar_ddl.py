@@ -94,6 +94,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · R-UIF-22: con que cotizacion se midio una operacion en bolivianos. NULL en lo medido antes.
+    ("operacion_evaluada_uif", "cotizacion_fecha"),
+    ("operacion_evaluada_uif", "cotizacion_fuente"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),

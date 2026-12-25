@@ -277,17 +277,20 @@ SELECT pg_temp.debe_fallar('R-UIF-01 umbral acumulado sin ventana', $q$
           TRUE, 'Prueba de humo — acumulado sin ventana', current_date, TRUE)
 $q$);
 
--- --- R-UIF-04 · sin tipo de cambio no hay conversión reproducible -----
--- XTS es el código ISO reservado para pruebas: nunca lo siembra un catálogo.
-SELECT pg_temp.debe_fallar('R-UIF-04 conversión sin tipo de cambio cargado', $q$
-  SELECT (fn_fx_a_usd(100, 'XTS', current_date)).monto_usd
+-- --- R-UIF-22 · una medicion en bolivianos dice que cotizacion uso ----
+SELECT pg_temp.debe_fallar('R-UIF-22 medición en bolivianos sin su cotización', $q$
+  INSERT INTO operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
+      moneda, tipo_cambio_aplicado, monto_equivalente_usd, fecha_operacion, ocurrida_en, estado, evaluada_en, registrada_en)
+  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, 100, current_date, now(),
+      'EVALUADA', now(), now())
 $q$);
 
-SELECT pg_temp.debe_pasar('R-UIF-04 conversión con tipo de cambio cargado', $q$
-  INSERT INTO tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio,
-      fuente, cargado_en)
-  VALUES ('XTS', 'USD', current_date, 0.500000, 'MANUAL', now());
-  SELECT (fn_fx_a_usd(100, 'XTS', current_date)).monto_usd;
+SELECT pg_temp.debe_pasar('R-UIF-22 medición en bolivianos con su cotización', $q$
+  INSERT INTO operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
+      moneda, tipo_cambio_aplicado, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion, ocurrida_en,
+      estado, evaluada_en, registrada_en)
+  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, current_date, 'MANUAL', 100,
+      current_date, now(), 'EVALUADA', now(), now());
 $q$);
 
 -- --- R-UIF-06 · el reporte en cero tiene que ser coherente ------------

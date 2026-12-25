@@ -50,7 +50,7 @@ fn_<dominio>_<accion>  función
 | `R-BIL` | Billetera, saldo y custodia | 18 |
 | `R-LIM` | Límites operativos | 3 |
 | `R-TAR` | Tarifas, comisiones y facturación | 13 |
-| `R-UIF` | Prevención de LGI/FT y reportes | 16 |
+| `R-UIF` | Prevención de LGI/FT y reportes | 17 |
 | `R-CON` | Consumidor financiero | 8 |
 | `R-SEG` | Seguridad y datos personales | 8 |
 | `R-LIC` | Licencia y gobierno | 4 |
@@ -1832,6 +1832,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-22 | Una operación medida en otra moneda dice qué cotización usó, de qué día y de dónde salió | Control interno; UIF art. 52 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1866,24 +1867,9 @@ ALTER TABLE registro_operacion_relevante
   ),
   ADD CONSTRAINT ck_operelev_periodo CHECK (periodo_remision ~ '^\d{4}-\d{2}$');
 
--- R-UIF-04 · conversión reproducible a dólares
-CREATE OR REPLACE FUNCTION fn_fx_a_usd(p_monto NUMERIC, p_moneda CHAR(3), p_fecha DATE,
-                                       OUT monto_usd NUMERIC, OUT tipo_cambio NUMERIC)
-AS $$
-BEGIN
-  IF p_moneda = 'USD' THEN
-    monto_usd := p_monto; tipo_cambio := 1; RETURN;
-  END IF;
-  SELECT tc.tipo_cambio INTO tipo_cambio
-    FROM tipo_cambio tc
-   WHERE tc.moneda_origen = p_moneda AND tc.moneda_destino = 'USD'
-     AND tc.fecha <= p_fecha
-   ORDER BY tc.fecha DESC LIMIT 1;
-  IF tipo_cambio IS NULL THEN
-    RAISE EXCEPTION 'R-UIF-04: no hay tipo de cambio % -> USD al %', p_moneda, p_fecha;
-  END IF;
-  monto_usd := round(p_monto * tipo_cambio, 2);
-END $$ LANGUAGE plpgsql STABLE;
+-- R-UIF-04 · la conversión a dólares se hace en un solo lugar, en el servicio `cumplimiento` (`CotizacionDelDolar`): divide por
+-- la oficial del catálogo y guarda en cada medición con cuál lo hizo. Se retira la que vivía en la base.
+DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE);
 
 -- Mapeo del tipo de transacción al concepto de operación del instructivo
 CREATE OR REPLACE FUNCTION fn_uif_concepto(p_tipo TEXT) RETURNS TEXT AS $$
@@ -1923,6 +1909,17 @@ ALTER TABLE operacion_evaluada_uif
         ELSE evaluada_en IS NULL AND tipo_cambio_aplicado IS NULL AND monto_equivalente_usd IS NULL
              AND (usuario_id IS NULL) = (estado = 'SIN_TITULAR')
       END);
+
+-- R-UIF-22 · una medición en otra moneda dice qué cotización usó: de qué día (nunca posterior a la operación) y de dónde salió.
+-- NOT VALID: lo medido antes de esta regla queda como está; no se vuelve a calcular.
+ALTER TABLE operacion_evaluada_uif DROP CONSTRAINT IF EXISTS ck_opevaluif_con_cotizacion;
+ALTER TABLE operacion_evaluada_uif
+  ADD CONSTRAINT ck_opevaluif_con_cotizacion CHECK (
+      CASE WHEN estado = 'EVALUADA' AND moneda <> 'USD'
+           THEN cotizacion_fecha IS NOT NULL AND cotizacion_fecha <= fecha_operacion
+                AND cotizacion_fuente IS NOT NULL AND cotizacion_fuente IN ('BCB', 'MANUAL')
+           ELSE cotizacion_fecha IS NULL AND cotizacion_fuente IS NULL
+      END) NOT VALID;
 
 -- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
 -- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que

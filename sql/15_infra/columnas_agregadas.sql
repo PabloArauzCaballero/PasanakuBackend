@@ -39,6 +39,10 @@ ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS dest
 COMMENT ON COLUMN cumplimiento.declaracion_origen_fondos.destino IS 'NULL';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.operacion_evaluada_uif ADD COLUMN IF NOT EXISTS cotizacion_fecha DATE;
+COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fecha IS 'NULL';
+ALTER TABLE cumplimiento.operacion_evaluada_uif ADD COLUMN IF NOT EXISTS cotizacion_fuente VARCHAR(15);
+COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fuente IS 'NULL';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS moneda CHAR(3);

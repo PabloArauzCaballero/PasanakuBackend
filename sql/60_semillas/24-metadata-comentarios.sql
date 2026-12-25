@@ -4195,6 +4195,8 @@ COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.concepto_operacion IS '[NE
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.monto IS '[NEGOCIO] los de la transacción. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.moneda IS '[NEGOCIO] los de la transacción. [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.tipo_cambio_aplicado IS '[NEGOCIO] con qué cotización se midió; vacíos mientras falte. [SISTEMA] decimal(12,6), opcional.';
+COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fecha IS '[NEGOCIO] Marca temporal o fecha de cotizacion en `operacion_evaluada_uif`. [SISTEMA] date, opcional.';
+COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fuente IS '[NEGOCIO] Atributo que representa cotizacion fuente en el modelo de `operacion_evaluada_uif`. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.monto_equivalente_usd IS '[NEGOCIO] con qué cotización se midió; vacíos mientras falte. [SISTEMA] decimal(16,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.fecha_operacion IS '[NEGOCIO] el día calendario de La Paz, que es el que cuenta para la ventana y el período. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.ocurrida_en IS '[NEGOCIO] el instante en que ocurrió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

@@ -261,6 +261,8 @@ ALTER TABLE cumplimiento.observacion_regulatoria ALTER COLUMN respuesta DROP NOT
 ALTER TABLE cumplimiento.oficial_cumplimiento ALTER COLUMN comunicada_al_regulador_en DROP NOT NULL;
 ALTER TABLE cumplimiento.oficial_cumplimiento ALTER COLUMN fecha_baja DROP NOT NULL;
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN cotejada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN cotizacion_fecha DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN cotizacion_fuente DROP NOT NULL;
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN evaluada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN monto_equivalente_usd DROP NOT NULL;
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN tipo_cambio_aplicado DROP NOT NULL;

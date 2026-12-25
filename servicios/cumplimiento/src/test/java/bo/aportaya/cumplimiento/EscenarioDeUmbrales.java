@@ -5,6 +5,7 @@ import bo.aportaya.cumplimiento.aplicacion.PonerAlDiaOperacionesUif;
 import bo.aportaya.cumplimiento.aplicacion.RecibirOperacionUif;
 import bo.aportaya.cumplimiento.aplicacion.RecibirOperacionUif.AvisoDeOperacion;
 import bo.aportaya.cumplimiento.dominio.OperacionesDelLibro;
+import bo.aportaya.cumplimiento.infraestructura.CotizacionDelDolarRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -90,6 +91,7 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
         motor = new EvaluarOperacionUif(
                 datos,
                 new OperacionEvaluadaRepositorio(),
+                new CotizacionDelDolarRepositorio(5),
                 new OperacionRelevanteRepositorio(),
                 pccCU,
                 rogCU,
@@ -100,6 +102,23 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
     @AfterEach
     void apagarUmbrales() {
         SemillaDeUmbrales.apagar();
+    }
+
+    /** Una cotizacion del catalogo: cuantos bolivianos vale un dolar. Los valores son sinteticos. */
+    protected static void cotizacion(String fecha, String bolivianosPorDolar) {
+        cotizacion(fecha, bolivianosPorDolar, "MANUAL");
+    }
+
+    protected static void cotizacion(String fecha, String bolivianosPorDolar, String fuente) {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.tipo_cambio
+                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
+                VALUES (gen_random_uuid(), 'USD', 'BOB', ?::date, ?::numeric, ?, 'https://ejemplo.invalid/', now())
+                """,
+                fecha,
+                bolivianosPorDolar,
+                fuente);
     }
 
     protected PonerAlDiaOperacionesUif puestaAlDia() {

@@ -124,6 +124,10 @@ cumplimiento:
     margen: PT15M
     por-pagina: 200
     paginas-por-corrida: 50
+    cotizacion:
+      # Con cuantos dias de atraso sirve la ultima cotizacion (condicion 102). Pasados, la operacion queda pendiente de medir.
+      # PROVISORIO hasta que lo fije Cumplimiento.
+      vigencia-dias: 5
     # Cuantos dias hacia atras revisa el control de la pantalla: un mes y la ventana mas larga (igual que ALR-07).
     dias-de-control: 35
   caso-lft:

@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.ConceptoRog;
+import bo.aportaya.cumplimiento.dominio.CotizacionDelDolar.EnDolares;
 import bo.aportaya.cumplimiento.dominio.UmbralAlcanzado;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio.Umbral;
@@ -49,14 +50,14 @@ public class CU42RegistrarRog {
             return new SalidaRog(List.of(), entrada.fecha().format(PERIODO));
         }
         // AP-CU42-01 · R-UIF-04.
-        if (!"USD".equals(entrada.moneda()) && entrada.tipoDeCambio() == null) {
+        if (!"USD".equals(entrada.moneda()) && entrada.enDolares() == null) {
             throw new ErrorDeNegocio(
                     CodigoError.de(42, 1),
                     "No hay tipo de cambio " + entrada.moneda() + " -> USD al " + entrada.fecha() + ".");
         }
 
-        BigDecimal tipoDeCambio = "USD".equals(entrada.moneda()) ? BigDecimal.ONE : entrada.tipoDeCambio();
-        BigDecimal montoUsd = UmbralAlcanzado.aUsd(entrada.monto(), entrada.moneda(), tipoDeCambio);
+        EnDolares enDolares = entrada.medida();
+        BigDecimal montoUsd = enDolares.monto();
 
         return datos.conContexto(ctx, dsl -> {
             var umbrales = operaciones.umbralesVigentes(dsl, entrada.concepto(), entrada.fecha());
@@ -95,7 +96,7 @@ public class CU42RegistrarRog {
                                 entrada.monto(),
                                 entrada.moneda(),
                                 medicion.montoMedido(),
-                                tipoDeCambio,
+                                enDolares.tasa(),
                                 montoUsd,
                                 umbral.umbralUsd(),
                                 entrada.exento(),

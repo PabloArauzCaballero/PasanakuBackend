@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 55,
    "tablasDeNegocio": 52,
-   "columnas": 642,
+   "columnas": 644,
    "relaciones": 112,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -10700,7 +10700,7 @@
     "negocio": "Los umbrales de reporte están expresados en dólares y las operaciones ocurren en bolivianos. Sin el tipo de cambio del día guardado, la pregunta \"¿esta operación superaba el umbral?\" no tiene respuesta reproducible dos años después: cada recálculo daría un número distinto.",
     "porQue": "Porque el registro de la operación relevante ([[registro_operacion_relevante]], M12) copia el tipo_cambio_aplicado al momento del hecho. Esta tabla es de dónde sale ese número, y fuente dice si vino del banco central, de un proveedor o de una carga manual."
    },
-   "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha). La función fn_fx_a_usd() del motor de umbrales toma la cotización vigente más reciente y falla si no hay ninguna: es preferible bloquear la operación a registrarla con una conversión inventada.",
+   "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha). El control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la más reciente dentro de su vigencia. Sin una vigente la operación queda pendiente de medir: no se inventa una conversión ni se la da por no alcanzada.",
    "reglas": [
     "ck_tipo_cambio_url_del_bcb"
    ],
@@ -23622,7 +23622,8 @@
    },
    "notaDeSistema": "- transaccion_id: la transacción del libro, por valor y sin clave foránea entre servicios.\n- secuencia: su orden en el libro; la usa la puesta al día para detectar huecos.\n- usuario_id: el titular. Vacío cuando ninguna de las cuentas es de una persona.\n- tipo_transaccion y concepto_operacion: el tipo del libro y su concepto en el instructivo.\n- monto y moneda: los de la transacción.\n- tipo_cambio_aplicado y monto_equivalente_usd: con qué cotización se midió; vacíos mientras falte.\n- fecha_operacion: el día calendario de La Paz, que es el que cuenta para la ventana y el período.\n- ocurrida_en: el instante en que ocurrió.\n- estado: EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.\n- evaluada_en: cuándo se midió.\n- cotejada_en: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.\n- registrada_en: cuándo se recibió.\n\nLa persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.",
    "reglas": [
-    "ck_opevaluif_estado_coherente"
+    "ck_opevaluif_estado_coherente",
+    "ck_opevaluif_con_cotizacion"
    ],
    "columnas": [
     {
@@ -23717,6 +23718,26 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "cotizacion_fecha",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cotizacion en operacion_evaluada_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotizacion_fuente",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cotizacion fuente en el modelo de operacion_evaluada_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "monto_equivalente_usd",
      "tipo": "DECIMAL(16,2)",
      "nulable": true,
@@ -23791,7 +23812,7 @@
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_opevaluif_estado_coherente.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_opevaluif_estado_coherente, ck_opevaluif_con_cotizacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
