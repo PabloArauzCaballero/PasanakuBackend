@@ -53,7 +53,8 @@ public class Consultas {
 
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAlias(String alias, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> consultas.usuarioDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
+        return usuarios.size() == 1 ? Optional.of(usuarios.getFirst().usuarioId()) : Optional.empty();
     }
 
     /**
@@ -62,20 +63,44 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
-        var usuarios = datos.conContexto(ctx, dsl -> consultas.usuariosDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
         if (usuarios.size() > 1) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
                     "Hay mas de una persona con ese alias: no se puede elegir el destino.");
         }
-        return usuarios.stream().findFirst();
+        return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
     }
 
     /** CU-12 (condicion 159): cero, una o mas de una persona. Nunca elige entre varias. */
     @Transactional(readOnly = true)
     public java.util.List<bo.aportaya.grupos.dominio.Companero> companeros(
             Optional<String> alias, Optional<UUID> participante, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> companeros.companeros(dsl, ctx.usuarioId(), alias, participante));
+        if (participante.isPresent()) {
+            UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+            return datos
+                    .conContexto(sistema(ctx), dsl -> companeros.elDe(dsl, queVe, participante.get(), ctx.usuarioId()))
+                    .stream()
+                    .toList();
+        }
+        return alias.map(nombre -> porNombre(nombre, false, ctx)).orElseGet(java.util.List::of);
+    }
+
+    private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
+            String nombre, boolean conmigo, ContextoSesion ctx) {
+        UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+        var encontrados = datos.conContexto(
+                sistema(ctx), dsl -> companeros.conEseNombre(dsl, queVe, nombre, ctx.usuarioId(), conmigo));
+        // Una sola persona, pero que hoy no puede recibir: no hay destino.
+        return encontrados.size() == 1 && !encontrados.getFirst().recibe()
+                ? java.util.List.of()
+                : encontrados.stream()
+                        .map(CompaneroRepositorio.Encontrado::companero)
+                        .toList();
+    }
+
+    private static ContextoSesion sistema(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
     }
 
     @Transactional(readOnly = true)

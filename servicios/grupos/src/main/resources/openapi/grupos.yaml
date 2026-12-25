@@ -1993,7 +1993,7 @@ components:
       properties:
         resultado:        { type: string, enum: [UNA, NINGUNA, VARIAS] }
         usuarioId:        { type: [string, 'null'], format: uuid }
-        nombreEnElGrupo:  { type: [string, 'null'], maxLength: 40 }
+        nombreEnElGrupo:  { type: [string, 'null'], maxLength: 60 }
         grupoNombre:      { type: [string, 'null'], maxLength: 120 }
     AliasResuelto:
       type: object

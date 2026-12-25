@@ -139,4 +139,85 @@ class CompaneroParaTransferirRepositorioTest extends BaseDeCU60 {
                 .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
                 .get(0, UUID.class);
     }
+
+    /** Entro por CU-68 o por enlace: sin alias, con el nombre que puso al pedir entrar. */
+    private UUID sinAlias(UUID usuario, String nombre) {
+        UUID id = participante(grupo, usuario, null, "ACTIVO");
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.solicitud_ingreso
+                  (id, grupo_id, usuario_id, cupos_solicitados, estado, nombre_visible, revisada_por, fecha_solicitud, fecha_resolucion)
+                VALUES (gen_random_uuid(), ?, ?, 1, 'APROBADA', ?, ?, now(), now())
+                """,
+                grupo,
+                usuario,
+                nombre,
+                yo);
+        return id;
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza elegir entre dos que la lista muestra igual, aunque una no tenga alias; elegida de la lista, se ve su nombre")
+    void unaSinAlias() {
+        UUID verdadera = fixtura.usuario();
+        UUID suParticipacion = sinAlias(verdadera, REPETIDO);
+        assertThat(buscar(REPETIDO, null)).singleElement().satisfies(c -> {
+            assertThat(c.usuarioId()).isEqualTo(verdadera);
+            assertThat(c.nombreEnElGrupo()).isEqualTo(REPETIDO);
+        });
+
+        participante(grupo, fixtura.usuario(), REPETIDO, "ACTIVO");
+
+        assertThat(buscar(REPETIDO, null)).hasSize(2);
+        assertThat(buscar(null, suParticipacion)).singleElement().satisfies(c -> {
+            assertThat(c.usuarioId()).isEqualTo(verdadera);
+            assertThat(c.nombreEnElGrupo()).isEqualTo(REPETIDO);
+        });
+    }
+
+    @Test
+    @DisplayName("limite · mayusculas, tildes, espacios y signos no hacen otro nombre; una letra de mas, si")
+    void parecidos() {
+        participante(grupo, fixtura.usuario(), "Ana Perez", "ACTIVO");
+        participante(grupo, fixtura.usuario(), "Ana Perezz", "ACTIVO");
+        assertThat(buscar(" ana  pérez ", null)).hasSize(1);
+
+        for (String parecido : List.of("ANA PEREZ", "Ana  Pérez", " Ana Perez.", "Ana\u200b Perez", "Ａna Perez")) {
+            UUID impostora = participante(grupo, fixtura.usuario(), parecido, "ACTIVO");
+            assertThat(buscar("Ana Perez", null)).as(parecido).hasSize(2);
+            dslFixtura.execute("DELETE FROM grupos.participante WHERE id = ?", impostora);
+        }
+        // Sin letras latinas ni numeros se compara el texto tal cual.
+        participante(grupo, fixtura.usuario(), "🌻", "ACTIVO");
+        participante(grupo, fixtura.usuario(), "🌵", "ACTIVO");
+        assertThat(buscar("🌻", null)).hasSize(1);
+    }
+
+    private void conCupo(UUID participante, int numero) {
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
+                VALUES (gen_random_uuid(), ?, ?, ?, 'OCUPADO', 1.00, now())
+                """,
+                grupo,
+                (short) numero,
+                participante);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · cuentan todas las que la lista muestra, tambien la que falta firmar o esta en mora; sola, todavia no es destino")
+    void lasQueTodaviaNoReciben() {
+        participante(grupo, fixtura.usuario(), REPETIDO, "ACTIVO");
+        int numero = 1;
+        for (String estado : List.of("ACEPTADO_PENDIENTE_FIRMA", "EN_MORA", "SUSPENDIDO")) {
+            UUID otra = participante(grupo, fixtura.usuario(), REPETIDO, estado);
+            conCupo(otra, numero++);
+            assertThat(buscar(REPETIDO, null)).as(estado).hasSize(2);
+            dslFixtura.execute("UPDATE grupos.participante SET alias = 'Beto' WHERE id = ?", otra);
+            assertThat(buscar("Beto", null)).as(estado).isEmpty();
+            dslFixtura.execute("UPDATE grupos.participante SET alias = 'Otro' WHERE id = ?", otra);
+        }
+    }
 }

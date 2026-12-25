@@ -32114,7 +32114,7 @@
             "null"
           ],
           "requerido": false,
-          "validacion": "Máx: 40",
+          "validacion": "Máx: 60",
           "descripcion": "Campo nombreEnElGrupo de la operación"
         },
         {
@@ -56414,7 +56414,7 @@
             "null"
           ],
           "requerido": false,
-          "validacion": "Máx: 40",
+          "validacion": "Máx: 60",
           "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
         },
         {
@@ -56561,7 +56561,7 @@
             "null"
           ],
           "requerido": false,
-          "validacion": "Máx: 40",
+          "validacion": "Máx: 60",
           "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
         },
         {

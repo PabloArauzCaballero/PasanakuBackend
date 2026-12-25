@@ -41,9 +41,10 @@ Un salto: `nucleo-financiero` → `grupos`, con el token de la persona y el tiem
 
 ## No cubierto
 - Los dos servicios encendidos juntos, y TEST.
+- La suite de los frentes: el contrato sube el largo máximo de un nombre de 40 a 60. Se corre antes de pedir turno.
 
 ## Desvíos del plan
-ninguno
+- Después de la primera revisión, el nombre se compara con la misma definición que usa la lista del grupo (sin mirar mayúsculas, tildes, espacios ni signos) y cuentan todas las personas que la lista muestra, también las que hoy no pueden recibir.
 
 ## Riesgos residuales y deuda
 - La ruta anterior, `resolverAliasPorCuerpo`, queda para la convivencia; se retira cuando todos estén en la nueva.
