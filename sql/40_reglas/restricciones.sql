@@ -1934,14 +1934,21 @@ BEGIN
     IF NEW.registrado_por IS NULL OR (v_actor IS NOT NULL AND NEW.registrado_por <> v_actor) THEN
       RAISE EXCEPTION 'R-UIF-15: un requerimiento guarda quien lo registro';
     END IF;
-    IF NEW.estado = 'RESPONDIDO' OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
-      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido';
+    IF NEW.estado IN ('RESPONDIDO', 'ARCHIVADO') OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido ni archivado';
     END IF;
     RETURN NEW;
   END IF;
 
   IF NEW.registrado_por IS DISTINCT FROM OLD.registrado_por THEN
     RAISE EXCEPTION 'R-UIF-15: quien registro el requerimiento no cambia';
+  END IF;
+  -- Correr el plazo o archivar sin responder apagaria la alarma ALR-20 y nadie veria el oficio vencido.
+  IF NEW.plazo_respuesta IS DISTINCT FROM OLD.plazo_respuesta THEN
+    RAISE EXCEPTION 'R-UIF-15: el plazo que fijo la autoridad no cambia';
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado NOT IN ('RESPONDIDO', 'ARCHIVADO') THEN
+    RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
   END IF;
   IF OLD.estado = 'RESPONDIDO' THEN
     IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
@@ -1984,6 +1991,23 @@ DROP TRIGGER IF EXISTS tg_requerimiento_dos_personas ON requerimiento_autoridad;
 CREATE TRIGGER tg_requerimiento_dos_personas
   BEFORE INSERT OR UPDATE ON requerimiento_autoridad
   FOR EACH ROW EXECUTE FUNCTION fn_uif_respuesta_con_dos_personas();
+
+-- ALR-20 · cuantos requerimientos sin responder vencen pronto o ya vencieron, y que firma falta. Las alarmas ven el conteo; el
+-- contenido es reservado y no sale de aca.
+CREATE OR REPLACE FUNCTION fn_ops_requerimientos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, falta_preparar BIGINT, falta_aprobar BIGINT, vence TIMESTAMPTZ) AS $$
+  SELECT count(*), count(*) FILTER (WHERE r.preparada_por IS NULL), count(*) FILTER (WHERE r.preparada_por IS NOT NULL),
+         min(r.plazo_respuesta)
+    FROM cumplimiento.requerimiento_autoridad r
+   WHERE r.estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+     AND r.plazo_respuesta < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
 -- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la

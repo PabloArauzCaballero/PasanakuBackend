@@ -155,6 +155,13 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
         String responde =
                 "UPDATE cumplimiento.requerimiento_autoridad SET estado = 'RESPONDIDO', respondido_en = now(), respondido_por = ? WHERE id = ?";
         rechazaLaBase(prepara, responde, prepara.usuarioId(), oficio);
+        // Sin responder no se archiva ni se corre el plazo: las dos cosas apagarian la alarma.
+        rechazaLaBase(
+                prepara, "UPDATE cumplimiento.requerimiento_autoridad SET estado = 'ARCHIVADO' WHERE id = ?", oficio);
+        rechazaLaBase(
+                prepara,
+                "UPDATE cumplimiento.requerimiento_autoridad SET plazo_respuesta = plazo_respuesta + interval '30 days' WHERE id = ?",
+                oficio);
 
         comoServicio(() -> acciones().prepararRespuesta(oficio, URL, prepara));
         rechazaLaBase(prepara, responde, prepara.usuarioId(), oficio);
@@ -198,6 +205,20 @@ class CU45DosPersonasRolRealTest extends EscenarioDeAcciones {
 
         comoServicio(() -> acciones().aprobarRespuesta(urgente, URL, aprueba));
         assertThat(porVencer()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("rls: la alarma lee por una funcion que solo cuenta, y ningun servicio puede llamarla")
+    void soloLasAlarmasCuentan() {
+        assertThat(dslFixtura
+                        .fetchSingle(
+                                """
+                                SELECT count(*) FROM pg_roles
+                                 WHERE rolname LIKE 'svc\\_%'
+                                   AND has_function_privilege(oid, 'aportes.fn_ops_requerimientos_por_vencer(integer)', 'EXECUTE')
+                                """)
+                        .get(0, Integer.class))
+                .isZero();
     }
 
     /** El detector tal como esta en el archivo de alarmas, con el umbral declarado ahi. */
