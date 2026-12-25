@@ -260,7 +260,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 246 | Un día se puede cerrar cuadrado: la custodia se concilia contra el saldo de ese día | Abierta | No lo reproduje. Hasta entonces los cierres quedan «con observaciones» | E15, R7, Contabilidad | Producción |
 | 247 | Un pedido sobre datos personales se cierra solo con constancia de lo hecho | Abierta | Control a comprobar antes de producción | E18, R4 | Producción |
 | 248 | El borrado o la anonimización se ejecuta en cada servicio y respeta lo que hay que conservar | Abierta | Control a comprobar antes de producción | por repartir, R4 | Producción |
-| 249 | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | Abierta | Obligatoria en producción; a TEST solo si llega con lo visual | E10, R6 | Producción |
+| 249 | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | Abierta | Escrita por E10 en 338e69ed6, sin subir; no verifiqué. Obligatoria en producción; a TEST solo si llega con lo visual | E10, R6 | Producción |
 | 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | Abierta | No lo reproduje | E1, E3, R1, R7 | TEST |
 | 251 | Un negocio con la billetera bloqueada no recibe compras nuevas | Abierta | No lo reproduje | E3, E1, R1 | Producción |
 | 252 | Suspender a un negocio, entre dos personas y con descargo | Abierta | No lo reproduje | por repartir, R4 | Producción |

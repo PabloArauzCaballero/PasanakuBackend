@@ -31,7 +31,9 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Soporte · Ficha del ticket | E5 | **SÍ**. No miró los diálogos Resolver, Cerrar y Cambiar prioridad | 46ba50976 (`-h24`), encima de #983; no está en `dev` |
 | Alta de negocios (backoffice) | E7 | **NO**: se corta el selector «Por qué es beneficiaria». Con su arreglo local (cab7df5be, sin subir), sí | 3d06cb021, ya en `dev` |
 | Usuarios (portal del negocio) | E7 | **SÍ** | 3d06cb021, ya en `dev` |
-| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`), en todas las webs. Lo arregla E10 | 3d06cb021, ya en `dev` |
+| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`), en todas las webs. Con el arreglo local de E10 (7b7183a54, sin subir), sí, según E10: a 360 y escritorio, claro y oscuro. No miró el ingreso con la clave incorrecta | 3d06cb021, ya en `dev` |
+| Ingreso, las dos webs · código, invitación con QR y códigos de respaldo, recuperar acceso | E10 | **SÍ**, según E10, a 360 y escritorio, claro y oscuro. El ingreso con la clave incorrecta, sin mirar: **NO** | 7b7183a54, local sin subir |
+| Ingreso, las dos webs · aviso «No pudimos cerrar tu sesión en el servidor» (condición 249) | E10 | **SÍ**, según E10, a 360, 768 y 1280, claro y oscuro | 338e69ed6, local sin subir |
 
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
 
