@@ -46,8 +46,8 @@ todos los caminos, los de hoy y los que vengan.
 ## Consecuencias
 
 - Cada asignación espera a que termine una edición de permisos de rol en curso. Son actos raros y cortos.
-- **El dueño del esquema necesita `BYPASSRLS`** (o ser superusuario). Sin eso no se puede asignar ningún rol: se ve en el acto y no
-  abre un hueco.
+- **El dueño del esquema necesita `BYPASSRLS`** (o ser superusuario). Sin eso no se puede asignar ningún rol. Por eso
+  `aplicar-esquema.sh` lo comprueba antes de escribir, e identidad al arrancar: ninguno de los dos sigue.
 - El servicio pierde la escritura sobre `par_incompatible`: solo lo cambia la siembra.
 - Un conflicto anterior a esta regla sigue vigente hasta que alguien lo corrige.
 
@@ -60,7 +60,8 @@ todos los caminos, los de hoy y los que vengan.
 ## Cómo se verifica
 
 `CU08SegregacionEnLaBaseTest` y `CU08SegregacionSimultaneaTest` escriben directo en la base con `svc_identidad`: segundo rol incompatible, permiso contrario sumado a un rol,
-vigencia alargada, cambios simultáneos, revocación con un conflicto previo y un dueño que no ve todas las filas.
+vigencia alargada, cambios simultáneos, revocación con un conflicto previo y un dueño que no ve todas las filas. `ArranqueControlDeAccesosTest` prueba que
+identidad no levanta con ese dueño, y `probar_duenio_del_esquema.sh`, que el guion frena sin escribir.
 
 ## Fuentes
 
