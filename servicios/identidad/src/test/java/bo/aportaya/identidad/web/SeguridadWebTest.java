@@ -57,7 +57,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso.class,
             bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta.class,
             // MKT Ola 2 · L3: UsuariosDeSocioController (su matriz vive en UsuariosDeSocioControllerWebTest).
-            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class
+            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class,
+            bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio.class
         })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 

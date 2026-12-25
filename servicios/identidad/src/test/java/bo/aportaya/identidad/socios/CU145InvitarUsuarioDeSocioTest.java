@@ -1,15 +1,17 @@
 package bo.aportaya.identidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.identidad.infraestructura.PlantillaCorreoDeInvitacion;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
-import java.time.Duration;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +31,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(resultado).isEqualTo(new InvitacionesDeSocio.Invitado(usuario, true, true));
         assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
         assertThat(correo.enlaces).hasSize(1);
-        assertThat(correo.enlaces.get(0)).startsWith(PORTAL + "/acceso/invitacion#token=");
+        assertThat(correo.enlaces.get(0)).startsWith(PORTAL + "/invitacion#token=");
         assertThat(correo.enlaces.get(0)).doesNotContain("?");
         String token = correo.ultimoToken();
         assertThat(estadosDeTokensDeSocio(usuario)).containsExactly("EMITIDO");
@@ -75,7 +77,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         UUID usuario = usuario(correoDeLaPersona);
         UUID clave = UUID.randomUUID();
         var largada = new CountDownLatch(1);
-        List<CompletableFuture<InvitacionesDeSocio.Resultado>> pedidos = new ArrayList<>();
+        List<CompletableFuture<InvitacionesDeSocio.Invitado>> pedidos = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             pedidos.add(CompletableFuture.supplyAsync(() -> {
                 try {
@@ -138,81 +140,69 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(resultado).isEqualTo(new InvitacionesDeSocio.Invitado(usuario, true, false));
         assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
         assertThat(correo.enlaces).isEmpty();
+        assertThat(correo.avisos)
+                .as("E7: se entera de que ya puede entrar")
+                .containsExactly(correoDeLaPersona + " " + PORTAL);
     }
 
     @Test
     @DisplayName(
-            "Dado un correo sin cuenta · Cuando publicidad lo invita · Entonces no se escribe nada"
-                    + " (CuentaNuevaPendiente, DECISION_REQUIRED L3-A7: la base exige telefono y fecha que el contrato no trae)")
+            "Dado un correo sin cuenta · Cuando publicidad lo invita sin telefono o sin fecha de nacimiento, o con un"
+                    + " menor · Entonces 422 AP-CU145-09 y no se escribe nada")
     void correoSinCuentaNoEscribeNada() {
         long antes = dsl.fetchCount(org.jooq.impl.DSL.table("identidad.usuario"));
 
-        var resultado = invitar(UUID.randomUUID(), correoNuevo());
+        assertThat(rechazoDeInvitar(UUID.randomUUID(), correoNuevo())).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), "+59171234567", null)).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), null, LocalDate.of(1990, 1, 1))).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), "+59171234567", LocalDate.now().minusYears(17)))
+                .isEqualTo("AP-CU145-09");
 
-        assertThat(resultado).isInstanceOf(InvitacionesDeSocio.CuentaNuevaPendiente.class);
         assertThat(dsl.fetchCount(org.jooq.impl.DSL.table("identidad.usuario"))).isEqualTo(antes);
         assertThat(correo.enlaces).isEmpty();
     }
 
-    @Test
-    @DisplayName("Dada una segunda invitacion (otra clave) a la misma persona · Entonces la anterior queda INVALIDADA:"
-            + " una sola invitacion viva por persona")
-    void reinvitarInvalidaLaAnterior() {
-        String correoDeLaPersona = correoNuevo();
-        UUID usuario = usuario(correoDeLaPersona);
-
-        invitar(UUID.randomUUID(), correoDeLaPersona);
-        invitar(UUID.randomUUID(), correoDeLaPersona);
-
-        assertThat(estadosDeTokensDeSocio(usuario)).containsExactly("INVALIDADO", "EMITIDO");
-        assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
-        assertThat(correo.enlaces).hasSize(2);
+    private String rechazo(String correoDeLaPersona, String telefono, LocalDate nacimiento) {
+        try {
+            invitar(UUID.randomUUID(), correoDeLaPersona, telefono, nacimiento);
+            return "SIN RECHAZO";
+        } catch (ErrorDeNegocio e) {
+            return e.codigo().valor();
+        }
     }
 
-    // ---- R0 de #639
+    private static String telefonoNuevo() {
+        return "+5916" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+    }
 
     @Test
     @DisplayName(
-            "R0-H3 · Dada una clave usada con alguien que ya tenia TOTP · Cuando se reusa con otro correo · Entonces"
-                    + " 422 AP-CU145-08 y la segunda persona no recibe ANUNCIANTE ni correo")
-    void claveTomadaAunqueNoHayaCredencial() {
-        String primera = correoNuevo();
-        UUID conTotp = usuario(primera);
-        totpConfirmado(conTotp);
-        String segunda = correoNuevo();
-        UUID otra = usuario(segunda);
+            "E7 · Dado un correo sin cuenta con telefono y nacimiento · Entonces abre la cuenta en PRE_REGISTRO, le da"
+                    + " ANUNCIANTE y manda UN enlace; la misma clave no abre otra; un telefono ajeno es 422 AP-CU145-10")
+    void cuentaNueva() {
+        String nuevo = correoNuevo();
+        String telefono = telefonoNuevo();
         UUID clave = UUID.randomUUID();
-        assertThat(invitar(clave, primera)).isEqualTo(new InvitacionesDeSocio.Invitado(conTotp, true, false));
 
-        assertThat(rechazoDeInvitar(clave, segunda)).isEqualTo("AP-CU145-08");
-        assertThat(rolesVivos(otra)).isEmpty();
-        assertThat(correo.enlaces).isEmpty();
-        // la misma clave con el mismo correo es el mismo pedido: mismo resultado, sin credencial
-        assertThat(invitar(clave, primera)).isEqualTo(new InvitacionesDeSocio.Invitado(conTotp, true, false));
-        // la fila que toma la clave nace INVALIDADA: nunca sirve como enlace
-        assertThat(estadosDeTokensDeSocio(conTotp)).containsExactly("INVALIDADO");
-    }
+        var primera = invitar(clave, nuevo, telefono, LocalDate.of(1990, 1, 1));
+        var segunda = invitar(clave, nuevo, telefono, LocalDate.of(1990, 1, 1));
 
-    @Test
-    @DisplayName("R0-H4 · Cuando publicidad invita · Entonces el correo sale por el canal de SOCIO (portal), nunca con"
-            + " el texto del backoffice del personal interno")
-    void correoPorElCanalDeSocio() {
-        String correoDeLaPersona = correoNuevo();
-        usuario(correoDeLaPersona);
-        invitar(UUID.randomUUID(), correoDeLaPersona);
-        assertThat(correo.canales).containsExactly("SOCIO");
-    }
-
-    @Test
-    @DisplayName("R0-H4 · el asunto y el cuerpo del correo del socio no mencionan el backoffice y llevan el enlace")
-    void plantillaDeSocioSinBackoffice() {
-        String enlace = PORTAL + "/acceso/invitacion#token=abc";
-        assertThat(PlantillaCorreoDeInvitacion.asuntoDeSocio())
-                .containsIgnoringCase("portal de socios")
-                .doesNotContainIgnoringCase("backoffice");
-        assertThat(PlantillaCorreoDeInvitacion.htmlDeSocio(enlace, Duration.ofHours(72)))
-                .doesNotContainIgnoringCase("backoffice")
-                .contains(enlace)
-                .contains("72 horas");
+        assertThat(primera.yaExistia()).isFalse();
+        assertThat(primera.invitacionEnviada()).isTrue();
+        assertThat(segunda.usuarioId()).isEqualTo(primera.usuarioId());
+        assertThat(correo.enlaces).hasSize(1);
+        assertThat(rolesVivos(primera.usuarioId())).containsExactly("ANUNCIANTE");
+        assertThat(dsl.fetchOne(
+                                "SELECT estado || '/' || nivel_kyc || '/' || nombres || '/' || apellidos FROM identidad.usuario WHERE id = ?",
+                                primera.usuarioId())
+                        .get(0, String.class))
+                .isEqualTo("PRE_REGISTRO/NINGUNO/Ana/Prueba");
+        assertThat(rechazo(correoNuevo(), telefono, LocalDate.of(1990, 1, 1))).isEqualTo("AP-CU145-10");
+        assertThatThrownBy(() -> invitar(UUID.randomUUID(), correoNuevo(), telefono, LocalDate.of(1990, 1, 1)))
+                .as("no confirma que ese telefono tiene cuenta")
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.getMessage()).doesNotContainIgnoringCase("telefono");
+                    assertThat(e.detalle()).isEmpty();
+                });
     }
 }

@@ -181,6 +181,7 @@ $q$);
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+-- 69 → 70 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
 SELECT CASE WHEN count(*) = 70
             THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END

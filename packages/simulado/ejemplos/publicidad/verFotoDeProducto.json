@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verFotoDeProducto",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}/contenido",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU147-04",
+        "mensaje": "Rol insuficiente",
+        "detalle": {},
+        "trazaId": "traza-verFotoDeProducto-rechazo"
+      }
+    }
+  }
+}

@@ -50,14 +50,14 @@ class CursorDelCatalogoTest {
         var fecha = OffsetDateTime.of(2026, 12, 5, 10, 0, 0, 0, ZoneOffset.UTC);
         var precio = new BigDecimal("12.50");
         var promedio = new BigDecimal("4.5");
-        assertThat(CursorDelCatalogo.despuesDe(OrdenDelCatalogo.RECIENTES, HUELLA, fecha, precio, promedio, 3, ID)
+        assertThat(CursorDelCatalogo.despuesDe(OrdenDelCatalogo.RECIENTES, HUELLA, fecha, precio, promedio, 3, 0, ID)
                         .claves())
                 .containsExactly(fecha, ID);
-        assertThat(CursorDelCatalogo.despuesDe(OrdenDelCatalogo.PRECIO_DESC, HUELLA, fecha, precio, promedio, 3, ID)
+        assertThat(CursorDelCatalogo.despuesDe(OrdenDelCatalogo.PRECIO_DESC, HUELLA, fecha, precio, promedio, 3, 0, ID)
                         .claves())
                 .containsExactly(precio, ID);
         assertThat(CursorDelCatalogo.despuesDe(
-                                OrdenDelCatalogo.MEJOR_CALIFICADOS, HUELLA, fecha, precio, promedio, 3, ID)
+                                OrdenDelCatalogo.MEJOR_CALIFICADOS, HUELLA, fecha, precio, promedio, 3, 0, ID)
                         .claves())
                 .containsExactly(promedio, 3L, ID);
     }

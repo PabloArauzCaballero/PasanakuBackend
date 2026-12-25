@@ -5,10 +5,11 @@ import { TestBed } from '@angular/core/testing'
 import { provideRouter, type Routes } from '@angular/router'
 import { GATEWAY, GW } from '../src/app/nucleo/gateway'
 import { INTERCEPTORES } from '../src/app/nucleo/interceptores'
-import { permite, type Rol, type Vista } from '../src/app/nucleo/roles'
+import { permite, type Permiso, type Rol, type Vista } from '../src/app/nucleo/roles'
 import { Sesion } from '../src/app/nucleo/sesion'
 import { SocioActivo } from '../src/app/nucleo/socio-activo'
 import { SOCIO_A } from './doble/comunes'
+import { PERMISOS_DE } from './doble/permisos'
 
 /**
  * El entorno de una prueba de componente: zoneless, la cadena de interceptores REAL del portal y el backend de prueba
@@ -29,19 +30,24 @@ export function configurar(opciones: { providers?: Provider[]; rutas?: Routes; s
   return TestBed.inject(HttpTestingController)
 }
 
-/** Un `SocioActivo` fijo: el socio A con el rol pedido. Las vistas solo leen estas señales. */
-export function socioFijo(rol: Rol, retirosHabilitados = true): Provider {
-  const rolS = signal<Rol>(rol)
+/** Un `SocioActivo` fijo: el socio A con los permisos de ese rol, o los que se pidan. Las vistas solo leen estas señales. */
+export function socioFijo(rol: Rol, retirosHabilitados = true, aMedida?: { permisos: Permiso[]; todas?: boolean }): Provider {
+  const permisos = signal<ReadonlySet<Permiso>>(new Set(aMedida?.permisos ?? PERMISOS_DE[rol]))
+  const todas = aMedida?.todas ?? true
+  const plantilla = aMedida ? 'A_MEDIDA' : rol
   const habilitados = signal(retirosHabilitados)
   return {
     provide: SocioActivo,
     useValue: {
       elegidoId: signal<string | null>(SOCIO_A),
-      rol: rolS,
-      socio: computed(() => ({ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol: rolS() })),
+      permisos,
+      plantilla: signal(plantilla),
+      todasLasSucursales: signal(todas),
+      tiene: (p: Permiso) => permisos().has(p),
+      socio: computed(() => ({ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol, plantilla, permisos: [...permisos()], todasLasSucursales: todas })),
       lista: computed(() => []),
       retirosHabilitados: habilitados,
-      puede: (v: Vista) => permite(v, rolS()) && (v !== 'retirar' || habilitados()),
+      puede: (v: Vista) => permite(v, permisos()) && (v !== 'retirar' || habilitados()),
     },
   }
 }

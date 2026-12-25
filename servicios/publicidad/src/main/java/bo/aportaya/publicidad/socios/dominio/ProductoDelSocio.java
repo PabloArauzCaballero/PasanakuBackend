@@ -10,6 +10,7 @@ public record ProductoDelSocio(
         UUID publicacionId,
         String titulo,
         String texto,
+        UUID piezaId,
         String claveImagen,
         BigDecimal precio,
         String moneda,
