@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -25,7 +25,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -44,15 +43,15 @@ class CU01IniciarVerificacionTest {
     private static final Reloj RELOJ = Reloj.delSistema();
     private static final String PIMIENTA = "pimienta-de-prueba";
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static CU02IniciarVerificacion iniciar;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         var registros = new RegistroRepositorio();
         iniciar = new CU02IniciarVerificacion(
@@ -60,7 +59,7 @@ class CU01IniciarVerificacionTest {
                 registros,
                 new AperturaDelExpediente(registros, new AvisoDeVerificacionIniciada(new Outbox("kyc"))),
                 RELOJ);
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     /** Numeros sinteticos que no chocan entre corridas sobre el mismo contenedor. */
@@ -87,12 +86,13 @@ class CU01IniciarVerificacionTest {
                     case "verificacion_kyc" -> "SELECT count(*) FROM kyc.verificacion_kyc WHERE usuario_id = ?";
                     default -> throw new IllegalArgumentException(tabla);
                 };
-        return dsl.fetchOne(consulta, usuario).get(0, Long.class);
+        return dslFixtura.fetchOne(consulta, usuario).get(0, Long.class);
     }
 
     /** Cuantos avisos {@code kyc.verificacion_iniciada} dejo esta persona en el outbox. */
     private static long avisosDe(UUID usuario) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT count(*) FROM kyc.evento_dominio WHERE tipo = ? AND payload->>'usuarioId' = ?",
                         AvisoDeVerificacionIniciada.TIPO,
                         usuario.toString())
@@ -107,7 +107,8 @@ class CU01IniciarVerificacionTest {
 
         UUID verificacion = enviar(usuario, carnet(numero(), RELOJ.hoy().plusYears(3)));
 
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT estado FROM kyc.verificacion_kyc WHERE id = ? AND usuario_id = ?",
                                 verificacion,
                                 usuario)

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:identidad:{test,webTest,contractTest,testBarrido,bootJar} y :integrationTest → BUILD SUCCESSFUL
+grupo  pruebas fallos errores salteadas
+contractTest 22 0 0 0
+integrationTest 462 0 0 0
+test 262 0 0 0
+testBarrido 3 0 0 0
+webTest 227 0 0 0

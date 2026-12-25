@@ -89,11 +89,12 @@ public class AvisarPlazosDelExpediente {
             marcas.registrar(dsl, e.id(), MARCA_POR_VENCER);
             return false;
         }
-        OffsetDateTime limite = e.fechaLimiteSubsanacion();
-        if (limite.isAfter(ahora.plus(anticipacion)) || !marcas.registrar(dsl, e.id(), MARCA_POR_VENCER)) {
+        // La fecha es la de la constancia. Sin constancia el plazo no corre: no hay nada que recordar todavia.
+        var limite = firmeza.limiteDeDescargo(dsl, e.id()).filter(l -> !l.isAfter(ahora.plus(anticipacion)));
+        if (limite.isEmpty() || !marcas.registrar(dsl, e.id(), MARCA_POR_VENCER)) {
             return false;
         }
-        outbox.emitir(dsl, EventosDelExpediente.porVencer(e, limite, ctx));
+        outbox.emitir(dsl, EventosDelExpediente.porVencer(e, limite.get(), ctx));
         return true;
     }
 

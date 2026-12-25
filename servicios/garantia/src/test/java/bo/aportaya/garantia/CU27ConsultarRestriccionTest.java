@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -57,15 +58,15 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
                                 "Vencido y sin pago",
                                 null,
                                 null),
-                        gestor))
+                        ComoElServicio.operador(gestor)))
                 .expedienteId();
     }
 
-    private void restringir(UUID usuario, UUID expediente, Dinero adeudado) {
+    private void restringir(UUID usuario, Dinero adeudado) {
         gestion.restringir(
                 dslFixtura,
                 usuario,
-                expediente,
+                null, // sin expediente de origen: la base no deja restringir por uno que no esta firme (R-GAR-21)
                 "Deuda sin regularizar",
                 "LIMITADO",
                 adeudado,
@@ -86,7 +87,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         UUID e2 = expediente(usuario, gestor);
         fixturaDeDeudor.deuda(e1, "300.00", Moneda.BOB, "VIGENTE");
         fixturaDeDeudor.deuda(e2, "400.50", Moneda.BOB, "VIGENTE");
-        restringir(usuario, e1, Dinero.de("700.50", Moneda.BOB));
+        restringir(usuario, Dinero.de("700.50", Moneda.BOB));
 
         var r = consultar(usuario);
 
@@ -103,7 +104,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         ContextoSesion gestor = contextoDe(fixtura.usuario());
         UUID e1 = expediente(usuario, gestor);
         fixturaDeDeudor.deuda(e1, "45.50", Moneda.USD, "VIGENTE");
-        restringir(usuario, e1, Dinero.de("45.50", Moneda.USD));
+        restringir(usuario, Dinero.de("45.50", Moneda.USD));
 
         var r = consultar(usuario);
 
@@ -127,7 +128,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         fixturaDeDeudor.deuda(e3, "45.50", Moneda.USD, "VIGENTE");
         // Una deuda ya pagada no levanta nada: el filtro por estado sigue mandando.
         fixturaDeDeudor.deuda(e4, "999.00", Moneda.USD, "PAGADA");
-        restringir(usuario, e1, Dinero.de("700.00", Moneda.BOB));
+        restringir(usuario, Dinero.de("700.00", Moneda.BOB));
 
         var r = consultar(usuario);
 
@@ -146,7 +147,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         ContextoSesion gestor = contextoDe(fixtura.usuario());
         UUID e1 = expediente(usuario, gestor);
         fixturaDeDeudor.deuda(e1, "300.00", Moneda.BOB, "PAGADA");
-        restringir(usuario, e1, Dinero.de("300.00", Moneda.BOB));
+        restringir(usuario, Dinero.de("300.00", Moneda.BOB));
 
         var r = consultar(usuario);
 
@@ -184,7 +185,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
             return consulta.ejecutar(usuario, contextoDe(organizador), "10.0.0.8");
         });
 
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) dslFixtura.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 organizador,
                                 usuario))
@@ -197,7 +198,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
                     return consulta.ejecutar(usuario, contextoDe(otro), null);
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) dslFixtura.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 otro))
                         .longValue())

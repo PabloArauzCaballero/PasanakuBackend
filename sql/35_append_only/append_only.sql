@@ -83,6 +83,11 @@ CREATE TRIGGER tg_consentimiento_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_constancia_aviso_expediente_append_only ON garantia.constancia_aviso_expediente;
+CREATE TRIGGER tg_constancia_aviso_expediente_append_only
+  BEFORE UPDATE OR DELETE ON garantia.constancia_aviso_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;
 CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio
@@ -306,6 +311,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
 DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;
 CREATE TRIGGER tg_respaldo_registrado_append_only
   BEFORE UPDATE OR DELETE ON auditoria.respaldo_registrado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_reverso_sin_recargo_append_only ON garantia.reverso_sin_recargo;
+CREATE TRIGGER tg_reverso_sin_recargo_append_only
+  BEFORE UPDATE OR DELETE ON garantia.reverso_sin_recargo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;

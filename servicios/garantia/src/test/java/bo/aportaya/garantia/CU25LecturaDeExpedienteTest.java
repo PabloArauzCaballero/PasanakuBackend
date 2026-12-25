@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +35,12 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
 
     private ConsultarExpediente lectura() {
         return new ConsultarExpediente(
-                new Datos(dsl), new ExpedienteRepositorio(), new LecturaDeExpedientes(), Reloj.delSistema());
+                new Datos(dsl),
+                new ExpedienteRepositorio(),
+                new LecturaDeExpedientes(),
+                new bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia(),
+                Reloj.delSistema(),
+                5);
     }
 
     private static ContextoSesion sesionDe(UUID usuario, String rol) {
@@ -65,7 +71,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Imputacion(salida.expedienteId(), usuario);
     }
 

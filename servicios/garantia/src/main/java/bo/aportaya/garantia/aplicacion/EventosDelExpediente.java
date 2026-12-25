@@ -3,7 +3,6 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
@@ -22,7 +21,7 @@ final class EventosDelExpediente {
             UUID expedienteId,
             CU25DeclararIncumplimiento.EntradaDeclaracion entrada,
             OffsetDateTime limiteProvisorio,
-            Duration plazo,
+            int diasDeDescargo,
             int reincidencia,
             ContextoSesion ctx) {
         return new EventoDominio(
@@ -40,18 +39,36 @@ final class EventosDelExpediente {
                         Map.entry("moneda", entrada.montoInvolucrado().moneda().name()),
                         // Provisoria: la que vale corre desde que el aviso se guardo.
                         Map.entry("puedeDescargarHasta", limiteProvisorio.toString()),
-                        Map.entry("diasHabilesDeDescargo", dias(plazo)),
+                        Map.entry("diasHabilesDeDescargo", Integer.toString(diasDeDescargo)),
                         Map.entry("reincidencia", Integer.toString(reincidencia))),
                 correlacion(ctx));
     }
 
+    /** El mismo hecho, vuelto a publicar porque no consta que la persona se haya enterado. */
+    static EventoDominio declaradoDeNuevo(Expediente e, int diasDeDescargo, ContextoSesion ctx) {
+        return new EventoDominio(
+                "garantia.incumplimiento_declarado",
+                "registro_incumplimiento",
+                e.id(),
+                Map.ofEntries(
+                        Map.entry("expedienteId", e.id().toString()),
+                        Map.entry("codigoExpediente", e.codigoExpediente()),
+                        Map.entry("usuarioId", e.usuarioId().toString()),
+                        Map.entry("grupoId", e.grupoId().toString()),
+                        Map.entry("tipo", e.tipo()),
+                        Map.entry("severidad", e.severidad()),
+                        Map.entry("monto", e.montoInvolucrado().toString()),
+                        Map.entry("moneda", e.montoInvolucrado().moneda().name()),
+                        Map.entry(
+                                "puedeDescargarHasta",
+                                e.fechaLimiteSubsanacion().toString()),
+                        Map.entry("diasHabilesDeDescargo", Integer.toString(diasDeDescargo)),
+                        Map.entry("reincidencia", Integer.toString(e.numeroReincidencia()))),
+                correlacion(ctx));
+    }
+
     static EventoDominio descargoResuelto(
-            UUID descargoId,
-            Expediente e,
-            boolean aceptado,
-            String estado,
-            Duration plazoDeApelacion,
-            ContextoSesion ctx) {
+            UUID descargoId, Expediente e, boolean aceptado, String estado, int diasDeApelacion, ContextoSesion ctx) {
         return new EventoDominio(
                 "garantia.descargo_resuelto",
                 "descargo_participante",
@@ -62,7 +79,7 @@ final class EventosDelExpediente {
                         "usuarioId", e.usuarioId().toString(),
                         "aceptado", Boolean.toString(aceptado),
                         "estadoDelExpediente", estado,
-                        "diasHabilesDeApelacion", dias(plazoDeApelacion)),
+                        "diasHabilesDeApelacion", Integer.toString(diasDeApelacion)),
                 correlacion(ctx));
     }
 
@@ -104,10 +121,6 @@ final class EventosDelExpediente {
                         "codigoExpediente", e.codigoExpediente(),
                         "usuarioId", e.usuarioId().toString()),
                 correlacion(ctx));
-    }
-
-    private static String dias(Duration plazo) {
-        return Long.toString(plazo.toDays());
     }
 
     private static UUID correlacion(ContextoSesion ctx) {

@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -34,6 +35,7 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
     /** Miercoles 23 de diciembre de 2026, 15:00 en La Paz. El viernes 25 es feriado nacional en el catalogo. */
     private static final Instant MIERCOLES = Instant.parse("2026-12-23T19:00:00.123456789Z");
 
+    private Instant hora = MIERCOLES;
     private AvisosDelExpediente avisos;
 
     @AfterEach
@@ -48,7 +50,7 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                 "INSERT INTO catalogo.dia_no_habil (fecha, descripcion, alcance) VALUES ('2026-12-25', 'prueba del plazo del expediente', 'NACIONAL') ON CONFLICT DO NOTHING");
         Datos datos = new Datos(dsl);
         var notificaciones = new NotificacionRepositorio();
-        Reloj reloj = () -> MIERCOLES;
+        Reloj reloj = () -> hora;
         avisos = new AvisosDelExpediente(
                 datos,
                 notificaciones,
@@ -109,7 +111,6 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
 
         assertThat(novedad(DECLARADO, evento, cuerpo)).isEqualTo(Resultado.AVISADO);
         assertThat(novedad(DECLARADO, evento, cuerpo)).isEqualTo(Resultado.YA_PROCESADO);
-        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.YA_AVISADO);
 
         var constancia = constancia(expediente);
         // Jueves 24, lunes 28, martes 29, miercoles 30 y jueves 31: el 25 es feriado y el fin de semana no cuenta.
@@ -128,10 +129,31 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                 .asString()
                 .contains(
                         "una cuota de 500.00 BOB que no figura pagada",
-                        "31/12/2026 23:59 (5 días hábiles)",
+                        "al menos hasta el 31/12/2026 23:59 (5 días hábiles)",
                         "Mis expedientes",
                         "EXP-1")
                 .doesNotContain("APORTE_IMPAGO", "mora", "LEVE");
+    }
+
+    @Test
+    @DisplayName(
+            "garantia lo vuelve a publicar: la persona no recibe otro aviso y la constancia repite la fecha original")
+    void publicadoDeNuevo() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        String cuerpo = declarado(expediente, persona);
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.AVISADO);
+
+        hora = MIERCOLES.plus(Duration.ofDays(6));
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.YA_AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(1);
+        assertThat(constancias(expediente)).isEqualTo(2);
+        assertThat(contar(
+                        "SELECT count(DISTINCT payload)::int FROM notificaciones.evento_dominio WHERE tipo = 'notificaciones.aviso_guardado' AND agregado_id = ?",
+                        expediente))
+                .as("las dos constancias dicen lo mismo")
+                .isEqualTo(1);
     }
 
     @Test

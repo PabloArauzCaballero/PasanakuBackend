@@ -2,7 +2,7 @@
 
 # Reporte — Fin del pasanaku, pago automático apagado, reclamo de entrega y pago sin aplicar (E12)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h10`, une `-h8` y `-h9` · Peldaño: `TESTED` contra dobles
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h10`, une `-h12` (8eae52ca3) y `-h9` (7ad34ecff) · Peldaño: `TESTED` contra dobles
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -25,12 +25,12 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 494 0 0 0
-garantia 439 0 0 0
-entregas 477 0 0 0
-aportes 637 0 0 0
-semilla 1 rc=0 74|230|249
-semilla 2 rc=0 74|230|249
+notificaciones 509 0 0 0
+garantia 513 0 0 0
+entregas 478 0 0 0
+aportes 641 0 0 0
+semilla 1 rc=0 76|236|261
+semilla 2 rc=0 76|236|261
 ```
 - **Dinero (regla 91.6).** No mueve ni calcula importes.
 - **Seguridad (regla 90).** Sin importes ni nombres en la pantalla bloqueada. El motivo interno no se muestra.

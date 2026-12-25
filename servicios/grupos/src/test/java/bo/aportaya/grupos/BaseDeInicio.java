@@ -59,7 +59,7 @@ abstract class BaseDeInicio extends BaseDeCU60 {
      */
     protected UUID grupoAbierto(int totales, Set<Integer> ocupados, Set<Integer> reservados) {
         UUID grupo = fixtura.grupoConformado(totales);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION', cupos_ocupados = ? WHERE id = ?",
                 (short) (ocupados.size() + reservados.size()),
                 grupo);
@@ -69,7 +69,7 @@ abstract class BaseDeInicio extends BaseDeCU60 {
             UUID participante = null;
             if (ocupado || reservado) {
                 participante = UUID.randomUUID();
-                dsl.execute(
+                dslFixtura.execute(
                         """
                         INSERT INTO grupos.participante
                           (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
@@ -82,7 +82,7 @@ abstract class BaseDeInicio extends BaseDeCU60 {
                         ocupado ? "ACTIVO" : "ACEPTADO_PENDIENTE_FIRMA",
                         numero == 1);
             }
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
                     VALUES (gen_random_uuid(), ?, ?, ?, ?, 1.00, now())
@@ -102,7 +102,8 @@ abstract class BaseDeInicio extends BaseDeCU60 {
     }
 
     protected Map<String, Object> grupo(UUID id) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT estado, cupos_totales, num_periodos, cupos_ocupados FROM grupos.grupo WHERE id = ?", id)
                 .intoMap();
     }
@@ -112,6 +113,6 @@ abstract class BaseDeInicio extends BaseDeCU60 {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 }

@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -20,7 +20,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -30,6 +29,7 @@ abstract class BaseDeCU69 {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU69Invitar invitar;
     protected static CU69Enlace enlace;
     protected static FixturaDeGrupos fixtura;
@@ -37,11 +37,11 @@ abstract class BaseDeCU69 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         invitar = new CU69Invitar(
                 new Datos(dsl), new InvitacionRepositorio(), new Outbox("grupos"), Reloj.delSistema(), Ids.seguros());
@@ -133,29 +133,30 @@ abstract class BaseDeCU69 {
     }
 
     protected String estadoDe(UUID invitacionId) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.invitacion WHERE id = ?", invitacionId)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.invitacion WHERE id = ?", invitacionId)
                 .get(0));
     }
 
     protected int invitacionesDe(UUID grupo) {
-        return dsl.fetchCount(
+        return dslFixtura.fetchCount(
                 DSL.table("grupos.invitacion"), DSL.field("grupo_id").eq(grupo));
     }
 
     protected int cuposLibresDe(UUID grupo) {
-        return dsl.fetchCount(
+        return dslFixtura.fetchCount(
                 DSL.table("grupos.cupo"),
                 DSL.field("grupo_id").eq(grupo).and(DSL.field("estado").eq("LIBRE")));
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

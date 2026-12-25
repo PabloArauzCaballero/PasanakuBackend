@@ -27,10 +27,15 @@ export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_apelacion
 export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_descargo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_restriccion.dart';
 export 'package:aportaya_cliente_garantia/src/model/error.dart';
+export 'package:aportaya_cliente_garantia/src/model/evidencia_de_mi_expediente.dart';
+export 'package:aportaya_cliente_garantia/src/model/expediente_sin_aviso.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion_request.dart';
 export 'package:aportaya_cliente_garantia/src/model/liquidacion_de_participante.dart';
+export 'package:aportaya_cliente_garantia/src/model/mi_expediente.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_descargos_pendientes.dart';
+export 'package:aportaya_cliente_garantia/src/model/pagina_de_expedientes_sin_aviso.dart';
+export 'package:aportaya_cliente_garantia/src/model/pagina_de_mis_expedientes.dart';
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/restriccion_vigente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_descargo_pendiente.dart';
@@ -48,4 +53,5 @@ export 'package:aportaya_cliente_garantia/src/model/salida_restriccion.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_descargo.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_evidencia.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_expediente.dart';
+export 'package:aportaya_cliente_garantia/src/model/vista_de_mi_apelacion.dart';
 

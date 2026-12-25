@@ -1,6 +1,5 @@
 package bo.aportaya.garantia.dominio;
 
-import java.time.Duration;
 import java.time.OffsetDateTime;
 
 /**
@@ -40,17 +39,20 @@ public final class Firmeza {
         }
     }
 
-    /** Lo que el expediente tiene guardado; los {@code null} son «no hubo». */
+    /**
+     * Lo que el expediente tiene guardado; los {@code null} son «no hubo». Un limite {@code null} es un plazo que todavia
+     * no corre, porque no consta que el aviso a la persona se guardo (R-GAR-21): con el, nunca esta firme.
+     */
     public record Hechos(
             String estadoCorriente,
             OffsetDateTime limiteDeDescargo,
             String estadoDelDescargo,
-            OffsetDateTime descargoResueltoEn,
+            OffsetDateTime limiteDeApelacion,
             String estadoDeLaApelacion) {}
 
     private Firmeza() {}
 
-    public static Situacion de(Hechos h, Duration plazoDeApelacion, OffsetDateTime ahora) {
+    public static Situacion de(Hechos h, OffsetDateTime ahora) {
         if (EstadoDelExpediente.esTerminal(h.estadoCorriente())) {
             return Situacion.TERMINADO;
         }
@@ -67,15 +69,17 @@ public final class Firmeza {
             }
         }
         if (h.estadoDelDescargo() == null) {
-            return ahora.isAfter(h.limiteDeDescargo()) ? Situacion.FIRME : Situacion.EN_PLAZO_DE_DESCARGO;
+            return vencio(h.limiteDeDescargo(), ahora) ? Situacion.FIRME : Situacion.EN_PLAZO_DE_DESCARGO;
         }
         return switch (h.estadoDelDescargo()) {
             case "ACEPTADO" -> Situacion.TERMINADO;
             case "RECHAZADO" ->
-                ahora.isAfter(h.descargoResueltoEn().plus(plazoDeApelacion))
-                        ? Situacion.FIRME
-                        : Situacion.EN_PLAZO_DE_APELACION;
+                vencio(h.limiteDeApelacion(), ahora) ? Situacion.FIRME : Situacion.EN_PLAZO_DE_APELACION;
             default -> Situacion.DESCARGO_SIN_RESOLVER;
         };
+    }
+
+    private static boolean vencio(OffsetDateTime limite, OffsetDateTime ahora) {
+        return limite != null && ahora.isAfter(limite);
     }
 }

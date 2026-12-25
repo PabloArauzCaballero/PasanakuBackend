@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>El plazo corre desde que el aviso quedo guardado en la app.</b> Por eso la fecha limite se calcula aca, al guardarlo,
  * con {@link PlazoHabil#limite} y el calendario del catalogo, y viaja en la constancia: es la fecha que leyo la persona.
+ * {@code garantia} puede dar mas plazo si la constancia le llega tarde, nunca menos: por eso el texto dice «al menos».
  *
  * <p>La marca del evento, los avisos y la constancia van en UNA transaccion. Si el aviso no quedo en la bandeja, no hay
  * constancia: falla, se reintenta y, si no se puede, el evento queda en la cola de fallos a la vista de Operaciones.
@@ -76,16 +77,18 @@ public class AvisosDelExpediente {
                 return Resultado.PLAZO_VENCIDO; // recordarle hoy un plazo que ya termino seria falso
             }
             String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId());
-            if (notificaciones.hayBandejaDelHecho(dsl, n.usuarioId(), hecho)) {
-                return Resultado.YA_AVISADO; // republicado con otro id: la primera constancia es la que vale
+            var yaGuardado = notificaciones.guardadoEn(dsl, n.usuarioId(), hecho);
+            if (yaGuardado.isPresent()) {
+                // garantia lo vuelve a publicar cuando no le consta el aviso: no se le repite a la persona, se le
+                // repite la
+                // constancia a garantia, con la fecha en que de verdad se guardo.
+                Instant original = yaGuardado.get().toInstant();
+                outbox.emitir(dsl, constancia(n, original, limite(n, original), ctx));
+                return Resultado.YA_AVISADO;
             }
-            Instant limite = n.limiteConocido();
+            Instant limite = limite(n, guardadoEn);
             Map<String, String> variables = new HashMap<>(n.variables());
-            if (n.diasHabiles().isPresent()) {
-                int dias = n.diasHabiles().getAsInt();
-                limite = PlazoHabil.limite(guardadoEn, dias, calendario).toInstant();
-                variables.put("dias_habiles", Integer.toString(dias));
-            }
+            n.diasHabiles().ifPresent(dias -> variables.put("dias_habiles", Integer.toString(dias)));
             if (limite != null) {
                 variables.put("fecha_limite", VariablesDelAviso.fechaYHora(limite));
             }
@@ -96,6 +99,13 @@ public class AvisosDelExpediente {
             outbox.emitir(dsl, constancia(n, guardadoEn, limite, ctx));
             return Resultado.AVISADO;
         });
+    }
+
+    private Instant limite(Novedad n, Instant guardadoEn) {
+        return n.diasHabiles().isPresent()
+                ? PlazoHabil.limite(guardadoEn, n.diasHabiles().getAsInt(), calendario)
+                        .toInstant()
+                : n.limiteConocido();
     }
 
     /** El payload EXACTO de {@code contratos/pactos/notificaciones-garantia-aviso-guardado.json}. */

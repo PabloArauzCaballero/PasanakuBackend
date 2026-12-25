@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -182,15 +183,15 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
                                 "Vencido y sin pago",
                                 null,
                                 null),
-                        gestor))
+                        ComoElServicio.operador(gestor)))
                 .expedienteId();
     }
 
-    protected void restringir(UUID usuario, UUID expediente, Dinero adeudado) {
+    protected void restringir(UUID usuario, Dinero adeudado) {
         gestion.restringir(
                 dslFixtura,
                 usuario,
-                expediente,
+                null, // sin expediente de origen: la base no deja restringir por uno que no esta firme (R-GAR-21)
                 "Deuda sin regularizar",
                 "LIMITADO",
                 adeudado,

@@ -247,6 +247,18 @@ package "Expediente de Incumplimiento" {
     - fechaHora: DateTime
   }
 
+  class ConstanciaAvisoExpediente {
+    - id: UUID
+    - registroId: UUID
+    - tipo: String <<DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - guardadoEn: DateTime
+    - limite: DateTime
+    - eventoId: UUID
+    - registradaEn: DateTime
+    --
+    + hacerCorrerElPlazo()
+  }
+
   class DescargoParticipante {
     - id: UUID
     - registroId: UUID
@@ -736,6 +748,7 @@ FondoGarantia "1" *-- "0..*" DevolucionFondo
 RegistroIncumplimiento "1" *-- "0..*" EvidenciaIncumplimiento
 RegistroIncumplimiento "1" *-- "1..*" HistorialEstadoIncumplimiento
 RegistroIncumplimiento "1" *-- "0..*" DescargoParticipante
+RegistroIncumplimiento "1" *-- "0..2" ConstanciaAvisoExpediente
 RegistroIncumplimiento "1" *-- "0..1" GestionCobranza
 RegistroIncumplimiento "1" *-- "0..1" CoberturaIncumplimiento
 RegistroIncumplimiento "1" *-- "0..1" DeudaParticipante
@@ -845,7 +858,8 @@ legend top right
   <b>Notacion</b>
   * PK    # FK    <<UQ>> unico    <<IDX>> indexado
   <<CK>> CHECK    <<NULL>> admite nulos
-  registro_incumplimiento, movimiento_fondo, abono_recuperacion
+  registro_incumplimiento, movimiento_fondo, abono_recuperacion,
+  reverso_sin_recargo, constancia_aviso_expediente
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
@@ -880,6 +894,15 @@ entity "movimiento_fondo" as movfondo {
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
+}
+
+entity "reverso_sin_recargo" as revsinrec {
+  * id : UUID <<PK>>
+  --
+  transaccion_original_id : UUID <<UK>>
+  transaccion_reverso_id : UUID
+  correlation_id : UUID
+  recibido_en : TIMESTAMPTZ
 }
 
 entity "devolucion_fondo" as devfondo {
@@ -954,6 +977,17 @@ entity "historial_estado_incumplimiento" as histinc {
   # ejecutado_por : UUID <<FK, NULL>>
   es_automatico : BOOLEAN
   fecha_hora : TIMESTAMPTZ <<IDX>>
+}
+
+entity "constancia_aviso_expediente" as constaviso {
+  * id : UUID <<PK>>
+  --
+  # registro_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(25) <<CK>>
+  guardado_en : TIMESTAMPTZ
+  limite : TIMESTAMPTZ
+  evento_id : UUID
+  registrada_en : TIMESTAMPTZ
 }
 
 entity "descargo_participante" as descargo {
@@ -1310,6 +1344,7 @@ fondo ||--o{ cobertura : "cubre con"
 reginc ||--o{ evid : "acredita con"
 reginc ||--|{ histinc : "transiciona"
 reginc ||--o{ descargo : "recibe"
+reginc ||--o{ constaviso : "se aviso"
 reginc ||--o| gestion : "gestiona en"
 reginc ||--o| cobertura : "activa"
 reginc ||--o| deuda : "genera"

@@ -10,6 +10,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclarac
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,7 +58,7 @@ class CU25DescargoRolRealTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Imputacion(declarado.expedienteId(), usuario);
     }
 
@@ -122,7 +123,8 @@ class CU25DescargoRolRealTest extends BaseDeGarantia {
         assertThatThrownBy(() -> transaccion.execute(t -> {
                     dsl.execute("SET LOCAL ROLE svc_garantia");
                     return expedienteCU.resolverDescargo(
-                            new EntradaResolucion(i.expedienteId(), true, "Me absuelvo"), suyo);
+                            new EntradaResolucion(i.expedienteId(), true, "Me absuelvo"),
+                            ComoElServicio.operador(suyo));
                 }))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
                 .satisfies(e -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) e)
@@ -173,7 +175,8 @@ class CU25DescargoRolRealTest extends BaseDeGarantia {
     }
 
     private String estadoDelDescargo(UUID expediente) {
-        return dsl.fetchOne("SELECT estado FROM garantia.descargo_participante WHERE registro_id = ?", expediente)
+        return dslFixtura
+                .fetchOne("SELECT estado FROM garantia.descargo_participante WHERE registro_id = ?", expediente)
                 .get(0, String.class);
     }
 
