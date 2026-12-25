@@ -1,4 +1,4 @@
-> **AVANCE: 21 / 22 — 95,5 %.**
+> **AVANCE: 28 / 29 — 96,6 %.**
 
 # Reporte — Con una cuota vencida nadie sale del grupo sin pagarla (E11)
 
@@ -28,10 +28,17 @@
 | H3.S1.M8 | Repetir el retiro con la misma clave después de irse devuelve el mismo 201; antes daba 403 | `*GruposRetiroWeb*` | PASS |
 | H3.S1.M9 | La cuota reembolsada de quien ya se fue queda anulada; antes volvía a deberse y podía ir a mora | `*CU19CierreDelGrupo*` | PASS |
 | H3.S1.M10 | Quien se va de un grupo y vuelve tiene dos participaciones, y cada una va por separado: no se le devuelve lo que puso con la que cobró | `*CU215CierreQueSeRetoma*`, `*CU215InvarianteDelCierre*` | PASS |
+| H4.S1.M1 | Con un reembolso solo pedido, la reversa se aplica: la cuota queda pendiente, el pedido se cierra como atendido por la reversa, sale su aviso y ya no se puede aprobar | `*CU19ReversaDelPago*` | PASS |
+| H4.S1.M2 | Con un reembolso aprobado que el libro no hizo, la cuota termina pendiente en los dos órdenes, repetido y a la vez | `*CU19ReversaDelPago*` | PASS |
+| H4.S1.M3 | El aviso del reverso dice qué pago devolvió: con dos pagos iguales cambia el que corresponde | `*CU14PactoConAportes*`, `*CU19ReversaDelPago*` | PASS |
+| H4.S1.M4 | La cuota reversada de quien ya se fue queda anulada; antes volvía a deberse | `*CU19ReversaDelPago*` | PASS |
+| H4.S1.M5 | Consulta de solo lectura con las cuotas que figuran pagadas y cuya plata ya volvió | `evidencia/cuotas-pagadas-con-la-plata-devuelta.sql` | PASS sobre el esquema de TEST y el de ahora |
+| H4.S1.M7 | Si se reversa el reembolso mismo, la cuota vuelve a figurar pagada, una sola vez | `*CU19ReversaDelPago*` | PASS |
+| H4.S1.M6 | Regresión de los dos servicios que cambian | suites completas | PASS: 696 y 1349, 0 fallos |
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
-- Qué anda: `grupos` 851, `aportes` 680, `nucleo-financiero` 1348 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
+- Qué anda: `grupos` 851, `aportes` 696, `nucleo-financiero` 1349 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
 - Qué no anda: no hay PR.
 - Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.5.0), y abrir el PR.
 - Dónde quedó: rama subida, compila.
@@ -49,6 +56,9 @@
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
+- H4 está probado en cada servicio con PostgreSQL, y entre los dos con el pacto del evento. No se corrió con los servicios y Kafka juntos:
+  T2 tiene ese recorrido y lo repite sobre esta punta.
+- `grupos` y `entregas` no se volvieron a correr después de H4: no cambió nada de ellos.
 - En el recorrido, `transparencia` no pudo leer el mayor para sellar el período y su aviso quedó en la cola de fallidos. Pasa en todas las
   corridas de hoy en este entorno, también en las anteriores a H3. No se investigó la causa.
 - En el recorrido no se combinaron reembolso y reverso: eso está probado con PostgreSQL y los roles reales, no con todos los servicios.
@@ -58,6 +68,8 @@
   instante lo cubre el control que ya existía de cuotas sin confirmar.
 
 ## Desvíos del plan
+- H4 no estaba en el plan: T2 encontró que un reembolso solo pedido frenaba la reversa en `aportes` cuando el libro ya la había hecho. Las
+  pruebas que fijaban ese comportamiento se cambiaron por el requisito nuevo.
 - H2 no estaba en el plan: R1 encontró que una cuota podía devolverse por el cierre y por un reembolso (300 de 200).
 - H3 tampoco: R2 encontró que una cuota debitada tarde podía quedar en el grupo sin dueño, y R1 que un reembolso y un reverso no se
   descontaban entre sí. La regla pasó de «una vez por aporte» a un único registro por movimiento original.
@@ -74,6 +86,11 @@
 - **Quien no se fue:** reembolsarle una cuota le vuelve a generar la deuda, como hoy.
 
 ## Riesgos residuales
+- **Reversar un reverso** devuelve la plata al grupo, y `aportes` no se entera: la cuota sigue pendiente. Viene de antes y no se cambió.
+- **Entre que se aprueba un reembolso y el libro lo recibe** una reversa todavía puede ganar. En ese caso vale la reversa y el reembolso se
+  cierra solo. Una vez que el libro lo hizo, la reversa se rechaza y dice por qué. Nunca salen los dos.
+- **Las cuotas que ya quedaron mal** no se corrigen solas: la consulta las lista y las resuelve Tesorería.
+- **El aviso a la persona** ya se publica, pero `notificaciones` todavía no lo consume. Hasta que lo haga, no le llega.
 - **Aportes anteriores a esta versión** no dicen con qué participación se hicieron. Si esa persona tuvo una sola en el grupo, se le
   atribuyen; si tuvo dos, no se adivina: la plata queda a la vista de Tesorería.
 - **Reverso sin saldo:** cuando la billetera de donde sale no alcanza, queda una obligación de restitución y no se mueve plata. Un reembolso

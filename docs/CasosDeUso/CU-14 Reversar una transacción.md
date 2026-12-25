@@ -272,6 +272,11 @@ Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
 Dado un reembolso hecho por error
 Cuando se lo reversa
 Entonces la cuota se puede devolver otra vez, una sola
+
+# Lo que hace aportes con la cuota está en CU-19
+Dada una cuota pagada por la billetera
+Cuando se reversa su aporte
+Entonces el aviso a aportes dice qué pago se devolvió
 ```
 
 ## Ver también

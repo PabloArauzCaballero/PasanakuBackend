@@ -24,18 +24,19 @@ public class CierreDeAportesRepositorio {
                 .get(0, Boolean.class);
     }
 
-    /** Los reembolsos pedidos y sin aprobar de ese pago. Se llama con el candado de la obligacion. */
-    public List<UUID> solicitados(DSLContext dsl, UUID pagoId) {
+    /** Los reembolsos de ese pago que hoy estan en ese estado. Se llama con el candado de la obligacion. */
+    public List<UUID> enEstado(DSLContext dsl, UUID pagoId, String estado) {
         return dsl.fetch(
                         """
                         SELECT r.id FROM aportes.reembolso r
                          WHERE r.pago_id = ?
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
                                           WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                        r.estado) = 'SOLICITADO'
+                                        r.estado) = ?
                          ORDER BY r.id
                         """,
-                        pagoId)
+                        pagoId,
+                        estado)
                 .map(f -> f.get(0, UUID.class));
     }
 

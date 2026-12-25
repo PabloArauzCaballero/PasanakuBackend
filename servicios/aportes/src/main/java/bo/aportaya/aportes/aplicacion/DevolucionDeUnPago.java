@@ -37,13 +37,18 @@ public class DevolucionDeUnPago {
                 obligacion.saldo().cubiertoPorGarantia());
         String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
         obligaciones.revertirPago(dsl, obligacion.id(), monto, estadoSinMora);
+        return yaRestado(dsl, obligacion.id(), estadoSinMora, disparador, correlationId);
+    }
+
+    /** Lo que sigue a restar el pago, para quien ya lo resto con su propia precondicion. */
+    String yaRestado(DSLContext dsl, UUID obligacionId, String estadoSinMora, String disparador, UUID correlationId) {
         // Se fue del grupo y se le devolvio: esa cuota no se le vuelve a cobrar. La compensacion no entra: ahi el pago
         // nunca se hizo.
         if (!MoraDeCuotasVencidas.POR_COMPENSACION.equals(disparador)
-                && retirados.seRetiro(dsl, obligacion.id(), AnularCuotasDelRetirado.MARCA_DE_RETIRO)
-                && retirados.anular(dsl, obligacion.id())) {
-            return obligaciones.ver(dsl, obligacion.id()).orElseThrow().estado();
+                && retirados.seRetiro(dsl, obligacionId, AnularCuotasDelRetirado.MARCA_DE_RETIRO)
+                && retirados.anular(dsl, obligacionId)) {
+            return obligaciones.ver(dsl, obligacionId).orElseThrow().estado();
         }
-        return mora.alMoverElSaldo(dsl, obligacion.id(), estadoSinMora, disparador, correlationId);
+        return mora.alMoverElSaldo(dsl, obligacionId, estadoSinMora, disparador, correlationId);
     }
 }

@@ -37,3 +37,14 @@ grupos 851 · aportes 680 · nucleo-financiero 1348 (contractTest 16, integratio
 Esquema: base nueva, desde test, desde dev: 0 diferencias. Desde 91cee974b y 6b53b8cf7 (puntas de esta rama): aplica dos veces sin error.
 Prueba de humo del esquema: 71 tablas selladas, sin FALLA.
 Mutacion: juntando los aportes por persona y no por participacion, fallan 5 de 8 (*CU215Invariante*, *CU215CierreQueSeRetoma*).
+
+# 2026-12-25 16:01 UTC · reembolso pedido y reversa (H4), suites completas
+aportes             contractTest 6 · integrationTest 400 · test 132 · testBarrido 4 · webTest 154    = 696, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 959 · test 175 · testBarrido 4 · webTest 195   = 1349, 0 fallos, 0 salteadas
+comun-pruebas:testBarrido, spotlessCheck y verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+Mutaciones: contando un pedido como devuelto (lo que hay en dev) fallan 14 de 18 de *CU19ReversaDelPago*; ignorando que pago dice el
+aviso falla la de los dos pagos iguales. Repuesto, las 18 pasan.
+Cuadre (*CU14PactoConAportes*): entre el asiento del aporte y su contra-asiento, cada una de las dos cuentas queda con debe 100.00,
+haber 100.00, saldo 0.00; la persona pago dos cuotas de 100.00 sobre 1000.00 y con una reversada tiene 900.00.
+Consulta de cuotas pagadas con la plata devuelta: 0 sobre la base vacia; con un caso forzado, 1 y Bs 100.00, en el esquema de TEST
+(e74ddb1b6) y en el de esta rama. El caso se deshizo con ROLLBACK.
