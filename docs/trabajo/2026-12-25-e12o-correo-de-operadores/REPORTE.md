@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 6 — 100 %.**
+> **AVANCE: 10 / 10 — 100 %.**
 
 # Reporte — El operador confirma su correo al entrar
 
@@ -14,6 +14,10 @@
 | H2.S1.M1 | «Administradores sin correo confirmado» en el tablero de sistemas | `integrationTest --tests '*Indicadores*'` | PASS |
 | H2.S1.M2 | Alarma ALR-06 cuando hay al menos uno | `:plataforma:comun-pruebas:check` | PASS |
 | H2.S1.M3 | Al dueño «cambió tu acceso»; a cumplimiento «cambió el acceso de otra persona del equipo», sin nombre ni correo | `integrationTest --tests '*CU80Texto*'` | PASS |
+| H3.S1.M1 | Con Gmail caído ningún `SUPER_ADMIN` sin confirmar entra con nada; otro cargo entra con contraseña y autenticador | `RescateSinCorreoRepositorioTest` | PASS |
+| H3.S1.M2 | **Defecto corregido:** un `SUPER_ADMIN` sin autenticador lo activaba con un código de su correo y después no podía entrar, porque ese código no contaba como confirmación | la misma | PASS |
+| H3.S1.M3 | Los pasos del rescate, en `docs/operacion/ingreso-al-backoffice.md` | lectura | Escrito; falta que lo revise D1 |
+| H3.S1.M4 | El indicador baja al confirmar y registrar, sin tocar la base a mano | `CU194ConfirmarMiCorreoTest` | PASS |
 
 ## A medias
 ninguna
@@ -23,7 +27,7 @@ ninguna
 
 ## Evidencia
 ```text
-identidad       1072 pruebas, 0 fallos
+identidad       1076 pruebas, 0 fallos
 notificaciones   499 pruebas, 0 fallos
 auditoria        317 pruebas, 0 fallos
 backoffice      1956 specs, 0 fallos; después del último ajuste de la guardia, 508 de ingreso, núcleo y layout

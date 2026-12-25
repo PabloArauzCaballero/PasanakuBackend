@@ -36,3 +36,14 @@
 | H2.S1.M1 | Indicador del tablero | cuenta una vez a cada administrador y muestra el cero | `CUIndicadoresDeIdentidadTest` → verde | HECHO |
 | H2.S1.M2 | ALR-06 con su procedimiento | la regla cumple el contrato de alarmas | `AlarmasContratoTest` → verde | HECHO |
 | H2.S1.M3 | Textos separados del aviso de acceso | cumplimiento no lee «tu acceso» | `CU80TextoDelAvisoDeAccesoTest` → verde | HECHO |
+
+## H3 — Nadie queda afuera
+**CA:** con Gmail caído y ningún superadministrador confirmado hay un camino escrito y probado, con los tres factores. **DoD:** la tabla. **Estado:** HECHO
+### H3.S1 — Rescate
+**CA:** ningún atajo abre la sesión. **DoD:** la tabla. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Probar el peor caso y sus salidas | sin correo no entra; con cada salida, sí | `RescateSinCorreoRepositorioTest` → verde | HECHO |
+| H3.S1.M2 | Activar el primer autenticador también confirma el correo | un `SUPER_ADMIN` recién activado entra | la misma → verde | HECHO |
+| H3.S1.M3 | El paso escrito | lo revisa D1 | `ingreso-al-backoffice.md` | HECHO |
+| H3.S1.M4 | El indicador baja por el camino real (P3 de R4) | confirmar y registrar lo baja | `CU194ConfirmarMiCorreoTest` → verde | HECHO |

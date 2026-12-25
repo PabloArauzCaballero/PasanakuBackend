@@ -6,6 +6,7 @@ import bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo;
 import bo.aportaya.identidad.aplicacion.ConsumoDelCodigoDeCorreo;
 import bo.aportaya.identidad.aplicacion.CorreoDeContacto;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio;
+import bo.aportaya.identidad.infraestructura.IndicadoresDeIdentidadRepositorio;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
@@ -82,7 +83,12 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
         confirmar(operador, pedido, casilla.ultimo().codigo());
 
         assertThat(despues.confirmado()).isTrue();
+        // El indicador baja solo por el camino real: confirmar y que el trabajo lo registre.
+        UUID rol = (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'ADMIN_PLATAFORMA'");
+        fixtura.asignarRol(operador, rol != null ? rol : fixtura.rolGlobal("ADMIN_PLATAFORMA"));
+        long faltaban = administradoresSinCorreo();
         publicarLosConfirmados();
+        assertThat(administradoresSinCorreo()).isLessThan(faltaban);
         assertThat(contar(
                         "SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = ?",
                         operador,
@@ -165,6 +171,10 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
         assertThat(repetido.verificacionId()).isEqualTo(primero.verificacionId());
         assertThat(casilla.enviados).hasSize(1);
         assertThat(rechazoDe(() -> pedir(operador))).isEqualTo("AP-CU01-08");
+    }
+
+    private long administradoresSinCorreo() {
+        return new IndicadoresDeIdentidadRepositorio().administradoresSinCorreo(dsl);
     }
 
     private UUID pedir(UUID operador) {
