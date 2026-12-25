@@ -1,6 +1,6 @@
 # Reporte — L11 · Mensajería: estados reales, plantillas con aprobación y alta de proveedor
 
-> **AVANCE: 15 / 16 — 93,8 %.** Una microtarea A MEDIAS: la prueba visual corrió contra dobles de la API, no contra el backend real.
+> **AVANCE: 16 / 16 — 100 %.** H3.S4.M1 se cerró el 2026-12-25 contra dobles declarados de la API (regla 65); falta verificar contra `notificaciones` real en TEST (ver No cubierto).
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l11-mensajeria-plantillas-20261212` · PR #954
 - **Base:** la rama sale de `claude/l4-config-despliegue-20261212` (PR #947, adaptador de Gmail), que no está en `dev`. El PR arrastra los commits de L4 hasta que #947 se integre.
@@ -26,11 +26,16 @@
 | H4.S1.M2 | Este reporte y PR listo | — | escrito |
 
 ## A medias
-### H3.S4.M1 — Prueba visual claro/oscuro en 3 viewports
-- Qué anda: 24 capturas (Mensajería, Revisar, Nueva plantilla, Alta de proveedor × claro/oscuro × 390/768/1280) con `ng serve` real y login real; revisadas (dos de ellas también por la sesión principal). Se corrigió un desborde a 390 px.
-- Qué no anda: la API respondió con **dobles de Playwright** (datos sintéticos), no con `notificaciones`. En 1280 px la columna «Activa» de la tabla de plantillas queda recortada («Inactiv»).
-- Qué falta exactamente: repetir las capturas con el backend real en un entorno con gateway + identidad; arreglar el ancho de la columna «Activa»; publicar las capturas como artifact de CI o adjunto del PR (hoy están solo en `.playwright/backoffice/visual/l11/` del contenedor, sin versionar).
-- Dónde quedó: rama del carril, compila; el script de capturas no se versionó.
+Ninguna. H3.S4.M1 pasó a Completado el 2026-12-25 (ver abajo).
+
+### Cierre de H3.S4.M1 (2026-12-25, PR #969)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S4.M1 | Mensajería (plantillas y envíos), Revisar, Nueva plantilla y Alta de proveedor en 360/768/1280 px × claro/oscuro, con desborde 0, contraste axe sin violaciones y consola limpia; «Activa» entera a 1280 px | `npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0` | PASS 4/4 · `../2026-12-25-backoffice-visuales/evidencia/H2-visual-l11.txt` |
+
+- Arreglo: `tabla-de-plantillas.ts` pone Revisión, Activa y Aprobación justo después del código, y une versión e idioma en una celda. Las exportaciones no cambian.
+- Capturas miradas por la sesión. En móvil la tabla pasa a tarjetas con todos los datos y acciones. A 768 px la tabla desplaza en horizontal, que es el patrón compartido con sombra.
+- Artifact: `backoffice-capturas-<sha>` del PR #969 (enlace en el REPORTE de 2026-12-25).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -47,7 +52,7 @@ $ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:notificaciones:integrat
 BUILD SUCCESSFUL in 1m 30s                                       → clases=39 tests=207 skipped=0 failures=0 errors=0
 ```
 Gates del CI reproducidos localmente: `generar_ddl.py` sin diff, `verificar_boveda`, `verificar_matriz_negativa`, `verificar_carriles`, `verificar_narrativas`, catálogo de datos sin diff (tras commitearlo), `generar_gateway --verificar`, `verificar_pruebas_web`, `validar_flujos`: EXIT=0. `verificar_seguridad.py` y `verificar_criterios.py`: EXIT=1 **solo por archivos de L4** (ver Riesgos).
-- Artifact de capturas: ninguno publicado (ver A medias).
+- Artifact de capturas: `backoffice-capturas-<sha>` del PR #969 (2026-12-25).
 
 ### Evidencia de seguridad (regla 90.6)
 - Amenaza: un operador aprueba su propio texto (cuatro ojos burlado); dos revisores pisan estado; un reintento duplica versiones; un secreto pegado en `referenciaCredenciales`; un rol de lectura escribe.
@@ -60,6 +65,7 @@ Gates del CI reproducidos localmente: `generar_ddl.py` sin diff, `verificar_bove
 - Aplicación: `sql/aplicar.sql` sobre PostgreSQL 16 vacío → EXIT=0 (`evidencia/H1.S1.M1-esquema.txt` con `\d`). Deriva: `generar_ddl.py` sin diff y jOOQ regenerado desde la base viva compila. Sin seeds tocados.
 
 ## No cubierto
+- Prueba visual contra `notificaciones` real: las capturas del 2026-12-25 son contra dobles declarados; repetir en TEST.
 - Frontend contra el backend real (todo el front se probó contra dobles HTTP); cuatro ojos entre dos sesiones reales del backoffice.
 - Lector de pantalla y teclado real en los diálogos (foco atrapado/Escape vienen de `ap-dialogo`, no verificados a mano).
 - `ArranqueTest` con las propiedades nuevas en un despliegue real; la lectura del estado en Coolify con `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.
@@ -73,7 +79,7 @@ Gates del CI reproducidos localmente: `generar_ddl.py` sin diff, `verificar_bove
 
 ## Riesgos residuales
 - **El CI del PR va a fallar en `verificar_seguridad.py` y `verificar_criterios.py` por archivos de L4** (`ArranqueConCorreoTest.java:111`, 4 pruebas de `CU83CorreoPorGmailTest` sin escenario en la bóveda). Los resuelve L4 en #947.
-- Columna «Activa» recortada en escritorio (visual, menor).
+- ~~Columna «Activa» recortada en escritorio~~: corregido el 2026-12-25 (PR #969).
 - `nucleo/secciones.ts` exige roles de Configuración que no incluyen a quien solo tiene `AUDITORIA_LEER` (hallazgo del front; anterior a este carril, de otro dueño).
 
 ## Decisiones y ambigüedades
