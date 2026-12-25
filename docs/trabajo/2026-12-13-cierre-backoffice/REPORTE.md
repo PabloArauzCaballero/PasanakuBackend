@@ -1,3 +1,5 @@
+> **AVANCE: 4 / 9 — 44,4 %.** Actualizado por S1 el 2026-12-25: H1.S1.M3 y H1.S1.M4 HECHO (#960 verde y mergeado; tareas.json alineado); H2.S1.M1 movida a S2, H2.S1.M2–M3 a S3; H3.S1.M1 BLOQUEADA hasta la promoción a TEST. Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+
 # Reporte de continuación — AportaYa
 
 ## Completado

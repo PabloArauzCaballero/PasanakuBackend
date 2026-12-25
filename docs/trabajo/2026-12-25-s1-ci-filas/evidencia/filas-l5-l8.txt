@@ -1,0 +1,76 @@
+# Evidencia del CI del HEAD de #960 (c7b05dd0, run 49915618003, conclusión success) para l6/l5/l8/l7 — 2026-12-25
+# Logs: gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/<id>/logs (recortados; timestamps quitados)
+
+## l6 H1.S1.M4 — job «Los cinco corredores» 153849037956: contractTest corrió y pasó
+##[group]Run ./gradlew test
+BUILD SUCCESSFUL in 8m 23s
+##[group]Run ./gradlew webTest
+BUILD SUCCESSFUL in 5m 1s
+##[group]Run ./gradlew integrationTest --continue
+BUILD SUCCESSFUL in 19m 37s
+##[group]Run ./gradlew contractTest
+> Task :plataforma:comun-pruebas:contractTest
+> Task :servicios:auditoria:contractTest NO-SOURCE
+> Task :contractTest
+BUILD SUCCESSFUL in 1m 25s
+##[group]Run ./gradlew sagaTest
+BUILD SUCCESSFUL in 22s
+BUILD SUCCESSFUL in 7s
+
+## l5 H1.S5.M1 — job «Frontend — Flutter y Angular (ADR-044)» 153843973441: lint, typecheck (con dart) y test:front verdes
+##[group]Run yarn lint
+yarn typecheck
+ Tasks:    12 successful, 12 total
+   • Running typecheck in 11 packages
+##[group]@aportaya/diseno-flutter:typecheck
+##[group]@aportaya/movil:typecheck
+##[group]@aportaya/backoffice:typecheck
+ Tasks:    16 successful, 16 total
+##[group]Run yarn test:front
+ ✓  backoffice  src/app/nucleo/entrada-estricta.spec.ts (9 tests) 350ms
+ Tasks:    16 successful, 16 total
+##[group]Run yarn test:a11y
+ Tasks:    16 successful, 16 total
+
+## H1.S1.M3 (ci-verde) — job «bootJar y docker build» 153849037879: el Dockerfile toma las bases del espejo con el mismo digest
+  --build-arg REGISTRO=mirror.gcr.io \
+#7 [runtime 1/8] FROM mirror.gcr.io/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f
+#9 [construccion  1/15] FROM mirror.gcr.io/library/eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d
+despliegue/Dockerfile:
+16:ARG REGISTRO=docker.io
+23:FROM ${REGISTRO}/library/eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d AS construccion
+104:FROM ${REGISTRO}/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f AS runtime
+
+## Artifacts del run verde 49915618003
+17062078149	aportaya-release-ios-3244	67213059 bytes	expira=2027-03-16T22:00:44Z
+17058429652	backoffice-capturas-f47c7577dcbd153fb020c8304b14d4f88166a767	144495379 bytes	expira=2027-03-16T22:00:44Z
+17055225674	portal-socios-capturas	20120158 bytes	expira=2027-03-16T22:00:44Z
+17055184395	catalogo-capturas	3853209 bytes	expira=2027-03-16T22:00:44Z
+17054920184	sbom-f47c7577dcbd153fb020c8304b14d4f88166a767	1733572 bytes	expira=2027-03-16T22:00:44Z
+17054500901	gitleaks-results.sarif	6792 bytes	expira=2027-03-16T22:00:44Z
+17054374735	trivy-results-f47c7577dcbd153fb020c8304b14d4f88166a767	27555 bytes	expira=2027-03-16T22:00:44Z
+17054047208	clientes-dart-f47c7577dcbd153fb020c8304b14d4f88166a767	3300901 bytes	expira=2027-03-16T22:00:44Z
+17052683079	clientes-openapi-f47c7577dcbd153fb020c8304b14d4f88166a767	3300901 bytes	expira=2027-03-16T22:00:44Z
+URL capturas backoffice: https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/artifacts/17058429652
+Artifact indicado por la orquestadora (16827426369) es del run 49421306418:
+  conclusion=cancelled branch=codex/backoffice-cierre-20261213 sha=1c8d06eee3217cca1bd5eed74b48d620a8c320cd
+
+## l8 H3.S1.M9 — capturas del grafo de /sistemas/flujos en el artifact 17058429652 (spec apps/backoffice/e2e/visual-l5-visuales-rotos.e2e.ts, backend simulado declarado con page.route)
+.playwright/backoffice/visual/l5/cierre-flujos-escritorio-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-escritorio-light.png
+.playwright/backoffice/visual/l5/cierre-flujos-movil-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-movil-light.png
+.playwright/backoffice/visual/l5/cierre-flujos-tablet-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-tablet-light.png
+Inspeccionadas (4 de 6; no: tablet-light, escritorio-dark): cierre-flujos-tablet-dark.png y cierre-flujos-movil-light.png además de cierre-flujos-escritorio-light.png (grafo con nodos crearUsuarioInterno → completarInvitacion → asignarRolDeOperador, leyenda éxito/condición/error, zoom, caja de huecos) y cierre-flujos-movil-dark.png (mismo grafo a 390 px en oscuro, panel desplazable, sin desborde de página). DEFECTO a 390 px (claro y oscuro): «(UsuariosInternosControllerWebTest);» sobrepasa el borde derecho del recuadro «Lo que el código no sostiene todavía».
+Falta respecto del CA de l8 (8 capturas): la variante «móvil ajustado» (claro y oscuro) no está en ningún artifact.
+
+## l7 H4.S1.M5 — el CI no corre E2E contra servicios reales
+$ grep -rn "playwright.real" .github/workflows  → (vacío)
+$ sed -n 3,5p apps/backoffice/playwright.real.config.ts
+/**
+ * Corrida CONTRA EL SERVICIO REAL de `identidad` (GU-F4), no contra Prism ni `page.route`. No forma parte del CI: necesita
+ * identidad + Postgres locales y un operador sintético con TOTP (ver docs/trabajo/2026-11-26-gu-f4/PLAN.md). Se corre con
+$ grep -rln -i "fichaDeServicio\|Ver ficha de" apps/backoffice/e2e-real  → (vacío: no hay spec real de la ficha)
+Capturas servicios-slo del artifact (backend simulado, apps/backoffice/e2e/visual-servicios-slo-ficha.e2e.ts:7 «Simulated backend, declared»):
+ficha-error-escritorio-light.png ficha-escritorio-dark.png ficha-escritorio-light.png ficha-movil-dark.png ficha-movil-light.png ficha-tablet-dark.png ficha-tablet-light.png lista-escritorio-dark.png lista-escritorio-light.png lista-movil-dark.png lista-movil-light.png lista-tablet-dark.png lista-tablet-light.png 
