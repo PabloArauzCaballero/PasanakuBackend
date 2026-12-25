@@ -4,7 +4,8 @@
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225` (con #976 de E1 en `da4e1bb2`)
 - Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado y, para el libro, contra el servicio real en el contenedor. El trabajo completo queda en `TESTED`.
-- **Sin PR todavía.** R1 pide integrar antes la versión de #976 con su P0 y sus tres P1 corregidos.
+- **Integrado con `dev` 6bbe43ddd (la pila de E1, que reemplazó a #976) y con #1007.** Contrato 3.2.0. El PR se abre con la regresión y las
+  capturas que corre E9 sobre esta punta.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |

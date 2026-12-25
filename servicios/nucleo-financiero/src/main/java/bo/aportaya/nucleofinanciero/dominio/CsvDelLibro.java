@@ -29,8 +29,8 @@ public final class CsvDelLibro {
             Pattern.compile("[\\s\\p{Z}\\p{Cf}]*[=+\\-@\uFF1D\uFF0B\uFF0D\uFF20]|[\\t\\r\\n]");
 
     /** Quien abre el archivo elige el separador: con «;», «pago;=1+1» se parte y la segunda parte quedaria como formula. */
-    private static final Pattern FORMULA_ADENTRO = Pattern.compile(
-            "([;,|\\t\\r\\n])([\\s\\p{Z}\\p{Cf}\"]*)([=+\\-@\uFF1D\uFF0B\uFF0D\uFF20])");
+    private static final Pattern FORMULA_ADENTRO =
+            Pattern.compile("([;,|\\t\\r\\n])([\\s\\p{Z}\\p{Cf}\"]*)([=+\\-@\uFF1D\uFF0B\uFF0D\uFF20])");
 
     private static final List<String> ENCABEZADO = List.of(
             "Asiento",

@@ -62,7 +62,8 @@ class CsvDelLibroTest {
             delimiter = '~',
             value = {"pago;=1+1~pago;'=1+1", "pago, @x~pago, '@x", "a|+1~a|'+1", "=1;=2~'=1;'=2", "a; b-c~a; b-c"})
     void neutralizaAdentro(String glosa, String esperado) {
-        assertThat(detalle(glosa)).isEqualTo(esperado);
+        // Con un separador adentro, la celda va entre comillas (RFC 4180).
+        assertThat(detalle(glosa)).isIn(esperado, "\"" + esperado + "\"");
     }
 
     @ParameterizedTest
