@@ -21355,6 +21355,12 @@
         "http": null,
         "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -21778,6 +21784,12 @@
         "codigo": "AP-CU100-09",
         "http": null,
         "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

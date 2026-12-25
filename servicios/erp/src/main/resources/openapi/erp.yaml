@@ -21,6 +21,7 @@
 #   AP-CU100-07  MONEDAS_MEZCLADAS            · el periodo tiene asientos en mas de una moneda: no se sella una suma
 #   AP-CU100-08  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
 #   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
+#   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo

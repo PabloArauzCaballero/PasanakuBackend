@@ -70,6 +70,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU100-07': 'El mes tiene asientos en más de una moneda y no se puede cerrar con un solo total.',
   'AP-CU100-08': 'El mes todavía no terminó. Se cierra a partir del primer día del mes siguiente.',
   'AP-CU100-09': 'Otra persona pidió este cierre al mismo tiempo. Actualizá la pantalla para ver cómo quedó el mes.',
+  'AP-CU100-10': 'Hay asientos de este año que no caen en ningún período. Abrí el período que falta y volvé a cerrar.',
   'AP-CU101-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU102-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU102-05': 'La orden la aprueba otra persona que quien la creó. Si es una orden vieja, hay que cargarla de nuevo.',
