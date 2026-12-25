@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 42 / 43 — 97,7 %.**
+> **AVANCE: 44 / 44 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -51,13 +51,11 @@
 | H7.S1.M5 | Pacto `publicidad-notificaciones-compra-actualizada` y esquema del evento | la prueba lee el pacto | PASS |
 | H6.S1.M7 | Una compra cerrada se vuelve a mirar a la hora y al día; el saldo que aparezca se devuelve con reintento y, si no sale en 10 minutos, cuenta como trabada (P2 de R1) | `integrationTest --tests '*SaldoDeCompraCerrada*' --tests '*ComprasTrabadas*'` | PASS; las cinco pruebas en rojo antes del arreglo |
 | H7.S1.M6 | El catálogo rechaza una ubicación con más de dos decimales, sin repetirla (condición 191) | `webTest --tests '*CatalogoDeAliadosWebTest*'` | PASS |
+| H6.S2.M1 | Con núcleo real y sin que nadie reintente: la compra sigue o se cierra sola a los 2 minutos, y el saldo apartado tarde se devuelve | cortes con los servicios reales | PASS, `evidencia/corte-con-nucleo-real.txt` |
+| H7.S1.M7 | Ventas en teléfono: texto y etiqueta alineados (P3 de R2) | `playwright test` y capturas | PASS, 62; capturas miradas |
 
 ## A medias
-### H6.S2.M1 — El corte con la consulta real de núcleo
-- Qué anda: todo el lado de publicidad, con PostgreSQL real y núcleo simulado.
-- Qué no anda: nada conocido. Mientras núcleo no tenga la ruta contesta 404: publicidad no cierra nada, sigue preguntando y a los 20 intentos la compra aparece entre las trabadas.
-- Qué falta exactamente: la ruta en núcleo (E1, rama -h43) y repetir el corte con los servicios reales.
-- Dónde quedó: en la rama; compila y pasa sus pruebas.
+ninguna
 
 ## Pendiente
 ninguna dentro de este plan

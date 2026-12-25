@@ -99,7 +99,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo (E1) | el mismo texto que en proceso; «En retiro» no dice cuántos días | `yarn workspace @aportaya/portal-socios test` → verde | HECHO |
 
 ## H6 — Una falla de la billetera no es un rechazo (condición 181, TEST)
-**CA:** Dada una compra cuya respuesta se perdió (corte, 401, 403, 429 o 5xx), cuando la billetera vuelve, entonces la compra se cierra sola con lo que de verdad pasó; nunca hay dos saldos apartados ni una compra rechazada con el suyo apartado. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS — falta la consulta en núcleo (E1, rama -h43); hecho contra un doble declarado
+**CA:** Dada una compra cuya respuesta se perdió (corte, 401, 403, 429 o 5xx), cuando la billetera vuelve, entonces la compra se cierra sola con lo que de verdad pasó; nunca hay dos saldos apartados ni una compra rechazada con el suyo apartado. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 ### H6.S1 — Publicidad
 **CA:** ver H6. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -115,11 +115,11 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H6.S1.M7 | Una compra cerrada no deja saldo apartado sin que nadie lo vea (P2 de R1) | se pregunta a la hora y al día; lo que aparezca se devuelve con reintento y cuenta como trabada mientras no salga | `integrationTest --tests '*SaldoDeCompraCerrada*'` → verde | HECHO |
 
 ### H6.S2 — Con núcleo real
-**CA:** ver H6. **DoD:** cortar núcleo con el saldo ya apartado, con los servicios reales. **Estado:** A MEDIAS
+**CA:** ver H6. **DoD:** cortar núcleo con el saldo ya apartado, con los servicios reales. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | `recorridos_t2.py <TMP> r5` con la rama -h43 de E1 | A MEDIAS: el lado de publicidad está hecho y probado con PostgreSQL real y núcleo simulado en los tres niveles del contrato (correcto, límite e inválido); falta la ruta de núcleo |
+| H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | corte con servicios reales → `evidencia/corte-con-nucleo-real.txt` | HECHO |
 
 ## H7 — Ninguna compra queda en silencio (pedido de la orquestadora, con E12)
 **CA:** Dada una compra, cuando le pasa algo que importa, entonces quien compró y quienes atienden las ventas de esa sucursal pueden recibir un aviso, una sola vez; si queda en confirmación, a quien compró se le dice que no compre de nuevo. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -135,6 +135,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H7.S1.M4 | Nadie recibe «cobraste» después de «se revirtió» | si el reverso llega antes que el pago, solo sale el reverso | `integrationTest --tests '*PagoRevertido*'` → verde | HECHO |
 | H7.S1.M5 | Pacto y esquema del evento | la prueba compara el evento con los campos del pacto | mismo comando → verde | HECHO |
 | H7.S1.M6 | Una prueba falla si el catálogo acepta una ubicación más precisa que 1 km (condición 191) | más de dos decimales da 400 y no repite la ubicación | `webTest --tests '*CatalogoDeAliadosWebTest*'` → verde | HECHO |
+| H7.S1.M7 | En teléfono, el texto de «Pago revertido» va alineado con su etiqueta (P3 de R2) | se leen juntos en tres anchos y dos temas | captura «ventas» → mirada | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
