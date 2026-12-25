@@ -23,7 +23,8 @@ las URLs viejas de *project page***: las dos anteriores dan 404 para siempre.
 | `https://pabloarauzcaballero.github.io/aportaya/` | 404 — nombre más viejo |
 | `https://pabloarauzcaballero.github.io/` | 404 — es la página de *usuario*, que no existe |
 
-Hoy **todavía no está publicado**: ver § Despliegue.
+**Está publicado** (comprobado el 2026-12-25) con la versión del 2026-10-04, anterior a los cambios de «Datos de ejemplo
+y lo que falta». Se actualiza cuando alguien publica a mano: ver § Despliegue.
 
 Como este repo se sirve bajo un subdirectorio (`/PasanakuBackend/`), **todas las rutas del
 HTML son relativas** (`assets/…`, `verificar/…`). Una ruta absoluta tipo `/assets/…`
@@ -38,16 +39,12 @@ sociales no resuelven rutas relativas.
 ## Despliegue en GitHub Pages
 
 `.github/workflows/pages-landing.yml` publica esta carpeta (y nada más — es el artefacto
-completo, no un subdirectorio del sitio) en cada push a **`main`** que toque `landing/`, y
-también se puede disparar a mano desde la pestaña **Actions**.
+completo, no un subdirectorio del sitio) **solo a mano**: pestaña **Actions** → «Publicar landing en GitHub Pages» →
+*Run workflow*, con `main` seleccionada.
 
-**Solo `main`, y todavía no se publicó nada.** Escuchaba `dev` también, y no podía
-funcionar: el entorno `github-pages` tiene una política de ramas que admite `main` y nada
-más, así que cada push a `dev` moría con «Branch 'dev' is not allowed to deploy to
-github-pages». La política se dejó como está a propósito, porque la tabla § Reemplazar
-antes de publicar sigue sin resolverse: publicar en una URL pública un nombre de persona
-inventado, montos de ejemplo y una casilla de correo que no existe es una decisión de
-negocio. Para publicar: merge a `main`, o disparo manual con `main` seleccionada.
+**Fusionar a `main` no publica.** Publicar en una URL pública es una decisión de negocio aparte. Hasta el 2026-12-25 se
+publicaba con cada push a `main` que tocara `landing/`, y ese filtro no alcanzaba: GitHub corre el workflow siempre que
+un push trae más de 1000 commits. El entorno `github-pages` solo admite `main`.
 
 El paso `configure-pages` corre con `enablement: true`, así que **activa Pages por su
 cuenta** usando el token del propio workflow (permiso `pages: write`). No hace falta que
@@ -113,33 +110,29 @@ La única excepción que queda, ahí y acá, es el logotipo: `Ya` en naranja sob
 Cambiar la marca es **cambiar `tokens.css`**, no buscar y reemplazar. Los alpha salen de los
 tokens `-rgb` (`rgba(var(--brand-rgb),.12)`), nunca de un color escrito a mano.
 
-## Reemplazar antes de publicar
+## Datos de ejemplo y lo que falta
 
-Todo lo de esta tabla es **placeholder**. Nada de esto está confirmado por nadie.
+El 2026-12-25 se quitó lo que no era cierto: un correo de un dominio que no existe, la promesa de avisar a una lista de
+espera y la frase del tarifario publicado. Lo que sigue siendo inventado **se rotula en la página como «Ejemplo»**.
 
-| Dónde | Qué dice hoy | Qué necesita |
+| Dónde | Qué es | Qué lo reemplaza |
 | --- | --- | --- |
-| Hero · teléfono y tarjetas flotantes | «Marisol», grupo «Las Comadres», Bs 1.240,00 / 250,00 / 500,00 / 2.500,00. Las dos tarjetas flotantes repiten estos mismos datos de ejemplo («Aporte confirmado», «Cadena íntegra · 12 bloques»), no agregan cifras nuevas | Captura real de la app cuando exista, o consentimiento para usar nombres |
-| Transparencia · cadena | Hashes `7f3c…a91d`, `c204…5be8`, `e8a0…31f7` y sus contenidos | Bloques reales de un grupo de prueba |
-| Cierre y pie | `hola@aportaya.bo` | Casilla real de atención al cliente |
-| Cierre | «te avisamos apenas abramos los primeros grupos» | Confirmar que hay lista de espera y dónde se guarda |
-| Preguntas · costo | «comisión pequeña por juego», organizador humano sin comisión | Tarifario aprobado. Es decisión de negocio, no técnica |
-| Todo el sitio | No hay analítica ni formulario: los CTA son `mailto:` | Definir formulario y su tratamiento de datos personales |
+| Hero · teléfono y tarjetas flotantes | Persona, grupo e importes inventados | Captura real de la app con cuentas sintéticas |
+| Transparencia · historial y huellas | Períodos y hashes inventados | Un grupo de prueba con sus sellos reales |
+| Cierre | No hay forma de contacto | Una casilla real, y un formulario con su tratamiento de datos personales |
+| Preguntas · costo | Dice que el costo se ve antes de confirmar; no dice cuánto es | El tarifario, cuando esté aprobado |
 
-Las cifras de la sección **«Lo que hay debajo»** (99 casos de uso, 305 tablas, 141
-restricciones, 14 servicios) **sí son reales**, y cada una se cuenta con un comando:
+Las cifras de **«Lo que hay debajo»** son reales y van redondeadas hacia abajo, para no quedar viejas con cada cambio.
+Contadas el 2026-12-25:
 
-| Cifra | Cómo se cuenta |
-| --- | --- |
-| 99 casos de uso | `ls docs/CasosDeUso/CU-*.md \| wc -l` |
-| 305 tablas | `find sql/10_tablas -name '*.sql' \| wc -l` — una tabla por archivo |
-| 141 restricciones | filas de la tabla de [`docs/Restricciones.md`](../docs/Restricciones.md) |
-| 14 servicios | `ls -d servicios/*/ \| wc -l` |
+| En la página | Contado | Cómo se cuenta |
+| --- | --- | --- |
+| +130 casos de uso | 135 | `ls docs/CasosDeUso/CU-*.md \| wc -l` |
+| +380 tablas | 384 | `find sql/10_tablas -name '*.sql' \| wc -l` — una tabla por archivo |
+| +220 restricciones | 221 | identificadores `R-…` distintos en la tabla de [`docs/Restricciones.md`](../docs/Restricciones.md) |
+| 17 servicios | 17 | `ls -d servicios/*/ \| wc -l` |
 
-Estaban desactualizadas: decían 87, 274, 119 y «12 módulos de dominio», los números de
-varios meses atrás. **Si cambia el modelo, cambian acá** — y son las mismas cuatro que
-muestra el cierre del sitio público (`apps/web`), que también decía 181 restricciones
-sin que ese número saliera de ningún lado.
+El cierre del sitio público (`apps/web`, `secciones/cierre.ts`) muestra las mismas cifras: **si cambian acá, cambian ahí**.
 
 ## Decisiones
 
