@@ -17,7 +17,7 @@
 | H4.S1 | Banco dev 6bbe43ddd + pila armado y stack UP | `git log` worktree + salud | PASS: merge limpio de 2bbc3f7f8; 22/23 healthy |
 | H4.S2.M3 | Pagar cuota — comportamiento correcto | `evidencia/p1-dinero/cuota.log` + SQL | PASS: idempotencia 1 cobro; centavo→422; inválidos 400/410/422; cuadre 0/0 |
 | H4.S3.M1 | Umbral acumulado por HTTP (recarga/transferencia) | `pruebas_umbral.py` (fuera del repo) | PASS: rechazo limpio sin plata a medias; detalle a orquestadora+E18 |
-| H4.S3.M4 | 2ª entrega UIF E18 (`958cae3c`): carga cruzando el umbral + CORTE operación/registro | `umbral_http.py`, `corte_uif.py` (fuera del repo) | PASS (VERIFIED): carga debajo acredita sin registro; la que cruza 200 + 1 registro; reintento no duplica; con cumplimiento APAGADO la operación se completa y al volver el registro ni falta ni se duplica; cuadre 0/0 |
+| H4.S3.M4 | 2ª entrega UIF E18 (`958cae3c`): carga cruzando el umbral + CORTE operación/registro (dos lados) | `umbral_http.py`, `corte_uif.py`, `corte_outbox.py` (fuera del repo) | PASS (VERIFIED): carga debajo acredita sin registro; la que cruza 200 + 1 registro; reintento no duplica. CORTE consumidor (apagar cumplimiento) y CORTE productor (pausar núcleo con el evento sin publicar en el outbox, kill+start): la operación se completa igual y al volver el registro ni falta ni se duplica; cuadre 0/0 en todo |
 
 ## A medias
 ### H3.S1.M2 — Pasada final sobre `dev` completo
