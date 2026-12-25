@@ -698,8 +698,12 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
-CREATE UNIQUE INDEX uq_cotizacion_idem
-  ON cotizacion_comision (referencia_id, clave_idempotencia);
+-- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
+-- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
+DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
+CREATE UNIQUE INDEX uq_cotizacion_idem_por_cuenta ON cotizacion_comision (
+    COALESCE(cotizada_por, '00000000-0000-0000-0000-000000000000'::uuid),
+    referencia_id, clave_idempotencia);
 CREATE UNIQUE INDEX uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);
@@ -1402,6 +1406,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-20 | Un cargo se cobra en la moneda de su devengo: un cobro en otra moneda no cae en ninguna liquidación por moneda | Regla 91.1.2 y P-27 (REV-7 R7-32) | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
+| R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango

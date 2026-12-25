@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import java.math.BigDecimal;
@@ -141,12 +142,23 @@ public class CotizadorPorHttp implements CotizadorDeComision {
             if (salida == null) {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
+            exigirQueSeaDeEsteImporte(salida, montoBase);
             return Optional.of(salida);
         } catch (RestClientResponseException respondio) {
             if (esGratuita(respondio)) {
                 return Optional.empty();
             }
             throw respondio;
+        }
+    }
+
+    /** El precio de otro importe no es el precio de esta operacion. Un tarifas anterior a 5.3.0 no lo informa. */
+    private static void exigirQueSeaDeEsteImporte(Respuesta salida, Dinero montoBase) {
+        var cotizado = salida.montoBase();
+        if (cotizado != null
+                && (!montoBase.moneda().name().equals(cotizado.moneda())
+                        || montoBase.monto().compareTo(new BigDecimal(cotizado.monto())) != 0)) {
+            throw new IllegalStateException("tarifas cotizo otro importe que el pedido");
         }
     }
 
@@ -209,14 +221,23 @@ public class CotizadorPorHttp implements CotizadorDeComision {
         return cuerpo.contains(SIN_CONCEPTO) && cuerpo.contains("\"gratuita\"");
     }
 
+    /**
+     * Lo que este servicio usa de la respuesta. Ignora el resto A PROPOSITO: el JSON del servicio es estricto ({@code
+     * fail-on-unknown-properties}) y {@code tarifas} manda ademas {@code desglose} y {@code esNueva}. Sin esto, con
+     * cualquier tarifa cargada no habia precio: ni retiro, ni pago a un negocio; solo andaba lo gratuito.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(
             UUID cotizacionId,
+            Importe montoBase,
             Importe montoComision,
             Importe montoImpuesto,
             Importe montoTotal,
             OffsetDateTime validaHasta) {
+        @JsonIgnoreProperties(ignoreUnknown = true)
         private record Importe(String monto, String moneda) {}
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Aceptacion(boolean aceptada) {}
 }

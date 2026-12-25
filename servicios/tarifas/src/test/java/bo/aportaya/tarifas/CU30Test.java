@@ -237,4 +237,57 @@ class CU30Test extends BaseDeTarifas {
                         "cot-sin"))
                 .isZero();
     }
+
+    @Test
+    @DisplayName(
+            "rechaza · R-TAR-23: la clave repetida con otro importe, hecho, tarifario o grupo es AP-CU30-07, sin el filtro HTTP")
+    void rechazaLaClaveDeOtroPedido() {
+        var e = escenario("10.00", "50.00", false, false);
+        UUID referencia = UUID.randomUUID();
+        var original = new EntradaCotizacion(
+                "cot-r23",
+                e.codigoTarifario(),
+                e.hecho(),
+                "ENTREGA_FONDO",
+                referencia,
+                bob("6000.00"),
+                Optional.empty());
+        transaccion.execute(t -> cotizacionCU.cotizar(original, e.ctx()));
+
+        for (var distinto : java.util.List.of(
+                new EntradaCotizacion(
+                        "cot-r23",
+                        e.codigoTarifario(),
+                        e.hecho(),
+                        "ENTREGA_FONDO",
+                        referencia,
+                        bob("6000.01"),
+                        Optional.empty()),
+                new EntradaCotizacion(
+                        "cot-r23",
+                        e.codigoTarifario(),
+                        "OTRO",
+                        "ENTREGA_FONDO",
+                        referencia,
+                        bob("6000.00"),
+                        Optional.empty()),
+                new EntradaCotizacion(
+                        "cot-r23", "OTRO", e.hecho(), "ENTREGA_FONDO", referencia, bob("6000.00"), Optional.empty()),
+                new EntradaCotizacion(
+                        "cot-r23",
+                        e.codigoTarifario(),
+                        e.hecho(),
+                        "ENTREGA_FONDO",
+                        referencia,
+                        bob("6000.00"),
+                        Optional.of(UUID.randomUUID())))) {
+            assertThatThrownBy(() -> transaccion.execute(t -> cotizacionCU.cotizar(distinto, e.ctx())))
+                    .isInstanceOfSatisfying(ErrorDeNegocio.class, x -> {
+                        assertThat(x.codigo().valor()).isEqualTo("AP-CU30-07");
+                        assertThat(x.estadoHttp()).isEqualTo(409);
+                    });
+        }
+        assertThat(contar("SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE referencia_id = ?", referencia))
+                .isEqualTo(1);
+    }
 }

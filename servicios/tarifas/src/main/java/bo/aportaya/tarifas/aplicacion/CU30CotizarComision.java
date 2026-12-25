@@ -2,6 +2,7 @@ package bo.aportaya.tarifas.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -16,9 +17,13 @@ import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -81,9 +86,11 @@ public class CU30CotizarComision {
 
         return datos.conContexto(ctx, dsl -> {
             // Invariante 7: la clave se valida ANTES de escribir.
-            var repetida = cotizaciones.porClave(dsl, entrada.referenciaId(), entrada.claveIdempotencia());
+            var repetida =
+                    cotizaciones.porClave(dsl, ctx.usuarioId(), entrada.referenciaId(), entrada.claveIdempotencia());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
+                exigirElMismoPedido(previa, entrada);
                 return new SalidaCotizacion(
                         previa.id(),
                         previa.montoComision(),
@@ -169,7 +176,9 @@ public class CU30CotizarComision {
                     aJson(desglose),
                     vigencia.validaHasta(),
                     ahora,
-                    entrada.claveIdempotencia());
+                    entrada.claveIdempotencia(),
+                    ctx.usuarioId(),
+                    entrada.huella());
 
             outbox.emitir(
                     dsl,
@@ -192,6 +201,14 @@ public class CU30CotizarComision {
                     vigencia.validaHasta(),
                     true);
         });
+    }
+
+    /** R-TAR-23: nunca se devuelve el precio de otro importe, otro hecho u otro tarifario porque la clave se repitio. */
+    private static void exigirElMismoPedido(CotizacionRepositorio.Cotizacion previa, EntradaCotizacion entrada) {
+        if (!entrada.huella().equals(previa.huellaPedido())) {
+            throw new ConflictoDeEstado(
+                    CodigoError.de(30, 7), "Esa clave de idempotencia ya cotizo otra operacion o otro importe.");
+        }
     }
 
     /** El usuario acepto el numero que se le mostro. Sin esto no hay consentimiento. */
@@ -241,7 +258,29 @@ public class CU30CotizarComision {
             String referenciaTipo,
             UUID referenciaId,
             Dinero montoBase,
-            Optional<UUID> grupoId) {}
+            Optional<UUID> grupoId) {
+
+        /** Lo que hace que dos pedidos sean EL MISMO: si algo de esto cambia, es otra cotizacion. */
+        String huella() {
+            String pedido = String.join(
+                    "|",
+                    "cotizacion-v1",
+                    codigoTarifario,
+                    hechoGenerador,
+                    referenciaTipo,
+                    referenciaId.toString(),
+                    montoBase.monto().stripTrailingZeros().toPlainString(),
+                    montoBase.moneda().name(),
+                    grupoId.map(UUID::toString).orElse(""));
+            try {
+                return HexFormat.of()
+                        .formatHex(
+                                MessageDigest.getInstance("SHA-256").digest(pedido.getBytes(StandardCharsets.UTF_8)));
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
 
     public record SalidaCotizacion(
             UUID cotizacionId,
