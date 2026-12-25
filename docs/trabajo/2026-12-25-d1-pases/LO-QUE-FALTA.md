@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 27
+# Lo que falta aprobar para TEST: 29
 
-Generado el 25/12, 23:22 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 23:39 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -18,6 +18,8 @@ Generado el 25/12, 23:22 UTC, mirado contra GitHub ese día, con las correccione
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
 | 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, con E3 | R1 y R7 | última (72073f7fe); **frena** | La regresión, los vistos, y declarar el freno en el compose. La consulta previa ya está en la guía |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
+| 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R4 | última | Comprobarlo en ejecución |
+| 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3; T2 la prueba | última | Sumar c481a129b, de E5 `-h2`: la app ya lo usa y no está en ninguna unión. Ver QUE-QUEDO-AFUERA.md |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`) |

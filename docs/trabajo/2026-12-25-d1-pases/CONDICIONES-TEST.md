@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:22 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:39 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 66 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 27: 20 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 29: 22 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **140** |
+| **Total** | **142** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -146,6 +146,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
 - **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 72073f7fe; revisan R1 y R7)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
+- **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R4)
+- **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5 -h2 (c481a129b), revisa R3; T2 la prueba)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

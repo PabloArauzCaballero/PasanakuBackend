@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 261: 1 cerrada, 25 preparadas, 235 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 271: 1 cerrada, 25 preparadas, 245 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -270,6 +270,16 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 256 | Los filtros por estado de reportes, alarmas y trabajos usan estados que existen, con prueba | Abierta | No lo reproduje | E6, R6 | Producción |
 | 257 | A los 15 días de mora el caso llega a la bandeja de una persona de cobranza | Abierta | No lo reproduje | E6, R1, R4 | Producción |
 | 258 | El cambio de contraseña, del lado del servidor; entra junto con la 239 | Abierta | No lo reproduje | E17, E4, R5, R4 | TEST |
+| 259 | Auditoría interna no se combina con roles que operan, aprueban o administran accesos | Abierta | No lo reproduje | E13, R6, R4 | Producción |
+| 260 | Los plazos de las inversiones se cumplen solos, antes de reabrirlas | Abierta | No lo reproduje | E11, R1 | Producción |
+| 261 | Efectos de un descargo aceptado, comprobados en ejecución | Abierta | No lo reproduje | E6, R1, R4 | TEST |
+| 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | Abierta | No lo reproduje | E5, R3, T2 | TEST |
+| 263 | Devolución automática de un recargo ya pagado cuando el descargo prospera, y expedientes anulados por error nuestro | Abierta | No lo reproduje | E6, R1, R7 | Producción |
+| 264 | Conciliación del recaudo contra el banco y contra el libro, y una diferencia abierta frena el cierre | Abierta | No lo reproduje | E15, E11, R7, R1 | Producción |
+| 265 | Alarma si un día queda sin cerrar | Abierta | No lo reproduje | E6, R3 | Producción |
+| 266 | Los plazos de cumplimiento avisan antes de vencer y al vencer | Abierta | No lo reproduje | E18, R4 | Producción |
+| 267 | Las tareas programadas del organizador se ejecutan o no se ofrecen | Abierta | No lo reproduje | E6, R2 | Producción |
+| 268 | Quitar a un superusuario pide dos personas y siempre queda uno activo | Abierta | No lo reproduje | E12, R4, R6 | Producción |
 
 ## Fuera de la lista, y también frena
 

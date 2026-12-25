@@ -16,6 +16,8 @@ FILAS = '''
 245 | E2 | R1 | última | En trabajo; no tengo el commit
 250 | E1, con E3 | R1 y R7 | última (72073f7fe); **frena** | La regresión, los vistos, y declarar el freno en el compose. La consulta previa ya está en la guía
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
+261 | E6 | R1 y R4 | última | Comprobarlo en ejecución
+262 | E5 | R3; T2 la prueba | última | Sumar c481a129b, de E5 `-h2`: la app ya lo usa y no está en ninguna unión. Ver QUE-QUEDO-AFUERA.md
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
