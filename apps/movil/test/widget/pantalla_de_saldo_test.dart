@@ -125,12 +125,12 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Las tres acciones del saldo, con **una sola** principal: la fila de cuatro
+        // Las cuatro acciones del saldo, iguales entre sí: la fila de cuatro
         // íconos (incluido «Vales», que nunca tuvo pantalla) se reemplazó por
-        // Aportar/Recargar/Retirar, y «Ver aportes pendientes» pasó a la sección de
+        // Cargar/Pagar/Retirar/Transferir, y «Ver aportes pendientes» pasó a la sección de
         // pasanakus, que es donde vive ese dato.
-        expect(find.text('Aportar'), findsOneWidget);
-        expect(find.text('Recargar'), findsOneWidget);
+        expect(find.text('Transferir'), findsOneWidget);
+        expect(find.text('Cargar'), findsOneWidget);
         expect(find.text('Retirar'), findsOneWidget);
         // Las dos secciones que dan contexto debajo de la cifra.
         expect(find.text('Tus pasanakus'), findsOneWidget);
@@ -165,7 +165,7 @@ void main() {
           conApp(const PantallaDeSaldo(cuentaId: cuenta), dio: dio),
         );
         await asentar(tester);
-        expect(find.text('Recargar'), findsOneWidget);
+        expect(find.text('Cargar'), findsOneWidget);
         expect(
           find.textContaining('Todavía no tenés movimientos'),
           findsOneWidget,

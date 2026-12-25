@@ -122,7 +122,7 @@ void main() {
           find.text('Después de pagar te queda Bs 700,10'),
           findsOneWidget,
         );
-        expect(find.text('Recargar'), findsNothing);
+        expect(find.text('Cargar saldo'), findsNothing);
         expect(_cta(tester).onPressed, isNotNull);
       },
     );

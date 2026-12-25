@@ -1,0 +1,65 @@
+## preparacion
+## P1 · alta + KYC aprobado por backoffice
+  base: verificacion_kyc(estado, revisada_por)=[['APROBADA', 't']] usuario(nivel_kyc/estado)=BASICO/ACTIVO
+==> P1: PASS — [real; buzon y S3 contra doble] alta afc21c23… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+## P2 · creador con KYC aprobado + POST /grupos (CU-20)
+  base: grupo.estado=ABIERTO_A_INSCRIPCION
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo b70b91eb… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+## P3 · participantes se unen hasta >= 75 %
+  base: cupos ocupados/total = 3/4
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+## P4a · inicio del grupo
+  base: periodos=[('1', 'ABIERTO'), ('2', 'PROGRAMADO'), ('3', 'PROGRAMADO')]
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+## P5 · aportes del periodo 1 (CU-21) + duplicado + mayor
+==> P5·apertura: PASS — periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04
+  base: obligaciones (estado, pendiente) = [('PAGADO', '0.00'), ('PAGADO', '0.00'), ('PAGADO', '0.00')]
+  mayor · asientos generados por P5 (numero, origen, glosa, Σdebe, Σhaber):
+    50 | BILLETERA | Recarga de saldo, orden f195bf5e-8950-4a5a-95d7-aff832064c19 | 150.00 | 150.00 | CUADRA
+    51 | PAGO | Aporte cobrado, pago 2ffc3446-dbd0-47d0-b62e-a8d7b131c817 | 100.00 | 100.00 | CUADRA
+    52 | BILLETERA | Recarga de saldo, orden bb17c941-c75a-43ae-aaf3-8a68458e159c | 150.00 | 150.00 | CUADRA
+    53 | BILLETERA | Recarga de saldo, orden a7efc1dd-6cf3-4eb7-96db-fcb7c9c3390e | 150.00 | 150.00 | CUADRA
+    54 | PAGO | Aporte cobrado, pago 4f620654-7b1e-4171-a45b-c8fe4ce2c7cc | 100.00 | 100.00 | CUADRA
+    55 | PAGO | Aporte cobrado, pago d8961377-a0de-4474-b46e-d0be720aebe5 | 100.00 | 100.00 | CUADRA
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422]
+## P4b · sorteo verificable que deja el inicio (P-19)
+  base: turnos=3 · grupo.estado=CONFORMADO · sorteo del detalle=si
+==> P4b·verificacion publica: PASS — verifica=true, ordenCoincide=true
+==> P4b: PASS — el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05
+## P6 · entrega del turno 1 + desembolso
+  base: entrega.estado=ENTREGADA · ordenes de desembolso de la entrega=1
+  mayor · asientos generados por P6 (numero, origen, glosa, Σdebe, Σhaber):
+==> P6·cuenta: PASS — registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01
+==> P6: PASS — manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco]
+## Cuadre del mayor
+==> Cuadre: PASS — descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00
+## P7 · periodo 2: apertura por el trabajo programado real + cuotas por evento + aportes de la cuota 2
+  mayor · asientos generados por P7 (cuota 2) (numero, origen, glosa, Σdebe, Σhaber):
+    56 | BILLETERA | Recarga de saldo, orden 135a391f-481f-4a9b-8692-3758efa787c7 | 100.00 | 100.00 | CUADRA
+    57 | PAGO | Aporte cobrado, pago b64f279b-296b-45ab-916b-556f649dd91e | 100.00 | 100.00 | CUADRA
+    58 | BILLETERA | Recarga de saldo, orden 379fa675-f79d-4c12-9bf4-cc52073f79eb | 100.00 | 100.00 | CUADRA
+    59 | BILLETERA | Recarga de saldo, orden 81281615-f7e7-4171-9387-8d08f19bc3fe | 100.00 | 100.00 | CUADRA
+    60 | PAGO | Aporte cobrado, pago 10986263-1f44-4020-af4e-b5d3fe4cbbd9 | 100.00 | 100.00 | CUADRA
+    61 | PAGO | Aporte cobrado, pago ef954500-f4bf-4bb7-9ec4-e6906c504b0b | 100.00 | 100.00 | CUADRA
+==> P7·periodo 2: PASS — periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas 3, generaciones 1; 3/3 cuota 2 PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos cuadran; cobrado 2.1.02 periodo 2=300.00 == esperado 300.00; invalido periodo 3 PROGRAMADO -> 422 AP-CU21-04 [CONTRA DOBLE solo del reloj: calendario corrido entero]
+## P8 · los turnos 2 y 3, y el cierre del ciclo
+==> P8·ya cobro: PASS — turno 1 COBRADO; retiro -> 422 AP-CU65-02 {'monto': '100.00', 'moneda': 'BOB'}; participante ACTIVO
+  entregas de los turnos 2 y 3: ['ENTREGADA', 'ENTREGADA']; turnos=[['1', 'COBRADO'], ['2', 'COBRADO'], ['3', 'COBRADO']]; periodos=[['1', 'LIQUIDADO'], ['2', 'LIQUIDADO'], ['3', 'LIQUIDADO']]; grupo=FINALIZADO; ciclo_cerrado=1
+==> P8·ciclo: PASS — entregas ['ENTREGADA', 'ENTREGADA']; turnos ['COBRADO', 'COBRADO', 'COBRADO']; periodos ['LIQUIDADO', 'LIQUIDADO', 'LIQUIDADO']; grupo FINALIZADO; ciclo_cerrado=1
+## tabla paso -> veredicto
+| P1 | PASS | [real; buzon y S3 contra doble] alta afc21c23… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver |
+| P2 | PASS | [real; la persona viene de P1] creador con KYC aprobado, grupo b70b91eb… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400 |
+| P3 | PASS | [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16 |
+| P4a | PASS | CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05 |
+| P5·apertura | PASS | periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04 |
+| P5 | PASS | [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422] |
+| P4b·verificacion publica | PASS | verifica=true, ordenCoincide=true |
+| P4b | PASS | el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05 |
+| P6·cuenta | PASS | registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01 |
+| P6 | PASS | manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco] |
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P7·periodo 2 | PASS | periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas 3, generaciones 1; 3/3 cuota 2 PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos cuadran; cobrado 2.1.02 periodo 2=300.00 == esperado 300.00; invalido periodo 3 PROGRAMADO -> 422 AP-CU21-04 [CONTRA DOBLE solo del reloj: calendario corrido entero] |
+| P8·ya cobro | PASS | turno 1 COBRADO; retiro -> 422 AP-CU65-02 {'monto': '100.00', 'moneda': 'BOB'}; participante ACTIVO |
+| P8·ciclo | PASS | entregas ['ENTREGADA', 'ENTREGADA']; turnos ['COBRADO', 'COBRADO', 'COBRADO']; periodos ['LIQUIDADO', 'LIQUIDADO', 'LIQUIDADO']; grupo FINALIZADO; ciclo_cerrado=1 |
+RESULTADO: coincide con lo esperado (fallos conocidos: )
+fin 0

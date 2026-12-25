@@ -23,6 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
  * con {@code GREATEST} en la escritura (R-CHT-04) y deja en el feed, en la misma transaccion y con su outbox
  * {@code conversaciones.evento_publicado}, un {@code ENTREGADO} si avanzo la entrega y un {@code VISTO} si avanzo la
  * lectura y nadie apago el visto (C3). Sin contenido de mensajes en los eventos.
+ *
+ * <p>Las politicas de fila de {@code participante_conversacion} y {@code preferencia_chat} solo dejan pasar al sistema:
+ * primero se comprueba que quien marca es parte de esa conversacion y recien despues se escribe como sistema, solo su fila.
  */
 @Service
 public class CU153MarcarLectura implements LecturaEnVivo {
@@ -59,22 +62,24 @@ public class CU153MarcarLectura implements LecturaEnVivo {
 
     private Resultado aplicar(ContextoSesion ctx, UUID conversacionId, long hasta) {
         Lado lado = autorizacion.ladoDe(ctx.usuarioId(), conversacionId).orElseThrow(ConversacionNoVisible::new);
-        return datos.conContexto(ctx, dsl -> {
-            long ultima = lecturas.bloquear(dsl, conversacionId).orElseThrow(ConversacionNoVisible::new);
-            if (hasta < 0 || hasta > ultima) {
-                throw new ErrorDeNegocio(FUERA_DE_RANGO, "La secuencia esta fuera de la conversacion");
-            }
-            Avance avance = lecturas.avanzar(dsl, conversacionId, ctx.usuarioId(), lado.name(), hasta);
-            List<Long> versiones = new ArrayList<>();
-            String datosDelEvento = "{\"lado\":\"" + lado.name() + "\",\"hastaSecuencia\":" + hasta + "}";
-            if (avance.entregada() > avance.entregadaAntes()) {
-                versiones.add(publicar(dsl, ctx, conversacionId, "ENTREGADO", datosDelEvento));
-            }
-            if (avance.leida() > avance.leidaAntes() && !lecturas.vistoApagado(dsl, conversacionId)) {
-                versiones.add(publicar(dsl, ctx, conversacionId, "VISTO", datosDelEvento));
-            }
-            return new Resultado(new Posicion(conversacionId, avance.entregada(), avance.leida()), versiones);
-        });
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    long ultima = lecturas.bloquear(dsl, conversacionId).orElseThrow(ConversacionNoVisible::new);
+                    if (hasta < 0 || hasta > ultima) {
+                        throw new ErrorDeNegocio(FUERA_DE_RANGO, "La secuencia esta fuera de la conversacion");
+                    }
+                    Avance avance = lecturas.avanzar(dsl, conversacionId, ctx.usuarioId(), lado.name(), hasta);
+                    List<Long> versiones = new ArrayList<>();
+                    String datosDelEvento = "{\"lado\":\"" + lado.name() + "\",\"hastaSecuencia\":" + hasta + "}";
+                    if (avance.entregada() > avance.entregadaAntes()) {
+                        versiones.add(publicar(dsl, ctx, conversacionId, "ENTREGADO", datosDelEvento));
+                    }
+                    if (avance.leida() > avance.leidaAntes() && !lecturas.vistoApagado(dsl, conversacionId)) {
+                        versiones.add(publicar(dsl, ctx, conversacionId, "VISTO", datosDelEvento));
+                    }
+                    return new Resultado(new Posicion(conversacionId, avance.entregada(), avance.leida()), versiones);
+                }));
     }
 
     private long publicar(
