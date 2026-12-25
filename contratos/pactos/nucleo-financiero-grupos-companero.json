@@ -1,0 +1,29 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "Condicion 159 (CU-12). Antes de transferir, nucleo-financiero le pregunta a grupos, con el token de la persona que envia, a que companero apunta un nombre visible o una participacion elegida de la lista. El consumidor es HechosPorHttp (HechosPorHttpAliasTest, CU12TransferenciaConfirmadaTest); el productor lo cubren GruposPostulacionWebTest (HTTP, permiso y 400) y CompaneroParaTransferirRepositorioTest (PostgreSQL real con svc_grupos).",
+  "identidades": {
+    "PERSONA": "Authorization: Bearer <token de quien envia>, con BILLETERA_OPERAR; la politica de fila de grupos decide a quien ve"
+  },
+  "interacciones": [
+    {
+      "id": "una",
+      "peticion": { "metodo": "POST", "ruta": "/grupos/participantes/companero", "identidad": "PERSONA", "cuerpo": { "participanteId": "d1590000-0000-4000-8000-000000000001" } },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "resultado": "UNA", "usuarioId": "d1590000-0000-4000-8000-000000000002", "nombreEnElGrupo": "Ana", "grupoNombre": "Los lunes" }
+      }
+    },
+    {
+      "id": "varias",
+      "peticion": { "metodo": "POST", "ruta": "/grupos/participantes/companero", "identidad": "PERSONA", "cuerpo": { "alias": "Ana" } },
+      "respuesta": { "estado": 200, "ejemplo": { "resultado": "VARIAS" }, "consecuencia": "no se mueve nada: 422 AP-CU12-20" }
+    },
+    {
+      "id": "ninguna",
+      "peticion": { "metodo": "POST", "ruta": "/grupos/participantes/companero", "identidad": "PERSONA", "cuerpo": { "alias": "Nadie" } },
+      "respuesta": { "estado": 200, "ejemplo": { "resultado": "NINGUNA" }, "consecuencia": "no se mueve nada: 422 AP-CU12-02" }
+    }
+  ]
+}

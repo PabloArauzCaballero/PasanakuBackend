@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /** CU-12 · transferir entre personas pide siempre segundo factor. Por HTTP, con el rol real y el validador real. */
 class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
 
-    private static final String ALIAS = "/grupos/participantes/resolver-alias";
+    private static final String COMPANERO = "/grupos/participantes/companero";
 
     private UUID suBilletera;
 
@@ -30,7 +30,7 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
     }
 
     private void aliasDe(UUID quien) {
-        otros.contesta(ALIAS, 200, "{\"existe\":true,\"usuarioId\":\"" + quien + "\"}");
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"UNA\",\"usuarioId\":\"" + quien + "\"}");
     }
 
     private Http transferir(String monto, UUID clave, String evidencia) {
@@ -137,7 +137,7 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
         assertThat(saldos(billeteraIntrusa)).isEqualTo("0.00/0.00");
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
-        otros.contesta(ALIAS, 404, "{}");
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"NINGUNA\"}");
         assertThat(enviar(
                                 persona,
                                 post("/billetera/transferencias/destino"),
@@ -145,6 +145,42 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
                                 "{\"tipo\":\"ALIAS\",\"valor\":\"nadie\"}")
                         .codigo())
                 .isEqualTo("AP-CU12-02");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · con dos personas de ese nombre no se le manda a ninguna; elegida de la lista, se ve quien es y en que grupo")
+    void nombreRepetido() {
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"VARIAS\"}");
+        assertThat(aQuien("ALIAS", "Ana").codigo()).isEqualTo("AP-CU12-20");
+        assertThat(transferir("40.00", UUID.randomUUID(), "cualquiera").codigo())
+                .isEqualTo("AP-CU12-20");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+
+        UUID elegida = fixtura.usuario();
+        fixtura.billetera(elegida, "ESTANDAR", BigDecimal.ZERO);
+        otros.contesta(
+                COMPANERO,
+                200,
+                "{\"resultado\":\"UNA\",\"usuarioId\":\"" + elegida
+                        + "\",\"nombreEnElGrupo\":\"Ana\",\"grupoNombre\":\"Los lunes\"}");
+        var destino = aQuien("PARTICIPANTE", UUID.randomUUID().toString());
+        assertThat(destino.estado()).as(destino.crudo()).isEqualTo(200);
+        assertThat(destino.json().path("nombreEnElGrupo").asText()).isEqualTo("Ana");
+        assertThat(destino.json().path("grupoNombre").asText()).isEqualTo("Los lunes");
+        assertThat(destino.crudo()).doesNotContain(elegida.toString());
+
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"NINGUNA\"}");
+        assertThat(aQuien("PARTICIPANTE", UUID.randomUUID().toString()).codigo())
+                .isEqualTo("AP-CU12-02");
+    }
+
+    private Http aQuien(String tipo, String valor) {
+        return enviar(
+                persona,
+                post("/billetera/transferencias/destino"),
+                null,
+                "{\"tipo\":\"%s\",\"valor\":\"%s\"}".formatted(tipo, valor));
     }
 
     @Test

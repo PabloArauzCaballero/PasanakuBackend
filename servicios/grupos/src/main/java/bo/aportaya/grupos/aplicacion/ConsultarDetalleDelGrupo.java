@@ -154,7 +154,22 @@ public class ConsultarDetalleDelGrupo {
             String estado,
             boolean esOrganizador,
             boolean soyYo,
-            Integer turno) {
+            Integer turno,
+            UUID participanteId) {
+        /** Sin la participacion: no se le puede transferir desde la lista. */
+        @SuppressWarnings("checkstyle:ParameterNumber")
+        public Integrante(
+                int numero,
+                UUID cupoId,
+                UUID usuarioId,
+                String nombre,
+                String estado,
+                boolean esOrganizador,
+                boolean soyYo,
+                Integer turno) {
+            this(numero, cupoId, usuarioId, nombre, estado, esOrganizador, soyYo, turno, null);
+        }
+
         public Integrante(
                 int numero,
                 UUID cupoId,

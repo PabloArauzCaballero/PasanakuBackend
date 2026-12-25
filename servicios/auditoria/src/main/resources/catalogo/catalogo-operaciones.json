@@ -33044,6 +33044,139 @@
     }
   },
   {
+    "id": "grupos-identificarCompanero",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/grupos/participantes/companero",
+    "operationId": "identificarCompanero",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "A que companero de grupo se le quiere transferir, y como figura en el grupo que comparten",
+    "explicacionNegocio": "La pregunta `nucleo-financiero` con el token de quien envia, por el nombre visible (`alias`) o por la participacion elegida en la lista del grupo (`participanteId`): exactamente uno de los dos. Solo companeros ACTIVOS de un grupo en comun, nunca uno mismo. `VARIAS` es mas de una persona con ese nombre: no se elige ninguna. Lo que no existe, no esta activo o es de un grupo ajeno contesta lo mismo, `NINGUNA`. El nombre y el grupo son los que quien pregunta ya ve en la app.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `identificarCompanero`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `grupo` al invocar `identificarCompanero`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "participante",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `participante` al invocar `identificarCompanero`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaIdentificarCompanero",
+      "campos": [
+        {
+          "nombre": "alias",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo alias de la operación"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo participanteId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CompaneroIdentificado",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: UNA, NINGUNA, VARIAS",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo nombreEnElGrupo de la operación"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "Campo grupoNombre de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "alias": "Ejemplo de texto",
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "resultado": "UNA",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El resultado, tambien cuando no hay nadie",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Ninguno de los dos datos, o los dos (AP-VAL-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-resolverAlias",
     "servicio": "grupos",
     "metodo": "GET",
@@ -57851,7 +57984,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "A quien va una transferencia, antes de confirmarla",
-    "explicacionNegocio": "No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias, el grupo o el companero elegido (PARTICIPANTE, con el `participanteId` del detalle del grupo) a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL. Una participacion inexistente, no activa, propia o de un grupo ajeno es AP-CU12-02, sin distinguirlas.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -57899,7 +58032,7 @@
           "nombre": "tipo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
+          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO, PARTICIPANTE",
           "descripcion": "Campo tipo de la operación"
         },
         {
@@ -57927,6 +58060,26 @@
           "requerido": false,
           "validacion": "Máx: 20",
           "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "El grupo que comparten"
         }
       ]
     },
@@ -57936,7 +58089,9 @@
     },
     "payloadRespuesta": {
       "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "destinatario": "Ejemplo de texto"
+      "destinatario": "Ejemplo de texto",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
     },
     "decisiones": [
       {
@@ -58052,6 +58207,26 @@
           "requerido": false,
           "validacion": "Máx: 20",
           "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "El grupo que comparten"
         }
       ]
     },
@@ -58061,7 +58236,9 @@
     },
     "payloadRespuesta": {
       "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "destinatario": "Ejemplo de texto"
+      "destinatario": "Ejemplo de texto",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
     },
     "decisiones": [
       {
@@ -59735,6 +59912,12 @@
         "codigo": "AP-CU12-03",
         "http": null,
         "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-02",
+        "http": null,
+        "condicion": "DESTINO_INEXISTENTE · AP-CU12-20 ALIAS_AMBIGUO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

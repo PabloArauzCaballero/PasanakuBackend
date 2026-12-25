@@ -5,6 +5,7 @@ import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
+import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -30,6 +31,7 @@ public class Consultas {
     private final ConsultasRepositorio consultas;
     private final TurnoRepositorio turnos = new TurnoRepositorio();
     private final CalendarioDeAportesRepositorio calendarios;
+    private final CompaneroRepositorio companeros = new CompaneroRepositorio();
 
     public Consultas(Datos datos, ConsultasRepositorio consultas, CalendarioDeAportesRepositorio calendarios) {
         this.datos = datos;
@@ -67,6 +69,13 @@ public class Consultas {
                     "Hay mas de una persona con ese alias: no se puede elegir el destino.");
         }
         return usuarios.stream().findFirst();
+    }
+
+    /** CU-12 (condicion 159): cero, una o mas de una persona. Nunca elige entre varias. */
+    @Transactional(readOnly = true)
+    public java.util.List<bo.aportaya.grupos.dominio.Companero> companeros(
+            Optional<String> alias, Optional<UUID> participante, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> companeros.companeros(dsl, ctx.usuarioId(), alias, participante));
     }
 
     @Transactional(readOnly = true)

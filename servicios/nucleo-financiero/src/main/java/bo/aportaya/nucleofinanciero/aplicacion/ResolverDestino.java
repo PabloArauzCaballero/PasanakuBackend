@@ -1,7 +1,11 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.ComoSeLoElige;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.Cuantas;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -30,16 +34,34 @@ public class ResolverDestino {
     }
 
     /**
-     * La cuenta a la que apunta el destino, o vacio si no apunta a ninguna.
+     * La cuenta a la que apunta el destino, o vacio si no apunta a ninguna. Con mas de una persona de ese nombre no se elige:
+     * AP-CU12-20, siempre antes de mover nada.
      *
-     * @param tipo {@code ALIAS} o {@code GRUPO}, tal como lo declara el contrato.
+     * @param tipo {@code ALIAS}, {@code PARTICIPANTE} o {@code GRUPO}, tal como lo declara el contrato.
      */
-    public Optional<UUID> cuenta(String tipo, String valor, ContextoSesion ctx) {
+    public Optional<Resuelto> resolver(String tipo, String valor, ContextoSesion ctx) {
         if ("GRUPO".equals(tipo)) {
-            return identificador(valor).flatMap(grupoId -> cuentas.deGrupo(grupoId, ctx));
+            return identificador(valor)
+                    .flatMap(grupoId -> cuentas.deGrupo(grupoId, ctx))
+                    .map(cuenta -> new Resuelto(cuenta, Optional.empty(), Optional.empty()));
         }
-        return afuera.usuarioDelAlias(valor).flatMap(usuario -> cuentas.deUsuario(usuario, ctx));
+        boolean porParticipacion = "PARTICIPANTE".equals(tipo);
+        if (porParticipacion && identificador(valor).isEmpty()) {
+            return Optional.empty();
+        }
+        var companero = afuera.companero(porParticipacion ? ComoSeLoElige.PARTICIPANTE : ComoSeLoElige.ALIAS, valor);
+        if (companero.cuantas() == Cuantas.VARIAS) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(12, 20), "Hay más de una persona con ese nombre: elegila de la lista del grupo.");
+        }
+        return companero
+                .usuario()
+                .flatMap(usuario -> cuentas.deUsuario(usuario, ctx))
+                .map(cuenta -> new Resuelto(cuenta, companero.nombreEnElGrupo(), companero.grupo()));
     }
+
+    /** @param nombreEnElGrupo como figura la persona en el grupo que comparten; vacio si es un grupo o no se supo. */
+    public record Resuelto(UUID cuenta, Optional<String> nombreEnElGrupo, Optional<String> grupo) {}
 
     private static Optional<UUID> identificador(String valor) {
         try {

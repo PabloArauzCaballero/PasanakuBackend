@@ -3,6 +3,7 @@ package bo.aportaya.grupos.web;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
+import bo.aportaya.grupos.web.generado.modelo.CompaneroIdentificado;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelTurno;
@@ -56,6 +57,30 @@ class RespuestasAOtrosServicios {
         var respuesta = new AliasResuelto();
         respuesta.setExiste(usuario.isPresent());
         usuario.ifPresent(respuesta::setUsuarioId);
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** CU-12 (condicion 159): el companero a quien se le quiere transferir. El contrato exige uno solo de los dos datos. */
+    ResponseEntity<CompaneroIdentificado> identificarCompanero(String alias, UUID participanteId, ContextoSesion ctx) {
+        if ((alias == null) == (participanteId == null)) {
+            throw new jakarta.validation.ConstraintViolationException(
+                    "alias o participanteId: exactamente uno", java.util.Set.of());
+        }
+        var companeros = consultas.companeros(
+                java.util.Optional.ofNullable(alias), java.util.Optional.ofNullable(participanteId), ctx);
+        var respuesta = new CompaneroIdentificado();
+        respuesta.setResultado(
+                switch (companeros.size()) {
+                    case 0 -> CompaneroIdentificado.ResultadoEnum.NINGUNA;
+                    case 1 -> CompaneroIdentificado.ResultadoEnum.UNA;
+                    default -> CompaneroIdentificado.ResultadoEnum.VARIAS;
+                });
+        if (companeros.size() == 1) {
+            var uno = companeros.getFirst();
+            respuesta.setUsuarioId(uno.usuarioId());
+            respuesta.setNombreEnElGrupo(uno.nombreEnElGrupo());
+            respuesta.setGrupoNombre(uno.grupo());
+        }
         return ResponseEntity.ok(respuesta);
     }
 
