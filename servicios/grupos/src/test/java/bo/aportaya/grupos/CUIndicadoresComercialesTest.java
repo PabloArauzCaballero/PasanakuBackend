@@ -185,6 +185,26 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
                 .isZero();
     }
 
+    @Test
+    @DisplayName(
+            "volumen: un grupo iniciado que sigue en CONFORMADO cuenta a sus personas; uno completo que no empezó, no")
+    void unGrupoIniciadoCuentaASusPersonas() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        fixtura.periodo(grupo, 1, new java.math.BigDecimal("300.00"));
+        transicion(grupo, "ABIERTO_A_INSCRIPCION", "CONFORMADO", d);
+        dslFixtura.execute("UPDATE grupos.periodo SET estado = 'PROGRAMADO' WHERE grupo_id = ?", grupo);
+        assertThat(volumen(d.minusDays(5), d)).as("completo, sin empezar").isZero();
+
+        dslFixtura.execute("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE grupo_id = ?", grupo);
+
+        assertThat(volumen(d.minusDays(5), d)).isEqualTo(3);
+        assertThat(volumen(d.plusDays(1), d.plusDays(20)))
+                .as("ya estaba en el total anterior")
+                .isZero();
+    }
+
     private long volumen(LocalDate desde, LocalDate hasta) {
         return leer(x -> personas.delVolumenComprometido(x, desde, hasta, "BOB"))
                 .total();

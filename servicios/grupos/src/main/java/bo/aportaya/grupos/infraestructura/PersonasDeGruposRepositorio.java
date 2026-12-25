@@ -68,7 +68,13 @@ public class PersonasDeGruposRepositorio {
                 comprometen(dsl, desde, hasta, moneda), comprometen(dsl, LocalDate.EPOCH, hasta, moneda));
     }
 
-    /** Con {@code despuesDe} en el origen entran todas, tambien las de un grupo sin historial. */
+    /**
+     * Los mismos grupos que suma {@link IndicadoresComercialesRepositorio#volumenComprometido}, o el conteo hablaria de otra gente.
+     * Arrancan al pasar a {@code CONFORMADO} (CU-69), en la transaccion que abre el periodo 1. En uno viejo, que se conformaba al
+     * completarse las firmas, esa fecha es anterior: cuenta menos personas que entraron, y oculta de mas.
+     *
+     * <p>Con {@code despuesDe} en el origen entran todas, tambien las de un grupo sin historial.
+     */
     private static PersonasDetras comprometen(DSLContext dsl, LocalDate despuesDe, LocalDate hasta, String moneda) {
         return PersonasDetras.deImportes(
                 dsl,
@@ -80,11 +86,12 @@ public class PersonasDeGruposRepositorio {
                           FROM grupos.participante p JOIN grupos.grupo g ON g.id = p.grupo_id
                           JOIN LATERAL (SELECT COALESCE(min(h.fecha_hora), 'epoch'::timestamptz + interval '2 days') AS cuando
                                           FROM grupos.historial_estado_grupo h
-                                         WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
-                         WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
+                                         WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('CONFORMADO', 'EN_CURSO', 'ACTIVO')) a ON true
+                         WHERE %s AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
                            AND (a.cuando AT TIME ZONE 'America/La_Paz')::date > ?
                            AND (a.cuando AT TIME ZONE 'America/La_Paz')::date <= ?
-                        """,
+                        """
+                                .formatted(GrupoEnMarcha.EN_CURSO),
                         moneda,
                         despuesDe,
                         hasta));
