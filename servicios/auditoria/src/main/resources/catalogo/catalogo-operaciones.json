@@ -26775,8 +26775,8 @@
     "operationId": "aprobarReemplazo",
     "modulo": "garantia",
     "cu": null,
-    "proposito": "Aprobar el reemplazo — lo decide el grupo",
-    "explicacionNegocio": "Aprobar el reemplazo — lo decide el grupo",
+    "proposito": "Aprobar el reemplazo — otra persona, de la plataforma",
+    "explicacionNegocio": "6.0.0 (INCOMPATIBLE): exige RIESGOS_GESTIONAR; quien organiza el grupo ya no puede aprobar. Tiene que ser alguien que no lo propuso (AP-CU66-08), y el incumplimiento seguir firme (AP-CU66-07). Queda quien aprobo y cuando.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `aprobarReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -26841,19 +26841,13 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta, no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.",
+        "condicion": "El reemplazo no existe (AP-CU66-05)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "`grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada cambio; es reintentable (cabecera Retry-After).",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26874,8 +26868,8 @@
     "operationId": "ejecutarReemplazo",
     "modulo": "garantia",
     "cu": null,
-    "proposito": "Ejecutar el reemplazo aprobado",
-    "explicacionNegocio": "Ejecutar el reemplazo aprobado",
+    "proposito": "Ejecutar el reemplazo aprobado (APAGADO por omision, AP-CU66-09)",
+    "explicacionNegocio": "Ejecutar el reemplazo aprobado (APAGADO por omision, AP-CU66-09)",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `ejecutarReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -27004,6 +26998,295 @@
     }
   },
   {
+    "id": "garantia-listarGruposTrabados",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/garantia/grupos-trabados",
+    "operationId": "listarGruposTrabados",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Los grupos con alguien que no paga, del que lleva mas tiempo trabado al mas reciente",
+    "explicacionNegocio": "Solo lectura. Exige PARTICIPANTES_LEER. Un grupo por fila, con sus expedientes abiertos por falta de pago y si cada uno ya esta firme. No dice quien es la persona. Deja una fila de rastro por persona.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarGruposTrabados`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarGruposTrabados",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeGruposTrabados",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        },
+        {
+          "nombre": "accionesHabilitadas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false = ejecutar un reemplazo y disolver estan apagados"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1,
+      "accionesHabilitadas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de grupos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso PARTICIPANTES_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-verVistaPreviaDeDisolucion",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/garantia/grupos/{grupoId}/disolucion/vista-previa",
+    "operationId": "verVistaPreviaDeDisolucion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Cuanto recibiria o deberia cada integrante si el grupo se disolviera hoy; no guarda nada",
+    "explicacionNegocio": "Exige BILLETERA_VER_TERCEROS. Las cifras las dan sus duenos (aportes, entregas y el mayor) y el reparto es el mismo de la disolucion. Deja una fila de rastro por integrante.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `verVistaPreviaDeDisolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "disolucion_anticipada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `disolucion_anticipada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verVistaPreviaDeDisolucion",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaPreviaDeDisolucion",
+      "campos": [
+        {
+          "nombre": "masaARepartir",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo masaARepartir de la operación"
+        },
+        {
+          "nombre": "totalADevolver",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo totalADevolver de la operación"
+        },
+        {
+          "nombre": "totalACobrar",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo totalACobrar de la operación"
+        },
+        {
+          "nombre": "liquidaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo liquidaciones de la operación"
+        },
+        {
+          "nombre": "alcanza",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que hay mas lo que deben cubre lo que hay que devolver"
+        },
+        {
+          "nombre": "alcanzaConLoQueHay",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que hay hoy ya alcanza"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "masaARepartir": {
+        "monto": {},
+        "moneda": {}
+      },
+      "totalADevolver": {
+        "monto": {},
+        "moneda": {}
+      },
+      "totalACobrar": {
+        "monto": {},
+        "moneda": {}
+      },
+      "liquidaciones": [
+        {}
+      ],
+      "alcanza": true,
+      "alcanzaConLoQueHay": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El reparto calculado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso BILLETERA_VER_TERCEROS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un dueno de las cifras no respondio (AP-CU67-05) o no se sabe de quien es una (AP-CU67-08)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-iniciarDisolucion",
     "servicio": "garantia",
     "metodo": "POST",
@@ -27011,7 +27294,7 @@
     "operationId": "iniciarDisolucion",
     "modulo": "garantia",
     "cu": null,
-    "proposito": "Calcular la disolucion anticipada del grupo",
+    "proposito": "Calcular la disolucion anticipada del grupo (APAGADO por omision, AP-CU67-07)",
     "explicacionNegocio": "Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `iniciarDisolucion`.",
     "permiso": "REQUIERE_SESION",
@@ -27185,7 +27468,7 @@
     "operationId": "cerrarDisolucion",
     "modulo": "garantia",
     "cu": null,
-    "proposito": "Cerrar la disolucion",
+    "proposito": "Cerrar la disolucion (APAGADO por omision, AP-CU67-07)",
     "explicacionNegocio": "La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `cerrarDisolucion`.",
     "permiso": "REQUIERE_SESION",

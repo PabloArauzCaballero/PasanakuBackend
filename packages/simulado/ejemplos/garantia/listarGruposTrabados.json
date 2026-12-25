@@ -1,0 +1,95 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarGruposTrabados",
+  "metodo": "get",
+  "ruta": "/garantia/grupos-trabados",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "grupoId": "da1c1fa0-f77d-41a8-8d61-3e08d1994148",
+            "desde": "2026-01-15T10:30:00Z",
+            "atrasos": [
+              {
+                "expedienteId": "192ca893-4c3a-43d3-8516-fb406566fc66",
+                "codigo": "codigo",
+                "estado": "estado",
+                "situacion": "EN_PLAZO_DE_DESCARGO",
+                "diasDeAtraso": 0,
+                "monto": {
+                  "monto": "4.44",
+                  "moneda": "BOB"
+                },
+                "frenaLaEntrega": true,
+                "limiteDeDescargo": "2026-01-15T10:30:00Z",
+                "reemplazo": {
+                  "reemplazoId": "16ce7a76-88eb-4f60-8e25-f5169fba09d6",
+                  "estado": "BUSCANDO"
+                }
+              }
+            ]
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1,
+        "accionesHabilitadas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0,
+        "accionesHabilitadas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "grupoId": "da1c1fa0-f77d-41a8-8d61-3e08d1994148",
+            "desde": "2026-01-15T10:30:00Z",
+            "atrasos": [
+              {
+                "expedienteId": "192ca893-4c3a-43d3-8516-fb406566fc66",
+                "codigo": "codigo",
+                "estado": "estado",
+                "situacion": "EN_PLAZO_DE_DESCARGO",
+                "diasDeAtraso": 0,
+                "monto": {
+                  "monto": "4.44",
+                  "moneda": "BOB"
+                },
+                "frenaLaEntrega": true,
+                "limiteDeDescargo": "2026-01-15T10:30:00Z",
+                "reemplazo": {
+                  "reemplazoId": "16ce7a76-88eb-4f60-8e25-f5169fba09d6",
+                  "estado": "BUSCANDO"
+                }
+              }
+            ]
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1,
+        "accionesHabilitadas": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU66-01",
+        "mensaje": "Incumplimiento no firme",
+        "detalle": {},
+        "trazaId": "traza-listarGruposTrabados-rechazo"
+      }
+    }
+  }
+}

@@ -216,7 +216,7 @@ class GarantiaControllerWebTest {
             when(cu66.aprobar(eq(REEMPLAZO), any())).thenReturn(true);
 
             mvc.perform(post("/garantia/reemplazos/{id}/aprobacion", REEMPLAZO)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                            .with(Sesiones.como("RESPONSABLE_RIESGOS", "RIESGOS_GESTIONAR")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.aprobado").value(true));
         }

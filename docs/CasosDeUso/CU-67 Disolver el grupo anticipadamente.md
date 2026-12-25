@@ -56,6 +56,10 @@ normas: [Consumidor financiero, contabilidad]
 6. Las deudas que no se pudieron compensar siguen vivas: pasan a
    [[gestion_cobranza]] y, si corresponde, a [[castigo_deuda]] con autorización.
 
+> **Estado (2026-12-25, garantia 6.0.0).** Iniciar, cerrar y atender el acuerdo del grupo están **apagados** (`AP-CU67-07`): el paso 4
+> todavía no le paga a nadie. Un acuerdo votado no se pierde: queda en la cola muerta hasta que se prenda. Sí se puede ver cuánto
+> recibiría cada integrante, sin guardar nada (`verVistaPreviaDeDisolucion`).
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -101,6 +105,8 @@ export const ErroresCU67 = {
   GRUPO_YA_DISUELTO:       'AP-CU67-04',
   GRUPO_NO_ADMINISTRADO:   'AP-CU67-05',  // 404: el grupo no es de quien llama, o la disolucion no existe
   GRUPOS_NO_RESPONDE:      'AP-CU67-06',  // 503: no se pudo confirmar quien administra el grupo
+  DISOLUCION_APAGADA:      'AP-CU67-07',
+  TITULAR_SIN_CONFIRMAR:   'AP-CU67-08',  // 503: no se sabe de quien es una cifra
 } as const
 ```
 
@@ -112,6 +118,9 @@ export const ErroresCU67 = {
 | `GRUPO_YA_DISUELTO` | Reintento sobre un grupo cerrado; se devuelve la liquidación existente |
 | `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo, o la disolución no existe: misma respuesta (BOLA) |
 | `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
+
+| `DISOLUCION_APAGADA` | Iniciar o cerrar con el interruptor apagado: no se pregunta ni se guarda nada |
+| `TITULAR_SIN_CONFIRMAR` | 503. La vista previa no se muestra si no se sabe de quién es una parte |
 
 ## Descomposición atómica
 

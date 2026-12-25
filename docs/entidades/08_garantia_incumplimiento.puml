@@ -678,6 +678,10 @@ package "Continuidad del Grupo" {
     - deudaRetenidaPorSaliente: Decimal
     - conservaOrdenDeTurno: Boolean
     - acuerdoGrupoId: UUID
+    - propuestoPor: UUID
+    - aprobadoPor: UUID
+    - aprobadoEn: DateTime
+    - ejecutadoPor: UUID
     - estado: String <<BUSCANDO | PROPUESTO | APROBADO | EJECUTADO | FALLIDO>>
     - fecha: DateTime
     --
@@ -1263,6 +1267,10 @@ entity "reemplazo_participante" as reemp {
   conserva_orden_de_turno : BOOLEAN
   estado : VARCHAR(15) <<CK>>
   fecha : TIMESTAMPTZ
+  # propuesto_por : UUID <<FK, NULL, M1>>
+  # aprobado_por : UUID <<FK, NULL, M1>>
+  aprobado_en : TIMESTAMPTZ <<NULL>>
+  # ejecutado_por : UUID <<FK, NULL, M1>>
 }
 
 entity "candidato_reemplazo" as candid {

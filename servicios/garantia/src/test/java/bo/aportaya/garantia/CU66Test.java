@@ -32,6 +32,10 @@ class CU66Test extends BaseDeGarantia {
         return UUID.randomUUID().toString().substring(0, 8);
     }
 
+    private ContextoSesion otraPersona() {
+        return ComoElServicio.operador(contextoDe(fixtura.usuario()));
+    }
+
     private record Caso(
             UUID usuario, FixturaDeGarantia.Escenario escenario, UUID expedienteId, ContextoSesion gestor) {}
 
@@ -71,13 +75,15 @@ class CU66Test extends BaseDeGarantia {
             "Dado un incumplimiento firme con acuerdo de expulsión aprobado · Cuando se elige un candidato elegible · Entonces el cupo cambia de titular conservando su turno · Y el saliente queda EXPULSADO con su deuda intacta")
     void criterio1() {
         Caso c = caso("1000.00");
+        ContextoSesion riesgos = otraPersona();
+        ContextoSesion ejecutor = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
 
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
-        transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), c.gestor()));
-        transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), c.gestor()));
+        transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos));
+        transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), ejecutor));
 
         assertThat(contar(
                         """
@@ -102,6 +108,7 @@ class CU66Test extends BaseDeGarantia {
             "Dado un moroso que paga antes de que se elija candidato · Cuando corre el proceso · Entonces el reemplazo se cancela con MOROSO_REGULARIZADO")
     void criterio2() {
         Caso c = caso("1000.00");
+        ContextoSesion ejecutor = otraPersona();
 
         // Sin candidato todavia: el reemplazo queda BUSCANDO.
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
@@ -111,7 +118,7 @@ class CU66Test extends BaseDeGarantia {
         // Si el moroso paga, el reemplazo no llega a EJECUTADO: no se aprueba, y
         // ejecutar sin aprobacion se rechaza. Expulsar a alguien que ya se puso al dia
         // es el peor error posible en este flujo.
-        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), c.gestor())))
+        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), ejecutor)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no estaba aprobado");
         assertThat(contar(
@@ -151,14 +158,16 @@ class CU66Test extends BaseDeGarantia {
         // Ejecutar dos veces el mismo reemplazo: el segundo no vuelve a ejecutarlo. El
         // WHERE sobre el estado es la barrera.
         Caso c = caso("1000.00");
+        ContextoSesion riesgos = otraPersona();
+        ContextoSesion ejecutor = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
-        transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), c.gestor()));
-        transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), c.gestor()));
+        transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos));
+        transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), ejecutor));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), c.gestor())))
+        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.ejecutar(salida.reemplazoId(), ejecutor)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(contar(
                         "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = ? AND agregado_id = ?",
@@ -173,15 +182,16 @@ class CU66Test extends BaseDeGarantia {
         // Dos aprobaciones del mismo reemplazo: gana una. Aprobarlo dos veces no
         // cambia nada, pero el estado tiene que decir la verdad de una sola transicion.
         Caso c = caso("1000.00");
+        ContextoSesion riesgos = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
 
         boolean primera =
-                Boolean.TRUE.equals(transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), c.gestor())));
+                Boolean.TRUE.equals(transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos)));
         boolean segunda =
-                Boolean.TRUE.equals(transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), c.gestor())));
+                Boolean.TRUE.equals(transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos)));
 
         assertThat(primera).isTrue();
         assertThat(segunda).isFalse();

@@ -216,6 +216,11 @@ COLUMNAS_AGREGADAS = {
     ("representante_socio_comercial", "version_difundida"),
     ("representante_socio_comercial", "version"),
     ("expediente_kyb_socio", "version"),
+    # 2026-12-25 · CU-66 (R-GAR-19): quien propuso, aprobo y ejecuto un reemplazo (NULL = de antes de guardarlo).
+    ("reemplazo_participante", "propuesto_por"),
+    ("reemplazo_participante", "aprobado_por"),
+    ("reemplazo_participante", "aprobado_en"),
+    ("reemplazo_participante", "ejecutado_por"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),

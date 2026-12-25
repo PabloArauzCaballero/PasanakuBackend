@@ -67,6 +67,14 @@ ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempoten
 COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS aprobado_en TIMESTAMPTZ;
+COMMENT ON COLUMN garantia.reemplazo_participante.aprobado_en IS 'NULL';
+ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS aprobado_por UUID;
+COMMENT ON COLUMN garantia.reemplazo_participante.aprobado_por IS 'FK, NULL, M1';
+ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS ejecutado_por UUID;
+COMMENT ON COLUMN garantia.reemplazo_participante.ejecutado_por IS 'FK, NULL, M1';
+ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS propuesto_por UUID;
+COMMENT ON COLUMN garantia.reemplazo_participante.propuesto_por IS 'FK, NULL, M1';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;

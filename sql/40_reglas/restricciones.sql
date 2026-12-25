@@ -3842,6 +3842,29 @@ BEGIN
   END LOOP;
 END $r_gar_18$;
 
+-- R-GAR-19 · personas distintas en un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban
+-- quien las aprobo y no se inventa.
+CREATE OR REPLACE FUNCTION fn_gar_reemplazo_personas_distintas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = OLD.estado OR NEW.estado NOT IN ('APROBADO', 'EJECUTADO') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.propuesto_por IS NULL OR NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo aprueba una persona distinta de quien lo propuso', NEW.id;
+  END IF;
+  IF NEW.estado = 'EJECUTADO'
+     AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por)) THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo ejecuta una persona distinta de quien lo propuso y lo aprobo', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+CREATE TRIGGER tg_reemplazo_personas_distintas
+  BEFORE UPDATE OF estado ON garantia.reemplazo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplazo_personas_distintas();
+
 
 -- ---------------------------------------------------------------------
 -- R-DES — Desembolsos y entregas

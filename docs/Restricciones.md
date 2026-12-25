@@ -58,7 +58,7 @@ fn_<dominio>_<accion>  función
 | `R-RIS` | Riesgo operativo y continuidad | 3 |
 | `R-REP` | Reputación y transparencia | 7 |
 | `R-NOT` | Notificaciones | 3 |
-| `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
+| `R-GAR` | Garantía, incumplimiento y cobranza | 14 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
 | `R-CTB` | Contabilidad financiera y ERP | 11 |
@@ -3591,6 +3591,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-19 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3827,6 +3828,28 @@ BEGIN
     EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
   END LOOP;
 END $r_gar_18$;
+
+-- R-GAR-19 · personas distintas en un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban
+-- quien las aprobo y no se inventa.
+CREATE OR REPLACE FUNCTION fn_gar_reemplazo_personas_distintas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = OLD.estado OR NEW.estado NOT IN ('APROBADO', 'EJECUTADO') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.propuesto_por IS NULL OR NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo aprueba una persona distinta de quien lo propuso', NEW.id;
+  END IF;
+  IF NEW.estado = 'EJECUTADO'
+     AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por)) THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo ejecuta una persona distinta de quien lo propuso y lo aprobo', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+CREATE TRIGGER tg_reemplazo_personas_distintas
+  BEFORE UPDATE OF estado ON garantia.reemplazo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplazo_personas_distintas();
 ```
 
 ---

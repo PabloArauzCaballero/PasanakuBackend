@@ -24,43 +24,79 @@ La pantalla sola no destraba nada: el servidor no exige lo que pide el encargo n
 
 Mostrar «reemplazo ejecutado» o «disuelto» sobre esto sería informar algo que no pasó.
 
-## Alcance propuesto (a confirmar por la orquestadora)
-- IN de E7: H1 y H2. H3, solo si se me asigna `garantia`.
-- OUT: mover el cupo (`grupos`), pagar la liquidación (`nucleo-financiero`), MODELO_A.
+## Alcance (decidido por la orquestadora)
+- IN: 64-A, para TEST: cerrar lo inseguro y ver el problema (H1 a H3), y el contrato de eventos de 64-B (H4).
+- OUT: 64-B (el flujo completo, para producción), fondo, coberturas, reversos y MODELO_A.
+- Ambigüedades: voto del grupo y roles que proponen y aprueban, a confirmar por el usuario. Supuesto provisorio: aprueba
+  quien tiene `RIESGOS_GESTIONAR`; proponer sigue en `GRUPO_ADMINISTRAR`.
 
-## H1 — Ver los grupos trabados
-**CA:** Dado un grupo con un expediente por falta de pago, cuando quien opera abre «Grupos en problemas», entonces ve los días de atraso, a quién frena y en qué estado está el expediente. **DoD:** suites, recorrido real y capturas. **Estado:** TODO
+## H1 — Nadie sale de un grupo sin debido proceso
+**CA:** Dado un expediente con el descargo abierto, cuando alguien propone, aprueba o ejecuta un reemplazo, entonces se rechaza; y ninguna persona hace dos de los tres pasos. **DoD:** suites de `garantia`. **Estado:** HECHO
 
-### H1.S1 — Lectura y pantalla
-**CA:** nadie sin permiso la lee. **DoD:** matriz negativa y capturas en tres anchos y dos temas. **Estado:** TODO
+### H1.S1 — Firmeza y personas distintas
+**CA:** servicio y base lo exigen. **DoD:** `CU66DebidoProcesoTest`. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Consulta de grupos con expediente abierto | Paginada, sin datos personales de más | `garantia:integrationTest` → verde | TODO |
-| H1.S1.M2 | Pantalla con enlace al descargo existente | Cargando, datos, vacío y error | specs y e2e → verde | TODO |
+| H1.S1.M1 | Firmeza al proponer, aprobar y ejecutar | `AP-CU66-07` | `CU66DebidoProcesoTest` → verde | HECHO |
+| H1.S1.M2 | Tres personas distintas, con quién y cuándo | `AP-CU66-08`, R-GAR-19 y bitácora | `CU66DebidoProcesoTest` → verde | HECHO |
+| H1.S1.M3 | Quien organiza no aprueba | 403 | `AdministracionDelGrupoWebTest` → verde | HECHO |
 
-## H2 — Saber cuánto recibe cada uno antes de decidir
-**CA:** Dado un grupo, cuando se pide la vista previa, entonces se ve lo que recibe o debe cada integrante y nada se guarda. **DoD:** suites y cuadre al centavo. **Estado:** TODO
+## H2 — Nada informa lo que no pasó
+**CA:** Dado el interruptor apagado, cuando se ejecuta un reemplazo o se disuelve, por HTTP o por acuerdo, entonces se rechaza con un código claro y no se toca nada. **DoD:** suites de `garantia`. **Estado:** HECHO
 
-### H2.S1 — Vista previa
-**CA:** la suma coincide con la masa. **DoD:** prueba de cuadre. **Estado:** TODO
+### H2.S1 — Interruptor
+**CA:** apagado por omisión en todos los entornos. **DoD:** pruebas y compose. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Cálculo sin guardar | No queda ninguna fila | `garantia:integrationTest` → verde | TODO |
-| H2.S1.M2 | Vista previa en pantalla | Total y detalle cuadran | spec y capturas → verde | TODO |
+| H2.S1.M1 | Ejecutar reemplazo apagado | `AP-CU66-09`, sigue aprobado, sin aviso | `CU66DebidoProcesoTest` → verde | HECHO |
+| H2.S1.M2 | Iniciar, cerrar y acuerdo apagados | `AP-CU67-07`, no se preguntan cifras | `CU67ApagadaYVistaPreviaTest` → verde | HECHO |
 
-## H3 — Reemplazar y disolver de verdad
-**CA:** el kill-test da que sí en los dos. **DoD:** recorrido contra servicios reales con cuadre desde el mayor, repetición y reversa. **Estado:** BLOQUEADO
+## H3 — Ver el problema
+**CA:** Dado un grupo con alguien que no paga, cuando quien opera abre «Grupos en problemas», entonces ve días, situación, a quién frena y cuánto recibiría cada integrante, sin guardar nada. **DoD:** suites, specs y capturas miradas. **Estado:** HECHO
 
-### H3.S1 — Decisiones y reparto
-**CA:** cada pieza tiene dueño y regla. **DoD:** respuesta escrita. **Estado:** BLOQUEADO (`DECISION_REQUIRED`: es una decisión de negocio y de reparto entre servicios)
+### H3.S1 — Lectura y pantalla
+**CA:** solo lee y deja rastro. **DoD:** matriz negativa y capturas. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | ¿El reemplazo necesita voto del grupo? CU-66 dice que sí; `grupos` retiró ese acuerdo | Regla escrita | respuesta → registrada | BLOQUEADO (`DECISION_REQUIRED`) |
-| H3.S1.M2 | ¿Quién del backoffice propone y quién aprueba? | Dos roles nombrados | respuesta → registrada | BLOQUEADO (`DECISION_REQUIRED`) |
-| H3.S1.M3 | Dueño de G1 a G10 en `garantia`, `grupos` y `nucleo-financiero` | Un responsable por servicio | respuesta → registrada | BLOQUEADO (`DECISION_REQUIRED`) |
+| H3.S1.M1 | Lista paginada, sin decir quién es la persona | Un expediente cerrado no cuenta | `CU67ApagadaYVistaPreviaTest`, `GruposTrabadosWebTest` → verde | HECHO |
+| H3.S1.M2 | Vista previa que cuadra y no guarda | Ninguna fila nueva | `CU67ApagadaYVistaPreviaTest` → verde | HECHO |
+| H3.S1.M3 | Pantalla de solo lectura | Sin botones que no funcionan | specs y `e2e/grupos-en-problemas.e2e.ts` → verde | HECHO |
+| H3.S1.M4 | Contra los servicios reales | Mismo resultado que con el doble | recorrido → verde | TODO |
+
+## H4 — Contrato de eventos de 64-B
+**CA:** cada servicio sabe qué escucha, qué hace y qué contesta. **DoD:** la tabla de abajo, revisada por E11 y E1. **Estado:** A MEDIAS (escrito, sin revisar)
+
+Todos llevan `event_id` y `correlation_id`. La clave de idempotencia es el identificador del caso, no el del evento. Importes como cadena
+decimal con su moneda. Quien no puede hacer su parte contesta un rechazo con código; nadie deja a otro esperando.
+
+**Reemplazo** (`garantia`: E7 · `grupos`: E11)
+| Paso | Quién emite | Evento | Lleva | Quién actúa |
+|---|---|---|---|---|
+| 1 | garantia | `garantia.reemplazo_solicitado` | reemplazoId, grupoId, cupoId, salienteId, entranteId, conservaOrdenDeTurno | grupos: en una transacción cambia el titular y deja al saliente `REEMPLAZADO` |
+| 2a | grupos | `grupos.cupo_reemplazado` | reemplazoId, cupoId, entranteId | garantia: recién acá pasa a `EJECUTADO` |
+| 2b | grupos | `grupos.reemplazo_rechazado` | reemplazoId, codigo | garantia: pasa a `FALLIDO` y se ve en la pantalla |
+Estado nuevo en garantia: `EJECUTANDO`. La deuda del saliente no se mueve en ningún paso. `garantia.reemplazo_ejecutado` se retira: nadie lo escucha.
+
+**Disolución** (`garantia`: E7 · `grupos`: E11 · `nucleo-financiero`: E1)
+| Paso | Quién emite | Evento | Lleva | Quién actúa |
+|---|---|---|---|---|
+| 1 | garantia | `garantia.disolucion_solicitada` | disolucionId, grupoId | grupos: `SUSPENDIDO`, deja de aceptar aportes; rechaza si hay una entrega en curso |
+| 2a | grupos | `grupos.grupo_suspendido` | disolucionId, grupoId | garantia: lee las cifras, guarda una `liquidacion_participante` por integrante y espera a la segunda persona |
+| 2b | grupos | `grupos.suspension_rechazada` | disolucionId, codigo | garantia: la cancela |
+| 3 | garantia | `garantia.liquidacion_ordenada` | disolucionId, grupoId, moneda, total, partes: liquidacionId, usuarioId, monto | nucleo: comprueba que `total` = suma = lo que hay en la cuenta del grupo; paga todo en un asiento o nada |
+| 4a | nucleo | `nucleo_financiero.liquidacion_pagada` | disolucionId, asientoId, total | garantia: `PAGADA` y `CERRADA`; emite `garantia.disolucion_cerrada`, que ya existe |
+| 4b | nucleo | `nucleo_financiero.liquidacion_rechazada` | disolucionId, codigo | garantia: vuelve a `CALCULADA`, visible; no se cierra |
+| 5 | garantia | `garantia.disolucion_cerrada` | el de hoy | grupos: `DISUELTO_ANTICIPADAMENTE` |
+| c | garantia | `garantia.disolucion_cancelada` | disolucionId, grupoId | grupos: el grupo vuelve a como estaba. Solo antes del paso 3 |
+Si lo que hay no alcanza, falta decidir: esperar a cobrar o pagar a prorrata (CU-67 dice prorrata; el código de hoy lo rechaza).
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Escribir el contrato | Cada evento con dueño y respuesta | esta sección → escrita | HECHO |
+| H4.S1.M2 | Que E11 y E1 lo revisen | Acuerdo de las tres | respuesta de las dos → registrada | TODO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| E6 cambia `garantia` (#1008, #1012, #1019) | Conflictos | Un solo dueño antes de tocar |
-| Botones sobre un servidor que no exige firmeza | Expulsar a alguien con el plazo de descargo abierto | Sin botones hasta H3 |
+| Alguien prende el interruptor antes de 64-B | Se informaría algo que no pasó | Avisado en `application.yml` y en compose; apagado por omisión |
+| E6 también cambia `garantia.yaml` (#1012) | Choque de texto | Se resuelve al integrar |

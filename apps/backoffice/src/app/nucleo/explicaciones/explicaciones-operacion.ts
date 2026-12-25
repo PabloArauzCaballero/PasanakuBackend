@@ -37,6 +37,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Revisión manual de personas que desean unirse a un grupo pero el sistema automático detectó alguna duda (por ejemplo, datos no legibles en su documento). El operador analiza el caso con criterio humano para no dejar afuera a nadie honesto sin motivo.',
     },
+    '/operacion/grupos-en-problemas': {
+      sistemas:
+        'Lectura de garantia (CU-66 y CU-67): grupos con expedientes abiertos por falta de pago, con su firmeza deducida, y vista previa de la disolución que no se guarda. Exige `PARTICIPANTES_LEER`; las cifras, `BILLETERA_VER_TERCEROS`. Cada consulta deja rastro.',
+      negocio:
+        'Los grupos frenados por alguien que no paga: hace cuánto, si todavía puede defenderse y cuánto recibiría cada integrante si el grupo se disolviera. Por ahora solo se mira: reemplazar y disolver están apagados.',
+    },
     '/operacion/custodia': {
       sistemas:
         'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',

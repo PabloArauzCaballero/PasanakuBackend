@@ -31,6 +31,7 @@ public class CU67DisolverConCifrasDeSusDuenos {
     }
 
     public SalidaDisolucion iniciar(UUID grupoId, String causal, String motivo, ContextoSesion ctx) {
+        disolucion.exigirHabilitada();
         var cifras = leer(grupoId);
         return disolucion.iniciar(
                 new EntradaDisolucion(
@@ -44,7 +45,7 @@ public class CU67DisolverConCifrasDeSusDuenos {
                 ctx);
     }
 
-    private CifrasDeLosDuenos.CifrasDelGrupo leer(UUID grupoId) {
+    CifrasDeLosDuenos.CifrasDelGrupo leer(UUID grupoId) {
         var puerto = duenos.getIfAvailable();
         try {
             if (puerto != null) {
