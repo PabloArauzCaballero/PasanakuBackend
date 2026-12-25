@@ -2049,7 +2049,7 @@ routes:
     config:
       status_code: 200
       content_type: application/json
-      body: '{"servicio":"gateway","estado":"en linea"}'
+      body: '{"servicio":"gateway","estado":"en linea","contrato":"2"}'
 consumers:
 - username: aportaya-identidad
 plugins:
