@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.core.env.MapPropertySource;
 
 /** El libro no se apaga en silencio, y un mapeo de cuentas logicas sin confirmar no asienta dinero de produccion. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -53,13 +55,38 @@ class GuardiaDeCuentasLogicasTest {
         });
     }
 
+    /** {@code withPropertyValues} recorta: el valor va tal como llega del entorno. */
+    private static ApplicationContextRunner con(ApplicationContextRunner runner, String propiedad, String valor) {
+        return runner.withInitializer(c -> c.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource("entorno", Map.of(propiedad, valor))));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"false", "on", "1", ""})
+    @ValueSource(strings = {"prod", "Production", "otro", "local,production"})
+    @DisplayName("rechaza un perfil que no reconoce con los asientos apagados: cuenta como produccion")
+    void perfilDesconocido(String perfiles) {
+        new ApplicationContextRunner()
+                .withUserConfiguration(GuardiaDeCuentasLogicas.class)
+                .withInitializer(c -> c.getEnvironment().setActiveProfiles(perfiles.split(",")))
+                .withPropertyValues(ASIENTOS + "=false", APTO + "=true")
+                .run(c -> assertThat(c).hasFailed());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"false", "on", "1", "", " true", "true "})
+    @DisplayName("rechaza arrancar en produccion con los aportes en un valor que Spring no toma por encendido")
+    void rechazaProduccionConAportesMalEscritos(String valor) {
+        con(en("production").withPropertyValues(ASIENTOS + "=true", APTO + "=true"), APORTES, valor)
+                .run(c -> assertThat(c).hasFailed());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"false", "on", "1", "", " true", "true "})
     @DisplayName(
             "rechaza arrancar en produccion con los asientos apagados, tambien si el valor parece encendido y Spring no lo toma")
     void rechazaProduccionSinAsientos(String valor) {
-        en("production")
-                .withPropertyValues(ASIENTOS + "=" + valor, APTO + "=true")
+        con(en("production").withPropertyValues(APTO + "=true"), ASIENTOS, valor)
                 .run(c -> {
                     assertThat(c).hasFailed();
                     assertThat(causaRaiz(c.getStartupFailure()))

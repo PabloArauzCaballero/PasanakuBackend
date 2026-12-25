@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.web.Interruptores;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Map;
@@ -9,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,8 +24,7 @@ import org.springframework.stereotype.Component;
  *   <li><b>En todos lados</b> la medida {@code aportaya.mayor.consumo_encendido} dice 1 o 0 por consumo: la mira ALR-12.
  * </ul>
  *
- * <p>Se compara con el texto {@code true}, como {@code @ConditionalOnProperty} en los consumidores: con {@code on} o {@code 1}
- * Spring no los crea, y tomarlo aca por encendido seria mentir. El consumo de socios no se vigila: nace apagado por decision.
+ * <p>Un perfil que no se reconoce cuenta como produccion, y el valor se lee igual que los consumidores ({@link Interruptores}). El consumo de socios no se vigila: nace apagado por decision.
  */
 @Component
 class GuardiaDeCuentasLogicas {
@@ -40,7 +39,7 @@ class GuardiaDeCuentasLogicas {
             @Value("${aportaya.contabilidad.cuentas-logicas.apto-produccion:false}") boolean aptoProduccion,
             Environment entorno,
             ObjectProvider<MeterRegistry> medidas) {
-        boolean produccion = entorno.acceptsProfiles(Profiles.of("production"));
+        boolean produccion = Interruptores.esProduccion(entorno);
         // El orden es fijo para que el mensaje y las medidas no dependan del mapa.
         new TreeMap<>(Map.of(
                         "asientos", new Consumo("CONSUMO_DE_ASIENTOS_HABILITADO", asientos),
@@ -73,7 +72,7 @@ class GuardiaDeCuentasLogicas {
 
     private record Consumo(String variable, String valor) {
         boolean encendido() {
-            return "true".equalsIgnoreCase(valor.strip());
+            return Interruptores.encendido(valor);
         }
     }
 }

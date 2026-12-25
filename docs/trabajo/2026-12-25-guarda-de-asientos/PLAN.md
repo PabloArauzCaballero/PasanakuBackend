@@ -6,7 +6,7 @@
 - Kill-test: arrancar con el perfil `production` y `CONSUMO_DE_ASIENTOS_HABILITADO=false`; hoy arranca sin decir nada.
 
 ## Alcance
-- IN: `GuardiaDeCuentasLogicas` y su prueba, las pruebas de arranque en producción, `scripts/generar_compose.py` y el compose que genera, una línea del README.
+- IN: `GuardiaDeCuentasLogicas` y su prueba, `Interruptores` en `comun-web`, las pruebas de arranque en producción, `scripts/generar_compose.py` y el compose que genera, una línea del README.
 - OUT: `application.yml`, los consumidores, el mapeo de cuentas (lo confirma Contabilidad), la alarma (va en `-h3`, ALR-12).
 
 ## Decisiones
@@ -26,3 +26,4 @@
 | H1.S1.M3 | Medida `aportaya.mayor.consumo_encendido` | 1 o 0 por consumo | ídem, y el nombre visto en Prometheus | HECHO |
 | H1.S1.M4 | `CUENTAS_LOGICAS_APTO_PRODUCCION` desde el entorno | Se puede confirmar sin tocar código; por omisión, `false` | compose generado | HECHO |
 | H1.S1.M5 | Suite, guardias, reporte y PR | Todo en verde | suite | HECHO |
+| H1.S1.M6 | La guarda lee lo mismo que Spring, y un perfil desconocido es producción (R4) | «true » y `prod` no arrancan | `InterruptoresTest`, `GuardiaDeCuentasLogicasTest` e imagen real | HECHO |
