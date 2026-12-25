@@ -8,7 +8,7 @@ import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { montoComoSeVe } from '../comun/como-se-ve'
-import { pendientesDe, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
+import { esMia, pendientesDe, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
 import { TarjetaDePendiente } from './tarjeta-de-pendiente'
 import { textosPorAutorizar } from './textos'
 
@@ -31,15 +31,15 @@ const MOTIVO_MINIMO = 20
     } @else {
       <ul>
         @for (p of items(); track p.id) {
-          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRechazo]="clase() === 'reversos'" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
+          <li><ap-tarjeta-de-pendiente [pendiente]="p" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
         }
       </ul>
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }
     }
     <ap-dialogo-de-confirmacion [titulo]="t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
-    <ap-dialogo [titulo]="t.rechazo.titulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
-      <p class="separado">{{ t.rechazo.texto }}</p>
-      <ap-area-de-texto [etiqueta]="t.rechazo.motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
+    <ap-dialogo [titulo]="r().titulo" [textoDeConfirmar]="r().boton" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
+      <p class="separado">{{ c().alRechazar }}</p>
+      <ap-area-de-texto [etiqueta]="r().motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
     </ap-dialogo>
   `,
   styles: `
@@ -71,6 +71,8 @@ export class SeccionDePendientes implements OnInit {
   protected readonly motivo = signal('')
   protected readonly faltaMotivo = signal(false)
   private readonly elegido = signal<Pendiente | null>(null)
+  /** Retirar lo propio y rechazar lo ajeno son el mismo acto con otras palabras. */
+  protected readonly r = computed(() => (esMia(this.elegido()) ? this.t.retiro : this.t.rechazo))
   protected readonly descripcion = computed(() => {
     const p = this.elegido()
     return p ? this.t.confirmar.texto(montoComoSeVe(p)) : ''
@@ -126,7 +128,7 @@ export class SeccionDePendientes implements OnInit {
   protected async rechazar(): Promise<void> {
     const motivo = this.motivo().trim()
     this.faltaMotivo.set(motivo.length < MOTIVO_MINIMO)
-    if (!this.faltaMotivo()) await this.resolver((id) => this.servicio.rechazar(id, motivo), this.t.rechazado)
+    if (!this.faltaMotivo()) await this.resolver((id) => this.servicio.rechazar(id, motivo), this.r().listo)
   }
 
   /** Un acto por vez. Si falla, la tarjeta dice por qué y sigue ahí; si sale, se va de la lista. */

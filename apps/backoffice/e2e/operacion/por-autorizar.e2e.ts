@@ -54,6 +54,22 @@ test('autorizar con teclado: confirma, sale un solo pedido y vuelve a la lista s
   expect(escritos).toEqual([`/billetera/reversos/${ID(1)}/autorizacion con clave`])
 })
 
+test('rechazar una comisión y un reembolso: pide el motivo y sale un pedido por cada uno', async ({ page }) => {
+  const escritos = await doble(page, DATOS)
+  await iniciarSesionDePrueba(page, ['REVERSO_AUTORIZAR'], 'RIESGOS')
+  await navegarSinRecargar(page, '/operacion/por-autorizar')
+  const tarjetas = page.locator('ap-tarjeta-de-pendiente')
+  await expect(tarjetas).toHaveCount(5)
+  for (const [n, quedan] of [[4, 4], [3, 3]] as const) {
+    await tarjetas.nth(n).getByRole('button', { name: 'Rechazar' }).click()
+    const dialogo = page.getByRole('dialog')
+    await dialogo.getByLabel('Por qué la rechazás').fill('El importe estaba bien cobrado, no corresponde.')
+    await dialogo.getByRole('button', { name: 'Rechazar' }).click()
+    await expect(tarjetas).toHaveCount(quedan)
+  }
+  expect(escritos).toEqual([`/pagos/reembolsos/${ID(21)}/rechazo con clave`, `/comisiones/devoluciones/${ID(11)}/rechazo con clave`])
+})
+
 test('sin REVERSO_AUTORIZAR no hay pantalla ni entrada en el menú, y no se pide nada', async ({ page }) => {
   await doble(page, DATOS)
   const pedidos: string[] = []

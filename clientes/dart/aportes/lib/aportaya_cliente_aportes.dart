@@ -25,6 +25,7 @@ export 'package:aportaya_cliente_aportes/src/model/entrada_disputa.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_enrutamiento.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_pago_automatico.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_proveedor.dart';
+export 'package:aportaya_cliente_aportes/src/model/entrada_rechazo.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_reembolso.dart';
 export 'package:aportaya_cliente_aportes/src/model/error.dart';
 export 'package:aportaya_cliente_aportes/src/model/estado_del_participante.dart';

@@ -6,7 +6,7 @@ import { CodigoCopiable } from '@aportaya/ui/codigo-copiable/codigo-copiable'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { montoComoSeVe } from '../comun/como-se-ve'
-import type { Pendiente } from './dominio/pendientes'
+import { esMia, type Pendiente } from './dominio/pendientes'
 import { textosPorAutorizar } from './textos'
 
 /** Una solicitud: qué se devuelve, por qué, quién lo pidió y qué se puede hacer. No decide nada: avisa lo que se tocó. */
@@ -64,7 +64,6 @@ import { textosPorAutorizar } from './textos'
 })
 export class TarjetaDePendiente {
   readonly pendiente = input.required<Pendiente>()
-  readonly conRechazo = input(false)
   readonly ocupado = input(false)
   readonly error = input<string>()
   readonly autorizar = output<void>()
@@ -72,7 +71,7 @@ export class TarjetaDePendiente {
   protected readonly t = textosPorAutorizar
   /** Con el formato de los demás importes; el lado que va en cero queda vacío, como en un asiento. */
   protected readonly importe = (monto: string) => (monto === '0.00' ? '' : montoComoSeVe({ monto, moneda: this.pendiente().moneda }))
-  protected readonly mia = computed(() => this.pendiente().impedimento === 'LA_PEDISTE')
+  protected readonly mia = computed(() => esMia(this.pendiente()))
   /** Con parte en la operación tampoco se rechaza la de otro: el servidor lo vuelve a exigir. */
-  protected readonly rechazable = computed(() => this.conRechazo() && this.pendiente().impedimento !== 'TENES_PARTE')
+  protected readonly rechazable = computed(() => this.pendiente().impedimento !== 'TENES_PARTE')
 }

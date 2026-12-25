@@ -20,9 +20,9 @@ export const textosPorAutorizar = {
   titulo: 'Devoluciones por autorizar',
   proposito: 'Lo que otra persona pidió devolver y espera una segunda firma. Autorizar mueve plata y no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
   clases: {
-    reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.' },
-    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.' },
-    reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.' },
+    reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.', alRechazar: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.' },
+    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.', alRechazar: 'No se devuelve plata ni sale nota de crédito. Es definitivo, pero se puede pedir otra. Si venía de un reclamo, avisá a quien lo atiende: hoy no se entera solo.' },
+    reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.', alRechazar: 'No se devuelve plata y la cuota sigue como está. Es definitivo, pero se puede pedir otro.' },
   },
   vacioExplica: 'Cuando alguien pida uno, aparece acá. Lo más viejo va primero.',
   errorTitulo: { reversos: 'No pudimos cargar los reversos.', comisiones: 'No pudimos cargar las comisiones.', reembolsos: 'No pudimos cargar los reembolsos.' },
@@ -53,8 +53,8 @@ export const textosPorAutorizar = {
     texto: (importe: string) => `Vas a autorizar ${importe}. Queda registrado con tu nombre y no se puede deshacer.`,
     boton: 'Autorizar',
   },
-  rechazo: { titulo: 'Rechazar la solicitud', texto: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.', motivo: 'Por qué la rechazás', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
+  rechazo: { titulo: 'Rechazar la solicitud', boton: 'Rechazar', motivo: 'Por qué la rechazás', listo: 'Listo: quedó rechazado.', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
+  retiro: { titulo: 'Retirar mi pedido', boton: 'Retirar', motivo: 'Por qué lo retirás', listo: 'Listo: retiraste tu pedido.' },
   autorizado: 'Listo: quedó autorizado.',
-  rechazado: 'Listo: quedó rechazado.',
   mas: 'Ver más',
 } as const

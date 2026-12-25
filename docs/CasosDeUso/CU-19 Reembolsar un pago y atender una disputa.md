@@ -66,6 +66,9 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Se pide reembolsar más de lo pagado | Rechazo `MONTO_EXCEDE_PAGO`; el acumulado de reembolsos previos también cuenta |
+| 2a | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-52`). Se puede pedir otro |
+| 2b | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
+| 2c | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
 | 4a | El proveedor rechaza el reembolso | Queda `RECHAZADO` con el motivo; se resuelve por transferencia manual con evidencia y aprobación adicional |
 | 4b | El proveedor no responde | Reintento con espera creciente; agotado, se abre [[excepcion_conciliacion]] y **bloquea el cierre diario** (`R-BIL-12`) |
@@ -83,6 +86,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 ## Contrato · `openapi/aportes.yaml`
 
 `listarReembolsosPendientes` (2.4.0): lo que espera la segunda firma, con el importe del pago, sus otros reembolsos y lo que queda. No autoriza nada: al aprobar se comprueba todo otra vez.
+`rechazarReembolso` (2.4.0): la otra salida de `SOLICITADO`, con motivo de 20 letras o más.
 
 ```ts
 export const EntradaCU19 = z.object({
@@ -117,6 +121,7 @@ export const ErroresCU19 = {
   MISMO_SOLICITANTE:   'AP-CU19-04',
   PROVEEDOR_SIN_SOPORTE:'AP-CU19-05',
   DISPUTA_DUPLICADA:   'AP-CU19-06',
+  MOTIVO_INSUFICIENTE: 'AP-CU19-07',
 } as const
 ```
 
@@ -128,6 +133,7 @@ export const ErroresCU19 = {
 | `MISMO_SOLICITANTE` | Quien aprueba es quien solicitó (`R-SEG-04`) |
 | `PROVEEDOR_SIN_SOPORTE` | El proveedor no admite reembolso automático; hay que ir por el procedimiento manual |
 | `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
+| `MOTIVO_INSUFICIENTE` | El rechazo no explica qué pasó |
 
 ## Descomposición atómica
 
@@ -137,6 +143,7 @@ export const ErroresCU19 = {
 | Átomo | `armarDescargo(pago, intentos, acuses)` | Estructura el paquete de evidencia; puro |
 | Molécula | `ReembolsoRepositorio` · `DisputaRepositorio` | Persistencia y estados |
 | Molécula | `AdaptadorReembolsoProveedor` | Una implementación por pasarela, misma interfaz |
+| Organismo | `CU19RechazarReembolso` | Transacción: rechazo con motivo y rastro, sin asiento |
 | Organismo | `CU19EjecutarReembolso` · `CU19AtenderDisputa` | Transacción: débito, obligación, asiento y evento |
 | Página | `POST /pagos/:id/reembolsos` · `POST /webhooks/:proveedor/disputas` | Traduce y delega |
 
@@ -158,7 +165,7 @@ export const ErroresCU19 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-12` · `R-SEG-04` · `R-AUD-01` ·
-`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-CON-01`
+`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-52` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -194,6 +201,10 @@ Entonces el saldo se debita una sola vez
 Dado un período recaudado completo con un pago de Bs 500
 Cuando se ejecuta un reembolso aprobado de ese pago
 Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
+
+Dado un reembolso SOLICITADO
+Cuando otra persona del cargo lo rechaza con su motivo
+Entonces queda RECHAZADO sin asiento y su importe se puede volver a pedir
 ```
 
 ## Ver también

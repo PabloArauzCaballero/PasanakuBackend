@@ -1,0 +1,112 @@
+package bo.aportaya.aportes.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
+import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
+import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
+import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
+import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
+import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** CU-19 · lo que espera la segunda firma y su otra salida: quien entra y con que cuerpo. */
+@PruebaWeb(PagosController.class)
+class ReembolsosPorAutorizarWebTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    // Los demas del controlador: aca no se usan.
+    @MockitoBean
+    private CU19ReembolsarPago cU19ReembolsarPago;
+
+    @MockitoBean
+    private CU99EnrutarProveedor cU99EnrutarProveedor;
+
+    @MockitoBean
+    private CU100RecibirWebhookPasarela cU100RecibirWebhookPasarela;
+
+    @MockitoBean
+    private ConsultarPlataformaDePagos consultarPlataformaDePagos;
+
+    @MockitoBean
+    private ReembolsosPendientes pendientes;
+
+    @Test
+    @DisplayName("pendientes: con REVERSO_AUTORIZAR 200; sin el 403, sin token 401; limite o cursor malos 400")
+    void pendientes() throws Exception {
+        var ruta = "/pagos/reembolsos/pendientes";
+        var conPermiso = Sesiones.como("RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER"))).andExpect(status().isForbidden());
+        for (String malo : new String[] {"?limite=101", "?limite=0", "?despuesDe=2026-12-25T10:00:00Z"}) {
+            mvc.perform(get(ruta + malo).with(conPermiso)).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(pendientes);
+
+        when(pendientes.listar(isNull(), isNull(), eq(25), any()))
+                .thenReturn(new ReembolsosPendientes.Pagina(List.of(), false));
+        mvc.perform(get(ruta).with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @MockitoBean
+    private CU19RechazarReembolso rechazar;
+
+    @Test
+    @DisplayName("rechazo: 204 con el permiso; sin token 401, sin permiso 403, motivo corto o campo de mas 400")
+    void rechazo() throws Exception {
+        var ruta = "/pagos/reembolsos/00000000-0000-4000-8000-0000000000aa/rechazo";
+        var bien = "{\"motivo\":\"No corresponde: estaba bien cobrado.\"}";
+        var conPermiso =
+                Sesiones.enSesion(Sesiones.USUARIO, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(bien))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(ruta)
+                        .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isForbidden());
+        for (String mal : new String[] {"{\"motivo\":\"no va\"}", bien.replace("}", ",\"autorizadaPor\":\"x\"}")}) {
+            mvc.perform(post(ruta)
+                            .with(conPermiso)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(mal))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(rechazar);
+        mvc.perform(post(ruta)
+                        .with(conPermiso)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isNoContent());
+        verify(rechazar).rechazar(any(), any(), eq(true), any());
+        // Un participante entra a retirar el suyo, y el caso de uso se entera de que no es del cargo.
+        mvc.perform(post(ruta)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isNoContent());
+        verify(rechazar).rechazar(any(), any(), eq(false), any());
+    }
+}

@@ -28,6 +28,7 @@ export type Pendiente = {
   readonly asiento?: readonly Linea[]
   readonly dejaRestitucion?: boolean
 }
+export const esMia = (p: Pendiente | null) => p?.impedimento === 'LA_PEDISTE'
 export type Cursor = { a: string; b: string }
 export type Pagina = { readonly items: readonly Pendiente[]; readonly siguiente: Cursor | null }
 
@@ -58,8 +59,13 @@ const FIRMAS: Record<Clase, (id: string) => string> = {
   comisiones: (id) => `/comisiones/devoluciones/${id}/autorizacion`,
   reembolsos: (id) => `/pagos/reembolsos/${id}/aprobacion`,
 }
+const RECHAZOS: Record<Clase, (id: string) => string> = {
+  reversos: (id) => `/billetera/reversos/${id}/rechazo`,
+  comisiones: (id) => `/comisiones/devoluciones/${id}/rechazo`,
+  reembolsos: (id) => `/pagos/reembolsos/${id}/rechazo`,
+}
 
-/** Fábrica en contexto de inyección. CU-14, CU-19 y CU-33: leer lo pendiente, firmarlo y, solo el reverso, rechazarlo. */
+/** Fábrica en contexto de inyección. CU-14, CU-19 y CU-33: leer lo pendiente, firmarlo o rechazarlo. */
 export function pendientesDe(clase: Clase) {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
@@ -71,6 +77,6 @@ export function pendientesDe(clase: Clase) {
       return { items, siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
     },
     firmar: (id: string) => firstValueFrom(http.post<unknown>(`${gateway}${FIRMAS[clase](id)}`, null)),
-    rechazar: (id: string, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}/billetera/reversos/${id}/rechazo`, { motivo })),
+    rechazar: (id: string, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${RECHAZOS[clase](id)}`, { motivo })),
   }
 }

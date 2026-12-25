@@ -107,8 +107,8 @@ class CU19RechazoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName(
-            "rechaza · otra persona del cargo lo rechaza: libera el tope, deja rastro, no mueve la cuota y es final")
+    @DisplayName("Dado un reembolso SOLICITADO · Cuando otra persona del cargo lo rechaza con su motivo"
+            + " · Entonces queda RECHAZADO sin asiento y su importe se puede volver a pedir")
     void loRechazaOtra() {
         UUID duena = fixtura.usuario();
         UUID otra = fixtura.usuario();

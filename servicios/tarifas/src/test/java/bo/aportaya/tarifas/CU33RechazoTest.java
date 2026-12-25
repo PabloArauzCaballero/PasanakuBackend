@@ -113,7 +113,8 @@ class CU33RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza · otra persona del cargo la rechaza: queda quien y por que, sin nota ni aviso, y es final")
+    @DisplayName("Dado una devolución SOLICITADA · Cuando otra persona del cargo la rechaza con su motivo"
+            + " · Entonces queda RECHAZADA sin nota de crédito ni evento y no cambia más")
     void laRechazaOtra() {
         UUID devengo = devengoFacturado();
         UUID pide = fixtura.usuario();
