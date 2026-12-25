@@ -1,0 +1,6 @@
+import org.apache.kafka.clients.admin.*;import java.util.*;import java.nio.file.*;
+public class T{public static void main(String[] a)throws Exception{
+var ad=Admin.create(Map.<String,Object>of("bootstrap.servers","kafka:9092"));var ex=ad.listTopics().names().get();
+var l=new ArrayList<NewTopic>();for(var t:Files.readAllLines(Path.of("/kt/lista")))if(!t.isBlank()&&!ex.contains(t.trim()))l.add(new NewTopic(t.trim(),1,(short)1));
+if(!ex.contains("aportaya.identidad.revocacion"))l.add(new NewTopic("aportaya.identidad.revocacion",1,(short)1).configs(Map.of("cleanup.policy","compact,delete","retention.ms","3600000","segment.ms","600000","min.compaction.lag.ms","0")));
+ad.createTopics(l).all().get();System.out.println("creados "+l.size()+" total "+ad.listTopics().names().get().size());ad.close();}}

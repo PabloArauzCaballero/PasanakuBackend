@@ -8,6 +8,7 @@ import 'textos_de_filtros.dart';
 abstract final class OpcionesDeFiltros {
   static const diasDeEntrega = [1, 3, 7, 15];
   static const estrellasMinimas = [3, 4, 5];
+  static const radiosEnKm = [2, 5, 10, 25, 50];
 
   static List<({int? clave, String texto, IconData icono})> entrega() => [
     (
@@ -42,20 +43,24 @@ abstract final class OpcionesDeFiltros {
     OrdenDeLaTienda.precioAsc => TextosDeFiltros.precioAsc,
     OrdenDeLaTienda.precioDesc => TextosDeFiltros.precioDesc,
     OrdenDeLaTienda.mejorCalificados => TextosDeFiltros.mejorCalificados,
+    OrdenDeLaTienda.cercania => TextosDeFiltros.masCerca,
   };
 
-  static List<({OrdenDeLaTienda clave, String texto, IconData icono})>
-  orden() => [
+  static List<({OrdenDeLaTienda clave, String texto, IconData icono})> orden({
+    required bool conZona,
+  }) => [
     for (final o in OrdenDeLaTienda.values)
-      (
-        clave: o,
-        texto: textoDe(o),
-        icono: switch (o) {
-          OrdenDeLaTienda.recientes => IconosDeMarca.reloj,
-          OrdenDeLaTienda.precioAsc => IconosDeMarca.subir,
-          OrdenDeLaTienda.precioDesc => IconosDeMarca.bajar,
-          OrdenDeLaTienda.mejorCalificados => IconosDeMarca.estrella,
-        },
-      ),
+      if (conZona || o != OrdenDeLaTienda.cercania)
+        (
+          clave: o,
+          texto: textoDe(o),
+          icono: switch (o) {
+            OrdenDeLaTienda.recientes => IconosDeMarca.reloj,
+            OrdenDeLaTienda.precioAsc => IconosDeMarca.subir,
+            OrdenDeLaTienda.precioDesc => IconosDeMarca.bajar,
+            OrdenDeLaTienda.mejorCalificados => IconosDeMarca.estrella,
+            OrdenDeLaTienda.cercania => IconosDeMarca.ubicacion,
+          },
+        ),
   ];
 }
