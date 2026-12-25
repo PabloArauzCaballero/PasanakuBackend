@@ -39,6 +39,7 @@ ninguno
 
 ## Riesgos residuales y deuda
 - **Van juntas:** si entra la excepción de `identidad` sin esto, se podría pagar cualquier cuota en la espera. Si entra esto sin aquella, la persona sigue sin poder pagar.
+- **Con `CUOTA_EXIGIR_SEGUNDO_FACTOR=false` un pago sin evidencia no mira la espera**, porque la hora viaja adentro de la evidencia (R1). En producción ese valor impide arrancar. En TEST hoy está en `false`: la espera no se da por probada hasta encenderlo.
 - Con `grupos` anterior a `participaDesde`, en la espera se rechazan todas. Es a propósito.
 
 ## Decisiones y ambigüedades
