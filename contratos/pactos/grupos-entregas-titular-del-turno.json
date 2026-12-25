@@ -1,0 +1,85 @@
+{
+  "consumidor": "entregas",
+  "productor": "grupos",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11)",
+  "descripcion": "Antes de juntar el pozo de un turno y otra vez justo antes de ordenar su pago, entregas le pregunta a grupos si ese turno todavia tiene dueño. Su copia de los turnos conserva a quien se retiro: sin esta pregunta le pagaba la bolsa y ademas se le anunciaba la devolucion. Consumidor real: TitularDelTurnoPorHttp (TitularDelTurnoPorHttpTest sirve estos ejemplos). Productor: consultarTitularDelTurno (TitularDelTurnoWebTest y TitularDelTurnoRepositorioTest). Toda respuesta que no sea un 200 legible de ESE turno es 'no se sabe': no se paga y se reintenta.",
+  "identidades": {
+    "SERVICIO_ENTREGAS": "Authorization: Bearer <token de servicio de entregas, emitido por identidad>; sin credencial no sale la peticion"
+  },
+  "interacciones": [
+    {
+      "id": "con-dueno",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/turnos/{turnoId}/titular",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "turnoId",
+          "tieneTitular",
+          "participanteId"
+        ],
+        "ejemplo": {
+          "turnoId": "e2000000-0000-4000-8000-000000000004",
+          "tieneTitular": true,
+          "participanteId": "e2000000-0000-4000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "id": "sin-dueno",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/turnos/{turnoId}/titular",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "turnoId",
+          "tieneTitular",
+          "participanteId"
+        ],
+        "ejemplo": {
+          "turnoId": "e2000000-0000-4000-8000-000000000004",
+          "tieneTitular": false,
+          "participanteId": null
+        },
+        "consecuencia": "no se fondea ni se ordena: el periodo queda RETENIDO y la plata sigue en la billetera del grupo"
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/turnos/{turnoId}/titular",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": "vacio",
+        "consecuencia": "no se paga y se reintenta"
+      }
+    },
+    {
+      "id": "otro-turno",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/turnos/{turnoId}/titular",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "turnoId": "e2000000-0000-4000-8000-0000000000ff",
+          "tieneTitular": true,
+          "participanteId": "e2000000-0000-4000-8000-000000000006"
+        },
+        "consecuencia": "respuesta de OTRO turno: se descarta, no se paga"
+      }
+    }
+  ]
+}

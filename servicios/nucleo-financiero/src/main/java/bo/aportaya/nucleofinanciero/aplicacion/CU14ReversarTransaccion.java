@@ -191,6 +191,13 @@ public class CU14ReversarTransaccion {
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
 
+        // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
+        if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 7),
+                    "Esa inversion ya se rescato, entera o en parte: reversa primero el rescate y despues la inversion.");
+        }
+
         // AP-CU14-03: si el espejo dejaria una cuenta en negativo, no se fuerza.
         // Se registra una obligacion de restitucion y el saldo NO baja de cero —
         // el error fue nuestro y la deuda queda a la vista, no escondida en un

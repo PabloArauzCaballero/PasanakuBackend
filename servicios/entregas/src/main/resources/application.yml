@@ -53,8 +53,9 @@ aportaya:
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
     # F3.S8.M2: el registro central de parametros financieros (GET /tarifas/parametros/{codigo}/vigente).
     tarifas: ${URL_TARIFAS:http://tarifas:8080}
-    # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
+    # Quien es hoy el dueño del turno, antes de pagarlo; y la participacion de quien consulta su cobro (B-34).
     grupos: ${URL_GRUPOS:http://grupos:8080}
+    # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quita con la contraccion, junto al compose generado.
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
   # Fuera de la base a proposito: filtrar la tabla de cuentas no alcanza si la
   # pimienta no esta ahi. Si falta la variable, el proceso NO levanta.
@@ -96,6 +97,12 @@ aportaya:
     # Lo fija operaciones; este valor solo permite arrancar y probar.
     sla: PT24H
   entregas:
+    # Avisa a grupos de las entregas anteriores a `entregas.turno_entregado`. APAGADO: encenderlo termina grupos ya
+    # entregados y dispara lo que escucha su cierre. Ver CompletadoDeTurnosEntregados.
+    completar-turnos:
+      habilitado: ${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:false}
+      tanda: 50
+      intervalo: PT1M
     libro:
       timeout: PT3S
       # Identidad de SERVICIO con que se le paga al vendedor de un turno (nucleo-financiero acepta `pago-a-tercero`

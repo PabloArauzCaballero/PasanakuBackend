@@ -183,6 +183,23 @@ class CuentasDeServicioTest(unittest.TestCase):
                     self.assertIn(prefijo + variable, entorno)
 
 
+class GuionDeCuentasDeServicioTest(unittest.TestCase):
+    def test_el_guion_que_crea_las_cuentas_conoce_todas_las_que_pide_el_compose(self):
+        # Paso con aportes: el compose pedia su cuenta, nadie la creaba y el servicio no arrancaba.
+        compose = (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")
+        pedidas = set(re.findall(r"\$\{([A-Z_]+)_SERVICIO_TELEFONO", compose))
+        guion = (RAIZ / "despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh").read_text(encoding="utf-8")
+        cuentas = re.findall(r'^    ([a-z-]+)\)\s+echo "(SVC[A-Z]+) (\+591\d{8}) ([A-Z_]+) (SERVICIO_[A-Z_]+)"', guion, re.M)
+        self.assertGreaterEqual(len(pedidas), 11)
+        self.assertEqual(pedidas - {c[3] for c in cuentas}, set())
+        for columna in range(5):
+            valores = [c[columna] for c in cuentas]
+            self.assertEqual(len(valores), len(set(valores)), f"repetido en la columna {columna}")
+        por_omision = re.search(r"^POR_OMISION=\(([^)]*)\)", guion, re.M).group(1).split()
+        self.assertEqual({c[0] for c in cuentas if c[3] in pedidas} - set(por_omision), set())
+        self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

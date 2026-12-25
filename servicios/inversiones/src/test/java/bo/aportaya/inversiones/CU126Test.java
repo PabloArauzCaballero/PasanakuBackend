@@ -61,7 +61,7 @@ class CU126Test extends BaseDeAnalisis {
 
     @Test
     @DisplayName(
-            "Dado un devengo propio que no corrio hasta el corte · Cuando se acredita el interes · Entonces queda una discrepancia con su motivo a la vista y el titular cobra igual lo que pago el emisor")
+            "Dado un devengo propio que no corrio hasta el corte · Cuando se acredita el interes · Entonces queda una discrepancia con su motivo a la vista y el titular recupera igual su capital")
     void sinDevengoQuedaComoDiscrepancia() {
         UUID posicion = dpfLiquidado(false);
 
@@ -72,8 +72,9 @@ class CU126Test extends BaseDeAnalisis {
         assertThat(d.interesDevengado()).isEqualByComparingTo("0.00");
         assertThat(d.interesPagado()).isEqualByComparingTo("197.26");
         assertThat(libro.total(cuenta))
-                .as("el pago del emisor ya paso el control fuerte (CU-125): el titular cobra")
-                .isEqualByComparingTo("20177.53");
+                .as("el pago del emisor ya paso el control fuerte (CU-125): el titular recupera su capital")
+                .isEqualByComparingTo("20000.00");
+        assertThat(rendimientoPendienteDe(posicion)).isEqualByComparingTo("177.53");
     }
 
     @Test
@@ -131,14 +132,17 @@ class CU126Test extends BaseDeAnalisis {
     }
 
     @Test
-    @DisplayName("cuadre: principal devuelto + interes neto repartido es exactamente lo que acredito el libro")
+    @DisplayName(
+            "cuadre: principal devuelto + interes neto repartido es exactamente lo que acredito el libro mas lo que sigue pendiente de entrega")
     void cuadraConElLibro() {
         UUID posicion = dpfLiquidado(true);
 
         var d = cu126.listar(posicion, ctx).get(0);
 
+        BigDecimal acreditado = libro.total(cuenta).subtract(new BigDecimal("10000.00"));
+        assertThat(acreditado).isEqualByComparingTo("10000.00");
         assertThat(new BigDecimal("10000.00").add(d.interesNeto()))
-                .isEqualByComparingTo(libro.total(cuenta).subtract(new BigDecimal("10000.00")));
+                .isEqualByComparingTo(acreditado.add(rendimientoPendienteDe(posicion)));
     }
 
     @Test
