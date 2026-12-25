@@ -34058,6 +34058,100 @@
     }
   },
   {
+    "id": "identidad-avisarASuperusuarios",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/avisos/superusuarios",
+    "operationId": "avisarASuperusuarios",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Manda un correo a los superusuarios de sistemas por las alarmas criticas",
+    "explicacionNegocio": "La pide el evaluador de alarmas. Exige ALARMA_EMITIR. Un pedido es un solo correo por persona, con todas las alarmas juntas. Solo viajan el codigo y la situacion: el texto lo pone la plantilla, sin importes ni datos de personas. Destinatarios: quienes tienen hoy SUPER_ADMIN, ADMIN_PLATAFORMA o SYSTEMS_ADMIN con la cuenta activa. 202 quiere decir aceptado, no entregado. Repetir la clave no manda otro correo. La misma clave con otras alarmas se rechaza. Tiene su propio tope por dia, contado en correos, y no usa el cupo de los codigos ni el de los avisos a las personas.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `avisarASuperusuarios`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `avisarASuperusuarios`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAvisoDeAlarmas",
+      "campos": [
+        {
+          "nombre": "alarmas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo alarmas de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "alarmas": [
+        {}
+      ]
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Aceptado, o ya lo estaba con esa clave",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ALARMA_EMITIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Se llego al tope de correos de alarmas del dia (AP-LIM-01), con Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-solicitarVerificacionCorreo",
     "servicio": "identidad",
     "metodo": "POST",
@@ -39900,6 +39994,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU08-19",
+        "http": null,
+        "condicion": "SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU08-10",
         "http": null,
         "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
@@ -40389,6 +40489,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-19",
+        "http": null,
+        "condicion": "SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

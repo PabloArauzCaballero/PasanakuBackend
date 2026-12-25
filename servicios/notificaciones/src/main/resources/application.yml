@@ -42,6 +42,9 @@ aportaya:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
       habilitado: true
+    # Condicion 173: el correo de las alarmas criticas a los superusuarios. Se apaga con false.
+    aviso-de-alarmas:
+      habilitado: true
     avisos-del-ciclo:
       # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
@@ -115,6 +118,9 @@ aportaya:
       # De ese tope, lo que solo usa la seguridad de la cuenta. Incluye los codigos e invitaciones que manda identidad por la
       # misma casilla, que este servicio no cuenta. SINTETICO, a confirmar con el uso real.
       reservado-para-seguridad: ${NOTIFICACIONES_CORREO_RESERVADO:200}
+      # De ese tope, lo de las alarmas criticas a los superusuarios (condicion 173): no quita lugar a los avisos de las personas
+      # ni se queda sin lugar por ellos. SINTETICO, a confirmar.
+      para-alarmas: ${NOTIFICACIONES_CORREO_ALARMAS:40}
       aviso-por-ciento: 70           # del tope: escribe en el registro y dispara la alarma ALR-05 (decision del 2026-12-25)
       gmail:
         client-id: ${GMAIL_CLIENT_ID:}

@@ -219,6 +219,10 @@
   }
  },
  "oyentes_sin_emisor": {
+  "notificaciones.alarmas_sin_revisar": {
+   "duena": "E6 · notificaciones",
+   "que_falta": "Lo emite una rama de E6 que todavía no entró. El oyente (identidad, condición 173) espera: avisa por correo a los superusuarios de sistemas."
+  },
   "aportes.pago_sin_aplicar": {
    "duena": "E1 · aportes",
    "que_falta": "Lo emite una rama de E1 que todavía no entró. El oyente espera: avisa que un pago entró y no se pudo aplicar."
