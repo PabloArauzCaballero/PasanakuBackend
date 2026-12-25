@@ -54,7 +54,7 @@ const CERO = '0.00'
     tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
     code { font-family: var(--mono); }
     /* En un teléfono el lugar se le saca al nombre de la cuenta, nunca al importe: uno cortado se lee como otra cifra. */
-    @media (max-width: 480px) { table { font: var(--t-cuerpo-chico); } th, td { padding-inline: var(--s1); } }
+    @media (max-width: 40rem) { table { font: var(--t-cuerpo-chico); } th, td { padding-inline: var(--s1); } }
     .solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   `,
 })

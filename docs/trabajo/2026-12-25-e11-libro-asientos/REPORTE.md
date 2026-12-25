@@ -4,7 +4,7 @@
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225` (con #976 de E1 en `da4e1bb2`)
 - Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado y, para el libro, contra el servicio real en el contenedor. El trabajo completo queda en `TESTED`.
-- **Integrado con `dev` 6bbe43ddd (la pila de E1, que reemplazó a #976) y con #1007.** Contrato 3.2.0. Lo revisó otra sesión (E9)
+- **Integrado con `dev` 971a29d0a, #1007, #1063 y #1048.** Contrato 3.7.0 (provisorio, lo asigna F1). Lo revisó otra sesión (E9)
   corriendo todo de nuevo: ningún error de producto; pidió corregir dos pruebas viejas y la tabla en tablet, y está hecho.
 
 ## Completado
