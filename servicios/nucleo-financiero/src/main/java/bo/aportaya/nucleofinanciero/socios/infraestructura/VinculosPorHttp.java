@@ -35,8 +35,11 @@ public class VinculosPorHttp implements VinculosDelNegocio {
         var fabrica = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(timeout).build());
         fabrica.setReadTimeout(timeout);
-        this.rest =
-                constructor.clone().requestFactory(fabrica).baseUrl(urlDePublicidad).build();
+        this.rest = constructor
+                .clone()
+                .requestFactory(fabrica)
+                .baseUrl(urlDePublicidad)
+                .build();
         this.credencial = credencial;
     }
 

@@ -98,7 +98,8 @@ public class RetirosPendientesRepositorio {
     }
 
     /** @param propuestaPor quien puso la primera firma. */
-    public record Firmado(RetiroPendiente retiro, Optional<UUID> propuestaPor, Optional<UUID> pedidoPor, Optional<UUID> negocio) {}
+    public record Firmado(
+            RetiroPendiente retiro, Optional<UUID> propuestaPor, Optional<UUID> pedidoPor, Optional<UUID> negocio) {}
 
     private static RetiroPendiente fila(Record f) {
         return new RetiroPendiente(

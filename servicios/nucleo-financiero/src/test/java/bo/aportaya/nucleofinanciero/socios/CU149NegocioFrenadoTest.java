@@ -165,6 +165,27 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
+    @DisplayName(
+            "compensa · el servicio se cayó entre marcarlo en camino y mandarlo, y en el medio llegó el freno: no se manda hasta liberarlo")
+    void marcadoYSinMandar() {
+        cuentaLista();
+        UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
+        var banco = new Proveedor();
+        var despacho = DespachoDeSocios.despacho(retiroCU, banco, frenos());
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_retiro SET estado = 'EN_PROCESO' WHERE id = ?", orden);
+        frenar(1);
+
+        assertThatThrownBy(() -> despacho.despachar(orden, sistema)).hasMessageContaining("en revision");
+        enPublicidad.set(Optional.empty());
+        assertThatThrownBy(() -> despacho.despachar(orden, sistema)).isInstanceOf(ErrorDeSocio.class);
+        assertThat(banco.enviados).isEmpty();
+
+        liberar(2);
+        despacho.despachar(orden, sistema);
+        assertThat(banco.enviados).containsExactly(orden);
+    }
+
+    @Test
     @DisplayName("concurrencia · el freno y el despacho a la vez: o se mandó antes del freno, o no se manda")
     void frenoYDespachoALaVez() {
         cuentaLista();

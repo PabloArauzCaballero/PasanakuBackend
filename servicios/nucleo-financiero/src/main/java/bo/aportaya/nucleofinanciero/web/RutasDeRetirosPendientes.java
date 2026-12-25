@@ -66,7 +66,12 @@ abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
             UUID idempotencyKey, EntradaLiberacionDeRetiros cuerpo) {
         Traza.marcarCasoDeUso("CU-149", "liberacion");
         firma.actor();
-        return firmados(liberaciones.getObject().proponer(cuerpo.getOrdenIds(), Boolean.TRUE.equals(cuerpo.getDeclaroNoTenerParte()), sesionDePendientes.actual()));
+        return firmados(liberaciones
+                .getObject()
+                .proponer(
+                        cuerpo.getOrdenIds(),
+                        Boolean.TRUE.equals(cuerpo.getDeclaroNoTenerParte()),
+                        sesionDePendientes.actual()));
     }
 
     @Override
@@ -75,7 +80,12 @@ abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
             UUID idempotencyKey, EntradaLiberacionDeRetiros cuerpo) {
         Traza.marcarCasoDeUso("CU-149", "liberacion");
         firma.actor();
-        return firmados(liberaciones.getObject().autorizar(cuerpo.getOrdenIds(), Boolean.TRUE.equals(cuerpo.getDeclaroNoTenerParte()), sesionDePendientes.actual()));
+        return firmados(liberaciones
+                .getObject()
+                .autorizar(
+                        cuerpo.getOrdenIds(),
+                        Boolean.TRUE.equals(cuerpo.getDeclaroNoTenerParte()),
+                        sesionDePendientes.actual()));
     }
 
     private static ResponseEntity<SalidaLiberacionDeRetiros> firmados(int cuantos) {

@@ -67,7 +67,8 @@ public class RetirosConProveedor {
 
     /** Pone la orden en camino: consulta, envia solo si el proveedor no la conoce, y consulta de nuevo. */
     public ResultadoDeRetiro despachar(UUID ordenId, ContextoSesion ctx) {
-        if ("AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado())) {
+        boolean reciente = "AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado());
+        if (reciente) {
             frenos.exigirQuePuedaSalir(ordenId, ctx);
         }
         var envio = instrucciones.preparar(ordenId, ctx);
@@ -79,6 +80,9 @@ public class RetirosConProveedor {
             return enProceso();
         }
         if (conocida.isEmpty()) {
+            if (!reciente) {
+                frenos.exigirQueSigaPudiendo(ordenId, ctx);
+            }
             try {
                 proveedor.instruir(ordenId, envio.neto());
             } catch (DiscrepanciaDelProveedor d) {

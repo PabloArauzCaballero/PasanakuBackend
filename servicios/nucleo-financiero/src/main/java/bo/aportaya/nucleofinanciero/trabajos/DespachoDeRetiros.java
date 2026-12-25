@@ -40,7 +40,8 @@ public class DespachoDeRetiros {
                             a.salenSolos()));
         } catch (RuntimeException fallo) {
             LOG.error(
-                    "CU-149 no se pudo contar lo acumulado: {}", fallo.getClass().getSimpleName());
+                    "CU-149 no se pudo contar lo acumulado: {}",
+                    fallo.getClass().getSimpleName());
         }
     }
 
