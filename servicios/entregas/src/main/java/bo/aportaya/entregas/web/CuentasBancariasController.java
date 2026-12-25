@@ -79,6 +79,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             cuenta.setNumeroEnmascarado(x.numeroEnmascarado());
             cuenta.setEntidadFinanciera(x.entidadFinanciera());
             cuenta.setEstado(MiCuentaDeCobroCuenta.EstadoEnum.fromValue(x.estado()));
+            cuenta.setMoneda(MiCuentaDeCobroCuenta.MonedaEnum.fromValue(x.moneda()));
             cuenta.setDisponibleDesde(x.bloqueadaHasta());
             respuesta.setCuenta(cuenta);
         });

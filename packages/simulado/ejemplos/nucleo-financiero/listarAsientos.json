@@ -1,0 +1,86 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarAsientos",
+  "metodo": "get",
+  "ruta": "/contabilidad/asientos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "asientoId": "29547a52-e1e6-4d5a-88b2-c7080b3b37ac",
+            "numero": 1,
+            "fecha": "2026-01-15T10:30:00Z",
+            "glosa": "glosa",
+            "origenTipo": "PAGO",
+            "origenId": "b2392f1d-faed-4cb3-88d4-03aead265bd0",
+            "grupoId": "66a54cfa-745b-4424-82fe-a8dedb01311e",
+            "estado": "BORRADOR",
+            "reversaDe": "265d5d7b-1f0b-45cd-8956-c8b64568f348",
+            "reversadoPor": "7a4f470a-04c7-428e-8e88-95847f171998",
+            "moneda": "BOB",
+            "totalDebe": "4.44",
+            "totalHaber": "4.44",
+            "lineas": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDeNumero": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDeNumero": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "asientoId": "29547a52-e1e6-4d5a-88b2-c7080b3b37ac",
+            "numero": 1,
+            "fecha": "2026-01-15T10:30:00Z",
+            "glosa": "glosa",
+            "origenTipo": "PAGO",
+            "origenId": "b2392f1d-faed-4cb3-88d4-03aead265bd0",
+            "grupoId": "66a54cfa-745b-4424-82fe-a8dedb01311e",
+            "estado": "BORRADOR",
+            "reversaDe": "265d5d7b-1f0b-45cd-8956-c8b64568f348",
+            "reversadoPor": "7a4f470a-04c7-428e-8e88-95847f171998",
+            "moneda": "BOB",
+            "totalDebe": "4.44",
+            "totalHaber": "4.44",
+            "lineas": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDeNumero": 1
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU24-08",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarAsientos-rechazo"
+      }
+    }
+  }
+}

@@ -10707,7 +10707,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`) · CU-31 Devengar y cobrar la comisión · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`) · CU-53 Elevar un reclamo a segunda instancia
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `concepto_tarifa`. La referencian `devengo_comision`. Reglas nombradas: `uq_cotizacion_idem`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `concepto_tarifa`. La referencian `devengo_comision`. Reglas nombradas: `uq_cotizacion_idem_por_cuenta`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10726,6 +10726,8 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `mostrada_al_usuario_en` | TIMESTAMPTZ | Marca temporal o fecha de mostrada al usuario en `cotizacion_comision`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `aceptada_en` | TIMESTAMPTZ | Marca temporal o fecha de aceptada en `cotizacion_comision`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `cotizada_por` | UUID | Atributo que representa cotizada por en el modelo de `cotizacion_comision`. | UUID, opcional. | NINGUNA |
+| `huella_pedido` | CHAR(64) | Atributo que representa huella pedido en el modelo de `cotizacion_comision`. | CHAR(64), opcional. | NINGUNA |
 
 ### `cuenta_por_cobrar_comision`
 
