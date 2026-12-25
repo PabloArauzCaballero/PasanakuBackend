@@ -147,7 +147,7 @@ export const ErroresCU28 = {
   PAGO_SIN_CONCILIAR: 'AP-CU28-22',
   PERIODO_NO_RECAUDADO:   'AP-CU28-23',
   RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
-  // 25: EMISION_RETIRADA (410), declarada en openapi/entregas.yaml
+  EMISION_RETIRADA: 'AP-CU28-25',
   BENEFICIARIO_NO_DECIDE: 'AP-CU28-26',
 } as const
 ```
@@ -171,6 +171,7 @@ export const ErroresCU28 = {
 | `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
 | `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
 | `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
+| `EMISION_RETIRADA` | 410: la orden de una entrega con el pozo fondeado la emite el sistema |
 | `BENEFICIARIO_NO_DECIDE` | Quien cobra la entrega no anula su orden de desembolso (R-DES-07, condición 105) |
 | `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
 | `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |

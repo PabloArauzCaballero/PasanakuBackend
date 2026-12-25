@@ -87,7 +87,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 5.2.0
+  version: 6.1.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -279,6 +279,9 @@ info:
 
     5.2.0 (2026-12-25) · COMPATIBLE (solo se agrega): `MiCuentaDeCobro.cuenta` suma `moneda`. La lee nucleo-financiero
     al retirar saldo (CU-11): el destino de un retiro es esta misma cuenta de cobro.
+
+    6.1.0 (2026-12-25) · Quien cobra una entrega no anula su orden de desembolso: 422 AP-CU28-26; si no se puede confirmar quien la
+    cobra, AP-CU28-13 (condicion 105, R-DES-07). Sin campos nuevos ni quitados.
 
 servers:
   - url: /api/v1

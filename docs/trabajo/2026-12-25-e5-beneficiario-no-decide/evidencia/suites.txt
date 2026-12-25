@@ -1,7 +1,7 @@
 $ ./gradlew :servicios:{nucleo-financiero,grupos,tarifas,entregas}:{test,integrationTest,webTest,contractTest,testBarrido} --continue
 BUILD SUCCESSFUL
 sumadas de build/test-results, sin fallas ni saltadas:
-nucleo-financiero 1287 · grupos 828 · tarifas 424 · entregas 476
+nucleo-financiero 1290 · grupos 828 · tarifas 424 · entregas 476
 
 $ aplicar.sql sobre una base vacia; prueba_humo.sql
 aplicar=0 · 159 OK, 0 FALLA

@@ -3,14 +3,10 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.EntradaBloqueo;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,11 +49,6 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         return operador(quien, post("/billetera/reversos/{id}/autorizacion", solicitud), "", "REVERSO_AUTORIZAR");
     }
 
-    private Http levanta(UUID quien, UUID bloqueo) {
-        return operador(
-                quien, post("/billetera/bloqueos/{id}/levantamiento", bloqueo), "", "BLOQUEO_AUTORIDAD_LEVANTAR");
-    }
-
     private void ajenoAlNegocio(UUID quien) {
         otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{}");
     }
@@ -88,22 +79,6 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
     private void nadaSeMovio() {
         assertThat(saldos(billetera)).isEqualTo("920.00/0.00");
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("80.00/0.00");
-    }
-
-    private UUID bloqueo(UUID cuenta, UUID registra) {
-        return transaccion
-                .execute(t -> bloqueoCU.ejecutar(
-                        new EntradaBloqueo(
-                                cuenta,
-                                "JUZGADO",
-                                "INMOVILIZACION",
-                                "OF-" + UUID.randomUUID().toString().substring(0, 8),
-                                Optional.of(Dinero.de("100.00", Moneda.BOB)),
-                                "PARCIAL",
-                                "https://oficios/sintetico.pdf",
-                                "a".repeat(64)),
-                        contextoDe(registra)))
-                .bloqueoId();
     }
 
     private UUID grupo() {
@@ -246,7 +221,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
     }
 
     @Test
-    @DisplayName("rechaza la base al titular como solicitante, como autorizador y al levantar su bloqueo (R-BIL-41)")
+    @DisplayName("rechaza la base al titular como solicitante y como autorizador (R-BIL-41)")
     void laBaseTambien() {
         UUID pago = pagoAlNegocio();
         assertThat(rechazaLaBase(
@@ -271,23 +246,5 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
                         VALUES ('%s', '%s', 'ERROR_OPERATIVO', '%s', 80.00, 'AUTORIZADO')"""
                                 .formatted(pago, persona, MOTIVO)))
                 .contains("R-BIL-41");
-        UUID bloqueo = bloqueo(billetera, otra);
-        assertThat(rechazaLaBase(
-                        "UPDATE nucleo_financiero.bloqueo_saldo SET estado = 'LEVANTADO', levantada_por = '%s', levantado_en = now() WHERE id = '%s'"
-                                .formatted(persona, bloqueo)))
-                .contains("R-BIL-41");
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un bloqueo vigente registrado por otra persona · Cuando el titular de la billetera intenta levantarlo · Entonces se rechaza con AP-CU17-07 y el saldo sigue retenido")
-    void elTitularNoLevantaSuBloqueo() {
-        UUID bloqueo = bloqueo(billetera, fixtura.usuario());
-
-        assertThat(levanta(persona, bloqueo).codigo()).isEqualTo("AP-CU17-07");
-        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
-
-        assertThat(levanta(fixtura.usuario(), bloqueo).estado()).isEqualTo(200);
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
     }
 }

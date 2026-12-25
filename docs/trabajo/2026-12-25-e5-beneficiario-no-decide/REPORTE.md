@@ -15,10 +15,10 @@ ellos. Parte es: una billetera propia, la de un negocio donde se trabaja, o la d
 | H1.S1.M1 a M4 | Reverso (CU-14): titular, miembro del negocio e integrante del grupo, rechazados al pedir y al autorizar | `CU14BeneficiarioNoDecideTest` | PASS |
 | H1.S1.M5 | `grupos` contesta la pertenencia solo a `nucleo-financiero` | `PertenenciaAlGrupoWebTest`, `…RepositorioTest`, `PertenenciaAGruposPactoContratoTest` | PASS |
 | H1.S2.M1 | Devolución de comisión (CU-33, R-TAR-24) | `CU33CuatroOjosTest` | PASS |
-| H1.S2.M2 | Levantar un bloqueo (CU-17) | `CU14BeneficiarioNoDecideTest` | PASS |
+| H1.S2.M2 | Levantar un bloqueo (CU-17): titular, negocio y grupo | `CU17BeneficiarioNoDecideTest` | PASS |
 | H1.S2.M3 | Anular un desembolso (CU-28, R-DES-07) | `CU28AnulacionTest` | PASS |
 | H1.S2.M4 | Revisión de las demás operaciones | tabla de abajo | hecha |
-| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3015 pruebas, 0 fallas |
+| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3018 pruebas, 0 fallas |
 
 ## A medias
 ninguna
@@ -42,6 +42,7 @@ ninguna
 - Idempotencia: repetir la solicitud o la autorización da el mismo resultado (`CU14Test`, `CU33CuatroOjosTest`).
 - Redondeo: no aplica, no se calcula ningún importe nuevo.
 - Artifact de capturas: ninguno, sin cambio visual.
+- Versiones de contrato provisorias, dadas por F1: nucleo-financiero 3.9.0, grupos 3.3.0, tarifas 5.4.0, entregas 6.1.0.
 
 ## Saltos entre servicios (regla 98.8)
 `nucleo-financiero` → `publicidad` (ya existía) y `nucleo-financiero` → `grupos` (nuevo, pacto

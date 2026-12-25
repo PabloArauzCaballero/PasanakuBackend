@@ -76,11 +76,14 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.3.0
+  version: 5.4.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.4.0 (2026-12-25) · Quien pago una comision no pide ni autoriza su devolucion: 422 AP-CU33-06 (condicion 105, R-TAR-24). Sin
+    campos nuevos ni quitados.
 
     5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
     identidad de servicio `SERVICIO_PUBLICIDAD`, que `nucleo-financiero` reenvia al pagarle a un aliado, SOLO para el hecho

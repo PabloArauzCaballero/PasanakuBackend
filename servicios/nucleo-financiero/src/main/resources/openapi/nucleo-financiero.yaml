@@ -50,10 +50,16 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.0.0
+  version: 3.9.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.9.0 (2026-12-25) · Reversos y bloqueos los deciden personas sin parte en ellos (condicion 105, R-BIL-41). `solicitarReverso`
+    y `autorizarReverso`: 422 AP-CU14-07 si quien pide o autoriza tiene una billetera en la transaccion (propia, de su negocio o
+    de un grupo suyo) y AP-CU14-08 si no se pudo comprobar. Levantar un bloqueo: AP-CU17-07 y AP-CU17-08. Un cliente que use a
+    otra persona no nota nada; no hay campos nuevos ni quitados.
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
