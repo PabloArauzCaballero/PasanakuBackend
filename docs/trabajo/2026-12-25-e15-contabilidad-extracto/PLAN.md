@@ -61,7 +61,8 @@
 | H2b.S1.M1 | ADR-097 | Motor, auxiliar, fecha valor, control | `python3 scripts/verificar_boveda.py` → 0 errores | TODO |
 | H2b.S1.M2 | Fecha valor en el asiento | Se guarda la del hecho | `integrationTest --tests '*FechaValor*'` | TODO |
 | H2b.S1.M3 | Reglas por hecho en una tabla | Regla provisoria frenada en producción | `integrationTest --tests '*ReglaContable*'` | TODO |
-| H2b.S1.M4 | Hechos del ERP (contrato de E14) | Detalle que no suma TOTAL, rechazado; anulación adelantada, espera | `integrationTest --tests '*HechoContable*'` | TODO |
+| H2b.S1.M4 | Condición 121 (`-h14`): los hechos del ERP al libro, contra el pacto v2 de E14 | Uno repetido no duplica; la anulación adelantada espera; mes cerrado, primer mes abierto; custodia y banco propio no se mezclan | `integrationTest --tests '*HechosDelErp*' --tests '*MasasSeparadas*'` | HECHO |
+| H2b.S1.M6 | El camino entero con Kafka y el ERP reales | Una factura aprobada en el ERP queda enlazada a su asiento | recorrido con E14 | TODO |
 | H2b.S1.M5 | Publicidad, comisión cobrada e incobrable, costo del proveedor, ajustes | Provisorios, según D1 a D10 | la misma | TODO |
 
 ## H3 — Si falta un asiento, alguien se entera
@@ -76,7 +77,7 @@
 | H3.S1.M1 | Comparar las cuatro cifras por día | Un faltante provocado aparece; un día sano, nada | `integrationTest --tests '*ControlDiario*'` | TODO |
 | H3.S1.M2 | Métrica y alarma, pactadas con E6 | La alarma salta con el faltante | `promtool test rules` | TODO |
 | H3.S1.M3 | Caso para Contabilidad | Un caso por hallazgo, sin duplicar | `integrationTest --tests '*CasoContable*'` | TODO |
-| H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*SaldoContable*'` | TODO |
+| H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | TODO |
 | H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | TODO |
 

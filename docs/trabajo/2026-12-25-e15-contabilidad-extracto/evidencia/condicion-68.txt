@@ -1,0 +1,26 @@
+Condicion 68 · R-CTB-22 · rama -h13, apilada sobre #1075 · 2026-12-25
+
+1) Suites completas de nucleo-financiero y erp, sobre e12a9a45b (antes de unir la base de #1075):
+   erp test 9 · web 52 · integracion 138 · nucleo test 172 · web 182 · integracion 915 · contrato 16 -> 1.484, 0 fallas
+   Sobre la union con #978 (7b002a781): erp 9 · 52 · 138; nucleo 172 · 189 · 934 · 16 -> 1.510, 0 fallas
+   Despues (a0376a456) solo pruebas y documentos: CU24*, pruebas de erp y barridos, verdes
+2) Esquema de la union (7b002a781), aplicado dos veces sobre test (e74ddb1b6) y sobre dev (971a29d0a): rc=0 las seis.
+   Contra una base nueva cambia solo el lugar de una columna que viene de #978 (16 lineas del volcado).
+3) prueba_humo.sql, sobre base nueva:
+   OK    · R-AUD-01 las 71 tablas append-only están selladas
+   OK    · R-CTB-22 el movimiento sumó lo suyo y todo saldo es el del mayor
+   OK    · R-CTB-22 el servicio no puede escribir el saldo contable
+   OK    · R-CTB-22 con una diferencia no se cierra el mes
+4) Lo que exigio la orquestadora, y la prueba que lo cubre (CU24ControlDeSaldosTest salvo donde se dice):
+   - asientos cruzados a la vez, con el rol real, sin traba y con saldo exacto ... CU24CarreraDeCuentasTest.ordenContrario
+   - contra-asiento: dos cobros de 20 dejan 40 y 40; reversar uno deja 20 y 20 ... asientoYReversa
+   - calculo completo antes de encender; con un centavo de diferencia no se aplica  primeraVez
+   - el rol del servicio no escribe el saldo, ni crea cuentas, ni usa la reparacion elServicioNoLoEscribe
+   - un asiento en curso no da falsa alarma ni detiene el control ................ asientoEnCurso
+   - un centavo: queda en la constancia y otro asiento no lo tapa ................ unCentavo
+   - una diferencia frena el cierre, con el rol del ERP; corregida, cierra ....... frenaElCierre
+5) Donde se usa hoy el saldo guardado (cuenta_contable.saldo), buscado en servicios, plataforma, sql, scripts y despliegue:
+   - lo escribe solo fn_ctb_sincronizar_saldo; fn_ctb_recalcular_saldo lo repara y solo la puede correr el dueño de la base
+   - lo leen fn_ctb_saldos_distintos, la conciliacion del ensayo de restauracion (C08) y las pruebas
+   - ningun codigo de los servicios lo lee: LibroDelPeriodoRepositorio, SaldoDelPozoRepositorio y los indicadores suman el mayor
+Demora: condicion-68-medicion.txt. Idempotencia y redondeo: sin cambios, esta regla no crea asientos ni divide importes.

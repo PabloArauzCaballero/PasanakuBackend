@@ -1,9 +1,9 @@
-> **AVANCE: 17 / 41 — 41,5 %.**
+> **AVANCE: 19 / 42 — 45,2 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Matriz: [MATRIZ.md](./MATRIZ.md)
-- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h11` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
+- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h14` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
 - Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas, el control diario y los reportes no empezaron. El de cada arreglo, en la tabla.
 
 ## Completado
@@ -22,6 +22,8 @@
 | H4.S1.M6 | El extracto lleva el nombre del titular; sin él no sale | pruebas y recorrido real | PASS · `evidencia/recorrido-extracto.txt` |
 | H4.S1.M7 | Dice cuándo incluye días sin cerrar | `*CU15ComprobarExtractoTest` | PASS |
 | H4.S1.M8 | Una persona carga, paga su cuota, transfiere, retira y baja su extracto; el saldo es el de la app y el del libro, y la página pública lo comprueba | recorrido real con los 17 servicios | PASS · `evidencia/recorrido-17-servicios.txt` |
+| H3.S1.M4 | El saldo contable avanza por línea; un control diario lo compara y una diferencia frena el cierre (`-h13`) | suites de erp y núcleo: 1.510 | PASS · `evidencia/condicion-68.txt` · en revisión |
+| H2b.S1.M4 | Facturas, pagos, ventas y cobros del ERP llegan al libro una vez, o esperan a la vista (`-h14`) | suites de erp y núcleo: 1.535 | PASS · `evidencia/condicion-121.txt` · en revisión |
 | H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
@@ -46,8 +48,8 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 - Qué falta exactamente: la respuesta del usuario y revisión. Depende de E6.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M9 — Transferencia (`-h5`, 3eb8698e8)
-- Qué anda: entre personas y a un grupo, sostenido por la base (R-CTB-19). 168 pruebas, 0 fallos.
+### H2.S1.M9 — Transferencia (`-h5`, 4175783d8)
+- Qué anda: entre personas y a un grupo, sostenido por la base (R-CTB-19). Cumplimiento y núcleo: 1.888 pruebas, 0 fallas.
 - Qué no anda: nada conocido.
 - Qué falta exactamente: revisión de R1. El caso en dólares no se ejecutó.
 - Dónde quedó: subida; peldaño `TESTED`.
@@ -66,7 +68,7 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 | H3.S1 | TODO | El PR del libro de E11 |
 | H4.S1.M10 | BLOQUEADO | La respuesta del usuario (decisión de negocio). El cambio está escrito y probado en `-h12`, 22c36cbff |
 | H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
-| H3.S1.M4 | TODO | Diseño aprobado por la orquestadora; medición en `evidencia/condicion-68-medicion.txt`. Va después del extracto |
+| H2b.S1.M6 | TODO | La rama de E14 con los hechos nuevos (d6dc2e668) |
 | H3.S1.M5 y M6 | TODO | Nada |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
@@ -80,6 +82,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - Capturas del backoffice, tres anchos y dos temas: miradas, sin publicar todavía; van como adjunto del PR.
 
 ## No cubierto
+- Los hechos del ERP por Kafka real, con el ERP emitiendo. El guion del recorrido del extracto tampoco se corrió todavía.
 - La cola muerta. Con los servicios juntos se recorrió el extracto, no los demás arreglos.
 - Android e iOS: el código que guarda el archivo no se compiló.
 - El extracto abierto en Excel.
@@ -93,7 +96,9 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 
 ## Riesgos residuales
 - Un asiento con fecha de un mes sellado y sin ningún mes abierto después se sumaría en ese mes. Hoy no puede pasar; es condición para encender el consumidor de hechos del ERP.
-- El nombre impreso queda en una tabla que no se edita ni se borra. R4 lo tiene en revisión.
+- El nombre impreso queda en una tabla que no se edita ni se borra. R4 pidió sacarlo; se hace en la próxima unión de `-h8`.
+- Antes de desplegar `-h13` hay que correr `saldos_contables_distintos_del_mayor.sql`: con una diferencia el esquema no se aplica.
+- Los pagos a proveedores y los cobros no se asientan hasta confirmar el banco propio de la empresa. Quedan en espera.
 - Un grupo que ya volvió a gastar plata entregada no se puede completar solo. La consulta lo lista; la alarma falta (H3).
 - La cuenta por cobrar de comisiones no baja al cobrarlas.
 
@@ -103,6 +108,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 | A dónde vuelve una cuota pagada por QR | Al saldo de la persona | El usuario, antes de TEST |
 | Quién paga el costo del proveedor de pagos; operar en dólares | La empresa; no | El usuario |
 | Quién revisa la consulta y enciende `COMPLETAR_BILLETERAS_HABILITADO` | Una persona de Contabilidad | Contabilidad |
+| Cuentas de compras y publicidad, y 1.1.04 «Bancos — recursos propios» | Provisorias; el banco propio, apagado | Contabilidad |
 | Hecho de un mes ya cerrado | Va al primer período abierto | Contabilidad |
 | Extracto con días sin cerrar: se emite con una leyenda | Sí, provisorio | El usuario |
 | Una persona con la cuenta suspendida baja su extracto | Hoy no; se recomienda que sí | La orquestadora |

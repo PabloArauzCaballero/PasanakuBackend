@@ -1,0 +1,22 @@
+Condicion 121 · R-CTB-23 y R-CTB-24 · rama -h14 (9da7a8c25), sobre #1075 · 2026-12-25
+
+1) Suites completas de nucleo y erp: erp 7 · 52 · 138; nucleo 192 · 189 · 941 · 16 -> 1.535, 0 fallas.
+   Esa corrida dio rojo el control de tamaño: una prueba de 473 lineas (tope 300). Partida en tres, sin cambiar aserciones;
+   repetidos CU24*, HechosDelErp* y los dos barridos (el del modulo y el de todo el repositorio): verdes.
+2) Esquema dos veces sobre test (e74ddb1b6) y sobre dev (971a29d0a): rc=0 las seis; contra una base nueva solo cambia el
+   lugar de una columna de #978.
+3) prueba_humo.sql: 71 tablas selladas; R-CTB-23 acepta un hecho completo, rechaza el repetido y el que no trae total.
+4) Asientos (importes de la prueba, sinteticos), con el rol svc_nucleo_financiero:
+     FACTURA_APROBADA 1250.50   D gasto 1250.50        H proveedores 1250.50
+     PAGO_REGISTRADO  1250.50   D proveedores 1250.50  H banco propio 1250.50   -> proveedores 0.00
+     CUENTA_ABIERTA    700.00   D por cobrar 700.00    H ingreso 700.00
+     COBRO_REGISTRADO  300.00   D banco propio 300.00  H por cobrar 300.00      -> por cobrar 400.00
+   Idempotencia: el mismo hecho con otro evento, 1 asiento; 6 replicas a la vez, 1 asiento; con otro importe, rechazado; y la
+   base rechaza un segundo asiento (uq_asiento_contable_documento_erp).
+   Reversa: la anulacion que llego antes que su factura deja CONFIRMADO y REVERSADO, y las tres cuentas en 0.00.
+   Redondeo: no divide; un importe con tres decimales se rechaza.
+5) Lo que no se puede asentar espera (AP-CU24-10) y se reintenta cada diez minutos: sin mes abierto, sin cuenta confirmada, sin
+   regla (un detalle de impuesto), en otra moneda o con fecha futura. fn_ops_hechos_contables_en_espera() dice cuantos y desde cuando.
+6) Plata separada: un pago del ERP mapeado a la custodia, y el banco propio contra la custodia o contra saldos de usuarios,
+   rechazados por la base (R-CTB-24).
+NO probado: Kafka real con el ERP emitiendo. Va con E14 (H2b.S1.M6).
