@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 36 — 91.7 %.**
+> **AVANCE: 34 / 36 — 94.4 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -17,6 +17,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H3.S2 | Paquetes exigidos en el servidor y en la base, también con dos altas a la vez | `*CU175*` y recorrido, paso 7 | PASS |
 | H3.S3 | Invitación de un solo uso con segundo factor, reenvío, revocación inmediata, permisos por acción y sucursal | `*CU145*` y recorrido, pasos 8 a 13 | PASS |
 | H3.S4 | Suben documentos y se registra la cuenta bancaria | recorrido, pasos 2 y 5 | PASS |
+| H4.S1.M1 | Asistente único de siete pasos, retomable, recorrible entero solo con teclado | `e2e/socios/alta-con-teclado.e2e.ts` | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
 | H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
 | H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **130 de 130 PASS** |
@@ -26,13 +27,6 @@ ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token dej
 propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra recibe 409 `AP-CU145-12`).
 
 ## A medias
-### H4.S1.M1 — Asistente único con pasos y estado
-- Qué anda: los siete pasos, el avance guardado en el servidor, retomar donde quedó, el aviso cuando otra persona guardó antes,
-  el foco que acompaña al cambio de paso y las pruebas automáticas de accesibilidad.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: recorrerlo entero solo con teclado y con lector de pantalla; el E2E usa el mouse.
-- Dónde quedó: `apps/backoffice/src/app/rutas/publicidad/socios`, compila y con pruebas en verde.
-
 ### H5.S1.M3 — Reporte y PR
 - Qué anda: reporte y evidencia. Qué no anda: el PR no está abierto. Qué falta: que se fusione #977. Dónde quedó: esta rama.
 
@@ -73,6 +67,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Las pantallas contra los servicios reales: los E2E usan backend simulado; los servicios reales se recorrieron por HTTP.
 - Confirmar una entrega real estando limitado a una sucursal: probado contra PostgreSQL, no en el recorrido.
 - La app sigue mostrando «Escribir» en negocios cuyo paquete no incluye chat: nadie del negocio puede atenderlo.
+- Lector de pantalla con una persona; las pruebas automáticas de accesibilidad sí pasan.
 - Carga y rendimiento.
 
 ## Desvíos del plan

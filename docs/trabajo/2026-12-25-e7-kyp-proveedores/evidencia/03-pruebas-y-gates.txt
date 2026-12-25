@@ -24,3 +24,5 @@ $ sql: base vacia, base de dev y base de #977, cada una con la nueva x2 -> sin e
 $ siembra repetida: mismo numero de filas en todas las tablas
 CONCURRENCIA | dos invitaciones, revocada=false -> [A_MEDIDA, AP-CU145-01] queda A_MEDIDA:PRODUCTOS_VER
 CONCURRENCIA | dos invitaciones, revocada=true -> [AP-CU145-01, ADMIN] queda ADMIN:
+$ backoffice: e2e/socios/alta-con-teclado 1 de 1 (sin mouse)
+$ recorrido real con una persona verificada por kyc (BASICO): 130 de 130

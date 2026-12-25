@@ -123,7 +123,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** cuatro estados resueltos en cada vista. **DoD:** igual al hito.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | specs backoffice | A MEDIAS |
+| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | `e2e/socios/alta-con-teclado.e2e.ts` | HECHO |
 | H4.S1.M2 | Paquetes en el backoffice | Crear, editar y asignar | specs backoffice | HECHO |
 | H4.S1.M3 | Portal: usuarios y permisos | Invitar, editar, reenviar, revocar, conflicto de versión | specs portal | HECHO |
 | H4.S1.M4 | Capturas miradas y corregidas | Sin P0/P1 propios | artifact | HECHO |
