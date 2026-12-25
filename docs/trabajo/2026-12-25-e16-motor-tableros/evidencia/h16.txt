@@ -1,0 +1,8 @@
+auditoria: test 95, webTest 107, integrationTest 161, 0 fallas
+nucleo-financiero: integrationTest 765, 0 fallas; comun-mensajeria check: salida 0
+backoffice: 1844 passed; typecheck y lint con salida 0; no se repitieron las capturas (cambio un solo texto)
+Comprobacion al reves, quitando cada regla:
+  CUAtaqueAUnSaldoTest, las dos pruebas: FAILED; CUAtaqueALosTablerosTest, las tres semillas: FAILED (el saldo se ve)
+  CUIndicadoresDeCustodiaTest, "la deuda del moroso..." y la secuencia del moroso: FAILED
+aplicar.sql y sembrar.sql dos veces en base nueva: salida 0, 64 indicadores en ambas
+verificar_seguridad, verificar_criterios, verificar_boveda: salida 0

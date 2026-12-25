@@ -65,18 +65,22 @@ tabla, `indicador_publicado`, que solo agrega y admite una fila por indicador, m
 1. El mes se decide una vez, la noche siguiente al séptimo día del cierre, con lo calculado hasta ese día. Si no llegó al
    mínimo, no sale nunca: publicado más tarde, se podría comparar con lo que ya se veía.
 2. El día no se muestra. Dice que se publica por mes.
-3. El año es la cuenta de sus meses publicados, nunca otro cálculo: la suma si es un importe, el cierre de diciembre si es un
-   saldo, el promedio con el peso de cada mes si es una tasa. Si falta un mes, no hay año.
+3. El año es la cuenta de sus meses publicados, nunca otro cálculo: la suma si es un importe, el
+   promedio con el peso de cada mes si es una tasa. Si falta un mes, no hay año.
 4. Un reverso, y todo lo que aparece tarde, entra en el mes en que ocurre. Lo publicado no cambia, y a las áreas no se les
    dice que hubo una corrección.
 5. Una tasa se muestra si llegan al mínimo los que sí **y** los que no: 24 de 25 habla de una persona tanto como 1 de 25.
-6. Lo que compara saldos (cobertura del fondo, recuperación de lo cubierto, dinero de clientes y en custodia) es solo para
+6. Todo saldo (lo que hay al cierre) y lo que compara saldos (dinero en mora, saldo invertido, volumen comprometido, cobertura del fondo, recuperación de lo cubierto, dinero de clientes y en custodia) es solo para
    los tres cargos del libro. Un indicador compuesto nuevo se calcula de lo ya publicado, o es solo para el libro.
 
 **A quién cuenta el mínimo de un mes.** A quien operó **ese** mes y no se le deshizo dentro de él. Quien solo tuvo un reverso
-de otro mes no cuenta: sumando los dos meses su operación se cancela, y quedarían a la vista los pocos que no se cancelan. En
-un saldo cuentan quienes entraron en el mes y siguen al cierre, con el mismo corte de fecha que usa el valor: quien ya estaba en
-el cierre anterior no entra de nuevo.
+de otro mes no cuenta: sumando los dos meses su operación se cancela, y quedarían a la vista los pocos que no se cancelan.
+
+**Por qué ningún saldo es para las áreas.** Restando dos cierres se ve a quien entró y también a quien salió. Contar a todos los
+que cambiaron entre un cierre y el siguiente tampoco alcanza: cinco personas que entran en junio y salen en julio tapan los dos
+meses, pero entre mayo y julio se cancelan y queda a la vista la única que cambió. Habría que comparar cada cierre con todos los
+publicados antes, y eso no lo sabe el servicio que cuenta. Lo decide `auditoria` al guardar, con la marca `esSaldo`, aunque el
+servicio no lo pida. `CUAtaqueAUnSaldoTest`.
 
 *Por qué alcanza.* En cualquier cuenta con varios meses, el último que se usa tiene cinco personas o más con operaciones
 propias que ningún mes anterior contiene y que ningún mes posterior, porque no se usa, puede cancelar. Por eso ninguna suma o
@@ -97,7 +101,6 @@ menos los dos más grandes es al menos el *p* % de lo que aportó el más grande
   documento. Se cambia en un solo lugar.
 - *Quién lo mide.* El servicio dueño manda el margen junto con las personas, y `auditoria` decide. El margen no sale en la
   API. Lo que no se sabe de quién es cuenta como de una sola persona. Un importe sin medir no se publica.
-- *Un saldo* vale por el margen más chico entre quienes entraron en el mes y todos los que están.
 - *Una razón entre importes* lleva el margen más chico de los dos.
 - La tarjeta dice que casi todo es de una sola persona, sin decir cuántas hay.
 
@@ -109,7 +112,7 @@ menos los dos más grandes es al menos el *p* % de lo que aportó el más grande
 | Año menos sus meses | El año es la suma de lo que ya se ve |
 | Valor viejo contra corregido | Lo publicado no cambia ni avisa que cambió |
 | Un mes sumado a otro que lo reversa | El mínimo no cuenta a quien solo tuvo un reverso |
-| Un saldo menos el del mes anterior | El mínimo cuenta a quienes entraron y siguen |
+| Un saldo menos el de otro cierre | Todo saldo es solo del libro |
 | El segundo que más puso resta lo suyo | Dominancia: tiene que quedarle un margen |
 | Un importe menos otro que está adentro (lo cobrado menos lo cobrado tarde) | El que contiene a otro que las áreas ven es solo del libro. Si algún día se muestran los dos, la diferencia necesita su propio mínimo y su propio margen. `CUAtaqueDeUnoDentroDeOtroTest` |
 | Un importe por una razón que lo contiene | Lo que combina saldos es solo del libro; un compuesto sale de lo publicado |
