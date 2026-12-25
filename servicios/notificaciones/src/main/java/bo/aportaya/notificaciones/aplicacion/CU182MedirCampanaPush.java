@@ -64,7 +64,7 @@ public class CU182MedirCampanaPush {
                             "Personas elegidas",
                             empezo,
                             n.elegidos(),
-                            "Personas del publico que habian aceptado avisos comerciales al empezar el envio."),
+                            "Personas del público que habían aceptado avisos comerciales al empezar el envio."),
                     medida(
                             "ENVIADOS",
                             "Enviados",
@@ -82,7 +82,7 @@ public class CU182MedirCampanaPush {
                             "Recibidos y vistos",
                             false,
                             0,
-                            "Ni Firebase ni Apple informan de forma completa si el aviso llego o se vio."),
+                            "Ni Firebase ni Apple informan de forma completa si el aviso llegó o se vio."),
                     medida(
                             "TOCADOS",
                             "Tocados",
@@ -96,25 +96,25 @@ public class CU182MedirCampanaPush {
                             n.convertidos(),
                             mideConversion
                                     ? "Personas que pagaron un aporte dentro de las 72 horas de tocar el aviso."
-                                    : "Esta campana solo informa: no busca una accion que podamos contar."),
+                                    : "Este aviso solo informa: no busca una acción que podamos contar."),
                     medida(
                             "FALLIDOS",
                             "No salieron",
                             empezo,
                             n.fallidos(),
-                            "Avisos que el proveedor no acepto, o telefonos que ya no existen."),
+                            "Avisos que el proveedor no aceptó, o teléfonos que ya no existen."),
                     medida(
                             "OMITIDOS",
-                            "No correspondia enviar",
+                            "No correspondía enviar",
                             empezo,
                             n.omitidos(),
-                            "Personas que retiraron su permiso o ya recibieron el maximo de avisos del periodo."),
+                            "Personas que retiraron su permiso o ya recibieron el máximo de avisos del periodo."),
                     medida(
                             "EN_ESPERA",
                             "En espera",
                             empezo,
                             n.enEspera(),
-                            "Personas a las que todavia no se les envio."));
+                            "Personas a las que todavía no se les envió."));
         }));
     }
 

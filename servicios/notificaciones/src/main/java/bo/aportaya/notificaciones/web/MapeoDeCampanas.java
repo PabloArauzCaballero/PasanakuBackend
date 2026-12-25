@@ -74,7 +74,7 @@ final class MapeoDeCampanas {
         return switch (codigo) {
             case TODOS ->
                 salida.nombre("Todas las personas que aceptaron avisos")
-                        .descripcion("Quienes dieron permiso para recibir novedades y ofertas en su telefono.");
+                        .descripcion("Quienes dieron permiso para recibir novedades y ofertas en su teléfono.");
             case ANDROID ->
                 salida.nombre("Quienes usan Android").descripcion("De esas personas, las que usan Android.");
             case IOS -> salida.nombre("Quienes usan iPhone").descripcion("De esas personas, las que usan iPhone.");
