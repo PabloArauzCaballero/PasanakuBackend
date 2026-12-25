@@ -101,8 +101,11 @@ class CU193ExportarTest extends BaseDelLibro {
         assertThat(texto(r)).contains("AP-CU193-01");
         assertThat(rastros(operador, "EXPORTACION")).isZero();
 
-        sinDisparadores("DELETE FROM nucleo_financiero.asiento_contable WHERE id = (SELECT id FROM"
-                + " nucleo_financiero.asiento_contable WHERE glosa = 'Prueba del libro' LIMIT 1)");
+        sinDisparadores(
+                """
+                DELETE FROM nucleo_financiero.asiento_contable WHERE id =
+                  (SELECT id FROM nucleo_financiero.asiento_contable WHERE glosa = 'Prueba del libro' LIMIT 1)
+                """);
         assertThat(exportar(PERIODO).getStatus()).isEqualTo(200);
     }
 

@@ -16,8 +16,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.SQL;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -51,7 +55,7 @@ public class ControlContableRepositorio {
                                WHERE d.origen_id = y.origen_id AND d.tipo = 'DEVOLUCION' AND d.moneda = y.moneda
                                  AND d.asiento_contable_id IS NULL AND d.estado IN ('APLICADA', 'REVERSADA'))
                            ELSE y.monto_total END AS esperado
-                      FROM (%s) y) x
+                      FROM ({0} {1}) y {1}) x {1}
             """;
 
     private static final String MOVIMIENTOS =
@@ -75,33 +79,49 @@ public class ControlContableRepositorio {
                      END) AS asiento_id
               FROM nucleo_financiero.transaccion_billetera t
               LEFT JOIN nucleo_financiero.transaccion_billetera o ON t.tipo = 'REVERSO' AND o.id = t.origen_id
-             WHERE t.estado IN ('APLICADA', 'REVERSADA')
+             WHERE t.estado IN ('APLICADA', 'REVERSADA') AND {0}
             """;
+
+    private static SQL movimientos(Condition cuales) {
+        return DSL.sql(CON_COINCIDENCIA, DSL.sql(MOVIMIENTOS, cuales), DSL.sql(""));
+    }
+
+    /**
+     * Para recorrer un periodo entero: {@code OFFSET 0} hace que el asiento de cada movimiento se busque una sola vez y no en
+     * cada lugar que lo nombra (con 400 000 movimientos, la mitad del tiempo). En un listado sobra: impide cortar en la pagina.
+     */
+    private static SQL movimientosDeUnaPasada(Condition cuales) {
+        return DSL.sql(CON_COINCIDENCIA, DSL.sql(MOVIMIENTOS, cuales), DSL.sql("OFFSET 0"));
+    }
+
+    private static Condition delPeriodo(PeriodoDeControl p) {
+        return DSL.condition("t.ocurrida_en >= ?::timestamptz AND t.ocurrida_en < ?::timestamptz", p.inicio(), p.fin());
+    }
 
     /** Los movimientos de esas operaciones y los reversos de esos movimientos, cada uno bajo la operacion pedida. */
     public Map<UUID, List<MovimientoDelLibro>> deOperaciones(
             DSLContext dsl, ClaseDeOperacion clase, Collection<UUID> operaciones) {
         UUID[] ids = operaciones.toArray(UUID[]::new);
-        var origen = clase.origenDeBilletera();
-        String propios =
-                origen.isPresent() ? "p.origen_tipo = ? AND p.origen_id = ANY (?::uuid[])" : "p.id = ANY (?::uuid[])";
-        String pedida = origen.isPresent() ? "p.origen_id" : "p.id";
-        String sql =
+        Field<UUID> pedida = DSL.field(clase.origenDeBilletera().isPresent() ? "p.origen_id" : "p.id", UUID.class);
+        Condition propias = clase.origenDeBilletera()
+                .map(origen -> DSL.condition("p.origen_tipo = ?", origen))
+                .orElse(DSL.trueCondition())
+                .and(pedida.eq(DSL.any(ids)));
+        var filas = dsl.fetch(
                 """
                 WITH pedidas AS (
-                  SELECT p.id, %s AS pedida FROM nucleo_financiero.transaccion_billetera p WHERE %s),
+                  SELECT p.id, {0} AS pedida FROM nucleo_financiero.transaccion_billetera p WHERE {1}),
                 todas AS (
                   SELECT id, pedida FROM pedidas
                   UNION
                   SELECT r.id, x.pedida FROM pedidas x
                     JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = x.id AND r.tipo = 'REVERSO')
                 SELECT m.*, w.pedida, n.numero FROM todas w
-                  JOIN LATERAL (%s) m ON TRUE
+                  JOIN LATERAL ({2}) m ON TRUE
                   LEFT JOIN nucleo_financiero.asiento_contable n ON n.id = m.asiento_id
                  ORDER BY m.secuencia
-                """
-                        .formatted(pedida, propios, CON_COINCIDENCIA.formatted(MOVIMIENTOS + " AND t.id = w.id"));
-        var filas = origen.isPresent() ? dsl.fetch(sql, origen.get(), ids) : dsl.fetch(sql, (Object) ids);
+                """,
+                pedida, propias, movimientos(DSL.condition("t.id = w.id")));
         return filas.intoGroups(f -> f.get("pedida", UUID.class), ControlContableRepositorio::movimiento);
     }
 
@@ -129,37 +149,41 @@ public class ControlContableRepositorio {
             Optional<SituacionContable> situacion,
             Optional<Long> antesDeSecuencia,
             int limite) {
-        String sql = "SELECT m.*, n.numero FROM (" + delPeriodo(" AND t.secuencia < ?::bigint")
-                + ") m LEFT JOIN nucleo_financiero.asiento_contable n ON n.id = m.asiento_id WHERE "
-                + situacion.map(ControlContableRepositorio::solo).orElse("m.coincide IS NOT TRUE")
-                + " ORDER BY m.secuencia DESC LIMIT ?::int";
-        return dsl.fetch(sql, periodo.inicio(), periodo.fin(), antesDeSecuencia.orElse(Long.MAX_VALUE), limite)
+        return dsl.fetch(
+                        """
+                        SELECT m.*, n.numero FROM ({0}) m
+                          LEFT JOIN nucleo_financiero.asiento_contable n ON n.id = m.asiento_id
+                         WHERE {1} ORDER BY m.secuencia DESC LIMIT {2}
+                        """,
+                        movimientos(delPeriodo(periodo)
+                                .and("t.secuencia < ?::bigint", antesDeSecuencia.orElse(Long.MAX_VALUE))),
+                        situacion.map(ControlContableRepositorio::solo).orElse(DSL.condition("m.coincide IS NOT TRUE")),
+                        DSL.inline(limite))
                 .map(ControlContableRepositorio::movimiento);
     }
 
-    private static String delPeriodo(String ademas) {
-        return CON_COINCIDENCIA.formatted(
-                MOVIMIENTOS + " AND t.ocurrida_en >= ?::timestamptz AND t.ocurrida_en < ?::timestamptz" + ademas);
-    }
-
-    /** Sin entrada de quien consulta: los tipos salen de la lista cerrada del dominio. */
-    private static String solo(SituacionContable situacion) {
-        String sinRegla = "m.tipo_que_manda IN ('" + String.join("', '", SituacionContable.TIPOS_SIN_REGLA) + "')";
+    private static Condition solo(SituacionContable situacion) {
+        Condition sinAsiento = DSL.condition("m.asiento_id IS NULL");
+        Condition sinRegla = DSL.field("m.tipo_que_manda", String.class).in(SituacionContable.TIPOS_SIN_REGLA);
         return switch (situacion) {
-            case SIN_ASIENTO -> "m.asiento_id IS NULL AND NOT " + sinRegla;
-            case SIN_REGLA_CONTABLE -> "m.asiento_id IS NULL AND " + sinRegla;
-            case ASIENTO_NO_COINCIDE -> "m.coincide IS FALSE";
+            case SIN_ASIENTO -> sinAsiento.andNot(sinRegla);
+            case SIN_REGLA_CONTABLE -> sinAsiento.and(sinRegla);
+            case ASIENTO_NO_COINCIDE -> DSL.condition("m.coincide IS FALSE");
             case ASENTADA, SIN_MOVIMIENTO -> throw new IllegalArgumentException("No es algo por revisar: " + situacion);
         };
     }
 
     /** Lo que hay que revisar, agrupado por tipo, situacion y moneda. */
     public List<Grupo> resumenPorRevisar(DSLContext dsl, PeriodoDeControl periodo) {
-        String sql = "SELECT m.tipo, m.tipo_que_manda, m.moneda, m.coincide, count(*) AS cantidad,"
-                + " sum(m.monto_total) AS importe FROM (" + delPeriodo("")
-                + ") m WHERE m.coincide IS NOT TRUE GROUP BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide"
-                + " ORDER BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide";
-        return dsl.fetch(sql, periodo.inicio(), periodo.fin())
+        return dsl.fetch(
+                        """
+                        SELECT m.tipo, m.tipo_que_manda, m.moneda, m.coincide, count(*) AS cantidad,
+                               sum(m.monto_total) AS importe
+                          FROM ({0}) m WHERE m.coincide IS NOT TRUE
+                         GROUP BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide
+                         ORDER BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide
+                        """,
+                        movimientosDeUnaPasada(delPeriodo(periodo)))
                 .map(f -> new Grupo(
                         f.get("tipo", String.class),
                         situacion(f),

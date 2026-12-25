@@ -40,24 +40,23 @@ const conCursor = (nombre: string, cursor: number | null, limite: number) => ({ 
 export function libroContable() {
   const http = inject(HttpClient)
   const base = inject(GATEWAY)
-  const contabilidad = `${base}/contabilidad`
   const pedir = <R>(url: string, params: Record<string, string | string[]> = {}) => firstValueFrom(http.get<R>(url, { params }))
   const asientosDe = (ruta: string, parametros: (f: Filtros) => Record<string, string>): PedirPorCursor<AsientoDelMayor, number> =>
     async ({ limite, cursor, filtros }) => {
-      const p = await pedir<PaginaDeAsientos>(`${contabilidad}/${ruta}`, { ...parametros(filtros), ...conCursor('antesDeNumero', cursor, limite) })
+      const p = await pedir<PaginaDeAsientos>(`${base}${ruta}`, { ...parametros(filtros), ...conCursor('antesDeNumero', cursor, limite) })
       return { items: p.items, siguiente: p.proximoAntesDeNumero ?? null }
     }
 
   return {
-    asientos: asientosDe('asientos', parametrosDelLibro),
-    queNoCuadran: asientosDe('control/asientos-que-no-cuadran', (f) => ({ ...f })),
+    asientos: asientosDe('/contabilidad/asientos', parametrosDelLibro),
+    queNoCuadran: asientosDe('/contabilidad/control/asientos-que-no-cuadran', (f) => ({ ...f })),
     porRevisar: (async ({ limite, cursor, filtros }) => {
-      const p = await pedir<PaginaDeMovimientosPorRevisar>(`${contabilidad}/control/movimientos-por-revisar`, { ...filtros, ...conCursor('antesDeSecuencia', cursor, limite) })
+      const p = await pedir<PaginaDeMovimientosPorRevisar>(`${base}/contabilidad/control/movimientos-por-revisar`, { ...filtros, ...conCursor('antesDeSecuencia', cursor, limite) })
       return { items: p.items, siguiente: p.proximoAntesDeSecuencia ?? null }
     }) as PedirPorCursor<MovimientoContable, number>,
-    asiento: (id: string) => pedir<AsientoDelMayor>(`${contabilidad}/asientos/${encodeURIComponent(id)}`),
-    operacion: (clase: string, id: string) => pedir<OperacionContable>(`${contabilidad}/operaciones/${encodeURIComponent(clase)}/${encodeURIComponent(id)}`),
-    control: (periodo: Filtros) => pedir<ControlContable>(`${contabilidad}/control`, { ...periodo }),
+    asiento: (id: string) => pedir<AsientoDelMayor>(`${base}/contabilidad/asientos/${encodeURIComponent(id)}`),
+    operacion: (clase: string, id: string) => pedir<OperacionContable>(`${base}/contabilidad/operaciones/${encodeURIComponent(clase)}/${encodeURIComponent(id)}`),
+    control: (periodo: Filtros) => pedir<ControlContable>(`${base}/contabilidad/control`, { ...periodo }),
     /** Los desembolsos que `entregas` da por acreditados, del más nuevo al más viejo, y cuáles de sus entregas están en el libro. */
     async entregasAcreditadas(limite: number, cursor: { a: string; b: string } | null): Promise<{ desembolsos: DesembolsoEnLista[]; enElLibro: OperacionCruzada[]; siguiente: { a: string; b: string } | null }> {
       const p = await pedir<PaginaDeDesembolsos>(`${base}/desembolsos`, {
@@ -66,13 +65,13 @@ export function libroContable() {
         ...(cursor ? { antesDe: cursor.a, antesDeId: cursor.b } : {}),
       })
       const ids = [...new Set(p.items.map((d) => d.entregaId))]
-      const cruce = ids.length ? await pedir<OperacionesCruzadas>(`${contabilidad}/operaciones/ENTREGA`, { ids }) : { items: [] }
+      const cruce = ids.length ? await pedir<OperacionesCruzadas>(`${base}/contabilidad/operaciones/ENTREGA`, { ids }) : { items: [] }
       const hayMas = p.items.length > 0 && p.proximoAntesDe != null && p.proximoAntesDeId != null
       return { desembolsos: p.items, enElLibro: cruce.items, siguiente: hayMas ? { a: p.proximoAntesDe!, b: p.proximoAntesDeId! } : null }
     },
     /** CU-193 · el archivo que arma el servidor. El hash va en la cabecera: se muestra, no se recalcula. */
     async exportar(filtros: Filtros): Promise<{ archivo: Blob; hash: string | null }> {
-      const r = await firstValueFrom(http.get(`${contabilidad}/asientos/exportacion`, { params: parametrosDelLibro(filtros), observe: 'response', responseType: 'blob' }))
+      const r = await firstValueFrom(http.get(`${base}/contabilidad/asientos/exportacion`, { params: parametrosDelLibro(filtros), observe: 'response', responseType: 'blob' }))
       return { archivo: r.body ?? new Blob(), hash: r.headers.get('X-Hash-Contenido') }
     },
   }

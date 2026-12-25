@@ -30,8 +30,10 @@ abstract class BaseDelLibro extends BaseConRolReal {
     @AfterEach
     void borrarElDia() {
         sinDisparadores(
-                "DELETE FROM nucleo_financiero.movimiento_billetera m USING nucleo_financiero.transaccion_billetera t"
-                        + " WHERE t.id = m.transaccion_id AND t.clave_idempotencia LIKE 'libro-%'");
+                """
+                DELETE FROM nucleo_financiero.movimiento_billetera m USING nucleo_financiero.transaccion_billetera t
+                 WHERE t.id = m.transaccion_id AND t.clave_idempotencia LIKE 'libro-%'
+                """);
         sinDisparadores("DELETE FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'libro-%'");
         sinDisparadores("DELETE FROM nucleo_financiero.movimiento_contable WHERE descripcion = 'Prueba del libro'");
         sinDisparadores("DELETE FROM nucleo_financiero.asiento_contable WHERE glosa LIKE '%Prueba del libro'");
