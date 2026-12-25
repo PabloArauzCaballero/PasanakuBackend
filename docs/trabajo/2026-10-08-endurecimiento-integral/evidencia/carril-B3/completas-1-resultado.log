@@ -64,7 +64,7 @@ Starting a Gradle Daemon, 5 stopped Daemons could not be reused, use --status fo
 > Task :plataforma:comun-web:compileJava UP-TO-DATE
 
 > Task :plataforma:comun-web:erroresCatalogo
-catalogo de errores: 262 restricciones -> 140 reglas · errores-restricciones.properties
+catalogo de errores: 263 restricciones -> 140 reglas · errores-restricciones.properties
 mensajes de regla: 169 · errores-reglas.properties
   AVISO: 3 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-UIF-13
 

@@ -9,9 +9,9 @@ import type { Recibo } from '../dominio/cu43-reportes'
 import { accionesDeRequerimientos, validarRespuesta } from '../dominio/cu45-requerimientos'
 import { textosUif } from '../textos-uif'
 
-/** CU-45 · responder (`responderRequerimientoDeAutoridad`). El plazo y el oficio son los registrados: no se editan. */
+/** CU-45 · preparar la respuesta (`prepararRespuestaDeRequerimiento`). No sale hasta que otra persona la aprueba. */
 @Component({
-  selector: 'ap-responder-requerimiento',
+  selector: 'ap-preparar-respuesta',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Dialogo, Campo, ErrorDeEnvio],
   template: `
@@ -25,13 +25,13 @@ import { textosUif } from '../textos-uif'
   `,
   styles: `.formulario { display: grid; gap: var(--s3); } p { margin: 0; }`,
 })
-export class ResponderRequerimiento {
+export class PrepararRespuesta {
   private readonly acciones = accionesDeRequerimientos()
   protected readonly t = textosUif.respuesta
 
   readonly abierto = model(false)
   readonly requerimiento = input<RequerimientoEnLista | null>(null)
-  readonly respondio = output<Recibo<SalidaRequerimientoDeAutoridad>>()
+  readonly preparo = output<Recibo<SalidaRequerimientoDeAutoridad>>()
 
   protected readonly respuestaUrl = signal('')
   protected readonly enviando = signal(false)
@@ -47,10 +47,10 @@ export class ResponderRequerimiento {
     if (error) return
     this.enviando.set(true)
     try {
-      const recibo = await this.acciones.responder(requerimiento.requerimientoId, { respuestaUrl: this.respuestaUrl().trim() })
+      const recibo = await this.acciones.preparar(requerimiento.requerimientoId, { respuestaUrl: this.respuestaUrl().trim() })
       this.respuestaUrl.set('')
       this.abierto.set(false)
-      this.respondio.emit(recibo)
+      this.preparo.emit(recibo)
     } catch (e) {
       this.errorGeneral.set(traducirError(e))
     } finally {

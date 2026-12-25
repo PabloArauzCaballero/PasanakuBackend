@@ -91,6 +91,7 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'casos/:casoId',
+    canMatch: [guardiaDe('casos')],
     loadComponent: () => import('./casos/pantalla-de-caso').then((m) => m.PantallaDeCaso),
     title: 'Caso de cumplimiento · AportaYa',
   },

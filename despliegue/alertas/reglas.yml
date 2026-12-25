@@ -18,6 +18,7 @@ parametros:
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
   correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
+  requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
 
 reglas:
   - id: ALR-01
@@ -127,6 +128,21 @@ reglas:
         JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
        WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
        GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
+
+  - id: ALR-20
+    nombre: requerimiento_por_vencer
+    descripcion: >-
+      Un requerimiento de autoridad sin responder vence en menos de :requerimiento_horas horas, o ya vencio. La respuesta la
+      prepara una persona y la aprueba otra: si falta una firma, el plazo legal se pierde.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_REQUERIMIENTO_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-20-requerimiento-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
+    evidencia: |
+      SELECT cuantos, falta_preparar, falta_aprobar, vence FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

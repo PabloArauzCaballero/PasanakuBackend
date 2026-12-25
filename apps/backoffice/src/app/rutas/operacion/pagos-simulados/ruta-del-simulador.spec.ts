@@ -49,7 +49,7 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   }
 
   it('producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const texto = await navegar(`/operacion/pagos-simulados?grupo=${ID}`, { estado: 404, cuerpo: {}, url: `${GW}/qr/simulador/grupos/${ID}/pagos` })
     expect(texto).toContain('No encontramos esta página')
     expect(texto).not.toContain('Entorno de prueba')
@@ -57,20 +57,20 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   })
 
   it('producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado»', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const nulo = '00000000-0000-0000-0000-000000000000'
     const texto = await navegar('/operacion/pagos-simulados', { estado: 404, cuerpo: {}, url: `${GW}/qr/simulador/grupos/${nulo}/pagos` })
     expect(texto).toContain('No encontramos esta página')
   })
 
   it('TEST (200): la ruta monta la pantalla del simulador', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const texto = await navegar(`/operacion/pagos-simulados?grupo=${ID}`, { estado: 200, cuerpo: { items: [] }, url: `${GW}/qr/simulador/grupos/${ID}/pagos` })
     expect(texto).toContain('Entorno de prueba')
     expect(texto).not.toContain('No encontramos esta página')
   })
 
-  it('sin ADMIN_PLATAFORMA: al tablero, sin preguntar al simulador', async () => {
+  it('sin PAGO_SIMULAR: al tablero, sin preguntar al simulador', async () => {
     TestBed.inject(Sesion).abrir('t', ['RECLAMO_VER'], 'r')
     await navegar(`/operacion/pagos-simulados?grupo=${ID}`)
     expect(TestBed.inject(Router).url).toBe('/tablero')

@@ -81,6 +81,18 @@ class RutasPorRolContratoTest {
                 .containsExactlyInAnyOrderElementsOf(declaradas);
     }
 
+    /** Los pares incompatibles son de permisos: una ruta que pide el cargo queda fuera de ellos. Donde hay plata no se admite. */
+    private static final Set<String> SERVICIOS_DE_DINERO =
+            Set.of("aportes", "nucleo-financiero", "entregas", "garantia", "inversiones", "tarifas", "erp");
+
+    @Test
+    @DisplayName("rechaza: una ruta de un servicio que mueve plata o tarifas y pide un cargo, este o no en la lista")
+    void dondeHayPlataNadieEntraPorSuCargo() {
+        assertThat(encontradas)
+                .as("el control de funciones incompatibles (R-SEG-21) no ve una ruta que pide el cargo")
+                .noneMatch(linea -> SERVICIOS_DE_DINERO.contains(linea.substring(0, linea.indexOf(' '))));
+    }
+
     @Test
     @DisplayName("rechaza: un codigo de acceso que no se puede leer del archivo (constante que no esta en el servicio)")
     void todoCodigoSeLee() {

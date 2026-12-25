@@ -63,6 +63,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/prueba_de_continuidad_en
 export 'package:aportaya_cliente_cumplimiento/src/model/reclamo_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reporte_regulatorio_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/requerimiento_en_lista.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/respuesta_preparada.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_aceptacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_acta_de_comite.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_alcance.dart';

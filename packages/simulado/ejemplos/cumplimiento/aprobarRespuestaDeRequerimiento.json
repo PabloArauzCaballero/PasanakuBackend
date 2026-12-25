@@ -1,31 +1,31 @@
 {
   "servicio": "cumplimiento",
-  "operacion": "responderRequerimientoDeAutoridad",
+  "operacion": "aprobarRespuestaDeRequerimiento",
   "metodo": "post",
-  "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
+  "ruta": "/uif/requerimientos/{requerimientoId}/respuesta/aprobacion",
   "escenarios": {
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "requerimientoId": "21fc7d7a-96f6-41c6-848f-58344b8f27f4"
+        "requerimientoId": "27efd534-0cd6-47cc-8b39-52f834c65d00"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "requerimientoId": "21fc7d7a-96f6-41c6-848f-58344b8f27f4"
+        "requerimientoId": "27efd534-0cd6-47cc-8b39-52f834c65d00"
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "requerimientoId": "21fc7d7a-96f6-41c6-848f-58344b8f27f4"
+        "requerimientoId": "27efd534-0cd6-47cc-8b39-52f834c65d00"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "requerimientoId": "21fc7d7a-96f6-41c6-848f-58344b8f27f4"
+        "requerimientoId": "27efd534-0cd6-47cc-8b39-52f834c65d00"
       }
     },
     "intermitente": {
@@ -43,7 +43,7 @@
         "codigo": "AP-CU45-01",
         "mensaje": "Oficio duplicado",
         "detalle": {},
-        "trazaId": "traza-responderRequerimientoDeAutoridad-rechazo"
+        "trazaId": "traza-aprobarRespuestaDeRequerimiento-rechazo"
       }
     }
   }

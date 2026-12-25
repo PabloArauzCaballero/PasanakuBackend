@@ -27,7 +27,7 @@ const TONO_AVISO: Readonly<Record<string, Tono>> = { SIN_AVISO: 'aviso', PROCESA
 const TONO_RESULTADO: Readonly<Record<string, Tono>> = { PROCESADO: 'ok', DUPLICADO: 'info', DESCARTADO: 'error', NO_ES_DEL_PERIODO: 'aviso' }
 
 /**
- * EJEC-18 · «Cargar pagos simulados»: un operador con ADMIN_PLATAFORMA elige grupo y periodo y simula el aviso de la
+ * EJEC-18 · «Cargar pagos simulados»: un operador con PAGO_SIMULAR elige grupo y periodo y simula el aviso de la
  * pasarela para uno, varios o todos los pagos pendientes. Lo decide el SERVIDOR: si la ruta responde 404 (no hay
  * pasarela simulada en este entorno) no se muestra ninguna acción. Botón bloqueado mientras viaja el pedido; repetir no
  * duplica (DUPLICADO por pago). La guarda de ruta es comodidad: el 403 del servidor es la barrera.
@@ -106,7 +106,7 @@ export class PantallaDePagosSimulados {
   protected readonly t = T
   protected readonly COLUMNAS = COLUMNAS
   protected readonly identidad = (r: PagoSimulado) => r.pagoId
-  protected readonly puede = computed(() => this.sesion.puede('ADMIN_PLATAFORMA'))
+  protected readonly puede = computed(() => this.sesion.puede('PAGO_SIMULAR'))
   /** `?grupo=` desde el detalle del grupo: llega preelegido. */
   readonly grupo = input<string>()
   protected readonly grupoId = linkedSignal(() => this.grupo() ?? '')

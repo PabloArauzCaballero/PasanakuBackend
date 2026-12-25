@@ -2014,6 +2014,91 @@ CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
 
+-- R-UIF-15 · la respuesta a una autoridad lleva informacion reservada de un cliente: una persona la prepara y OTRA la aprueba, en dos
+-- escrituras. Cada una firma con la identidad de su sesion. Un oficio anterior a la regla, sin quien lo registro, tambien pasa por las dos.
+CREATE OR REPLACE FUNCTION fn_uif_respuesta_con_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.registrado_por IS NULL OR (v_actor IS NOT NULL AND NEW.registrado_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento guarda quien lo registro';
+    END IF;
+    IF NEW.estado IN ('RESPONDIDO', 'ARCHIVADO') OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido ni archivado';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.registrado_por IS DISTINCT FROM OLD.registrado_por THEN
+    RAISE EXCEPTION 'R-UIF-15: quien registro el requerimiento no cambia';
+  END IF;
+  -- Correr el plazo o archivar sin responder apagaria la alarma ALR-20 y nadie veria el oficio vencido.
+  IF NEW.plazo_respuesta IS DISTINCT FROM OLD.plazo_respuesta THEN
+    RAISE EXCEPTION 'R-UIF-15: el plazo que fijo la autoridad no cambia';
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado NOT IN ('RESPONDIDO', 'ARCHIVADO') THEN
+    RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
+  END IF;
+  IF OLD.estado = 'RESPONDIDO' THEN
+    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+       IS DISTINCT FROM
+       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.estado = 'RESPONDIDO' THEN
+    IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
+    END IF;
+    IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
+       OR NEW.respondido_por = OLD.preparada_por
+       OR (v_actor IS NOT NULL AND NEW.respondido_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta la aprueba una persona distinta de quien la preparo';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
+  END IF;
+  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+          OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
+    RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_requerimiento_dos_personas ON requerimiento_autoridad;
+CREATE TRIGGER tg_requerimiento_dos_personas
+  BEFORE INSERT OR UPDATE ON requerimiento_autoridad
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_respuesta_con_dos_personas();
+
+-- ALR-20 · cuantos requerimientos sin responder vencen pronto o ya vencieron, y que firma falta. Las alarmas ven el conteo; el
+-- contenido es reservado y no sale de aca.
+CREATE OR REPLACE FUNCTION fn_ops_requerimientos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, falta_preparar BIGINT, falta_aprobar BIGINT, vence TIMESTAMPTZ) AS $$
+  SELECT count(*), count(*) FILTER (WHERE r.preparada_por IS NULL), count(*) FILTER (WHERE r.preparada_por IS NOT NULL),
+         min(r.plazo_respuesta)
+    FROM cumplimiento.requerimiento_autoridad r
+   WHERE r.estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+     AND r.plazo_respuesta < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
+
 -- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
 -- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
 -- segunda revision ya tiene la primera firma y todavia no la segunda.

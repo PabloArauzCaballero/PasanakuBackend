@@ -100,7 +100,8 @@ public class CU45AtenderRequerimiento {
                     entrada.plazoRespuesta(),
                     entrada.alcance(),
                     entrada.documentoUrl(),
-                    entrada.hashDocumento());
+                    entrada.hashDocumento(),
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -134,15 +135,46 @@ public class CU45AtenderRequerimiento {
         });
     }
 
-    /** Se responde SIEMPRE, dentro o fuera de plazo. Fuera de plazo, con hallazgo. */
+    /**
+     * R-UIF-15 · primera firma. La respuesta queda lista y NO sale: la aprueba otra persona. Volver a prepararla reemplaza la
+     * anterior, y quien la reemplaza pasa a ser quien no puede aprobarla.
+     */
     @Transactional
-    public SalidaRequerimiento responder(EntradaRespuesta entrada, ContextoSesion ctx) {
+    public SalidaRequerimiento preparar(EntradaRespuesta entrada, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            if (!requerimientos.preparar(
+                    dsl, entrada.requerimientoId(), ctx.usuarioId(), entrada.respuestaUrl(), ahora)) {
+                throw new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento ya fue respondido o archivado.");
+            }
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "cumplimiento.requerimiento_respuesta_preparada",
+                            "requerimiento_autoridad",
+                            entrada.requerimientoId(),
+                            Map.of(
+                                    "numeroOficio", entrada.numeroOficio(),
+                                    "plazoRespuesta", entrada.plazoRespuesta().toString()),
+                            UUID.fromString(ctx.traza().id())));
+            return new SalidaRequerimiento(entrada.requerimientoId(), null, 0, entrada.respuestaUrl());
+        });
+    }
+
+    /**
+     * R-UIF-15 · segunda firma: la respuesta sale. Se responde SIEMPRE, dentro o fuera de plazo; fuera de plazo, con hallazgo.
+     * {@code entrada.respuestaUrl()} es la que vio quien aprueba: si la cambiaron mientras tanto, no se aprueba.
+     */
+    @Transactional
+    public SalidaRequerimiento aprobar(EntradaRespuesta entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
-            if (!requerimientos.responder(
+            if (!requerimientos.aprobar(
                     dsl, entrada.requerimientoId(), ctx.usuarioId(), entrada.respuestaUrl(), ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento ya fue respondido o archivado.");
+                throw new ErrorDeNegocio(
+                        CodigoError.de(45, 8),
+                        "La respuesta cambio o ya fue resuelta por otra persona. Volve a abrirla antes de aprobar.");
             }
             boolean fueraDePlazo = ahora.isAfter(entrada.plazoRespuesta());
             if (fueraDePlazo) {

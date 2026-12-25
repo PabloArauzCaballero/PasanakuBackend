@@ -150,7 +150,7 @@ paths:
       operationId: listarGruposDeBackoffice   # Backoffice · consulta de grupos (2026-10-29)
       summary: Todos los grupos, para el backoffice
       description: >-
-        Solo lectura. Para quien opera la plataforma (ADMIN_PLATAFORMA) o la audita (AUDITORIA_LEER). Datos del
+        Solo lectura. Exige AUDITORIA_LEER, que tiene quien opera la plataforma y quien la audita. Datos del
         grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200).
         Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la
         mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).
@@ -873,7 +873,7 @@ paths:
         cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por
         la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una
         ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige
-        `ADMIN_PLATAFORMA`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre
+        `OBLIGACIONES_GENERAR`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre
         servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario
         enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos)
         y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.
@@ -1051,7 +1051,7 @@ paths:
       operationId: decidirSolicitudDeIngreso    # CU-68
       summary: Aceptar o rechazar una solicitud de ingreso
       description: >-
-        Quien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador
+        Quien decide es el organizador del grupo o backoffice (SOLICITUD_INGRESO_RESOLVER), si no participa ni organiza ese grupo: sin propuesta del organizador
         no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera.
         Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION:
         se reserva un cupo libre, nace el participante pendiente de firmar el
@@ -1081,6 +1081,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-08 SOLICITUD_NO_ENCONTRADA
           # AP-CU68-09 SOLICITUD_YA_RESUELTA · AP-CU68-10 MOTIVO_REQUERIDO
+          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa u organiza
           # Al ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (el puntaje pudo bajar desde que se pidio)
 

@@ -45,7 +45,7 @@ describe('PantallaDeAdmision · [UI contra HTTP simulado] H12.S1.M1', () => {
     sesion = TestBed.inject(Sesion)
   })
 
-  function montar(permisos: string[] = ['ADMIN_PLATAFORMA'], sujeto = 'bo-1'): ComponentFixture<PantallaDeAdmision> {
+  function montar(permisos: string[] = ['SOLICITUD_INGRESO_RESOLVER'], sujeto = 'bo-1'): ComponentFixture<PantallaDeAdmision> {
     sesion.abrir('t', permisos, 'oficial', sujeto)
     const f = TestBed.createComponent(PantallaDeAdmision)
     f.componentRef.setInput('solicitudId', SOLICITUD)
@@ -159,7 +159,7 @@ describe('PantallaDeAdmision · [UI contra HTTP simulado] H12.S1.M1', () => {
     expect((f.nativeElement as HTMLElement).querySelector('input[type="radio"]')).toBeNull()
   })
   it('si la propuesta la hizo la misma persona, no se le ofrece resolver', async () => {
-    const f = montar(['ADMIN_PLATAFORMA'], PROPUESTA.actorId)
+    const f = montar(['SOLICITUD_INGRESO_RESOLVER'], PROPUESTA.actorId)
     await cargar(f)
     expect(texto(f)).toContain('La resolución la tiene que dar otra persona')
     expect(boton(f, 'Resolver solicitud')).toBeUndefined()

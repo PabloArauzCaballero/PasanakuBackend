@@ -109,7 +109,7 @@ export const textosConfiguracion = {
       sinFecha: 'Sin fecha',
       cupos: (ocupados: number, totales: number) => `${ocupados} de ${totales}`,
       sinPermiso: 'Tu rol no puede ver los grupos.',
-      sinPermisoAyuda: 'Esta vista necesita ADMIN_PLATAFORMA o AUDITORIA_LEER. Pedí a una persona con ese permiso que la consulte; los parámetros se siguen administrando con tu rol actual.',
+      sinPermisoAyuda: 'Esta vista necesita AUDITORIA_LEER. Pedí a una persona con ese permiso que la consulte; los parámetros se siguen administrando con tu rol actual.',
       errorCarga: 'No se pudo cargar la lista de grupos.',
     },
   },
