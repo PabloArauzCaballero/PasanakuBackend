@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 313,
+   "columnas": 315,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -176,10 +176,10 @@
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 34,
-   "tablasDeNegocio": 31,
-   "columnas": 402,
-   "relaciones": 79,
+   "tablas": 35,
+   "tablasDeNegocio": 32,
+   "columnas": 416,
+   "relaciones": 80,
    "appendOnly": 8,
    "conDatosPersonales": 5,
    "servicio": "nucleo-financiero"
@@ -49640,6 +49640,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "entrega_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de entrega en turno.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cobrado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cobrado por en el modelo de turno.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -71190,6 +71210,11 @@
        "operationId": "listarVentasDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-215",
+     "titulo": "Repartir lo que queda al terminar el grupo",
+     "endpoints": []
     }
    ]
   },
@@ -77373,6 +77398,192 @@
    ]
   },
   {
+   "tabla": "reparto_del_cierre",
+   "esquema": "nucleo_financiero",
+   "tipo": "NEGOCIO",
+   "modulo": "10",
+   "nombreModulo": "Billetera, Custodia y Dinero Electrónico",
+   "servicio": "nucleo-financiero",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un pago que corresponde al terminar un grupo: completar una bolsa que salió corta o devolverle lo aportado a quien se retiró.",
+    "negocio": "Cuando alguien se va a mitad de ciclo, el turno que sigue cobra de menos y la plata de su propio turno queda en el grupo. Esta tabla dice a quién le toca cada peso y si ya lo recibió.",
+    "porQue": "Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado."
+   },
+   "notaDeSistema": "Una fila por turno y otra por retiro (R-BIL-41). PAGADO exige su transacción. El importe sale del libro propio, no del aviso. No se borra.",
+   "reglas": [
+    "uq_reparto_del_cierre_referencia",
+    "ck_reparto_del_cierre_pagado"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de referencia en reparto_del_cierre.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "orden",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa orden en el modelo de reparto_del_cierre.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_espera",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo espera en el modelo de reparto_del_cierre.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "transaccion_billetera",
+     "negocio": "Referencia por clave foránea a la entidad transaccion_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a transaccion_billetera.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pagado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de pagado en reparto_del_cierre.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "transaccion_id",
+      "tabla": "transaccion_billetera",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_reparto_del_cierre_transaccion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de transaccion_billetera. Reglas nombradas: uq_reparto_del_cierre_referencia, ck_reparto_del_cierre_pagado.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "respuesta_idempotente",
    "esquema": "nucleo_financiero",
    "tipo": "NEGOCIO",
@@ -79230,6 +79441,16 @@
      },
      {
       "columna": "transaccion_id",
+      "tabla": "reparto_del_cierre",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_reparto_del_cierre_transaccion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "transaccion_id",
       "tabla": "transferencia_p2p",
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
@@ -79320,7 +79541,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -79662,6 +79883,11 @@
     {
      "casoDeUso": "CU-149",
      "titulo": "Retirar el saldo del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-215",
+     "titulo": "Repartir lo que queda al terminar el grupo",
      "endpoints": []
     }
    ]

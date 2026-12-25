@@ -18,6 +18,21 @@ public class RepartoDelGrupoRepositorio {
     /** {@code maximo}: lo que se calculo al irse, neto de lo que debia. */
     public record Retirado(UUID solicitudId, UUID participanteId, UUID usuarioId, BigDecimal maximo) {}
 
+    /** Un turno cobrado antes de que se guardara de que entrega fue: no hay con que comparar la bolsa. */
+    private static final String SIN_DATO_DE_ENTREGA =
+            """
+            EXISTS (SELECT 1 FROM grupos.turno t WHERE t.grupo_id = g.id AND t.estado = 'COBRADO'
+                       AND (t.entrega_id IS NULL OR t.cobrado_por IS NULL))
+            """;
+
+    /** Terminados con alguien que se fue a los que les falta ese dato: no se reparten solos, los tiene que ver una persona. */
+    public int sinDatoDeEntrega(DSLContext dsl) {
+        return dsl.fetchOne(
+                        "SELECT count(*) FROM grupos.grupo g WHERE g.estado = 'FINALIZADO' AND " + SIN_DATO_DE_ENTREGA
+                                + " AND EXISTS (SELECT 1 FROM grupos.participante p WHERE p.grupo_id = g.id AND p.estado = 'RETIRADO')")
+                .get(0, Integer.class);
+    }
+
     /**
      * Los grupos {@code FINALIZADO} de los que nunca salio el aviso, tambien los que terminaron antes de que existiera. Tomados:
      * otra replica sigue con los que quedan.
@@ -29,10 +44,12 @@ public class RepartoDelGrupoRepositorio {
                          WHERE g.estado = 'FINALIZADO'
                            AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
                                             WHERE e.agregado_id = g.id AND e.tipo = ?)
+                           AND NOT %s
                          ORDER BY g.id
                          LIMIT ?
                          FOR UPDATE OF g SKIP LOCKED
-                        """,
+                        """
+                                .formatted(SIN_DATO_DE_ENTREGA),
                         tipoDeEvento,
                         limite)
                 .map(f -> new Terminado(
@@ -41,7 +58,7 @@ public class RepartoDelGrupoRepositorio {
                         f.get("moneda", String.class).trim()));
     }
 
-    /** Los que se cobraron y se sabe con que entrega. Uno sin ese dato no se informa: no hay con que comparar. */
+    /** Los que se cobraron, con su entrega y con quien lo cobro. */
     public List<TurnoCobrado> cobrados(DSLContext dsl, UUID grupoId) {
         return dsl.fetch(
                         """

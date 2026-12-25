@@ -1,9 +1,9 @@
 package bo.aportaya.nucleofinanciero.consumo;
 
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.GrupoTerminado;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.Retirado;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.TurnoCobrado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.GrupoTerminado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.Retirado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.TurnoCobrado;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -19,7 +19,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 /**
- * El borde con Kafka de {@link AnotarReparto} (pacto {@code contratos/pactos/grupos-nucleo-financiero-reparto-del-cierre.json}).
+ * El borde con Kafka de {@link CU215RepartirAlCierre} (pacto {@code contratos/pactos/grupos-nucleo-financiero-reparto-del-cierre.json}).
  * Un mensaje mal formado se RECHAZA: perderlo en silencio deja a alguien sin su plata.
  *
  * <p>Va con la misma bandera que el asiento de las entregas ({@code consumo-de-asientos.habilitado}): sin esos asientos no se
@@ -31,9 +31,9 @@ public class ConsumidorDeRepartoKafka {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeRepartoKafka.class);
 
-    private final AnotarReparto repartos;
+    private final CU215RepartirAlCierre repartos;
 
-    public ConsumidorDeRepartoKafka(AnotarReparto repartos) {
+    public ConsumidorDeRepartoKafka(CU215RepartirAlCierre repartos) {
         this.repartos = repartos;
     }
 

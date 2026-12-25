@@ -3,8 +3,12 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.AvisarRepartoDelCierre;
+import bo.aportaya.grupos.aplicacion.ConsultarMisRetirosDeGrupos;
+import bo.aportaya.grupos.dominio.MiRetiroDeGrupo;
+import bo.aportaya.grupos.infraestructura.MisRetirosDeGruposRepositorio;
 import bo.aportaya.grupos.infraestructura.RepartoDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -13,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -63,6 +68,52 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
 
     @Test
     @DisplayName(
+            "rechaza: un grupo con un turno cobrado sin su entrega no se reparte solo, y queda contado para revisar")
+    void sinElDatoDeUnaEntrega() {
+        UUID grupo = iniciado();
+        List<Turno> turnos = turnos(grupo);
+        seVa(turnos.get(2));
+        entregarHastaTerminar(grupo, turnos.subList(0, 2), turnos.get(2));
+        assertThat(cerrar()).contains(grupo);
+        int antes = sinDato();
+        dslFixtura.execute(
+                "UPDATE grupos.turno SET entrega_id = NULL WHERE id = ?",
+                turnos.get(0).id());
+
+        avisar();
+
+        assertThat(avisos(grupo)).isZero();
+        assertThat(sinDato()).isEqualTo(antes + 1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado alguien que se retira con plata a favor · Cuando mira sus retiros · Entonces ve que espera al cierre, cuánto y desde cuándo, y nadie más lo ve")
+    void loQueVeQuienSeFue() {
+        UUID grupo = iniciado();
+        List<Turno> turnos = turnos(grupo);
+        SalidaDe retiro = seVa(turnos.get(2));
+
+        var espera = misRetiros(turnos.get(2)).items();
+        assertThat(espera).singleElement().satisfies(r -> {
+            assertThat(r.solicitudId()).isEqualTo(retiro.solicitudId());
+            assertThat(r.estado()).isEqualTo(MiRetiroDeGrupo.Estado.ESPERA_AL_CIERRE);
+            assertThat(r.estimado().orElseThrow().monto()).isEqualByComparingTo("100.00");
+            assertThat(r.desde().orElseThrow().toString())
+                    .isEqualTo(uno("SELECT max(fecha_entrega_prevista) FROM grupos.periodo WHERE grupo_id = ?", grupo));
+        });
+        assertThat(misRetiros(turnos.get(0)).items()).isEmpty();
+
+        entregarHastaTerminar(grupo, turnos.subList(0, 2), turnos.get(2));
+        assertThat(cerrar()).contains(grupo);
+        assertThat(misRetiros(turnos.get(2)).items()).singleElement().satisfies(r -> {
+            assertThat(r.estado()).isEqualTo(MiRetiroDeGrupo.Estado.EN_REPARTO);
+            assertThat(r.desde()).isEmpty();
+        });
+    }
+
+    @Test
+    @DisplayName(
             "Dado un grupo que termina sin que nadie se vaya · Cuando corre el aviso del reparto · Entonces no lleva retirados")
     void sinRetirados() throws IOException {
         UUID grupo = iniciado();
@@ -94,10 +145,12 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
         dslFixtura.execute("UPDATE grupos.periodo SET estado = 'CERRADO' WHERE id = ?", sinDueno.periodoId());
     }
 
+    private static AvisarRepartoDelCierre repartos() {
+        return new AvisarRepartoDelCierre(new Datos(dsl), new RepartoDelGrupoRepositorio(), new Outbox("grupos"));
+    }
+
     private void avisar() {
-        var repartos =
-                new AvisarRepartoDelCierre(new Datos(dsl), new RepartoDelGrupoRepositorio(), new Outbox("grupos"));
-        comoServicio(() -> repartos.avisar(500, new Traza(UUID.randomUUID().toString())));
+        comoServicio(() -> repartos().avisar(500, new Traza(UUID.randomUUID().toString())));
     }
 
     private int avisos(UUID grupo) {
@@ -125,5 +178,23 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
         }
         assertThat(p).as("el pacto existe").isNotNull();
         return JSON.readTree(Files.readString(p.resolve(PACTO)));
+    }
+
+    private static int sinDato() {
+        return comoServicio(
+                () -> repartos().sinDatoDeEntrega(new Traza(UUID.randomUUID().toString())));
+    }
+
+    private static ConsultarMisRetirosDeGrupos.Pagina misRetiros(Turno t) {
+        var usuario =
+                UUID.fromString(uno("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId()));
+        return comoServicio(() -> new ConsultarMisRetirosDeGrupos(new Datos(dsl), new MisRetirosDeGruposRepositorio())
+                .listar(
+                        Optional.empty(),
+                        20,
+                        ContextoSesion.de(
+                                usuario,
+                                "PARTICIPANTE",
+                                new Traza(UUID.randomUUID().toString()))));
     }
 }

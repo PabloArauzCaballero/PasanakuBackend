@@ -73,6 +73,12 @@ public class AvisarRepartoDelCierre {
         });
     }
 
+    /** Cuantos grupos terminados no se pueden repartir solos porque falta de que entrega fue algun turno. */
+    @Transactional(readOnly = true)
+    public int sinDatoDeEntrega(Traza traza) {
+        return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), repartos::sinDatoDeEntrega);
+    }
+
     private static Map<String, Object> turno(TurnoCobrado t) {
         return Map.of(
                 "turnoId", t.turnoId().toString(),

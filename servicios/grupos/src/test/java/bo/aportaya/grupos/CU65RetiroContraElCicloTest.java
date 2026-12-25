@@ -84,9 +84,7 @@ class CU65RetiroContraElCicloTest extends BaseDeCicloCompleto {
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().toString()).contains("CU65-02"));
         }
-        assertThat(uno(
-                        "SELECT estado FROM grupos.participante WHERE id = ?",
-                        primero.participanteId()))
+        assertThat(uno("SELECT estado FROM grupos.participante WHERE id = ?", primero.participanteId()))
                 .isEqualTo("ACTIVO");
     }
 

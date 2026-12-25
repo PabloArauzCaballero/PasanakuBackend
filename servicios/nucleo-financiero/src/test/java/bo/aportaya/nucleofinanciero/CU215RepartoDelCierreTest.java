@@ -3,7 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.GrupoTerminado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.GrupoTerminado;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -165,6 +165,27 @@ class CU215RepartoDelCierreTest extends BaseDeReparto {
         assertThat(otro.nuevo()).isTrue();
         assertThat(otro.anotados() + otro.pagados()).isZero();
         assertThat(asientosDelReparto(c.a().grupo())).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: R-BIL-41, la base no admite un segundo pago por la misma entrega ni uno pagado sin su transaccion")
+    void laBaseLoSostiene() {
+        var c = cicloConRetiro();
+        repartir(aviso(c, "100.00"));
+        String copia =
+                """
+                INSERT INTO nucleo_financiero.reparto_del_cierre
+                    (grupo_id, tipo, referencia_id, participante_id, usuario_id, orden, monto, moneda, estado)
+                SELECT grupo_id, tipo, %s, participante_id, usuario_id, orden, monto, moneda, '%s'
+                  FROM nucleo_financiero.reparto_del_cierre WHERE referencia_id = ?
+                """;
+        assertThat(catchThrowable(
+                        () -> dslFixtura.execute(copia.formatted("referencia_id", "PENDIENTE"), c.entregaB())))
+                .hasStackTraceContaining("uq_reparto_del_cierre_referencia");
+        assertThat(catchThrowable(
+                        () -> dslFixtura.execute(copia.formatted("gen_random_uuid()", "PAGADO"), c.entregaB())))
+                .hasStackTraceContaining("ck_reparto_del_cierre_pagado");
     }
 
     @Test

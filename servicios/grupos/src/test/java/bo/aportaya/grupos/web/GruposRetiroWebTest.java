@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,7 +17,9 @@ import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
+import bo.aportaya.grupos.aplicacion.ConsultarMisRetirosDeGrupos;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.MiRetiroDeGrupo;
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -83,6 +86,9 @@ class GruposRetiroWebTest {
 
     @MockitoBean
     private Consultas consultas;
+
+    @MockitoBean
+    private ConsultarMisRetirosDeGrupos misRetiros;
 
     @MockitoBean
     private HechosDeOtrosServicios afuera;
@@ -171,5 +177,32 @@ class GruposRetiroWebTest {
                         .content("{" + MOTIVO + "}"))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu65, consultas, afuera);
+    }
+
+    @Test
+    @DisplayName("mis retiros · dice que espera al cierre, cuanto y desde cuando; sin sesion 401 y sin el permiso 403")
+    void misRetiros() throws Exception {
+        mvc.perform(get("/grupos/mis-retiros")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/grupos/mis-retiros").with(Sesiones.como("OTRO_PERMISO")))
+                .andExpect(status().isForbidden());
+        org.mockito.Mockito.verifyNoInteractions(misRetiros);
+        when(misRetiros.listar(any(), eq(20), any()))
+                .thenReturn(new ConsultarMisRetirosDeGrupos.Pagina(
+                        java.util.List.of(new MiRetiroDeGrupo(
+                                PROPIO,
+                                GRUPO,
+                                "Grupo sintetico",
+                                java.time.OffsetDateTime.parse("2026-12-25T12:00:00Z"),
+                                MiRetiroDeGrupo.Estado.ESPERA_AL_CIERRE,
+                                Optional.of(Dinero.de(new BigDecimal("100.00"), Moneda.BOB)),
+                                Optional.of(java.time.LocalDate.parse("2027-02-28")))),
+                        Optional.empty()));
+        mvc.perform(get("/grupos/mis-retiros").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].estado").value("ESPERA_AL_CIERRE"))
+                .andExpect(jsonPath("$.items[0].estimado.monto").value("100.00"))
+                .andExpect(jsonPath("$.items[0].estimado.moneda").value("BOB"))
+                .andExpect(jsonPath("$.items[0].desde").value("2027-02-28"))
+                .andExpect(jsonPath("$.proximo").doesNotExist());
     }
 }

@@ -27,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * </ul>
  */
 @Service
-public class AnotarReparto {
+public class CU215RepartirAlCierre {
 
     public static final String CONSUMIDOR = "nucleo-financiero.reparto-del-cierre";
 
@@ -54,7 +54,7 @@ public class AnotarReparto {
     private final PagarReparto pagos;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
-    public AnotarReparto(Datos datos, RepartoRepositorio repartos, PagarReparto pagos) {
+    public CU215RepartirAlCierre(Datos datos, RepartoRepositorio repartos, PagarReparto pagos) {
         this.datos = datos;
         this.repartos = repartos;
         this.pagos = pagos;

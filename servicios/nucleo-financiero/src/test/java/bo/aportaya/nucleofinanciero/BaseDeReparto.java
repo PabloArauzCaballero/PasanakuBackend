@@ -1,9 +1,9 @@
 package bo.aportaya.nucleofinanciero;
 
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.GrupoTerminado;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.Retirado;
-import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.TurnoCobrado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.GrupoTerminado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.Retirado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.TurnoCobrado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.aplicacion.PagarReparto;
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.BeforeAll;
 /** El reparto del cierre armado sobre la entrega y el aporte reales. {@code grupos} es un doble de contrato (su aviso). */
 abstract class BaseDeReparto extends BaseDeEntregas {
 
-    protected static AnotarReparto anotar;
+    protected static CU215RepartirAlCierre anotar;
     protected static PagarReparto pagar;
     protected static ConsultarRepartos consultas;
 
@@ -52,7 +52,7 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                 logicas,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
-        anotar = new AnotarReparto(new Datos(dsl), repartos, pagar);
+        anotar = new CU215RepartirAlCierre(new Datos(dsl), repartos, pagar);
         consultas =
                 new ConsultarRepartos(new Datos(dsl), repartos, new LibroDeAsientosRepositorio(), Reloj.delSistema());
     }
@@ -104,7 +104,7 @@ abstract class BaseDeReparto extends BaseDeEntregas {
         return Dinero.de(monto, Moneda.BOB);
     }
 
-    protected static AnotarReparto.Salida repartir(GrupoTerminado g) {
+    protected static CU215RepartirAlCierre.Salida repartir(GrupoTerminado g) {
         return conRolReal(() -> anotar.procesar(g));
     }
 

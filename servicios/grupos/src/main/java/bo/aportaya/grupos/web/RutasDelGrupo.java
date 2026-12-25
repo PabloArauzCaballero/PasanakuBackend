@@ -4,6 +4,7 @@ import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.CanjearInvitacion;
+import bo.aportaya.grupos.aplicacion.ConsultarMisRetirosDeGrupos;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DetalleDelGrupo;
@@ -22,6 +23,7 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
     private final SesionDeLaPeticion sesion;
     private IntegrantesDelGrupo integrantes;
     private GruposDeBackoffice deBackoffice;
+    private org.springframework.beans.factory.ObjectProvider<ConsultarMisRetirosDeGrupos> misRetiros;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     protected RutasDelGrupo(
@@ -62,6 +64,23 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
     @org.springframework.beans.factory.annotation.Autowired
     void conGruposDeBackoffice(GruposDeBackoffice deBackoffice) {
         this.deBackoffice = deBackoffice;
+    }
+
+    /** Por setter, por la misma razon que {@link #conIntegrantes}. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void conMisRetiros(org.springframework.beans.factory.ObjectProvider<ConsultarMisRetirosDeGrupos> misRetiros) {
+        this.misRetiros = misRetiros;
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PaginaDeMisRetirosDeGrupos> listarMisRetirosDeGrupos(
+            Integer limite, UUID despuesDe) {
+        Traza.marcarCasoDeUso("CU-65", "propios");
+        var pagina = misRetiros
+                .getObject()
+                .listar(java.util.Optional.ofNullable(despuesDe), limite == null ? 20 : limite, sesion.actual());
+        return ResponseEntity.ok(MapeoDeMisRetiros.pagina(pagina));
     }
 
     @Override

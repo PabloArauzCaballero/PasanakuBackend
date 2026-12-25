@@ -32,6 +32,12 @@ public class AvisoDelRepartoDelCierre {
             if (avisados > 0) {
                 LOG.info("CU-215 · {} grupo(s) terminado(s) con su reparto avisado", avisados);
             }
+            int sinDato = repartos.sinDatoDeEntrega(new Traza(UUID.randomUUID().toString()));
+            if (sinDato > 0) {
+                LOG.warn(
+                        "CU-215 · {} grupo(s) terminado(s) sin repartir: falta de que entrega fue algun turno",
+                        sinDato);
+            }
         } catch (RuntimeException fallo) {
             LOG.warn(
                     "CU-215 · la vuelta del reparto fallo: {}", fallo.getClass().getSimpleName());

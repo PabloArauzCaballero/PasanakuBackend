@@ -1271,6 +1271,31 @@ def paso8_alguien_se_va(prep: dict) -> None:
     ok = ret.estado == 201 and ret.get("posicion") == "ACREEDORA" and al_irse == "0" and suya == "ANULADO" and mora == "0" and ent2 == "ENTREGADA" and bolsa == "200.00" and final == "FINALIZADO" and est3 == [["CERRADO", "ANULADO"]] and entrega3 == "0"
     B.veredicto("P8·alguien se va", "PASS" if ok else "FAIL",
                 f"retiro {ret.estado} {ret.get('posicion')}, su cuota {suya} sin mora ({mora}), sin devolucion anunciada al irse ({al_irse}); turno 2 {ent2} con bolsa {bolsa}; periodo y turno {est3}; entregas del turno {entrega3}; grupo {final}")
+    reparto_del_cierre(gid, uid2, uid3)
+
+
+def reparto_del_cierre(gid: str, corto: str, retirado: str) -> None:
+    """CU-215: entran 700 y salieron 500. Los 200 que quedan son 100 para quien cobro de menos y 100 para quien se fue."""
+    esperar(f"SELECT count(*) FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = '{gid}' AND estado = 'PAGADO'",
+            lambda v: v is not None and int(v) >= 2, 240, 5)
+    filas = sql(f"SELECT tipo, usuario_id, monto, estado FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = '{gid}' ORDER BY orden")
+    queda = uno(f"""SELECT coalesce(sum(CASE m.sentido WHEN 'CREDITO' THEN m.monto ELSE -m.monto END), 0)
+                      FROM nucleo_financiero.movimiento_billetera m JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                     WHERE c.tipo = 'GRUPO' AND c.grupo_id = '{gid}'""")
+    asientos = sql(f"""SELECT a.numero, sum(m.debe), sum(m.haber) FROM nucleo_financiero.reparto_del_cierre r
+                         JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_id
+                         JOIN nucleo_financiero.asiento_contable a ON a.id = t.asiento_contable_id
+                         JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                        WHERE r.grupo_id = '{gid}' GROUP BY a.numero ORDER BY a.numero""")
+    tk = next(tk for _, tk, u in CTX["miembros"] if u == corto)
+    mios = http("GET", "/billetera/repartos", token=tk, etiqueta="CU-215 lo que recibi del grupo").get("items") or []
+    ajeno = http("GET", "/contabilidad/repartos", token=tk, etiqueta="INVALIDO una persona pide la lista de Tesoreria")
+    B.linea(f"  reparto={[(f[0], f[2], f[3]) for f in filas]}; asientos={asientos}; queda en el grupo={queda}")
+    ok = (filas == [["COMPLETA_BOLSA", corto, "100.00", "PAGADO"], ["DEVOLUCION", retirado, "100.00", "PAGADO"]]
+          and len(asientos) == 2 and all(d == h == "100.00" for _, d, h in asientos) and queda == "0.00"
+          and [m.get("monto", {}).get("monto") for m in mios if m.get("grupoId") == gid] == ["100.00"] and ajeno.estado == 403)
+    B.veredicto("P8·reparto", "PASS" if ok else "FAIL",
+                f"{[(f[0], f[2], f[3]) for f in filas]}; {len(asientos)} asientos; queda en el grupo {queda}; lista ajena {ajeno.estado}")
 
 
 # E11 · con --ciclo-completo: hasta P7 y despues los turnos que faltan. Sin la reversa: devolver una cuota ya entregada es otro caso.

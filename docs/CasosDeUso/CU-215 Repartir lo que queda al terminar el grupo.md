@@ -58,7 +58,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Molécula | `RepartoRepositorio` | Los pagos anotados y lo que el libro dice que se entregó y se aportó |
-| Organismo | `AnotarReparto` | Qué le falta a cada uno |
+| Organismo | `CU215RepartirAlCierre` | Qué le falta a cada uno |
 | Organismo | `PagarReparto` | Paga en orden mientras alcance |
 | Página | `ConsumidorDeRepartoKafka` · `RepartosPendientes` | Traducen y delegan |
 
