@@ -1,24 +1,25 @@
-# Matriz de lo mostrado · versión 1 (2026-12-25, 19:20 UTC)
+# Matriz de lo mostrado · versión 2 (2026-12-25, 20:15 UTC)
 
-> **Ninguna fila tiene los tres escenarios completos.** Y salvo el autenticador del backoffice, todo lo real se ejercitó por HTTP, a través de
-> Kong, no tocando la pantalla: la pantalla se probó con respuestas simuladas. La unión pantalla + servicio está sin probar en todas las demás.
+> **Ninguna fila está cerrada todavía.** Contra servicios y **tocando la pantalla** solo se probaron el autenticador del backoffice, cargar y
+> retirar; estas dos con fallas. Lo demás real se ejercitó por HTTP, a través de Kong, y su pantalla se probó con respuestas simuladas.
 
 - **REAL**: contra los 17 servicios, PostgreSQL y Kafka, con datos sintéticos. Dobles: banco, pasarela QR, almacén de archivos y correo.
 - **REAL (anterior)**: igual, pero sobre código que después cambió. No vale como cierre: se repite sobre la unión nueva.
 - **SIMULADO**: solo hay pruebas de pantalla con respuestas simuladas. Existen en el repositorio; T2 no las corrió hoy.
 - **SIN PROBAR**: nadie lo mostró contra servicios.
 
-Commits: **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos puntas de E17 y E11 · **U6** = todas las ramas sobre dev `e8fe6912c` ·
+Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servicios · **P** = la pantalla real contra servicios, E8 en `e49283b03` · **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos puntas de E17 y E11 · **U6** = todas las ramas sobre dev `e8fe6912c` ·
 **K** = #977 en `bca126579` · **A1** = dev `d3d7f9ca5`, `evidencia/celdas-dev.md` de su rama.
 
 ## Dinero
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Cargar con QR: esperando y acreditada | REAL (anterior) U6 `cargar-feliz`; A1 D1 | REAL (anterior) U6 `cargar-limite`: 0,00, 0,01, tope, un centavo de más, seis avisos a la vez | REAL (anterior) U6 `cargar-peor`: el servicio muere al pedir y al acreditar; una sola acreditación. Falta 401, 429 y sin conexión |
-| Cargar con QR: rechazada | SIMULADO: el pago de prueba solo sabe acreditar | SIN PROBAR | SIN PROBAR |
-| Cargar con QR: vencida | SIMULADO | SIN PROBAR: vence justo al pagarla | SIN PROBAR: pagada tarde (#1107) |
-| Retirar con código | REAL E `retirar-feliz`, con rechazo del banco | REAL E `retirar-limite`: centavo de más, tope, seis toques, dos a la vez por todo, cuarto del día | REAL E `retirar-peor`: muere al pedir y al avisar el banco. Falta repetir con la misma clave y otro código |
-| Pagar por QR | REAL E `qr-feliz`, `b` | REAL E `qr-limite`: usado, alterado, otro importe, seis toques, dos a la vez | REAL E `qr-peor`: núcleo muerto y publicidad apagada |
+| Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIN PROBAR 429 y servicio apagado |
+| Cargar con QR: rechazada | REAL U: saldo igual, puede pedir otra. Pantalla: SIMULADO | REAL U: respuesta del banco perdida, una sola orden | Pantalla: SIN PROBAR |
+| Cargar con QR: vencida | REAL U: vence sin pagarse, saldo igual. Pantalla: SIMULADO | **NO PASA**, condición 203 | **NO PASA**, condición 203 |
+| Retirar con código | REAL E. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA** | REAL E. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL E. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
+| Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |
+| Transferir | REAL U `transferir-feliz` | REAL U `transferir-limite`; a una misma persona se rechaza | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. Pantalla: SIN PROBAR |
 | Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro; comprobación pública. Pantalla: SIMULADO | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
 
 ## Tienda
