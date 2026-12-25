@@ -5,12 +5,19 @@ type Valores = Readonly<Record<string, string>>
 
 /**
  * Lo escrito y no enviado, sólo en la memoria de esta pestaña: nada del proveedor queda guardado en el navegador. Se pierde al
- * recargar o cerrar la pestaña, y se borra entero en cuanto entra otra persona.
+ * recargar o cerrar la pestaña, y se borra entero al cerrar la sesión o si entra otra persona.
  */
 @Injectable({ providedIn: 'root' })
 export class BorradoresEnMemoria {
   private persona: string | null = null
   private readonly borradores = new Map<string, Valores>()
+
+  constructor() {
+    const sujeto = inject(Sesion).sujeto
+    effect(() => {
+      if (sujeto() === null) this.borradores.clear()
+    })
+  }
 
   de(persona: string): Map<string, Valores> {
     if (persona !== this.persona) this.borradores.clear()

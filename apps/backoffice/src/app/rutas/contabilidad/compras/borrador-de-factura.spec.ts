@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Sesion } from '../../../nucleo/sesion'
 import { configurarListado, esperar, GW, textoDe } from '../listado/listado.apoyo'
 import { COMPRAS, control, enviar, escribir, llenarFactura, orden } from './altas.apoyo'
+import { BorradoresEnMemoria } from './borrador-de-factura'
 import { NuevaFactura } from './nueva-factura'
 
 /** CU-103 · lo escrito de una factura sigue al cerrar el formulario, sólo en memoria y sólo para quien lo escribió. */
@@ -50,6 +51,20 @@ describe('Borrador de la factura', () => {
     expect(numero(await abrir())).toBe('')
     entrar('ana')
     expect(numero(await abrir())).toBe('')
+  })
+
+  it('límite · al cerrar la sesión se borra, sin esperar a que alguien abra el formulario', async () => {
+    configurarListado(COMPRAS)
+    entrar('ana')
+    const f = await abrir()
+    llenarFactura(f, '10,00')
+    await esperar(f)
+    f.destroy()
+    const memoria = TestBed.inject(BorradoresEnMemoria).de('ana')
+    expect(memoria.size).toBe(1)
+    TestBed.inject(Sesion).cerrar()
+    TestBed.tick()
+    expect(memoria.size).toBe(0)
   })
 
   it('aceptado · con la factura cargada se borra; si el servidor la rechaza, sigue', async () => {
