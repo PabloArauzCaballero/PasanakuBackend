@@ -129,8 +129,8 @@ export const ErroresCU68 = {
 
 **Cambiar al administrador** lo hacen dos personas del equipo (`R-GRP-23`): una lo pide y otra lo aprueba, y
 ninguna de las dos puede ser quien queda administrando. Hasta que se aprueba, el grupo sigue como estaba. Quien lo
-pidió y quiere aprobarlo recibe `AP-CU68-18`; un pedido que no existe, que ya aprobó otra persona o que nombra a un
-administrador que ya no lo es, `AP-CU68-19`.
+pidió y quiere aprobarlo recibe `AP-CU68-18`; un pedido que no existe, que ya aprobó otra persona o anterior al
+último cambio de administrador del grupo, aunque haya vuelto el de antes, `AP-CU68-19`.
 
 ## Descomposición atómica
 

@@ -100,6 +100,12 @@ abstract class BaseDeSustitucion extends BaseDeCU68 {
                 .toList();
     }
 
+    /** El grupo cambia de administrador y despues vuelve el de antes, cada vez con su pedido. */
+    protected void idaYVuelta() {
+        aprobar(pedir(UUID.randomUUID(), usuarioDe(tercero), quien).id(), otra);
+        aprobar(pedir(UUID.randomUUID(), usuarioDe(saliente), quien).id(), otra);
+    }
+
     protected void insertarDirecto(UUID clave, UUID entra, UUID actor) {
         transaccion.execute(tx -> datos.conContexto(otra, d -> {
             d.execute(

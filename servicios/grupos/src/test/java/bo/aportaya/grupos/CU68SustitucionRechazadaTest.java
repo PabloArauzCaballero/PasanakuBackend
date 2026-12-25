@@ -42,6 +42,26 @@ class CU68SustitucionRechazadaTest extends BaseDeSustitucion {
                 });
     }
 
+    @Test
+    @DisplayName(
+            "rechaza un pedido viejo aunque haya vuelto el administrador de antes: ni en la lista, ni al aprobarlo, ni en la base")
+    void unPedidoViejoNoRevive() {
+        var viejo = pedido();
+        idaYVuelta();
+        assertThat(administrador()).isEqualTo(saliente);
+
+        assertThat(pendientes()).isEmpty();
+        rechazaCon("AP-CU68-19", () -> aprobar(viejo.id(), otra));
+        assertThatThrownBy(() -> insertarDirecto(viejo.id(), entrante, otra.usuarioId()))
+                .hasStackTraceContaining("R-GRP-23");
+        assertThat(administrador()).isEqualTo(saliente);
+
+        var nuevo = pedido();
+        assertThat(pendientes()).containsExactly(nuevo.id());
+        aprobar(nuevo.id(), otra);
+        assertThat(administrador()).isEqualTo(entrante);
+    }
+
     private PedidoDeSustitucion rechazar(UUID pedido, ContextoSesion ctx) {
         return transaccion.execute(tx -> pedidos.rechazar(grupo, pedido, "Ya volvió a responder", ctx));
     }

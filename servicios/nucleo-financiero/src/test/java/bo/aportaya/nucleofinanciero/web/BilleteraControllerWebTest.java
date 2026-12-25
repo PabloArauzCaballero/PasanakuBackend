@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -63,14 +64,13 @@ class BilleteraControllerWebTest {
     private MockMvc mvc;
 
     // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
-
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
 
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
 
     @MockitoBean
@@ -100,7 +100,7 @@ class BilleteraControllerWebTest {
     @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
 
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
 
     @MockitoBean
@@ -261,7 +261,7 @@ class BilleteraControllerWebTest {
             pedir(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")).andExpect(status().isOk());
             var capturada = ArgumentCaptor.forClass(CU15EmitirExtracto.EntradaExtracto.class);
             verify(cu15).emitir(capturada.capture(), any());
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().tienePermisoDelegado())
+            assertThat(capturada.getValue().tienePermisoDelegado())
                     .as("una sesion sin el permiso de terceros no puede pedir el extracto de otro")
                     .isFalse();
         }
@@ -274,8 +274,7 @@ class BilleteraControllerWebTest {
                     .andExpect(status().isOk());
             var capturada = ArgumentCaptor.forClass(CU15EmitirExtracto.EntradaExtracto.class);
             verify(cu15).emitir(capturada.capture(), any());
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().tienePermisoDelegado())
-                    .isTrue();
+            assertThat(capturada.getValue().tienePermisoDelegado()).isTrue();
         }
 
         @Test

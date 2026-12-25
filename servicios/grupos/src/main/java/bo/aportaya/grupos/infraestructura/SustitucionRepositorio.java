@@ -94,6 +94,15 @@ public class SustitucionRepositorio {
                         f.get("correlacion_id", UUID.class)));
     }
 
+    /** Si el grupo cambio de administrador desde ese momento, aunque despues haya vuelto el de antes. */
+    public boolean huboDesde(DSLContext dsl, UUID grupoId, OffsetDateTime momento) {
+        return !dsl.fetch(
+                        "SELECT 1 FROM grupos.sustitucion_administrador WHERE grupo_id=? AND ocurrida_en >= ?::timestamptz LIMIT 1",
+                        grupoId,
+                        momento)
+                .isEmpty();
+    }
+
     public void guardar(DSLContext dsl, SustitucionDeAdministrador s) {
         dsl.execute(
                 """

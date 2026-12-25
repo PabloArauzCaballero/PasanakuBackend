@@ -26,7 +26,7 @@ public class SolicitudDeSustitucionRepositorio {
                 .map(SolicitudDeSustitucionRepositorio::pedido);
     }
 
-    /** De todos los grupos, el mas viejo primero. Si el grupo ya tiene otro administrador, ese pedido no sirve mas. */
+    /** De todos los grupos, el mas viejo primero. Si despues de pedirlo el grupo cambio de administrador, no sirve mas. */
     public List<SustitucionQueEspera> pendientes(
             DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int cuantos) {
         return dsl.fetch(
@@ -38,7 +38,7 @@ public class SolicitudDeSustitucionRepositorio {
                           JOIN grupos.participante entra ON entra.id = s.entrante_participante_id
                          WHERE s.rechazada_por IS NULL
                            AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
-                                            WHERE a.clave_idempotencia = s.id)
+                                            WHERE a.grupo_id = s.grupo_id AND a.ocurrida_en >= s.solicitada_en)
                            AND (?::timestamptz IS NULL OR (s.solicitada_en, s.id) > (?::timestamptz, ?::uuid))
                          ORDER BY s.solicitada_en, s.id
                          LIMIT ?

@@ -51,7 +51,7 @@ public class SustituirAdministrador {
         this.reloj = reloj;
     }
 
-    /** La segunda persona: aplica lo que se pidió, si el administrador sigue siendo el mismo. */
+    /** La segunda persona: aplica lo que se pidió, si desde entonces el grupo no cambió de administrador. */
     @Transactional
     public SustitucionDeAdministrador aprobar(UUID grupoId, UUID pedidoId, ContextoSesion ctx) {
         exigirBackoffice(ctx);
@@ -64,7 +64,8 @@ public class SustituirAdministrador {
                         .orElseThrow(SustituirAdministrador::noPendiente);
             }
             var saliente = vigente(sustituciones, dsl, grupoId);
-            if (!saliente.id().equals(pedido.salienteParticipanteId())) {
+            if (!saliente.id().equals(pedido.salienteParticipanteId())
+                    || sustituciones.huboDesde(dsl, grupoId, pedido.solicitadaEn())) {
                 throw noPendiente();
             }
             var entrante = sustituciones

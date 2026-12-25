@@ -14,9 +14,10 @@ public final class FuncionesOperativas {
             "CONTABILIDAD_ERP_COBRAR",
             "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR",
             "PROVEEDOR_PAGO_REGISTRAR",
-            "TESORERIA_OPERAR",
+            "PROVEEDOR_PAGO_ACTIVAR",
+            "INVERSIONES_PROCESAR",
+            "INVERSIONES_APROBAR",
             "REVERSO_AUTORIZAR",
-            "PAGO_REEMBOLSAR",
             "LIQUIDACION_COMISIONES_CERRAR",
             "PUBLICIDAD_LIQUIDAR",
             // Fijar precios y vender.

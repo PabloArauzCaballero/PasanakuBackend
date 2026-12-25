@@ -3798,9 +3798,12 @@ BEGIN
      AND s.grupo_id = NEW.grupo_id
      AND s.saliente_participante_id = NEW.saliente_participante_id
      AND s.entrante_participante_id = NEW.entrante_participante_id
-     AND s.rechazada_por IS NULL;
+     AND s.rechazada_por IS NULL
+     -- Un cambio posterior lo deja sin efecto, aunque después haya vuelto el administrador de antes.
+     AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
+                      WHERE a.grupo_id = s.grupo_id AND a.ocurrida_en >= s.solicitada_en);
   IF v_pidio IS NULL THEN
-    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió';
+    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió si nada cambió después';
   END IF;
   SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
   IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN

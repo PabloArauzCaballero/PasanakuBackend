@@ -50115,7 +50115,7 @@
     "negocio": "Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.",
     "porQue": "Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas."
    },
-   "notaDeSistema": "Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo: quién, cuándo y por qué. No guarda un estado: está pendiente mientras no tenga rechazo, no exista la sustitucion_administrador cuya clave es su id y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
+   "notaDeSistema": "Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo: quién, cuándo y por qué. No guarda un estado: está pendiente mientras no tenga rechazo, no haya en el grupo una sustitucion_administrador posterior a su fecha (aunque después vuelva el administrador de antes) y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
    "reglas": [
     "ck_solicitud_sustitucion_distintos",
     "ck_solicitud_sustitucion_motivo"
