@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
@@ -224,6 +225,7 @@ public class CU04StepUp {
      * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
      * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
      */
+    @ConTurno
     @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:

@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperaciones;
@@ -238,6 +239,7 @@ public class RecuperacionesDeAcceso {
      *
      * @return cuantas invitaciones emitio
      */
+    @ConTurno
     @Transactional
     public int emitirLasQueYaPuedenSalir(Traza traza) {
         OffsetDateTime ahora = ahora();

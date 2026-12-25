@@ -272,6 +272,9 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
+    # identidad · ingresos a la vez: menos que sus conexiones, y 64 MiB cada uno fuera de Java.
+    "IDENTIDAD_INGRESOS_A_LA_VEZ": "4",
+    "IDENTIDAD_INGRESOS_DE_SERVICIOS": "1",
     # identidad · L4: el backoffice de desarrollo (apps/backoffice, puerto 4200; el perfil local admite localhost).
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
@@ -441,6 +444,10 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · ingresos a la vez: menos que sus conexiones (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE) y 64 MiB cada uno
+    # fuera de Java. Si no entran, identidad no arranca y lo dice.
+    "IDENTIDAD_INGRESOS_A_LA_VEZ": "${IDENTIDAD_INGRESOS_A_LA_VEZ:-4}",
+    "IDENTIDAD_INGRESOS_DE_SERVICIOS": "${IDENTIDAD_INGRESOS_DE_SERVICIOS:-1}",
     # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
     # pide siempre): vacia o en localhost, identidad no arranca (EmisorDeInvitaciones, regla 90.3.4).
     "URL_BACKOFFICE": "${URL_BACKOFFICE}",
