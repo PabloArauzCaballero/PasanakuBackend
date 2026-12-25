@@ -1,4 +1,4 @@
-Rama claude/e14-erp-comercial-20261225-h3, commit 61b519063.
+Rama claude/e14-erp-comercial-20261225-h3, commit 6e7f08fda.
 
 $ ./gradlew :servicios:erp:spotlessCheck :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
 BUILD SUCCESSFUL
@@ -18,3 +18,9 @@ $ psql -f sql/50_verificacion/prueba_humo.sql   (base nueva)
 $ sql/aplicar.sql dos veces sobre una base de dev con un proveedor sin autor: rc 0 y 0; el proveedor sigue sin autor
 $ yarn ng test (contabilidad y nucleo): 510 passed
 $ yarn playwright test visual-compras-tres-personas visual-cierre-de-periodo: 26 passed
+
+CU103MesCerradoTest
+  OK  Dado un período contable cerrado · Cuando se registra una factura con fecha de emisión dentro de ese período · Entonces queda cargada con su fecha original, cuenta en el primer mes abierto y el período cerrado no cambia
+
+$ ./gradlew :servicios:erp:testBarrido
+BUILD SUCCESSFUL · 2 pruebas, 0 fallas (en 61b519063 estaba en rojo por un archivo de más de 300 líneas)

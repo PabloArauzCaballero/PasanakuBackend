@@ -21,7 +21,7 @@
 | H2.S2.M14 | Compras nuevas solo en bolivianos, en el servicio y en la base (R-CTB-12), y con dos decimales | mismo comando | PASS, misma evidencia |
 | H2.S2.M13 | El mes deja de recibir asientos antes de sellar sus totales, y se cierra después de su último día (R-CTB-17) | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 | H2.S2.M15 | Lo que no dice quién lo cargó se bloquea hasta que otra persona responda por ello, con su pantalla | `:servicios:erp:integrationTest` y vitest | PASS: [autor-conocido.txt](./evidencia/autor-conocido.txt) |
-| H2.S2.M16 | La factura de un mes cerrado se aprueba citando su fecha original | mismo comando | PASS **contra un doble del libro**, misma evidencia |
+| H2.S2.M16 | La factura de un mes cerrado se carga y se aprueba en el primer mes abierto, con su fecha original | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 
 ## A medias
 ninguna
@@ -35,7 +35,7 @@ ninguna
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, commit `61b519063`, sin PR todavía.
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `6e7f08fda`, sin PR todavía.
 - Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
@@ -64,5 +64,5 @@ Hasta conectar los asientos, el balance y el cierre del mes no incluyen compras,
 
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
-- Registrar una factura con fecha de un mes cerrado se sigue rechazando; aprobar una ya cargada, no. A confirmar con Contabilidad.
+- Una factura con fecha de un mes cerrado se carga y cuenta en el primer mes abierto. Lo decidió la orquestadora de forma provisional; a confirmar con Contabilidad.
 - Las siete preguntas de la propuesta son del usuario; cuentas e impuestos, de Contabilidad.
