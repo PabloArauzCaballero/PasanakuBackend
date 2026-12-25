@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
+> **AVANCE: 10 / 10 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
 
 # Reporte — El pago automático de la cuota, de verdad
 
@@ -15,6 +15,8 @@
 | H1.S1.M5 | De cuatro intentos fallidos se avisan dos: el primero y el del último día de gracia. Después de la gracia no se intenta más; tampoco si la persona paga a mano o lo apaga | `CU21PagoAutomaticoTest` | PASS |
 | H1.S1.M7 | Si la persona lo apaga con la tanda ya empezada, no se le cobra. La preferencia se vuelve a mirar, tomada, en la transacción del cobro | `CU21PagoAutomaticoTest` | PASS |
 | H1.S1.M8 | Un débito sobre un pago que figura rechazado se cuenta en `aportes.debitos{resultado="CONTRADICCION"}` | `ConsumidorDeAportesAplicadosKafkaTest` | PASS |
+| H1.S1.M9 | Tras recuperar la clave, lo encendido antes se sigue cobrando y encender otro grupo en la espera no vale | `CU21PagoAutomaticoRechazosTest` | PASS |
+| H1.S1.M10 | Unida con dev y con la rama -h7 de acceso. El aviso de aporte devuelto suma `automatico` y `avisar`, también en el pacto | [union.txt](./evidencia/union.txt) | PASS |
 | H1.S1.M6 | Regresión de `aportes`: 695 pruebas, 0 fallas | los cinco corredores | PASS |
 
 ## A medias
@@ -40,6 +42,7 @@ ninguna microtarea de este plan. Para habilitarlo falta la ruta de `grupos` (ped
 `aportes.preferencia_pago_automatico` suma `encendido_por`, opcional. Las filas anteriores quedan vacías y no se cobran. Aplicado dos veces sobre una base con el esquema anterior: rc=0.
 
 ## No cubierto
+- La suite completa de integración de `identidad` y de `nucleo-financiero` sobre la unión: corrieron las de contrato, web y unidad, y CU-12 y CU-13.
 - Contra `grupos` real: su ruta no existe todavía.
 - Los tres servicios juntos.
 
