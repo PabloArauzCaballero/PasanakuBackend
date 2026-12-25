@@ -31,6 +31,19 @@ cada tipo de evento va a su propio tópico: entre dos tipos distintos Kafka no g
 | notificaciones · correo atrasado | Lo descarta: compara fechas |
 | **identidad · verificación aprobada antes que iniciada** | **Se pierde: la marca como atendida sin activar la cuenta, y la persona queda en revisión** |
 
+## Quién usa esa hora
+| Dónde | Para qué | ¿Le cambia algo? |
+|---|---|---|
+| notificaciones · movimientos | La fecha del texto y si el aviso ya es viejo | No: la hora queda más cerca del hecho |
+| garantia · cuotas en mora | Días desde el aviso | No: cuenta por día |
+| auditoria · cambios de acceso | La fecha del registro | No |
+| garantia · alerta del fondo | Una por día | No |
+| grupos · períodos por reconciliar | Una ventana de segundos | No |
+| comun-mensajeria | Edad del atraso y rescate de fallidos | No |
+
+Nadie la usa para deduplicar (se hace por `event_id`), ninguna tabla se particiona por ella en el outbox y cumplimiento no la lee.
+El esquema no cambia.
+
 ## A medias
 Ninguna.
 
