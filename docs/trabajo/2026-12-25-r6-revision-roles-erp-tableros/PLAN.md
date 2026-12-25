@@ -92,6 +92,14 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M47 | E14, 63ccc4657 | Veredicto enviado | Ataques al presupuesto, esquema sobre base con datos y suites → aprobado | HECHO |
 | H3.S1.M48 | E13, f434c474c | Veredicto enviado | Siembra real y pruebas por cargo → aprobado | HECHO |
 | H3.S1.M49 | #1075, f2f951107 | Veredicto enviado | Unión leída y humo en base limpia → aprobada mi parte | HECHO |
+| H3.S1.M50 | Condición 104 de E14, permisos y separación de funciones, hasta 21595388b | Veredicto enviado: Aprobada en permisos | CU-114 y rol real en fe79418c4: 56 de integración y 185 web, 0 fallas; 21595388b solo leída, no cambia permisos | HECHO |
+| H3.S1.M51 | #1081 de E1, condición 106, 4da3df460 | Veredicto enviado: Aprobada | CU-02: 9 y 5 de núcleo, 20 y 5 de cumplimiento, 0 fallas; 12 vueltas de recargas a la vez que el cambio de nivel, 0 diferencias | HECHO |
+| H3.S1.M52 | #1075 de E15, unión 57fdc6aa0 | Veredicto enviado: Aprobada con condición: suites de la unión sin fallas | lectura de la unión, sin ejecutar | HECHO |
+| H3.S1.M53 | E18, puntas 047635e99 y b5aeffd91 | Veredicto enviado: Correcta en exactitud; reemplazada por rendimiento, no entra | 110 vueltas de operaciones a la vez, 0 registros de menos; núcleo 942 y 172 en 047635e99, 387 dirigidas en b5aeffd91, 0 fallas; 368 funciones iguales tras subir desde dev | HECHO |
+| H3.S1.M54 | #1088 de E5, condición 105, 9c48d2701 | Veredicto enviado: No aprobada | 137, 33, 120, 14 y 8 pruebas sin fallas; el ataque propio encontró un P1, enviado por mensaje | HECHO |
+| H3.S1.M55 | E13 -h15, 954bd59af | Veredicto enviado: Aprobada | tarifas 32, organizador 34, grupos 74, identidad 13, cumplimiento 18, comun-pruebas 70 y 11, 0 fallas; ataque con el rol real de base | HECHO |
+| H3.S1.M56 | E13 -h16, condición 116, 41c120afc | Veredicto enviado: Aprobada por R6; falta R4 | kyc 25, 76 y 106, comun-pruebas 70 y 11, 0 fallas | HECHO |
+| H3.S1.M57 | E14 -h6, d907a8184 | Veredicto enviado: Aprobada por R6; importes R1 | ERP 19, 212 y 59; 283 de pantalla y 15 recorridos simulados, 0 fallas; muestra de capturas revisada | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
