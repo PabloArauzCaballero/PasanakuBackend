@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS grupos.solicitud_sustitucion (
   rechazada_por                      UUID,
   rechazada_en                       TIMESTAMPTZ,
   motivo_rechazo                     VARCHAR(500),
+  vence_en                           TIMESTAMPTZ NOT NULL,
+  vencimiento_avisado_en             TIMESTAMPTZ,
   CONSTRAINT pk_solicitud_sustitucion PRIMARY KEY (id)
 );
 
@@ -24,3 +26,4 @@ COMMENT ON COLUMN grupos.solicitud_sustitucion.clave_idempotencia IS 'Clave que 
 COMMENT ON COLUMN grupos.solicitud_sustitucion.rechazada_por IS 'NULL';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.rechazada_en IS 'NULL';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.motivo_rechazo IS 'NULL';
+COMMENT ON COLUMN grupos.solicitud_sustitucion.vencimiento_avisado_en IS 'NULL';

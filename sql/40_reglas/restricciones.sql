@@ -1286,13 +1286,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_pago_salida
 CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
 
--- R-BIL-52 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
--- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez.
+-- R-BIL-56 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez. El motivo se le pide a la persona: el
+-- cierre automatico (la cuota se reverso, o termino el grupo) no tiene quien, y su causa queda en la bitacora.
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
 ALTER TABLE historial_estado_reembolso
   ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
-      estado_anterior <> 'RECHAZADO' AND (estado_nuevo <> 'RECHAZADO' OR motivo IS NOT NULL)
+      estado_anterior <> 'RECHAZADO'
+      AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
@@ -3810,12 +3812,14 @@ ALTER TABLE grupos.sustitucion_administrador
 -- en el WHEN: la función corre como su dueño y adentro no se ve quién escribe.
 ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_distintos;
 ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_motivo;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_vence;
 ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_grupo;
 ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_saliente;
 ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_entrante;
 ALTER TABLE grupos.solicitud_sustitucion
   ADD CONSTRAINT ck_solicitud_sustitucion_distintos CHECK (saliente_participante_id <> entrante_participante_id),
   ADD CONSTRAINT ck_solicitud_sustitucion_motivo CHECK (length(btrim(motivo)) > 0),
+  ADD CONSTRAINT ck_solicitud_sustitucion_vence CHECK (vence_en > solicitada_en),
   ADD CONSTRAINT fk_solicitud_sustitucion_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
   ADD CONSTRAINT fk_solicitud_sustitucion_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
   ADD CONSTRAINT fk_solicitud_sustitucion_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
@@ -3835,11 +3839,12 @@ BEGIN
      AND s.saliente_participante_id = NEW.saliente_participante_id
      AND s.entrante_participante_id = NEW.entrante_participante_id
      AND s.rechazada_por IS NULL
+     AND s.vence_en > now()
      -- Un cambio posterior lo deja sin efecto, aunque después haya vuelto el administrador de antes.
      AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
                       WHERE a.grupo_id = s.grupo_id AND a.ocurrida_en >= s.solicitada_en);
   IF v_pidio IS NULL THEN
-    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió si nada cambió después';
+    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió si no venció ni cambió nada después';
   END IF;
   SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
   IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN
@@ -3854,7 +3859,8 @@ CREATE TRIGGER tg_sustitucion_administrador_dos_personas
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
   EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
 
--- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
+-- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo, y
+-- cuándo se avisó que venció, también una vez y no antes de que venza.
 CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
@@ -3863,6 +3869,11 @@ BEGIN
      AND to_jsonb(NEW) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
          = to_jsonb(OLD) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
      AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a WHERE a.clave_idempotencia = OLD.id) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.vencimiento_avisado_en IS NULL AND NEW.vencimiento_avisado_en IS NOT NULL
+     AND OLD.vence_en <= now()
+     AND to_jsonb(NEW) - 'vencimiento_avisado_en' = to_jsonb(OLD) - 'vencimiento_avisado_en' THEN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION 'R-GRP-23: lo pedido no se cambia ni se borra; lo rechaza otra persona, una vez y con motivo';

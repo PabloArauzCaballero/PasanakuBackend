@@ -47,6 +47,7 @@ final class MapeoDeSustituciones {
         salida.setSolicitadaPor(p.pedido().solicitadaPor());
         salida.setSolicitadaEn(p.pedido().solicitadaEn());
         salida.setMotivo(p.pedido().motivo());
+        salida.setVenceEn(p.pedido().venceEn());
         if (p.pedido().solicitadaPor().equals(quien)) {
             salida.setImpedimento(SustitucionPendiente.ImpedimentoEnum.LA_PEDISTE);
         } else if (p.entranteUsuarioId().equals(quien)) {

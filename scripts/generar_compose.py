@@ -279,6 +279,7 @@ DE_DESARROLLO = {
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
+    "GRUPOS_VIGENCIA_DEL_PEDIDO": "P7D",
     "SUSTITUCION_CONSUMO_HABILITADO": "false",
     # grupos · tope de participaciones vivas por persona (application.yml: ${MAXIMO_DE_PARTICIPACIONES:4}).
     "MAXIMO_DE_PARTICIPACIONES": "4",
@@ -632,6 +633,7 @@ DE_ENTORNO = {
     # carga NO deja de arrancar. TEST conserva su comportamiento (false); PRODUCCION debe fijar
     # ADMISION_HUMANA_OBLIGATORIA=true en Coolify (el valor por omision de la aplicacion, sin variable, es true).
     "ADMISION_HUMANA_OBLIGATORIA": "${ADMISION_HUMANA_OBLIGATORIA:-false}",
+    "GRUPOS_VIGENCIA_DEL_PEDIDO": "${GRUPOS_VIGENCIA_DEL_PEDIDO:-P7D}",
     "SUSTITUCION_AUTOMATICA_ADMIN": "${SUSTITUCION_AUTOMATICA_ADMIN:-false}",
     "SUSTITUCION_CONSUMO_HABILITADO": "${SUSTITUCION_CONSUMO_HABILITADO:-false}",
     # grupos · tope de participaciones vivas por persona; opcional, el mismo 4 que trae la aplicacion.

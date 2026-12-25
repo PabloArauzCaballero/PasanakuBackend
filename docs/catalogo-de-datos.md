@@ -6221,7 +6221,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Casos de uso que la nombran.** CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_solicitud_sustitucion_distintos`, `ck_solicitud_sustitucion_motivo`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_solicitud_sustitucion_distintos`, `ck_solicitud_sustitucion_motivo`, `ck_solicitud_sustitucion_vence`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6237,6 +6237,8 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `rechazada_por` | UUID | Atributo que representa rechazada por en el modelo de `solicitud_sustitucion`. | UUID, opcional. | NINGUNA |
 | `rechazada_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazada en `solicitud_sustitucion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `solicitud_sustitucion`. | VARCHAR(500), opcional. | NINGUNA |
+| `vence_en` | TIMESTAMPTZ | Marca temporal o fecha de vence en `solicitud_sustitucion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `vencimiento_avisado_en` | TIMESTAMPTZ | Marca temporal o fecha de vencimiento avisado en `solicitud_sustitucion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `sorteo_turnos`
 

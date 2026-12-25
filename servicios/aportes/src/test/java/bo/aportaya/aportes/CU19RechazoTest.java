@@ -7,6 +7,7 @@ import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -27,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
-/** CU-19 · rechazar o retirar un reembolso pedido (condicion 160, R-BIL-52), con {@code svc_aportes}. */
+/** CU-19 · rechazar o retirar un reembolso pedido (condicion 160, R-BIL-56), con {@code svc_aportes}. */
 class CU19RechazoTest extends BaseDeAportes {
 
     private static final String MOTIVO = "El pago estaba bien hecho: no corresponde devolverlo.";
@@ -35,6 +36,7 @@ class CU19RechazoTest extends BaseDeAportes {
     private final CU19RechazarReembolso rechazo = new CU19RechazarReembolso(
             new Datos(dsl),
             new PagoRepositorio(),
+            new ObligacionRepositorio(),
             new RechazoDeReembolsoRepositorio(),
             new AuditoriaRepositorio(),
             Reloj.delSistema());
@@ -154,13 +156,13 @@ class CU19RechazoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("rechaza · un motivo corto (AP-CU19-07), y lo ya ejecutado no se rechaza")
+    @DisplayName("rechaza · un motivo corto (AP-CU19-08), y lo ya ejecutado no se rechaza")
     void loQueNoSeRechaza() {
         UUID duena = fixtura.usuario();
         UUID otra = fixtura.usuario();
         UUID reembolso = pide(duena, pagoDe(duena), "40.00");
         falla(
-                "AP-CU19-07",
+                "AP-CU19-08",
                 () -> comoServicio(() -> {
                     rechazo.rechazar(reembolso, "   no va               ", true, responsable(otra));
                     return null;

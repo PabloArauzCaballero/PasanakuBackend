@@ -6,6 +6,7 @@ import { CodigoCopiable } from '@aportaya/ui/codigo-copiable/codigo-copiable'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { montoComoSeVe } from '../comun/como-se-ve'
+import { haceCuanto } from './dominio/antiguedad'
 import { esMia, type Pendiente } from './dominio/pendientes'
 import { textosPorAutorizar } from './textos'
 
@@ -24,7 +25,7 @@ import { textosPorAutorizar } from './textos'
     @if (p.cambio; as c) { <dl class="cambio"><div><dt>{{ t.antes }}</dt><dd>{{ c.antes }}</dd></div><div><dt>{{ t.despues }}</dt><dd>{{ c.despues }}</dd></div></dl> }
     <dl>
       <div><dt>{{ t.pidio }}</dt><dd>@if (mia()) { {{ t.vos }} } @else if (p.solicitadoPor; as quien) { <ap-codigo-copiable [valor]="quien" nombre="identificador de quien lo pidió" /> } @else { {{ t.sinSolicitante }} }</dd></div>
-      <div><dt>{{ t.cuando }}</dt><dd><ap-fecha [iso]="p.solicitadoEn" /></dd></div>
+      <div><dt>{{ t.cuando }}</dt><dd>{{ espera() }} <ap-fecha [iso]="p.solicitadoEn" /></dd></div>
       @if (p.sobre; as s) { <div><dt>{{ s.nombre }}</dt><dd><ap-codigo-copiable [valor]="s.id" [nombre]="'identificador: ' + s.nombre" /></dd></div> }
       @for (d of p.datos; track d.nombre) { <div><dt>{{ d.nombre }}</dt><dd>@if (d.id; as id) { <ap-codigo-copiable [valor]="id" [nombre]="'identificador: ' + d.nombre" /> } @else { {{ d.texto }} }</dd></div> }
       @for (c of p.cifras; track c.nombre) { <div><dt>{{ c.nombre }}</dt><dd><ap-monto [monto]="c.monto" [moneda]="p.moneda!" /></dd></div> }
@@ -74,6 +75,7 @@ export class TarjetaDePendiente {
   protected readonly t = textosPorAutorizar
   /** Con el formato de los demás importes; el lado que va en cero queda vacío, como en un asiento. */
   protected readonly importe = (monto: string) => (monto === '0.00' ? '' : montoComoSeVe({ monto, moneda: this.pendiente().moneda! }))
+  protected readonly espera = computed(() => haceCuanto(this.pendiente().solicitadoEn))
   protected readonly mia = computed(() => esMia(this.pendiente()))
   /** Retirar el pedido propio, solo donde el servidor lo acepta. */
   readonly conRetiro = input(true)

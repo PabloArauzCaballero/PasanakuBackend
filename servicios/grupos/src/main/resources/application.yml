@@ -113,6 +113,9 @@ aportaya:
         clave: ${GRUPOS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${GRUPOS_SERVICIO_TOTP_SEMILLA:}
     sustitucion:
+      # Cuanto espera un pedido de cambiar al administrador a que otra persona lo decida (R-GRP-23). PROVISIONAL: lo confirma
+      # negocio. Vale para los pedidos nuevos; los que ya estan conservan su fecha.
+      vigencia-del-pedido: ${GRUPOS_VIGENCIA_DEL_PEDIDO:P7D}
       # DECISION PENDIENTE (negocio y cumplimiento): al revocarse la habilitacion del organizador, sustituye al
       # administrador una PERSONA de backoffice (false, supuesto vigente) o el proceso con una regla sintetica (true)?
       automatica: ${SUSTITUCION_AUTOMATICA_ADMIN:false}

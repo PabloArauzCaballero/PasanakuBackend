@@ -488,7 +488,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
 | R-BIL-46 | Quien tiene una billetera en una transacción no pide ni autoriza su reverso, ni rechaza el que pidió otra persona; el titular de una billetera bloqueada no levanta el bloqueo. Lo del negocio y lo del grupo (sus miembros viven en `publicidad` y `grupos`) lo exige el servicio, que sin respuesta no opera | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-14 Reversar una transacción]] · [[CU-17 Bloquear saldo por orden de autoridad]] |
-| R-BIL-52 | Un reembolso rechazado dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1328,12 +1328,14 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
 
--- R-BIL-52 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
--- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez.
+-- R-BIL-56 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez. El motivo se le pide a la persona: el
+-- cierre automatico (la cuota se reverso, o termino el grupo) no tiene quien, y su causa queda en la bitacora.
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
 ALTER TABLE historial_estado_reembolso
   ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
-      estado_anterior <> 'RECHAZADO' AND (estado_nuevo <> 'RECHAZADO' OR motivo IS NOT NULL)
+      estado_anterior <> 'RECHAZADO'
+      AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
@@ -3809,6 +3811,7 @@ ALTER TABLE grupos.sustitucion_administrador
 ALTER TABLE grupos.solicitud_sustitucion
   ADD CONSTRAINT ck_solicitud_sustitucion_distintos CHECK (saliente_participante_id <> entrante_participante_id),
   ADD CONSTRAINT ck_solicitud_sustitucion_motivo CHECK (length(btrim(motivo)) > 0),
+  ADD CONSTRAINT ck_solicitud_sustitucion_vence CHECK (vence_en > solicitada_en),
   ADD CONSTRAINT fk_solicitud_sustitucion_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
   ADD CONSTRAINT fk_solicitud_sustitucion_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
   ADD CONSTRAINT fk_solicitud_sustitucion_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
@@ -3828,11 +3831,12 @@ BEGIN
      AND s.saliente_participante_id = NEW.saliente_participante_id
      AND s.entrante_participante_id = NEW.entrante_participante_id
      AND s.rechazada_por IS NULL
+     AND s.vence_en > now()
      -- Un cambio posterior lo deja sin efecto, aunque después haya vuelto el administrador de antes.
      AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
                       WHERE a.grupo_id = s.grupo_id AND a.ocurrida_en >= s.solicitada_en);
   IF v_pidio IS NULL THEN
-    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió si nada cambió después';
+    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió si no venció ni cambió nada después';
   END IF;
   SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
   IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN
@@ -3846,7 +3850,8 @@ CREATE TRIGGER tg_sustitucion_administrador_dos_personas
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
   EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
 
--- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
+-- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo, y
+-- cuándo se avisó que venció, también una vez y no antes de que venza.
 CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
@@ -3855,6 +3860,11 @@ BEGIN
      AND to_jsonb(NEW) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
          = to_jsonb(OLD) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
      AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a WHERE a.clave_idempotencia = OLD.id) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.vencimiento_avisado_en IS NULL AND NEW.vencimiento_avisado_en IS NOT NULL
+     AND OLD.vence_en <= now()
+     AND to_jsonb(NEW) - 'vencimiento_avisado_en' = to_jsonb(OLD) - 'vencimiento_avisado_en' THEN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION 'R-GRP-23: lo pedido no se cambia ni se borra; lo rechaza otra persona, una vez y con motivo';

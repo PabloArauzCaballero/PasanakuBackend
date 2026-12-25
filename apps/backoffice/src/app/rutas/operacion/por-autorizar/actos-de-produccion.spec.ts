@@ -13,7 +13,7 @@ const proveedor = (p: object = {}) => ({
   solicitadoPor: ID(3), solicitadoEn: '2026-12-21T15:00:00Z', motivo: 'Hace falta otra pasarela.', ...p,
 })
 const corrida = (p: object = {}) => ({ corridaId: ID(4), operacion: 'DEVENGAR', fecha: '2026-12-20', alcance: 3, motivo: 'El reloj no corrió ese día.', ...comun, ...p })
-const sustitucion = (p: object = {}) => ({ pedidoId: ID(5), grupoId: ID(6), grupoNombre: 'Pasanaku de prueba', salienteUsuarioId: ID(7), entranteUsuarioId: ID(8), motivo: 'No responde desde hace un mes.', ...comun, ...p })
+const sustitucion = (p: object = {}) => ({ pedidoId: ID(5), grupoId: ID(6), grupoNombre: 'Pasanaku de prueba', salienteUsuarioId: ID(7), entranteUsuarioId: ID(8), venceEn: '2026-12-28T18:00:00Z', motivo: 'No responde desde hace un mes.', ...comun, ...p })
 const ACTOS = {
   proveedores: { permiso: 'PROVEEDOR_PAGO_ACTIVAR', lista: '/pagos/proveedores/pendientes', firma: `/pagos/proveedores/${ID(1)}/activacion`, rechazo: `/pagos/proveedores/${ID(1)}/rechazo`, fila: proveedor },
   inversiones: { permiso: 'INVERSIONES_APROBAR', lista: '/inversiones/corridas/pendientes', firma: `/inversiones/corridas/${ID(4)}/aprobacion`, rechazo: `/inversiones/corridas/${ID(4)}/rechazo`, fila: corrida },
@@ -107,6 +107,12 @@ describe('Esperan una segunda persona · CU-68, CU-99 y CU-123', () => {
     await asentar(f)
     expect(texto(f)).toContain('Ese pedido ya se resolvió')
     expect(texto(f)).not.toContain('interno')
+  })
+
+  it('correcto · un cambio de administrador dice cuánto lleva esperando y cuándo vence', async () => {
+    const f = await abrir({ administradores: [sustitucion({ solicitadaEn: new Date(Date.now() - 49 * 3_600_000).toISOString() })] })
+    expect(texto(f)).toContain('hace 2 días')
+    expect(texto(f)).toContain('28 dic 2026, 14:00 (La Paz)')
   })
 
   it('error · si un servicio no contesta, los otros se ven igual', async () => {

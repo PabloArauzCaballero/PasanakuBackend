@@ -106,7 +106,7 @@ COLUMNAS_AGREGADAS = {
     ("pago_a_proveedor", "numero_comprobante"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
-    # 2026-12-25 · CU-19 y CU-33 (R-BIL-52, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),

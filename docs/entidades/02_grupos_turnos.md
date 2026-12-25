@@ -689,6 +689,6 @@ al momento de votar.
 
 **Por qué debe existir.** Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas.
 
-**A nivel de sistema.** Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo: quién, cuándo y por qué. No guarda un estado: está pendiente mientras no tenga rechazo, no haya en el grupo una `sustitucion_administrador` posterior a su fecha (aunque después vuelva el administrador de antes) y siga administrando quien ella nombra como saliente. `clave_idempotencia` única.
+**A nivel de sistema.** Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo (quién, cuándo y por qué) y cuándo se avisó que venció. Vence en `vence_en`: después no se aprueba ni se rechaza, y se puede volver a pedir. No guarda un estado: está pendiente mientras no venza ni tenga rechazo, no haya en el grupo una `sustitucion_administrador` posterior a su fecha (aunque después vuelva el administrador de antes) y siga administrando quien ella nombra como saliente. `clave_idempotencia` única.
 
 *Fuente: CU-68; `docs/Restricciones.md` R-GRP-23; `SolicitudDeSustitucionRepositorio.java`.*

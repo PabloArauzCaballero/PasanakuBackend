@@ -35,7 +35,12 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @BeforeEach
     void prepararGrupo() {
         var solicitudes = new SolicitudDeSustitucionRepositorio();
-        pedidos = new PedirSustitucion(new Datos(dsl), new SustitucionRepositorio(), solicitudes, Reloj.delSistema());
+        pedidos = new PedirSustitucion(
+                new Datos(dsl),
+                new SustitucionRepositorio(),
+                solicitudes,
+                Reloj.delSistema(),
+                java.time.Duration.ofDays(7));
         sustitucion = new SustituirAdministrador(
                 new Datos(dsl), new SustitucionRepositorio(), solicitudes, new Outbox("grupos"), Reloj.delSistema());
         grupo = grupoSinCuposLibres();

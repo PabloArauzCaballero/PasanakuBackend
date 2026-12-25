@@ -294,7 +294,7 @@ paths:
       description: >-
         El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro
         acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no
-        está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).
+        está pendiente · AP-CU68-20 venció. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1473,7 +1473,7 @@ components:
     SustitucionPendiente:
       type: object
       additionalProperties: false
-      required: [pedidoId, grupoId, grupoNombre, salienteUsuarioId, entranteUsuarioId, solicitadaPor, solicitadaEn, motivo]
+      required: [pedidoId, grupoId, grupoNombre, salienteUsuarioId, entranteUsuarioId, solicitadaPor, solicitadaEn, venceEn, motivo]
       properties:
         pedidoId: { type: string, format: uuid }
         grupoId: { type: string, format: uuid }
@@ -1482,6 +1482,7 @@ components:
         entranteUsuarioId: { type: string, format: uuid }
         solicitadaPor: { type: string, format: uuid }
         solicitadaEn: { type: string, format: date-time }
+        venceEn: { type: string, format: date-time, description: Después de esto no se decide y se puede volver a pedir. }
         motivo: { type: string }
         impedimento:
           type: string

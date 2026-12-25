@@ -37,7 +37,8 @@ abstract class BaseDeSustitucion extends BaseDeCU68 {
     @BeforeEach
     void preparar() {
         var solicitudes = new SolicitudDeSustitucionRepositorio();
-        pedidos = new PedirSustitucion(datos, new SustitucionRepositorio(), solicitudes, Reloj.delSistema());
+        pedidos = new PedirSustitucion(
+                datos, new SustitucionRepositorio(), solicitudes, Reloj.delSistema(), java.time.Duration.ofDays(7));
         sustitucion = new SustituirAdministrador(
                 datos, new SustitucionRepositorio(), solicitudes, new Outbox("grupos"), Reloj.delSistema());
         grupo = grupoSinCuposLibres();

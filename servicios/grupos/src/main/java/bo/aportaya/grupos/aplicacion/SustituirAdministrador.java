@@ -63,6 +63,9 @@ public class SustituirAdministrador {
                 return previa.filter(p -> p.actorId().equals(ctx.usuarioId()))
                         .orElseThrow(SustituirAdministrador::noPendiente);
             }
+            if (pedido.vencioAl(reloj.ahora().atOffset(ZoneOffset.UTC))) {
+                throw vencido();
+            }
             var saliente = vigente(sustituciones, dsl, grupoId);
             if (!saliente.id().equals(pedido.salienteParticipanteId())
                     || sustituciones.huboDesde(dsl, grupoId, pedido.solicitadaEn())) {
@@ -206,6 +209,10 @@ public class SustituirAdministrador {
 
     static ErrorDeNegocio noPendiente() {
         return error(19, "Ese pedido ya no espera una decision.");
+    }
+
+    static ErrorDeNegocio vencido() {
+        return error(20, "Ese pedido vencio. Se puede volver a pedir.");
     }
 
     static ErrorDeNegocio error(int numero, String mensaje) {

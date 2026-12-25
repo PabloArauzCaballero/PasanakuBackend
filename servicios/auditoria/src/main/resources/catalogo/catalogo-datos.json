@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 325,
+   "columnas": 327,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -50126,10 +50126,11 @@
     "negocio": "Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.",
     "porQue": "Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas."
    },
-   "notaDeSistema": "Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo: quién, cuándo y por qué. No guarda un estado: está pendiente mientras no tenga rechazo, no haya en el grupo una sustitucion_administrador posterior a su fecha (aunque después vuelva el administrador de antes) y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
+   "notaDeSistema": "Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo (quién, cuándo y por qué) y cuándo se avisó que venció. Vence en vence_en: después no se aprueba ni se rechaza, y se puede volver a pedir. No guarda un estado: está pendiente mientras no venza ni tenga rechazo, no haya en el grupo una sustitucion_administrador posterior a su fecha (aunque después vuelva el administrador de antes) y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
    "reglas": [
     "ck_solicitud_sustitucion_distintos",
-    "ck_solicitud_sustitucion_motivo"
+    "ck_solicitud_sustitucion_motivo",
+    "ck_solicitud_sustitucion_vence"
    ],
    "columnas": [
     {
@@ -50252,13 +50253,33 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(500), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vencimiento_avisado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vencimiento avisado en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_solicitud_sustitucion_distintos, ck_solicitud_sustitucion_motivo.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_solicitud_sustitucion_distintos, ck_solicitud_sustitucion_motivo, ck_solicitud_sustitucion_vence.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

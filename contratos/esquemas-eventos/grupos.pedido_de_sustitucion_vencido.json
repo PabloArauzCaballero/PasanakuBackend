@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.pedido_de_sustitucion_vencido",
+  "description": "Carga de aportaya.grupos.pedido_de_sustitucion_vencido. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AvisarPedidosVencidos.java",
+  "type": "object",
+  "properties": {
+    "grupoId": {
+      "type": "string"
+    },
+    "pedidoId": {
+      "type": "string"
+    },
+    "solicitadaPor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "grupoId",
+    "pedidoId",
+    "solicitadaPor"
+  ],
+  "additionalProperties": false
+}

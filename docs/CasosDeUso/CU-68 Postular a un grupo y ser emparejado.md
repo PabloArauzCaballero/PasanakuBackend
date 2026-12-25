@@ -130,7 +130,9 @@ export const ErroresCU68 = {
 **Cambiar al administrador** lo hacen dos personas del equipo (`R-GRP-23`): una lo pide y otra lo aprueba, y
 ninguna de las dos puede ser quien queda administrando. Hasta que se aprueba, el grupo sigue como estaba. Quien lo
 pidió y quiere aprobarlo recibe `AP-CU68-18`; un pedido que no existe, que ya aprobó otra persona o anterior al
-último cambio de administrador del grupo, aunque haya vuelto el de antes, `AP-CU68-19`.
+último cambio de administrador del grupo, aunque haya vuelto el de antes, `AP-CU68-19`. Un pedido vence a los 7 días
+(provisional, `GRUPOS_VIGENCIA_DEL_PEDIDO`): después no se aprueba ni se rechaza (`AP-CU68-20`), a quien lo pidió le llega un
+aviso en la campana (`grupos.pedido_de_sustitucion_vencido`) y se puede volver a pedir.
 
 ## Descomposición atómica
 
@@ -253,6 +255,10 @@ Entonces cambia una sola vez y queda escrito quién lo pidió y quién lo aprob�
 Dado un pedido cuyo administrador saliente ya no administra
 Cuando otra persona lo quiere aprobar
 Entonces AP-CU68-19 y no cambia nada
+
+Dado un pedido de cambiar al administrador que venció
+Cuando otra persona lo quiere aprobar o rechazar
+Entonces AP-CU68-20, el grupo sigue como estaba y se puede volver a pedir
 
 Dado un pedido de cambiar al administrador
 Cuando otra persona lo rechaza con su motivo

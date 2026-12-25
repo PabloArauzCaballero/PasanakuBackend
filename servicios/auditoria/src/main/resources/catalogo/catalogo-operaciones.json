@@ -31581,7 +31581,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Otra persona aprueba el cambio de administrador, y recién ahí ocurre",
-    "explicacionNegocio": "El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).",
+    "explicacionNegocio": "El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no está pendiente · AP-CU68-20 venció. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `aprobarSustitucionDeAdministrador`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

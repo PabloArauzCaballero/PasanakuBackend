@@ -9,12 +9,14 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +30,19 @@ public class PedirSustitucion {
     private final SustitucionRepositorio sustituciones;
     private final SolicitudDeSustitucionRepositorio pedidos;
     private final Reloj reloj;
+    private final Duration vigencia;
 
     public PedirSustitucion(
-            Datos datos, SustitucionRepositorio sustituciones, SolicitudDeSustitucionRepositorio pedidos, Reloj reloj) {
+            Datos datos,
+            SustitucionRepositorio sustituciones,
+            SolicitudDeSustitucionRepositorio pedidos,
+            Reloj reloj,
+            @Value("${aportaya.grupos.sustitucion.vigencia-del-pedido:P7D}") Duration vigencia) {
+        if (vigencia.isNegative() || vigencia.isZero()) {
+            throw new IllegalStateException(
+                    "aportaya.grupos.sustitucion.vigencia-del-pedido tiene que ser mayor que cero");
+        }
+        this.vigencia = vigencia;
         this.datos = datos;
         this.sustituciones = sustituciones;
         this.pedidos = pedidos;
@@ -63,6 +75,7 @@ public class PedirSustitucion {
                     .participanteActivo(dsl, entrada.grupoId(), entrada.nuevoAdministradorUsuarioId())
                     .orElseThrow(SustituirAdministrador::entranteNoActivo);
             SustituirAdministrador.exigirAdmisible(saliente, entrante, ctx);
+            var ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
             var pedido = new PedidoDeSustitucion(
                     UUID.randomUUID(),
                     entrada.grupoId(),
@@ -71,9 +84,10 @@ public class PedirSustitucion {
                     entrada.clave(),
                     entrada.motivo(),
                     ctx.usuarioId(),
-                    reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC),
+                    ahora,
                     UUID.fromString(ctx.traza().id()),
-                    Optional.empty());
+                    Optional.empty(),
+                    ahora.plus(vigencia));
             pedidos.guardar(dsl, pedido);
             return pedido;
         });
@@ -92,6 +106,9 @@ public class PedirSustitucion {
             SustituirAdministrador.deOtraPersona(pedidos, dsl, grupoId, pedidoId, ctx);
             if (sustituciones.porClave(dsl, pedidoId).isPresent()) {
                 throw SustituirAdministrador.noPendiente();
+            }
+            if (pedido.vencioAl(reloj.ahora().atOffset(ZoneOffset.UTC))) {
+                throw SustituirAdministrador.vencido();
             }
             boolean quedaria = sustituciones
                     .participante(dsl, pedido.entranteParticipanteId())
@@ -114,7 +131,10 @@ public class PedirSustitucion {
     public List<SustitucionQueEspera> pendientes(
             OffsetDateTime despuesDe, UUID despuesDeId, int cuantos, ContextoSesion ctx) {
         SustituirAdministrador.exigirBackoffice(ctx);
-        return datos.conContexto(ctx, dsl -> pedidos.pendientes(dsl, despuesDe, despuesDeId, cuantos));
+        return datos.conContexto(
+                ctx,
+                dsl -> pedidos.pendientes(
+                        dsl, reloj.ahora().atOffset(ZoneOffset.UTC), despuesDe, despuesDeId, cuantos));
     }
 
     /** Quién quedaría administrando, para preguntar por su identidad antes de aprobar. A quien lo pidió no se le dice. */

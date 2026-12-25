@@ -536,6 +536,7 @@ ALTER TABLE grupos.solicitud_retiro ALTER COLUMN posicion DROP NOT NULL;
 ALTER TABLE grupos.solicitud_sustitucion ALTER COLUMN motivo_rechazo DROP NOT NULL;
 ALTER TABLE grupos.solicitud_sustitucion ALTER COLUMN rechazada_en DROP NOT NULL;
 ALTER TABLE grupos.solicitud_sustitucion ALTER COLUMN rechazada_por DROP NOT NULL;
+ALTER TABLE grupos.solicitud_sustitucion ALTER COLUMN vencimiento_avisado_en DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN anulado_en DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN aportes_entropia DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN fecha_revelado_prevista DROP NOT NULL;

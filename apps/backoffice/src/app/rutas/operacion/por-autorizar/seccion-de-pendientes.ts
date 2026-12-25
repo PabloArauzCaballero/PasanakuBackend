@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Injector, type OnInit, computed, inject, input, runInInjectionContext, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, type ElementRef, Injector, type OnInit, afterNextRender, computed, inject, input, runInInjectionContext, signal, viewChild } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
@@ -18,10 +19,11 @@ const MOTIVO_MINIMO = 20
 @Component({
   selector: 'ap-seccion-de-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Boton, Dialogo, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, TarjetaDePendiente],
+  imports: [Alerta, AreaDeTexto, Boton, Dialogo, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, TarjetaDePendiente],
   template: `
     <header><h2>{{ c().titulo }}</h2><p>{{ c().explica }}</p></header>
-    <p class="aviso" role="status">{{ aviso() }}</p>
+    @if (items() !== null) { <ap-boton variante="fantasma" (pulsado)="actualizar()">{{ t.actualizar }} {{ c().titulo.toLowerCase() }}</ap-boton> }
+    <p #resultado class="aviso" role="status" tabindex="-1">{{ aviso() }}</p>
     @if (fallo(); as e) {
       <ap-estado-de-error [titulo]="t.errorTitulo[clase()]" [mensaje]="e.mensaje" [trazaId]="e.trazaId" (reintentar)="cargar()" />
     } @else if (items() === null) {
@@ -40,6 +42,7 @@ const MOTIVO_MINIMO = 20
     <ap-dialogo [titulo]="r().titulo" [textoDeConfirmar]="r().boton" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
       <p class="separado">{{ c().alRechazar }}</p>
       <ap-area-de-texto [etiqueta]="r().motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
+      @if (errorEn(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
     </ap-dialogo>
   `,
   styles: `
@@ -71,6 +74,7 @@ export class SeccionDePendientes implements OnInit {
   protected readonly rechazando = signal(false)
   protected readonly motivo = signal('')
   protected readonly faltaMotivo = signal(false)
+  private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
   private readonly elegido = signal<Pendiente | null>(null)
   /** Retirar lo propio y rechazar lo ajeno son el mismo acto con otras palabras. */
   protected readonly r = computed(() => (esMia(this.elegido()) ? this.t.retiro : this.t.rechazo))
@@ -95,6 +99,12 @@ export class SeccionDePendientes implements OnInit {
     } catch (e) {
       this.fallo.set(e as ErrorTraducido)
     }
+  }
+
+  protected async actualizar(): Promise<void> {
+    this.errorEn.set(null)
+    this.aviso.set('')
+    await this.cargar()
   }
 
   protected async masFilas(): Promise<void> {
@@ -133,21 +143,25 @@ export class SeccionDePendientes implements OnInit {
     if (!this.faltaMotivo()) await this.resolver((p) => this.servicio.rechazar(p, motivo), this.r().listo)
   }
 
-  /** Un acto por vez. Si falla, la tarjeta dice por qué y sigue ahí; si sale, se va de la lista. */
+  /** Un acto por vez. Si falla, se dice por qué, la tarjeta sigue y lo escrito en el rechazo no se pierde; si sale, se va de la lista. */
   private async resolver(acto: (p: Pendiente) => Promise<unknown>, listo: string): Promise<void> {
     const p = this.elegido()
     if (!p || this.enCurso()) return
     this.enCurso.set(p.id)
+    this.errorEn.set(null)
     try {
       await acto(p)
       this.items.update((i) => (i ?? []).filter((x) => x.id !== p.id))
       this.aviso.set(listo)
+      this.rechazando.set(false)
+      // El botón que tenía el foco se fue con la tarjeta: el foco pasa a lo que se acaba de decir.
+      afterNextRender(() => this.resultado().nativeElement.focus(), { injector: this.inyector })
+      if (this.items()?.length === 0 && this.siguiente()) await this.cargar()
     } catch (e) {
       this.errorEn.set({ id: p.id, mensaje: (e as ErrorTraducido).mensaje })
     } finally {
       this.enCurso.set(null)
       this.firmando.set(false)
-      this.rechazando.set(false)
     }
   }
 }

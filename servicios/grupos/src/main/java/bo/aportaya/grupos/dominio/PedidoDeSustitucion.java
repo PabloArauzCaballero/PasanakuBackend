@@ -15,4 +15,10 @@ public record PedidoDeSustitucion(
         UUID solicitadaPor,
         OffsetDateTime solicitadaEn,
         UUID correlacionId,
-        Optional<UUID> rechazadaPor) {}
+        Optional<UUID> rechazadaPor,
+        OffsetDateTime venceEn) {
+
+    public boolean vencioAl(OffsetDateTime momento) {
+        return !venceEn.isAfter(momento);
+    }
+}

@@ -16,7 +16,7 @@ const CORRIDAS = [
   { corridaId: ID(3), operacion: 'REINTENTAR_INSTRUCCIONES', alcance: 1, solicitadaPor: ID(21), solicitadaEn: '2026-12-22T09:00:00Z', motivo: 'Quedó un movimiento sin registrar después del corte.', impedimento: 'LA_PEDISTE' },
 ]
 const CAMBIOS = [
-  { pedidoId: ID(4), grupoId: ID(5), grupoNombre: 'Pasanaku sintético del barrio', salienteUsuarioId: ID(6), entranteUsuarioId: ID(7), solicitadaPor: ID(20), solicitadaEn: '2026-12-21T18:00:00Z', motivo: 'No responde al grupo desde hace un mes.' },
+  { pedidoId: ID(4), grupoId: ID(5), grupoNombre: 'Pasanaku sintético del barrio', salienteUsuarioId: ID(6), entranteUsuarioId: ID(7), solicitadaPor: ID(20), solicitadaEn: '2026-12-21T18:00:00Z', venceEn: '2026-12-28T18:00:00Z', motivo: 'No responde al grupo desde hace un mes.' },
 ]
 const RUTAS = { proveedores: /\/pagos\/proveedores\/pendientes/, corridas: /\/inversiones\/corridas\/pendientes/, cambios: /\/grupos\/administrador\/sustituciones-pendientes/ }
 const PERMISOS = ['ver:operacion', 'PROVEEDOR_PAGO_ACTIVAR', 'INVERSIONES_APROBAR', 'GRUPO_SUSTITUCION_APROBAR', 'AUDITORIA_LEER']

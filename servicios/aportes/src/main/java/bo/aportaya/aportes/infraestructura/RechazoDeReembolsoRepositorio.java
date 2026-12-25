@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
-/** CU-19 · la otra salida de un reembolso pedido (R-BIL-52): queda en su historial, con quien y por que. */
+/** CU-19 · la otra salida de un reembolso pedido (R-BIL-56): queda en su historial, con quien y por que. */
 @Component
 public class RechazoDeReembolsoRepositorio {
 

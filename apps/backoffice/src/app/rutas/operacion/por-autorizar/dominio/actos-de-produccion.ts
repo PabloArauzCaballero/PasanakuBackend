@@ -1,6 +1,7 @@
 import type { CorridaPorAprobar } from 'clientes/angular/inversiones/model/corridaPorAprobar'
 import type { ProveedorPorActivar } from 'clientes/angular/aportes/model/proveedorPorActivar'
 import type { SustitucionPendiente } from 'clientes/angular/grupos/model/sustitucionPendiente'
+import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { textosDeActos as T } from '../textos-de-actos'
 import type { Pendiente } from './pendientes'
 
@@ -29,6 +30,7 @@ export const deSustitucion = (r: SustitucionPendiente): Pendiente => ({
   id: r.pedidoId, dentroDe: r.grupoId, titulo: r.grupoNombre, motivo: '', detalle: r.motivo, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn, impedimento: r.impedimento,
   cambio: T.sustitucion.cambio,
   datos: [
+    { nombre: T.sustitucion.vence, texto: formatearFecha(r.venceEn) },
     { nombre: T.sustitucion.sale, id: r.salienteUsuarioId },
     { nombre: T.sustitucion.entra, id: r.entranteUsuarioId },
     { nombre: T.sustitucion.grupo, id: r.grupoId },

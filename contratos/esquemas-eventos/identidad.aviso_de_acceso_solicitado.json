@@ -1,12 +1,10 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "identidad.aviso_de_acceso_solicitado",
-  "description": "Carga de aportaya.identidad.aviso_de_acceso_solicitado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java, servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java",
+  "description": "Carga de aportaya.identidad.aviso_de_acceso_solicitado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AvisoDeAcceso.java, servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AvisoDeAltaAjena.java",
   "type": "object",
   "properties": {
-    "accion": {
-      "type": "string"
-    },
+    "accion": {},
     "afectadoId": {
       "type": "string"
     },
@@ -18,7 +16,9 @@
       "type": "string"
     },
     "eventoOrigen": {},
-    "version": {}
+    "version": {
+      "type": "string"
+    }
   },
   "required": [
     "accion",

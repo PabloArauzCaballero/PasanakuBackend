@@ -71,7 +71,8 @@ class AdmisionDelGrupoSustitucionTest {
                 backoffice.usuarioId(),
                 OffsetDateTime.now(),
                 UUID.randomUUID(),
-                java.util.Optional.empty());
+                java.util.Optional.empty(),
+                java.time.OffsetDateTime.parse("2026-12-28T12:00:00Z"));
         when(pedidos.dejar(any(), any())).thenReturn(pedido);
 
         var salida = adaptador.pedirSustitucion(GRUPO, CLAVE, cuerpo, backoffice);
@@ -159,7 +160,8 @@ class AdmisionDelGrupoSustitucionTest {
                 pidio,
                 OffsetDateTime.now(),
                 UUID.randomUUID(),
-                java.util.Optional.empty());
+                java.util.Optional.empty(),
+                java.time.OffsetDateTime.parse("2026-12-28T12:00:00Z"));
         return new bo.aportaya.grupos.dominio.SustitucionQueEspera(pedido, "Grupo", UUID.randomUUID(), entra);
     }
 }

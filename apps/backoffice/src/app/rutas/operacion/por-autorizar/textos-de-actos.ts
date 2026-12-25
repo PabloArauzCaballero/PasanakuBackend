@@ -28,6 +28,7 @@ export const textosDeActos = {
   },
   sustitucion: {
     cambio: { antes: 'Administra la persona que sale.', despues: 'Administra la persona que entra. La que sale sigue en el grupo, con sus cupos y sus deudas.' },
+    vence: 'Vence',
     sale: 'Sale de la administración',
     entra: 'Entra a la administración',
     grupo: 'Grupo',

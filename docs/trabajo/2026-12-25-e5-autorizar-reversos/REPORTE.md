@@ -25,11 +25,11 @@ ninguna
 
 ## Evidencia
 ```text
-aportes            665 pruebas, 0 fallas
+aportes            675 pruebas, 0 fallas
 tarifas            440 pruebas, 0 fallas
 nucleo-financiero 1336 pruebas, 0 fallas
-backoffice unitarias  318 archivos, 1956 pruebas, 0 fallas
-backoffice E2E        678 passed (25.1m)
+backoffice unitarias  319 archivos, 1959 pruebas, 0 fallas
+backoffice E2E        678 passed (25.1m), antes de los ajustes de R3; después, por-autorizar.e2e.ts: 9 passed
 regenerar.sh, segunda corrida: Todo al dia: no cambio ningun archivo generado.
 Base evolucionada desde test, dos veces, contra una nueva: 0 diferencias.
 Desde dev: 1 permiso (DELETE en reaccion_chat), que dev sumó después de la base de esta rama.
@@ -49,8 +49,17 @@ Desde dev: 1 permiso (DELETE en reaccion_chat), que dev sumó después de la bas
 ## Desvíos del plan
 - `CU14ReversaNoAplicadaTest` escribía el rechazo a mano porque no existía el caso de uso. Ahora usa el real.
 - La condición 160 sumó M4 y M5 a mitad de camino.
+- El primer cierre de la 160 usaba números que E11 ya tenía (`R-BIL-52` y `AP-CU19-07`) y pedía motivo también al cierre automático
+  de sus ramas, que no tiene persona. Pasó a `R-BIL-56` y `AP-CU19-08`, y el motivo se le exige solo a una persona. El 07 queda
+  documentado con el texto de E11: esta rama no lo emite.
+- Rechazar toma el mismo candado que autorizar y reversar. `CU19RechazoConReversaTest` lo corre diez veces en paralelo.
+- Hallazgos de R3 corregidos: al resolver lo último de una página se trae la siguiente; si el rechazo no sale, el diálogo queda
+  abierto con lo escrito; cada lista se puede actualizar; el foco pasa al resultado cuando la tarjeta se va.
 
 ## Riesgos residuales
+- A quien pidió el reembolso no le llega aviso cuando otra persona se lo rechaza: solo lo ve si mira.
+- El rechazo contra el cierre automático de E11 (`ATENDIDO_POR_LA_REVERSA`) se probó solo a nivel de la restricción de base. Con las
+  dos ramas unidas hay que correr `CU19RechazoConReversaTest` otra vez.
 - Al rechazar una devolución que venía de un reclamo, quien lo atiende no se entera solo. El diálogo lo dice. El aviso y el dato de
   origen del reembolso van en rama aparte porque cruzan servicios.
 - Si alguna base tuviera un reembolso o una devolución rechazados a mano y sin motivo, la restricción nueva frenaría la

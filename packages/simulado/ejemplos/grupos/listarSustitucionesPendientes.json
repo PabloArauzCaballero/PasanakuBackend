@@ -16,6 +16,7 @@
             "entranteUsuarioId": "d2f247cd-5e4e-444d-8cbc-438031404c1a",
             "solicitadaPor": "45475bd1-b76e-484b-8229-a39afcb6541c",
             "solicitadaEn": "2026-01-15T10:30:00Z",
+            "venceEn": "2026-01-22T10:30:00Z",
             "motivo": "motivo",
             "impedimento": "LA_PEDISTE"
           }
@@ -44,6 +45,7 @@
             "entranteUsuarioId": "d2f247cd-5e4e-444d-8cbc-438031404c1a",
             "solicitadaPor": "45475bd1-b76e-484b-8229-a39afcb6541c",
             "solicitadaEn": "2026-01-15T10:30:00Z",
+            "venceEn": "2026-01-22T10:30:00Z",
             "motivo": "motivo",
             "impedimento": "LA_PEDISTE"
           }

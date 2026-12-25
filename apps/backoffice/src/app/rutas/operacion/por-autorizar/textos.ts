@@ -88,5 +88,6 @@ export const textosPorAutorizar = {
   rechazo: { titulo: 'Rechazar la solicitud', boton: 'Rechazar', motivo: 'Por qué la rechazás', listo: 'Listo: quedó rechazado.', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
   retiro: { titulo: 'Retirar mi pedido', boton: 'Retirar', motivo: 'Por qué lo retirás', listo: 'Listo: retiraste tu pedido.' },
   autorizado: 'Listo: quedó autorizado.',
+  actualizar: 'Actualizar',
   mas: 'Ver más',
 } as const
