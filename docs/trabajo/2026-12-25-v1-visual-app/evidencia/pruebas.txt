@@ -58,3 +58,10 @@ Con el codigo anterior, las pruebas nuevas dan rojo (se comprobo apartando lib/ 
 $ flutter test --update-goldens   (paquete, todo; imagenes descartadas)  01:25 +638: All tests passed!
 $ flutter test --update-goldens ...   (app; imagenes descartadas)        06:40 +2894 ~2: All other tests passed!
 $ yarn turbo run lint typecheck (app y paquete)                          verde
+
+== Ensayo de union sobre 1c25e8e20 (local, no se subio) ==
+git merge 1c25e8e20 en una copia: sin conflictos. Clientes generados con ./gradlew generateOpenApiClients --no-parallel y generar-clientes.sh.
+dart analyze (app y paquete): No issues found. Puertas diseno y movil: TODO OK.
+paquete: 01:42 +638: All tests passed!   (aceptando imagenes)
+app:     07:35 +2968 ~2 -3               (aceptando imagenes)
+Los 3 rojos son de test/unidad/codigos_de_grupos_y_chat_test.dart (codigos sin texto) y se repiten en 1c25e8e20 sin esta rama.

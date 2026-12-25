@@ -1,4 +1,4 @@
-> **AVANCE: 43 / 43 — 100 %.**
+> **AVANCE: 43 / 44 — 97,7 %.** Una descartada: la skill, que no entra al repositorio.
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
