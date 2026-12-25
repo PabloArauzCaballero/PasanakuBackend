@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 41 / 46 — 89,1 %.** Hoy no se puede fusionar: 68 de las 79 condiciones siguen abiertas.
+> **AVANCE: 41 / 46 — 89,1 %.** Hoy no se puede fusionar: 73 de las 84 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -94,6 +94,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` cuando cada operador tenga su autenticador. Las guías ajenas se contradicen | El usuario |
 | Dominio del portal del proveedor | `socios.aportaya.…` | El usuario |
 | Cuánto se guardan las fotos de la recuperación asistida | Provisorio, 90 días | Cumplimiento |
+| Una cuenta cuya revisión periódica venció | Sin decidir: ¿se limita, se bloquea o sigue igual? | Cumplimiento |
 | Qué corre hoy en TEST | 5b391ffd8, por la rama; no comprobado | Quien opera |
 
 La guía reusa las de #1001 y #1003 (`docs/trabajo/2026-12-24-pase-test/`), que no se tocaron.

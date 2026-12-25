@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 77 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 82 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 79: 1 cerrada, 10 preparadas, 68 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 84: 1 cerrada, 10 preparadas, 73 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -67,7 +67,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
 | 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6; sus tres sugerencias, en #1051, que además frena el despliegue antes de tocar nada si falta una cuenta | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
-| 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, revisa R3). Falta que entre #1037 | D1, E1 | TEST |
+| 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, revisa R3). #1037 ya está en `dev`; faltan la app de E2 y publicidad de E3 para encender los dos interruptores | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
 | 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, aprobado por R3. Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
 | 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | No lo reproduje | E12 | TEST |
@@ -88,6 +88,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 75 | Avisos obligatorios con constancia: fuga de datos, sanciones, medidas de cuenta, restricciones, reclamos y bloqueos | Abierta | No lo reproduje. En TEST esos flujos no se usan con gente | E12 | Producción |
 | 76 | La sanción al organizador pasa por descargo antes de regir | Abierta | No lo reproduje | E4 | Producción |
 | 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Abierta | No lo reproduje | E17 | TEST |
+| 78 | Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar | Abierta | No lo reproduje | E13, E14 | TEST |
+| 79 | Una transferencia no acepta decir que paga una cuota | Abierta | No lo reproduje | E1 | TEST |
+| 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | No lo reproduje | E12 | TEST |
+| 81 | Los consentimientos de contratos quedan guardados y el borrado de datos se ejecuta | Abierta | No lo reproduje | E17 | Producción |
+| 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 
 ## Fuera de la lista, y también frena
 
