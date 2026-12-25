@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 60 / 65 — 92,3 %.** Hoy no se puede fusionar: 119 de las 144 condiciones siguen abiertas.
+> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 119 de las 144 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -44,6 +44,7 @@
 | H3.S2.M44 | Condición 135 con el `nucleo-financiero` viejo sobre el esquema de E11 | sus propias pruebas de integración, con el `sql/` nuevo | PASS: 31 de 170 fallan como se espera, al confirmar la transacción. El reembolso queda en la cola de error: paso agregado a la guía |
 | H3.S2.M45 | `identidad` aguanta ingresos simultáneos, y los 17 servicios juntos (condición 171, #1136 y E17) | `ensayo/ingresos.py` | PASS: 1, 3, 5, 11, 40 y 100 a la vez, sin reinicios ni errores de conexión; 17 servicios listos en 59 s; 5.940 MB en total. `evidencia/ingresos-simultaneos.txt` |
 | H3.S2.M46 | Un reembolso apartado durante el corte se paga una sola vez | `ensayo/reembolso-apartado.sh`, con Kafka y los dos servicios reales | PASS: tres reprocesos y dos entregas repetidas, un pago; los asientos cuadran. `evidencia/reembolso-apartado.txt` |
+| H3.S2.M20 | Las pruebas de navegador de la app corren en CI (#1050) | paso «goldens · la app en el navegador (Chrome)» del trabajo «App — goldens (Linux)», en 26e3d3d8d | PASS el 25/12 a las 09:18 UTC. Este reporte lo daba por no corrido: estaba atrasado. Falta fusionarla: choca con `dev`, y la unión está lista en `claude/d1-union-1050-20261225` |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -61,11 +62,7 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
-### H3.S2.M20 — Las pruebas de navegador de la app en CI (#1050)
-- Qué anda: el comando corre las cinco y pasan, con la misma versión de Flutter que el CI.
-- Qué no anda: nada que haya visto fallar.
-- Qué falta exactamente: que corra una vez en GitHub Actions, cuando F1 dé turno.
-- Dónde quedó: rama `claude/d1-pases-20261225-h14`.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -109,6 +106,8 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Las imágenes se arman con los jar compilados fuera de Docker, sin las actualizaciones de paquetes de Ubuntu del Dockerfile.
 
 ## Riesgos residuales
+
+- **TEST construye en el servidor.** Pide memoria justo durante el corte. Lo mejor es que el CI publique las imágenes y TEST las baje; hoy no existe, y es trabajo aparte.
 - **PostgreSQL puede reiniciarse por el control de salud** hasta que entre el arreglo. No sé qué configuración corre en el servidor: la guía
   la revisa en el paso 2-B.
 - `test` y `main` no tienen protección de rama: #1001 se fusionó en `test` el 25/12 a las 08:09 UTC sin pasar por esta sesión.

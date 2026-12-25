@@ -849,6 +849,8 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 /opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 40 logs/autodespliegue.log
 ```
 
+**Se construye en el servidor.** Hoy TEST no puede usar imágenes hechas por el CI: ningún trabajo las publica y el compose las pide con `pull_policy: never`. El guion ya construye de a un servicio por vez.
+
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
@@ -905,15 +907,31 @@ Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
 
 ## Paso 6-C · Sellado de los grupos que quedaron pendientes
 
-Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, cuando `nucleo-financiero` y `transparencia` estén sanos, con el guion que trae #995:
+Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, cuando `nucleo-financiero` y `transparencia` estén sanos. Definir esto en la terminal; se usa también en el paso 7:
 
 ```bash
-SERVICIO=CAMBIAR CANAL=aportaya.CAMBIAR.CAMBIAR
-bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh "$SERVICIO" "$CANAL"; echo "salida $?"
+reprocesar() ( # servicio en marcha · canal: usa su misma imagen, su red y su configuracion. No muestra ninguna variable.
+  c=$(docker ps --format '{{.Names}}' | grep -E "^$1-[a-z0-9]{20,}"); [ "$(grep -c . <<< "$c")" = 1 ] || { echo "PARAR: esperaba un contenedor de $1"; exit 9; }
+  case $2 in aportaya.*.*) ;; *) echo "PARAR: falta el canal"; exit 9 ;; esac
+  umask 077; f=$(mktemp); trap ': > "$f"' EXIT; docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' > "$f"
+  redes=$(docker inspect "$c" --format '{{range $r, $_ := .NetworkSettings.Networks}}{{println $r}}{{end}}' | grep .)
+  n="reproceso-$(date +%s)"; docker create --name "$n" --network "$(head -1 <<< "$redes")" --memory 768m --env-file "$f" -e APORTAYA_KAFKA_REPROCESO_TOPICO="$2" -e SERVER_PORT=-1 \
+    -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false -e APORTAYA_OUTBOX_HABILITADO=false "$(docker inspect "$c" --format '{{.Image}}')" > /dev/null || exit 9
+  for r in $(tail -n +2 <<< "$redes"); do docker network connect "$r" "$n"; done
+  timeout 300 docker start -a "$n" 2>&1 | grep -oE 'reproceso de cola muerta terminado.*|APPLICATION FAILED TO START'; s=$(docker inspect "$n" --format '{{.State.ExitCode}}'); echo "salida $s"; exit "$s"
+)
 ```
 
-`SERVICIO` es uno que está corriendo y lee ese canal; el nombre completo del canal va en `CANAL`. **Antes de usarlo con la cola de los sellos, ensayarlo con una cola vacía.** Es un freno: si el ensayo no da `salida 0`, el pase no se da por bueno. Con `3` quedaron mensajes que ya se intentaron
-tres veces; con otro número no reprocesó nada y dice por qué. Usa hasta 512 MB mientras corre. El detalle está en `docs/operacion/reproceso-cola-muerta.md`.
+Primero **con una cola vacía, como freno**: si no da `salida 0`, avisar y no dar el pase por bueno. Después, la de los sellos: `SERVICIO` es uno que está corriendo y lee ese canal.
+
+```bash
+sin_reprocesar aportaya.aportes.aporte_cobrado; reprocesar nucleo-financiero aportaya.aportes.aporte_cobrado
+SERVICIO=CAMBIAR CANAL=aportaya.CAMBIAR.CAMBIAR
+sin_reprocesar "$CANAL"; reprocesar "$SERVICIO" "$CANAL"; sleep 15; sin_reprocesar "$CANAL"
+```
+
+Si la primera línea no es `0`, esa cola no está vacía: avisar antes de reprocesar. Con `salida 3` quedaron mensajes que ya se intentaron tres veces y los mira una persona. Usa hasta 768 MB mientras corre, y deja un contenedor detenido llamado `reproceso-…`
+con las variables del servicio: borrarlo al terminar el pase. Lo ensayé así con `nucleo-financiero`; con otros servicios, no. El guion de E10 (#995) lo reemplaza cuando entre y se ensaye.
 
 ## Paso 7 · Comprobar
 
@@ -1029,11 +1047,11 @@ sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restriccion
 
 ```bash
 sin_reprocesar aportaya.aportes.reembolso_ejecutado
-bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh nucleo-financiero aportaya.aportes.reembolso_ejecutado; echo "salida $?"; sleep 15
+reprocesar nucleo-financiero aportaya.aportes.reembolso_ejecutado; sleep 15
 sin_reprocesar aportaya.aportes.reembolso_ejecutado
 ```
 
-`salida 0` es todo republicado. Repetirlo no paga dos veces: lo ensayé tres veces seguidas, y se pagó una. **No usar el comando de `docs/operacion/reproceso-cola-muerta.md`** hasta que entre su arreglo: no arranca.
+`salida 0` es todo republicado. Repetirlo no paga dos veces: lo ensayé tres veces seguidas, y se pagó una. El comando de `docs/operacion/reproceso-cola-muerta.md` no arranca hasta que entre #1140.
 
 **Otras colas que crecieron.** Cada línea es un canal con mensajes apartados nuevos: avisar a quien lo lleva.
 

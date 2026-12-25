@@ -77,7 +77,7 @@
 | H3.S2.M17 | Ningún texto público promete cobertura del fondo (#1039) | sin promesas en lo compilado | búsqueda en `dist` y capturas miradas | HECHO |
 | H3.S2.M18 | Transferir y comprar sin código se rechaza, con comando para la guía | 422 y saldo igual | `ensayo/sin-codigo.py`, con la rama de #1037 | HECHO |
 | H3.S2.M19 | La app vieja pide actualizarse (#1049) | se ve el aviso, la app sigue andando y hay a dónde ir | seis pruebas de la app, una de Kong y capturas miradas | HECHO |
-| H3.S2.M20 | Las pruebas de navegador de la app corren en CI (#1050) | las cinco, sin aflojar controles | el mismo comando, 5 de 5; falta verlo en Actions | A MEDIAS |
+| H3.S2.M20 | Las pruebas de navegador de la app corren en CI (#1050) | las cinco, sin aflojar controles | el mismo comando, 5 de 5; falta verlo en Actions | HECHO |
 | H3.S2.M22 | El autodespliegue frena si falta una cuenta de servicio (#1051) | no construye, no toca la base ni baja nada | `probar_reconstruir.sh`: 44 bien, 0 fallas | HECHO |
 | H3.S2.M23 | Límite de tiempo en los trabajos del CI (#1050) | todos los que lo admiten, sin otro cambio | comparación trabajo por trabajo del YAML | HECHO |
 | H3.S2.M24 | Un interruptor mal escrito no deja arrancar (condición 72) | ocho valores en los 17 servicios | `ensayo/interruptores.py`: 136 corridas, 0 mal | HECHO |
