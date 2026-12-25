@@ -4210,8 +4210,9 @@ BEGIN
     -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
     RETURN NEW;
   END IF;
+  -- FOR SHARE: el cierre espera a los asientos en curso antes de leer sus totales (R-CTB-17).
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4457,6 +4458,38 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_contable_cierre ON periodo_contable;
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
 
 
 -- ---------------------------------------------------------------------

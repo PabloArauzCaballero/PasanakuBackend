@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 11 |
+| `R-CTB` | Contabilidad financiera y ERP | 12 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -4182,6 +4182,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4207,8 +4208,9 @@ BEGIN
     -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
     RETURN NEW;
   END IF;
+  -- FOR SHARE: el cierre espera a los asientos en curso antes de leer sus totales (R-CTB-17).
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4432,6 +4434,37 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
 ```
 
 ---
