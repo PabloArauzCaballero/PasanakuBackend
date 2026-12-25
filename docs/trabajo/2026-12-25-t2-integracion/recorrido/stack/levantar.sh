@@ -15,7 +15,7 @@ umask 077; if [ ! -s "$TMP/secretos/aliado.env" ]; then a=$(openssl rand -hex 24
  printf 'services:\n  inversiones:\n    environment:\n      INVERSIONES_ALIADO_API_KEY: "%s"\n      INVERSIONES_ALIADO_FIRMA_SECRETO: "%s"\n' "$a" "$f" >"$TMP/secretos/aliado.yml"; fi; umask 022
 vacia() { docker ps -aq --filter name=aportaya- --filter name=t2- | xargs -r docker rm -f >/dev/null; docker volume rm aportaya-datos-pg >/dev/null 2>&1 || true; dc up -d --no-build "$@" >/dev/null 2>&1
  for _ in $(seq 60); do sql -c 'select 1' >/dev/null 2>&1 && break; sleep 1; done; sleep 2; for f in aplicar.sql 60_semillas/sembrar.sql 61_dev/sembrar_dev.sql; do sql -f /repo/sql/$f >"$TMP/sql.log" 2>&1 || { grep -i error "$TMP/sql.log" | head -5; exit 1; }; done; log "base desde cero: OK"; }
-if pide jars; then vacia postgres; ./gradlew bootJar -q; fi   # jOOQ lee la base viva
+if pide jars; then vacia postgres; ./gradlew bootJar -q >"$TMP/jars.log" 2>&1 || { grep -E "error:|went wrong" -A3 "$TMP/jars.log" | head -20; exit 1; }; fi   # jOOQ lee la base viva
 if pide imagenes; then for s in $(ls servicios); do d="$TMP/img/$s"; mkdir -p "$d"; cp "servicios/$s/build/libs/$s-1.0.0.jar" "$d/app.jar"; cp "$AQUI/Dockerfile.servicio" "$d/Dockerfile"; cp "$AQUI/wget" "$d/wget"; docker build -q -t "aportaya/$s:local" "$d" >/dev/null; done
  docker build -q -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:local despliegue/kong >/dev/null; fi
 if pide stack; then rm -f "$TMP/t2-estado.json"; vacia postgres kafka redis pgbouncer
@@ -55,6 +55,7 @@ umask 022
 dc up -d --no-build --no-deps $(ls servicios) gateway >"$TMP/up.log" 2>&1
 for _ in $(seq 120); do n=$(docker ps -a --format '{{.Names}} {{.Status}}' | grep '^aportaya-' | grep -vcE 's3-doble|\(healthy' || true); [ "$n" = 0 ] && break; sleep 1; done; log "servicios sin sanar: $n"
 docker run -d --name t2-aliado --network container:aportaya-inversiones --env-file "$TMP/secretos/aliado.env" -v "$PWD/herramientas:/h:ro" -w /h mirror.gcr.io/library/python:3.12-alpine python -B -m aliado_simulado.servidor --database /tmp/aliado.db >/dev/null
-sql <"$AQUI/comision-sintetica.sql"; log "comision sintetica del 2 % cargada"; fi
+sql <"$AQUI/comision-sintetica.sql"; log "comision sintetica del 2 % cargada"
+python3 -B "$AQUI/../control.py" cuadre; fi   # falla si el consumo de asientos no corre como en TEST
 if pide webs; then for w in backoffice:4300 portal-socios:4301; do a=${w%:*}; (cd "apps/$a" && npx ng build >"$TMP/ng-$a.log" 2>&1) || { tail -5 "$TMP/ng-$a.log"; exit 1; }; docker rm -f "t2-$a" >/dev/null 2>&1 || true
  docker run -d --name "t2-$a" --network aportaya-interna -p "${w#*:}:8080" -v "$PWD/apps/$a/dist/$a/browser:/usr/share/nginx/html:ro" -v "$PWD/apps/$a/docker/nginx.desplegado.conf:/etc/nginx/conf.d/default.conf:ro" mirror.gcr.io/library/nginx:1.27-alpine >/dev/null; done; fi

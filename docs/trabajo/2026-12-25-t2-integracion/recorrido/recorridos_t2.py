@@ -168,8 +168,9 @@ def d():
     for t in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"):
         ok(http("POST", x + "/documentos", ca, idem=True, multipart=({"tipo": t}, ("d.png", c.png_sintetico(1), "image/png"))), "documento " + t)
     v = lambda: ok(http("GET", x, ca), "ver expediente").get("version", 0)
-    ok(http("PUT", x + "/representante-legal", ca, {"version": v(), "correo": dueno["correo"]}, idem=True), "representante por correo")
-    ok(http("PUT", x + "/beneficiarios", ca, {"version": v(), "beneficiarios": [{"nombre": "Persona Sintetica", "documento": "7654321", "criterio": "PARTICIPACION", "porcentaje": "60.00", "expuestoPoliticamente": False}]}, idem=True), "beneficiarios")
+    rl = http("PUT", x + "/representante-legal", ca, {"version": v(), "correo": dueno["correo"]}, idem=True)  # hay puntas cuyo contrato no lleva `version` ahi
+    ok(rl if rl.estado != 400 else http("PUT", x + "/representante-legal", ca, {"correo": dueno["correo"]}, idem=True), "representante por correo")
+    if not os.environ.get("SIN_BENEFICIARIO"): ok(http("PUT", x + "/beneficiarios", ca, {"version": v(), "beneficiarios": [{"nombre": "Persona Sintetica", "documento": "7654321", "criterio": "PARTICIPACION", "porcentaje": "60.00", "expuestoPoliticamente": False}]}, idem=True), "beneficiarios")
     ok(http("POST", x + "/cribado", ca, {}, idem=True), "cribado")
     ok(http("PUT", f"/billeteras-de-socio/{s}/cuenta-bancaria", ca, {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + n), "titularNombre": f"Negocio Sintetico {n}", "titularDocumento": str(10**8 + n)}, idem=True), "cuenta del negocio")
     ok(http("POST", f"/billeteras-de-socio/{s}/cuenta-bancaria/verificacion", ap, {"decision": "VERIFICAR"}, idem=True), "verificar cuenta")
@@ -661,8 +662,20 @@ def adj():
     d = " · ".join(q)
     if [ve("ana").estado, ve("dueno").estado] != [200, 200] or ve("otra").estado < 400 or cu_ != "1": raise Corte(d)
     return d
+def sub():
+    """Subir archivos como negocio con Idempotency-Key: identico, otro archivo con la misma clave, sin clave, y seis a la vez."""
+    s = E["socio"]["id"]; td = tok("dueno"); R = f"/socios/{s}/productos/{E['prod']}"; q = []; A, B = c.png_sintetico(11), c.png_sintetico(12)
+    sube = lambda ruta, b, k: http("POST", R + ruta, td, idem=k, multipart=({}, ("f.png", b, "image/png"))); v = lambda z: f"{z.estado} {z.get('codigo') or ''}".strip()
+    for ruta, que in (("/imagen", "imagen"), ("/fotos", "foto")):
+        k = str(uuid.uuid4()); x = sube(ruta, A, k); y = sube(ruta, A, k); z = sube(ruta, B, k); w = sube(ruta, A, None); n = lambda: int(c.uno(f"SELECT count(*) FROM publicidad.foto_publicacion WHERE publicacion_id='{E['prod']}'")) if c.uno("SELECT to_regclass('publicidad.foto_publicacion')") else -1
+        a = n(); k2 = str(uuid.uuid4()); hs = [en_hilo(lambda: intento(lambda: sube(ruta, B, k2))) for _ in range(6)]; [h.join(60) for h, _ in hs]
+        q.append(f"{que}: {v(x)}, identica {v(y)} igual={x.cuerpo == y.cuerpo}, otro archivo con la misma clave {v(z)}, sin clave {v(w)}; seis a la vez {sorted(dicho(r) for _, r in hs)} filas +{n() - a}")
+        if x.estado not in (200, 201) or y.estado != x.estado or z.estado < 400: raise Corte(" · ".join(q))
+    pz = c.uno(f"SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id='{E['prod']}'")  # cambiar la imagen la manda de nuevo a moderar
+    m = http("POST", f"/publicidad/piezas-creativas/{pz}/revision", op("modera"), {"decision": "APROBADA"}, idem=True); pu = http("POST", R + "/estado", td, {"accion": "PUBLICAR"}, idem=True); q.append(f"cambiar la imagen la pausa: moderar {v(m)}, publicar {v(pu)}")
+    return " · ".join(q)
 
-F = {"adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
