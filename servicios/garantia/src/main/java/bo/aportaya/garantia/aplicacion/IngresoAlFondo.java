@@ -36,6 +36,12 @@ public class IngresoAlFondo {
 
     public static final String CONSUMIDOR_REVERSOS = "garantia.transacciones-reversadas";
 
+    /**
+     * La marca por TRANSACCION (no por evento) que ordena un recargo y su reverso: llegan por dos topicos con grupos de
+     * consumo distintos, sin orden garantizado. El que llega primero la toma; el indice unico serializa a los dos.
+     */
+    public static final String MARCA_DEL_RECARGO = "garantia.recargo-o-su-reverso";
+
     /** El identificador de proceso del actor Sistema; no es una persona ni una fila de usuario. */
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000f0");
 
@@ -43,7 +49,9 @@ public class IngresoAlFondo {
         ANOTADO,
         DUPLICADO,
         NO_ES_DEL_FONDO,
-        REVERTIDO
+        REVERTIDO,
+        /** El reverso de esta transaccion ya se habia visto: el recargo no entra al fondo. */
+        REVERSADO_ANTES
     }
 
     /** Lo que {@code nucleo_financiero.transaccion_reversada} trae: la original y su espejo. */
@@ -90,6 +98,12 @@ public class IngresoAlFondo {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
             }
+            if (!consumidos.registrar(dsl, e.transaccionId(), MARCA_DEL_RECARGO)) {
+                // O el mismo recargo por otro evento, o su reverso ya paso: en ninguno de los dos casos entra plata.
+                return fondos.recargoAnotado(dsl, e.transaccionId()).isPresent()
+                        ? Resultado.DUPLICADO
+                        : Resultado.REVERSADO_ANTES;
+            }
             UUID fondoId = fondos.delGrupo(dsl, e.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El grupo " + e.grupoId() + " no tiene fondo de garantia: el ingreso queda pendiente."))
@@ -130,13 +144,18 @@ public class IngresoAlFondo {
     /**
      * H1.S2.M4 · el reverso (CU-14) de un recargo ya anotado le devuelve la plata al participante desde la billetera del
      * fondo; aca el fondo la descuenta con un {@code AJUSTE_CONTABLE} que referencia el reverso. Un reverso de otra
-     * cosa —la gran mayoria— no encuentra recargo anotado y no toca nada ni se marca.
+     * cosa —la gran mayoria— no encuentra recargo anotado y no toca ningun fondo: solo deja la marca de la transaccion,
+     * por si el recargo todavia esta en camino.
      */
     @Transactional
     public Resultado revertir(TransaccionReversada e) {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
+            // Antes de buscar: si el recargo todavia no se anoto, que no se anote despues (y si se esta anotando en
+            // este
+            // momento, este INSERT espera a que termine y la busqueda de abajo ya lo ve).
+            consumidos.registrar(dsl, e.transaccionOriginalId(), MARCA_DEL_RECARGO);
             var anotado = fondos.recargoAnotado(dsl, e.transaccionOriginalId());
             if (anotado.isEmpty()) {
                 return Resultado.NO_ES_DEL_FONDO;

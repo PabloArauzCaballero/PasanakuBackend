@@ -1,0 +1,8 @@
+Caused by: java.net.UnknownHostException: otel-collector
+2026-12-25 02:05:30.682 [main] ERROR o.s.boot.SpringApplication [app=garantia traza=sin-traza cu= usr=] - Application run failed
+Caused by: org.apache.kafka.common.KafkaException: Failed to construct kafka consumer
+Caused by: org.apache.kafka.common.config.ConfigException: No resolvable bootstrap urls given in bootstrap.servers
+Caused by: java.net.UnknownHostException: otel-collector
+2026-12-25 02:06:05.037 [main] ERROR o.s.boot.SpringApplication [app=garantia traza=sin-traza cu= usr=] - Application run failed
+Caused by: org.apache.kafka.common.KafkaException: Failed to construct kafka consumer
+Caused by: org.apache.kafka.common.config.ConfigException: No resolvable bootstrap urls given in bootstrap.servers

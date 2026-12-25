@@ -1,0 +1,7 @@
+rafaga de  1: respuestas=['200'] memoria_max_vista=446MB reinicios=0
+rafaga de  2: respuestas=['200', '200'] memoria_max_vista=509MB reinicios=0
+rafaga de  4: respuestas=['503', '503', '503', '503'] memoria_max_vista=382MB reinicios=1
+rafaga de  8: respuestas=['503', '503', '503', '503', '503', '503', '503', '503'] memoria_max_vista=492MB reinicios=1
+== n1 (repeticiones)
+rafaga de  4: respuestas=['503', '503', '503', '503'] memoria_max_vista=360MB reinicios=1
+rafaga de  4: respuestas=['503', '503', '503', '503'] memoria_max_vista=498MB reinicios=1

@@ -1,0 +1,8 @@
+# Relleno para entornos donde la imagen de MinIO no se puede bajar. NO es MinIO: solo deja pasar el healthcheck. Las
+# subidas de archivos quedan SIN PROBAR (regla 65: doble declarado).
+services:
+  minio:
+    image: redis:7.4.2-alpine
+    entrypoint: ["sleep", "infinity"]
+    healthcheck:
+      test: ["CMD", "true"]

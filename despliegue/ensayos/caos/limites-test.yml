@@ -1,0 +1,14 @@
+# Lo unico que el ensayo de caos le cambia a docker-compose.coolify.yml: las redes del ensayo y el puerto del gateway en
+# loopback. NO toca memoria, CPU, JAVA_TOOL_OPTIONS, healthchecks, restart ni depends_on: son los de TEST (0,5 CPU, 512 MB).
+networks:
+  interna:
+    name: aportaya-d3-interna
+    external: true
+  publica:
+    name: aportaya-d3-publica
+    external: true
+
+services:
+  gateway:
+    ports:
+      - "127.0.0.1:${D3_PUERTO_GATEWAY:-18080}:8080"

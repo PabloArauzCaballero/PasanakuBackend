@@ -1,0 +1,293 @@
+{
+ "caso": "postgres",
+ "recupero_solo": true,
+ "segundos_sanos": 10,
+ "segundos_drenado": 15,
+ "falta": [],
+ "reinicios": {},
+ "sanos_minimo_durante": 18,
+ "total": 18,
+ "outbox_pendiente_max": 0,
+ "outbox_fallido_final": 0,
+ "dlt_nuevos": 1,
+ "libro_final": {
+  "asientos": 14,
+  "asientos_descuadrados": 0,
+  "transacciones_descuadradas": 0,
+  "aplicados_dos_veces": 0
+ },
+ "dinero": {
+  "intentados": 4,
+  "aceptados": 4,
+  "rechazados": 0,
+  "perdidos": 0,
+  "duplicados": 0,
+  "respuestas": {
+   "antes": [
+    201,
+    200
+   ],
+   "durante": [
+    201,
+    200
+   ],
+   "despues-inmediato": [
+    201,
+    200
+   ],
+   "despues-estable": [
+    201,
+    200
+   ]
+  }
+ },
+ "extra": {},
+ "fotos": [
+  {
+   "momento": "antes",
+   "hora": "02:27:19",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 203,
+    "TOMADO": 49
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 1,
+   "libro": {
+    "asientos": 10,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "durante-inicio",
+   "hora": "02:28:05",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 223,
+    "TOMADO": 49
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 1,
+   "libro": {
+    "asientos": 12,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "durante",
+   "hora": "02:28:14",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 257,
+    "TOMADO": 16
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 1,
+   "libro": {
+    "asientos": 12,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "durante-fin",
+   "hora": "02:28:20",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 273
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 1,
+   "libro": {
+    "asientos": 12,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "recuperando",
+   "hora": "02:28:25",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 279
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 1,
+   "libro": {
+    "asientos": 13,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "recuperando",
+   "hora": "02:28:35",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 280
+   },
+   "atraso": {},
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 2,
+   "libro": {
+    "asientos": 13,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "despues",
+   "hora": "02:28:48",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "aportes": 6,
+    "auditoria": 6,
+    "conversaciones": 6,
+    "garantia": 6,
+    "grupos": 6,
+    "identidad": 5,
+    "notificaciones": 6,
+    "nucleo-financiero": 4,
+    "publicidad": 6,
+    "tarifas": 6,
+    "transparencia": 6
+   },
+   "outbox": {
+    "PUBLICADO": 288
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 2,
+   "libro": {
+    "asientos": 14,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  }
+ ]
+}

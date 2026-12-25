@@ -137,4 +137,15 @@ class CUActivacionPorKycTest {
         assertThat(participantes(usuario)).isZero();
         assertThat(marcas(eventoId)).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("desorden: la APROBADA llega antes que la «iniciada» (cuenta aun INCOMPLETO_KYC) y activa igual")
+    void aprobadaAntesQueIniciadaActiva() {
+        UUID usuario = cuenta("INCOMPLETO_KYC");
+
+        assertThat(aplicar(evento(UUID.randomUUID(), usuario, "APROBADA", "INTERMEDIO")))
+                .isEqualTo(Resultado.ACTIVADA);
+
+        assertThat(estadoDe(usuario)).isEqualTo("ACTIVO/INTERMEDIO");
+    }
 }

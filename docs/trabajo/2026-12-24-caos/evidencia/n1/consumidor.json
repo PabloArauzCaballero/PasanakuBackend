@@ -1,0 +1,178 @@
+{
+ "caso": "consumidor",
+ "recupero_solo": true,
+ "segundos_sanos": 62,
+ "segundos_drenado": 66,
+ "falta": [],
+ "reinicios": {
+  "nucleo-financiero": 1
+ },
+ "sanos_minimo_durante": 17,
+ "total": 18,
+ "outbox_pendiente_max": 0,
+ "outbox_fallido_final": 0,
+ "dlt_nuevos": 1,
+ "libro_final": {
+  "asientos": 28,
+  "asientos_descuadrados": 0,
+  "transacciones_descuadradas": 0,
+  "aplicados_dos_veces": 0
+ },
+ "dinero": {
+  "intentados": 4,
+  "aceptados": 4,
+  "rechazados": 0,
+  "perdidos": 0,
+  "duplicados": 0,
+  "respuestas": {
+   "antes": [
+    201,
+    200
+   ],
+   "durante": [
+    201,
+    200
+   ],
+   "despues-inmediato": [
+    201,
+    200
+   ],
+   "despues-estable": [
+    201,
+    200
+   ]
+  }
+ },
+ "extra": {
+  "nota_kill": "kill -9 con el consumidor bloqueado dentro de la transaccion del aporte"
+ },
+ "fotos": [
+  {
+   "momento": "antes",
+   "hora": "03:54:51",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 310
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 36,
+   "sin_consumidor": [],
+   "dlt": 5,
+   "libro": {
+    "asientos": 24,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "durante-inicio",
+   "hora": "03:55:10",
+   "sanos": 17,
+   "total": 18,
+   "no_sanos": {
+    "nucleo-financiero": "running/starting"
+   },
+   "reinicios": {
+    "nucleo-financiero": 1
+   },
+   "outbox": {
+    "PUBLICADO": 318
+   },
+   "atraso": {
+    "nucleo-financiero-aportes": 2,
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 36,
+   "sin_consumidor": [],
+   "dlt": 5,
+   "libro": {
+    "asientos": 24,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "durante-fin",
+   "hora": "03:55:16",
+   "sanos": 17,
+   "total": 18,
+   "no_sanos": {
+    "nucleo-financiero": "running/starting"
+   },
+   "reinicios": {
+    "nucleo-financiero": 1
+   },
+   "outbox": {
+    "PUBLICADO": 318
+   },
+   "atraso": {
+    "nucleo-financiero-aportes": 2,
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 36,
+   "sin_consumidor": [],
+   "dlt": 5,
+   "libro": {
+    "asientos": 24,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "recuperando",
+   "hora": "03:56:23",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "nucleo-financiero": 1
+   },
+   "outbox": {
+    "PUBLICADO": 337
+   },
+   "atraso": {},
+   "grupos": 36,
+   "sin_consumidor": [],
+   "dlt": 6,
+   "libro": {
+    "asientos": 27,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "despues",
+   "hora": "03:56:40",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {
+    "nucleo-financiero": 1
+   },
+   "outbox": {
+    "PUBLICADO": 345
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 36,
+   "sin_consumidor": [],
+   "dlt": 6,
+   "libro": {
+    "asientos": 28,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  }
+ ]
+}

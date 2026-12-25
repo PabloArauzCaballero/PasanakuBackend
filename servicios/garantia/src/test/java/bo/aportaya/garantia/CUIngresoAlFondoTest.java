@@ -6,11 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo.AporteAplicado;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo.Resultado;
-import bo.aportaya.garantia.infraestructura.FondoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -20,53 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tableros · H1.S2.M1c — el fondo de garantia anota el recargo por mora que {@code nucleo-financiero} ya movio a su
  * billetera: un {@code movimiento_fondo} RECARGO_MORA y el saldo disponible, una sola vez por evento.
  */
-class CUIngresoAlFondoTest extends BaseDeGarantia {
-
-    private final IngresoAlFondo ingreso =
-            new IngresoAlFondo(new Datos(dsl), new FondoRepositorio(), Reloj.delSistema());
-
-    private record Fondo(UUID grupoId, UUID fondoId) {}
-
-    private Fondo fondoCon(String saldo) {
-        var escenario = fixtura.escenario(fixtura.usuario());
-        return new Fondo(escenario.grupoId(), fixtura.fondo(escenario.grupoId(), saldo));
-    }
-
-    private AporteAplicado alFondo(UUID grupo, String monto, Moneda moneda) {
-        return new AporteAplicado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                grupo,
-                Dinero.de(monto, moneda),
-                "FONDO_GARANTIA");
-    }
-
-    private Resultado anotar(AporteAplicado e) {
-        return transaccion.execute(t -> ingreso.anotar(e));
-    }
-
-    private BigDecimal saldoDisponible(UUID fondo) {
-        return (BigDecimal) dslFixtura
-                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
-                .get(0);
-    }
-
-    private BigDecimal totalAportado(UUID fondo) {
-        return (BigDecimal) dslFixtura
-                .fetchOne("SELECT total_aportado FROM garantia.fondo_garantia WHERE id = ?", fondo)
-                .get(0);
-    }
-
-    private int recargosDelFondo(UUID fondo) {
-        return contar(
-                "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",
-                fondo);
-    }
-
-    private int marcas(UUID evento) {
-        return contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", evento);
-    }
+class CUIngresoAlFondoTest extends BaseDeIngresoAlFondo {
 
     @Test
     @DisplayName("cuadre: un recargo de Bs 25 suma 25 al saldo disponible del fondo del grupo, deja un movimiento"
@@ -203,16 +154,6 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
 
         assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
         assertThat(marcas(e.eventoId())).isZero();
-    }
-
-    private int ajustesDelFondo(UUID fondo) {
-        return contar(
-                "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'AJUSTE_CONTABLE'",
-                fondo);
-    }
-
-    private Resultado revertir(IngresoAlFondo.TransaccionReversada r) {
-        return transaccion.execute(t -> ingreso.revertir(r));
     }
 
     @Test

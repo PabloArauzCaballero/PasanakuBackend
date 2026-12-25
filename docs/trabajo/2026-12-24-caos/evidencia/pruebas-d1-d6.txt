@@ -1,0 +1,7 @@
+== sin el arreglo (rojo)
+5 tests completed, 1 failed
+13 tests completed, 2 failed
+BUILD FAILED in 25s
+== con el arreglo (verde)
+CUIngresoAlFondoTest tests=13 failures=0 errors=0
+CUActivacionPorKycTest tests=5 failures=0 errors=0

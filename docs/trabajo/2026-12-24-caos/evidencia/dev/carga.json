@@ -1,0 +1,373 @@
+{
+ "caso": "carga-30min",
+ "minutos": 30,
+ "recupero_solo": true,
+ "segundos_sanos": 9,
+ "segundos_drenado": 107,
+ "falta": [],
+ "lecturas": {
+  "403": 122
+ },
+ "reinicios": {},
+ "sanos_minimo_durante": 18,
+ "total": 18,
+ "outbox_pendiente_max": 0,
+ "outbox_fallido_final": 0,
+ "dlt_nuevos": 30,
+ "libro_final": {
+  "asientos": 155,
+  "asientos_descuadrados": 0,
+  "transacciones_descuadradas": 0,
+  "aplicados_dos_veces": 0
+ },
+ "dinero": {
+  "intentados": 122,
+  "aceptados": 122,
+  "rechazados": 0,
+  "perdidos": 0,
+  "duplicados": 0
+ },
+ "fotos": [
+  {
+   "momento": "antes",
+   "hora": "02:46:07",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 506
+   },
+   "atraso": {},
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 7,
+   "libro": {
+    "asientos": 33,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:48:22",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 588
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 8,
+   "libro": {
+    "asientos": 42,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:50:34",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 666
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 10,
+   "libro": {
+    "asientos": 51,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:52:45",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 743
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 12,
+   "libro": {
+    "asientos": 60,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:54:54",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 820
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 14,
+   "libro": {
+    "asientos": 69,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:57:13",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 903
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 16,
+   "libro": {
+    "asientos": 78,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "02:59:25",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 980
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 19,
+   "libro": {
+    "asientos": 87,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:01:25",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1050
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 21,
+   "libro": {
+    "asientos": 95,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:03:36",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1127
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 1
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 23,
+   "libro": {
+    "asientos": 104,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:05:48",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1205
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 25,
+   "libro": {
+    "asientos": 113,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:08:06",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1289
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 27,
+   "libro": {
+    "asientos": 122,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:10:16",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1365
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 29,
+   "libro": {
+    "asientos": 131,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:12:26",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1442
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 2
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 31,
+   "libro": {
+    "asientos": 140,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "carga",
+   "hora": "03:14:34",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1520
+   },
+   "atraso": {
+    "transparencia-sello-por-periodo": 3
+   },
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 33,
+   "libro": {
+    "asientos": 149,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  },
+  {
+   "momento": "despues",
+   "hora": "03:19:10",
+   "sanos": 18,
+   "total": 18,
+   "no_sanos": {},
+   "reinicios": {},
+   "outbox": {
+    "PUBLICADO": 1576
+   },
+   "atraso": {},
+   "grupos": 35,
+   "sin_consumidor": [],
+   "dlt": 37,
+   "libro": {
+    "asientos": 155,
+    "asientos_descuadrados": 0,
+    "transacciones_descuadradas": 0,
+    "aplicados_dos_veces": 0
+   }
+  }
+ ]
+}

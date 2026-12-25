@@ -84,13 +84,17 @@ public class ActivacionPorVerificacionKyc {
             if (!"APROBADA".equals(e.decision())) {
                 return Resultado.RECHAZADA;
             }
+            // Tambien desde INCOMPLETO_KYC: «iniciada» y «resuelta» son dos topicos con grupos de consumo distintos,
+            // sin
+            // orden garantizado (con atraso, «resuelta» puede llegar primero y la cuenta quedaba sin activar para
+            // siempre).
             int activadas = Datos.comoSistema(
                     dsl,
                     () -> dsl.execute(
                             """
                             UPDATE identidad.usuario
                                SET estado = 'ACTIVO', nivel_kyc = ?
-                             WHERE id = ? AND estado = 'PENDIENTE_VERIFICACION'
+                             WHERE id = ? AND estado IN ('PENDIENTE_VERIFICACION', 'INCOMPLETO_KYC')
                             """,
                             e.nivelKyc(),
                             e.usuarioId()));

@@ -37,6 +37,8 @@ if [ -z "${D3_BAJO_HEAVY:-}" ] && [ -f "$HEAVY" ]; then
   exec bash "$HEAVY" bash "$0" "$@"
 fi
 source "$(dirname "${BASH_SOURCE[0]}")/arranque/lib.sh"
+# D3_ENTORNO_EXTRA: otro ensayo (p. ej. caos/) reusa este guion pisando limites, override y lista de servicios.
+[ -n "${D3_ENTORNO_EXTRA:-}" ] && source "$D3_ENTORNO_EXTRA"
 cd "$RAIZ" || exit 2
 
 PERFIL="${D3_PERFIL:-local}"; ESCENARIO="${D3_ESCENARIO:-limpia}"; ROLES="${D3_ROLES:-todos}"; MODO="${D3_MODO:-completo}"
@@ -54,7 +56,7 @@ log "libres Windows al empezar: $(libres_windows_mb) MB"
 # --- 0. el override tiene que cubrir TODOS los servicios del compose desplegado ----------------------
 cubiertos="$(awk '/^services:/{d=1;next} d && /^  [a-z-]+:$/{print}' despliegue/ensayos/arranque/servicios.override.yml | tr -d ' :' | sort)"
 reales="$(app config --services 2>/dev/null | sort)"
-if [ "$cubiertos" != "$reales" ]; then
+if [ -z "${D3_ENTORNO_EXTRA:-}" ] && [ "$cubiertos" != "$reales" ]; then
   log "ERROR: servicios.override.yml no coincide con docker-compose.coolify.yml"; diff <(echo "$cubiertos") <(echo "$reales"); exit 10
 fi
 # El servicio `gateway` del compose desplegado corre la imagen aportaya/kong:test (ADR-060).
