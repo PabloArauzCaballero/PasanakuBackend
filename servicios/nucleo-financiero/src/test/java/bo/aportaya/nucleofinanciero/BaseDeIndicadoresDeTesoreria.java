@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado;
 import java.math.BigDecimal;
 import java.util.List;
@@ -78,10 +79,14 @@ abstract class BaseDeIndicadoresDeTesoreria extends BaseDeAportes {
     }
 
     List<Calculado> calcular(String periodo) {
+        return calcular(calculador, periodo);
+    }
+
+    List<Calculado> calcular(CalculadorDeIndicadores con, String periodo) {
         var sistema = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         return transaccion.execute(
-                t -> new Datos(dsl).conContexto(sistema, d -> calculador.calcular(d, PeriodoDeTablero.de(periodo))));
+                t -> new Datos(dsl).conContexto(sistema, d -> con.calcular(d, PeriodoDeTablero.de(periodo))));
     }
 
     static BigDecimal valor(List<Calculado> calculados, String codigo) {

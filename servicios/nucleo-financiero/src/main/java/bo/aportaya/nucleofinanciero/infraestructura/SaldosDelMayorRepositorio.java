@@ -61,6 +61,34 @@ public class SaldosDelMayorRepositorio {
         return new Saldo(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
     }
 
+    /** Lo que entro a cuentas de ingreso en el periodo. Un contra-asiento resta el dia en que ocurre. */
+    public Saldo ingresos(DSLContext dsl, Periodo periodo, Moneda moneda) {
+        Saldo s = movido(dsl, periodo, moneda, "INGRESO");
+        return new Saldo(Dinero.cero(moneda).menos(s.monto()), s.asientos());
+    }
+
+    /** Lo que se cargo a cuentas de egreso en el periodo. */
+    public Saldo gastos(DSLContext dsl, Periodo periodo, Moneda moneda) {
+        return movido(dsl, periodo, moneda, "EGRESO");
+    }
+
+    /** Debe menos haber de todas las cuentas de ese tipo: por el tipo y no por el codigo, asi una cuenta nueva entra sola. */
+    private static Saldo movido(DSLContext dsl, Periodo periodo, Moneda moneda, String tipo) {
+        Record r = dsl.fetchSingle(
+                """
+                SELECT COALESCE(SUM(m.debe - m.haber), 0), count(DISTINCT a.id)
+                  FROM nucleo_financiero.movimiento_contable m
+                  JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id AND c.tipo = ?
+                  JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado <> 'BORRADOR'
+                 WHERE m.moneda = ? AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                """,
+                tipo,
+                moneda.name(),
+                periodo.inicio(),
+                periodo.fin());
+        return new Saldo(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
+    }
+
     /**
      * Cuantos dias hace que entro lo mas viejo que sigue en esa cuenta, dando por salido primero lo que entro primero. Vacio si no
      * queda nada. En mas de una moneda, la mas atrasada.

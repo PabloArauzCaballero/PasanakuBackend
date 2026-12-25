@@ -541,6 +541,39 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "INGRESOS_TOTALES",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Contabilidad",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "HABER menos DEBE de todas las cuentas de ingreso en el período, contra-asientos incluidos. Un reverso resta el día en que ocurre",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "GASTOS_TOTALES",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Contabilidad",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "DEBE menos HABER de todas las cuentas de egreso en el período, contra-asientos incluidos. Solo cuenta lo que ya se asentó",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "RESULTADO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Contabilidad",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "INGRESOS_TOTALES menos GASTOS_TOTALES del mismo período y moneda. Si falta uno de los dos, no se publica",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "DEUDA_AL_FONDO",
           "version": "v1",
           "familia": "FINANZAS",
