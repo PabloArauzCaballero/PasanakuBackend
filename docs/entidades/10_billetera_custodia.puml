@@ -288,7 +288,7 @@ package "Entrada y salida de dinero" {
     - id: UUID
     - jti: UUID <<UQ, consumo de un solo uso del JWT de evidencia step-up>>
     - usuarioId: UUID
-    - proposito: String <<RETIRO | CAMBIO_CUENTA | ADMIN>>
+    - proposito: String <<RETIRO | PAGO_QR | TRANSFERENCIA | COMPRA | CAMBIO_CUENTA | ADMIN>>
     - consumidaEn: DateTime
   }
 
