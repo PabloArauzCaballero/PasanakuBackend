@@ -1,0 +1,119 @@
+# Plan — E5 · Motor de soporte: ticket desde la app, atención en el backoffice y reclamo formal
+
+- Fecha: 2026-12-25 · Repos afectados: pasanakubackend · Rama: `claude/e5-soporte-20261225` · Predecesor: ninguno
+- Resultado observable: una persona abre un ticket desde Ayuda (o desde un movimiento), conversa en vivo con un operador que lo toma en `/soporte` del backoffice, y desde la misma Ayuda puede presentar un reclamo formal con número y plazo.
+- Kill-test: con el servicio levantado, abrir un ticket con el token de una persona y pedir sus mensajes con el token de otra: si no da 404, o si una nota interna aparece en cualquier respuesta a la persona, esto NO está hecho.
+
+## Hechos (leídos en código)
+| Hecho | Dónde |
+|---|---|
+| `conversacion.socio_comercial_id` es `NOT NULL` y su única `(cliente, socio)`; con NULL el generador emite `NULLS NOT DISTINCT`: habría **un solo** ticket por persona | `sql/10_tablas/17_conversaciones/conversacion.sql`, `scripts/generar_ddl.py` |
+| Boleto de un uso, socket, latidos, fan-out por Kafka y route de Kong ya existen | `servicios/conversaciones/.../tiempo_real/`, `scripts/generar_gateway.py:110` |
+| `auditoria.ticket_soporte` no la escribe ni la lee ningún servicio (solo catálogo de datos y semillas de dev) | grep del 2026-12-25 |
+| `POST /reclamos/propios` existe, idempotente por `Idempotency-Key`; la app no lo usa y la pantalla no tiene enlace | `cumplimiento.yaml:573`, `pantalla_reclamo_pendiente.dart` |
+| No hay lectura de reclamos propios en el contrato | `cumplimiento.yaml` |
+| El calendario hábil con feriados nacionales ya está en la plataforma | `CalendarioDelCatalogo.java` |
+| El token no trae el nombre del operador | `EmisorDeAcceso.java:154` |
+
+## Estándares consultados y qué cambiaron
+| Fuente | Qué pide | Cómo cambió el diseño |
+|---|---|---|
+| [OWASP WebSocket Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html) y [ASVS 5.0 · WebSocket](https://cornucopia.owasp.org/taxonomy/asvs-5.0/04-api-and-web-service/04-websocket) | Token en el primer mensaje, no en la URL; una conexión no es acceso ilimitado: autorizar cada acción; revalidar la sesión | El socket de soporte **solo avisa** (`ticketId`, `version`). El contenido se lee por REST, con el permiso del token en cada pedido. Una nota interna no tiene camino hacia el socket |
+| [ISO 10002:2018](https://www.iso.org/standard/71580.html) y la [guía de auditoría de TC 176](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-CustomerComplaints.pdf) | Seguimiento, acuse, evaluación, respuesta, comunicación y cierre | Código de ticket en el acuse, historial append-only, cierre con mensaje a la persona, reapertura. Solo leí el resumen público, no la norma |
+| [Ley 393](https://www.asfi.gob.bo/sites/default/files/2025-07/Ley%20N%C2%B0%20393%20de%20Servicios%20Financieros.pdf) y materiales de ASFI | Reclamo: primera instancia en la entidad, segunda en la Defensoría; 5 días hábiles según resultados de búsqueda | Ticket y reclamo separados. La app muestra el plazo **que devuelve el servidor**, no un número escrito a mano. El reglamento vigente (Libro 4°) dio HTTP 503: **sin verificar** |
+| [WCAG 2.2 · 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), [ARIA23](https://www.w3.org/WAI/WCAG21/Techniques/aria/ARIA23) | Mensajes nuevos anunciados sin mover el foco | `role="log"` en el hilo del backoffice, región viva en la app |
+| [nginx · WebSocket proxying](https://nginx.org/en/docs/http/websocket.html) | `Upgrade` es salto a salto; `map` de `Connection`; HTTP/1.1; timeout de 60 s | `location` exacta del socket con `map` y `proxy_read_timeout` de 75 s (el servidor late cada 25 s) |
+
+## Alcance
+- IN: tablas `*_ticket` y contrato de soporte en `conversaciones`; ADR-075, CU-160, CU-161; permiso `TICKET_ATENDER`; app `pantallas/soporte` y formulario de reclamo; backoffice `rutas/soporte`; nginx del backoffice.
+- OUT: `servicios/auditoria`, `servicios/identidad`, `pantallas/conversaciones`, `lib/navegacion`, archivos del PR #969, el chat cliente-negocio, el servidor de TEST. Push de «te respondieron»: lo despacha `notificaciones` (el evento queda publicado). Ver el estado de un reclamo propio: falta la operación en `cumplimiento`.
+- Ambigüedades registradas (todas a confirmar con Pablo): (A1) horario y SLA: valores de PRUEBA por configuración; (A2) el SLA corre en horas de atención y se pausa mientras se espera a la persona; (A3) la prioridad la fija la categoría y solo la cambia el operador; (A4) cualquier operador con permiso puede reasignar, con motivo; (A5) retención del contenido de los tickets: sin definir, no se purga nada; (A6) se puede reasignar solo a quien usó la bandeja hace poco, porque el permiso ajeno no se puede consultar sin llamar a identidad.
+
+## H1 — El servidor recibe, atiende y audita tickets
+**CA:** Dado un participante con sesión, cuando abre un ticket y un operador lo toma y responde, entonces los dos ven el mismo hilo, nadie más lo ve y cada acto queda en el historial.
+**DoD:** `./gradlew :servicios:conversaciones:check` y esquema aplicado en limpio, sin deriva.
+**Estado:** TODO
+
+### H1.S1 — Decisión y modelo
+**CA:** la decisión y las tablas existen y el esquema aplica. **DoD:** `aplicar.sql` EXIT=0 dos veces. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | ADR-075, CU-160 y CU-161 | la bóveda los reconoce | `python3 scripts/verificar_boveda.py` → 0 | TODO |
+| H1.S1.M2 | Tablas y restricciones `R-TKT` | regenerar no deja diferencias y aplica dos veces | `generar_ddl.py` + `psql -f sql/aplicar.sql` ×2 → 0 | TODO |
+| H1.S1.M3 | Permiso `TICKET_ATENDER` en la semilla | SOPORTE y SUPPORT_AGENT lo tienen; segunda siembra no inserta | `sembrar.sql` ×2 + conteo | TODO |
+
+### H1.S2 — Contrato y casos de uso
+**CA:** las operaciones responden según el contrato. **DoD:** `test` y `webTest`. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Contrato OpenAPI de soporte | genera la interfaz | `:servicios:conversaciones:compileJava` → 0 | TODO |
+| H1.S2.M2 | Plazo del SLA en horario de atención | cruza noche, fin de semana y feriado | `test --tests '*HorarioDeAtencion*'` | TODO |
+| H1.S2.M3 | CU-160 abrir, listar, conversar, cerrar | reintento no duplica; ajeno 404 | `test --tests '*CU160*'` | TODO |
+| H1.S2.M4 | CU-161 bandeja, tomar, reasignar, prioridad, estado, notas, historial | dos operadores toman a la vez: gana uno | `test --tests '*CU161*'` | TODO |
+| H1.S2.M5 | Adjuntos por el pipeline existente | tipo por bytes; ajeno 404 | `test --tests '*AdjuntosDelTicket*'` | TODO |
+| H1.S2.M6 | Matriz negativa por HTTP | 401, 403, 404 en cada operación | `webTest` | TODO |
+
+### H1.S3 — Tiempo real
+**CA:** el aviso llega a la persona y a los operadores, y a nadie más. **DoD:** prueba con socket real. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Boleto con ámbito y marco `novedad_soporte` | una conexión de chat no recibe avisos de soporte y al revés | `test --tests '*AvisosDeSoporte*'` | TODO |
+| H1.S3.M2 | Fan-out entre réplicas por Kafka | dos réplicas, un aviso cada una | misma prueba | TODO |
+
+## H2 — La persona pide ayuda y reclama desde la app
+**CA:** Dada la pantalla Ayuda, cuando la persona elige «Hablar con soporte» o «Presentar un reclamo», entonces entiende la diferencia y completa cualquiera de los dos.
+**DoD:** analyze, pruebas de widget y a11y, capturas en tres anchos y dos temas revisadas. **Estado:** TODO
+### H2.S1 — Tickets
+**CA:** crear, listar y conversar con los cuatro estados. **DoD:** `flutter test`. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Datos y estado (REST + avisos) | un aviso trae lo nuevo sin duplicar | `flutter test test/unidad/soporte` | TODO |
+| H2.S1.M2 | Crear ticket, con contexto de operación | error conserva lo escrito; sin doble envío | `flutter test test/widget/soporte` | TODO |
+| H2.S1.M3 | Mis tickets | cargando, datos, vacío, error | ídem | TODO |
+| H2.S1.M4 | Hilo del ticket con adjuntos | envía, recibe, reintenta; cerrado no deja escribir | ídem | TODO |
+| H2.S1.M5 | Entradas desde Ayuda y desde un movimiento | los dos llevan al formulario | ídem | TODO |
+### H2.S2 — Reclamo formal
+**CA:** el reclamo se ingresa y muestra número y plazo del servidor. **DoD:** `flutter test`. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Formulario contra `/reclamos/propios` | misma clave al reintentar; monto exige moneda | `flutter test test/widget/reclamo` | TODO |
+### H2.S3 — Prueba visual
+**CA:** sin desborde ni texto cortado. **DoD:** capturas miradas. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | Capturas en 3 anchos × 2 temas | revisadas y corregidas | script de capturas | TODO |
+
+## H3 — El operador atiende desde el backoffice
+**CA:** Dado un operador con `TICKET_ATENDER`, cuando entra a Soporte, entonces ve la bandeja, toma, responde, anota y cierra; sin el permiso no entra.
+**DoD:** typecheck, lint, vitest, Playwright y capturas revisadas. **Estado:** TODO
+### H3.S1 — Pantallas
+**CA:** bandeja y ficha completas. **DoD:** specs. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Ruta, menú y permiso | sin permiso no abre | `yarn test:front` | TODO |
+| H3.S1.M2 | Bandeja con filtros y vencimiento | cuatro estados y paginado | ídem | TODO |
+| H3.S1.M3 | Ficha: chat, notas, tomar, reasignar, prioridad, cierre | nota y mensaje no se confunden | ídem | TODO |
+| H3.S1.M4 | Avisos en vivo | reconecta con boleto nuevo | ídem | TODO |
+### H3.S2 — Borde y prueba visual
+**CA:** el socket pasa por nginx. **DoD:** handshake 101 por nginx real. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | `Upgrade` en el nginx del backoffice | 101 en el socket; el resto igual | nginx real contra un servidor WebSocket | TODO |
+| H3.S2.M2 | E2E y capturas en 3 anchos × 2 temas | miradas y corregidas | Playwright | TODO |
+
+## H4 — Cierre
+**CA:** PR a dev abierto con el reporte. **DoD:** gates en verde. **Estado:** TODO
+### H4.S1 — Integración
+**CA:** el recorrido completo funciona contra el servicio real. **DoD:** guion. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Recorrido contra el servicio real por HTTP y socket | persona ↔ operador, nota no se filtra | guion con salida | TODO |
+| H4.S1.M2 | Gates del repo | verdes | scripts del CI | TODO |
+| H4.S1.M3 | REPORTE y PR | PR abierto | enlace | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| E3 cambia `conversaciones` a la vez | conflictos | archivos y tablas nuevas; en los compartidos, solo agregados |
+| Una nota interna llega a la persona | fuga grave | tabla aparte, sin evento con contenido, prueba dedicada |
+| Horario y SLA sin definir | promesa falsa | parámetros de prueba declarados; la app no promete hora exacta |
