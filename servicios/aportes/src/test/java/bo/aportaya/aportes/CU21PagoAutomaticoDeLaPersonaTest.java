@@ -8,9 +8,7 @@ import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
 import bo.aportaya.aportes.infraestructura.DatosAjenosNoDisponibles;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
-import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Moneda;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.Optional;
@@ -61,13 +59,8 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
         }
 
         @Override
-        public Optional<Dinero> saldoDeBilletera(UUID participanteId, Moneda moneda) {
-            throw new AssertionError("encender no pregunta el saldo");
-        }
-
-        @Override
-        public Optional<Boolean> periodoAbierto(UUID periodoId) {
-            throw new AssertionError("encender no pregunta el periodo");
+        public Optional<Titular> titular(UUID participanteId, UUID periodoId) {
+            throw new AssertionError("encender no le pregunta nada a grupos");
         }
     };
 
@@ -204,5 +197,20 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
         // La ajena sale igual que siempre: el rechazo no confirma que la participacion existe.
         assertThat(hoy.fijar(participante, true, CONFIRMADA, como(fixtura.usuario())))
                 .isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado y tiene que confirmarlo")
+    void noSeHereda() {
+        Caso c = caso();
+        UUID participante = c.primera().participanteId();
+        preferencia.fijar(participante, true, CONFIRMADA, como(c.usuario()));
+        UUID nueva = fixtura.usuario();
+        grupos.duenoDe.put(participante, nueva);
+
+        assertThat(preferencia.ver(participante, como(nueva))).contains(false);
+        assertThatThrownBy(() -> preferencia.fijar(participante, true, Optional.empty(), como(nueva)))
+                .hasMessageContaining("segundo factor");
     }
 }

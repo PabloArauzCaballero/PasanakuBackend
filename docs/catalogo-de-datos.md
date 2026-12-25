@@ -520,7 +520,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
-**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo). `encendido_por` es quien lo confirmó con su segundo factor: si la participación cambia de manos, a la persona nueva no se le cobra hasta que lo encienda ella. Vacío cuando está apagado y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué existe.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces.
 
@@ -532,6 +532,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria, referencia a `participante`, restricción única. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `encendido_por` | UUID | Atributo que representa encendido por en el modelo de `preferencia_pago_automatico`. | UUID, opcional. | NINGUNA |
 
 ### `proveedor_pago`
 

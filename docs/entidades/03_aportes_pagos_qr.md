@@ -117,9 +117,11 @@ retroactivamente los recargos ya aplicados.
 billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
 **Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
-cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
-alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la
+cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
 nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+`encendido_por` es quien lo confirmó con su segundo factor: si la participación cambia de manos, a la persona nueva no se le
+cobra hasta que lo encienda ella. Vacío cuando está apagado y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
 tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace

@@ -33,6 +33,10 @@ aportaya:
   aportes:
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
+    # El pago automatico de la cuota. APAGADO por omision: encenderlo exige que grupos tenga desplegada consultarTitularParaCobro y la
+    # cuenta de servicio de abajo; sin la cuenta, aportes no arranca. Apagado, nadie puede activarlo y a quien lo tenia se le avisa.
+    pago-automatico:
+      habilitado: ${PAGO_AUTOMATICO_HABILITADO:false}
     # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
     # sin credencial: el cuadre del recaudo con el mayor dice SIN_MAYOR (falla cerrado). A medias (telefono sin clave) no arranca.
     mayor:

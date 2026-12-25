@@ -195,6 +195,8 @@ DE_DESARROLLO = {
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "true",
+    # Hasta que grupos despliegue consultarTitularParaCobro: encendido antes, ofrece un pago automatico que no cobra.
+    "PAGO_AUTOMATICO_HABILITADO": "false",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
@@ -543,6 +545,7 @@ DE_ENTORNO = {
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "${CUOTA_EXIGIR_SEGUNDO_FACTOR:-false}",
+    "PAGO_AUTOMATICO_HABILITADO": "${PAGO_AUTOMATICO_HABILITADO:-false}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",

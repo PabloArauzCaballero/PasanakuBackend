@@ -63,8 +63,8 @@ public class PagoAutomaticoDeLaPersona {
         if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
         }
-        return Optional.of(pertenencia.enLectura(() -> datos.conContexto(
-                ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
+        return Optional.of(pertenencia.enLectura(
+                () -> datos.conContexto(ctx, dsl -> repositorio.encendidoPor(dsl, participanteId, ctx.usuarioId()))));
     }
 
     /**
@@ -92,7 +92,7 @@ public class PagoAutomaticoDeLaPersona {
             exigirConfirmado(participanteId, confirmacion, ctx);
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            repositorio.fijar(dsl, participanteId, activo);
+            repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId());
             return null;
         }));
         return Optional.of(activo);
@@ -100,8 +100,8 @@ public class PagoAutomaticoDeLaPersona {
 
     private void exigirConfirmado(
             UUID participanteId, Optional<ConfirmacionDePago.Presentada> confirmacion, ContextoSesion ctx) {
-        boolean yaEncendido = pertenencia.enLectura(() -> datos.conContexto(
-                ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false)));
+        boolean yaEncendido = pertenencia.enLectura(
+                () -> datos.conContexto(ctx, dsl -> repositorio.encendidoPor(dsl, participanteId, ctx.usuarioId())));
         if (yaEncendido) {
             return;
         }

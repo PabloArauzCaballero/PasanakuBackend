@@ -70,10 +70,15 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.0.0
+  version: 4.1.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.1.0 (2026-12-25) · EL PAGO AUTOMATICO COBRA DE VERDAD, donde esta habilitado (`disponible: true`). El dia que vence la cuota, y
+    cada dia mientras no este en mora, se pide el debito a nombre de la persona. Hasta que ocurre la cuota sigue pendiente, con
+    `pagoEnProceso`; si no alcanza, no se cobra nada y se le avisa. No cambia ninguna ruta ni ningun campo.
+
 
     4.0.0 (2026-12-25) · PAGAR LA CUOTA CON SALDO PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
     98.1.3), por eso major: `pagarCuotaConSaldo` sin confirmacion se rechaza (AP-CU21-13) y no cobra nada. COMO SE CONFIRMA: desafio
