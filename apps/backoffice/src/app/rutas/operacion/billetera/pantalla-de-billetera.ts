@@ -10,6 +10,7 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { posicionesDe, saldoDe, saldoEnCero } from '../dominio/cu13-consultar-saldo'
 import { textosOperacion } from '../textos'
+import { DescargaDelExtracto } from './descarga-del-extracto'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -21,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 @Component({
   selector: 'ap-pantalla-de-billetera',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EstadoDePantalla, PosicionesDeSaldo, Alerta, Boton, CabeceraDePagina, Campo, DatePipe],
+  imports: [EstadoDePantalla, PosicionesDeSaldo, Alerta, Boton, CabeceraDePagina, Campo, DatePipe, DescargaDelExtracto],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina data-tutorial-id="operacion-billetera" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -43,6 +44,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
             }
           </ap-estado-de-pantalla>
         </section>
+        <section class="tarjeta"><ap-descarga-del-extracto [cuentaId]="cuentaId()" /></section>
         <section class="tarjeta" [attr.aria-label]="t.otraCuenta">
           <h2>{{ t.otraCuenta }}</h2>
           <form (submit)="$event.preventDefault(); consultar()" novalidate>
