@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | El núcleo lee la respuesta real de `aportes`; antes la rechazaba siempre | `:servicios:nucleo-financiero:contractTest`, `:servicios:aportes:test --tests '*RecaudoDiario*'` | PASS, rojo antes |
+| H1.S1.M1 | El núcleo lee la respuesta real de `aportes`; antes la rechazaba siempre | `:servicios:nucleo-financiero:contractTest`, `:servicios:aportes:webTest --tests '*RecaudoDiario*'` | PASS, rojo antes |
 | H1.S1.M2 | Los otros tres lectores del núcleo sin tolerancia (actividad en grupos, nombre del titular, representante) | `--tests '*Lectores*'` | PASS, rojo antes. Hoy no fallaban: el otro servicio manda justo esos campos |
 | H1.S2.M1–M5 | Saldo y retenido al fin del día, orden, dos a la vez, extracto y asientos por el día de La Paz | `:servicios:nucleo-financiero:integrationTest --tests '*CU51*' --tests '*CU15*'` | PASS, rojo antes |
 | H1.S3.M1 | Bóveda, contrato y texto del backoffice con `AP-CU51-09` | `verificar_boveda.py`, `verificar_criterios.py`, `verificar_seguridad.py` | PASS |
