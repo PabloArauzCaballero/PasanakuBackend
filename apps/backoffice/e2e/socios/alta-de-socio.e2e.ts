@@ -3,18 +3,18 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from '../apoyo/sesion-e2e'
 import { instalarDoble, vigilarRed } from './doble-del-alta'
 
 /**
- * MKT Ola 2 · L3.H3.M4 — El alta completa del socio en el backoffice (CU-143/144/145). **BACKEND SIMULADO**: las
- * operaciones de publicidad y núcleo las sirve `doble-del-alta.ts` (regla 65; L1 y L2 las implementan en paralelo).
- * Recorre los tres niveles: aceptado (el alta entera), límite (aprobar con faltantes → 409 listado; planilla con
- * errores de celda) e inválido (503 del cribado, 422 del titular y de la planilla), sin errores de consola.
+ * E7 — El alta completa de un negocio en el asistente del backoffice (CU-143/144/145/165). **BACKEND SIMULADO**: las
+ * operaciones las sirve `doble-del-alta.ts` (regla 65). Recorre los tres niveles: aceptado (los siete pasos), límite (dos
+ * personas editando, planilla con errores de celda) e inválido (503 del cribado, 422 del titular y de la planilla), sin
+ * errores de consola.
  */
 const PDF = { name: 'documento.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sintetico') }
 const CSV = { name: 'catalogo.csv', mimeType: 'text/csv', buffer: Buffer.from('titulo,precio\nPan integral,12.50') }
 
 /** Las únicas respuestas 4xx/5xx que el doble da a propósito en el alta completa (R0 #639 H12). */
+const SIN_CUENTA = '404 GET /api/v1/billeteras-de-socio/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cuenta-bancaria' // aún sin cuenta del negocio
 const RED_ESPERADA: string[] = [
-  '404 GET /api/v1/billeteras-de-socio/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cuenta-bancaria', // aún sin cuenta del negocio
-  '409 POST /api/v1/socios/expedientes/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/decision', // aprobar con faltantes
+  '409 PATCH /api/v1/socios/expedientes/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41', // otra persona guardó antes
   '503 POST /api/v1/socios/expedientes/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cribado', // listas no disponibles
   '422 PUT /api/v1/billeteras-de-socio/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cuenta-bancaria', // titular distinto
   '422 POST /api/v1/socios/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/importaciones', // planilla con errores de celda
@@ -36,36 +36,73 @@ async function subir(page: Page, tipo: string): Promise<void> {
   await page.getByRole('button', { name: 'Subir documento' }).click()
 }
 
+/** Abre un paso del asistente por su nombre visible. */
+async function paso(page: Page, nombre: string): Promise<void> {
+  await page.getByRole('navigation', { name: 'Pasos del alta' }).getByRole('button', { name: new RegExp(`^${nombre}`) }).click()
+  await expect(page.getByRole('region', { name: nombre })).toBeVisible()
+}
+
 test.describe('socios — alta completa (backend simulado)', () => {
-  test('bandeja → ficha → documentos → cribado → cuenta → aprobar → credenciales → importar catálogo', async ({ page }) => {
+  test('nuevo negocio → documentos → personas → cuenta y listas → decisión → paquete → accesos → importar catálogo', async ({ page }) => {
     const consola = vigilarConsola(page)
     const red = vigilarRed(page)
-    const estado = await instalarDoble(page, { cribado: 503, planilla: 422 })
+    const estado = await instalarDoble(page, { cribado: 503, planilla: 422, version: 409 })
     await iniciarSesionDePrueba(page, ['PUBLICIDAD_ANUNCIANTES'])
     await navegarSinRecargar(page, '/publicidad/socios')
-
     await expect(page.getByRole('heading', { level: 1, name: 'Socios comerciales' })).toBeVisible()
     await expect(page.getByText('Ferretería Ficticia SA')).toBeVisible()
-    await page.getByRole('button', { name: 'Abrir expediente de Panadería Sintética SRL' }).click()
+
+    // 1 · datos
+    await page.getByRole('button', { name: 'Nuevo socio' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Nuevo socio comercial' })).toBeVisible()
+    await page.getByRole('button', { name: 'Guardar y seguir' }).click()
+    await expect(page.getByLabel('NIT', { exact: true })).toHaveAttribute('aria-invalid', 'true')
+    await page.getByLabel('Razón social').fill('Panadería Sintética SRL')
+    await page.getByLabel('NIT', { exact: true }).fill('1234567')
+    await page.getByLabel(/Matrícula de comercio/).fill('SEP-0001')
+    await page.getByLabel('Domicilio legal').fill('Calle Ficticia 123')
+    await page.getByLabel('Correo de contacto').fill('contacto@ejemplo.invalid')
+    await page.getByRole('button', { name: 'Guardar y seguir' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Panadería Sintética SRL' })).toBeVisible()
 
-    // límite: aprobar con faltantes → 409 explicado
-    await page.getByLabel('Decisión', { exact: true }).selectOption('APROBAR')
-    await page.getByRole('button', { name: 'Aprobar', exact: true }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Aprobar' }).click()
-    await expect(page.getByText('Faltan requisitos para aprobar')).toBeVisible()
+    // límite: otra persona guardó antes → aviso con lo que cambió, nada se pisa y lo escrito sigue
+    await paso(page, 'Datos del negocio')
+    await page.getByLabel('Domicilio legal').fill('Calle Nueva 456')
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Otra persona cambió este expediente')).toBeVisible()
+    await page.getByRole('button', { name: 'Ver lo último' }).click()
+    await expect(page.getByText(/ahora dice «Avenida de Otra Persona 9»/)).toBeVisible()
+    await expect(page.getByLabel('Domicilio legal')).toHaveValue('Calle Nueva 456')
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Cambios guardados.')).toBeVisible()
 
+    // 2 · documentos
+    await paso(page, 'Documentos')
     for (const tipo of ['NIT', 'MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) {
       await subir(page, tipo)
       await expect(page.getByText('Vigente')).toHaveCount(estado.documentos.length)
     }
     await expect(page.locator('ap-seccion-de-documentos li')).toHaveCount(3)
 
-    // inválido → reintento: cribado con la dependencia caída
+    // 3 · representante y beneficiarios
+    await paso(page, 'Personas')
+    await page.getByLabel('Correo de la cuenta del representante').fill('ana@ejemplo.invalid')
+    await page.getByRole('button', { name: 'Designar representante' }).click()
+    await expect(page.getByText('Ana P.')).toBeVisible()
+    await page.getByRole('button', { name: 'Declarar beneficiarios' }).click()
+    await page.getByLabel('Nombre completo').fill('Dueña Sintética')
+    await page.getByLabel('Documento de identidad').fill('7654321')
+    await page.getByLabel('Participación (%)').fill('100')
+    await page.getByRole('button', { name: 'Guardar declaración' }).click()
+    await expect(page.getByText('Dueña Sintética')).toBeVisible()
+    await expect(page.getByText('7654321')).toHaveCount(0) // el documento vuelve enmascarado
+
+    // 4 · cuenta y listas. Inválido → reintento: cribado con la dependencia caída
+    await paso(page, 'Cuenta y listas')
     await page.getByRole('button', { name: 'Pedir cribado' }).click()
     await expect(page.getByText(/No se cambió nada/)).toBeVisible()
     await page.getByRole('button', { name: 'Pedir cribado' }).click()
-    await expect(page.getByText('Sin coincidencias')).toBeVisible()
+    await expect(page.getByText('Sin coincidencias').first()).toBeVisible()
 
     // inválido: titular que no es el negocio → error junto al campo, lo escrito se conserva
     await page.getByLabel('Entidad financiera').fill('Banco Sintético')
@@ -82,19 +119,30 @@ test.describe('socios — alta completa (backend simulado)', () => {
     await expect(page.getByLabel('Banco Sintético terminada en 4321')).toBeVisible()
     await page.getByRole('button', { name: 'Verificar cuenta' }).click()
     await expect(page.getByText('Verificada', { exact: true })).toBeVisible()
-    await expect(page.getByText('No falta nada: el expediente se puede aprobar.')).toBeVisible()
 
-    // aceptado: aprobar
-    await page.getByLabel('Decisión', { exact: true }).selectOption('APROBAR')
+    // 5 · decisión
+    await paso(page, 'Decisión')
+    await page.getByRole('button', { name: 'Enviar a revisión' }).click()
+    await expect(page.getByText('No falta nada: el expediente se puede aprobar.')).toBeVisible()
+    await page.getByRole('combobox', { name: 'Decisión' }).selectOption('APROBAR')
     await page.getByRole('button', { name: 'Aprobar', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Aprobar' }).click()
     await expect(page.locator('ap-cabecera-de-pagina ap-chip-estado')).toHaveText('Aprobado')
 
-    // credenciales: doble clic → un solo correo
-    await page.getByLabel('Nombre de la persona').fill('Bruno Sintético')
+    // 6 · paquete
+    await paso(page, 'Paquete')
+    await page.getByRole('radio', { name: /General/ }).check()
+    await page.getByRole('button', { name: 'Habilitar paquete' }).click()
+    await expect(page.getByText(/En uso: 0 productos/)).toBeVisible()
+
+    // 7 · accesos: doble clic → una sola invitación
+    await paso(page, 'Accesos')
+    await page.getByLabel('Nombre y apellido').fill('Bruno Sintético')
     await page.getByLabel('Correo', { exact: true }).fill('bruno@ejemplo.invalid')
-    await page.getByRole('button', { name: 'Enviar credenciales' }).dblclick()
-    await expect(page.getByText('Invitación enviada a b***@e***.invalid.')).toBeVisible()
+    await page.getByRole('button', { name: 'Enviar invitación' }).dblclick()
+    await expect(page.getByText(/Invitación enviada a b\*\*\*@e\*\*\*\.invalid/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Reenviar invitación' })).toBeVisible()
+    await expect(page.getByText(/El alta está completa/)).toBeVisible()
     expect(estado.invitaciones).toBe(1)
 
     // importación: 422 → errores de celda → descartar → planilla corregida → confirmar
@@ -114,7 +162,7 @@ test.describe('socios — alta completa (backend simulado)', () => {
     await expect(page.getByText('Importación confirmada')).toBeVisible()
 
     expect(consola).toEqual([])
-    expect(red, `respuestas 4xx/5xx: ${red.join(' | ')}`).toEqual(RED_ESPERADA)
+    expect(red.filter((r) => r !== SIN_CUENTA), `respuestas 4xx/5xx: ${red.join(' | ')}`).toEqual(RED_ESPERADA)
   })
 
   test('inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuerpo crudo', async ({ page }) => {

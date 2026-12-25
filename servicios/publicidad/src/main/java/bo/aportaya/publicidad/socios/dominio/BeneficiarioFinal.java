@@ -29,6 +29,18 @@ public record BeneficiarioFinal(
     }
 
     /** Solo los ultimos tres: alcanza para cotejar con el papel sin exponerlo. */
+    /**
+     * El numero del documento, que es lo que las listas comparan: «1234567-1A» se coteja como 1234567. Vacio si no tiene
+     * cinco digitos seguidos (un pasaporte de letras): ahi solo se coteja el nombre.
+     */
+    public java.util.Optional<String> documentoParaCotejar() {
+        return java.util.regex.Pattern.compile("\\d{5,15}")
+                .matcher(documento)
+                .results()
+                .map(java.util.regex.MatchResult::group)
+                .findFirst();
+    }
+
     public String documentoEnmascarado() {
         return "***" + documento.substring(Math.max(0, documento.length() - 3));
     }

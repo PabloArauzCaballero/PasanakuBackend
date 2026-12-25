@@ -26,7 +26,7 @@ const REQUISITOS = Object.keys(textosSocios.faltantes) as Faltante[]
     @else { <p class="nota">{{ t.decision.resuelto }}</p> }
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
   `,

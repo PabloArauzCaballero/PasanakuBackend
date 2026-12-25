@@ -31,7 +31,7 @@ describe('FichaDeSocio · CU-143', () => {
 
   it('aceptado · la URL manda sobre el paso, y completar algo no salta solo de paso', async () => {
     const { http, f } = await abrir({}, 'cuenta')
-    expect(actual(f)).toContain('Cuenta y control en listas')
+    expect(actual(f)).toContain('Cuenta y listas')
     expect(texto(f)).toContain('Todavía no hay cuenta registrada')
     boton(f.nativeElement, 'Pedir cribado')!.click()
     boton(f.nativeElement, 'Pedir cribado')!.click()
@@ -44,8 +44,8 @@ describe('FichaDeSocio · CU-143', () => {
     await esperar(f)
     http.expectOne(EXP).flush(luego)
     await esperar(f)
-    expect(actual(f)).toContain('Cuenta y control en listas')
-    expect(texto(f)).toContain('Coincidencia potencial: la revisa cumplimiento')
+    expect(actual(f)).toContain('Cuenta y listas')
+    expect(texto(f)).toContain('Coincidencia en revisión')
     expect(texto(f)).toContain('no informa el motivo')
   })
 
