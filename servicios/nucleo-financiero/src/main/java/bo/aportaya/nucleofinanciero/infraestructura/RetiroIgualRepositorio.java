@@ -16,7 +16,7 @@ public final class RetiroIgualRepositorio {
                         SELECT id, estado, solicitada_en FROM nucleo_financiero.orden_retiro
                          WHERE cuenta_billetera_id = ? AND instrumento_destino_id = ?
                            AND monto_solicitado = ? AND moneda = ?
-                           AND (estado IN ('AUTORIZADA', 'EN_PROCESO') OR (estado = 'PAGADA' AND solicitada_en >= ?))
+                           AND (estado IN ('AUTORIZADA', 'EN_PROCESO') OR (estado = 'PAGADA' AND solicitada_en >= CAST(? AS timestamptz)))
                          ORDER BY solicitada_en DESC, id LIMIT 1
                         """,
                         cuenta,

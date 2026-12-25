@@ -114,7 +114,6 @@ export const ErroresCU11 = {
   DESTINO_NO_VERIFICABLE: 'AP-CU11-18',
   DESEMBOLSO_DE_PRUEBA_NO_APLICA: 'AP-CU11-19',
   CURSOR_NO_VALIDO: 'AP-CU11-20',
-  RETIRO_IGUAL_RECIENTE: 'AP-CU11-25',
 } as const
 ```
 
@@ -122,7 +121,7 @@ export const ErroresCU11 = {
 | --- | --- |
 | `SALDO_INSUFICIENTE` | El disponible no cubre monto más costo (R-BIL-02) |
 | `MFA_REQUERIDO` | No se envió evidencia de segundo factor (R-BIL-09) |
-| `RETIRO_IGUAL_RECIENTE` | Hay un retiro de la misma billetera, importe y destino en camino, o pagado hace menos de diez minutos. No lo prohíbe: con `esOtro` sale |
+| `RETIRO_IGUAL_RECIENTE` | (AP-CU11-25) Hay un retiro de la misma billetera, importe y destino en camino, o ya pagado y pedido hace menos de diez minutos. No lo prohíbe: con `esOtro` sale |
 | `INSTRUMENTO_EN_ENFRIAMIENTO` | El destino se agregó dentro de la ventana de enfriamiento |
 | `TITULAR_NO_COINCIDE` | El instrumento no es del titular |
 | `BLOQUEO_DE_AUTORIDAD` | Hay saldo inmovilizado por oficio |

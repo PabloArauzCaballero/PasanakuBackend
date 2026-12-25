@@ -48,14 +48,13 @@ class CU139RetencionDeCompraTest extends BaseConRolReal {
         assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
         assertThat(r.json().path("compraId").asText()).isEqualTo(compra.toString());
         assertThat(r.json().at("/retencion/retencionId").asText()).isEqualTo(vigente.toString());
-        assertThat(r.json().path("existe").asBoolean()).isTrue();
         assertThat(r.json().at("/retencion/estado").asText()).isEqualTo("VIGENTE");
         assertThat(r.json().at("/retencion/expiraEn").asText()).isNotBlank();
         assertThat(r.crudo()).doesNotContain("10.00", billetera.toString(), persona.toString());
     }
 
     @Test
-    @DisplayName("limite · sin saldo apartado contesta 200 y que no existe, no 404; lo apartado por otro motivo no cuenta")
+    @DisplayName("limite · sin saldo apartado contesta 200 con null, no 404; lo apartado por otro motivo no cuenta")
     void ninguna() {
         UUID compra = UUID.randomUUID();
         apartado(compra, "COMPRA_EN_MERCADO", "VIGENTE", 1);
@@ -63,9 +62,9 @@ class CU139RetencionDeCompraTest extends BaseConRolReal {
         var r = consultar(compra);
 
         assertThat(r.estado()).isEqualTo(200);
-        assertThat(r.json().path("existe").isBoolean()).isTrue();
-        assertThat(r.json().path("existe").asBoolean()).isFalse();
-        assertThat(r.json().path("retencion").isObject()).isFalse();
+        assertThat(r.json().path("compraId").asText()).isEqualTo(compra.toString());
+        assertThat(r.json().has("retencion")).isTrue();
+        assertThat(r.json().path("retencion").isNull()).isTrue();
     }
 
     @Test

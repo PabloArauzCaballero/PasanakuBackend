@@ -59,7 +59,7 @@ info:
 
 
     3.22.0 (2026-12-25) · ADITIVO (condicion 181). `solicitarRetiro`: si ya hay un retiro del mismo importe al mismo destino en camino,
-    o pagado hace menos de 10 minutos, 422 AP-CU11-25 y no se pide otro; si es otro, se repite con `esOtro: true` y la misma clave.
+    o pagado y pedido hace menos de 10 minutos, 422 AP-CU11-25 y no se pide otro; si es otro, se repite con `esOtro: true` y la misma clave.
     `consultarRetencionDeCompra` (nueva, solo `SERVICIO_PUBLICIDAD`): si quedo saldo apartado para una compra.
 
     3.21.0 (2026-12-25) · ADITIVO: transferir y ver el destino contestan 503 AP-CU12-21 si `grupos` no responde: no es un rechazo, se
@@ -698,7 +698,7 @@ paths:
       summary: Si quedo saldo apartado para una compra
       description: >-
         [CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se
-        perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `existe: false`, nunca 404: dice que AHORA no hay, y
+        perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `retencion: null`, nunca 404: dice que AHORA no hay, y
         un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.
       parameters:
         - name: compraId
@@ -707,7 +707,7 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: El saldo apartado, si existe
+          description: El saldo apartado, o nulo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRetencionDeCompra' }
@@ -2737,20 +2737,18 @@ components:
     SalidaRetencionDeCompra:
       type: object
       additionalProperties: false
-      required: [compraId, existe]
+      required: [compraId, retencion]
       properties:
         compraId: { type: string, format: uuid }
-        existe:   { type: boolean, description: Si alguna vez quedo saldo apartado para esa compra. }
         retencion:
-          $ref: '#/components/schemas/SaldoApartadoDeCompra'
-    SaldoApartadoDeCompra:
-      type: object
-      additionalProperties: false
-      required: [retencionId, estado]
-      properties:
-        retencionId: { type: string, format: uuid }
-        estado:      { type: string, enum: [VIGENTE, EJECUTADA, LIBERADA, VENCIDA] }
-        expiraEn:    { type: string, format: date-time }
+          description: La ultima; nula si nunca quedo saldo apartado para esa compra. Viene siempre.
+          type: [object, 'null']
+          additionalProperties: false
+          required: [retencionId, estado]
+          properties:
+            retencionId: { type: string, format: uuid }
+            estado:      { type: string, enum: [VIGENTE, EJECUTADA, LIBERADA, VENCIDA] }
+            expiraEn:    { type: string, format: date-time }
     SalidaCierreRetencion:
       type: object
       additionalProperties: false

@@ -56187,7 +56187,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Si quedo saldo apartado para una compra",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `existe: false`, nunca 404: dice que AHORA no hay, y un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `retencion: null`, nunca 404: dice que AHORA no hay, y un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarRetencionDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -56243,18 +56243,14 @@
           "descripcion": "Campo compraId de la operación"
         },
         {
-          "nombre": "existe",
-          "tipo": "boolean",
+          "nombre": "retencion",
+          "tipo": [
+            "object",
+            "null"
+          ],
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Si alguna vez quedo saldo apartado para esa compra."
-        },
-        {
-          "nombre": "retencion",
-          "tipo": "SaldoApartadoDeCompra",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo retencion de la operación"
+          "descripcion": "La ultima; nula si nunca quedo saldo apartado para esa compra. Viene siempre."
         }
       ]
     },
@@ -56263,18 +56259,13 @@
     },
     "payloadRespuesta": {
       "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "existe": true,
-      "retencion": {
-        "retencionId": {},
-        "estado": {},
-        "expiraEn": {}
-      }
+      "retencion": "valor"
     },
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "El saldo apartado, si existe",
+        "condicion": "El saldo apartado, o nulo",
         "siguiente": "Respuesta de la operación"
       },
       {

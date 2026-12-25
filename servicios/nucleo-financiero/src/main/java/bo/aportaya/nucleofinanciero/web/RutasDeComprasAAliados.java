@@ -3,10 +3,10 @@ package bo.aportaya.nucleofinanciero.web;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetencionDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoApartadoDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoAlAliado;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompra;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompraRetencion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -48,12 +48,13 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<SalidaRetencionDeCompra> consultarRetencionDeCompra(UUID compraId) {
         Traza.marcarCasoDeUso("CU-13", compraId.toString());
-        var apartado =
-                consultaDeCompras.getObject().de(compraId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
-        var respuesta = new SalidaRetencionDeCompra().compraId(compraId).existe(apartado.isPresent());
-        apartado.ifPresent(r -> respuesta.setRetencion(new SaldoApartadoDeCompra()
+        var respuesta = new SalidaRetencionDeCompra().compraId(compraId);
+        consultaDeCompras
+                .getObject()
+                .de(compraId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO))
+                .ifPresent(r -> respuesta.setRetencion(new SalidaRetencionDeCompraRetencion()
                         .retencionId(r.id())
-                        .estado(SaldoApartadoDeCompra.EstadoEnum.fromValue(r.estado()))
+                        .estado(SalidaRetencionDeCompraRetencion.EstadoEnum.fromValue(r.estado()))
                         .expiraEn(r.expiraEn().orElse(null))));
         return ResponseEntity.ok(respuesta);
     }

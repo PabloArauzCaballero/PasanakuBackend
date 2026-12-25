@@ -12,7 +12,7 @@
 1. Igual es: misma billetera, mismo importe y misma cuenta de destino. Avisa si el anterior sigue en camino, sin importar cuándo se pidió, o si se pagó y se pidió hace menos de diez minutos (la ventana con que la app avisa de un pago igual). Uno rechazado no cuenta: la plata volvió.
 2. No se prohíbe: 422 AP-CU11-25 dice cuál es, y con `esOtro` sale. El código de seguridad no se gasta en el aviso.
 3. Se mira con la billetera bloqueada y después de buscar la clave: el reintento con la misma clave sigue devolviendo su orden, y dos pedidos a la vez se ven.
-4. Consulta de solo lectura para `publicidad`, por la compra. Sin saldo apartado contesta 200 con `existe: false`, para no confundirlo con una ruta que no existe. No dice el importe ni de quién es.
+4. Consulta de solo lectura para `publicidad`, por la compra. Sin saldo apartado contesta 200 con `null`, para no confundirlo con una ruta que no existe. No dice el importe ni de quién es.
 
 ## Alcance
 - IN: retiro de la persona, consulta de la compra, contrato aditivo.
@@ -27,7 +27,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Aviso y confirmación | Avisa una vez; con `esOtro` sale; seis a la vez dejan uno | `*CU11RetiroIgual*` | TODO |
-| H1.S1.M2 | Consulta de la compra | La última, `existe: false` si no hay, 403 a cualquier otro | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | TODO |
+| H1.S1.M2 | Consulta de la compra | La última, `null` si no hay, 403 a cualquier otro | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | TODO |
 | H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | TODO |
 
 ## Riesgos y bloqueos previstos
