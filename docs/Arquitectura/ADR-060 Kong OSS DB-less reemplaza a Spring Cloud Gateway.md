@@ -111,6 +111,11 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
    unhealthy cada 2 s / 2 fallos http, 2 tcp, 2 timeouts) y `healthchecks.passive`
    (unhealthy con **1** fallo tcp —medido: con 3, tras un `docker stop` un cliente vio un 500—, 3 timeouts o 3 respuestas 500/502/503/504).
    `retries: 2` en el service (equivale a `proxy_next_upstream` de NGINX).
+   **Corrección (2026-12-25): el balanceador es solo para los servicios con más de una réplica**, hoy `aportes` en
+   desarrollo. Con una sola (TEST, producción y el resto) el service apunta directo al contenedor, con `retries: 0` y sin
+   healthchecks: no hay otra a la que mandar el pedido, y al volver de un reinicio se la ve en segundos. Con réplicas, un 5xx que contesta el servicio ya no
+   cuenta (`http_failures: 0`): lo saca no poder conectar, colgarse o fallar su control de salud. Lo que protege de un
+   servicio colgado es el tiempo límite: 3 s para conectar y 15 para contestar.
 10. **`GET /api/v1/version`**: route propia con `request-termination` (200, el mismo cuerpo).
 11. **AMB-3 — NGINX de borde**: se **retira**. Verificado leyendo `aportaya.conf`: no termina TLS
     (escucha 80 sin `ssl_*`; el TLS lo termina Traefik en TEST) ni sirve estáticos. Todo lo que
@@ -293,7 +298,9 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
   un cliente que llegue a un servicio sin pasar por Kong (red interna); el pedido a `comun-web`
   (`sesiones/pedidos/B.md`) sigue siendo la defensa en profundidad.
 
-- Riesgo: una réplica que vuelve tras un `docker stop` tarda ~60 s en recibir tráfico (medido en
+- Riesgo, **solo con más de una réplica** (corrección del 2026-12-25): una que vuelve tras un `docker stop` tarda ~60 s en
+  recibir tráfico, y si justo se va la otra, ese rato es corte total: al desplegar con réplicas, esperar un minuto entre
+  una y otra. Con una sola vuelve en menos de 5 s (medido en
   H3.S3.M4: JVM ~12 s + re-intento de DNS del balanceador, `REQUERY_INTERVAL = 30` fijo en
   `kong/runloop/balancer/balancers.lua:27`, no configurable). Sacarla es inmediato (H3.S3.M3).
 - El error log de NGINX/Kong incluye la IP del cliente en cada línea de error (formato fijo de
@@ -305,6 +312,7 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
 - `python3 -I scripts/test_generar_gateway.py` y `python3 scripts/generar_gateway.py --verificar`
   (lo versionado coincide con el generador).
 - `docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml`.
+- `bash despliegue/kong/probar_caida.sh`: 503 de negocio, caída y vuelta, servicio colgado; con `kong.yml`, dos réplicas.
 - De punta a punta: la colección `postman/kong/humo-kong.postman_collection.json` y las pruebas de
   `docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H3.*.txt` (401/429/200, CORS,
   correlación, reparto, failover con `docker stop` real y recuperación).

@@ -441,12 +441,21 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(_camino(ruta, "/api/v1/sesion/factores/totp/rotacion"),
                          "/sesion/factores/totp/rotacion")
 
-    def test_un_service_y_un_upstream_por_servicio(self):
-        self.assertEqual(sorted(s["name"] for s in self.local["services"]), sorted(gg.anfitrion(s) for s in PREFIJOS))
-        for s in self.local["services"]:
-            self.assertEqual(s["host"], f"{s['name']}.upstream")
-        self.assertEqual(sorted(u["name"] for u in self.local["upstreams"]),
-                         sorted(f"{gg.anfitrion(s)}.upstream" for s in PREFIJOS))
+    def test_un_service_por_servicio_y_balanceador_solo_con_varias_replicas(self):
+        """Con una sola replica no hay a quien balancear: el service apunta directo al contenedor."""
+        balanceados = {gg.anfitrion(s) for s, n in REPLICAS_GATEWAY.items() if n > 1}
+        self.assertTrue(balanceados)
+        for config, con_upstream in ((self.local, balanceados), (self.test, set()), (self.desplegado, set())):
+            self.assertEqual(sorted(s["name"] for s in config["services"]), sorted(gg.anfitrion(s) for s in PREFIJOS))
+            self.assertEqual({u["name"] for u in config["upstreams"]}, {f"{s}.upstream" for s in con_upstream})
+            for s in config["services"]:
+                if s["name"] in con_upstream:
+                    self.assertEqual((s["host"], s["retries"]), (f"{s['name']}.upstream", 2))
+                else:
+                    self.assertEqual((s["host"], s["retries"]), (s["name"], 0))
+                # Lo que corta a un servicio colgado: sin esto, un pedido espera para siempre.
+                self.assertEqual(s["connect_timeout"], 3000, s["name"])
+                self.assertLessEqual(s["read_timeout"], gg.TIMEOUT_EN_VIVO_MS, s["name"])
 
     def test_el_camino_se_reescribe_como_strip_prefix_2(self):
         _, aportes = self.rutas["aportes--aportes"]
@@ -639,10 +648,8 @@ class GenerarGatewayTest(unittest.TestCase):
     def test_replicas_solo_en_local(self):
         targets = {u["name"]: [t["target"] for t in u["targets"]] for u in self.local["upstreams"]}
         self.assertEqual(targets["aportes.upstream"], ["aportes:8080", "aportes-2:8080"][: REPLICAS_GATEWAY["aportes"]])
-        self.assertEqual(targets["grupos.upstream"], ["grupos:8080"])
         for config in (self.test, self.desplegado):
-            for u in config["upstreams"]:
-                self.assertEqual(len(u["targets"]), 1, u["name"])
+            self.assertEqual(config["upstreams"], [], "con una sola replica no hay a quien balancear")
 
     def test_upstreams_con_salud_activa_y_pasiva(self):
         for u in self.local["upstreams"]:
@@ -652,7 +659,10 @@ class GenerarGatewayTest(unittest.TestCase):
             self.assertEqual(activa["http_path"], "/actuator/health/readiness")
             self.assertGreater(activa["healthy"]["interval"], 0)
             self.assertGreater(activa["unhealthy"]["interval"], 0)
-            self.assertEqual(u["healthchecks"]["passive"]["unhealthy"]["tcp_failures"], 1)
+            pasiva = u["healthchecks"]["passive"]["unhealthy"]
+            self.assertEqual(pasiva["tcp_failures"], 1)
+            # 0 = no cuenta: un 5xx que contesta el servicio suele ser de una dependencia suya.
+            self.assertEqual(pasiva["http_failures"], 0)
 
     def test_cors_local_y_desplegado_sin_origenes_fijos(self):
         cors = lambda c: next(p for p in c["plugins"] if p["name"] == "cors")["config"]  # noqa: E731
@@ -819,7 +829,8 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(emitidas, esperadas)
         self.assertEqual(re.search(r'^local HUELLA_REDIS = "([0-9a-f]{32})"', guardia, re.M).group(1), huella(gg.REDIS))
         camino = re.search(r'^local HTTP_PATH_SALUD = "([^"]*)"', guardia, re.M).group(1)
-        for u in self.desplegado["upstreams"]:
+        self.assertTrue(self.local["upstreams"])
+        for u in self.local["upstreams"]:
             self.assertEqual(u["healthchecks"]["active"]["http_path"], camino, u["name"])
             for t in u["targets"]:
                 self.assertRegex(t["target"], r"^[\w.\-\[\]:]+$", u["name"])

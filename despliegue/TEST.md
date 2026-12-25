@@ -544,6 +544,10 @@ fallido —el de la imagen del esquema, acá arriba— que destruyó los contene
 recreó a mano: quedó un estado intermedio en el que el proxy no alcanzaba la IP del
 contenedor nuevo en la red del compose.
 
+**Después de reiniciar un servicio**, el gateway lo vuelve a usar en menos de 5 s desde que está sano: si a los 15 s sigue en
+503 o 504, el problema es el servicio y no la espera. Mientras está caído, cada pedido a ese servicio da
+504 (AP-BOR-03) a los 3 s, y los demás servicios siguen. Se comprueba con `bash despliegue/kong/probar_caida.sh`.
+
 **El arreglo es un despliegue limpio**, que es lo que lo resolvió de verdad:
 
 ```bash

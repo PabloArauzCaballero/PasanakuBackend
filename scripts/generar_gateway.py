@@ -142,12 +142,13 @@ SALUD = {
     },
     # Pasivo: UN fallo de TCP (connect rechazado o vencido) saca a la replica, para que el
     # reintento no vuelva a elegirla tras un `docker stop` real (evidencia H3.S3.M3). El activo
-    # la devuelve cuando /actuator/health/readiness vuelve a dar 200.
+    # la devuelve cuando /actuator/health/readiness vuelve a dar 200. Un 5xx que CONTESTA el servicio no cuenta
+    # (`http_failures: 0`): suele ser una dependencia suya.
     "passive": {
         "type": "http",
         "healthy": {"successes": 5},
         "unhealthy": {
-            "http_failures": 3,
+            "http_failures": 0,
             "tcp_failures": 1,
             "timeouts": 3,
             "http_statuses": [500, 502, 503, 504],
@@ -224,7 +225,7 @@ CORS_CABECERAS = ["Authorization", "Content-Type", "X-Request-Id"]
 CABECERA = """# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
-# scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
+# scripts/modelo.py -> PREFIJOS (el upstream, solo con mas de una replica), una route por prefijo real, una route por cada
 # operacion `@Publico` del codigo (sin `jwt`), y `rate-limiting` en las rutas de
 # RUTAS_SENSIBLES. La clave publica de identidad y los origenes de CORS del entorno
 # desplegado los inyecta la imagen al arrancar (despliegue/kong/inyectar.lua).
@@ -494,15 +495,20 @@ def configuracion(entorno: str) -> dict:
     for servicio in sorted(PREFIJOS):
         host = anfitrion(servicio)
         replicas = REPLICAS_GATEWAY.get(servicio, 1) if entorno == "local" else 1
-        upstreams.append({
-            "name": f"{host}.upstream",
-            "algorithm": ALGORITMO,
-            "healthchecks": SALUD,
-            "targets": [
-                {"target": f"{host if i == 1 else f'{host}-{i}'}:{PUERTO}", "weight": 100}
-                for i in range(1, replicas + 1)
-            ],
-        })
+        # Con UNA replica no hay balanceador: Kong va directo al contenedor. Sacarla no ayuda a nadie, no hay otra; y al
+        # volver de un reinicio el balanceador tarda hasta un minuto en verla (REQUERY_INTERVAL = 30, fijo en Kong),
+        # mientras que el nombre directo se vuelve a resolver en KONG_DNS_VALID_TTL. despliegue/kong/probar_caida.sh.
+        balanceado = replicas > 1
+        if balanceado:
+            upstreams.append({
+                "name": f"{host}.upstream",
+                "algorithm": ALGORITMO,
+                "healthchecks": SALUD,
+                "targets": [
+                    {"target": f"{host if i == 1 else f'{host}-{i}'}:{PUERTO}", "weight": 100}
+                    for i in range(1, replicas + 1)
+                ],
+            })
 
         routes = []
         sensibles = RUTAS_SENSIBLES.get(servicio, [])
@@ -553,12 +559,13 @@ def configuracion(entorno: str) -> dict:
         services.append({
             "name": host,
             "protocol": "http",
-            "host": f"{host}.upstream",
+            "host": f"{host}.upstream" if balanceado else host,
             "port": PUERTO,
             "connect_timeout": 3000,
             "read_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
             "write_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
-            "retries": 2,
+            # Sin otra replica, reintentar es esperar tres veces a la misma: un servicio colgado cortaba a los 45 s, no a los 15.
+            "retries": 2 if balanceado else 0,
             "routes": routes,
         })
 
