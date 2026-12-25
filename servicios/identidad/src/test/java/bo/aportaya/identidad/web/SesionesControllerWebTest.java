@@ -121,6 +121,25 @@ class SesionesControllerWebTest {
     }
 
     @Test
+    @DisplayName("CU-194 · con el permiso de enrolamiento la respuesta no trae token de acceso, refresh ni cookie")
+    void permisoDeEnrolamientoSinToken() throws Exception {
+        when(cu04.ejecutar(any(), any()))
+                .thenReturn(
+                        ResultadoDeAutenticacion.puedeEnrolar(new bo.aportaya.identidad.dominio.PermisoDeEnrolamiento(
+                                "permiso-opaco-sintetico-0001", OffsetDateTime.parse("2026-12-25T12:10:00Z"))));
+
+        mvc.perform(post("/sesiones").contentType(MediaType.APPLICATION_JSON).content(CUERPO.replace("ANDROID", "WEB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enrolamiento.token").value("permiso-opaco-sintetico-0001"))
+                .andExpect(jsonPath("$.tokenAcceso").doesNotExist())
+                .andExpect(jsonPath("$.tokenRefresco").doesNotExist())
+                .andExpect(jsonPath("$.sesionId").doesNotExist())
+                .andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
+        org.mockito.Mockito.verifyNoInteractions(emitirAcceso, renovarSesion);
+    }
+
+    @Test
     @DisplayName("CU-04 · la vigencia del servidor que llega al caso de uso es de ocho horas")
     void ingresoPasaTopeDeOchoHoras() throws Exception {
         when(cu04.ejecutar(any(), any())).thenReturn(abierta());

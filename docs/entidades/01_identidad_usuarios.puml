@@ -168,6 +168,7 @@ package "Tokens de Verificacion y Credenciales" {
     INVITACION_OPERADOR
     RECUPERACION_OPERADOR_CLAVE
     REINSCRIPCION_FACTOR
+    ENROLAMIENTO_FACTOR
   }
 
   enum EstadoToken {
