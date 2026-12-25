@@ -1,8 +1,8 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Cuentas;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Cuentas;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -19,32 +19,33 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EscalarTareasVencidas {
 
-    private static final int TOPE = 200;
-
     private final Datos datos;
     private final TareasAbiertasRepositorio tareas;
     private final GobiernoRepositorio gobierno;
     private final Reloj reloj;
     private final Duration antesDeVencer;
+    private final int topePorCorrida;
 
     public EscalarTareasVencidas(
             Datos datos,
             TareasAbiertasRepositorio tareas,
             GobiernoRepositorio gobierno,
             Reloj reloj,
-            @Value("${aportaya.reclamos.aviso-antes-de-vencer}") Duration antesDeVencer) {
+            @Value("${aportaya.reclamos.aviso-antes-de-vencer}") Duration antesDeVencer,
+            @Value("${aportaya.reclamos.tope-por-corrida}") int topePorCorrida) {
         this.datos = datos;
         this.tareas = tareas;
         this.gobierno = gobierno;
         this.reloj = reloj;
         this.antesDeVencer = antesDeVencer;
+        this.topePorCorrida = topePorCorrida;
     }
 
     @Transactional
     public Cuentas correr(ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            for (var id : tareas.avisarVencidas(dsl, ahora, TOPE)) {
+            for (var id : tareas.avisarVencidas(dsl, ahora, topePorCorrida)) {
                 gobierno.abrirHallazgo(
                         dsl,
                         "TAR-" + id.toString().substring(0, 8),

@@ -16,8 +16,8 @@ import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Limite;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Tarea;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Limite;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -57,8 +57,8 @@ class TareasDeReclamoWebTest {
     @MockitoBean
     private CU52ResponderReclamo respuestas;
 
-    private static Tarea tarea(UUID rechazo) {
-        return new Tarea(
+    private static TareaAbierta tarea(UUID rechazo) {
+        return new TareaAbierta(
                 ID,
                 ID,
                 "REC-1",

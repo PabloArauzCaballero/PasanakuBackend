@@ -1,10 +1,10 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.TareaAbierta;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Desde;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Limite;
 import bo.aportaya.cumplimiento.infraestructura.BandejaDeReclamosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Desde;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Limite;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Tarea;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -51,7 +51,11 @@ public class AtenderTareasDeReclamo {
             var leidas = tareas.abiertas(dsl, reclamoId, desde, limite + 1);
             var items = leidas.stream().limit(limite).toList();
             reclamos.titularesDe(
-                            dsl, items.stream().map(Tarea::reclamoId).distinct().toList())
+                            dsl,
+                            items.stream()
+                                    .map(TareaAbierta::reclamoId)
+                                    .distinct()
+                                    .toList())
                     .forEach(titular -> RastroDeLectura.registrar(
                             dsl,
                             ctx.usuarioId(),
@@ -66,7 +70,7 @@ public class AtenderTareasDeReclamo {
 
     /** Dos a la vez: la toma una. Volver a tomar la propia responde lo mismo. */
     @Transactional
-    public Tarea tomar(UUID tareaId, ContextoSesion ctx) {
+    public TareaAbierta tomar(UUID tareaId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             boolean tomada =
                     tareas.tomar(dsl, tareaId, ctx.usuarioId(), reloj.ahora().atOffset(ZoneOffset.UTC));
@@ -84,7 +88,7 @@ public class AtenderTareasDeReclamo {
 
     /** La cierra quien la tomo. Repetir la misma decision con la misma nota responde lo mismo. */
     @Transactional
-    public Tarea resolver(UUID tareaId, String decision, String nota, ContextoSesion ctx) {
+    public TareaAbierta resolver(UUID tareaId, String decision, String nota, ContextoSesion ctx) {
         String limpia = nota.strip();
         return datos.conContexto(ctx, dsl -> {
             boolean resuelta = limpia.length() >= NOTA_MINIMA
@@ -120,7 +124,7 @@ public class AtenderTareasDeReclamo {
         return new ErrorDeNegocio(CodigoError.de(52, 12), "Esa tarea no existe.");
     }
 
-    private static void exigirPropia(Tarea tarea, UUID quien) {
+    private static void exigirPropia(TareaAbierta tarea, UUID quien) {
         if (quien.equals(tarea.rechazadaPor())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(52, 14),
@@ -134,11 +138,11 @@ public class AtenderTareasDeReclamo {
         }
     }
 
-    private static void exigirSinResolver(Tarea tarea) {
+    private static void exigirSinResolver(TareaAbierta tarea) {
         if ("RESUELTA".equals(tarea.estado())) {
             throw new ErrorDeNegocio(CodigoError.de(52, 13), "Esa tarea ya esta resuelta.");
         }
     }
 
-    public record Pagina(List<Tarea> items, boolean hayMas) {}
+    public record Pagina(List<TareaAbierta> items, boolean hayMas) {}
 }

@@ -84,6 +84,7 @@ aportaya:
     dias-habiles-de-tarea: 2
     # VALOR DE PRUEBA: con cuanta anticipacion se avisa que un reclamo sin contestar esta por vencer.
     aviso-antes-de-vencer: P1D
+    tope-por-corrida: 200
     cron-de-vigilancia: "0 */15 * * * *"
   continuidad:
     dias-para-regularizar: 30

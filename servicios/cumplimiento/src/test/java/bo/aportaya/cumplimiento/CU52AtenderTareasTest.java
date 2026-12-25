@@ -7,13 +7,13 @@ import bo.aportaya.cumplimiento.aplicacion.AtenderTareasDeReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo.EntradaReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo.EntradaRespuesta;
 import bo.aportaya.cumplimiento.aplicacion.EscalarTareasVencidas;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Desde;
 import bo.aportaya.cumplimiento.infraestructura.BandejaDeReclamosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.TareaDeReclamoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.TareaDeReclamoRepositorio.Nueva;
 import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Desde;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Tarea;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,12 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
         rechazo = fixtura.usuario();
         ana = fixtura.usuario();
         beto = fixtura.usuario();
+    }
+
+    /** Otras pruebas borran reclamos: una tarea que quede apuntando a uno se lo impide. */
+    @AfterEach
+    void limpiar() {
+        dslFixtura.execute("DELETE FROM cumplimiento.tarea_de_reclamo");
     }
 
     private static ContextoSesion como(UUID quien) {
@@ -98,11 +105,11 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
         return tarea(reclamo(), OffsetDateTime.now().plusDays(2));
     }
 
-    private Tarea tomar(UUID id, UUID quien) {
+    private TareaAbierta tomar(UUID id, UUID quien) {
         return transaccion.execute(t -> atender.tomar(id, como(quien)));
     }
 
-    private Tarea resolver(UUID id, String nota, UUID quien) {
+    private TareaAbierta resolver(UUID id, String nota, UUID quien) {
         return transaccion.execute(t -> atender.resolver(id, "NO_CORRESPONDE", nota, como(quien)));
     }
 
@@ -231,7 +238,7 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
         var id = tarea(reclamo(), OffsetDateTime.now().minusMinutes(1));
         var enPlazo = tarea();
         var escalar = new EscalarTareasVencidas(
-                new Datos(dsl), repositorio, new GobiernoRepositorio(), Reloj.delSistema(), Duration.ofDays(30));
+                new Datos(dsl), repositorio, new GobiernoRepositorio(), Reloj.delSistema(), Duration.ofDays(30), 200);
         var cuentas = transaccion.execute(t -> escalar.correr(sistema()));
         assertThat(cuentas.tareasVencidas()).isPositive();
         // Los dos reclamos vencen en cinco dias habiles: con treinta de anticipacion, ya cuentan.

@@ -1,9 +1,9 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.AtenderTareasDeReclamo.Pagina;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Desde;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Limite;
-import bo.aportaya.cumplimiento.infraestructura.TareasAbiertasRepositorio.Tarea;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Desde;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Limite;
 import bo.aportaya.cumplimiento.web.generado.modelo.LimiteDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeTareasDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.TareaDeReclamo;
@@ -36,7 +36,7 @@ final class MapeoDeTareas {
         return salida;
     }
 
-    static TareaDeReclamo tarea(Tarea t, UUID quien) {
+    static TareaDeReclamo tarea(TareaAbierta t, UUID quien) {
         var r = new TareaDeReclamo();
         r.setTareaId(t.id());
         r.setReclamoId(t.reclamoId());

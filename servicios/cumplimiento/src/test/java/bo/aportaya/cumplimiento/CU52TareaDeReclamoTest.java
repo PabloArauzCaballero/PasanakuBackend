@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,12 @@ class CU52TareaDeReclamoTest extends BaseDeCumplimiento {
                 new TareaDeReclamoRepositorio(),
                 fecha -> fecha.getDayOfWeek() == DayOfWeek.SATURDAY || fecha.getDayOfWeek() == DayOfWeek.SUNDAY,
                 2);
+    }
+
+    /** Otras pruebas borran reclamos: una tarea que quede apuntando a uno se lo impide. */
+    @AfterEach
+    void limpiar() {
+        dslFixtura.execute("DELETE FROM cumplimiento.tarea_de_reclamo");
     }
 
     private static ContextoSesion como(UUID quien, String rol) {

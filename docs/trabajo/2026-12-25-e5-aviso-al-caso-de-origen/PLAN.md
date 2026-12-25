@@ -48,8 +48,8 @@ fecha límite, urgente si a la persona ya se le contestó.
 | H1.S1.M1 | `tarifas` emite `devolucion_comision_rechazada` por outbox, solo con reclamo | identificadores y si la retiró quien la pidió; sin importe ni datos de la persona | integración + pacto → PASS | HECHO |
 | H1.S1.M2 | Tabla `tarea_de_reclamo` | única por devolución; tomada y resuelta con quién y cuándo | base nueva y evolucionada iguales | HECHO |
 | H1.S1.M3 | `cumplimiento` consume y crea la tarea | el mismo mensaje dos veces deja una; reclamo inexistente alarma; si se responde después del rechazo, pasa a urgente | integración → PASS | HECHO |
-| H1.S1.M4 | Listar, tomar y resolver | dos personas a la vez: la toma una; sin permiso 403 | integración + web → PASS | TODO |
-| H1.S1.M5 | Alarma si vence sin que nadie la tome | métrica y aviso una vez por tarea | integración → PASS | TODO |
+| H1.S1.M4 | Listar, tomar y resolver | dos personas a la vez: la toma una; sin permiso 403 | integración + web → PASS | HECHO |
+| H1.S1.M5 | Alarma si vence sin que nadie la tome | métrica y aviso una vez por tarea | integración → PASS | HECHO |
 
 ### H1.S2 — Pantalla
 **CA:** quien atiende reclamos la ve primero, con la fecha límite. **DoD:** unitarias, axe, E2E y capturas. **Estado:** TODO

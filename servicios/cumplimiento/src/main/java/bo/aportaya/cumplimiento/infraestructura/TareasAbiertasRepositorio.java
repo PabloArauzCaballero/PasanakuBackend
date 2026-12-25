@@ -1,5 +1,9 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.TareaAbierta;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Cuentas;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Desde;
+import bo.aportaya.cumplimiento.dominio.TareaAbierta.Limite;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +37,7 @@ public class TareasAbiertasRepositorio {
              ORDER BY r.fecha_respuesta IS NULL, t.vence_en, t.id
              LIMIT ?""";
 
-    public List<Tarea> abiertas(DSLContext dsl, UUID reclamoId, Desde desde, int limite) {
+    public List<TareaAbierta> abiertas(DSLContext dsl, UUID reclamoId, Desde desde, int limite) {
         Boolean urgente = desde == null ? null : desde.urgente();
         return dsl.fetch(
                         ABIERTAS,
@@ -47,7 +51,7 @@ public class TareasAbiertasRepositorio {
                 .map(TareasAbiertasRepositorio::tarea);
     }
 
-    public Optional<Tarea> porId(DSLContext dsl, UUID id) {
+    public Optional<TareaAbierta> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(TAREA + " WHERE t.id = ?::uuid", id).map(TareasAbiertasRepositorio::tarea);
     }
 
@@ -135,8 +139,8 @@ public class TareasAbiertasRepositorio {
                         f.get("abierto", Boolean.class)));
     }
 
-    private static Tarea tarea(Record f) {
-        return new Tarea(
+    private static TareaAbierta tarea(Record f) {
+        return new TareaAbierta(
                 f.get("id", UUID.class),
                 f.get("reclamo_id", UUID.class),
                 f.get("codigo", String.class),
@@ -153,28 +157,4 @@ public class TareasAbiertasRepositorio {
                 f.get("nota", String.class),
                 f.get("urgente", Boolean.class));
     }
-
-    public record Tarea(
-            UUID id,
-            UUID reclamoId,
-            String codigo,
-            UUID devolucionId,
-            String motivo,
-            boolean retirada,
-            UUID rechazadaPor,
-            OffsetDateTime rechazadaEn,
-            OffsetDateTime venceEn,
-            String estado,
-            UUID tomadaPor,
-            OffsetDateTime tomadaEn,
-            String decision,
-            String nota,
-            boolean urgente) {}
-
-    /** El cursor: la ultima fila leida, en el orden de la lista. */
-    public record Desde(boolean urgente, OffsetDateTime venceEn, UUID id) {}
-
-    public record Cuentas(int tareasVencidas, int reclamosPorVencer) {}
-
-    public record Limite(UUID reclamoId, OffsetDateTime limiteVigente, boolean abierto) {}
 }
