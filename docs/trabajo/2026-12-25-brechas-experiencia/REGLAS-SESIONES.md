@@ -270,6 +270,12 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 122 | PRODUCCIÓN | El pedido de cierre de billetera se ejecuta con dos personas y repitiendo los controles (TEST: la app dice que lo revisa una persona) | E17 |
 | 123 | PRODUCCIÓN | La recarga real se confirma con el proveedor, también tarde, y se concilia cada día | E6 |
 | 124 | TEST | Los oyentes nuevos procesan lo publicado antes de su primer arranque, sin repetir efectos | E6 |
+| 125 | PRODUCCIÓN | El control de listas cubre a las personas, en el alta y cuando cambia una lista, con dos personas de Cumplimiento; el documento se compara normalizado | E18 |
+| 126 | TEST | Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar; «Mis compras» conserva título e imagen del momento de la compra | E16 |
+| 127 | TEST | Subir archivos comprueba permiso y peso antes de leer y mantiene acotada la memoria en todos los servicios | E9 |
+| 128 | PRODUCCIÓN | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses (provisorio) | E5, E7 |
+| 129 | TEST | Dar de alta un proveedor de pagos responde bien por la entrada pública, y ningún contrato combina largo máximo con un formato que la validación no admite | E13 |
+| 130 | PRODUCCIÓN | La base también limita qué retenciones puede liberar la titular | D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
