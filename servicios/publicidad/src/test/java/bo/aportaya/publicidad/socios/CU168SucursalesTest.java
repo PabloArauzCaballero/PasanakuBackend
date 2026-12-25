@@ -199,7 +199,7 @@ class CU168SucursalesTest extends BaseDeSocios {
                 socio,
                 paquete);
         cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
-        esperar(409, "AP-CU165-05", () -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)));
+        esperar(409, "AP-CU175-05", () -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)));
     }
 
     @Test

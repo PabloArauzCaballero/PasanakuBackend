@@ -59,7 +59,7 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
     title: 'Socios comerciales · AportaYa',
   },
-  // E7 (CU-143, CU-165): van ANTES de `:socioId`, que si no se las lleva.
+  // E7 (CU-143, CU-175): van ANTES de `:socioId`, que si no se las lleva.
   {
     path: 'socios/nuevo',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],

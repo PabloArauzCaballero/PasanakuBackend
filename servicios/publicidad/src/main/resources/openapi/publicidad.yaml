@@ -123,7 +123,7 @@ info:
     telefono con `latitud`/`longitud` de la sucursal.
 
 
-    3.0.0 (2026-12-25) · E7 · KYP del negocio, paquetes y subusuarios (CU-143, CU-145, CU-165). INCOMPATIBLE en un punto:
+    3.0.0 (2026-12-25) · E7 · KYP del negocio, paquetes y subusuarios (CU-143, CU-145, CU-175). INCOMPATIBLE en un punto:
     `cambiarRolDeUsuarioDelSocio` exige `version` (RFC 9110 13.1.1: sin ella, la ultima edicion pisaba a la otra en
     silencio); una version vieja responde 409. Sin periodo de convivencia, por la misma decision de 2.0.0 (DEV, el unico
     consumidor es el portal). El resto es aditivo: editar los datos del expediente, beneficiarios finales, envio a
@@ -1364,13 +1364,13 @@ paths:
   #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
   #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   #
-  # CU-165 · Definir los paquetes y habilitarle uno a un negocio (E7)
-  #   AP-CU165-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado
-  #   AP-CU165-02  VERSION_DESACTUALIZADA         · otra persona cambio el paquete mientras se editaba
-  #   AP-CU165-03  CODIGO_REPETIDO                · ya hay un paquete con ese codigo
-  #   AP-CU165-04  SOCIO_NO_APROBADO              · solo se habilita con el expediente aprobado (R-PUB-31)
-  #   AP-CU165-05  TOPE_ALCANZADO                 · el paquete no admite mas productos o sucursales (R-PUB-32)
-  #   AP-CU165-06  NO_INCLUIDO                    · el paquete no incluye esa capacidad o categoria (R-PUB-32)
+  # CU-175 · Definir los paquetes y habilitarle uno a un negocio (E7)
+  #   AP-CU175-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado
+  #   AP-CU175-02  VERSION_DESACTUALIZADA         · otra persona cambio el paquete mientras se editaba
+  #   AP-CU175-03  CODIGO_REPETIDO                · ya hay un paquete con ese codigo
+  #   AP-CU175-04  SOCIO_NO_APROBADO              · solo se habilita con el expediente aprobado (R-PUB-31)
+  #   AP-CU175-05  TOPE_ALCANZADO                 · el paquete no admite mas productos o sucursales (R-PUB-32)
+  #   AP-CU175-06  NO_INCLUIDO                    · el paquete no incluye esa capacidad o categoria (R-PUB-32)
   #
   # CU-146 · Editar el perfil del socio
   #   AP-CU146-01  CAMPO_PROTEGIDO                · NIT, razon social, matricula, domicilio legal o representante legal
@@ -1758,7 +1758,7 @@ paths:
 
   /socios/paquetes:
     get:
-      operationId: listarPaquetesDeSocio         # CU-165 (3.0.0)
+      operationId: listarPaquetesDeSocio         # CU-175 (3.0.0)
       summary: Los paquetes definidos, activos primero
       responses:
         '200':
@@ -1769,7 +1769,7 @@ paths:
         '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: Sin sesion }
     post:
-      operationId: crearPaqueteDeSocio         # CU-165 (3.0.0)
+      operationId: crearPaqueteDeSocio         # CU-175 (3.0.0)
       summary: Define un paquete nuevo
       description: >-
         El precio no forma parte del contrato: es una decision de negocio pendiente.
@@ -1787,12 +1787,12 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Paquete' }
         '409':
-          description: AP-CU165-03 CODIGO_REPETIDO
+          description: AP-CU175-03 CODIGO_REPETIDO
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
-          description: AP-CU165-06 NO_INCLUIDO · una categoria no existe
+          description: AP-CU175-06 NO_INCLUIDO · una categoria no existe
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1801,7 +1801,7 @@ paths:
 
   /socios/paquetes/{paqueteId}:
     patch:
-      operationId: editarPaqueteDeSocio         # CU-165 (3.0.0)
+      operationId: editarPaqueteDeSocio         # CU-175 (3.0.0)
       summary: Cambia un paquete; rige al instante para los negocios que lo tienen
       description: >-
         Bajar un tope no borra lo que ya existe, impide sumar. Un paquete RETIRADO no se habilita a nadie mas.
@@ -1825,7 +1825,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
-          description: AP-CU165-02 VERSION_DESACTUALIZADA
+          description: AP-CU175-02 VERSION_DESACTUALIZADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1839,7 +1839,7 @@ paths:
 
   /socios/{socioId}/paquete:
     get:
-      operationId: verPaqueteDelSocio         # CU-165 (3.0.0)
+      operationId: verPaqueteDelSocio         # CU-175 (3.0.0)
       summary: El paquete vigente del negocio, sus topes y cuanto lleva usado
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -1857,7 +1857,7 @@ paths:
         '403': { description: Sin permiso }
         '401': { description: Sin sesion }
     put:
-      operationId: habilitarPaqueteAlSocio         # CU-165 (3.0.0)
+      operationId: habilitarPaqueteAlSocio         # CU-175 (3.0.0)
       summary: Le habilita un paquete al negocio aprobado
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -1879,7 +1879,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
-          description: AP-CU165-01 PAQUETE_NO_DISPONIBLE · AP-CU165-04 SOCIO_NO_APROBADO
+          description: AP-CU175-01 PAQUETE_NO_DISPONIBLE · AP-CU175-04 SOCIO_NO_APROBADO
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -3967,10 +3967,10 @@ components:
     EntradaDecisionDeExpediente:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
-        version: { type: [integer, 'null'], minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }
+        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
         motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
     ErrorDeCelda:
       type: object

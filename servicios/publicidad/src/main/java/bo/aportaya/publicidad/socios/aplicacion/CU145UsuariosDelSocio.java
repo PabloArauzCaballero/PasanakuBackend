@@ -96,13 +96,20 @@ public class CU145UsuariosDelSocio {
                     return existente.get(); // la misma operacion
                 }
                 if (existente.get().activo() && existente.get().rol() != null) {
-                    throw ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
+                    throw yaEsUsuaria();
                 }
                 apoyo.exigirCupo(dsl, socioId);
-                usuarios.reactivar(dsl, socioId, usuarioId, acceso);
+                if (usuarios.reactivar(dsl, socioId, usuarioId, acceso) != 1) {
+                    throw yaEsUsuaria(); // otra persona la invito en este mismo momento, con el acceso que ella eligio
+                }
             } else {
                 apoyo.exigirCupo(dsl, socioId);
-                usuarios.vincular(dsl, id, socioId, usuarioId, acceso, ctx.usuarioId(), apoyo.ahora());
+                if (usuarios.vincular(dsl, id, socioId, usuarioId, acceso, ctx.usuarioId(), apoyo.ahora()) != 1) {
+                    return usuarios.porId(dsl, id)
+                            .filter(x -> x.usuarioId().equals(usuarioId)
+                                    && x.socioId().equals(socioId))
+                            .orElseThrow(CU145UsuariosDelSocio::yaEsUsuaria);
+                }
             }
             VinculoDelSocio nuevo = usuarios.deUsuario(dsl, socioId, usuarioId).orElseThrow();
             usuarios.fijarAcceso(dsl, nuevo.id(), acceso, ctx.usuarioId(), apoyo.ahora());
@@ -176,6 +183,10 @@ public class CU145UsuariosDelSocio {
             return null;
         });
         return apoyo.conPersona(v, Optional.of(true), ctx);
+    }
+
+    private static ErrorDeSocio yaEsUsuaria() {
+        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
     }
 
     public List<MiSocio> misSocios(ContextoSesion ctx) {

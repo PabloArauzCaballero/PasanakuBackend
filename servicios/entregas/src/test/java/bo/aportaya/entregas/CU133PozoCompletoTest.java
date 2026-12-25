@@ -31,7 +31,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
 
         assertThat(salida.estadoDelFondeo()).isEqualTo("FONDEADO");
         assertThat(salida.cifras().pendiente()).isEqualTo(bob("0.00"));
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT estado, monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?",
                 salida.entregaId());
         assertThat(fila.get(0, String.class)).isEqualTo("PROGRAMADA");
@@ -52,7 +52,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         assertThat(salida.estadoDelFondeo()).isEqualTo("CON_PENDIENTE");
         // Cuadre desde la fuente: pozo = confirmado + mutual + faltante; faltante = pendiente (la empresa no cubre
         // nada).
-        var f = dsl.fetchOne(
+        var f = dslFixtura.fetchOne(
                 """
                 SELECT monto_pozo, monto_confirmado, monto_cubierto_mutual, monto_faltante,
                        monto_pendiente, estado
@@ -129,12 +129,13 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
 
         assertThat(salida.estadoDelFondeo()).isEqualTo("CON_PENDIENTE");
         assertThat(salida.cifras().pendiente()).isEqualTo(bob("1000.00"));
-        assertThat(dsl.fetchOne("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId())
                         .get(0, String.class))
                 .isEqualTo("BLOQUEADA_POR_FONDO_INCOMPLETO");
         assertThat(numero("SELECT monto_bolsa_bruto FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId()))
                 .isEqualByComparingTo("6000.00");
-        var inc = dsl.fetchOne(
+        var inc = dslFixtura.fetchOne(
                 "SELECT count(*)::int, min(severidad), min(estado) FROM entregas.incidencia_entrega WHERE entrega_id = ? AND tipo = 'FONDO_INCOMPLETO'",
                 salida.entregaId());
         assertThat(inc.get(0, Integer.class)).isEqualTo(1);
@@ -165,10 +166,12 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         assertThat(completada.entregaId()).isEqualTo(bloqueada.entregaId());
         assertThat(completada.fondeoId()).isEqualTo(bloqueada.fondeoId());
         assertThat(completada.estadoDelFondeo()).isEqualTo("FONDEADO");
-        assertThat(dsl.fetchOne("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", completada.entregaId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", completada.entregaId())
                         .get(0, String.class))
                 .isEqualTo("PROGRAMADA");
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT estado FROM entregas.incidencia_entrega WHERE entrega_id = ? AND tipo = 'FONDO_INCOMPLETO'",
                                 completada.entregaId())
                         .get(0, String.class))

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.TreeSet;
 import java.util.UUID;
 
-/** CU-165 · los paquetes, del contrato al dominio y de vuelta. */
+/** CU-175 · los paquetes, del contrato al dominio y de vuelta. */
 public final class MapeoDePaquetes {
 
     private MapeoDePaquetes() {}

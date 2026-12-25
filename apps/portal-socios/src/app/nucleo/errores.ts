@@ -65,7 +65,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU167-04': 'Hubo demasiados intentos con ese código. Pedile al cliente que genere uno nuevo en su app.',
   'AP-CU167-05': 'No podemos comprobar códigos en este momento. No entregues el producto todavía y probá de nuevo en unos minutos.',
   'AP-CU167-06': 'Tu rol no puede confirmar entregas. Pedíselo a alguien de Ventas o de Administración.',
-  'AP-CU165-05': 'Tu paquete no admite más. Cerrar algo no libera el lugar: pedinos cambiar de paquete.',
+  'AP-CU175-05': 'Tu paquete no admite más. Cerrar algo no libera el lugar: pedinos cambiar de paquete.',
   'AP-CU168-01': 'No tenés permiso para crear o cambiar sucursales. Pedíselo a quien administra el negocio.',
   'AP-CU168-02': 'Revisá el horario: hay tramos que se pisan o que cierran antes de abrir.',
   'AP-CU168-03': 'Ya tenés una sucursal con ese nombre. Usá otro para que el cliente no se confunda.',

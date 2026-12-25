@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 43 / 46 — 93.5 %.**
+> **AVANCE: 50 / 53 — 94,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -41,6 +41,12 @@
 | H7.S1.M1 a M4 | Permisos por acción y sucursal en ventas, entregas, sucursales, productos y fotos | `integrationTest` completo | PASS |
 | H7.S1.M5 | El portal decide por permisos | `yarn test`, `playwright test` | PASS |
 | H6.S1.M15 | Métrica `aportaya.publicidad.compras.trabadas` para la alarma de Operaciones | `--tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M1 y M2 | WebP imposible o animado y bomba por ZIP, rechazados en el acto | `test --tests '*MedidasDeImagen*' --tests '*PlanillaHostil*'` | PASS |
+| H8.S1.M3 | Dos invitaciones a la vez: queda el acceso de una sola | `--tests '*CU145EdicionDeAcceso*'` | PASS, 6 vueltas |
+| H8.S1.M4 | Aprobar un expediente exige la versión mirada, documentos incluidos | `--tests '*CU143Documentos*'` | PASS |
+| H8.S1.M5 | Reseñas y sugerencias piden su permiso también por las rutas viejas | `--tests '*CU141CU142ActorAjeno*'` | PASS |
+| H8.S1.M6 | Rama de T1 integrada; identidad y publicidad se prueban con su rol real | `verificar_rol_real.py` | PASS |
+| H8.S1.M7 | CU-165 pasó a CU-175 | `verificar_boveda.py` | PASS |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
@@ -62,10 +68,10 @@
 ```text
 $ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
 BUILD SUCCESSFUL in 3m 33s
-integrationTest tests 332 fallos 0 omitidos 0
-test tests 124 fallos 0 omitidos 0
+integrationTest tests 344 fallos 0 omitidos 0
+test tests 126 fallos 0 omitidos 0
 testBarrido tests 2 fallos 0 omitidos 0
-webTest tests 178 fallos 0 omitidos 0
+webTest tests 179 fallos 0 omitidos 0
 verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
 
@@ -150,9 +156,10 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - **F10 · de E5**: las fotos del chat no cargan en un entorno desplegado, porque su enlace apunta a una dirección interna.
 - El backoffice muestra la clave del objeto al moderar. Ya existe `GET /publicidad/piezas-creativas/{id}/contenido` para mostrar la foto.
 - La alarma sobre `aportaya.publicidad.compras.trabadas` todavía no está conectada: es de E6.
-- `docs/trabajo/2026-12-25-e7-kyp-proveedores/` viaja en esta rama sin su `REPORTE.md`, que tiene que escribir E7.
+- El reporte de E7 se tomó de su rama en 03f8d5450 y describe su rama completa; parte de lo que cuenta entra en su PR siguiente.
 - Una compra que nunca supo si su saldo se apartó conserva su unidad hasta 8 días. Cerrarla antes exige que núcleo deje consultar una retención por compra; hoy no existe esa operación.
-- Las rutas viejas de reseñas y sugerencias (CU-141, CU-142) dejan actuar a cualquier representante, sin mirar su permiso. Es del modelo de E7: se le informa.
+- `designarRepresentante` no pide la versión: si dos personas designan a la vez, queda la última. Quien aprueba se entera, porque la versión cambia (P2 de R4).
+- **Orden con E1**: si esta rama llega a un entorno antes que el núcleo de E1, comprar falla. Núcleo rechaza los campos que no conoce, y `confirmacionDeCompra` es nuevo.
 - WebP no se decodifica (Java no trae decodificador): solo se verifican sus medidas y su estructura.
 - El CI va a mostrar en rojo el escaneo de Trivy de las imágenes Java: es externo y ya conocido.
 - Si núcleo sigue caído hasta que vence la retención, una entrega confirmada puede terminar liberada al cliente.

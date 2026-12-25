@@ -130,7 +130,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU165-01",
+        "codigo": "AP-CU175-01",
         "mensaje": "Paquete no disponible",
         "detalle": {},
         "trazaId": "traza-habilitarPaqueteAlSocio-rechazo"

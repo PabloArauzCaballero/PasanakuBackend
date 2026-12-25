@@ -45,7 +45,7 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
         var ctx = portal(admin);
         rechaza(404, "AP-VAL-05", () -> cu145.listar(ajeno, ctx, false, "10.0.0.8"));
         rechaza(404, "AP-VAL-05", () -> cu150.ver(ajeno, null, null, ctx));
-        rechaza(404, "AP-VAL-05", () -> cu165.ver(ajeno, ctx, false));
+        rechaza(404, "AP-VAL-05", () -> cu175.ver(ajeno, ctx, false));
         rechaza(404, "AP-VAL-05", () -> invitar(ajeno, admin, rol("ADMIN")));
         // El vinculo ajeno pedido por la ruta del negocio PROPIO: tampoco existe.
         UUID rep = vinculo(ajeno, victima);

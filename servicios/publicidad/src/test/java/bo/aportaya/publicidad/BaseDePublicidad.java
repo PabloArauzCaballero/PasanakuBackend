@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;

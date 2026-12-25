@@ -1,0 +1,11 @@
+### aportes: 348 pruebas, 0 fallos
+### grupos: 418 pruebas, 0 fallos
+### entregas: 264 pruebas, 0 fallos
+### garantia: 209 pruebas, 0 fallos
+### kyc: 75 pruebas, 0 fallos
+### inversiones: 157 pruebas, 0 fallos
+### transparencia: 204 pruebas, 0 fallos
+### organizador: 60 pruebas, 0 fallos
+### cumplimiento: 423 pruebas, 0 fallos
+### erp: 127 pruebas, 0 fallos
+### auditoria: 113 pruebas, 0 fallos

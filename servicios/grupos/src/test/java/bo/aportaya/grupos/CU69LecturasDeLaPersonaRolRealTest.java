@@ -1,0 +1,111 @@
+package bo.aportaya.grupos;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.ConsultarMisLimites;
+import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
+import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** ADR-093 · lo que una persona consulta de sus grupos, con {@code svc_grupos}: lo propio se ve y lo ajeno no. */
+class CU69LecturasDeLaPersonaRolRealTest extends BaseDeCU60 {
+
+    private UUID grupo;
+    private UUID periodo;
+    private UUID miParticipante;
+    private UUID yo;
+    private UUID companero;
+    private UUID ajena;
+    private Consultas consultas;
+
+    @BeforeEach
+    void escenario() {
+        grupo = fixtura.grupoConformado(3);
+        List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
+        miParticipante = participantes.get(0);
+        yo = usuarioDe(miParticipante);
+        companero = usuarioDe(participantes.get(1));
+        ajena = fixtura.usuario();
+        periodo = fixtura.periodo(grupo, 1, new BigDecimal("1500.00"));
+        dslFixtura.execute("UPDATE grupos.participante SET es_organizador = true WHERE id = ?", miParticipante);
+        consultas = new Consultas(new Datos(dsl), new ConsultasRepositorio(), new CalendarioDeAportesRepositorio());
+    }
+
+    private static UUID usuarioDe(UUID participante) {
+        return dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
+                .get(0, UUID.class);
+    }
+
+    private static ContextoSesion sesion(UUID persona) {
+        return ContextoSesion.de(
+                persona, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    private static <T> T en(Supplier<T> consulta) {
+        return transaccion.execute(t -> consulta.get());
+    }
+
+    @Test
+    @DisplayName("rls · mis participaciones: cada persona ve las suyas; quien no participa no ve ninguna")
+    void misParticipaciones() {
+        assertThat(en(() -> consultas.participacionesDe(sesion(yo))))
+                .extracting(Consultas.Participacion::participanteId)
+                .containsExactly(miParticipante);
+        assertThat(en(() -> consultas.participacionesDe(sesion(ajena)))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rls · mis limites: cuentan mis grupos, no los de otra persona")
+    void misLimites() {
+        var limites = new ConsultarMisLimites(new Datos(dsl), new EmparejamientoRepositorio(3), null);
+
+        assertThat(en(() -> limites.consultar(sesion(yo))).organizados()).isEqualTo(1);
+        assertThat(en(() -> limites.consultar(sesion(companero))).participaciones())
+                .isEqualTo(1);
+        assertThat(en(() -> limites.consultar(sesion(ajena))).participaciones()).isZero();
+    }
+
+    @Test
+    @DisplayName("rls · admisibilidad de un pago: es mio solo con mi sesion, y a otra persona no se le da el rotulo")
+    void admisibilidadDeUnPago() {
+        var mia = en(() -> consultas.admisibilidadDePago(miParticipante, periodo, sesion(yo)));
+        assertThat(mia.esDelUsuario()).isTrue();
+        assertThat(mia.rotulo()).isPresent();
+
+        var deOtra = en(() -> consultas.admisibilidadDePago(miParticipante, periodo, sesion(companero)));
+        assertThat(deOtra.esDelUsuario()).isFalse();
+        assertThat(deOtra.rotulo()).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "rls · administrar el grupo: si para quien lo organiza, no para un companero ni para alguien de afuera")
+    void administrarElGrupo() {
+        assertThat(en(() -> consultas.administraElGrupo(grupo, sesion(yo)))).isTrue();
+        assertThat(en(() -> consultas.administraElGrupo(grupo, sesion(companero))))
+                .isFalse();
+        assertThat(en(() -> consultas.administraElGrupo(grupo, sesion(ajena)))).isFalse();
+    }
+
+    @Test
+    @DisplayName("rls · compartir grupo: si entre dos integrantes; quien no es del grupo no se entera")
+    void compartirGrupo() {
+        var detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+
+        assertThat(en(() -> detalle.comparten(grupo, companero, sesion(yo)))).isTrue();
+        assertThat(en(() -> detalle.comparten(grupo, yo, sesion(ajena)))).isFalse();
+    }
+}

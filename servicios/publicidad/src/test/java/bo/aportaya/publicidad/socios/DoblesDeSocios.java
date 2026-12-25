@@ -113,6 +113,8 @@ final class DoblesDeSocios {
         final List<UUID> revocados = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean caida;
         String rechazo;
+        /** Corre justo antes de contestar una invitacion: para que dos lleguen juntas a la segunda mitad. */
+        volatile Runnable antesDeContestar = () -> {};
 
         Accesos(Identidad kyc) {
             this.kyc = kyc;
@@ -139,6 +141,7 @@ final class DoblesDeSocios {
             if (enviada) {
                 correosEnviados.add(clave);
             }
+            antesDeContestar.run();
             return Invitacion.hecha(u, enviada);
         }
 

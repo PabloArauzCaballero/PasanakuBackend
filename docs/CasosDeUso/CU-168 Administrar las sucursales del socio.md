@@ -38,7 +38,7 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 | 1a | Un tramo cierra antes de abrir, o dos tramos del mismo día se pisan | 422 `AP-CU168-02`, con el tramo |
 | 1b | Ya tiene una sucursal con ese nombre | 409 `AP-CU168-03` |
 | 1c | Ya tiene 100 sucursales | 422 `AP-CU168-04` |
-| 1e | Llegó al máximo de su paquete | 409 `AP-CU165-05`, con el tope |
+| 1e | Llegó al máximo de su paquete | 409 `AP-CU175-05`, con el tope |
 | 1f | Quien crea está limitado a unas sucursales | 403 `AP-CU168-01`: solo edita las suyas |
 | 1d | La misma clave repetida | La misma sucursal, sin otra fila |
 | 2a | `VENTAS` o `ATENCION` intentan crear o editar | 403 `AP-CU168-01` |

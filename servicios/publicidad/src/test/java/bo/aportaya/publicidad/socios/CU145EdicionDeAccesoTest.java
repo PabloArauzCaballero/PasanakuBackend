@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.EstadoDeAcceso;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
@@ -184,5 +185,64 @@ class CU145EdicionDeAccesoTest extends BaseDePermisos {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", sinOrigen))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: dos personas invitan a la vez a la misma, nueva o revocada: queda el acceso de una sola y la otra recibe 409")
+    void invitarALaVez() throws Exception {
+        for (int vuelta = 0; vuelta < 6; vuelta++) {
+            UUID socio = socioActivoConProducto();
+            UUID a = vinculado(socio, "ADMIN");
+            UUID b = vinculado(socio, "ADMIN");
+            UUID persona = usuario();
+            accesos.porCorreo.put("repetida@ejemplo.bo", persona);
+            var juntas = new java.util.concurrent.CyclicBarrier(2);
+            accesos.antesDeContestar = () -> {
+                try {
+                    juntas.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            };
+            if (vuelta % 2 == 0) {
+                fixtura.execute(
+                        "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por) VALUES (?, ?, 'REVOCADO', 'VENTAS', ?)",
+                        socio,
+                        persona,
+                        a);
+            }
+            var largada = new CountDownLatch(1);
+            var hilos = Executors.newFixedThreadPool(2);
+            var una = hilos.submit(() -> intentar(largada, socio, a, aMedida(PermisoDelSocio.PRODUCTOS_VER)));
+            var otra = hilos.submit(() -> intentar(largada, socio, b, rol("ADMIN")));
+            largada.countDown();
+            String deA = una.get();
+            String deB = otra.get();
+            hilos.shutdown();
+            assertThat(List.of(deA, deB)).containsExactlyInAnyOrder("OK", "AP-CU145-01");
+            assertThat(uno(
+                            "SELECT rol FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ? AND usuario_id = ?",
+                            socio,
+                            persona))
+                    .isEqualTo("OK".equals(deA) ? "A_MEDIDA" : "ADMIN");
+        }
+    }
+
+    private String intentar(CountDownLatch largada, UUID socio, UUID quien, AsignacionDeAcceso acceso)
+            throws Exception {
+        largada.await();
+        try {
+            cu145.invitar(
+                    socio,
+                    new Invitado("repetida@ejemplo.bo", "Persona Prueba", null, null),
+                    acceso,
+                    UUID.randomUUID().toString(),
+                    portal(quien),
+                    false);
+            return "OK";
+        } catch (ErrorDeSocio e) {
+            return e.codigo();
+        }
     }
 }

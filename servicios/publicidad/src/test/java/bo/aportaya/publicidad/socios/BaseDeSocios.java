@@ -4,7 +4,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.publicidad.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
@@ -14,7 +14,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU150AnaliticaDelSocio;
-import bo.aportaya.publicidad.socios.aplicacion.CU165PaquetesDeSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
@@ -80,7 +80,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     CambiarAccesoDelUsuario cambios;
     CargarExpediente cargar;
     CribarExpediente cribar;
-    CU165PaquetesDeSocio cu165;
+    CU175PaquetesDeSocio cu175;
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
     CU150AnaliticaDelSocio cu150;
@@ -88,7 +88,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
 
     @BeforeAll
     static void armarBase() {
-        DataSource fuente = ComoElServicio.servicio();
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transacciones = new DataSourceTransactionManager(fuente);
@@ -130,7 +130,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
                 tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
-        cu165 = new CU165PaquetesDeSocio(tx, roles, paquetesRepo, new BitacoraDelSocio(), Reloj.delSistema());
+        cu175 = new CU175PaquetesDeSocio(tx, roles, paquetesRepo, new BitacoraDelSocio(), Reloj.delSistema());
         cu143 = new CU143AltaDeSocioConKyb(
                 tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
@@ -203,7 +203,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     }
 
     ExpedientesDeSocio.Vista resolver(UUID socio, String decision, String motivo, ContextoSesion ctx) {
-        return cu143.resolver(socio, decision, motivo, null, ctx);
+        return cu143.resolver(socio, decision, motivo, version(socio), ctx);
     }
 
     /** Un beneficiario final sintetico con el 100 %, declarado por ese operador. */
@@ -229,7 +229,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     }
 
     void habilitarGeneral(UUID socio) {
-        cu165.habilitar(socio, GENERAL, null, UUID.randomUUID().toString(), sesionDe(usuario()));
+        cu175.habilitar(socio, GENERAL, null, UUID.randomUUID().toString(), sesionDe(usuario()));
     }
 
     static boolean existe(UUID usuario) {

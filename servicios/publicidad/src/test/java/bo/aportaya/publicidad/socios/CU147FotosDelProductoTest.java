@@ -219,4 +219,14 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
                         producto))
                 .isEqualTo(9);
     }
+
+    @Test
+    @DisplayName("rls: el negocio lista las fotos de su producto y otro negocio recibe 404")
+    void listarSoloLasPropias() {
+        agregar(clave());
+        assertThat(fotos.listar(socio, producto, portal(ventas), false)).hasSize(2);
+        UUID ajeno = vinculado(socioActivoConProducto(), "ADMIN");
+        CU145PermisosDelUsuarioTest.rechaza(
+                404, "AP-VAL-05", () -> fotos.listar(socio, producto, portal(ajeno), false));
+    }
 }

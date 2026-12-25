@@ -25,8 +25,10 @@
 | C10 | **Subir un documento responde 400** siempre: el filtro de idempotencia lee el cuerpo entero para su huella y Tomcat ya no encuentra las partes del multipart | `FiltroDeIdempotenciaPersistida.java`; `evidencia/01-reproduccion.txt` paso 2 | Tampoco suben imágenes de producto ni catálogos (afecta a E3) |
 | C11 | **Designar representante responde 503** siempre: `consultarNivelKyc` exige el permiso `PARTICIPANTE`, que la cuenta de servicio no tiene | `UsuariosController.consultarNivelKyc`; paso 3; log «el rol BACKOFFICE no tiene PARTICIPANTE» | Igual que C2, aun por API |
 | C12 | **Registrar la cuenta bancaria responde 503**: falta `SOCIOS_CUENTAS_PIMIENTA` en los compose | `HuellaDeCuenta.java`, `scripts/generar_compose.py`; paso 5 | Nunca se cumple `CUENTA_BANCARIA_VERIFICADA` |
+| C13 | Con representante designado, **la ficha da 500**: las políticas de fila de la base ocultan al rol real del servicio el rastro de lectura y los vínculos | `sqlstate 42501`; las pruebas corrían como superusuario | Nadie del negocio vería el portal |
+| C14 | (propio, encontrado por el recorrido) el cribado de un beneficiario mandaba su id como si fuera una cuenta | `fk_cribado_contraparte_usuario_id` | 503 al pedir el control en listas |
 
-C10 a C12 solo se vieron recorriendo el flujo con los servicios reales levantados (`evidencia/01-reproduccion.txt`).
+C10 a C14 solo se vieron recorriendo el flujo con los servicios reales levantados (`evidencia/01-reproduccion.txt`).
 
 `PORTAL_SOCIO` solo en el rol `ANUNCIANTE` **no** corta el ingreso: identidad asigna ese rol al invitar
 (`asegurarRol`). El corte real es C6/C7. Las suites pasaban porque publicidad prueba contra dobles que
@@ -75,10 +77,10 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** las tablas y reglas existen y rechazan lo inválido. **DoD:** generador sin diff y humo en verde.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Tablas de beneficiarios, actuaciones, paquetes, permisos y sucursales por usuario; `version` | Existen con comentario | `generar_ddl.py` + `aplicar.sql` | TODO |
-| H2.S1.M2 | R-PUB-15..18: quien carga no aprueba, topes del paquete, un paquete vigente, permisos coherentes | La base rechaza sin pasar por Java | pruebas de integración | TODO |
-| H2.S1.M3 | Migrar vínculos y negocios actuales | Cada rol queda con sus permisos equivalentes; cada negocio activo con `GENERAL` | prueba de migración | TODO |
-| H2.S1.M4 | Contratos `publicidad` e `identidad` | Genera servidor y clientes | `compileJava` | TODO |
+| H2.S1.M1 | Tablas de beneficiarios, actuaciones, paquetes, permisos y sucursales por usuario; `version` | Existen con comentario | `generar_ddl.py` + `aplicar.sql` | HECHO |
+| H2.S1.M2 | R-PUB-30..34: quien carga no aprueba, topes del paquete, un paquete vigente, permisos coherentes | La base rechaza sin pasar por Java | pruebas de integración | HECHO |
+| H2.S1.M3 | Migrar vínculos y negocios actuales | Cada rol queda con sus permisos equivalentes; cada negocio activo con `GENERAL` | prueba de migración | HECHO |
+| H2.S1.M4 | Contratos `publicidad` e `identidad` | Genera servidor y clientes | `compileJava` | HECHO |
 
 ## H3 — Servidor
 **CA:** Dada la matriz negativa completa, cuando se ejecuta, entonces cada caso se rechaza con su código y no cambia nada.
@@ -87,31 +89,31 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** un expediente se completa, corrige, criba y resuelve. **DoD:** `*CU143*`.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Editar datos con versión | Cambiar NIT o razón social invalida el cribado; versión vieja 409 | `*CU143*` | TODO |
-| H3.S1.M2 | Representante por correo, con su nombre al cribado (C2, C3) | cumplimiento real responde 201 | recorrido real | TODO |
-| H3.S1.M3 | Beneficiarios finales y su cribado | La cascada del art. 17 se valida | `*CU143*` | TODO |
-| H3.S1.M4 | Quien cargó no aprueba (D6) | 403 `AP-CU143-06` | `*CU143*` | TODO |
+| H3.S1.M1 | Editar datos con versión | Cambiar NIT o razón social invalida el cribado; versión vieja 409 | `*CU143*` | HECHO |
+| H3.S1.M2 | Representante por correo, con su nombre al cribado (C2, C3) | cumplimiento real responde 201 | recorrido real | HECHO |
+| H3.S1.M3 | Beneficiarios finales y su cribado | La cascada del art. 17 se valida | `*CU143*` | HECHO |
+| H3.S1.M4 | Quien cargó no aprueba (D6) | 403 `AP-CU143-06` | `*CU143*` | HECHO |
 ### H3.S2 — Paquetes
 **CA:** el tope se cumple aunque dos personas carguen a la vez. **DoD:** `*Paquetes*`.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | Catálogo de paquetes con versión | Crear, editar y retirar | `*Paquetes*` | TODO |
-| H3.S2.M2 | Asignación con historia | Uno vigente por negocio, solo si está aprobado | `*Paquetes*` | TODO |
-| H3.S2.M3 | Interfaz para E3 | `LimitesDelPaquete` y `AccesoDelSocio.exigir` publicados | mensaje a la orquestadora | TODO |
+| H3.S2.M1 | Catálogo de paquetes con versión | Crear, editar y retirar | `*Paquetes*` | HECHO |
+| H3.S2.M2 | Asignación con historia | Uno vigente por negocio, solo si está aprobado | `*Paquetes*` | HECHO |
+| H3.S2.M3 | Interfaz para E3 | `LimitesDelPaquete` y `AccesoDelSocio.exigir` publicados | mensaje a la orquestadora | HECHO |
 ### H3.S3 — Accesos y subusuarios
 **CA:** nadie otorga lo que no tiene. **DoD:** `*CU145*` en los dos servicios.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S3.M1 | Identidad: cuenta nueva, búsqueda, estado, reenvío, enlace correcto (C6–C9) | Un correo sin cuenta recibe un enlace que abre | `*CU145*` identidad | TODO |
-| H3.S3.M2 | Permisos por acción y sucursal, plantillas y a medida | Sin permiso 403, ajeno 404 | `*CU145*` publicidad | TODO |
-| H3.S3.M3 | Anti-escalada, último administrador **con acceso activo**, versión | 403 / 409 | `*CU145*` publicidad | TODO |
+| H3.S3.M1 | Identidad: cuenta nueva, búsqueda, estado, reenvío, enlace correcto (C6–C9) | Un correo sin cuenta recibe un enlace que abre | `*CU145*` identidad | HECHO |
+| H3.S3.M2 | Permisos por acción y sucursal, plantillas y a medida | Sin permiso 403, ajeno 404 | `*CU145*` publicidad | HECHO |
+| H3.S3.M3 | Anti-escalada, último administrador **con acceso activo**, versión | 403 / 409 | `*CU145*` publicidad | HECHO |
 
 ### H3.S4 — Lo que cortaba fuera de los socios
 **CA:** documento, representante y cuenta responden 2xx con los servicios reales. **DoD:** recorrido real.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S4.M1 | C10: multipart con `Idempotency-Key` (archivo de plataforma, cambio mínimo, avisado a la orquestadora) | 201, y el reintento con otro boundary repite la respuesta | prueba con Tomcat real | TODO |
-| H3.S4.M2 | C12: la pimienta de cuentas en los compose | 200 al registrar la cuenta | recorrido real | TODO |
+| H3.S4.M1 | C10: multipart con `Idempotency-Key` (archivo de plataforma, cambio mínimo, avisado a la orquestadora) | 201, y el reintento con otro boundary repite la respuesta | prueba con Tomcat real | HECHO |
+| H3.S4.M2 | C12: la pimienta de cuentas en los compose | 200 al registrar la cuenta | recorrido real | HECHO |
 
 ## H4 — Pantallas
 **CA:** Dado el asistente, cuando se sale y se vuelve, entonces retoma en el primer paso pendiente.
@@ -120,10 +122,10 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** cuatro estados resueltos en cada vista. **DoD:** igual al hito.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | specs backoffice | TODO |
-| H4.S1.M2 | Paquetes en el backoffice | Crear, editar y asignar | specs backoffice | TODO |
-| H4.S1.M3 | Portal: usuarios y permisos | Invitar, editar, reenviar, revocar, conflicto de versión | specs portal | TODO |
-| H4.S1.M4 | Capturas miradas y corregidas | Sin P0/P1 propios | artifact | TODO |
+| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | specs backoffice | A MEDIAS |
+| H4.S1.M2 | Paquetes en el backoffice | Crear, editar y asignar | specs backoffice | HECHO |
+| H4.S1.M3 | Portal: usuarios y permisos | Invitar, editar, reenviar, revocar, conflicto de versión | specs portal | HECHO |
+| H4.S1.M4 | Capturas miradas y corregidas | Sin P0/P1 propios | artifact | HECHO |
 
 ## H5 — Verificación y entrega
 **CA:** Dados los servicios reales, cuando se corre el recorrido completo, entonces termina con un subusuario operando.
@@ -132,13 +134,21 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** igual al hito. **DoD:** igual al hito.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Recorrido real con matriz negativa | Los siete casos del encargo | `evidencia/` | TODO |
-| H5.S1.M2 | Gates del CI en local | Verde o declarado | `evidencia/` | TODO |
-| H5.S1.M3 | Reporte y PR | PR abierto, sin fusionar | URL | TODO |
+| H5.S1.M1 | Recorrido real con matriz negativa | Los siete casos del encargo | `evidencia/` | HECHO |
+| H5.S1.M2 | Gates del CI en local | Verde o declarado | `evidencia/` | HECHO |
+| H5.S1.M3 | Reporte y PR | PR abierto, sin fusionar | URL | HECHO |
+
+### H5.S2 — Integración con E3 (agregada: sus sucursales reales en lugar del doble)
+**CA:** cada operación del negocio exige su permiso, su sucursal y el cupo del paquete. **DoD:** suites de publicidad y portal.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | Productos, fotos, importación, ventas, entregas y sucursales por permiso y sucursal | Sin permiso 403, sucursal ajena 404 | `:servicios:publicidad:integrationTest` | HECHO |
+| H5.S2.M2 | Tope de sucursales y sucursal del mismo negocio en la base (R-PUB-32, R-PUB-33) | La base rechaza sin pasar por Java | `*CU168*`, `*CU145*` | HECHO |
+| H5.S2.M3 | El menú y los botones del portal por permiso | A medida ve solo lo suyo | specs del portal | HECHO |
+| H5.S2.M4 | Chat según permiso y paquete | El aviso a conversaciones no habilita de más | `*CU145DifundirMiembros*` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | E3 cambia productos y portal en paralelo | Conflictos | La base exige los topes; la interfaz se publica pronto |
-| El modelo de sucursales es de E3 | Alcance por sucursal sin validar contra su tabla | Puerto con doble declarado que falla cerrado (regla 65) |
-| El menú del portal decide por rol | Un usuario a medida ve entradas que el servidor rechaza | Se expone `permisos` en `listarMisSocios` y se avisa a E3 |
+| La rama de E3 (#977) se incluye en esta | El PR trae sus cambios hasta que se fusione el suyo | Fusionar #977 primero |

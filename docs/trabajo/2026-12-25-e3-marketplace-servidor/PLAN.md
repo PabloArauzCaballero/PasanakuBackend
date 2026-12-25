@@ -161,6 +161,22 @@
 | H7.S1.M5 | El portal decide por permisos y abre `/acceso/invitacion` | un acceso a medida entra a lo suyo; sin permisos no abre nada | `yarn test` + `playwright test` → verde | HECHO |
 | H7.S1.M6 | Dividir el PR: servidor primero, portal después | dos PR, cada uno con su commit revisado | `gh api .../pulls` → dos abiertos | DESCARTADO: la orquestadora decidió un PR único, con lo de E7 adentro |
 
+## H8 — Segunda revisión (R2, R4) y rol real de la base (T1)
+**CA:** ningún P1 abierto de R2 ni R4, y toda operación nueva probada con el rol de su servicio. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H8.S1 — Correcciones
+**CA:** ver H8. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | WebP con largos imposibles o animado | se rechaza en menos de 2 segundos | `test --tests '*MedidasDeImagen*'` → verde | HECHO |
+| H8.S1.M2 | La importación por ZIP mide las imágenes | la bomba da `IMAGEN_NO_ADMITIDA` | `test --tests '*PlanillaHostil*'` → verde | HECHO |
+| H8.S1.M3 | Dos invitaciones a la vez a la misma persona | queda el acceso de una y la otra recibe 409 | `integrationTest --tests '*CU145EdicionDeAcceso*'` → verde | HECHO |
+| H8.S1.M4 | Aprobar exige la versión, y reemplazar un documento la cambia | con la versión vieja, 409; sin versión, 400 | `--tests '*CU143Documentos*'` y `webTest --tests '*ExpedienteDeSocio*'` → verde | HECHO |
+| H8.S1.M5 | Reseñas y sugerencias piden su permiso por las rutas viejas | 403 sin el permiso | `--tests '*CU141CU142ActorAjeno*'` → verde | HECHO |
+| H8.S1.M6 | Integrar la rama de T1 y su control de rol real | sin operaciones nuevas sin probar | `python3 scripts/verificar_rol_real.py` → salida 0 | HECHO |
+| H8.S1.M7 | CU-165 pasa a CU-175 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
+
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
 

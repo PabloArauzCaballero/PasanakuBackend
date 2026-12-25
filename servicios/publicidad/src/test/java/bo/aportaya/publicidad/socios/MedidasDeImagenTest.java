@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class MedidasDeImagenTest {
 
     /** El PNG de prueba con otras medidas en su cabecera (y el CRC al dia, para que solo falle por el tamano). */
-    private static byte[] pngQueDice(int ancho, int alto) {
+    static byte[] pngQueDice(int ancho, int alto) {
         byte[] png = BaseDeSocios.png().clone();
         ByteBuffer b = ByteBuffer.wrap(png);
         b.putInt(16, ancho).putInt(20, alto);
@@ -63,6 +63,36 @@ class MedidasDeImagenTest {
                 .isFalse();
         assertThat(MedidasDeImagen.admite(webpQueDice(16_000, 2), TipoRealDeArchivo.WEBP))
                 .isFalse();
+    }
+
+    /** RIFF(36) WEBP + un ANMF de 24 bytes que adentro trae un trozo de largo {@code interno}. */
+    private static byte[] webpAnimado(int interno) {
+        ByteBuffer b = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes()).putInt(36).put("WEBP".getBytes());
+        b.put("ANMF".getBytes())
+                .putInt(24)
+                .put(new byte[16])
+                .put("XXXX".getBytes())
+                .putInt(interno);
+        return b.array();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza en el acto un WebP animado o con un largo negativo o que se pasa del final: ningún hilo queda girando")
+    void largosImposibles() {
+        org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(2), () -> {
+            for (int largo : new int[] {-8, -1, Integer.MIN_VALUE, Integer.MAX_VALUE, 0, 8}) {
+                assertThat(MedidasDeImagen.admite(webpAnimado(largo), TipoRealDeArchivo.WEBP))
+                        .as("animado %d", largo)
+                        .isFalse();
+                byte[] suelto = webpQueDice(10, 10);
+                ByteBuffer.wrap(suelto).order(ByteOrder.LITTLE_ENDIAN).putInt(16, largo == 8 ? 400 : largo);
+                assertThat(MedidasDeImagen.admite(suelto, TipoRealDeArchivo.WEBP))
+                        .as("largo %d", largo)
+                        .isFalse();
+            }
+        });
     }
 
     @Test

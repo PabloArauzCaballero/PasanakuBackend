@@ -13,7 +13,7 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code paquete_socio}, sus categorias y {@code paquete_asignado_socio} (CU-165). Sin DELETE: una categoria que sale y una
+ * {@code paquete_socio}, sus categorias y {@code paquete_asignado_socio} (CU-175). Sin DELETE: una categoria que sale y una
  * asignacion que termina se marcan. La edicion lleva la version en el {@code WHERE} (R-PUB-31/32 las cumple la base).
  */
 @Component

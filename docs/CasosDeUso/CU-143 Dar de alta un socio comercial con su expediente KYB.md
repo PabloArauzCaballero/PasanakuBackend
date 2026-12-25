@@ -55,7 +55,7 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
    cuenta `VERIFICADO`; el expediente pasa a `APROBADO` y el socio a `ACTIVO` en la misma transacción.
    La base lo vuelve a exigir (R-PUB-12, R-PUB-30).
 9. Se publica `publicidad.socio_comercial_activado` por outbox y sigue el paso de paquete
-   ([[CU-165 Definir paquetes y habilitárselos a un socio]]).
+   ([[CU-175 Definir paquetes y habilitárselos a un socio]]).
 
 En cualquier momento antes de resolver se corrigen los datos (`editarExpedienteDeSocio`). Cambiar la
 razón social o el NIT anula los cribados: cubrían a otra empresa.
@@ -78,7 +78,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
 | 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
-| 8d | Otra persona cambió el expediente mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
+| 8d | Otra persona cambió el expediente, o reemplazó un documento, mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
 
 ## Postcondiciones
 
@@ -218,4 +218,4 @@ Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
 
 [[CU-144 Cargar el catálogo de un socio]] · [[CU-145 Invitar y administrar a los usuarios del socio]] ·
 [[CU-149 Retirar el saldo del socio]] ·
-[[CU-165 Definir paquetes y habilitárselos a un socio]]
+[[CU-175 Definir paquetes y habilitárselos a un socio]]

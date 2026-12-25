@@ -236,7 +236,7 @@ class ExpedienteDeSocioWebTest {
     @Test
     @DisplayName("resolver: 200; quien abrió 403 AP-CU143-06; con faltantes 409 AP-CU143-05; decisión desconocida 400")
     void resolver() throws Exception {
-        when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), any(), any()))
+        when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), eq(3), any()))
                 .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU143-06"))
                 .thenThrow(new ErrorDeSocio(
@@ -245,7 +245,7 @@ class ExpedienteDeSocioWebTest {
             var r = mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                     .header("Idempotency-Key", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"decision\":\"APROBAR\"}")
+                    .content("{\"decision\":\"APROBAR\",\"version\":3}")
                     .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")));
             switch (i) {
                 case 0 -> r.andExpect(status().isOk());
@@ -263,5 +263,17 @@ class ExpedienteDeSocioWebTest {
                         .content("{\"decision\":\"QUIZAS\"}")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("decidir sin decir qué versión se miró: 400, y no se decide nada")
+    void resolverSinVersion() throws Exception {
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"APROBAR\"}")
+                        .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(cu143);
     }
 }

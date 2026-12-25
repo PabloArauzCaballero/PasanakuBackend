@@ -1,0 +1,27 @@
+# Antes de corregir: retencion legal (P1 de R4), compra a un aliado y usuarios del negocio, con el rol real
+CU07RetencionLegalRolRealTest > rechaza por R-SEG-06: un borrado parcial ya planificado no se convierte en total FAILED
+CU07RetencionLegalRolRealTest > rechaza con AP-CU07-03: el catalogo ya no retiene pero el expediente si, y no queda nada a medias FAILED
+Expecting code to raise a throwable.
+CU07RetencionLegalRolRealTest > rechaza por R-SEG-06: con retencion a diez anos la base no admite un borrado total FAILED
+Expecting code to raise a throwable.
+4 tests completed, 3 failed
+> Task :servicios:auditoria:integrationTest FAILED
+CU139CompraRolRealTest > rechaza la base: la persona lee solo lo suyo y no cambia ni crea una compra o un vinculo por su cuenta FAILED
+]; ERROR: new row violates row-level security policy for table "compra_a_aliado"
+org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "compra_a_aliado"
+CU139CompraRolRealTest > rls: el aliado confirma y la compra se paga; quien compro cancela la suya FAILED
+]; ERROR: new row violates row-level security policy for table "compra_a_aliado"
+org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "compra_a_aliado"
+CU139CompraRolRealTest > rechaza a otra persona, a otro negocio y a un vinculo revocado, sin cambiar la compra FAILED
+]; ERROR: new row violates row-level security policy for table "compra_a_aliado"
+org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "compra_a_aliado"
+CU139CompraRolRealTest > rls: quien compra registra su compra, la ve en su lista y repetir la clave no compra dos veces FAILED
+]; ERROR: new row violates row-level security policy for table "compra_a_aliado"
+org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "compra_a_aliado"
+CU145UsuariosDelSocioRolRealTest > rls: el operador da el primer acceso y el ADMIN invita, lista, cambia el rol y revoca en su negocio FAILED
+CU145UsuariosDelSocioRolRealTest > rls: el negocio ve todas sus ventas y su conteo, aunque quien mira tambien sea comprador FAILED
+CU145UsuariosDelSocioRolRealTest > rechaza a otra persona, a otro negocio y a un vinculo revocado; VENTAS no administra FAILED
+expected: "AP-CU145-03"
+but was: "AP-VAL-05"
+9 tests completed, 7 failed
+> Task :servicios:publicidad:integrationTest FAILED

@@ -16,7 +16,7 @@ import { textosSocios } from './textos'
 const t = textosSocios.paquete
 
 /**
- * CU-165 · El paso «Paquete»: elegir muestra qué habilita ANTES de confirmar; ya habilitado, qué incluye y cuánto usa. Cambiarlo
+ * CU-175 · El paso «Paquete»: elegir muestra qué habilita ANTES de confirmar; ya habilitado, qué incluye y cuánto usa. Cambiarlo
  * pide un motivo y avisa que bajar un tope no borra lo que ya existe. Solo con el expediente aprobado (el servidor lo exige).
  */
 @Component({
@@ -123,7 +123,7 @@ export class SeccionDePaquete {
     } catch (e) {
       const r = traducirRechazo(e)
       this.rechazo.set(r)
-      if (r.codigo === 'AP-CU165-01') this.lista.reload()
+      if (r.codigo === 'AP-CU175-01') this.lista.reload()
     } finally {
       this.enviando.set(false)
     }

@@ -14,7 +14,8 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
  * descompresion). Un archivo de pocos KB puede declarar miles de millones de pixeles: las medidas se leen de la cabecera
  * ANTES de decodificar, y recien entonces se decodifica, salteando pixeles para no reservarla entera.
  *
- * <p>JPEG y PNG se decodifican. WebP no tiene decodificador en Java: se exigen sus medidas en cada trozo de imagen.
+ * <p>JPEG y PNG se decodifican. WebP no tiene decodificador en Java: se exigen sus medidas en
+ * cada trozo de imagen, y no se admite animado.
  */
 public final class MedidasDeImagen {
 
@@ -69,12 +70,10 @@ public final class MedidasDeImagen {
             String trozo = new String(d, i, 4, StandardCharsets.US_ASCII);
             int largo = b.getInt(i + 4);
             int en = i + 8;
-            if ("ANMF".equals(trozo)) {
-                // Cada cuadro trae sus propios trozos de imagen despues de 16 bytes de cabecera.
-                i = en + 16;
-                continue;
-            }
-            if (!medidas(b, trozo, en)) {
+            // Sin animados: sus cuadros traen trozos adentro y una foto de producto no los necesita. Y todo largo tiene
+            // que
+            // entrar en lo que queda: uno negativo hacia retroceder el recorrido y el hilo no terminaba nunca.
+            if (trozo.startsWith("ANM") || largo < 0 || largo > d.length - en || !medidas(b, trozo, en)) {
                 return false;
             }
             hayImagen |= trozo.startsWith("VP8") && !"VP8X".equals(trozo);

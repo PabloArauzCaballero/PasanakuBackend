@@ -67,7 +67,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
         representante = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'VENTAS', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'ADMIN', ?, now())
                 """,
                 socio,
                 representante,

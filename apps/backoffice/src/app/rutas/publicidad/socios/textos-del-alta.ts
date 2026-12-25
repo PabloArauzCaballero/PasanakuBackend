@@ -1,6 +1,6 @@
 import type { CriterioDeBeneficiario } from './dominio/tipos'
 
-/** E7 · Textos del asistente del alta y de los paquetes (CU-143, CU-165). Se leen por `textosSocios`. */
+/** E7 · Textos del asistente del alta y de los paquetes (CU-143, CU-175). Se leen por `textosSocios`. */
 export const textosDelAlta = {
   pasos: {
     navegacion: 'Pasos del alta',

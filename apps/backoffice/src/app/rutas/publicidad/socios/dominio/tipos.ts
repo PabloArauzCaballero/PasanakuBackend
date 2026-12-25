@@ -151,7 +151,7 @@ export type UsuarioDelSocio = {
   invitacionEnviada?: boolean | null
 }
 
-/** CU-165 · Un tope vacío es «sin tope». Sin precio: es una decisión comercial pendiente. */
+/** CU-175 · Un tope vacío es «sin tope». Sin precio: es una decisión comercial pendiente. */
 export type ContenidoDePaquete = {
   nombre: string
   descripcion: string

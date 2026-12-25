@@ -104,7 +104,8 @@ public class UsuariosDelSocioRepositorio {
                 .get(0, Integer.class);
     }
 
-    /** Inserta el vinculo ACTIVO con su rol; 0 si la clave ya lo habia creado (ON CONFLICT por la PK). */
+    /** Inserta el vinculo ACTIVO con su rol; 0 si la clave ya lo habia creado o si esa persona ya tiene
+     * vinculo con el negocio (dos invitaciones a la vez). */
     public int vincular(
             DSLContext dsl, UUID id, UUID socioId, UUID usuarioId, AccesoDelSocio a, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(
@@ -112,7 +113,7 @@ public class UsuariosDelSocioRepositorio {
                 INSERT INTO publicidad.representante_socio_comercial
                     (id, socio_comercial_id, usuario_id, estado, rol, alcance_sucursales, registrado_por, creado_en, version)
                 VALUES (?::uuid, ?::uuid, ?::uuid, 'ACTIVO', ?, ?, ?::uuid, ?::timestamptz, 0)
-                ON CONFLICT (id) DO NOTHING
+                ON CONFLICT DO NOTHING
                 """,
                 id,
                 socioId,

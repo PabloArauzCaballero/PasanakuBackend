@@ -54,6 +54,18 @@ public class CargaDelExpedienteRepositorio {
                 version);
     }
 
+    /** Sube la version de un expediente ya bloqueado: cambio algo de lo que alguien puede estar mirando para decidir. */
+    public void subirVersion(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE publicidad.expediente_kyb_socio
+                   SET version = COALESCE(version, 0) + 1, actualizado_en = ?::timestamptz
+                 WHERE socio_comercial_id = ?::uuid
+                """,
+                ahora,
+                socioId);
+    }
+
     public void editar(DSLContext dsl, UUID socioId, DatosDelNegocio d) {
         dsl.execute(
                 """

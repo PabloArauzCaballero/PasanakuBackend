@@ -72128,13 +72128,10 @@
         },
         {
           "nombre": "version",
-          "tipo": [
-            "integer",
-            "null"
-          ],
-          "requerido": false,
-          "validacion": "Mín: 0",
-          "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13"
         },
         {
           "nombre": "motivo",
@@ -72364,7 +72361,7 @@
     },
     "payloadEjemplo": {
       "decision": "APROBAR",
-      "version": "valor",
+      "version": 0,
       "motivo": "valor"
     },
     "payloadRespuesta": {
@@ -72835,13 +72832,13 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-03 CODIGO_REPETIDO",
+        "condicion": "AP-CU175-03 CODIGO_REPETIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
         "http": 422,
-        "condicion": "AP-CU165-06 NO_INCLUIDO · una categoria no existe",
+        "condicion": "AP-CU175-06 NO_INCLUIDO · una categoria no existe",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -73168,7 +73165,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-02 VERSION_DESACTUALIZADA",
+        "condicion": "AP-CU175-02 VERSION_DESACTUALIZADA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73483,7 +73480,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-01 PAQUETE_NO_DISPONIBLE · AP-CU165-04 SOCIO_NO_APROBADO",
+        "condicion": "AP-CU175-01 PAQUETE_NO_DISPONIBLE · AP-CU175-04 SOCIO_NO_APROBADO",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

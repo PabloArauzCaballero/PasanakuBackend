@@ -16,6 +16,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,42 +79,52 @@ public class ApelacionDelDescargo {
                     .bloquear(dsl, entrada.expedienteId())
                     .filter(e -> e.usuarioId().equals(ctx.usuarioId()))
                     .orElseThrow(ConsultarExpediente.ExpedienteNoEncontrado::new);
-            var previa = apelaciones.apelacionDe(dsl, expediente.id());
-            if (previa.isPresent()) {
-                return new SalidaApelacion(previa.get().id(), previa.get().estado(), false);
-            }
-            var descargo = apelaciones.descargoDe(dsl, expediente.id()).orElse(null);
-            if (descargo == null || !"RECHAZADO".equals(descargo.estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(25, 7), "Solo se apela un descargo rechazado: este expediente no lo tiene.");
-            }
-            if (firmeza.de(dsl, expediente, ahora) != Situacion.EN_PLAZO_DE_APELACION) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(25, 7),
-                        "El plazo para apelar vencio el "
-                                + descargo.resueltoEn().plus(firmeza.plazoDeApelacion())
-                                + ".");
-            }
-            UUID sancionId = apelaciones.abrirSancion(
-                    dsl,
-                    expediente.id(),
-                    expediente.usuarioId(),
-                    expediente.participanteId(),
-                    "Restriccion por el expediente " + expediente.codigoExpediente() + ", en apelacion.",
-                    descargo.resueltoEn(),
-                    ahora);
-            UUID apelacionId = apelaciones.presentar(
-                    dsl, sancionId, ctx.usuarioId(), entrada.argumento(), ahora, ahora.plus(plazoDeResolucion));
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "garantia.apelacion_presentada",
-                            "apelacion_sancion",
-                            apelacionId,
-                            Map.of("expedienteId", expediente.id().toString()),
-                            UUID.fromString(ctx.traza().id())));
-            return new SalidaApelacion(apelacionId, "PRESENTADA", true);
+            // Desde aca escribe el servicio como sistema: el imputado no lee ni escribe `sancion` (politica de fila), y
+            // con
+            // su propia sesion apelar respondia 42501 (ADR-093). Que el expediente es suyo ya quedo validado arriba.
+            return Datos.comoSistema(dsl, () -> presentar(dsl, entrada, expediente, ahora, ctx));
         });
+    }
+
+    private SalidaApelacion presentar(
+            DSLContext dsl,
+            EntradaApelacion entrada,
+            ExpedienteRepositorio.Expediente expediente,
+            OffsetDateTime ahora,
+            ContextoSesion ctx) {
+        var previa = apelaciones.apelacionDe(dsl, expediente.id());
+        if (previa.isPresent()) {
+            return new SalidaApelacion(previa.get().id(), previa.get().estado(), false);
+        }
+        var descargo = apelaciones.descargoDe(dsl, expediente.id()).orElse(null);
+        if (descargo == null || !"RECHAZADO".equals(descargo.estado())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(25, 7), "Solo se apela un descargo rechazado: este expediente no lo tiene.");
+        }
+        if (firmeza.de(dsl, expediente, ahora) != Situacion.EN_PLAZO_DE_APELACION) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(25, 7),
+                    "El plazo para apelar vencio el " + descargo.resueltoEn().plus(firmeza.plazoDeApelacion()) + ".");
+        }
+        UUID sancionId = apelaciones.abrirSancion(
+                dsl,
+                expediente.id(),
+                expediente.usuarioId(),
+                expediente.participanteId(),
+                "Restriccion por el expediente " + expediente.codigoExpediente() + ", en apelacion.",
+                descargo.resueltoEn(),
+                ahora);
+        UUID apelacionId = apelaciones.presentar(
+                dsl, sancionId, ctx.usuarioId(), entrada.argumento(), ahora, ahora.plus(plazoDeResolucion));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "garantia.apelacion_presentada",
+                        "apelacion_sancion",
+                        apelacionId,
+                        Map.of("expedienteId", expediente.id().toString()),
+                        UUID.fromString(ctx.traza().id())));
+        return new SalidaApelacion(apelacionId, "PRESENTADA", true);
     }
 
     /** Resuelve la apelacion: otra persona, nunca quien resolvio el descargo ni el imputado. */

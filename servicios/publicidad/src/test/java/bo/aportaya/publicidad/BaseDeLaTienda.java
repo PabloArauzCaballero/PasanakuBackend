@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import javax.sql.DataSource;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -18,7 +19,7 @@ abstract class BaseDeLaTienda extends BaseDePublicidad {
 
     @BeforeAll
     static void conElRolDelServicio() {
-        DataSource fuente = ComoElServicio.servicio();
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
     }

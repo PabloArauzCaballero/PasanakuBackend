@@ -29,7 +29,7 @@ const borradorDe = (p: Paquete | null): Borrador => ({
 })
 
 /**
- * CU-165 · Crear o editar un paquete, en un diálogo. Un tope vacío es «sin tope» y se dice. Editar viaja con la versión leída:
+ * CU-175 · Crear o editar un paquete, en un diálogo. Un tope vacío es «sin tope» y se dice. Editar viaja con la versión leída:
  * si otra persona lo editó, 409 y no se pisa. Un paquete que ya tienen negocios avisa a cuántos alcanza el cambio.
  */
 @Component({

@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
-import bo.aportaya.publicidad.socios.aplicacion.CU165PaquetesDeSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /**
  * E7 · el contrato HTTP de lo nuevo del alta (editar, beneficiarios, revision, paquetes y reenvio) y su matriz negativa:
  * sin sesion 401, el portal en rutas del operador 403, otro negocio 404, version vieja 409, cuerpo invalido 400. Lo que
- * hace contra la base: CU143CargarExpedienteTest, CU145PermisosDelUsuarioTest y CU165PaquetesDeSocioTest. Datos SINTETICOS.
+ * hace contra la base: CU143CargarExpedienteTest, CU145PermisosDelUsuarioTest y CU175PaquetesDeSocioTest. Datos SINTETICOS.
  */
 @PruebaWeb(SociosController.class)
 class KypDelSocioWebTest {
@@ -66,7 +66,7 @@ class KypDelSocioWebTest {
     private CargarExpediente cargar;
 
     @MockitoBean
-    private CU165PaquetesDeSocio paquetes;
+    private CU175PaquetesDeSocio paquetes;
 
     @MockitoBean
     private CU145UsuariosDelSocio usuarios;
@@ -170,7 +170,7 @@ class KypDelSocioWebTest {
         when(paquetes.listar(any())).thenReturn(List.of(paquete()));
         when(paquetes.categorias(any())).thenReturn(List.of(new PaqueteDeSocio.Categoria("HOGAR", "Hogar")));
         when(paquetes.crear(any(), anyString(), any())).thenReturn(paquete());
-        when(paquetes.editar(any(), any())).thenThrow(ErrorDeSocio.versionVieja("AP-CU165-02"));
+        when(paquetes.editar(any(), any())).thenThrow(ErrorDeSocio.versionVieja("AP-CU175-02"));
         mvc.perform(operador(get("/socios/paquetes")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].codigo").value("PRUEBA"))
@@ -181,7 +181,7 @@ class KypDelSocioWebTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(operador(con(patch("/socios/paquetes/" + PAQUETE), PAQUETE_EDITADO)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU165-02"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU175-02"));
         mvc.perform(portal(get("/socios/paquetes"))).andExpect(status().isForbidden());
         mvc.perform(portal(con(post("/socios/paquetes"), PAQUETE_NUEVO))).andExpect(status().isForbidden());
         mvc.perform(portal(con(patch("/socios/paquetes/" + PAQUETE), PAQUETE_EDITADO)))
@@ -197,7 +197,7 @@ class KypDelSocioWebTest {
         when(paquetes.ver(eq(SOCIO), any(), eq(false))).thenReturn(vigente).thenThrow(ErrorDeSocio.noEncontrado());
         when(paquetes.habilitar(eq(SOCIO), eq(PAQUETE), any(), anyString(), any()))
                 .thenReturn(vigente)
-                .thenThrow(ErrorDeSocio.conflicto("AP-CU165-04", "sin aprobar"));
+                .thenThrow(ErrorDeSocio.conflicto("AP-CU175-04", "sin aprobar"));
         mvc.perform(portal(get("/socios/" + SOCIO + "/paquete")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.uso.productos").value(1))
@@ -207,7 +207,7 @@ class KypDelSocioWebTest {
                 .andExpect(status().isOk());
         mvc.perform(operador(con(put("/socios/" + SOCIO + "/paquete"), HABILITAR)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU165-04"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU175-04"));
         mvc.perform(portal(con(put("/socios/" + SOCIO + "/paquete"), HABILITAR)))
                 .andExpect(status().isForbidden());
     }

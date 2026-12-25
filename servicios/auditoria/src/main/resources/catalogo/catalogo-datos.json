@@ -86073,7 +86073,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-165",
+     "casoDeUso": "CU-175",
      "titulo": "Definir paquetes y habilitárselos a un socio",
      "endpoints": []
     }
@@ -86326,7 +86326,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-165",
+     "casoDeUso": "CU-175",
      "titulo": "Definir paquetes y habilitárselos a un socio",
      "endpoints": []
     }
@@ -86437,7 +86437,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-165",
+     "casoDeUso": "CU-175",
      "titulo": "Definir paquetes y habilitárselos a un socio",
      "endpoints": []
     }

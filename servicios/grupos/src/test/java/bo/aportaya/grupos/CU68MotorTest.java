@@ -97,7 +97,8 @@ class CU68MotorTest extends BaseDeCU68 {
     }
 
     private String evidencia(UUID solicitud, String campo) {
-        return (String) dsl.fetchOne(
+        return (String) dslFixtura
+                .fetchOne(
                         "SELECT payload->>? FROM grupos.evento_dominio WHERE agregado_id=? AND tipo='grupos.ingreso_solicitado'",
                         campo,
                         solicitud)
@@ -105,7 +106,8 @@ class CU68MotorTest extends BaseDeCU68 {
     }
 
     private String estadoDe(UUID solicitud) {
-        return (String) dsl.fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
+        return (String) dslFixtura
+                .fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
                 .get(0);
     }
 
@@ -137,7 +139,8 @@ class CU68MotorTest extends BaseDeCU68 {
         assertThat(salida.motivos()).anyMatch(m -> m.startsWith("SIN_DATOS_CONCENTRACION"));
         assertThat(estadoDe(salida.solicitudId())).isEqualTo("PENDIENTE");
         assertThat(evidencia(salida.solicitudId(), "recomendacion")).isEqualTo("REVISION_HUMANA");
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT payload->'entradas'->>'morososDelGrupo' FROM grupos.evento_dominio WHERE agregado_id=? AND tipo='grupos.ingreso_solicitado'",
                                 salida.solicitudId())
                         .get(0))

@@ -28,7 +28,7 @@ import { textosSocios } from './textos'
 const t = textosSocios
 
 /**
- * CU-143, CU-145 y CU-165 · El asistente único del alta (E7): siete pasos con su estado, retomable desde cualquier máquina
+ * CU-143, CU-145 y CU-175 · El asistente único del alta (E7): siete pasos con su estado, retomable desde cualquier máquina
  * porque el avance vive en el servidor (`pasoActual`). El paso abierto va en la URL (`?paso=`), así un enlace lleva justo ahí.
  * Cada acción invalida solo lo que cambió. Cargando, error accionable, 403 y 404 explicados.
  */

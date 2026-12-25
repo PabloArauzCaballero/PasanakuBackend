@@ -34,7 +34,7 @@ const DE_CAMPO: Readonly<Record<string, Campo>> = {
   'AP-CU143-01': 'nit',
   'AP-CU143-04': 'representante',
   'AP-CU145-10': 'telefono',
-  'AP-CU165-03': 'codigo',
+  'AP-CU175-03': 'codigo',
 }
 
 /**
