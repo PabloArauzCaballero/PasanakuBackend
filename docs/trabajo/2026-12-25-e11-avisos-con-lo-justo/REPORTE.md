@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 4 — 75,0 %.**
+> **AVANCE: 4 / 5 — 80,0 %.**
 
 # Reporte — Los avisos «tu grupo se completó» y «te acreditamos tu turno» llevan lo que hace falta (E11)
 
@@ -11,6 +11,7 @@
 | H1.S1.M1 | `grupos.grupo_iniciado` trae `grupoNombre` y, en cada cupo, `usuarioId` | `*CU69EventoDeInicio*` | PASS |
 | H1.S1.M2 | `entregas.desembolso_acreditado` trae `usuarioId` de quien cobró | `*CU133DesembolsoAutomatico*` | PASS |
 | H1.S1.M3 | Pactos y esquema al día; lo que ya se exigía no cambia | `contractTest`, `verificar_*` | PASS |
+| H1.S1.M5 | `grupos.ciclo_cerrado` trae `usuarioIds`: quienes seguían en el grupo, una vez cada uno; quien está en mora sí, quien se fue no | `*CUCierreDelCiclo*` | PASS |
 
 ## A medias
 ### H1.S1.M4 — Regresión y PR

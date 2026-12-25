@@ -12,12 +12,19 @@
     },
     "grupoId": {
       "type": "string"
+    },
+    "usuarioIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [
     "cerradoEn",
     "ciclo",
-    "grupoId"
+    "grupoId",
+    "usuarioIds"
   ],
   "additionalProperties": false
 }

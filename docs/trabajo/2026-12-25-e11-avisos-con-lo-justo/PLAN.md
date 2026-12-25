@@ -7,6 +7,7 @@
 
 ## Alcance
 - IN: `grupos.grupo_iniciado` suma `grupoNombre` y `cupos[].usuarioId`; `entregas.desembolso_acreditado` suma `usuarioId`.
+- IN (agregado): `grupos.ciclo_cerrado` suma `usuarioIds`, para «Tu pasanaku terminó».
 - OUT: el texto y el envío (E12); `grupos.sorteo_revelado`, que ya nadie publica porque el orden sale por `grupos.turnos_asignados`.
 
 ## H1 — Los eventos traen lo justo
@@ -20,6 +21,7 @@
 | H1.S1.M1 | `grupo_iniciado` con el nombre del grupo y la persona de cada cupo | Cada `usuarioId` es el del titular | `*CU69EventoDeInicio*` | HECHO |
 | H1.S1.M2 | `desembolso_acreditado` con la persona que cobró | Es la beneficiaria; si no se sabe, el campo no va | `*CU133DesembolsoAutomatico*` | HECHO |
 | H1.S1.M3 | Pactos y esquemas de eventos | Lo ya exigido no cambia | `verificar_*` | HECHO |
+| H1.S1.M5 | (agregada) `ciclo_cerrado` con las personas que seguían en el grupo | Sin retirados, expulsados ni repetidos; quien está en mora, sí | `*CUCierreDelCiclo*` | HECHO |
 | H1.S1.M4 | Regresión de `grupos` y `entregas`, y PR | 0 fallos | suites y URL | A MEDIAS: regresión sin fallos; el PR espera el turno de F1 |
 
 ## Riesgos y bloqueos previstos
