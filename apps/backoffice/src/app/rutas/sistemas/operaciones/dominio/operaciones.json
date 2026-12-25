@@ -28645,7 +28645,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Recibir el aviso firmado del proveedor de desembolso",
-    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\n5.2.0: el aviso puede ser de una DEVOLUCION (la plata volvio). La orden queda `DEVUELTA_POR_BANCO`, la entrega vuelve a `AUTORIZADA` y se paga con otra orden. Si lo devuelto no es exactamente lo pagado, no se mueve nada y queda una incidencia CRITICA.\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `recibirAvisoDelProveedorDeDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -35778,6 +35778,14 @@
         "tabla": "reverso_sin_recargo",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `reverso_sin_recargo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "devolucion_sin_saldo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_sin_saldo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
@@ -48637,7 +48645,9 @@
         "nombres": "Ejemplo de texto",
         "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto"
+        "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1
       }
     ],
     "decisiones": [
@@ -62255,6 +62265,8 @@
         "nombreCompleto": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
         "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1,
         "documento": "Ejemplo de texto",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -62548,6 +62560,20 @@
           "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
         },
         {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La que declaro la persona, para compararla con el documento. Ausente si no consta."
+        },
+        {
+          "nombre": "edad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura."
+        },
+        {
           "nombre": "documento",
           "tipo": "string",
           "requerido": false,
@@ -62615,6 +62641,8 @@
       "nombreCompleto": "Ejemplo de texto",
       "telefono": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "edad": 1,
       "documento": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -77404,7 +77432,7 @@
       {
         "codigo": "AP-CU12-17",
         "http": null,
-        "condicion": "INVERSION_NO_IDENTIFICADA · RESERVADO para el rescate de inversiones; hoy no se emite",
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (3.2.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -77459,12 +77487,6 @@
         "codigo": "AP-CU12-07",
         "http": null,
         "condicion": "QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "AP-CU12-17",
-        "http": null,
-        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (3.2.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -85042,14 +85064,6 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "publicidad",
-        "tabla": "linea_factura_publicidad",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
         "principal": true,
         "auditoria": false
       },

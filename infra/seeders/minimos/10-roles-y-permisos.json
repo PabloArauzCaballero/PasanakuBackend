@@ -1481,6 +1481,8 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
           "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR",
           "descripcion": "Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)",
           "recurso": "requerimiento_autoridad",
@@ -4928,11 +4930,6 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TICKET_ATENDER"
-            "codigo": "OFICIAL_CUMPLIMIENTO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
           }
         },
         {
@@ -4943,6 +4940,21 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TICKET_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "COMPLIANCE_MANAGER"
           },
           "permiso_id": {

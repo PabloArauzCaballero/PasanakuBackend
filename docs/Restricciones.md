@@ -6436,6 +6436,10 @@ BEGIN
   IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
     RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
                     v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
 -- R-PUB-35 · quien es parte del negocio (E7, CU-143): su representante legal, el de hoy o el de un control anterior; quien
 -- tiene un vinculo activo; y quien se supo que es su dueno, aunque despues se haya declarado a otro.
 CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuario UUID) RETURNS BOOLEAN AS $$

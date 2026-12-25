@@ -141,7 +141,7 @@
         "titulo": "cumplimiento",
         "version": "3.0.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 31
+        "rutas": 32
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -253,7 +253,7 @@
         "titulo": "garantia",
         "version": "6.0.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 19
+        "rutas": 23
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.9.0",
+        "version": "2.10.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 90
+        "rutas": 91
       },
       "fuentes": {
         "contrato": "openapi info",
