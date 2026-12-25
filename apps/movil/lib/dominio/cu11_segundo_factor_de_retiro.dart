@@ -100,7 +100,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       );
     } catch (e) {
       final error = errorDeDominio(e);
-      idempotencia.trasElFallo(formularioDeEsteDesafio(cuentaId), e);
+      idempotencia.trasElDesafio(formularioDeEsteDesafio(cuentaId), e);
       if (!ref.mounted) return;
       state = EstadoDelSegundoFactor(
         falla: fallaDelSegundoFactor(error),
@@ -158,9 +158,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       );
     } catch (e) {
       final error = errorDeDominio(e);
-      if (esRechazoDefinitivo(e)) {
-        idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
-      }
+      idempotencia.trasElDesafio(formularioDeEsteDesafio(cuentaId), e);
       if (!ref.mounted) return;
       state = antes.conFalla(
         fallaDelSegundoFactor(error),
