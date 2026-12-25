@@ -533,13 +533,21 @@ la cuenta y bloquea el retiro por el monto afectado, no por el total (salvo alca
 
 ### `EstadoCuentaBilletera` / `estado_cuenta_billetera`
 
-**Qué es.** El extracto periódico emitido y archivado.
+**Qué es.** La constancia de cada extracto emitido: qué período, con qué saldos,
+quién lo pidió y con qué huella. El archivo no se guarda.
 
 **Para qué sirve (negocio).** No basta con que el usuario pueda ver sus
 movimientos en pantalla: hay que **emitir** el extracto, guardarlo con su hash y
 poder demostrar que se puso a disposición. Esa es una obligación típica de
 transparencia con el consumidor financiero, y también lo que el usuario necesita
 para un trámite de crédito o un juicio.
+
+**Cómo se comprueba.** Cada documento lleva un código al azar. Acá solo queda su
+huella: quien lee la tabla no puede fabricar un documento que pase por auténtico.
+`motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La
+fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21).
+El nombre del titular sale impreso y no se guarda acá: esta fila no se puede borrar si
+la persona se da de baja, y para comprobar el archivo alcanza su huella.
 
 ---
 

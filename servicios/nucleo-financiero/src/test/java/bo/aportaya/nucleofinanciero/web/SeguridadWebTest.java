@@ -43,6 +43,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
 
     @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto cu15DescargarExtracto;
+
+    @MockitoBean
     private CU10RecargarSaldo cu10RecargarSaldo;
 
     @MockitoBean

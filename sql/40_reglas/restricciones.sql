@@ -4901,6 +4901,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
   ON cuenta_por_cobrar (origen_id)
   WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 
+-- R-CTB-21 · la constancia de cada extracto entregado (ADR-097)
+-- El mismo periodo se puede pedir muchas veces, en PDF y en CSV, y el del mes en curso cambia
+-- cada dia: el indice que admitia uno solo por periodo se retira. Los datos de la emision van
+-- todos o ninguno; ninguno es el de las filas anteriores a esta regla, que apuntan a un archivo.
+DROP INDEX IF EXISTS nucleo_financiero.uq_estado_cuenta_billetera_cuenta_billetera_id_periodo_33629d;
+ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emision_completa;
+ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emision_completa;
+ALTER TABLE estado_cuenta_billetera
+  ADD CONSTRAINT ck_extracto_emision_completa CHECK (
+      (huella_codigo IS NULL AND formato IS NULL AND moneda IS NULL
+       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND url_archivo IS NOT NULL)
+   OR (huella_codigo IS NOT NULL AND huella_codigo ~ '^[0-9a-f]{64}$'
+       AND formato IS NOT NULL AND moneda IN ('BOB', 'USD') AND moneda IS NOT NULL
+       AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
+       AND periodo_desde <= periodo_hasta)
+  );
+
 
 -- ---------------------------------------------------------------------
 -- R-PUB — Publicidad y campañas

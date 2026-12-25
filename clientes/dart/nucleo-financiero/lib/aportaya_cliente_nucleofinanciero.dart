@@ -35,10 +35,12 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_bloqueo.dart
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cierre.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cierre_diario.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cierre_retencion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_comprobacion_de_extracto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_conciliacion_custodia.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cotizacion_operacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cuenta_bancaria_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_debito_inversion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_descarga_de_extracto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_desembolso_de_prueba.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_destino_de_compra.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_destino_de_transferencia.dart';
@@ -94,6 +96,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_bloqueo.dart'
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cierre_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cierre_diario.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cierre_retencion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_comprobacion_de_extracto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_conciliacion_custodia.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cotizacion_operacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_ejecucion_de_retencion.dart';

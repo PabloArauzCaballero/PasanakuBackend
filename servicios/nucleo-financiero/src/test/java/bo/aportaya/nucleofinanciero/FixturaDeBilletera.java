@@ -211,16 +211,26 @@ final class FixturaDeBilletera {
      */
     /** Un cierre diario: es contra lo que el extracto y la conciliacion comparan. */
     void cierreDelDia(UUID cuentaId, java.time.LocalDate fecha, java.math.BigDecimal disponible, int movimientos) {
+        cierreDelDia(cuentaId, fecha, disponible, java.math.BigDecimal.ZERO, movimientos);
+    }
+
+    void cierreDelDia(
+            UUID cuentaId,
+            java.time.LocalDate fecha,
+            java.math.BigDecimal disponible,
+            java.math.BigDecimal retenido,
+            int movimientos) {
         dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.saldo_diario_billetera
                     (id, cuenta_billetera_id, fecha, saldo_disponible, saldo_retenido,
                      cantidad_movimientos, hash_registro, cerrado_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, 0, ?, repeat('c', 64), now())
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, repeat('c', 64), now())
                 """,
                 cuentaId,
                 fecha,
                 disponible,
+                retenido,
                 movimientos);
     }
 

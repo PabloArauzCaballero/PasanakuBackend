@@ -3,12 +3,15 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CU07FotoDePerfil;
 import bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarMiPerfil;
+import bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular;
 import bo.aportaya.identidad.aplicacion.ConsultarTitulares;
 import bo.aportaya.identidad.aplicacion.ConsumirInvitacion;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta;
+import bo.aportaya.identidad.web.generado.modelo.ConsultaDeNombreDelTitular;
 import bo.aportaya.identidad.web.generado.modelo.ConsultaDeTitulares;
 import bo.aportaya.identidad.web.generado.modelo.CorreoAComprobar;
 import bo.aportaya.identidad.web.generado.modelo.MiPerfil;
+import bo.aportaya.identidad.web.generado.modelo.NombreDelTitular;
 import bo.aportaya.identidad.web.generado.modelo.TitularDeExpediente;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -33,6 +36,7 @@ public abstract class PerfilController extends InvitacionesController {
     private final ConsultarMiPerfil miPerfil;
     private CU07FotoDePerfil fotoDePerfil;
     private ConsultarTitulares titulares;
+    private ConsultarNombreDelTitular nombreDelTitular;
     private ComprobarVerificacionDeCorreo comprobacionDeCorreo;
     private OperadorQueOrigina operador;
 
@@ -74,6 +78,12 @@ public abstract class PerfilController extends InvitacionesController {
     @Autowired
     void conFotoDePerfil(CU07FotoDePerfil fotoDePerfil) {
         this.fotoDePerfil = fotoDePerfil;
+    }
+
+    /** La ruta interna para nucleo-financiero (CU-15), por setter por la misma razon. */
+    @Autowired
+    void conNombreDelTitular(ConsultarNombreDelTitular nombreDelTitular) {
+        this.nombreDelTitular = nombreDelTitular;
     }
 
     /** Las dos piezas de las rutas internas para kyc, por setter por la misma razon. */
@@ -135,6 +145,18 @@ public abstract class PerfilController extends InvitacionesController {
                         .correo(t.correo()))
                 .toList();
         return ResponseEntity.ok(leidos);
+    }
+
+    /** CU-15 · el nombre que nucleo-financiero imprime en el extracto; nada mas que el nombre. */
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<NombreDelTitular> consultarNombreDelTitular(
+            String tokenDelOperador, ConsultaDeNombreDelTitular cuerpo) {
+        Traza.marcarCasoDeUso("CU-15", "nombre-del-titular");
+        return nombreDelTitular
+                .ejecutar(cuerpo.getUsuarioId(), ip(), operador.de(tokenDelOperador))
+                .map(n -> ResponseEntity.ok(new NombreDelTitular(cuerpo.getUsuarioId(), n)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**

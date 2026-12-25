@@ -148,6 +148,11 @@ CREATE TRIGGER tg_envio_regulatorio_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.envio_regulatorio
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_estado_cuenta_billetera_append_only ON nucleo_financiero.estado_cuenta_billetera;
+CREATE TRIGGER tg_estado_cuenta_billetera_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.estado_cuenta_billetera
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_estado_financiero_generado_append_only ON erp.estado_financiero_generado;
 CREATE TRIGGER tg_estado_financiero_generado_append_only
   BEFORE UPDATE OR DELETE ON erp.estado_financiero_generado

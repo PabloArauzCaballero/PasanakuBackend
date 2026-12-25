@@ -79,6 +79,9 @@ class RutasParaKycWebTest {
     @MockitoBean
     private ConsultarTitulares titulares;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
     /** Lo criptografico del Token-Del-Operador lo prueba {@link OperadorQueOriginaTest}; aca, su doble. */
     @MockitoBean
     private OperadorQueOrigina operador;
@@ -219,5 +222,45 @@ class RutasParaKycWebTest {
             mvc.perform(comprobar("ana@ejemplo.test").with(ajeno)).andExpect(status().isForbidden());
         }
         verifyNoInteractions(comprobacion);
+    }
+
+    private MockHttpServletRequestBuilder nombreDe(String cuerpo) {
+        return post("/usuarios/titulares/nombre")
+                .header("Token-Del-Operador", TOKEN_DEL_OPERADOR)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
+
+    @Test
+    @DisplayName("nombre (CU-15) · 200 para SERVICIO_NUCLEO_FINANCIERO: el nombre y nada mas; 404 si no hay cuenta")
+    void nombreParaElExtracto() throws Exception {
+        var nucleo = Sesiones.como("SERVICIO_NUCLEO_FINANCIERO");
+        String cuerpo = "{\"usuarioId\":\"" + TITULAR + "\"}";
+        when(operador.de(TOKEN_DEL_OPERADOR)).thenReturn(OPERADOR);
+        when(nombreDelTitular.ejecutar(eq(TITULAR), any(), eq(OPERADOR)))
+                .thenReturn(java.util.Optional.of("Ana Sintetica"))
+                .thenReturn(java.util.Optional.empty());
+
+        mvc.perform(nombreDe(cuerpo).with(nucleo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.nombreCompleto").value("Ana Sintetica"));
+        mvc.perform(nombreDe(cuerpo).with(nucleo)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("nombre (CU-15) · 401 sin token, 403 para cualquier otro rol (kyc incluido) y 400 mal formado")
+    void nombreSoloParaNucleo() throws Exception {
+        String cuerpo = "{\"usuarioId\":\"" + TITULAR + "\"}";
+        mvc.perform(nombreDe(cuerpo)).andExpect(status().isUnauthorized());
+        for (RequestPostProcessor ajeno : AJENOS) {
+            mvc.perform(nombreDe(cuerpo).with(ajeno)).andExpect(status().isForbidden());
+        }
+        mvc.perform(nombreDe(cuerpo).with(Sesiones.como("SERVICIO_KYC"))).andExpect(status().isForbidden());
+        for (String malo : List.of("{}", "{\"usuarioId\":\"no\"}", cuerpo.replace("}", ",\"todo\":true}"))) {
+            mvc.perform(nombreDe(malo).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO")))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(nombreDelTitular, operador);
     }
 }

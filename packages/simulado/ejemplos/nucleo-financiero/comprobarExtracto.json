@@ -1,0 +1,57 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "comprobarExtracto",
+  "metodo": "post",
+  "ruta": "/extractos/comprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "autentico": true,
+        "emitidoEn": "2026-01-15T10:30:00Z",
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "huellaDelArchivo": "huellaDelArchivo-huellaDelArchivo-huellaDelArchivo-huellaDelArch"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "autentico": false,
+        "emitidoEn": "2026-01-15T10:30:00Z",
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "huellaDelArchivo": "huellaDelArchivo-huellaDelArchivo-huellaDelArchivo-huellaDelArch"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "autentico": true,
+        "emitidoEn": "2026-01-15T10:30:00Z",
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "huellaDelArchivo": "huellaDelArchivo-huellaDelArchivo-huellaDelArchivo-huellaDelArch"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "autentico": true,
+        "emitidoEn": "2026-01-15T10:30:00Z",
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "huellaDelArchivo": "huellaDelArchivo-huellaDelArchivo-huellaDelArchivo-huellaDelArch"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    }
+  }
+}

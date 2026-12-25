@@ -95,6 +95,24 @@ aportaya:
     # en cada despliegue es otra fila, y equivocarla mueve dinero al lugar equivocado.
     cuenta-puente: ${CUENTA_PUENTE_CUSTODIA}
 
+  # CU-134: si una cuenta suspendida baja su propio extracto. Apagado hasta que el usuario lo decida: se le dice que lo
+  # pida a Soporte.
+  cuenta-suspendida:
+    bajar-extracto: ${CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO:false}
+
+  extracto:
+    # CU-15: la pagina publica donde se comprueba un extracto; va en su QR. Vacia: el QR lleva solo el codigo.
+    url-comprobacion: ${URL_COMPROBAR_EXTRACTO:}
+    maximo-de-dias: 366              # un año, tambien el bisiesto
+    # Lo que entra comodo en memoria en un servicio de 512 MB. Pasarlo es un rechazo, nunca un corte.
+    maximo-de-movimientos: 50000
+    # Paginas de un PDF, medido para 512 MB (ADR-098). Pasarlo tambien es un rechazo: se pide por mes o en planilla.
+    maximo-de-paginas: 100
+    titular:
+      # El nombre se le pide a identidad con la cuenta de servicio de nucleo (NUCLEO_FINANCIERO_SERVICIO_*). Sin respuesta
+      # o sin esa cuenta, 503: no se emite un extracto sin nombre.
+      timeout: PT2S
+
   billetera:
     # Cuantas lineas del libro devuelve, como maximo, la consulta de movimientos recientes.
     # El contrato tambien lo acota (1..100); esto es el tope del caso de uso, no del esquema.
