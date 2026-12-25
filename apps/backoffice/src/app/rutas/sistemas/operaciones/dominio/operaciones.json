@@ -37583,7 +37583,9 @@
         "nombres": "Ejemplo de texto",
         "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto"
+        "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1
       }
     ],
     "decisiones": [
@@ -50047,6 +50049,8 @@
         "nombreCompleto": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
         "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1,
         "documento": "Ejemplo de texto",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -50368,6 +50372,20 @@
           "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
         },
         {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La que declaro la persona, para compararla con el documento. Ausente si no consta."
+        },
+        {
+          "nombre": "edad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura."
+        },
+        {
           "nombre": "documento",
           "tipo": "string",
           "requerido": false,
@@ -50435,6 +50453,8 @@
       "nombreCompleto": "Ejemplo de texto",
       "telefono": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "edad": 1,
       "documento": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",

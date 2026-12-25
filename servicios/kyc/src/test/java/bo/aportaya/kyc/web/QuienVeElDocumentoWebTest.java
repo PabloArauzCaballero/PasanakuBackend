@@ -61,6 +61,8 @@ class QuienVeElDocumentoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nombreCompleto").value("Marisol Q."))
                 .andExpect(jsonPath("$[0].correo").value("m•••@e•••.test"))
+                .andExpect(jsonPath("$[0].fechaNacimiento").doesNotExist())
+                .andExpect(jsonPath("$[0].edad").doesNotExist())
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Quispe"))));
         for (String ruta : List.of(FOTO, FOTO + "/contenido")) {
             mvc.perform(get(ruta, VERIFICACION, "SELFIE")
@@ -87,7 +89,9 @@ class QuienVeElDocumentoWebTest {
                         .param("estado", "EN_REVISION")
                         .with(SesionDeCargo.de(cargo)))
                 .andExpect(jsonPath("$[0].nombreCompleto").value("Marisol Quispe"))
-                .andExpect(jsonPath("$[0].correo").value("marisol@example.test"));
+                .andExpect(jsonPath("$[0].correo").value("marisol@example.test"))
+                .andExpect(jsonPath("$[0].fechaNacimiento").isNotEmpty())
+                .andExpect(jsonPath("$[0].edad").isNumber());
         mvc.perform(get(FOTO, VERIFICACION, "PERFIL_IZQUIERDO")
                         .param("motivo", "REVISION_DEL_ALTA")
                         .with(SesionDeCargo.de(cargo)))

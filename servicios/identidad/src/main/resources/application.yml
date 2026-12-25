@@ -33,6 +33,8 @@ aportaya:
     # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
     max-personas: ${PILOTO_MAX_PERSONAS:100}
   identidad:
+    # CU-01: la edad para abrir una cuenta. Se puede pedir mas; por debajo de 18 el servicio no arranca (R-SEG-31).
+    edad-minima: ${IDENTIDAD_EDAD_MINIMA:18}
     # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
     # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
     sin-enumeracion:

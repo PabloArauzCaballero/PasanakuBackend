@@ -123,6 +123,8 @@ public class VerificacionesController implements IdentidadApi {
                 .nombreCompleto(completo ? e.nombreCompleto() : TitularOfuscado.nombre(e.nombreCompleto()))
                 .telefono(completo ? e.telefono() : TitularOfuscado.telefono(e.telefono()))
                 .correo(completo ? e.correo() : TitularOfuscado.correo(e.correo()))
+                .fechaNacimiento(completo ? e.fechaNacimiento() : null)
+                .edad(completo ? e.edad() : null)
                 .documento(e.documento())
                 .estado(ExpedienteEnRevision.EstadoEnum.fromValue(e.estado()))
                 .iniciadaEn(e.iniciadaEn())

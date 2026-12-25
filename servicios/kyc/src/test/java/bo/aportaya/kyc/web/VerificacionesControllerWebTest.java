@@ -64,7 +64,9 @@ class VerificacionesControllerWebTest {
             null,
             List.of("ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"),
             null,
-            "marisol@example.test");
+            "marisol@example.test",
+            java.time.LocalDate.parse("1990-05-20"),
+            36);
 
     @Autowired
     private MockMvc mvc;
