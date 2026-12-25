@@ -157,11 +157,8 @@ public class CU28EmitirDesembolso {
                 cerrada.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
             }
-            if ("RECHAZADA".equals(orden.estado())) {
-                return cerrada.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
-            }
-            if (DesembolsoRepositorio.DEVUELTA.equals(orden.estado())) {
-                return cerrada.sobreDevuelta(dsl, orden, entrada, ahora);
+            if (PagoSobreOrdenCerrada.sinCamino(orden)) {
+                return cerrada.anotar(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
             }
             // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
             if (retencion.montoDistinto(orden, entrada)) {

@@ -4,6 +4,7 @@ import bo.aportaya.entregas.dominio.AsientoDeEntrega;
 import bo.aportaya.entregas.dominio.MotivoDeDevolucion;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio.Entrega;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <ul>
  *   <li><b>Ya acreditada</b>: la entrega deja de estar ENTREGADA y salen el contra-asiento y el aviso para el turno.
  *   <li><b>Antes que la confirmacion</b> (los avisos no traen orden): nunca se dio por entregada, asi que no hay nada que
- *       reversar. La confirmacion que llegue despues no la acredita ({@link PagoSobreOrdenCerrada#sobreDevuelta}).
+ *       reversar. La confirmacion que llegue despues no la acredita ({@link PagoSobreOrdenCerrada}).
  *   <li><b>Repetida</b>: la misma referencia no hace nada.
  *   <li><b>Lo que no cierra</b> (importe distinto, otra referencia, una orden anulada o rechazada, un intento del que no se
  *       sabe si pago): no se mueve nada y queda una incidencia CRITICA por referencia, para que una persona lo concilie.
@@ -57,6 +58,7 @@ public class DevolucionDelBanco {
 
     private final Datos datos;
     private final DesembolsoRepositorio desembolsos;
+    private final DevolucionRepositorio devoluciones;
     private final EntregaRepositorio entregas;
     private final RetencionDeOrdenRepositorio retenciones;
     private final Outbox outbox;
@@ -66,6 +68,7 @@ public class DevolucionDelBanco {
     public DevolucionDelBanco(
             Datos datos,
             DesembolsoRepositorio desembolsos,
+            DevolucionRepositorio devoluciones,
             EntregaRepositorio entregas,
             RetencionDeOrdenRepositorio retenciones,
             Outbox outbox,
@@ -73,6 +76,7 @@ public class DevolucionDelBanco {
             @Value("${aportaya.incidencia-cuenta-destino.sla}") Duration sla) {
         this.datos = datos;
         this.desembolsos = desembolsos;
+        this.devoluciones = devoluciones;
         this.entregas = entregas;
         this.retenciones = retenciones;
         this.outbox = outbox;
@@ -88,7 +92,7 @@ public class DevolucionDelBanco {
             var orden = desembolsos
                     .bloquear(dsl, entrada.ordenId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 5), "Esa orden no existe."));
-            var anterior = desembolsos.referenciaDeDevolucion(dsl, orden.id());
+            var anterior = devoluciones.referenciaDeDevolucion(dsl, orden.id());
             if (anterior.isPresent()) {
                 return anterior.get().equals(entrada.referencia())
                         ? new Salida(Resultado.YA_DEVUELTA, orden.estado())
@@ -151,12 +155,12 @@ public class DevolucionDelBanco {
         EventosDeLaDevolucion.deshacerLaEntrega(dsl, outbox, orden, entrega, asiento, ahora, traza);
         EventosDeLaDevolucion.devuelto(dsl, outbox, orden, entrega, motivo, ahora, traza);
         BITACORA.warn("CU-28 · el banco devolvio una entrega acreditada: orden={}, motivo={}", orden.id(), motivo);
-        return new Salida(Resultado.DEVUELTA, DesembolsoRepositorio.DEVUELTA);
+        return new Salida(Resultado.DEVUELTA, DevolucionRepositorio.DEVUELTA);
     }
 
     private Salida antesDeLaConfirmacion(
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
-        if (desembolsos.intentosSinDesenlace(dsl, orden.id()) > 1) {
+        if (devoluciones.intentosSinDesenlace(dsl, orden.id()) > 1) {
             // Volvio la plata de UNO de los intentos; de otro no se sabe. Liberar la entrega podria pagar dos veces.
             retenciones.retener(dsl, orden.id(), RetencionEnVuelo.VIVAS, null);
             return conciliar(
@@ -185,12 +189,12 @@ public class DevolucionDelBanco {
                 orden.id(),
                 orden.estado(),
                 motivo);
-        return new Salida(Resultado.DEVUELTA, DesembolsoRepositorio.DEVUELTA);
+        return new Salida(Resultado.DEVUELTA, DevolucionRepositorio.DEVUELTA);
     }
 
     private String marcar(DSLContext dsl, Orden orden, Entrada entrada, OffsetDateTime ahora) {
         String motivo = MotivoDeDevolucion.de(entrada.codigoDelBanco());
-        if (!desembolsos.devolver(dsl, orden.id(), orden.estado(), entrada.referencia(), motivo, ahora)) {
+        if (!devoluciones.devolver(dsl, orden.id(), orden.estado(), entrada.referencia(), motivo, ahora)) {
             throw new IllegalStateException("CU-28 · la orden " + orden.id() + " cambio al devolverla");
         }
         return motivo;

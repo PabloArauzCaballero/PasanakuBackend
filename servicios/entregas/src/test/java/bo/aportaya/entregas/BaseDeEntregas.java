@@ -144,6 +144,7 @@ abstract class BaseDeEntregas {
         devolucionCU = new bo.aportaya.entregas.aplicacion.DevolucionDelBanco(
                 datos,
                 new DesembolsoRepositorio(),
+                new bo.aportaya.entregas.infraestructura.DevolucionRepositorio(),
                 entregas,
                 new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
                 outbox,

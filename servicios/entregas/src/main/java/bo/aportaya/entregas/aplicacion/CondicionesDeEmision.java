@@ -3,6 +3,7 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -25,6 +26,7 @@ final class CondicionesDeEmision {
     private final FondeoRepositorio fondeos;
     private final DesembolsoRepositorio desembolsos;
     private final ExigenciaDeStepUp stepUp;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
 
     CondicionesDeEmision(
             EntregaRepositorio entregas,
@@ -114,7 +116,7 @@ final class CondicionesDeEmision {
         }
         // AP-CU28-25: el banco ya devolvio esta plata porque esa cuenta no la puede recibir. Volveria a rebotar: el
         // beneficiario tiene que registrar otra.
-        if (desembolsos.devueltaDeEsaCuenta(
+        if (devoluciones.devueltaDeEsaCuenta(
                 dsl,
                 entrega.id(),
                 cuenta.id(),
