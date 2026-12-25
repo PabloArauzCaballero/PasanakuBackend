@@ -2107,7 +2107,13 @@
       {
         "codigo": "AP-CU21-03",
         "http": null,
-        "condicion": "SALDO_INSUFICIENTE · lo evalua nucleo-financiero al debitar; aportes",
+        "condicion": "SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-15",
+        "http": null,
+        "condicion": "SALDO_NO_VERIFICABLE · nucleo-financiero no contesto: no se cobra, se puede reintentar",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
