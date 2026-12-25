@@ -165,6 +165,10 @@ Dado un período contable cerrado
 Cuando se intenta registrar una factura con fecha de emisión dentro de ese período
 Entonces el sistema devuelve PERIODO_CERRADO
 
+Dada una factura en BOB
+Cuando se aprueba
+Entonces informa un solo hecho contable, con su total, su moneda y sin cuentas
+
 Dado un pago parcial ya registrado con una clave de idempotencia
 Cuando se repite el mismo pago con la misma clave
 Entonces el sistema responde lo mismo que la primera vez y no registra otro pago

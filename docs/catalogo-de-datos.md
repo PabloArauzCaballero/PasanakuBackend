@@ -4126,6 +4126,12 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `enlace_asiento_documento`
 
+**Qué es.** Qué asiento del libro corresponde a cada hecho de un documento del ERP.
+
+**Para qué sirve.** abrir una factura y ver el asiento que generó, o saber que todavía no lo tiene.
+
+**Por qué existe.** el asiento lo escribe `nucleo-financiero` un momento después, y la factura y el pago son append-only: su columna `asiento_contable_id` no se puede completar. El enlace es una fila nueva.
+
 **Casos de uso que la nombran.** CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `nucleo_financiero.asiento_contable`.

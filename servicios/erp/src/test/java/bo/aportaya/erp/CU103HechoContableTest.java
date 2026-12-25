@@ -62,7 +62,8 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("la factura aprobada informa un hecho con la forma del pacto; la que no esta aprobada, ninguno")
+    @DisplayName(
+            "Dada una factura en BOB · Cuando se aprueba · Entonces informa un solo hecho contable, con su total, su moneda y sin cuentas")
     void facturaAprobada() throws IOException {
         var aprobada = transaccion.execute(t -> facturaCU.registrar(factura("1250.50", enPeriodo(1)), aprobador));
         var sinAprobar =
@@ -103,7 +104,7 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("un pago rechazado no deja hecho contable")
+    @DisplayName("rechaza: un pago que no entra no deja hecho contable")
     void pagoRechazado() {
         var factura = transaccion.execute(t -> facturaCU.registrar(factura("100.00", enPeriodo(1)), aprobador));
         int antes = contar("SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.hecho_contable'");
@@ -139,7 +140,7 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("dos asientos para el mismo hecho se rechazan, y el enlace no se cambia ni se borra")
+    @DisplayName("rechaza: dos asientos para el mismo hecho, y el enlace no se cambia ni se borra")
     void dosAsientosParaUnHecho() {
         UUID origen = UUID.randomUUID();
         UUID asiento = asientoDeEnsayo();
@@ -157,7 +158,7 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("el asiento de otro servicio se deja pasar sin escribir nada")
+    @DisplayName("rechaza: el asiento de otro servicio no se enlaza")
     void deOtroServicio() {
         UUID origen = UUID.randomUUID();
         assertThat(avisar(new AsientoRegistrado(UUID.randomUUID(), UUID.randomUUID(), "BILLETERA", origen, "")))

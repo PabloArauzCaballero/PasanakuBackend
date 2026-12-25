@@ -67,6 +67,14 @@ public record HechoContable(
                 throw new IllegalArgumentException("El concepto " + concepto + " no es un importe valido");
             }
         });
+        // Lo que no es TOTAL es su detalle: tiene que cerrar al centavo, sin residuo que nadie explique.
+        BigDecimal detalle = conceptos.entrySet().stream()
+                .filter(c -> !TOTAL.equals(c.getKey()))
+                .map(Map.Entry::getValue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (conceptos.size() > 1 && detalle.compareTo(conceptos.get(TOTAL)) != 0) {
+            throw new IllegalArgumentException("El detalle del hecho no suma su total");
+        }
     }
 
     public static HechoContable facturaAprobada(

@@ -133,7 +133,7 @@ no superan lo aprobado (`R-CTB-13`).
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
 registro de anulación, nunca se borra ni se edita el monto.
 
-### Del documento a su asiento
+## Del documento a su asiento
 
 | Tabla | Qué es |
 | --- | --- |
@@ -146,7 +146,7 @@ que todavía no lo tiene.
 y la factura y el pago son append-only: su columna `asiento_contable_id` no se puede
 completar. El enlace es una fila nueva.
 
-**A nivel de sistema**: se escribe al consumir `nucleo_financiero.asiento_registrado` y
+**A nivel de sistema**: `enlace_asiento_documento` se escribe al consumir `nucleo_financiero.asiento_registrado` y
 `asiento_reversado`. Hay un solo enlace por documento y hecho (`origen_tipo`,
 `origen_id`, `hecho`), y un asiento pertenece a un solo hecho.
 

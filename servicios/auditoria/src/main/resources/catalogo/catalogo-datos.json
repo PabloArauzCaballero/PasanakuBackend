@@ -32764,7 +32764,12 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Qué asiento del libro corresponde a cada hecho de un documento del ERP.",
+    "negocio": "abrir una factura y ver el asiento que generó, o saber que todavía no lo tiene.",
+    "porQue": "el asiento lo escribe nucleo-financiero un momento después, y la factura y el pago son append-only: su columna asiento_contable_id no se puede completar. El enlace es una fila nueva."
+   },
+   "notaDeSistema": "enlace_asiento_documento se escribe al consumir nucleo_financiero.asiento_registrado y asiento_reversado. Hay un solo enlace por documento y hecho (origen_tipo, origen_id, hecho), y un asiento pertenece a un solo hecho.",
    "reglas": [],
    "columnas": [
     {

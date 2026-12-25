@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS erp.enlace_asiento_documento (
   CONSTRAINT pk_enlace_asiento_documento PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE erp.enlace_asiento_documento IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.enlace_asiento_documento IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Qué asiento del libro corresponde a cada hecho de un documento del ERP.';
 COMMENT ON COLUMN erp.enlace_asiento_documento.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.enlace_asiento_documento.origen_tipo IS 'UQ+origen_id+hecho';
 COMMENT ON COLUMN erp.enlace_asiento_documento.asiento_contable_id IS 'FK, UQ, M3';
