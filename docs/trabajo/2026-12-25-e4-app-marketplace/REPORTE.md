@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 32 — 93,8 %.**
+> **AVANCE: 32 / 34 — 94,1 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -24,6 +24,8 @@
 | H6.S1.M6 | Si la app se cierra sin saber si se compró, comprar lo mismo retoma esa compra (7 días, misma persona) | `flutter test test/alianzas/compra_en_duda_test.dart` | PASS |
 | H6.S1.M7 | Los botones de dos renglones tienen aire arriba y abajo | `flutter test test/goldens` y capturas a 320 px, letra 2× | PASS |
 | H6.S1.M3 | Compra con segunda confirmación, código, entrega y cobro contra servicios reales, sin tocar el servidor | [evidencia/servidor-real-con-confirmacion.txt](./evidencia/servidor-real-con-confirmacion.txt) | PAGADA; debe = haber |
+| H6.S1.M9 | Compra completa tocando las pantallas en Chromium contra servicios reales, y siete pantallas en tres anchos y dos temas; sin errores de consola | <https://claude.ai/artifact/Lw4ZHqWpP1MiK5DEtuVnUb> (página privada) | PASS |
+| H6.S1.M10 | El aviso del servidor al abrir un chat va al medio, y el primer mensaje sugerido aparece | `flutter test test/conversaciones/widget/contexto_test.dart` | PASS |
 
 ## A medias
 ### H6.S1.M1 — Segunda confirmación al comprar
@@ -63,6 +65,9 @@ Rúbrica `ui-quality-review` (autoevaluación): 15/16, con 2 en jerarquía, cons
 3. Un cursor repetido, o una página con solo repetidos, dejaba el pie girando.
 4. La consulta periódica del código podía tapar la pantalla con un error por un corte de un segundo.
 
+La prueba en Chromium encontró que, con el servidor real, el primer mensaje sugerido no aparecía nunca y un aviso del servidor se veía
+como escrito por la persona. Pasa en el #975; se corrige acá (H6.S1.M10).
+
 R2 encontró además que una compra RECHAZADA, repetida con la misma clave, se mostraba como hecha (corregido, H6.S1.M4).
 
 ## Dinero (regla 91.6)
@@ -91,7 +96,9 @@ Riesgo residual: una captura de pantalla del código sigue siendo posible; vence
 - [evidencia/regresion.txt](./evidencia/regresion.txt) · [evidencia/contrato-e3.txt](./evidencia/contrato-e3.txt)
 
 ## No cubierto
-- Las pantallas contra un servidor real: el recorrido real usa el código de la app sin interfaz, con 5 de los 17 servicios.
+- En Chromium la sesión ya estaba abierta y la confirmación usó un cuadro de prueba. Corrieron 5 de los 17 servicios. A 820 px la
+  versión web usa su marco de teléfono: la tableta nativa solo está en capturas con el doble.
+- El chat en vivo: el servidor respondía 500 al emitir el boleto; lo corrige E5.
 - La segunda confirmación con la hoja de E2: en el recorrido el desafío lo abrió la prueba, no la pantalla.
 - Teléfono, TalkBack/VoiceOver, GPS, escaneo del QR por el portal del socio (E3) y teselas reales del mapa.
 - Fluidez al desplazar con fotos reales (`--profile`); se midió que la lista es perezosa, no los cuadros por segundo.

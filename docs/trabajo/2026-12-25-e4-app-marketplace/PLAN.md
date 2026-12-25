@@ -154,6 +154,8 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 | H6.S1.M6 | La clave de la compra sobrevive a cerrar la app (R2, P2) | Reabrir y comprar lo mismo retoma la compra | prueba con el almacén seguro | HECHO |
 | H6.S1.M7 | Los botones de dos renglones no tocan el borde con letra al doble (R2, P3) | Mirado a 320 px, letra 2× | capturas | HECHO |
 | H6.S1.M8 | Las fotos y audios del chat se bajan por el servidor, no por un enlace al almacén (pedido de E5) | Se ven con el almacén inaccesible desde el teléfono | `flutter test test/conversaciones` | TODO |
+| H6.S1.M9 | Las pantallas contra el servidor real, en Chromium, tres anchos y dos temas | Las siete pantallas miradas en las seis combinaciones | página privada con las capturas, enlazada en el REPORTE | HECHO |
+| H6.S1.M10 | El aviso que deja el servidor al abrir un chat no es un mensaje de la persona | El mensaje sugerido aparece; el aviso va al medio | `flutter test test/conversaciones/widget/contexto_test.dart` | HECHO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 
