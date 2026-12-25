@@ -1,0 +1,15 @@
+== editar solo sucursales, como lo hace E7: version + 1 sin cambiar rol ni estado
+BEGIN
+ERROR:  R-PUB-22: la version del vinculo <id> solo sube con un cambio de rol o de acceso
+CONTEXT:  PL/pgSQL function fn_pub_version_de_miembro() line 9 at RAISE
+ROLLBACK
+== control: el mismo cambio con cambio de rol
+BEGIN
+UPDATE 1
+ROLLBACK
+== replica del chat con un usuario a medida
+          conname          |                                                         pg_get_constraintdef                                                          
+---------------------------+---------------------------------------------------------------------------------------------------------------------------------------
+ ck_miembro_socio_chat_rol | CHECK (((rol)::text = ANY ((ARRAY['ADMIN'::character varying, 'ATENCION'::character varying, 'VENTAS'::character varying])::text[])))
+(1 row)
+
