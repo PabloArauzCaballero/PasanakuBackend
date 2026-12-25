@@ -1660,6 +1660,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--enlaces
+    paths:
+    - ~/api/v1(?<camino>/enlaces(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: publicidad--publicidad
     paths:
     - ~/api/v1(?<camino>/publicidad(?:/.*)?)$

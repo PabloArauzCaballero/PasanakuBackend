@@ -24642,6 +24642,10 @@
       "value": ""
     },
     {
+      "key": "codigo",
+      "value": ""
+    },
+    {
       "key": "compraId",
       "value": ""
     },
@@ -24671,6 +24675,10 @@
     },
     {
       "key": "documentoId",
+      "value": ""
+    },
+    {
+      "key": "enlaceId",
       "value": ""
     },
     {
@@ -24727,6 +24735,10 @@
     },
     {
       "key": "prefijo_api",
+      "value": ""
+    },
+    {
+      "key": "propuestaId",
       "value": ""
     },
     {

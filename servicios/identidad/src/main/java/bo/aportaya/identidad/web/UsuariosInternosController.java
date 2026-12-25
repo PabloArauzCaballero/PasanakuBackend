@@ -146,7 +146,7 @@ public class UsuariosInternosController extends RutasDeAccesos {
     // nada que no vieran. Un participante (cliente) no tiene ninguno de los tres: 403.
     @Override
     @Permiso("TARIFARIO_ADMINISTRAR")
-    @PermisoAlternativo({"USUARIOS_INTERNOS_LEER", "ACCESOS_ADMINISTRAR"})
+    @PermisoAlternativo({"USUARIOS_INTERNOS_LEER", "ACCESOS_ADMINISTRAR", "ENLACES_GESTIONAR", "ENLACES_APROBAR"})
     public ResponseEntity<List<NombreDeUsuarioInterno>> resolverNombresDeUsuariosInternos(
             EntradaNombresDeUsuariosInternos entrada) {
         ContextoSesion ctx = sesion.actual();

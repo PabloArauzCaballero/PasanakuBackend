@@ -1148,6 +1148,8 @@ services:
       ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      ENLACES_DOMINIOS_PERMITIDOS: "${ENLACES_DOMINIOS_PERMITIDOS:-}"
+      ENLACES_URL_BASE: "${ENLACES_URL_BASE:-}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       PUBLICIDAD_ENTREGA_PEPPER: "${PUBLICIDAD_ENTREGA_PEPPER:-}"

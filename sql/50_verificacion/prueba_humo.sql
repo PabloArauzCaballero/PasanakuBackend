@@ -192,6 +192,7 @@ SELECT CASE WHEN count(*) = 72
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
 -- 69 → 70 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
 -- 69 → 70 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
+-- 69 → 70 al sellar publicidad.historial_enlace (CU-185, 2026-12-25).
 SELECT CASE WHEN count(*) = 70
             THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END

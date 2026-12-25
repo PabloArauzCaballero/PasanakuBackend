@@ -1305,7 +1305,7 @@ paths:
       operationId: resolverNombresDeUsuariosInternos   # CU-132 (pantalla de parametros, 2026-11-24)
       summary: Nombre de cada operador interno de un lote, para mostrar quien firmo
       description: >-
-        El backoffice guarda quien propuso y quien aprobo como identificador (CU-132, CU-08) y necesita
+        El backoffice guarda quien propuso y quien aprobo como identificador (CU-132, CU-08, CU-185) y necesita
         mostrar un nombre. Devuelve SOLO usuarioId y nombre (nombres y apellidos) de usuarios internos
         ACTIVOS: nada de correo, telefono, documento ni roles. Un id que no es un usuario interno activo
         —un cliente, uno suspendido o uno inexistente— se omite sin decir por que, para no revelar si

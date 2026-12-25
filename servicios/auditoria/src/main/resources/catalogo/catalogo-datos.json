@@ -86093,6 +86093,159 @@
    ]
   },
   {
+   "tabla": "enlace_corto",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una dirección corta con su QR que lleva a un destino que se puede cambiar.\n\nPara qué sirve: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle vencimiento, sin volver a imprimir.",
+    "porQue": "un QR con el destino adentro queda fijo el día que se imprime. Con el código en el medio, un error o un sitio comprometido se corta en segundos.\n\n- codigo: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.\n- nombre: cómo lo reconoce quien lo administra. No es público.\n- destino_vigente: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.\n- estado: SIN_DESTINO (espera aprobación), ACTIVO o PAUSADO.\n- vence_en: desde cuándo deja de redirigir. Vacío es sin vencimiento.\n- version: sube con cada cambio; evita que dos personas se pisen.\n- creado_por: quién lo creó.\n- creado_en: cuándo se creó.\n- actualizado_en: cuándo cambió por última vez."
+   },
+   "reglas": [
+    "ck_enlace_corto_codigo",
+    "ck_enlace_corto_destino"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(16)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(16), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cómo lo reconoce quien lo administra. No es público.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "destino_vigente",
+     "tipo": "VARCHAR(2048)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "a dónde lleva hoy. Vacío hasta que haya un destino aprobado.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(2048), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "SIN_DESTINO (espera aprobación), ACTIVO o PAUSADO.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "desde cuándo deja de redirigir. Vacío es sin vencimiento.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "sube con cada cambio; evita que dos personas se pisen.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién lo creó.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se creó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo cambió por última vez.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "enlace_corto_id",
+      "tabla": "propuesta_destino_enlace",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_destino_enlace_enlace_corto_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "enlace_corto_id",
+      "tabla": "historial_enlace",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_enlace_enlace_corto_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian historial_enlace, propuesta_destino_enlace. Reglas nombradas: ck_enlace_corto_codigo, ck_enlace_corto_destino.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "espacio_publicitario",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -87022,6 +87175,127 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "historial_enlace",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "una fila por cada cambio de un enlace. No se edita ni se borra.\n\nPara qué sirve: responder quién cambió qué y cuándo.",
+    "porQue": "si un QR impreso llevó a un lugar equivocado, hay que poder reconstruirlo sin depender de la memoria de nadie.\n\n- enlace_corto_id: el enlace que cambió.\n- accion: qué se hizo (CREADO, DATOS_EDITADOS, DESTINO_PROPUESTO, DESTINO_PUBLICADO, DESTINO_RECHAZADO, PAUSADO, REANUDADO).\n- antes: el valor anterior, si lo había.\n- despues: el valor nuevo.\n- motivo: lo que escribió quien hizo el cambio.\n- hecho_por: quién lo hizo.\n- hecho_en: cuándo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "enlace_corto_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "enlace_corto",
+     "negocio": "el enlace que cambió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a enlace_corto, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "accion",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "qué se hizo (CREADO, DATOS_EDITADOS, DESTINO_PROPUESTO, DESTINO_PUBLICADO, DESTINO_RECHAZADO, PAUSADO, REANUDADO).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "antes",
+     "tipo": "VARCHAR(2048)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el valor anterior, si lo había.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(2048), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "despues",
+     "tipo": "VARCHAR(2048)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el valor nuevo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(2048), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "lo que escribió quien hizo el cambio.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hecho_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién lo hizo.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hecho_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "enlace_corto_id",
+      "tabla": "enlace_corto",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_enlace_enlace_corto_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de enlace_corto.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "importacion_catalogo",
@@ -88399,6 +88673,172 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "propuesta_destino_enlace",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "cada destino que alguien quiso ponerle a un enlace, con su decisión.\n\nPara qué sirve: que un destino fuera de la lista permitida no se publique hasta que lo mire otra persona.",
+    "porQue": "sin este paso, quien administra enlaces podría mandar a cualquiera a un sitio falso con la marca de la casa (redirección abierta).\n\n- enlace_corto_id: el enlace que cambiaría.\n- destino: la dirección completa propuesta, siempre https.\n- anfitrion: el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.\n- via: LISTA_PERMITIDA si el dominio ya estaba autorizado, OTRA_PERSONA si hubo que pedir aprobación.\n- estado: PENDIENTE, APROBADA, RECHAZADA o REEMPLAZADA (se propuso otra antes de decidir).\n- motivo: por qué se pidió el cambio.\n- propuesta_por: quién lo pidió.\n- propuesta_en: cuándo se pidió.\n- resuelta_por: quién decidió; nunca la misma persona que lo pidió.\n- resuelta_en: cuándo se decidió.\n- motivo_decision: por qué se rechazó, o el comentario de quien aprobó."
+   },
+   "reglas": [
+    "ck_propuesta_destino_enlace_https",
+    "ck_propuesta_destino_enlace_cuatro_ojos",
+    "ck_propuesta_destino_enlace_rechazo",
+    "uq_propuesta_destino_enlace_pendiente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "enlace_corto_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "enlace_corto",
+     "negocio": "el enlace que cambiaría.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a enlace_corto, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "destino",
+     "tipo": "VARCHAR(2048)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la dirección completa propuesta, siempre https.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(2048), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "anfitrion",
+     "tipo": "VARCHAR(253)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(253), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "via",
+     "tipo": "VARCHAR(16)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "LISTA_PERMITIDA si el dominio ya estaba autorizado, OTRA_PERSONA si hubo que pedir aprobación.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(16), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PENDIENTE, APROBADA, RECHAZADA o REEMPLAZADA (se propuso otra antes de decidir).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "por qué se pidió el cambio.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién lo pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "quién decidió; nunca la misma persona que lo pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se decidió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_decision",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "por qué se rechazó, o el comentario de quien aprobó.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "enlace_corto_id",
+      "tabla": "enlace_corto",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_destino_enlace_enlace_corto_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de enlace_corto. Reglas nombradas: ck_propuesta_destino_enlace_https, ck_propuesta_destino_enlace_cuatro_ojos, ck_propuesta_destino_enlace_rechazo, uq_propuesta_destino_enlace_pendiente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "publicacion_comercial",
