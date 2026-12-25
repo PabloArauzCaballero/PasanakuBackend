@@ -40,6 +40,20 @@ Supuestos míos, a confirmar con Cumplimiento:
 | H1.S3.M2 | Regresión | 0 fallos | suites, controles y barrido | HECHO |
 | H1.S3.M3 | Las pruebas de `notificaciones` con Kafka limpian con el proceso detenido (agregada: fallaron dos en la regresión) | tres corridas seguidas sin fallos | `integrationTest --rerun` tres veces → verde | HECHO |
 
+## H2 — Que el aviso sirva y llegue a todos (pedido de la orquestadora, 2026-12-25)
+**CA:** la persona lee qué tipo de datos se alcanzaron, desde cuándo, qué hacer y dónde consultar; a quien no tiene canal le avisa una persona y queda constancia aparte. **DoD:** la tabla. **Estado:** A MEDIAS
+### H2.S1 — Texto, correo y otro medio
+**CA:** igual que el hito. **DoD:** la tabla. **Estado:** A MEDIAS
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Tipos de datos y fecha en la lista, confirmados por las dos personas, y en el aviso | un tipo desconocido se rechaza; el texto más largo entra en la bandeja | `AvisoALosAfectadosRepositorioTest` de los dos servicios y `AvisoEntraEnLaBandejaTest` → verde | HECHO |
+| H2.S1.M2 | Con la cuenta bloqueada, el correo aceptado es constancia; el push no | prueba con los dos canales | igual → verde | HECHO |
+| H2.S1.M3 | Aviso por otro medio: quién, cuándo y cómo, contado aparte | no se puede cambiar ni registrar dos veces | `CU55AvisoALosAfectadosTest` → verde | HECHO |
+| H2.S1.M4 | Pantalla | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
+| H2.S1.M5 | Repetir el recorrido con servicios reales y la regresión completa | sin fallos | `evidencia/recorrido.txt` nuevo | A MEDIAS |
+
+H2.S1.M5: andan las suites de los dos servicios y del backoffice. Falta correr otra vez el recorrido real (el guardado es anterior a este cambio), el esquema dos veces, el barrido y los siete controles. Se interrumpió por la condición 162, que es de TEST.
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

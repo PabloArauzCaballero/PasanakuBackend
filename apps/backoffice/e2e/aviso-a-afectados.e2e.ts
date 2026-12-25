@@ -9,8 +9,8 @@ const ID = 'ea000000-0000-4000-8000-000000000500'
 const LISTA = 'ea000000-0000-4000-8000-000000000510'
 const persona = (n: number) => `ea000000-0000-4000-8000-0000000006${String(n).padStart(2, '0')}`
 const BASE = `**/cumplimiento/seguridad/incidentes`
-const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', afectados: 0, avisados: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
-const lista = (laPuedeConfirmar: boolean) => ({ listaId: LISTA, cantidad: 2, cargadaPor: persona(9), cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
+const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
+const lista = (laPuedeConfirmar: boolean) => ({ listaId: LISTA, cantidad: 2, datos: ['CONTACTO', 'CONTRASENA'], desde: '2026-12-20', cargadaPor: persona(9), cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
 
 async function capturar(page: Page, nombre: string): Promise<void> {
   for (const [ancho, alto] of [[390, 844], [768, 1024], [1440, 900]] as const) {
@@ -64,9 +64,13 @@ test('cargar: el error va al campo sin repetir lo escrito; bien cargada, la tien
   await expect(campo).toHaveAccessibleDescription(/No es un identificador de persona: renglón 2/)
   await capturar(page, 'error-de-carga')
   await campo.fill(`${persona(1)}\n${persona(2)}`)
+  await expect(page.getByText('Marcá al menos un tipo de dato.')).toBeVisible()
+  await page.getByText('Contraseña', { exact: true }).click()
+  await page.getByLabel('Desde cuándo (si se sabe)').fill('2026-12-20')
   await page.getByRole('button', { name: 'Cargar la lista' }).click()
   await expect(page.getByText('Lista cargada. Falta que otra persona la confirme.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Confirmar y avisar' })).toHaveCount(0)
+  await expect(page.getByText('El aviso va a decir que se alcanzaron: contacto')).toBeVisible()
   await capturar(page, 'por-confirmar-propia')
 })
 
@@ -92,8 +96,13 @@ test('fallidos: se ven a pedido y se puede cerrar con ellos a la vista', async (
   await page.route(`${BASE}/${ID}/notificaciones`, (r) => r.fulfill({ status: 204 }))
   await abrir(page, con, { ...con, sePuedeCerrar: false, notificadoEn: '2026-12-26T15:00:00Z' })
   await page.getByRole('button', { name: 'Ver identificadores' }).click()
-  await expect(page.getByText(persona(2))).toBeVisible()
+  await expect(page.getByText(persona(2), { exact: true })).toBeVisible()
   await capturar(page, 'con-fallidos')
+  await page.getByRole('button', { name: `Registrar aviso, Persona ${persona(2)}` }).click()
+  await page.getByRole('button', { name: 'Guardar el aviso' }).click()
+  await expect(page.getByText('Elegí cómo se le avisó.')).toBeVisible()
+  await capturar(page, 'por-otro-medio')
+  await page.getByRole('form', { name: 'Registrar que se le avisó' }).getByRole('button', { name: 'Cancelar' }).click()
   await page.getByRole('button', { name: 'Cerrar con los que faltan' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar con los que faltan' }).click()
   await expect(page.getByText('Notificación cerrada.')).toBeVisible()

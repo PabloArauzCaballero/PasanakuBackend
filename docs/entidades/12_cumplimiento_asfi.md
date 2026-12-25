@@ -499,6 +499,10 @@ nada que ver, o deja sin avisar a quien sí.
 **Por qué deben existir.** Sin ellas «notificado» era una marca que ponía una persona, sin decir a quién se avisó. Ahora sale de
 contar constancias: `avisado_en` se escribe cuando `notificaciones` confirma que el aviso quedó guardado, y no se mueve más.
 
+La lista dice además qué **tipos** de datos se alcanzaron (nunca el valor) y desde cuándo, si se sabe: es lo que lee la persona, y
+lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni por correo se le avisa por otro medio:
+`avisado_a_mano_*` guarda quién lo hizo, cuándo y cómo, y se cuenta aparte.
+
 ---
 
 ### `PlanContinuidad` / `plan_continuidad` y `PruebaContinuidad` / `prueba_continuidad`

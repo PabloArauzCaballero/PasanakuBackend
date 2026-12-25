@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
-import type { AvisoALosAfectados } from 'clientes/angular/cumplimiento'
+import type { AvisoALosAfectados, ListaDeAfectados } from 'clientes/angular/cumplimiento'
 import type { Observable } from 'rxjs'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -9,7 +9,7 @@ import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dial
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
-import { formatearFecha } from '@aportaya/ui/fecha/fecha'
+import { formatearDia, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
@@ -18,7 +18,8 @@ import { traducirError } from '../compartido/errores-de-cumplimiento'
 import { crearAvisoALosAfectados } from './dominio/afectados'
 import { CargaDeAfectados } from './carga-de-afectados'
 import { PersonasDelAviso } from './personas-del-aviso'
-import { situaciones, textosDeIncidente as T } from './textos'
+import { RegistroPorOtroMedio } from './registro-por-otro-medio'
+import { situaciones, textosDeIncidente as T, tiposDeDato } from './textos'
 
 type Carga = { tipo: 'cargando' } | { tipo: 'lista'; aviso: AvisoALosAfectados } | { tipo: 'error'; error: ErrorTraducido }
 type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
@@ -30,7 +31,7 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
 @Component({
   selector: 'ap-pantalla-de-incidente',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, CargaDeAfectados, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Icono, PersonasDelAviso, RouterLink, TarjetaKPI],
+  imports: [Alerta, Boton, CabeceraDePagina, CargaDeAfectados, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Icono, PersonasDelAviso, RegistroPorOtroMedio, RouterLink, TarjetaKPI],
   styleUrl: '../descargos/descargos.css',
   template: `
     <section class="pantalla" [attr.aria-busy]="carga().tipo === 'cargando'">
@@ -57,6 +58,7 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
             <div class="conteo">
               <ap-tarjeta-kpi [etiqueta]="t.conteo.afectados" [valor]="a.afectados.toString()" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.avisados" [valor]="a.avisados.toString()" tono="ok" />
+              <ap-tarjeta-kpi [etiqueta]="t.conteo.porOtroMedio" [valor]="a.avisadosPorOtroMedio.toString()" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.enCamino" [valor]="a.enCamino.toString()" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.sinEntregar" [valor]="a.sinEntregar.toString()" [tono]="a.sinEntregar > 0 ? 'error' : 'neutro'" />
             </div>
@@ -65,16 +67,27 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
           @if (a.sinEntregar > 0) {
             <section class="tarjeta" aria-labelledby="t-fallidos">
               <h2 id="t-fallidos">{{ t.fallidos }}</h2>
-              <ap-personas-del-aviso [incidenteId]="incidenteId()" situacion="SIN_ENTREGAR" [titulo]="t.fallidos" />
+              <p class="aviso">{{ t.fallidosExplicacion }}</p>
+              <ap-personas-del-aviso [incidenteId]="incidenteId()" situacion="SIN_ENTREGAR" [titulo]="t.fallidos" [conRegistro]="true" (registrar)="registrando.set($event)" />
+              @if (registrando(); as persona) {
+                <ap-registro-por-otro-medio [incidenteId]="incidenteId()" [usuarioId]="persona" (guardado)="alGuardar(t.otroMedio.hecho)" (cancelar)="registrando.set(null)" />
+              }
               @if (a.sePuedeCerrar) {
                 <div class="acciones"><ap-boton [deshabilitado]="ocupado()" (pulsado)="pregunta.set('cerrar')">{{ t.cerrar.accion }}</ap-boton></div>
               }
+            </section>
+          }
+          @if (a.avisadosPorOtroMedio > 0) {
+            <section class="tarjeta" aria-labelledby="t-avisadas">
+              <h2 id="t-avisadas">{{ t.avisadas }}</h2>
+              <ap-personas-del-aviso [incidenteId]="incidenteId()" situacion="POR_OTRO_MEDIO" [titulo]="t.avisadas" />
             </section>
           }
           @if (a.listaPorConfirmar; as l) {
             <section class="tarjeta" aria-labelledby="t-lista">
               <h2 id="t-lista">{{ t.lista.titulo }}</h2>
               <p class="aviso">{{ t.lista.detalle(l.cantidad, fecha(l.cargadaEn)) }}</p>
+              <p class="texto">{{ alcance(l) }}</p>
               <ap-personas-del-aviso [incidenteId]="incidenteId()" situacion="POR_CONFIRMAR" [titulo]="t.lista.titulo" />
               @if (!l.laPuedeConfirmar) { <ap-alerta tono="info">{{ t.lista.propia }}</ap-alerta> }
               <div class="acciones">
@@ -103,6 +116,13 @@ export class PantallaDeIncidente {
   protected readonly rechazo = signal('')
   protected readonly pregunta = signal<Pregunta | null>(null)
   protected readonly ocupado = signal(false)
+  protected readonly registrando = signal<string | null>(null)
+  /** Lo que va a leer cada persona: quien confirma lo ve antes de avisar. */
+  protected readonly alcance = (l: ListaDeAfectados) =>
+    T.lista.datos(
+      tiposDeDato.filter((d) => l.datos.includes(d.valor)).map((d) => d.texto.toLowerCase()).join(', '),
+      l.desde ? T.lista.desde(formatearDia(l.desde)) : T.lista.sinFecha,
+    )
   private readonly aviso = computed(() => {
     const c = this.carga()
     return c.tipo === 'lista' ? c.aviso : undefined
@@ -160,6 +180,7 @@ export class PantallaDeIncidente {
   /** Haya salido o no, se vuelve a leer: la pantalla muestra lo que quedó, no lo que se esperaba. */
   private terminar(recibo: string, rechazo: string): void {
     this.pregunta.set(null)
+    this.registrando.set(null)
     this.ocupado.set(false)
     this.recibo.set(recibo)
     this.rechazo.set(rechazo)

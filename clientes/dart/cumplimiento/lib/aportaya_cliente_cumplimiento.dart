@@ -18,6 +18,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/alerta_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/asistente_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/asunto_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/aviso_a_los_afectados.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/aviso_por_otro_medio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dart';
@@ -52,6 +53,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/lista_de_afectados.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/medio_de_aviso.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_afectados.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_alertas.dart';
@@ -84,5 +86,6 @@ export 'package:aportaya_cliente_cumplimiento/src/model/salida_requerimiento_de_
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_respuesta_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/situacion_del_aviso.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/tipo_de_dato.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/voto_de_sesion.dart';
 

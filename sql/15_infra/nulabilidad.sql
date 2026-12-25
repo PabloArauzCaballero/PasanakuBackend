@@ -248,6 +248,7 @@ ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN fecha_resolucion DROP NO
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN monto_resarcido DROP NOT NULL;
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN numero_expediente DROP NOT NULL;
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN resolucion DROP NOT NULL;
+ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN datos_desde DROP NOT NULL;
 ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE cumplimiento.matriz_riesgo_lft ALTER COLUMN aprobada_por DROP NOT NULL;
@@ -319,6 +320,9 @@ ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN calificacion_riesgo
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN ejecutada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN fecha_ejecutada DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN resultado DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_en DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_medio DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_por DROP NOT NULL;
 ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_en DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN comentario DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN confirmada_en DROP NOT NULL;

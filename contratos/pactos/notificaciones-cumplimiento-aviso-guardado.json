@@ -30,7 +30,7 @@
  },
  "garantias": [
   "sale en la misma transaccion que guarda el aviso (outbox)",
-  "con la cuenta suspendida sale recien cuando el correo o el push fue aceptado; con la cuenta bloqueada no sale",
+  "con la cuenta suspendida sale recien cuando el correo o el push fue aceptado; con la cuenta bloqueada, solo si fue aceptado el correo",
   "puede llegar mas de una vez: la primera fija la fecha"
  ]
 }

@@ -44,6 +44,11 @@ class CU55AvisoALosAfectadosTest extends BaseDeAfectados {
         resolver(incidente, cargar(incidente, personas), true, quienConfirma);
 
         assertThat(eventos(incidente, "seguridad.titular_afectado")).isEqualTo(2);
+        // Lo que lee la persona es lo que confirmaron las dos: tipos y fecha, nunca un valor.
+        assertThat(texto(
+                        "SELECT DISTINCT (payload->>'datos') || ' ' || (payload->>'desde') FROM cumplimiento.evento_dominio WHERE agregado_id = ? AND tipo = 'seguridad.titular_afectado'",
+                        incidente))
+                .isEqualTo("CONTACTO,DOCUMENTO " + ALCANCE.desde().orElseThrow());
         assertThat(situacion(incidente)).isEqualTo(Situacion.AVISANDO);
 
         assertThat(constancia(UUID.randomUUID(), incidente, personas.get(0))).isEqualTo(Resultado.ANOTADO);
@@ -76,5 +81,29 @@ class CU55AvisoALosAfectadosTest extends BaseDeAfectados {
                         "UPDATE cumplimiento.incidente_seguridad SET notificado_a_titulares_en = now() WHERE id = ?",
                         incidente))
                 .contains("R-SEG-21");
+    }
+
+    @Test
+    @DisplayName("Dado un afectado sin constancia de aviso · Cuando una persona registra que le avisó por otro medio ·"
+            + " Entonces queda quién, cuándo y cómo, y se cuenta aparte")
+    void criterio8() {
+        UUID incidente = incidente(true);
+        List<UUID> personas = personas(2);
+        resolver(incidente, cargar(incidente, personas), true, quienConfirma);
+        constancia(UUID.randomUUID(), incidente, personas.get(0));
+        hora = hora.plus(Duration.ofHours(25));
+
+        porOtroMedio(incidente, personas.get(1), hora.minus(Duration.ofHours(1)));
+
+        var estado = estado(incidente, quienCarga);
+        assertThat(estado.conteo().avisados()).isEqualTo(1);
+        assertThat(estado.conteo().porOtroMedio()).isEqualTo(1);
+        assertThat(estado.conteo().sinEntregar()).isZero();
+        assertThat(estado.situacion()).isEqualTo(Situacion.AVISADO);
+        assertThat(estado.notificadoEn()).isPresent();
+        assertThat(texto(
+                        "SELECT avisado_a_mano_medio || ' ' || avisado_a_mano_por FROM cumplimiento.titular_afectado WHERE usuario_id = ?",
+                        personas.get(1)))
+                .isEqualTo("LLAMADA " + quienConfirma.usuarioId());
     }
 }

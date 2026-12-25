@@ -87,25 +87,31 @@ abstract class BaseDeCuentaRestringida extends BaseDeMovimientos {
 
     /** El proveedor acepta lo que esa persona tiene en la cola: lo mismo que hace CU-83 al marcar el envio. */
     protected void aceptaElPush(UUID persona) {
+        loAcepta(persona, Canal.PUSH);
+    }
+
+    /** El proveedor acepta lo que esa persona tiene en la cola por {@code canal}. */
+    protected void loAcepta(UUID persona, Canal canal) {
         var envio = dslFixtura.fetchOne(
                 """
                 SELECT c.id, e.id, e.destinatario, e.clave_idempotencia FROM notificaciones.cola_envio c
                   JOIN notificaciones.envio_notificacion e ON e.id = c.envio_id
                   JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
-                 WHERE n.usuario_id = ? AND e.canal = 'PUSH' AND e.enviado_en IS NULL
+                 WHERE n.usuario_id = ? AND e.canal = ? AND e.enviado_en IS NULL
                 """,
-                persona);
+                persona,
+                canal.name());
         var item = new EnCola(
                 envio.get(0, UUID.class),
                 envio.get(1, UUID.class),
                 (short) 1,
-                Canal.PUSH,
+                canal,
                 envio.get(2, String.class),
                 (short) 3,
                 envio.get(3, String.class));
         comoServicio(() -> new Datos(dsl).conContexto(sistema(), d -> {
             var envios = new EnvioRepositorio();
-            envios.marcarEnviado(d, item.envioId(), "mensaje-1", hora.atOffset(ZoneOffset.UTC));
+            envios.marcarEnviado(d, item.envioId(), "mensaje-" + item.envioId(), hora.atOffset(ZoneOffset.UTC));
             envios.sacarDeLaCola(d, item.colaId());
             alResolver.entregado(d, item, sistema());
             return null;

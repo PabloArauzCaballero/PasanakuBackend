@@ -1,4 +1,4 @@
-import type { SituacionDelAviso } from 'clientes/angular/cumplimiento'
+import type { MedioDeAviso, SituacionDelAviso, TipoDeDato } from 'clientes/angular/cumplimiento'
 import type { Tono } from '@aportaya/ui/tono/tono'
 
 /** CU-55 · el aviso a las personas afectadas por un incidente (condición 137), en voz de marca. */
@@ -7,10 +7,26 @@ export const situaciones: Readonly<Record<SituacionDelAviso, { corto: string; to
   SIN_LISTA: { corto: 'Falta la lista', tono: 'aviso', explicacion: 'Todavía no se cargó a quiénes afectó. Nadie recibió un aviso.' },
   POR_CONFIRMAR: { corto: 'Lista por confirmar', tono: 'aviso', explicacion: 'La lista está cargada y falta que otra persona la confirme. Nadie recibió un aviso.' },
   AVISANDO: { corto: 'Avisando', tono: 'info', explicacion: 'La lista está confirmada y los avisos están saliendo. Actualizá para ver el conteo.' },
-  AVISADO: { corto: 'Avisados todos', tono: 'ok', explicacion: 'A todas las personas de la lista les quedó guardado el aviso.' },
-  CON_FALLIDOS: { corto: 'A alguien no le llegó', tono: 'error', explicacion: 'Pasó el tiempo de espera y hay personas sin constancia de aviso. Buscá otra forma de avisarles.' },
+  AVISADO: { corto: 'Avisados todos', tono: 'ok', explicacion: 'A todas las personas de la lista les llegó el aviso o alguien les avisó por otro medio.' },
+  CON_FALLIDOS: { corto: 'A alguien no le llegó', tono: 'error', explicacion: 'Pasó el tiempo de espera y hay personas sin constancia de aviso. Avisales por otro medio y registralo acá.' },
   SIN_CONSTANCIA: { corto: 'Sin constancia de aviso', tono: 'error', explicacion: 'Se marcó como notificado sin decir a quién: no hay prueba de que alguien se haya enterado. Cargá la lista para avisar.' },
 }
+
+/** Los tipos de datos del contrato, en el orden en que se dicen. Nunca el valor. */
+export const tiposDeDato: readonly { valor: TipoDeDato; texto: string }[] = [
+  { valor: 'NOMBRE' as TipoDeDato, texto: 'Nombre' },
+  { valor: 'CONTACTO' as TipoDeDato, texto: 'Contacto (teléfono, correo, dirección)' },
+  { valor: 'DOCUMENTO' as TipoDeDato, texto: 'Documento de identidad' },
+  { valor: 'FOTOS' as TipoDeDato, texto: 'Fotos de verificación' },
+  { valor: 'CUENTA_BANCARIA' as TipoDeDato, texto: 'Cuenta bancaria' },
+  { valor: 'MOVIMIENTOS' as TipoDeDato, texto: 'Movimientos' },
+  { valor: 'CONTRASENA' as TipoDeDato, texto: 'Contraseña' },
+]
+export const medios: readonly { valor: MedioDeAviso; texto: string }[] = [
+  { valor: 'LLAMADA' as MedioDeAviso, texto: 'Llamada' },
+  { valor: 'EN_PERSONA' as MedioDeAviso, texto: 'En persona' },
+  { valor: 'CARTA' as MedioDeAviso, texto: 'Carta' },
+]
 
 export const textosDeIncidente = {
   volver: 'Volver a incidentes',
@@ -23,11 +39,14 @@ export const textosDeIncidente = {
   noExiste: 'Ese incidente no existe.',
   noExisteExplicacion: 'Volvé a la lista y abrí el incidente desde ahí.',
   actualizar: 'Actualizar',
-  conteo: { afectados: 'Afectados', avisados: 'Les llegó', enCamino: 'En camino', sinEntregar: 'No les llegó' },
+  conteo: { afectados: 'Afectados', avisados: 'Les llegó', porOtroMedio: 'Por otro medio', enCamino: 'En camino', sinEntregar: 'No les llegó' },
   notificadoEl: (fecha: string) => `Marcado como notificado el ${fecha}.`,
   lista: {
     titulo: 'Lista por confirmar',
     detalle: (cantidad: number, fecha: string) => `${cantidad === 1 ? 'Una persona' : `${cantidad} personas`}, cargada el ${fecha}. Todavía no se avisó a nadie.`,
+    datos: (tipos: string, desde: string) => `El aviso va a decir que se alcanzaron: ${tipos}; ${desde}.`,
+    desde: (fecha: string) => `desde el ${fecha}`,
+    sinFecha: 'no se sabe desde cuándo',
     propia: 'La cargaste vos: la tiene que confirmar otra persona.',
     confirmar: 'Confirmar y avisar',
     descartar: 'Descartar la lista',
@@ -43,6 +62,10 @@ export const textosDeIncidente = {
     explicacion: 'Solo identificadores de persona, uno por renglón. No pegues nombres, documentos ni teléfonos.',
     campo: 'Identificadores de persona',
     ayuda: 'Hasta 2000 por lista. Si aparecen más afectados, se carga otra.',
+    datos: 'Qué datos se alcanzaron',
+    datosAyuda: 'Es lo que va a leer cada persona. Marcá solo lo que está confirmado.',
+    sinDatos: 'Marcá al menos un tipo de dato.',
+    desde: 'Desde cuándo (si se sabe)',
     enviar: 'Cargar la lista',
     enviando: 'Cargando la lista…',
     cargada: 'Lista cargada. Falta que otra persona la confirme.',
@@ -59,7 +82,22 @@ export const textosDeIncidente = {
     vacio: 'No hay nadie en esta situación.',
     error: 'No pudimos cargar los identificadores',
   },
-  fallidos: 'Personas a las que no les llegó',
+  fallidos: 'Avisar por otro medio',
+  fallidosExplicacion: 'No les llegó por la app ni por correo. Avisales de otra forma y registralo: queda tu nombre, la fecha y cómo fue.',
+  avisadas: 'Avisadas por otro medio',
+  otroMedio: {
+    registrar: 'Registrar aviso',
+    titulo: 'Registrar que se le avisó',
+    persona: (id: string) => `Persona ${id}`,
+    medio: 'Cómo se le avisó',
+    cuando: 'Cuándo (hora de La Paz)',
+    sinMedio: 'Elegí cómo se le avisó.',
+    sinFecha: 'Poné la fecha y la hora.',
+    guardar: 'Guardar el aviso',
+    guardando: 'Guardando…',
+    consecuencia: 'No se puede cambiar después.',
+    hecho: 'Aviso registrado.',
+  },
   cerrar: {
     accion: 'Cerrar con los que faltan',
     pregunta: (n: number) => `¿Cerrar la notificación con ${n === 1 ? 'una persona' : `${n} personas`} sin avisar?`,

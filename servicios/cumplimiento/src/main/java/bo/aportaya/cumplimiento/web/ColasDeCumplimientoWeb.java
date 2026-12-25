@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.web.generado.CumplimientoApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
@@ -106,6 +107,14 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     public ResponseEntity<PaginaDeAfectados> listarAfectados(
             UUID incidenteId, String situacion, Integer limite, UUID despuesDe) {
         return afectados.personas(incidenteId, situacion, limite, despuesDe);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> registrarAvisoPorOtroMedio(
+            UUID incidenteId, UUID usuarioId, UUID idempotencyKey, AvisoPorOtroMedio cuerpo) {
+        return afectados.porOtroMedio(incidenteId, usuarioId, cuerpo);
     }
 
     @Override

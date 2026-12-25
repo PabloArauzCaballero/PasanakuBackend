@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
-import type { AvisoALosAfectados, ListaDeAfectados, PaginaDeAfectados } from 'clientes/angular/cumplimiento'
+import type { AvisoALosAfectados, AvisoPorOtroMedio, EntradaDeAfectados, ListaDeAfectados, PaginaDeAfectados } from 'clientes/angular/cumplimiento'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { textosDeIncidente } from '../textos'
 
 /** El máximo de `EntradaDeAfectados.usuarioIds` en `cumplimiento.yaml`. */
 export const MAXIMO = 2000
-export type SituacionDePersona = 'POR_CONFIRMAR' | 'SIN_ENTREGAR'
+export type SituacionDePersona = 'POR_CONFIRMAR' | 'SIN_ENTREGAR' | 'POR_OTRO_MEDIO'
 
 /** CU-55 · las operaciones del aviso a los afectados. La clave de idempotencia la pone el interceptor. */
 export function crearAvisoALosAfectados() {
@@ -16,7 +16,9 @@ export function crearAvisoALosAfectados() {
   const base = (id: string) => `${gateway}/cumplimiento/seguridad/incidentes/${encodeURIComponent(id)}`
   return {
     consultar: (id: string): Observable<AvisoALosAfectados> => http.get<AvisoALosAfectados>(`${base(id)}/afectados`),
-    cargar: (id: string, usuarioIds: string[]): Observable<ListaDeAfectados> => http.post<ListaDeAfectados>(`${base(id)}/afectados`, { usuarioIds }),
+    cargar: (id: string, lista: EntradaDeAfectados): Observable<ListaDeAfectados> => http.post<ListaDeAfectados>(`${base(id)}/afectados`, lista),
+    porOtroMedio: (id: string, persona: string, aviso: AvisoPorOtroMedio): Observable<unknown> =>
+      http.post(`${base(id)}/afectados/personas/${encodeURIComponent(persona)}/aviso-por-otro-medio`, aviso),
     resolver: (id: string, listaId: string, decision: 'CONFIRMAR' | 'DESCARTAR'): Observable<unknown> =>
       http.post(`${base(id)}/afectados/${encodeURIComponent(listaId)}/resolucion`, { decision }),
     cerrar: (id: string): Observable<unknown> => http.post(`${base(id)}/notificaciones`, null),

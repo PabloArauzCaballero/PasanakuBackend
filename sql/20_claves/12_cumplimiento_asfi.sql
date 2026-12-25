@@ -589,6 +589,11 @@ ALTER TABLE cumplimiento.revision_periodica_kyc
   ADD CONSTRAINT fk_revision_periodica_kyc_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_avisado_a_mano_por;
+ALTER TABLE cumplimiento.titular_afectado
+  ADD CONSTRAINT fk_titular_afectado_avisado_a_mano_por
+  FOREIGN KEY (avisado_a_mano_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.titular_afectado DROP CONSTRAINT IF EXISTS fk_titular_afectado_incidente_seguridad_id;
 ALTER TABLE cumplimiento.titular_afectado
   ADD CONSTRAINT fk_titular_afectado_incidente_seguridad_id

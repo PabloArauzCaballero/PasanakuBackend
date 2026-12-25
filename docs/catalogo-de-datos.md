@@ -2827,9 +2827,11 @@ En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres re
 
 **Por qué existe.** Sin ellas «notificado» era una marca que ponía una persona, sin decir a quién se avisó. Ahora sale de contar constancias: `avisado_en` se escribe cuando `notificaciones` confirma que el aviso quedó guardado, y no se mueve más.
 
+La lista dice además qué **tipos** de datos se alcanzaron (nunca el valor) y desde cuándo, si se sabe: es lo que lee la persona, y lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni por correo se le avisa por otro medio: `avisado_a_mano_*` guarda quién lo hizo, cuándo y cómo, y se cuenta aparte.
+
 **Casos de uso que la nombran.** CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `incidente_seguridad`. La referencian `titular_afectado`. Reglas nombradas: `ck_lista_afectados_cantidad`, `ck_lista_afectados_resolucion`, `ck_lista_afectados_segunda_persona`, `uq_lista_afectados_por_confirmar`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `incidente_seguridad`. La referencian `titular_afectado`. Reglas nombradas: `ck_lista_afectados_cantidad`, `ck_lista_afectados_tipos`, `ck_lista_afectados_resolucion`, `ck_lista_afectados_segunda_persona`, `uq_lista_afectados_por_confirmar`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2837,6 +2839,8 @@ En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres re
 | `incidente_seguridad_id` | UUID | Referencia por clave foránea a la entidad `incidente_seguridad`. | UUID, obligatoria, referencia a `incidente_seguridad`, índice b-tree. | NINGUNA |
 | `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria. | NINGUNA |
 | `cantidad` | INTEGER | Atributo que representa cantidad en el modelo de `lista_afectados_incidente`. | INTEGER, obligatoria. | NINGUNA |
+| `tipos_de_dato` | VARCHAR(120) | Atributo que representa tipos de dato en el modelo de `lista_afectados_incidente`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `datos_desde` | DATE | Atributo que representa datos desde en el modelo de `lista_afectados_incidente`. | DATE, opcional. | NINGUNA |
 | `cargada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `cargada_en` | TIMESTAMPTZ | Marca temporal o fecha de cargada en `lista_afectados_incidente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
@@ -3411,9 +3415,11 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Sin ellas «notificado» era una marca que ponía una persona, sin decir a quién se avisó. Ahora sale de contar constancias: `avisado_en` se escribe cuando `notificaciones` confirma que el aviso quedó guardado, y no se mueve más.
 
+La lista dice además qué **tipos** de datos se alcanzaron (nunca el valor) y desde cuándo, si se sabe: es lo que lee la persona, y lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni por correo se le avisa por otro medio: `avisado_a_mano_*` guarda quién lo hizo, cuándo y cómo, y se cuenta aparte.
+
 **Casos de uso que la nombran.** CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `incidente_seguridad`, `lista_afectados_incidente`. Reglas nombradas: `uq_titular_afectado_persona`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `incidente_seguridad`, `lista_afectados_incidente`. Reglas nombradas: `ck_titular_avisado_a_mano`, `uq_titular_afectado_persona`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3423,6 +3429,9 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `descartado` | BOOLEAN | Atributo que representa descartado en el modelo de `titular_afectado`. | BOOLEAN, obligatoria. | NINGUNA |
 | `avisado_en` | TIMESTAMPTZ | Marca temporal o fecha de avisado en `titular_afectado`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `avisado_a_mano_en` | TIMESTAMPTZ | Marca temporal o fecha de avisado a mano en `titular_afectado`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `avisado_a_mano_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `avisado_a_mano_medio` | VARCHAR(12) | Atributo que representa avisado a mano medio en el modelo de `titular_afectado`. | VARCHAR(12), opcional. | NINGUNA |
 
 ## Esquema `entregas`
 

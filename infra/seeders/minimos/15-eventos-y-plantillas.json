@@ -10966,10 +10966,12 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Un incidente de seguridad alcanzó datos tuyos",
-          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.",
+          "cuerpo": "Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}. {{que_hacer}} Consultá en la app, en Ayuda. Referencia {{codigo}}.",
           "variables": {
-            "fecha": "string",
-            "codigo": "string"
+            "codigo": "string",
+            "datos": "string",
+            "desde": "string",
+            "que_hacer": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -10984,10 +10986,12 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Un incidente de seguridad alcanzó datos tuyos",
-          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.",
+          "cuerpo": "Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}. {{que_hacer}} Consultá en la app, en Ayuda. Referencia {{codigo}}.",
           "variables": {
-            "fecha": "string",
-            "codigo": "string"
+            "codigo": "string",
+            "datos": "string",
+            "desde": "string",
+            "que_hacer": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -11002,10 +11006,13 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Un incidente de seguridad alcanzó datos tuyos",
-          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}.\n\nQué podés hacer: {{que_hacer}} AportaYa nunca te pide códigos ni claves.\n\nDónde consultar: en la app, en Ayuda, con la referencia {{codigo}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
-            "codigo": "string"
+            "codigo": "string",
+            "datos": "string",
+            "desde": "string",
+            "que_hacer": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

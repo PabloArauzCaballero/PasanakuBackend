@@ -791,6 +791,8 @@ package "Gobierno, licencia, seguridad y continuidad" {
     - incidenteSeguridadId: UUID
     - estado: String <<CARGADA | CONFIRMADA | DESCARTADA>>
     - cantidad: Integer
+    - tiposDeDato: String
+    - datosDesde: Date
     - cargadaPor: UUID
     - cargadaEn: DateTime
     - resueltaPor: UUID
@@ -804,6 +806,9 @@ package "Gobierno, licencia, seguridad y continuidad" {
     - usuarioId: UUID
     - descartado: Boolean
     - avisadoEn: DateTime
+    - avisadoAManoEn: DateTime
+    - avisadoAManoPor: UUID
+    - avisadoAManoMedio: String <<LLAMADA | EN_PERSONA | CARTA>>
   }
 
   class PlanContinuidad {
@@ -1777,6 +1782,8 @@ entity "lista_afectados_incidente" as listaafec {
   # incidente_seguridad_id : UUID <<FK, IDX>>
   estado : VARCHAR(10) <<CK>>
   cantidad : INTEGER
+  tipos_de_dato : VARCHAR(120)
+  datos_desde : DATE <<NULL>>
   # cargada_por : UUID <<FK, M1>>
   cargada_en : TIMESTAMPTZ
   # resuelta_por : UUID <<FK, NULL, M1>>
@@ -1791,6 +1798,9 @@ entity "titular_afectado" as titafec {
   # usuario_id : UUID <<FK, IDX, M1>>
   descartado : BOOLEAN
   avisado_en : TIMESTAMPTZ <<NULL>>
+  avisado_a_mano_en : TIMESTAMPTZ <<NULL>>
+  # avisado_a_mano_por : UUID <<FK, NULL, M1>>
+  avisado_a_mano_medio : VARCHAR(12) <<NULL, CK>>
 }
 
 entity "plan_continuidad" as plancont {

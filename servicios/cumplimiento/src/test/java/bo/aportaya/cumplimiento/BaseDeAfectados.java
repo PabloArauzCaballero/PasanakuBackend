@@ -8,6 +8,8 @@ import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Constancia;
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Resultado;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
+import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos.Situacion;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.IncidenteSeguridadRepositorio;
@@ -19,6 +21,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -30,6 +33,9 @@ import org.junit.jupiter.api.BeforeEach;
 
 /** Un incidente con sus afectados, con el rol real del servicio: quien carga y quien confirma son dos personas. */
 abstract class BaseDeAfectados extends BaseDeCumplimiento {
+
+    protected static final AlcanceDelIncidente ALCANCE = new AlcanceDelIncidente(
+            List.of("DOCUMENTO", "CONTACTO"), Optional.of(LocalDate.now().minusDays(3)));
 
     protected Instant hora = Instant.now();
     protected CU55AvisarALosAfectados cu;
@@ -69,11 +75,17 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
     }
 
     protected UUID cargar(UUID incidente, List<UUID> personas) {
-        return comoOperador(() -> cu.cargar(incidente, personas, quienCarga)).listaId();
+        return comoOperador(() -> cu.cargar(incidente, personas, ALCANCE, quienCarga))
+                .listaId();
     }
 
     protected void resolver(UUID incidente, UUID lista, boolean confirma, ContextoSesion quien) {
         transaccion.executeWithoutResult(e -> cu.resolver(incidente, lista, confirma, quien));
+    }
+
+    protected void porOtroMedio(UUID incidente, UUID persona, Instant cuando) {
+        var aviso = new AvisoPorOtroMedio("LLAMADA", cuando.atOffset(ZoneOffset.UTC));
+        transaccion.executeWithoutResult(e -> cu.avisadoPorOtroMedio(incidente, persona, aviso, quienConfirma));
     }
 
     protected void cerrar(UUID incidente) {

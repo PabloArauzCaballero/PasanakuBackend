@@ -14,16 +14,26 @@ final class ConstanciaDeAviso {
 
     static final String EVENTO = "notificaciones.aviso_guardado";
 
+    static final String INCIDENTE = "INCIDENTE_CON_TUS_DATOS";
+
     /** El aviso del catalogo y el nombre que espera quien pidio la constancia. */
     static final Map<String, String> POR_AVISO = Map.of(
-            "DESCARGO_HABILITADO", "DESCARGO_HABILITADO",
-            "DESCARGO_POR_VENCER", "DESCARGO_POR_VENCER",
-            "DESCARGO_ACEPTADO", "DESCARGO_RESUELTO",
-            "DESCARGO_RECHAZADO", "DESCARGO_RESUELTO",
-            "EXPEDIENTE_FIRME", "EXPEDIENTE_FIRME",
-            "APELACION_ACEPTADA", "APELACION_RESUELTA",
-            "APELACION_RECHAZADA", "APELACION_RESUELTA",
-            "INCIDENTE_CON_TUS_DATOS", "INCIDENTE_CON_TUS_DATOS");
+            "DESCARGO_HABILITADO",
+            "DESCARGO_HABILITADO",
+            "DESCARGO_POR_VENCER",
+            "DESCARGO_POR_VENCER",
+            "DESCARGO_ACEPTADO",
+            "DESCARGO_RESUELTO",
+            "DESCARGO_RECHAZADO",
+            "DESCARGO_RESUELTO",
+            "EXPEDIENTE_FIRME",
+            "EXPEDIENTE_FIRME",
+            "APELACION_ACEPTADA",
+            "APELACION_RESUELTA",
+            "APELACION_RECHAZADA",
+            "APELACION_RESUELTA",
+            INCIDENTE,
+            INCIDENTE);
 
     private ConstanciaDeAviso() {}
 

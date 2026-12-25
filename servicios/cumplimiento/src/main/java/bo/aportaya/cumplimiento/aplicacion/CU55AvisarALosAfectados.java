@@ -1,5 +1,7 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
+import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
@@ -14,6 +16,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashSet;
@@ -40,7 +43,8 @@ public class CU55AvisarALosAfectados {
     private static final String JUSTIFICACION = "CU-55: afectados por un incidente de seguridad";
 
     /** Las del contrato ({@code listarAfectados}). */
-    private static final Set<String> SITUACIONES = Set.of("POR_CONFIRMAR", "EN_CAMINO", "SIN_ENTREGAR", "AVISADO");
+    private static final Set<String> SITUACIONES =
+            Set.of("POR_CONFIRMAR", "EN_CAMINO", "SIN_ENTREGAR", "AVISADO", "POR_OTRO_MEDIO");
 
     private final Datos datos;
     private final IncidenteSeguridadRepositorio incidentes;
@@ -66,16 +70,22 @@ public class CU55AvisarALosAfectados {
     }
 
     @Transactional
-    public ListaCargada cargar(UUID incidenteId, List<UUID> usuarios, ContextoSesion ctx) {
+    public ListaCargada cargar(UUID incidenteId, List<UUID> usuarios, AlcanceDelIncidente alcance, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            conDatosPersonales(dsl, incidenteId);
+            var incidente = conDatosPersonales(dsl, incidenteId);
             if (usuarios.isEmpty() || new HashSet<>(usuarios).size() != usuarios.size()) {
                 throw new ErrorDeNegocio(CodigoError.de(55, 5), "La lista esta vacia o repite a alguien.");
             }
+            if (alcance.desde()
+                    .filter(d -> d.isAfter(dia(incidente.detectadoEn())))
+                    .isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(55, 5), "Los datos no pudieron exponerse despues de detectado el incidente.");
+            }
             OffsetDateTime ahora = ahora();
             try {
-                UUID lista = afectados.cargar(dsl, incidenteId, usuarios, ctx.usuarioId(), ahora);
-                return new ListaCargada(lista, usuarios.size(), ctx.usuarioId(), ahora, false);
+                UUID lista = afectados.cargar(dsl, incidenteId, usuarios, alcance, ctx.usuarioId(), ahora);
+                return new ListaCargada(lista, usuarios.size(), alcance, ctx.usuarioId(), ahora, false);
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException rechazo) {
                 throw new ErrorDeNegocio(
@@ -110,9 +120,37 @@ public class CU55AvisarALosAfectados {
                                 "seguridad.titular_afectado",
                                 "incidente_seguridad",
                                 incidenteId,
-                                Map.of("usuarioId", persona.toString(), "codigo", incidente.codigo()),
+                                Map.of(
+                                        "usuarioId",
+                                        persona.toString(),
+                                        "codigo",
+                                        incidente.codigo(),
+                                        "datos",
+                                        String.join(",", lista.alcance().tiposDeDato()),
+                                        "desde",
+                                        lista.alcance()
+                                                .desde()
+                                                .map(LocalDate::toString)
+                                                .orElse("")),
                                 UUID.fromString(ctx.traza().id())));
             }
+            return null;
+        });
+    }
+
+    /** A quien no tenia como recibirlo le aviso una persona. Si era el ultimo que faltaba, el incidente queda notificado. */
+    @Transactional
+    public void avisadoPorOtroMedio(UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio aviso, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            var incidente = conDatosPersonales(dsl, incidenteId);
+            if (aviso.cuando().isAfter(ahora())
+                    || aviso.cuando().isBefore(incidente.detectadoEn())
+                    || !afectados.anotarAvisoAMano(dsl, incidenteId, usuarioId, aviso, ctx.usuarioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(55, 9),
+                        "No es un afectado sin aviso de este incidente, o la fecha no puede ser.");
+            }
+            cerrarSiLeLlegoATodos(dsl, incidente, ctx);
             return null;
         });
     }
@@ -158,6 +196,7 @@ public class CU55AvisarALosAfectados {
                             .map(l -> new ListaCargada(
                                     l.id(),
                                     l.cantidad(),
+                                    l.alcance(),
                                     l.cargadaPor(),
                                     l.cargadaEn(),
                                     !l.cargadaPor().equals(ctx.usuarioId()))));
@@ -200,6 +239,7 @@ public class CU55AvisarALosAfectados {
                         Map.of(
                                 "codigo", incidente.codigo(),
                                 "avisados", String.valueOf(conteo.avisados()),
+                                "porOtroMedio", String.valueOf(conteo.porOtroMedio()),
                                 "sinEntregar", String.valueOf(conteo.sinEntregar())),
                         UUID.fromString(ctx.traza().id())));
     }
@@ -223,12 +263,21 @@ public class CU55AvisarALosAfectados {
         return new ErrorDeNegocio(CodigoError.de(55, 6), "Esa lista ya se resolvio o no es de este incidente.");
     }
 
+    private static LocalDate dia(OffsetDateTime cuando) {
+        return cuando.atZoneSameInstant(Reloj.ZONA).toLocalDate();
+    }
+
     private OffsetDateTime ahora() {
         return reloj.ahora().atOffset(ZoneOffset.UTC);
     }
 
     public record ListaCargada(
-            UUID listaId, int cantidad, UUID cargadaPor, OffsetDateTime cargadaEn, boolean laPuedeConfirmar) {}
+            UUID listaId,
+            int cantidad,
+            AlcanceDelIncidente alcance,
+            UUID cargadaPor,
+            OffsetDateTime cargadaEn,
+            boolean laPuedeConfirmar) {}
 
     public record EstadoDelAviso(
             UUID incidenteId,

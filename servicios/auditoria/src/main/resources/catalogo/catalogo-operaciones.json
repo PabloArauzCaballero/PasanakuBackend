@@ -14082,6 +14082,13 @@
           "descripcion": "Con el aviso guardado donde lo pueden leer"
         },
         {
+          "nombre": "avisadosPorOtroMedio",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Sin constancia automatica y con aviso registrado por una persona"
+        },
+        {
           "nombre": "enCamino",
           "tipo": "integer",
           "requerido": true,
@@ -14127,11 +14134,14 @@
       "situacion": "NO_CORRESPONDE",
       "afectados": 1,
       "avisados": 1,
+      "avisadosPorOtroMedio": 1,
       "enCamino": 1,
       "sinEntregar": 1,
       "notificadoEn": "2026-10-20T14:30:00Z",
       "sePuedeCerrar": true,
       "listaPorConfirmar": {
+        "datos": {},
+        "desde": {},
         "listaId": {},
         "cantidad": {},
         "cargadaPor": {},
@@ -14228,6 +14238,20 @@
       "nombre": "EntradaDeAfectados",
       "campos": [
         {
+          "nombre": "datos",
+          "tipo": "TiposDeDato",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Que tipos de datos se alcanzaron, nunca su valor. Es lo que lee la persona"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Desde cuando estuvieron expuestos. Falta si no se sabe"
+        },
+        {
           "nombre": "usuarioIds",
           "tipo": "array",
           "requerido": true,
@@ -14239,6 +14263,20 @@
     "dtoSalida": {
       "nombre": "ListaDeAfectados",
       "campos": [
+        {
+          "nombre": "datos",
+          "tipo": "TiposDeDato",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Que tipos de datos se alcanzaron, nunca su valor. Es lo que lee la persona"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo desde de la operación"
+        },
         {
           "nombre": "listaId",
           "tipo": "string (uuid)",
@@ -14277,11 +14315,19 @@
       ]
     },
     "payloadEjemplo": {
+      "datos": [
+        {}
+      ],
+      "desde": "2026-10-20",
       "usuarioIds": [
         "7c9e6679-7425-40de-944b-e07fc1f90ae7"
       ]
     },
     "payloadRespuesta": {
+      "datos": [
+        {}
+      ],
+      "desde": "2026-10-20",
       "listaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cantidad": 1,
       "cargadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -14536,6 +14582,116 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Pagina (vacia si no hay nadie)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-registrarAvisoPorOtroMedio",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cumplimiento/seguridad/incidentes/{incidenteId}/afectados/personas/{usuarioId}/aviso-por-otro-medio",
+    "operationId": "registrarAvisoPorOtroMedio",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Deja constancia de que a un afectado se le aviso por otro medio",
+    "explicacionNegocio": "Para quien no tiene como recibirlo por la app ni por correo. Queda quien lo hizo (la sesion), cuando y como. Se cuenta aparte de los automaticos y no se puede cambiar.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `registrarAvisoPorOtroMedio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "oficial_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `oficial_cumplimiento` al invocar `registrarAvisoPorOtroMedio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "capacitacion_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `capacitacion_cumplimiento` al invocar `registrarAvisoPorOtroMedio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "incidente_seguridad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `incidente_seguridad` al invocar `registrarAvisoPorOtroMedio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "AvisoPorOtroMedio",
+      "campos": [
+        {
+          "nombre": "medio",
+          "tipo": "MedioDeAviso",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: LLAMADA, EN_PERSONA, CARTA",
+          "descripcion": "Campo medio de la operación"
+        },
+        {
+          "nombre": "cuando",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuando de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "medio": "LLAMADA",
+      "cuando": "2026-10-20T14:30:00Z"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Constancia registrada",
         "siguiente": "Respuesta de la operación"
       },
       {

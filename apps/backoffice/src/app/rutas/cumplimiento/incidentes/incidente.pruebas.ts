@@ -1,4 +1,4 @@
-import { SituacionDelAviso, type AvisoALosAfectados } from 'clientes/angular/cumplimiento'
+import { SituacionDelAviso, TipoDeDato, type AvisoALosAfectados } from 'clientes/angular/cumplimiento'
 
 /** Datos SINTÉTICOS (regla 97.6). */
 export const INCIDENTE = 'ea000000-0000-4000-8000-000000000500'
@@ -7,7 +7,7 @@ export const PERSONA = 'ea000000-0000-4000-8000-000000000501'
 export const OTRA = 'ea000000-0000-4000-8000-000000000502'
 
 export const aviso = (sobre: Partial<AvisoALosAfectados> = {}): AvisoALosAfectados => ({
-  incidenteId: INCIDENTE, codigo: 'INC-20261225-A1B2C3', situacion: SituacionDelAviso.SinLista, afectados: 0, avisados: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre,
+  incidenteId: INCIDENTE, codigo: 'INC-20261225-A1B2C3', situacion: SituacionDelAviso.SinLista, afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre,
 })
-export const lista = (laPuedeConfirmar = true) => ({ listaId: LISTA, cantidad: 2, cargadaPor: OTRA, cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
+export const lista = (laPuedeConfirmar = true) => ({ listaId: LISTA, cantidad: 2, datos: [TipoDeDato.Contacto, TipoDeDato.Contrasena], desde: '2026-12-20', cargadaPor: OTRA, cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
 export const conFallidos = (): AvisoALosAfectados => aviso({ situacion: SituacionDelAviso.ConFallidos, afectados: 10, avisados: 8, sinEntregar: 2, sePuedeCerrar: true })

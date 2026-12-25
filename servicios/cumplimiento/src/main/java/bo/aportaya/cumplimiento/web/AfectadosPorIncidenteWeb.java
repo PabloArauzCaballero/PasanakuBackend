@@ -2,13 +2,17 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.web.generado.modelo.AfectadoEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.ListaDeAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.MedioDeAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.ResolucionDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.SituacionDelAviso;
+import bo.aportaya.cumplimiento.web.generado.modelo.TipoDeDato;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
@@ -39,6 +43,7 @@ class AfectadosPorIncidenteWeb {
                 SituacionDelAviso.fromValue(e.situacion().name()),
                 e.conteo().afectados(),
                 e.conteo().avisados(),
+                e.conteo().porOtroMedio(),
                 e.conteo().enCamino(),
                 e.conteo().sinEntregar(),
                 e.sePuedeCerrar());
@@ -50,7 +55,15 @@ class AfectadosPorIncidenteWeb {
     ResponseEntity<ListaDeAfectados> cargar(UUID incidenteId, EntradaDeAfectados cuerpo) {
         Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(lista(cu55.cargar(incidenteId, cuerpo.getUsuarioIds(), sesion.actual())));
+                .body(lista(cu55.cargar(
+                        incidenteId,
+                        cuerpo.getUsuarioIds(),
+                        new AlcanceDelIncidente(
+                                cuerpo.getDatos().stream()
+                                        .map(TipoDeDato::getValue)
+                                        .toList(),
+                                Optional.ofNullable(cuerpo.getDesde())),
+                        sesion.actual())));
     }
 
     ResponseEntity<Void> resolver(UUID incidenteId, UUID listaId, ResolucionDeAfectados cuerpo) {
@@ -59,6 +72,17 @@ class AfectadosPorIncidenteWeb {
                 incidenteId,
                 listaId,
                 cuerpo.getDecision() == ResolucionDeAfectados.DecisionEnum.CONFIRMAR,
+                sesion.actual());
+        return ResponseEntity.noContent().build();
+    }
+
+    ResponseEntity<Void> porOtroMedio(UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio cuerpo) {
+        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
+        cu55.avisadoPorOtroMedio(
+                incidenteId,
+                usuarioId,
+                new bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio(
+                        cuerpo.getMedio().getValue(), cuerpo.getCuando()),
                 sesion.actual());
         return ResponseEntity.noContent().build();
     }
@@ -83,6 +107,9 @@ class AfectadosPorIncidenteWeb {
                 .map(a -> {
                     var f = new AfectadoEnLista(a.usuarioId());
                     a.avisadoEn().ifPresent(f::setAvisadoEn);
+                    a.porOtroMedio()
+                            .map(m -> new AvisoPorOtroMedio(MedioDeAviso.fromValue(m.medio()), m.cuando()))
+                            .ifPresent(f::setPorOtroMedio);
                     return f;
                 })
                 .toList();
@@ -94,6 +121,14 @@ class AfectadosPorIncidenteWeb {
     }
 
     private static ListaDeAfectados lista(ListaCargada l) {
-        return new ListaDeAfectados(l.listaId(), l.cantidad(), l.cargadaPor(), l.cargadaEn(), l.laPuedeConfirmar());
+        var salida = new ListaDeAfectados(
+                l.alcance().tiposDeDato().stream().map(TipoDeDato::fromValue).toList(),
+                l.listaId(),
+                l.cantidad(),
+                l.cargadaPor(),
+                l.cargadaEn(),
+                l.laPuedeConfirmar());
+        l.alcance().desde().ifPresent(salida::setDesde);
+        return salida;
     }
 }

@@ -2508,13 +2508,19 @@ CREATE TRIGGER tg_usuario_columnas_del_titular
 
 -- R-SEG-21 · «notificado» es que les llegó. La lista la carga una persona y la confirma otra; descartar la propia sí se puede.
 ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_cantidad;
+ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_tipos;
 ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_resolucion;
 ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_segunda_persona;
 ALTER TABLE lista_afectados_incidente
   ADD CONSTRAINT ck_lista_afectados_cantidad CHECK (cantidad > 0),
+  ADD CONSTRAINT ck_lista_afectados_tipos CHECK (tipos_de_dato <> '' AND string_to_array(tipos_de_dato, ',') <@ ARRAY[
+      'NOMBRE','CONTACTO','DOCUMENTO','FOTOS','CUENTA_BANCARIA','MOVIMIENTOS','CONTRASENA']),
   ADD CONSTRAINT ck_lista_afectados_resolucion CHECK (
       (estado = 'CARGADA') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL)),
   ADD CONSTRAINT ck_lista_afectados_segunda_persona CHECK (estado <> 'CONFIRMADA' OR resuelta_por <> cargada_por);
+ALTER TABLE titular_afectado DROP CONSTRAINT IF EXISTS ck_titular_avisado_a_mano;
+ALTER TABLE titular_afectado
+  ADD CONSTRAINT ck_titular_avisado_a_mano CHECK (num_nonnulls(avisado_a_mano_en, avisado_a_mano_por, avisado_a_mano_medio) IN (0, 3));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_afectados_por_confirmar
   ON lista_afectados_incidente (incidente_seguridad_id) WHERE estado = 'CARGADA';
 CREATE UNIQUE INDEX IF NOT EXISTS uq_titular_afectado_persona
@@ -2522,6 +2528,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_titular_afectado_persona
 
 CREATE OR REPLACE FUNCTION fn_seg_titular_avisado() RETURNS trigger AS $$
 BEGIN
+  -- El aviso por otro medio lo escribe una persona, una vez: después no cambia ni se borra.
+  IF (NEW.avisado_a_mano_en, NEW.avisado_a_mano_por, NEW.avisado_a_mano_medio)
+       IS DISTINCT FROM (OLD.avisado_a_mano_en, OLD.avisado_a_mano_por, OLD.avisado_a_mano_medio)
+     AND (OLD.avisado_a_mano_en IS NOT NULL OR NOT EXISTS (
+       SELECT 1 FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA')) THEN
+    RAISE EXCEPTION 'R-SEG-21: el aviso por otro medio se registra una vez y con la lista confirmada';
+  END IF;
   IF NEW.avisado_en IS NOT DISTINCT FROM OLD.avisado_en THEN
     RETURN NEW;
   END IF;
@@ -2534,7 +2547,7 @@ END $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS tg_titular_avisado ON titular_afectado;
 CREATE TRIGGER tg_titular_avisado
-  BEFORE UPDATE OF avisado_en ON titular_afectado
+  BEFORE UPDATE ON titular_afectado
   FOR EACH ROW EXECUTE FUNCTION fn_seg_titular_avisado();
 
 -- Solo mira el cambio: lo marcado antes de esta regla queda y la pantalla lo muestra «sin constancia de aviso».
@@ -2542,7 +2555,7 @@ CREATE OR REPLACE FUNCTION fn_seg_notificado_con_entregas() RETURNS trigger AS $
 BEGIN
   IF OLD.notificado_a_titulares_en IS NULL AND NEW.notificado_a_titulares_en IS NOT NULL
      AND NEW.datos_personales_afectados AND NOT EXISTS (
-       SELECT 1 FROM cumplimiento.titular_afectado t WHERE t.incidente_seguridad_id = NEW.id AND t.avisado_en IS NOT NULL) THEN
+       SELECT 1 FROM cumplimiento.titular_afectado t WHERE t.incidente_seguridad_id = NEW.id AND (t.avisado_en IS NOT NULL OR t.avisado_a_mano_en IS NOT NULL)) THEN
     RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso', NEW.id;
   END IF;
   RETURN NEW;

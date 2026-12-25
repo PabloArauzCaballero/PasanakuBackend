@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100 %.**
+> **AVANCE: 12 / 13 — 92,3 %.** H2 agregado después de este reporte: falta H2.S1.M5 (recorrido real y regresión con los cambios nuevos). Las cifras de abajo son de H1.
 
 # Reporte — Avisar de verdad a las personas afectadas por un incidente (condición 137, primera parte)
 
@@ -18,7 +18,11 @@
 | H1.S3.M3 | Las pruebas con Kafka limpian con el proceso detenido | `integrationTest --rerun`, tres veces | PASS |
 
 ## A medias
-ninguna
+### H2.S1.M5 — Recorrido y regresión después de los cambios de H2
+- Qué anda: `cumplimiento` 638, `notificaciones` 565, backoffice 1864, accesibilidad 112 y 5 recorridos, sin fallos.
+- Qué no anda: nada en rojo; no se volvió a correr el resto.
+- Qué falta exactamente: el recorrido con servicios reales, el esquema dos veces, el barrido y los siete controles.
+- Dónde quedó: en esta rama, compila.
 
 ## Pendiente
 ninguna de este plan. La segunda parte de la condición 137 (cambio de tarifas) sigue en `2026-12-25-e12q-avisos-de-resoluciones`, H3.S2, y va con E15.

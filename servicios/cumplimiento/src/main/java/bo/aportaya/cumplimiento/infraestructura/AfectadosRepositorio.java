@@ -1,7 +1,10 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
+import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -20,27 +23,36 @@ public class AfectadosRepositorio {
             """
             SELECT count(*) FILTER (WHERE l.estado = 'CONFIRMADA')::int AS afectados,
                    count(t.avisado_en)::int AS avisados,
-                   count(*) FILTER (WHERE l.estado = 'CONFIRMADA' AND t.avisado_en IS NULL
+                   count(*) FILTER (WHERE t.avisado_en IS NULL AND t.avisado_a_mano_en IS NOT NULL)::int AS por_otro_medio,
+                   count(*) FILTER (WHERE l.estado = 'CONFIRMADA' AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL
                                       AND l.resuelta_en < ?::timestamptz)::int AS sin_entregar,
                    count(*) FILTER (WHERE l.estado = 'CARGADA')::int AS por_confirmar
               FROM cumplimiento.titular_afectado t
               JOIN cumplimiento.lista_afectados_incidente l ON l.id = t.lista_afectados_incidente_id
              WHERE t.incidente_seguridad_id = i.id AND NOT t.descartado""";
 
-    public record Lista(UUID id, int cantidad, UUID cargadaPor, OffsetDateTime cargadaEn) {}
+    public record Lista(
+            UUID id, int cantidad, AlcanceDelIncidente alcance, UUID cargadaPor, OffsetDateTime cargadaEn) {}
 
     /** Si alguien no existe, se repite o ya estaba, o si hay otra lista por confirmar, la base lo rechaza entero. */
     public UUID cargar(
-            DSLContext dsl, UUID incidenteId, Collection<UUID> usuarios, UUID cargadaPor, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID incidenteId,
+            Collection<UUID> usuarios,
+            AlcanceDelIncidente alcance,
+            UUID cargadaPor,
+            OffsetDateTime ahora) {
         UUID lista = UUID.randomUUID();
         dsl.execute(
                 """
                 INSERT INTO cumplimiento.lista_afectados_incidente
-                    (id, incidente_seguridad_id, estado, cantidad, cargada_por, cargada_en)
-                VALUES (?, ?, 'CARGADA', ?, ?, ?::timestamptz)""",
+                    (id, incidente_seguridad_id, estado, cantidad, tipos_de_dato, datos_desde, cargada_por, cargada_en)
+                VALUES (?, ?, 'CARGADA', ?, ?, ?::date, ?, ?::timestamptz)""",
                 lista,
                 incidenteId,
                 usuarios.size(),
+                String.join(",", alcance.tiposDeDato()),
+                alcance.desde().orElse(null),
                 cargadaPor,
                 ahora);
         dsl.execute(
@@ -57,12 +69,16 @@ public class AfectadosRepositorio {
     public Optional<Lista> porConfirmar(DSLContext dsl, UUID incidenteId) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, cantidad, cargada_por, cargada_en FROM cumplimiento.lista_afectados_incidente
+                        SELECT id, cantidad, tipos_de_dato, datos_desde, cargada_por, cargada_en
+                          FROM cumplimiento.lista_afectados_incidente
                          WHERE incidente_seguridad_id = ? AND estado = 'CARGADA'""",
                         incidenteId)
                 .map(f -> new Lista(
                         f.get("id", UUID.class),
                         f.get("cantidad", Integer.class),
+                        new AlcanceDelIncidente(
+                                List.of(f.get("tipos_de_dato", String.class).split(",")),
+                                Optional.ofNullable(f.get("datos_desde", LocalDate.class))),
                         f.get("cargada_por", UUID.class),
                         f.get("cargada_en", OffsetDateTime.class)));
     }
@@ -108,6 +124,25 @@ public class AfectadosRepositorio {
                 == 1;
     }
 
+    /** {@code false} si no esta en una lista confirmada o ya consta avisada, por el medio que sea. */
+    public boolean anotarAvisoAMano(
+            DSLContext dsl, UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio aviso, UUID quien) {
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.titular_afectado t
+                           SET avisado_a_mano_en = ?::timestamptz, avisado_a_mano_por = ?, avisado_a_mano_medio = ?
+                          FROM cumplimiento.lista_afectados_incidente l
+                         WHERE l.id = t.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA'
+                           AND t.incidente_seguridad_id = ? AND t.usuario_id = ?
+                           AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL""",
+                        aviso.cuando(),
+                        quien,
+                        aviso.medio(),
+                        incidenteId,
+                        usuarioId)
+                == 1;
+    }
+
     /** Si la persona figura en una lista confirmada de ese incidente. */
     public boolean esAfectado(DSLContext dsl, UUID incidenteId, UUID usuarioId) {
         return dsl.fetchOptional(
@@ -131,6 +166,7 @@ public class AfectadosRepositorio {
         return new ConteoDeAvisos(
                 f.get("afectados", Integer.class),
                 f.get("avisados", Integer.class),
+                f.get("por_otro_medio", Integer.class),
                 f.get("sin_entregar", Integer.class),
                 f.get("por_confirmar", Integer.class));
     }
@@ -145,10 +181,11 @@ public class AfectadosRepositorio {
             int limite) {
         return dsl.fetch(
                         """
-                        SELECT s.usuario_id, s.avisado_en FROM (
-                          SELECT t.usuario_id, t.avisado_en,
+                        SELECT s.* FROM (
+                          SELECT t.usuario_id, t.avisado_en, t.avisado_a_mano_en, t.avisado_a_mano_medio,
                                  CASE WHEN l.estado = 'CARGADA' THEN 'POR_CONFIRMAR'
                                       WHEN t.avisado_en IS NOT NULL THEN 'AVISADO'
+                                      WHEN t.avisado_a_mano_en IS NOT NULL THEN 'POR_OTRO_MEDIO'
                                       WHEN l.resuelta_en < ?::timestamptz THEN 'SIN_ENTREGAR'
                                       ELSE 'EN_CAMINO' END AS situacion
                             FROM cumplimiento.titular_afectado t
@@ -164,6 +201,8 @@ public class AfectadosRepositorio {
                         limite)
                 .map(f -> new PersonaAfectada(
                         f.get("usuario_id", UUID.class),
-                        Optional.ofNullable(f.get("avisado_en", OffsetDateTime.class))));
+                        Optional.ofNullable(f.get("avisado_en", OffsetDateTime.class)),
+                        Optional.ofNullable(f.get("avisado_a_mano_en", OffsetDateTime.class))
+                                .map(en -> new AvisoPorOtroMedio(f.get("avisado_a_mano_medio", String.class), en))));
     }
 }

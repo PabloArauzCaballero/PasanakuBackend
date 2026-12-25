@@ -13,15 +13,20 @@
  ],
  "campos": {
   "usuarioId": "uuid de la persona",
-  "codigo": "el del incidente, como referencia; la clave del mensaje es el id del incidente"
+  "codigo": "el del incidente, como referencia; la clave del mensaje es el id del incidente",
+  "datos": "tipos separados por coma: NOMBRE, CONTACTO, DOCUMENTO, FOTOS, CUENTA_BANCARIA, MOVIMIENTOS, CONTRASENA; nunca el valor",
+  "desde": "AAAA-MM-DD, o vacio si no se sabe"
  },
  "consumidorExige": [
   "usuarioId",
-  "codigo"
+  "codigo",
+  "datos"
  ],
  "ejemplo": {
   "usuarioId": "ea000000-0000-4000-8000-000000000501",
-  "codigo": "INC-20261225-A1B2C3"
+  "codigo": "INC-20261225-A1B2C3",
+  "datos": "CONTACTO,CONTRASENA,DOCUMENTO",
+  "desde": "2026-12-20"
  },
  "garantias": [
   "un evento por persona afectada, en la transaccion que confirma la lista",

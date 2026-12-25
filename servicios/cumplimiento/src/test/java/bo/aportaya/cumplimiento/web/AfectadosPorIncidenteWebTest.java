@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.EstadoDelAviso;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
+import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -43,6 +45,9 @@ class AfectadosPorIncidenteWebTest {
     private static final UUID PERSONA = UUID.fromString("c5500000-0000-4000-8000-000000000003");
     private static final String RUTA = "/cumplimiento/seguridad/incidentes/" + INCIDENTE;
     private static final OffsetDateTime HORA = OffsetDateTime.parse("2026-12-25T14:00:00Z");
+
+    private static final AlcanceDelIncidente ALCANCE =
+            new AlcanceDelIncidente(List.of("CONTACTO"), Optional.of(java.time.LocalDate.of(2026, 12, 20)));
 
     @Autowired
     private MockMvc mvc;
@@ -92,11 +97,16 @@ class AfectadosPorIncidenteWebTest {
         var pedidos = List.of(
                 get("/cumplimiento/seguridad/incidentes/{id}/afectados", INCIDENTE),
                 post("/cumplimiento/seguridad/incidentes/{id}/afectados", INCIDENTE)
-                        .content("{\"usuarioIds\":[\"" + PERSONA + "\"]}"),
+                        .content("{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[\"" + PERSONA + "\"]}"),
                 post("/cumplimiento/seguridad/incidentes/{id}/afectados/{lista}/resolucion", INCIDENTE, LISTA)
                         .content("{\"decision\":\"CONFIRMAR\"}"),
                 get("/cumplimiento/seguridad/incidentes/{id}/afectados/personas", INCIDENTE)
                         .param("situacion", "SIN_ENTREGAR"),
+                post(
+                                "/cumplimiento/seguridad/incidentes/{id}/afectados/personas/{persona}/aviso-por-otro-medio",
+                                INCIDENTE,
+                                PERSONA)
+                        .content("{\"medio\":\"LLAMADA\",\"cuando\":\"2026-12-25T14:00:00Z\"}"),
                 post("/cumplimiento/seguridad/incidentes/{id}/notificaciones", INCIDENTE));
         for (var pedido : pedidos) {
             pedido.header("Idempotency-Key", LISTA.toString()).contentType(MediaType.APPLICATION_JSON);
@@ -117,38 +127,43 @@ class AfectadosPorIncidenteWebTest {
                         INCIDENTE,
                         "INC-1",
                         ConteoDeAvisos.Situacion.CON_FALLIDOS,
-                        new ConteoDeAvisos(10, 8, 2, 1),
+                        new ConteoDeAvisos(11, 8, 1, 2, 1),
                         Optional.empty(),
                         true,
-                        Optional.of(new ListaCargada(LISTA, 1, PERSONA, HORA, true))));
+                        Optional.of(new ListaCargada(LISTA, 1, ALCANCE, PERSONA, HORA, true))));
         mvc.perform(get(RUTA + "/afectados").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacion").value("CON_FALLIDOS"))
-                .andExpect(jsonPath("$.afectados").value(10))
+                .andExpect(jsonPath("$.afectados").value(11))
                 .andExpect(jsonPath("$.avisados").value(8))
+                .andExpect(jsonPath("$.avisadosPorOtroMedio").value(1))
                 .andExpect(jsonPath("$.enCamino").value(0))
                 .andExpect(jsonPath("$.sinEntregar").value(2))
                 .andExpect(jsonPath("$.sePuedeCerrar").value(true))
                 .andExpect(jsonPath("$.notificadoEn").doesNotExist())
+                .andExpect(jsonPath("$.listaPorConfirmar.datos[0]").value("CONTACTO"))
+                .andExpect(jsonPath("$.listaPorConfirmar.desde").value("2026-12-20"))
                 .andExpect(jsonPath("$.listaPorConfirmar.laPuedeConfirmar").value(true));
     }
 
     @Test
     @DisplayName("cargar responde 201; vacia, de mas de 2000, con datos o sin ser identificadores, 400")
     void cargar() throws Exception {
-        when(avisar.cargar(eq(INCIDENTE), eq(List.of(PERSONA)), any()))
-                .thenReturn(new ListaCargada(LISTA, 1, PERSONA, HORA, false));
-        mvc.perform(conCuerpo("/afectados", "{\"usuarioIds\":[\"" + PERSONA + "\"]}")
+        when(avisar.cargar(eq(INCIDENTE), eq(List.of(PERSONA)), any(), any()))
+                .thenReturn(new ListaCargada(LISTA, 1, ALCANCE, PERSONA, HORA, false));
+        mvc.perform(conCuerpo("/afectados", "{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[\"" + PERSONA + "\"]}")
                         .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.listaId").value(LISTA.toString()));
 
         String dosMilUno = String.join(",", Collections.nCopies(2001, "\"" + PERSONA + "\""));
         for (String malo : List.of(
-                "{\"usuarioIds\":[]}",
-                "{\"usuarioIds\":[" + dosMilUno + "]}",
-                "{\"usuarioIds\":[\"Ana\"]}",
-                "{\"usuarioIds\":[\"" + PERSONA + "\"],\"nombre\":\"x\"}")) {
+                "{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[]}",
+                "{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[" + dosMilUno + "]}",
+                "{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[\"Ana\"]}",
+                "{\"datos\":[\"CONTACTO\"],\"usuarioIds\":[\"" + PERSONA + "\"],\"nombre\":\"x\"}",
+                "{\"datos\":[],\"usuarioIds\":[\"" + PERSONA + "\"]}",
+                "{\"datos\":[\"70000001\"],\"usuarioIds\":[\"" + PERSONA + "\"]}")) {
             mvc.perform(conCuerpo("/afectados", malo).with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                     .andExpect(status().isBadRequest());
         }
@@ -175,7 +190,8 @@ class AfectadosPorIncidenteWebTest {
     @DisplayName("las personas van paginadas y con la hora de su aviso")
     void personas() throws Exception {
         when(avisar.personas(eq(INCIDENTE), eq("AVISADO"), any(), anyInt(), any(), any()))
-                .thenReturn(List.of(new PersonaAfectada(PERSONA, Optional.of(HORA))));
+                .thenReturn(List.of(new PersonaAfectada(
+                        PERSONA, Optional.of(HORA), Optional.of(new AvisoPorOtroMedio("CARTA", HORA)))));
         mvc.perform(get(RUTA + "/afectados/personas")
                         .param("situacion", "AVISADO")
                         .param("limite", "1")
@@ -183,7 +199,26 @@ class AfectadosPorIncidenteWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(1)))
                 .andExpect(jsonPath("$.items[0].avisadoEn").value("2026-12-25T14:00:00Z"))
+                .andExpect(jsonPath("$.items[0].porOtroMedio.medio").value("CARTA"))
                 .andExpect(jsonPath("$.proximoDespuesDe").value(PERSONA.toString()));
+    }
+
+    @Test
+    @DisplayName("el aviso por otro medio responde 204; un medio desconocido o texto libre, 400")
+    void porOtroMedio() throws Exception {
+        String ruta = "/afectados/personas/" + PERSONA + "/aviso-por-otro-medio";
+        mvc.perform(conCuerpo(ruta, "{\"medio\":\"EN_PERSONA\",\"cuando\":\"2026-12-25T14:00:00Z\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isNoContent());
+        verify(avisar)
+                .avisadoPorOtroMedio(eq(INCIDENTE), eq(PERSONA), eq(new AvisoPorOtroMedio("EN_PERSONA", HORA)), any());
+        for (String malo : List.of(
+                "{\"medio\":\"SENALES\",\"cuando\":\"2026-12-25T14:00:00Z\"}",
+                "{\"medio\":\"LLAMADA\"}",
+                "{\"medio\":\"LLAMADA\",\"cuando\":\"2026-12-25T14:00:00Z\",\"nota\":\"x\"}")) {
+            mvc.perform(conCuerpo(ruta, malo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     private static MockHttpServletRequestBuilder conCuerpo(String ruta, String cuerpo) {

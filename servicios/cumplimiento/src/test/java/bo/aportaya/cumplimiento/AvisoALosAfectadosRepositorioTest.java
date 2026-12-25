@@ -5,12 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.ConstanciaQueNoCorresponde;
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Resultado;
+import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos.Situacion;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -201,5 +204,58 @@ class AvisoALosAfectadosRepositorioTest extends BaseDeAfectados {
                 .hasStackTraceContaining("R-SEG-21");
         constancia(UUID.randomUUID(), incidente, personas.get(0));
         assertThat(rechazaLaBase(marcar, lista)).as("ya avisado").contains("R-SEG-21");
+    }
+
+    @Test
+    @DisplayName(
+            "invalido · el aviso por otro medio: futuro, anterior al incidente, a quien no corresponde o dos veces")
+    void porOtroMedioInvalido() {
+        UUID incidente = incidente(true);
+        List<UUID> personas = personas(2);
+        UUID lista = cargar(incidente, personas);
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), Instant.now())); // sin confirmar
+        resolver(incidente, lista, true, quienConfirma);
+        hora = Instant.now().plusSeconds(60);
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora.plusSeconds(1)));
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora.minus(Duration.ofDays(1))));
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, fixtura.usuario(), hora));
+
+        porOtroMedio(incidente, personas.get(0), hora);
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora));
+        assertThat(rechazaLaBase(
+                        "UPDATE cumplimiento.titular_afectado SET avisado_a_mano_medio = 'CARTA' WHERE usuario_id = ?",
+                        personas.get(0)))
+                .contains("R-SEG-21");
+        // La constancia automatica que llega despues manda: esa persona deja de contarse aparte.
+        constancia(UUID.randomUUID(), incidente, personas.get(0));
+        assertThat(estado(incidente, quienCarga).conteo().porOtroMedio()).isZero();
+        assertThat(estado(incidente, quienCarga).conteo().avisados()).isEqualTo(1);
+        rechaza("AP-CU55-09", () -> porOtroMedio(incidente, personas.get(0), hora));
+    }
+
+    @Test
+    @DisplayName("limite · los datos expuestos desde hoy, o sin saber desde cuando, se aceptan; desde manana, no")
+    void desdeCuando() {
+        UUID incidente = incidente(true);
+        var tipos = List.of("CONTRASENA");
+        LocalDate hoy = LocalDate.now(bo.aportaya.plataforma.dominio.Reloj.ZONA);
+        rechaza(
+                "AP-CU55-05",
+                () -> comoOperador(() -> cu.cargar(
+                        incidente,
+                        personas(1),
+                        new AlcanceDelIncidente(tipos, Optional.of(hoy.plusDays(1))),
+                        quienCarga)));
+        for (Optional<LocalDate> desde : List.of(Optional.of(hoy), Optional.<LocalDate>empty())) {
+            var cargada = comoOperador(
+                    () -> cu.cargar(incidente, personas(1), new AlcanceDelIncidente(tipos, desde), quienCarga));
+            var leida = estado(incidente, quienConfirma).porConfirmar().orElseThrow();
+            assertThat(leida.alcance()).as("lo que ve quien confirma").isEqualTo(cargada.alcance());
+            resolver(incidente, cargada.listaId(), true, quienConfirma);
+        }
+        assertThat(rechazaLaBase(
+                        "UPDATE cumplimiento.lista_afectados_incidente SET tipos_de_dato = 'NOMBRE,Ana Perez' WHERE incidente_seguridad_id = ?",
+                        incidente))
+                .contains("ck_lista_afectados_tipos");
     }
 }

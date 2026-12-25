@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
+import { formatearFecha } from '@aportaya/ui/fecha/fecha'
+import type { AfectadoEnLista } from 'clientes/angular/cumplimiento'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { traducirError } from '../compartido/errores-de-cumplimiento'
 import { crearAvisoALosAfectados, type SituacionDePersona } from './dominio/afectados'
-import { textosDeIncidente } from './textos'
+import { medios, textosDeIncidente } from './textos'
 
 /** CU-55 · los identificadores en una situación. No se piden solos: mirarlos deja rastro, así que lo decide quien mira. */
 @Component({
@@ -17,7 +19,13 @@ import { textosDeIncidente } from './textos'
     @if (ids(); as lista) {
       @if (lista.length === 0 && !cargando() && !error()) { <p class="aviso" role="status">{{ t.vacio }}</p> }
       <ul class="referencias" [attr.aria-label]="titulo()">
-        @for (id of lista; track id) { <li class="mono">{{ id }}</li> }
+        @for (p of lista; track p.usuarioId) { 
+          <li class="persona">
+            <span class="mono">{{ p.usuarioId }}</span>
+            @if (p.porOtroMedio; as m) { <span>{{ medio(m.medio) }} · {{ fecha(m.cuando) }}</span> }
+            @if (conRegistro()) { <ap-boton tamano="sm" (pulsado)="registrar.emit(p.usuarioId)"><span aria-hidden="true">{{ otro.registrar }}</span><span class="solo-lector">{{ otro.registrar + ', ' + otro.persona(p.usuarioId) }}</span></ap-boton> }
+          </li>
+        }
       </ul>
     } @else {
       <p class="aviso">{{ t.rastro }}</p>
@@ -28,15 +36,21 @@ import { textosDeIncidente } from './textos'
       <div class="acciones"><ap-boton icono="ojo" (pulsado)="pedir()">{{ ids() ? t.mas : t.ver }}</ap-boton></div>
     }
   `,
-  styles: `:host { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }`,
+  styles: `.persona { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); } .solo-lector { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :host { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }`,
 })
 export class PersonasDelAviso {
   readonly incidenteId = input.required<string>()
   readonly situacion = input.required<SituacionDePersona>()
   readonly titulo = input.required<string>()
+  readonly conRegistro = input(false)
+  readonly registrar = output<string>()
+  protected readonly otro = textosDeIncidente.otroMedio
+  protected readonly fecha = (iso: string) => formatearFecha(iso)
+  protected readonly medio = (m: string) => medios.find((x) => x.valor === m)?.texto ?? m
   protected readonly t = textosDeIncidente.personas
   private readonly api = crearAvisoALosAfectados()
-  protected readonly ids = signal<string[] | undefined>(undefined)
+  protected readonly ids = signal<AfectadoEnLista[] | undefined>(undefined)
   protected readonly siguiente = signal<string | undefined>(undefined)
   protected readonly cargando = signal(false)
   protected readonly error = signal<ErrorTraducido | undefined>(undefined)
@@ -47,7 +61,7 @@ export class PersonasDelAviso {
     this.error.set(undefined)
     this.api.personas(this.incidenteId(), this.situacion(), this.siguiente()).subscribe({
       next: (p) => {
-        this.ids.update((antes) => [...(antes ?? []), ...p.items.map((i) => i.usuarioId)])
+        this.ids.update((antes) => [...(antes ?? []), ...p.items])
         this.siguiente.set(p.proximoDespuesDe)
         this.cargando.set(false)
       },

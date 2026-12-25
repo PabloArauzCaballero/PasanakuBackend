@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS cumplimiento.lista_afectados_incidente (
   incidente_seguridad_id             UUID NOT NULL,
   estado                             VARCHAR(10) NOT NULL,
   cantidad                           INTEGER NOT NULL,
+  tipos_de_dato                      VARCHAR(120) NOT NULL,
+  datos_desde                        DATE,
   cargada_por                        UUID NOT NULL,
   cargada_en                         TIMESTAMPTZ NOT NULL,
   resuelta_por                       UUID,
@@ -19,6 +21,7 @@ COMMENT ON TABLE cumplimiento.lista_afectados_incidente IS 'Módulo 12 — Cumpl
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.incidente_seguridad_id IS 'FK, IDX';
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.estado IS 'CK';
+COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.datos_desde IS 'NULL';
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.cargada_por IS 'FK, M1';
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.resuelta_por IS 'FK, NULL, M1';
 COMMENT ON COLUMN cumplimiento.lista_afectados_incidente.resuelta_en IS 'NULL';

@@ -8,6 +8,9 @@
       "type": "string"
     },
     "codigo": {},
+    "porOtroMedio": {
+      "type": "string"
+    },
     "sinEntregar": {
       "type": "string"
     }
@@ -15,6 +18,7 @@
   "required": [
     "avisados",
     "codigo",
+    "porOtroMedio",
     "sinEntregar"
   ],
   "additionalProperties": false

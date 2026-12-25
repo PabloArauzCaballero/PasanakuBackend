@@ -16,7 +16,11 @@ async function abrir(estado: AvisoALosAfectados) {
   return m
 }
 
-async function pegar(fixture: ComponentFixture<unknown>, texto: string) {
+const casilla = (fixture: ComponentFixture<unknown>, texto: string) =>
+  [...(fixture.nativeElement as HTMLElement).querySelectorAll('ap-casilla')].find((c) => c.textContent?.includes(texto))!.querySelector('input')!
+
+async function pegar(fixture: ComponentFixture<unknown>, texto: string, dato: string | null = 'Contraseña') {
+  if (dato && !casilla(fixture, dato).checked) casilla(fixture, dato).click()
   const area = (fixture.nativeElement as HTMLElement).querySelector('textarea')!
   area.value = texto
   area.dispatchEvent(new Event('input'))
@@ -46,9 +50,13 @@ describe('PantallaDeIncidente · CU-55', () => {
   it('sin lista: carga los identificadores, manda solo eso y vuelve a leer', async () => {
     const { fixture, http } = await abrir(aviso())
     expect(textoDe(fixture)).toContain('Nadie recibió un aviso.')
+    const desde = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[type=date]')!
+    desde.value = '2026-12-20'
+    desde.dispatchEvent(new Event('input'))
+    casilla(fixture, 'Contacto').click()
     await pegar(fixture, `${PERSONA}\n${OTRA}`)
     const pedido = http.expectOne(AFECTADOS)
-    expect(pedido.request.body).toEqual({ usuarioIds: [PERSONA, OTRA] })
+    expect(pedido.request.body).toEqual({ usuarioIds: [PERSONA, OTRA], datos: ['CONTACTO', 'CONTRASENA'], desde: '2026-12-20' })
     expect(boton(fixture, T.carga.enviando)?.disabled).toBe(true)
     pedido.flush(lista(false))
     await asentar(fixture)
@@ -64,6 +72,13 @@ describe('PantallaDeIncidente · CU-55', () => {
     const area = (fixture.nativeElement as HTMLElement).querySelector('textarea')!
     expect(area.getAttribute('aria-invalid')).toBe('true')
     expect(area.value).toBe('Ana')
+    http.verify()
+  })
+
+  it('sin marcar qué datos se alcanzaron no se carga: es lo que va a leer la persona', async () => {
+    const { fixture, http } = await abrir(aviso())
+    await pegar(fixture, PERSONA, null)
+    expect(textoDe(fixture)).toContain(T.carga.sinDatos)
     http.verify()
   })
 
@@ -100,6 +115,7 @@ describe('PantallaDeIncidente · CU-55', () => {
 
   it('otra persona confirma: pregunta antes, manda una sola vez y muestra lo que quedó', async () => {
     const { fixture, http } = await abrir(aviso({ situacion: SituacionDelAviso.PorConfirmar, listaPorConfirmar: lista() }))
+    expect(textoDe(fixture)).toContain('El aviso va a decir que se alcanzaron: contacto (teléfono, correo, dirección), contraseña; desde el 20 dic 2026.')
     boton(fixture, T.lista.confirmar)!.click()
     await asentar(fixture)
     http.expectNone(`${AFECTADOS}/${LISTA}/resolucion`)

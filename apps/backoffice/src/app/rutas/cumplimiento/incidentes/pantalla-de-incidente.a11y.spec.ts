@@ -20,4 +20,19 @@ describe('Aviso a los afectados · accesibilidad', () => {
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })
+
+  it('el registro por otro medio, con sus errores: sin violaciones', async () => {
+    const { fixture, http } = montar(PantallaDeIncidente, [], 'RESPONSABLE_SEGURIDAD', { incidenteId: INCIDENTE })
+    const url = `${GW}/cumplimiento/seguridad/incidentes/${INCIDENTE}/afectados`
+    http.expectOne(url).flush(conFallidos())
+    await asentar(fixture)
+    boton(fixture, T.personas.ver)!.click()
+    http.expectOne((r) => r.url === `${url}/personas`).flush({ items: [{ usuarioId: INCIDENTE }] })
+    await asentar(fixture)
+    for (const accion of [T.otroMedio.registrar, T.otroMedio.guardar]) {
+      boton(fixture, accion)!.click()
+      await asentar(fixture)
+      expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+    }
+  })
 })

@@ -5,12 +5,16 @@
   "type": "object",
   "properties": {
     "codigo": {},
+    "datos": {},
+    "desde": {},
     "usuarioId": {
       "type": "string"
     }
   },
   "required": [
     "codigo",
+    "datos",
+    "desde",
     "usuarioId"
   ],
   "additionalProperties": false

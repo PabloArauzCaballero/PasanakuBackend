@@ -4,21 +4,22 @@ package bo.aportaya.cumplimiento.dominio;
  * CU-55 · a cuantas personas afectadas les llego el aviso. «Notificado» sale de aca y no de una marca que pone alguien.
  *
  * @param afectados las de listas confirmadas; {@code porConfirmar} todavia no cuentan ni recibieron nada.
+ * @param porOtroMedio sin constancia automatica, y una persona registro que les aviso. Se cuenta aparte.
  * @param sinEntregar las que pasaron el tiempo de espera sin constancia. Si la constancia llega despues, dejan de estarlo.
  */
-public record ConteoDeAvisos(int afectados, int avisados, int sinEntregar, int porConfirmar) {
+public record ConteoDeAvisos(int afectados, int avisados, int porOtroMedio, int sinEntregar, int porConfirmar) {
 
     public int enCamino() {
-        return afectados - avisados - sinEntregar;
+        return afectados - avisados - porOtroMedio - sinEntregar;
     }
 
     public boolean leLlegoATodos() {
-        return afectados > 0 && avisados == afectados;
+        return afectados > 0 && avisados + porOtroMedio == afectados;
     }
 
     /** Una persona puede cerrarlo con fallidos a la vista, pero no sin nadie avisado ni con avisos todavia en camino. */
     public boolean sePuedeCerrar() {
-        return avisados > 0 && enCamino() == 0;
+        return avisados + porOtroMedio > 0 && enCamino() == 0;
     }
 
     public Situacion situacion(boolean datosPersonales, boolean marcadoNotificado) {
