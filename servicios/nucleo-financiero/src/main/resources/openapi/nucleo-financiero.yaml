@@ -1632,6 +1632,7 @@ paths:
           # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
           # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
           # AP-CU14-13 CUOTA_CON_QR_SIN_REVERSA (apagada mientras REVERSO_DE_CUOTA_CON_QR_HABILITADO sea false)
+          # AP-CU14-14 CUOTA_SIN_DEVOLUCION_POSIBLE (la persona no tiene billetera activa, o la cuota no esta en el mayor)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
