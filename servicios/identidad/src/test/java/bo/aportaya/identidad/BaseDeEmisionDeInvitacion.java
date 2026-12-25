@@ -78,10 +78,9 @@ abstract class BaseDeEmisionDeInvitacion {
     @BeforeEach
     void caso() {
         AHORA.set(BASE.plusSeconds(60));
-        telefono = "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000));
+        telefono = TelefonosDePrueba.unico();
         destinatario = fixtura.usuario(telefono);
-        emisor = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        emisor = fixtura.usuario(TelefonosDePrueba.unico());
         grupo = UUID.randomUUID();
         bitacora.start();
         for (String nombre : List.of(EmitirTokenDeInvitacion.class.getName(), ConsumirInvitacion.class.getName())) {

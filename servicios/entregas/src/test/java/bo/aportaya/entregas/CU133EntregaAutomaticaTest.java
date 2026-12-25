@@ -93,7 +93,8 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
         assertThat(entregasDelTurno(c)).isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM entregas.fondeo_entrega WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE turno_id = ?", c.e().turnoId()))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT estado FROM entregas.entrega_fondo WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo("PROGRAMADA");
     }
 
@@ -123,9 +124,10 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
         assertThat(turnosCU.procesar(v2).aplicados()).isEqualTo(1);
         assertThat(turnosCU.procesar(v2).resultado()).isEqualTo(AplicarTurnosAsignados.Resultado.DUPLICADO);
         assertThat(turnosCU.procesar(turnos(c, 1)).descartados()).isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT version FROM entregas.turno_del_grupo WHERE turno_id = ?", c.e().turnoId()))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT version FROM entregas.turno_del_grupo WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo(2);
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         "SELECT titular_usuario_id FROM entregas.turno_del_grupo WHERE turno_id = ?", c.e().turnoId()))
                 .as("pacto v2 (R10-01): la replica guarda el usuario del titular")
                 .isEqualTo(c.usuario());
