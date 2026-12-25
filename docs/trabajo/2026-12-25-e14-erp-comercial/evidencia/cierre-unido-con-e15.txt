@@ -1,0 +1,65 @@
+Cierre de mes con las dos ramas unidas en una copia temporal: E14 -h3 (072481d80) + E15 -h3 (010f543a9).
+$ ./gradlew :servicios:erp:integrationTest --tests '*CU100Union*'
+BUILD SUCCESSFUL · 2 pruebas, 0 fallas
+$ ./gradlew :servicios:erp:integrationTest --tests '*CU100*' (antes de agregar esas dos)
+28 pruebas, 1 falla: la prueba «rechaza por R-CTB-13» de E15 escribe en el libro con svc_erp y la base lo niega (permission denied for schema nucleo_financiero). Es de la prueba, no del cierre.
+
+La prueba usada; pasa a la rama cuando entre la de E15:
+package bo.aportaya.erp;
+
+import static org.assertj.core.api.Assertions.*;
+
+import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.UUID;
+import org.junit.jupiter.api.*;
+
+class CU100UnionTest extends BaseDeErp {
+    @Test
+    void mesFaltante() {
+        var ctx = contextoDe(fixtura.usuario());
+        UUID ej = UUID.randomUUID();
+        UUID feb = UUID.randomUUID();
+        dslFixtura.execute("INSERT INTO erp.ejercicio_fiscal(id,anio,fecha_inicio,fecha_fin,estado) VALUES (?,2019,'2019-01-01','2019-12-31','ABIERTO')", ej);
+        dslFixtura.execute("INSERT INTO erp.periodo_contable(id,ejercicio_fiscal_id,mes,fecha_inicio,fecha_fin,estado) VALUES (?,?,2,'2019-02-01','2019-02-28','ABIERTO')", feb, ej);
+        dslFixtura.execute("INSERT INTO nucleo_financiero.asiento_contable(numero,fecha,glosa,origen_tipo,origen_id,estado,registrado_por) VALUES (919191,'2019-01-10T12:00:00Z','Suelto','AJUSTE',gen_random_uuid(),'BORRADOR',?)", ctx.usuarioId());
+        var e = catchThrowable(() -> periodoCU.cerrarPeriodo(new EntradaCierre(feb, "c"), ctx));
+        System.err.println("UNION " + e + " SUP=" + java.util.Arrays.toString(e.getSuppressed()));
+        assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU100-10");
+        assertThat(dslFixtura.fetchOne("SELECT estado FROM erp.periodo_contable WHERE id=?", feb).get(0)).isEqualTo("ABIERTO");
+        dslFixtura.execute("INSERT INTO erp.periodo_contable(ejercicio_fiscal_id,mes,fecha_inicio,fecha_fin,estado) VALUES (?,1,'2019-01-01','2019-01-31','ABIERTO')", ej);
+        UUID ene = dslFixtura.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id=? AND mes=1", ej).get(0, UUID.class);
+        periodoCU.cerrarPeriodo(new EntradaCierre(ene, "c"), ctx);
+        periodoCU.cerrarPeriodo(new EntradaCierre(feb, "c"), ctx);
+    }
+
+    /** Un asiento sin confirmar al empezar el cierre: el cierre lo espera y el total lo incluye. */
+    @Test
+    void esperaAlAsientoEnCurso() throws Exception {
+        var ctx = contextoDe(fixtura.usuario());
+        UUID ej = transaccion.execute(t -> periodoCU.abrirEjercicio(4500, ctx)).ejercicioId();
+        UUID ene = dslFixtura.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id=? AND mes=1", ej).get(0, UUID.class);
+        UUID a = fixtura.cuenta("1101-4500", "ACTIVO", "DEUDORA");
+        UUID b = fixtura.cuenta("4101-4500", "INGRESO", "ACREEDORA");
+        var escrito = new java.util.concurrent.CountDownLatch(1);
+        var soltar = new java.util.concurrent.CountDownLatch(1);
+        var asiento = java.util.concurrent.CompletableFuture.runAsync(() -> transaccionDelDueno.executeWithoutResult(t -> {
+            UUID id = UUID.randomUUID();
+            dslFixtura.execute("INSERT INTO nucleo_financiero.asiento_contable(id,numero,fecha,glosa,origen_tipo,origen_id,periodo_contable_id,estado,registrado_por) VALUES (?,919192,current_date,'En curso','AJUSTE',gen_random_uuid(),?,'CONFIRMADO',?)", id, ene, ctx.usuarioId());
+            dslFixtura.execute("INSERT INTO nucleo_financiero.movimiento_contable(id,asiento_id,cuenta_id,debe,haber,descripcion) VALUES (gen_random_uuid(),?,?,70,0,'x'),(gen_random_uuid(),?,?,0,70,'x')", id, a, id, b);
+            escrito.countDown();
+            try { soltar.await(); } catch (InterruptedException e) { throw new IllegalStateException(e); }
+        }));
+        if (!escrito.await(5, java.util.concurrent.TimeUnit.SECONDS)) asiento.join();
+        var cierre = java.util.concurrent.CompletableFuture.supplyAsync(() -> periodoCU.cerrarPeriodo(new EntradaCierre(ene, "c"), ctx));
+        boolean espera = false;
+        for (int i = 0; i < 100 && !espera && !cierre.isDone(); i++) {
+            espera = dslFixtura.fetchOne("SELECT count(*)::int FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%cierre_en_curso%'").get(0, Integer.class) > 0;
+            Thread.sleep(50);
+        }
+        assertThat(espera).isTrue();
+        soltar.countDown();
+        asiento.join();
+        assertThat(cierre.join().totalDebe()).isEqualByComparingTo("70.00");
+    }
+}

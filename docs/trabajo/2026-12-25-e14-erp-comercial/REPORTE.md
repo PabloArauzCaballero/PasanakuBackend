@@ -33,7 +33,7 @@ ninguna
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, commit `de9df1ef2`, sin PR todavía.
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `072481d80`, sin PR todavía.
 - Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
@@ -43,7 +43,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
 - Las pantallas se probaron con respuestas simuladas, no con los servicios reales.
-- El cierre espera a los asientos que ya estaban entrando solo cuando entre el cambio de E15 en la base. Hasta entonces, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
+- El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
 
 ## Desvíos del plan
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
