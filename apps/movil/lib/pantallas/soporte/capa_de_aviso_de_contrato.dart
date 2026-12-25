@@ -60,11 +60,16 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
     }
     final descarga = ref.watch(direccionDeDescargaProvider);
     final colores = Theme.of(context).colorScheme;
+    // En oscuro `errorContainer` es translúcido: se mezcla acá para que el contraste no dependa de lo que haya detrás.
+    final fondo = Color.alphaBlend(
+      colores.errorContainer,
+      Theme.of(context).scaffoldBackgroundColor,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: colores.errorContainer,
+          color: fondo,
           child: SafeArea(
             bottom: false,
             // Con letra muy grande, el aviso se desplaza: nunca ocupa más de un tercio y siempre se ve el resto.
@@ -105,7 +110,14 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
             ),
           ),
         ),
-        Expanded(child: child),
+        // La franja ya dejó libre la muesca: que la pantalla de abajo no la cuente otra vez.
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
       ],
     );
   }

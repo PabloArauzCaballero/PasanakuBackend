@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/verificacion_contrato.dart';
 import 'package:aportaya_movil/pantallas/soporte/capa_de_aviso_de_contrato.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +36,8 @@ Future<void> _montar(
   Map<String, Object?> cuerpo, {
   Uri? descarga,
   Future<bool> Function(Uri)? abrir,
+  ThemeData? tema,
+  Widget contenido = const Text('contenido'),
 }) async {
   final dio = Dio(BaseOptions(baseUrl: 'http://gateway.test'))
     ..httpClientAdapter = _Gateway(cuerpo);
@@ -42,8 +48,9 @@ Future<void> _montar(
         direccionDeDescargaProvider.overrideWithValue(descarga),
         if (abrir != null) abrirDescargaProvider.overrideWithValue(abrir),
       ],
-      child: const MaterialApp(
-        home: CapaDeAvisoDeContrato(child: Text('contenido')),
+      child: MaterialApp(
+        theme: tema,
+        home: CapaDeAvisoDeContrato(child: contenido),
       ),
     ),
   );
@@ -138,5 +145,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('$apk'), findsOneWidget);
     expect(tester.getTopLeft(find.text('contenido')).dy, lessThan(480 / 2));
+  });
+
+  for (final (nombre, tema) in [
+    ('claro', temaDesde(Tokens.claro, Brightness.light)),
+    ('oscuro', temaDesde(Tokens.oscuro, Brightness.dark)),
+  ]) {
+    testWidgets('en $nombre, el aviso y el botón contrastan al menos 4,5', (
+      tester,
+    ) async {
+      await _montar(tester, {'contrato': 'otro'}, descarga: apk, tema: tema);
+      final fondo = tester
+          .widget<Material>(
+            find.ancestor(of: aviso, matching: find.byType(Material)).first,
+          )
+          .color!;
+      expect(fondo.a, 1, reason: 'opaco: no depende de lo que haya detrás');
+      for (final texto in [aviso, find.text('Actualizar')]) {
+        final color = tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: texto, matching: find.byType(RichText)),
+            )
+            .text
+            .style!
+            .color!;
+        final a = color.computeLuminance(), b = fondo.computeLuminance();
+        expect(
+          (max(a, b) + 0.05) / (min(a, b) + 0.05),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    });
+  }
+
+  testWidgets('la muesca se cuenta una sola vez', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 90);
+    addTearDown(tester.view.reset);
+    late double margen;
+    final contenido = Builder(
+      builder: (c) {
+        margen = MediaQuery.paddingOf(c).top;
+        return const Text('contenido');
+      },
+    );
+    await _montar(tester, {'contrato': 'otro'}, contenido: contenido);
+    expect(margen, 0);
+    await tester.pumpWidget(const SizedBox());
+    await _montar(tester, {
+      'contrato': versionDeContratoCompilada,
+    }, contenido: contenido);
+    expect(margen, greaterThan(0));
   });
 }
