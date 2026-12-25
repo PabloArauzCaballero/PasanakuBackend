@@ -5,6 +5,7 @@ import '../../../dominio/cliente.dart';
 import '../../../dominio/cierre_de_sesion.dart';
 import '../../../dominio/errores.dart' as errores;
 import '../../../proveedores/sesion.dart';
+import '../textos.dart';
 import 'cu04_autenticar.dart';
 
 /// CU-04 — autenticar con MFA y registrar dispositivo. Tres pasos: credenciales,
@@ -24,6 +25,7 @@ class EstadoSesion {
     this.trazaId,
     this.credencialesRechazadas = false,
     this.correoMfaEnviado = false,
+    this.rechazosSeguidos = 0,
   });
 
   final PasoSesion paso;
@@ -37,6 +39,10 @@ class EstadoSesion {
   final bool credencialesRechazadas;
   final bool correoMfaEnviado;
 
+  /// Cuántas veces seguidas no coincidió en esta pantalla. El servidor nunca dice si está
+  /// esperando: desde el tercero se le sugiere a la persona esperar o recuperar su clave.
+  final int rechazosSeguidos;
+
   EstadoSesion copiarCon({
     PasoSesion? paso,
     String? identificador,
@@ -48,6 +54,7 @@ class EstadoSesion {
     String? trazaId,
     bool? credencialesRechazadas,
     bool? correoMfaEnviado,
+    int? rechazosSeguidos,
   }) => EstadoSesion(
     paso: paso ?? this.paso,
     identificador: identificador ?? this.identificador,
@@ -60,6 +67,7 @@ class EstadoSesion {
     credencialesRechazadas:
         credencialesRechazadas ?? this.credencialesRechazadas,
     correoMfaEnviado: correoMfaEnviado ?? this.correoMfaEnviado,
+    rechazosSeguidos: rechazosSeguidos ?? this.rechazosSeguidos,
   );
 }
 
@@ -139,14 +147,20 @@ class SesionIdentidadNotifier extends Notifier<EstadoSesion> {
         credencialesRechazadas: false,
         correoMfaEnviado:
             resultado == ResultadoDeAutenticacion.factorEnviadoPorCorreo,
+        rechazosSeguidos: 0,
       );
       return true;
     } on Object catch (e) {
+      final noCoincide =
+          credenciales && e is errores.ErrorDeApi && e.codigo == 'AP-CU04-01';
+      final seguidos = noCoincide ? state.rechazosSeguidos + 1 : 0;
       state = state.copiarCon(
-        error: mensajeDeError(e),
+        error: seguidos >= 3
+            ? '${mensajeDeError(e)} ${TextosIdentidad.siSigueSinCoincidir}'
+            : mensajeDeError(e),
         trazaId: e is ErrorPresentable ? e.trazaId : null,
-        credencialesRechazadas:
-            credenciales && e is errores.ErrorDeApi && e.codigo == 'AP-CU04-01',
+        credencialesRechazadas: noCoincide,
+        rechazosSeguidos: seguidos,
       );
       return false;
     }

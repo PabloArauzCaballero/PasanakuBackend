@@ -149,7 +149,17 @@ aportaya:
       espera: PT5S
       margen-de-memoria-mib: 300     # clases, hilos y conexiones: lo que Java usa ademas de -Xmx
     intentos-maximos: 5
-    duracion-bloqueo: PT30M
+    duracion-bloqueo: PT30M       # solo el personal interno; a una persona no se le bloquea la cuenta (CU-04 §2a)
+    ingreso:
+      # CU-04 §2a: tras `intentos-maximos` fallos seguidos desde un mismo lugar se espera esto, y el doble con cada uno mas.
+      primera-espera: PT1M
+      espera-maxima: PT1H
+      # Fallos desde telefonos no conocidos, sumando todos los lugares, a partir de los cuales hace falta ademas un codigo.
+      # NIST SP 800-63B-4 §3.2.2 pone el limite en 100; por encima de 100 identidad no arranca.
+      techo-de-ajenos: 20
+      ventana: PT24H
+      # Codigos malos con la clave buena, sumando todos los lugares, a partir de los cuales no se evalua ninguno mas en la ventana.
+      codigos-malos: 10
     vigencia-sesion: PT8H
   correo:
     proveedor: ${NOTIFICATION_EMAIL_PROVIDER:local}

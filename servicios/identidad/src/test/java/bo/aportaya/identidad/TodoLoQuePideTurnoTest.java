@@ -28,6 +28,7 @@ class TodoLoQuePideTurnoTest {
     private static final Set<String> ADENTRO_DE_OTRO = Set.of(
             "CodigoDeConfirmacion.java",
             "CredencialSenuelo.java",
+            "IngresoDePersona.java",
             "CU194AccesoDeOperador.java",
             "TripleFactorSuperAdmin.java",
             "EmisorDeInvitaciones.java",

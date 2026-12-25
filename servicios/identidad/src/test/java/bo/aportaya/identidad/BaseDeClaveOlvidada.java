@@ -66,6 +66,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     protected CU09PedirClaveOlvidada pedir;
     protected CU09ConfirmarClaveOlvidada confirmar;
     protected CU04StepUp stepUp;
+    protected bo.aportaya.identidad.dominio.puertos.DesafioDeFactor factor;
     protected CU04Autenticar ingreso;
 
     /** Cada transaccion del caso de uso empieza como el servicio; las semillas y las comprobaciones, como el dueno. */
@@ -92,7 +93,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         correo = new CorreoEnMemoria();
         armar(Runnable::run);
         var accesos = new AccesoRepositorio();
-        var factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
+        factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
         Mockito.when(factor.emitir(Mockito.any(), Mockito.any())).thenAnswer(i -> UUID.randomUUID());
         stepUp = new CU04StepUp(
                 new Datos(dsl),
