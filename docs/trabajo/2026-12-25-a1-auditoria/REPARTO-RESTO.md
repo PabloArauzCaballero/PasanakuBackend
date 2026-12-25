@@ -75,3 +75,19 @@ Minutos por flujo (sus 3 celdas), tramos de 5. Las ST estimadas en ~30 (d1) / ~2
 - **G4 → Dinero con T2** (no está en estos lotes).
 - Aislamiento: cada lote en su contenedor, con sus personas y su prefijo; los flujos **no dependen unos de otros ni del orden**.
 - **Caveat:** duraciones **estimadas**, no medidas; A1 no ejecutó estos flujos. Se ajustan con la primera corrida real.
+
+## Pasada final de accesos — E17 (ejecutada, su mitad)
+
+Reportado por E17 (dato de par, no medición propia de A1). Ejecutada con identidad real (jar + PostgreSQL + Kafka)
+sobre `4452dfc2a` (unión 8+9): **51 comprobaciones, 0 fallas**. Cubre O1/O2/O3/O5 y las medidas de cuenta:
+- Registro y edad mínima (11): alta 30 años; cumple 18 hoy entra / mañana no y sin cuenta; fecha futura; sin correo confirmado; clave derivada del teléfono; teléfono ya con cuenta → misma respuesta, no duplica.
+- Ingreso y bloqueo por intentos (6): 4 fallos entra; 5 → espera 1 min real y luego entra; no queda bloqueada; cuenta inexistente → misma respuesta.
+- Recuperar clave + espera 24 h (10): correcto / código malo / clave corta / la vieja no entra / 23:58 espera, 24:01 ya no.
+- Medidas de cuenta (24): quién propone / quién decide / 2º factor / descargo / una sola apelación resuelta por otra persona / la cuenta vuelve / la sesión abierta antes de la medida se corta en <1 s.
+- No cubre: horas de la espera 24 h adelantadas en base; correo es doble en archivo; no pasó por Kong ni pantallas.
+- **Hallazgo PRODUCCIÓN (en TEST no se aplican medidas):** el plazo de descargo y el de apelación contaban sábados y domingos como hábiles. Corregido en `-h24` `471f188047710941d66c166607a1ad2d7d04e822`, **sin revisar todavía**. *(Relevante a mi escenario 6: yo ejercí los plazos pero NO el conteo de días hábiles; queda cubierto por E17 + este fix.)*
+
+## Avisos de entorno (F1, para D1/E14)
+
+- Con el ERP (**#1177**, última unión): `CONSUMO_DE_SOCIOS_HABILITADO` queda **encendido** si nadie lo carga (hoy la omisión es apagado); viene con guardia de arranque de E14.
+- Con **#1032**: `CUENTAS_LOGICAS_APTO_PRODUCCION` deja de estar fija en el compose y se lee de Coolify, **false** por omisión; `true` sólo con confirmación de Contabilidad (abre producción). D1 ya lo tiene.
