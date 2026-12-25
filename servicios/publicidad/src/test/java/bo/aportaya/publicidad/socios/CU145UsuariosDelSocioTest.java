@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /**
  * H2.S3.M4–M5 · CU-145 (lado publicidad) contra PostgreSQL real; identidad es el doble declarado
  * {@link DoblesDeSocios.Accesos} en sus tres niveles. R-PUB-08: la clave identifica la operacion (el id del vinculo se
- * deriva de ella). R-SEG-01 y R-SEG-08: solo un ADMIN (o el operador) administra y nadie se da un rol que no le dan.
+ * deriva de ella). R-SEG-01 y R-SEG-08, R-PUB-32: solo un ADMIN (o el operador) administra y nadie se da un rol que no le dan.
  */
 class CU145UsuariosDelSocioTest extends BaseDeSocios {
 

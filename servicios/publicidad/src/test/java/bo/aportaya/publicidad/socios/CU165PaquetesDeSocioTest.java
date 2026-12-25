@@ -76,7 +76,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "solo un negocio aprobado recibe paquete (409 AP-CU165-04), y la base lo exige sin pasar por Java (R-PUB-31)")
+            "Dado un negocio con su expediente sin aprobar · Cuando el operador intenta habilitarle un paquete · Entonces recibe 409 AP-CU165-04")
     void soloAprobado() {
         UUID socio = socioNuevo();
         rechaza(409, "AP-CU165-04", () -> habilitar(socio, GENERAL));
@@ -92,7 +92,8 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("cambiar de paquete deja la historia y uno solo vigente; repetir la clave no asigna dos veces")
+    @DisplayName(
+            "reintento de la habilitación: la misma clave no asigna dos veces, y cambiar de paquete deja la historia")
     void historia() {
         UUID socio = socioActivoConProducto();
         var chico = crear(pedido(5, 5, true));
@@ -111,7 +112,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "editar un paquete: versión vieja 409 AP-CU165-02; retirado no se habilita (AP-CU165-01); código repetido AP-CU165-03")
+            "rechaza editar sobre una versión vieja (AP-CU165-02), habilitar uno retirado (01) y repetir el código (03)")
     void editar() {
         var p = crear(pedido(5, 5, true));
         var editado = cu165.editar(con(p, "ACTIVO", 7), sesionDe(usuario()));
@@ -126,7 +127,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("sin paquete un negocio con expediente no publica (R-PUB-31); con paquete sí")
+    @DisplayName("rechaza publicar sin paquete a un negocio con expediente (R-PUB-31)")
     void publicarExigePaquete() {
         UUID socio = expedienteCompleto(usuario());
         resolver(socio, "APROBAR", null, sesionDe(usuario()));
@@ -137,7 +138,8 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("tope de productos: dos altas a la vez en el último lugar dejan entrar a una (R-PUB-32, en la base)")
+    @DisplayName(
+            "Dado un negocio con un solo lugar libre para productos · Cuando dos personas cargan uno cada una al mismo tiempo · Entonces entra uno y el otro es rechazado por R-PUB-32")
     void topeConcurrente() throws Exception {
         UUID socio = socioActivoConProducto(); // ya tiene 1
         habilitar(socio, crear(pedido(2, 5, true)).id());
@@ -167,7 +169,8 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("tope de usuarios: el que sobra recibe 409 AP-CU145-13 y no se le manda ningún correo")
+    @DisplayName(
+            "rechaza al usuario que pasa el tope del paquete (409 AP-CU145-13, R-PUB-32) sin mandarle ningún correo")
     void topeDeUsuarios() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -187,7 +190,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("lo que consulta otro lote: cupo, capacidad y categoría responden con su código")
+    @DisplayName("rechaza lo que el paquete no incluye: cupo, capacidad y categoría, cada uno con su código")
     void interfazParaOtrosLotes() {
         UUID socio = socioActivoConProducto();
         habilitar(socio, crear(pedido(3, 5, false, "HOGAR")).id());
@@ -234,7 +237,8 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("la migración: un negocio que ya operaba queda con GENERAL; aplicarla otra vez no agrega nada")
+    @DisplayName(
+            "Dado un negocio que ya operaba antes de que existieran los paquetes · Cuando se aplica la migración, una o más veces · Entonces queda con GENERAL, sin topes, y sigue pudiendo lo mismo")
     void migracion() throws Exception {
         UUID viejo = UUID.randomUUID();
         long n = SECUENCIA.incrementAndGet();
@@ -260,7 +264,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("ErrorDeSocio de tope lleva el máximo para que la pantalla lo explique")
+    @DisplayName("rechaza el tope con su máximo en el detalle, para que la pantalla lo explique")
     void detalleDelTope() {
         UUID socio = socioActivoConProducto();
         habilitar(socio, crear(pedido(1, 5, true)).id());

@@ -23,8 +23,40 @@ import org.springframework.stereotype.Component;
 public class UsuariosDelSocioRepositorio {
 
     private static final String COLUMNAS =
-            "SELECT id, socio_comercial_id, usuario_id, rol, estado, creado_en, alcance_sucursales,"
-                    + " COALESCE(version, 0) AS version FROM publicidad.representante_socio_comercial";
+            """
+            SELECT id, socio_comercial_id, usuario_id, rol, estado, creado_en, alcance_sucursales,
+                   COALESCE(version, 0) AS version FROM publicidad.representante_socio_comercial
+            """;
+    private static final String QUITAR_PERMISOS =
+            """
+            UPDATE publicidad.permiso_usuario_socio SET revocado_por = ?::uuid, revocado_en = ?::timestamptz
+             WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
+               AND NOT (permiso = ANY (string_to_array(?, ',')))
+            """;
+    private static final String DAR_PERMISOS =
+            """
+            INSERT INTO publicidad.permiso_usuario_socio
+                (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en)
+            SELECT ?::uuid, v, ?::uuid, ?::timestamptz FROM unnest(string_to_array(?, ',')) v
+             WHERE NOT EXISTS (SELECT 1 FROM publicidad.permiso_usuario_socio x
+                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.permiso = v
+                                  AND x.revocado_en IS NULL)
+            """;
+    private static final String QUITAR_SUCURSALES =
+            """
+            UPDATE publicidad.sucursal_usuario_socio SET revocado_por = ?::uuid, revocado_en = ?::timestamptz
+             WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
+               AND NOT (sucursal_id::text = ANY (string_to_array(?, ',')))
+            """;
+    private static final String DAR_SUCURSALES =
+            """
+            INSERT INTO publicidad.sucursal_usuario_socio
+                (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en)
+            SELECT ?::uuid, v::uuid, ?::uuid, ?::timestamptz FROM unnest(string_to_array(?, ',')) v
+             WHERE NOT EXISTS (SELECT 1 FROM publicidad.sucursal_usuario_socio x
+                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.sucursal_id = v::uuid
+                                  AND x.revocado_en IS NULL)
+            """;
 
     public Optional<VinculoDelSocio> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(COLUMNAS + " WHERE id = ?::uuid", id).map(f -> vinculo(dsl, f));
@@ -163,39 +195,15 @@ public class UsuariosDelSocioRepositorio {
                 : "";
         String sucursales =
                 a.sucursales().stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","));
-        fijar(dsl, "permiso_usuario_socio", "permiso", "varchar", vinculo, permisos, quien, ahora);
-        fijar(dsl, "sucursal_usuario_socio", "sucursal_id", "uuid", vinculo, sucursales, quien, ahora);
+        fijar(dsl, QUITAR_PERMISOS, DAR_PERMISOS, vinculo, permisos, quien, ahora);
+        fijar(dsl, QUITAR_SUCURSALES, DAR_SUCURSALES, vinculo, sucursales, quien, ahora);
     }
 
-    /** Tabla y columna son constantes de esta clase; los valores van por parametro (regla 90.1.12). */
+    /** Quita lo que ya no va y agrega lo que falta: lo que sigue igual conserva quien y cuando lo dio. */
     private static void fijar(
-            DSLContext dsl,
-            String tabla,
-            String columna,
-            String tipo,
-            UUID vinculo,
-            String valores,
-            UUID quien,
-            OffsetDateTime ahora) {
-        dsl.execute(
-                "UPDATE publicidad." + tabla + " SET revocado_por = ?::uuid, revocado_en = ?::timestamptz"
-                        + " WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL"
-                        + " AND NOT (" + columna + "::text = ANY (string_to_array(?, ',')))",
-                quien,
-                ahora,
-                vinculo,
-                valores);
-        dsl.execute(
-                "INSERT INTO publicidad." + tabla + " (representante_socio_comercial_id, " + columna
-                        + ", otorgado_por, otorgado_en) SELECT ?::uuid, v::" + tipo + ", ?::uuid, ?::timestamptz"
-                        + " FROM unnest(string_to_array(?, ',')) v WHERE NOT EXISTS (SELECT 1 FROM publicidad." + tabla
-                        + " x WHERE x.representante_socio_comercial_id = ?::uuid AND x." + columna
-                        + "::text = v AND x.revocado_en IS NULL)",
-                vinculo,
-                quien,
-                ahora,
-                valores,
-                vinculo);
+            DSLContext dsl, String quitar, String dar, UUID vinculo, String valores, UUID quien, OffsetDateTime ahora) {
+        dsl.execute(quitar, quien, ahora, vinculo, valores);
+        dsl.execute(dar, vinculo, quien, ahora, valores, vinculo);
     }
 
     public boolean otrosVinculosActivos(DSLContext dsl, UUID usuarioId) {

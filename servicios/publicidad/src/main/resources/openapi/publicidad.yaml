@@ -1147,6 +1147,7 @@ paths:
   #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: quien abrio el expediente no lo resuelve (R-PUB-12)
   #   AP-CU143-07  EXPEDIENTE_YA_RESUELTO         · APROBADO o RECHAZADO no cambian
   #   AP-CU143-08  DEPENDENCIA_NO_DISPONIBLE      · identidad, cumplimiento o nucleo-financiero no respondieron (falla cerrado)
+  #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve

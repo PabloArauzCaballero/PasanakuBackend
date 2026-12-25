@@ -53,7 +53,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "editar: con la versión leída guarda; con una vieja, 409 AP-CU143-13 y no pisa nada; resuelto, AP-CU143-07")
+            "Dado un expediente que otra persona cambió después de abrirlo · Cuando guardo mis cambios sobre la versión vieja · Entonces recibo 409 AP-CU143-13 y lo de la otra persona no se pisa")
     void editarConVersion() {
         UUID operador = usuario();
         UUID socio = socioNuevo();
@@ -73,7 +73,8 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("editar la razón social o el NIT invalida el cribado de la empresa y de las personas; el domicilio no")
+    @DisplayName(
+            "Dado un expediente completo y cribado · Cuando el operador corrige la razón social o el NIT · Entonces hay que cribar de nuevo a la empresa y a sus beneficiarios; corregir el domicilio no lo pide")
     void editarInvalidaElCribado() {
         UUID operador = usuario();
         UUID socio = expedienteCompleto(operador);
@@ -96,7 +97,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "quien cargó algo no aprueba: ni quien subió un documento ni quien declaró personas; la base lo exige igual (R-PUB-30)")
+            "Dado un operador que subió un documento de un expediente que abrió otra persona · Cuando intenta aprobarlo · Entonces recibe 403 AP-CU143-06, y un UPDATE directo lo rechaza la base (R-PUB-30)")
     void quienCargaNoAprueba() {
         UUID abre = usuario();
         UUID ayuda = usuario();
@@ -118,7 +119,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("decidir sobre lo que se estaba mirando: si alguien cambió el expediente en el medio, 409 AP-CU143-13")
+    @DisplayName("rechaza decidir sobre una versión que ya cambió (409 AP-CU143-13)")
     void decidirConVersion() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
@@ -128,8 +129,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "beneficiarios: la cascada del D.S. 4904 art. 17 (umbral, cargo gerencial solo si no hay otro, suma ≤ 100)")
+    @DisplayName("rechaza una declaración que no respeta la cascada del D.S. 4904 art. 17 (422 AP-CU143-14, R-PUB-34)")
     void cascada() {
         UUID quien = usuario();
         UUID socio = socioNuevo();
@@ -171,8 +171,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "un beneficiario con coincidencia impide aprobar hasta que cumplimiento la descarta; el evento duplicado no repite")
+    @DisplayName("rechaza aprobar con un beneficiario en coincidencia hasta que cumplimiento la descarta")
     void cribadoDeBeneficiarios() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
@@ -200,7 +199,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("quien sigue igual en la declaración conserva su cribado; el que cambió vuelve a cribarse")
+    @DisplayName("reintento de la declaración: quien sigue igual conserva su cribado y el que cambió vuelve a cribarse")
     void reDeclararConservaElCribado() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
@@ -212,7 +211,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "enviar a revisión: incompleto 409 con lo que falta; corregido, levanta la observación y borra el motivo")
+            "rechaza enviar a revisión un expediente incompleto (409 con lo que falta); corregido, levanta la observación")
     void enviarARevision() {
         UUID abre = usuario();
         UUID vacio = socioNuevo();
@@ -232,7 +231,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "representante por correo: el que existe queda designado; nadie con ese correo, 404; los dos datos o ninguno, 400")
+            "Dado un representante con cuenta · Cuando el operador lo designa por su correo · Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404")
     void representantePorCorreo() {
         UUID operador = usuario();
         UUID socio = socioNuevo();

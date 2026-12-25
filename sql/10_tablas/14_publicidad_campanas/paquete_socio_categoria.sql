@@ -11,8 +11,11 @@ CREATE TABLE IF NOT EXISTS publicidad.paquete_socio_categoria (
   CONSTRAINT pk_paquete_socio_categoria PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE publicidad.paquete_socio_categoria IS 'Módulo 14 — Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro';
+COMMENT ON TABLE publicidad.paquete_socio_categoria IS 'Módulo 14 — Publicidad y Campañas. una categoría de la tienda incluida en un paquete.
+
+Para qué sirve: limitar en qué rubros vende un negocio.';
 COMMENT ON COLUMN publicidad.paquete_socio_categoria.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.paquete_socio_id IS 'FK, IDX';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.categoria_id IS 'FK, IDX';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.retirada_en IS 'NULL';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.paquete_socio_id IS 'el paquete.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.categoria_id IS 'la categoría.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.agregada_en IS 'cuándo se incluyó.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.retirada_en IS 'cuándo se sacó; vacío mientras está incluida.';

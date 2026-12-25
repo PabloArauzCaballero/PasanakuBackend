@@ -52,7 +52,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "un usuario a medida puede exactamente lo que le dieron: con ANALITICA_VER ve la analítica (y nada más)")
+            "Dado un usuario con permisos a medida · Cuando usa el portal · Entonces puede exactamente lo que le dieron y lo demás es 403")
     void soloLoOtorgado() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -69,7 +69,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("otro negocio: con todos los permisos en el suyo, en el ajeno recibe 404 en cada operación")
+    @DisplayName("rechaza con 404 cada operación sobre otro negocio, aunque en el suyo pueda todo")
     void otroNegocio() {
         UUID propio = socioActivoConProducto();
         UUID ajeno = socioActivoConProducto();
@@ -97,7 +97,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "una persona en dos negocios: sus permisos en uno no valen en el otro, y revocarla de uno no la saca del otro")
+            "Dada una persona que trabaja en dos negocios · Cuando la revocan de uno · Entonces conserva el otro, con los permisos que tenía en ese")
     void dosNegocios() {
         UUID uno = socioActivoConProducto();
         UUID dos = socioActivoConProducto();
@@ -124,7 +124,8 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("escalar: nadie da ni quita lo que no tiene, ni se sube a sí mismo")
+    @DisplayName(
+            "Dado un usuario que administra a otros pero no puede retirar dinero · Cuando intenta darse o dar a otro el permiso de retirar · Entonces recibe 403 AP-CU145-11 y nada cambia")
     void sinEscalar() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -162,7 +163,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "sucursales: la de otro negocio es 422, limitar a un ADMIN no se admite y quien está limitado no da más allá")
+            "rechaza una sucursal ajena (422), limitar a un ADMIN (400) y dar más allá de las sucursales propias (403)")
     void sucursales() {
         UUID socio = socioActivoConProducto();
         UUID otro = socioActivoConProducto();
@@ -212,7 +213,8 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("revocado con la sesión abierta: el pedido siguiente, con el mismo token, ya es 404")
+    @DisplayName(
+            "Dado un usuario revocado con la sesión abierta · Cuando hace el pedido siguiente con el mismo token · Entonces recibe 404 AP-VAL-05")
     void revocadoConSesionAbierta() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -226,7 +228,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "edición simultánea: dos personas guardan sobre la misma versión, una gana y la otra recibe 409 AP-CU145-12")
+            "Dadas dos personas que editan al mismo usuario sobre la misma versión · Cuando las dos guardan a la vez · Entonces una queda guardada entera y la otra recibe 409 AP-CU145-12")
     void edicionSimultanea() throws Exception {
         UUID socio = socioActivoConProducto();
         UUID a = vinculado(socio, "ADMIN");
@@ -267,7 +269,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "quitar un permiso lo marca con autor y no lo borra; cada cambio queda en la bitácora a nombre de quien lo hizo")
+            "cuadre: quitar un permiso lo marca con autor y no lo borra, y cada cambio queda a nombre de quien lo hizo (R-PUB-33)")
     void rastro() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -297,8 +299,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "último administrador: uno que todavía no abrió su invitación no cuenta; el operador sí corrige un correo mal escrito")
+    @DisplayName("rechaza dejar al negocio con un único administrador que todavía no abrió su invitación")
     void administradorSinAcceso() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -336,7 +337,8 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("reenviar: manda uno nuevo a quien está pendiente; a quien ya entró, 409; identidad caída, 503")
+    @DisplayName(
+            "reintento del reenvío: manda uno nuevo a quien está pendiente y ninguno repetido; a quien ya entró, 409")
     void reenviar() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");

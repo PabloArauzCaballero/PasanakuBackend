@@ -4880,74 +4880,149 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
-COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio perusu [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] un permiso dado a un usuario `A_MEDIDA` de un negocio.
+
+**Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.. tres roles fijos obligaban a dar de más («que retire plata para que pueda cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.
+
+- `representante_socio_comercial_id`: el vínculo de esa persona con ese negocio; los permisos no se comparten entre negocios.
+- `permiso`: una acción de la lista cerrada (`PRODUCTOS_EDITAR`, `BILLETERA_RETIRAR`, …).
+- `otorgado_por`: quién lo dio; tenía ese permiso cuando lo dio.
+- `otorgado_en`: cuándo.
+- `revocado_por`: quién lo quitó.
+- `revocado_en`: cuándo; vacío mientras vale (uno vigente por permiso, R-PUB-33). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.permiso_usuario_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `representante_socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.permiso IS '[NEGOCIO] Atributo que representa permiso en el modelo de `permiso_usuario_socio`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.otorgado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.otorgado_en IS '[NEGOCIO] Marca temporal o fecha de otorgado en `permiso_usuario_socio`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.revocado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.permiso_usuario_socio.revocado_en IS '[NEGOCIO] Marca temporal o fecha de revocado en `permiso_usuario_socio`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE publicidad.sucursal_usuario_socio IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio sucusu [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] el vínculo de esa persona con ese negocio; los permisos no se comparten entre negocios. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.permiso IS '[NEGOCIO] una acción de la lista cerrada (`PRODUCTOS_EDITAR`, `BILLETERA_RETIRAR`, …). [SISTEMA] varchar(30), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.otorgado_por IS '[NEGOCIO] quién lo dio; tenía ese permiso cuando lo dio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.otorgado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.revocado_por IS '[NEGOCIO] quién lo quitó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.permiso_usuario_socio.revocado_en IS '[NEGOCIO] cuándo; vacío mientras vale (uno vigente por permiso, R-PUB-33). [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.sucursal_usuario_socio IS '[NEGOCIO] una sucursal a la que se limita un usuario con `alcance_sucursales = ELEGIDAS`.
+
+**Para qué sirve**: que quien atiende una sucursal vea y toque solo lo de esa sucursal.. el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría falta un permiso por sucursal.
+
+- `representante_socio_comercial_id`: el vínculo limitado.
+- `sucursal_id`: la sucursal, por valor; se valida que sea del mismo negocio antes de guardarla.
+- `otorgado_por`: quién la asignó.
+- `otorgado_en`: cuándo.
+- `revocado_por`: quién la quitó.
+- `revocado_en`: cuándo; vacío mientras vale (R-PUB-33). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `representante_socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_id IS '[NEGOCIO] Identificador de referencia para el concepto de sucursal en `sucursal_usuario_socio`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_en IS '[NEGOCIO] Marca temporal o fecha de otorgado en `sucursal_usuario_socio`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_en IS '[NEGOCIO] Marca temporal o fecha de revocado en `sucursal_usuario_socio`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE publicidad.beneficiario_final_socio IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio benfin [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] el vínculo limitado. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_id IS '[NEGOCIO] la sucursal, por valor; se valida que sea del mismo negocio antes de guardarla. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_por IS '[NEGOCIO] quién la asignó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_por IS '[NEGOCIO] quién la quitó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_en IS '[NEGOCIO] cuándo; vacío mientras vale (R-PUB-33). [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.beneficiario_final_socio IS '[NEGOCIO] una persona natural declarada como beneficiaria final del negocio.
+
+**Para qué sirve**: saber quién está detrás de la empresa y cribarlo en listas antes de aprobarla.. el D.S. 4904 (art. 17) obliga a identificarla en cascada: quien tiene el porcentaje de participación, si nadie lo tiene quien ejerce el control, y en último caso el máximo cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva.
+
+- `socio_comercial_id`: el negocio.
+- `nombre`: nombre completo, como figura en su documento. Dato personal: no va a bitácoras.
+- `documento`: su documento de identidad; hacia afuera sale enmascarado.
+- `criterio`: `PARTICIPACION`, `CONTROL` o `ALTA_GERENCIA`.
+- `porcentaje`: su participación; solo con `PARTICIPACION` y sin pasar de 100 entre todas (R-PUB-34).
+- `expuesto_politicamente`: si declaró serlo.
+- `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
+- `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `declarado_por`: el operador que la cargó.
+- `declarado_en`: cuándo.
+- `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.nombre IS '[NEGOCIO] Nombre descriptivo de la entidad para visualización y referencia en el sistema. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.documento IS '[NEGOCIO] Atributo que representa documento en el modelo de `beneficiario_final_socio`. [SISTEMA] varchar(20), obligatoria (NOT NULL), sensibilidad PERSONAL.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.criterio IS '[NEGOCIO] Atributo que representa criterio en el modelo de `beneficiario_final_socio`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.porcentaje IS '[NEGOCIO] Atributo que representa porcentaje en el modelo de `beneficiario_final_socio`. [SISTEMA] decimal(5,2), opcional.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.expuesto_politicamente IS '[NEGOCIO] Atributo que representa expuesto politicamente en el modelo de `beneficiario_final_socio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.cribado_id IS '[NEGOCIO] Identificador de referencia para el concepto de cribado en `beneficiario_final_socio`. [SISTEMA] uuid, opcional.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.resultado_cribado IS '[NEGOCIO] Atributo que representa resultado cribado en el modelo de `beneficiario_final_socio`. [SISTEMA] varchar(25), opcional.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_en IS '[NEGOCIO] Marca temporal o fecha de declarado en `beneficiario_final_socio`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.sustituido_en IS '[NEGOCIO] Marca temporal o fecha de sustituido en `beneficiario_final_socio`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE publicidad.actuacion_expediente_kyb IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio actkyb [SISTEMA] Esquema `publicidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.nombre IS '[NEGOCIO] nombre completo, como figura en su documento. Dato personal: no va a bitácoras. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.documento IS '[NEGOCIO] su documento de identidad; hacia afuera sale enmascarado. [SISTEMA] varchar(20), obligatoria (NOT NULL), sensibilidad PERSONAL.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.criterio IS '[NEGOCIO] `PARTICIPACION`, `CONTROL` o `ALTA_GERENCIA`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.porcentaje IS '[NEGOCIO] su participación; solo con `PARTICIPACION` y sin pasar de 100 entre todas (R-PUB-34). [SISTEMA] decimal(5,2), opcional.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.expuesto_politicamente IS '[NEGOCIO] si declaró serlo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento de esa persona, por valor. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.resultado_cribado IS '[NEGOCIO] su resultado; sin uno limpio no se aprueba (R-PUB-30). [SISTEMA] varchar(25), opcional.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_por IS '[NEGOCIO] el operador que la cargó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.sustituido_en IS '[NEGOCIO] cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.actuacion_expediente_kyb IS '[NEGOCIO] quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que nadie que cargó algo del expediente lo apruebe (R-PUB-30), y reconstruirlo.. `abierto_por` solo dice quién lo abrió; si otra persona cargaba los documentos y después aprobaba, los cuatro ojos eran dos.
+
+- `socio_comercial_id`: el negocio.
+- `realizada_por`: el operador.
+- `tipo`: `DATOS`, `DOCUMENTO`, `REPRESENTANTE`, `BENEFICIARIOS`, `CRIBADO`, `ENVIO_A_REVISION` o `DECISION`.
+- `realizada_en`: cuándo. [SISTEMA] Esquema `publicidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.realizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.realizada_en IS '[NEGOCIO] Marca temporal o fecha de realizada en `actuacion_expediente_kyb`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON TABLE publicidad.paquete_socio IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio paqsoc [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.realizada_por IS '[NEGOCIO] el operador. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.tipo IS '[NEGOCIO] `DATOS`, `DOCUMENTO`, `REPRESENTANTE`, `BENEFICIARIOS`, `CRIBADO`, `ENVIO_A_REVISION` o `DECISION`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.actuacion_expediente_kyb.realizada_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.paquete_socio IS '[NEGOCIO] un paquete de productos: qué puede vender y usar un negocio y con qué topes.
+
+**Para qué sirve**: habilitarle a cada negocio lo que contrató, con una sola decisión.. aprobado el expediente, el negocio podía todo sin que nadie lo decidiera. El contenido y el precio de cada paquete son una decisión comercial pendiente: solo se siembra `GENERAL`, sin topes, que es lo que ya podía cada negocio.
+
+- `codigo`: su identificador estable; único.
+- `nombre`: cómo se muestra.
+- `descripcion`: qué incluye, en una frase.
+- `max_productos`: tope de productos sin contar los retirados; vacío = sin tope.
+- `max_sucursales`: tope de sucursales; vacío = sin tope.
+- `max_usuarios`: tope de usuarios activos; vacío = sin tope.
+- `incluye_chat`: si puede conversar con clientes.
+- `incluye_publicidad`: si puede anunciar.
+- `incluye_importacion`: si puede cargar productos por archivo.
+- `todas_las_categorias`: si puede vender en cualquiera; si no, solo en las de [[paquete_socio_categoria]].
+- `estado`: `ACTIVO` o `RETIRADO`; el retirado no se habilita a nadie más y quien lo tiene lo conserva.
+- `version`: sube con cada edición.
+- `creado_por`: el operador que lo creó; vacío en el de la semilla.
+- `creado_en`: cuándo.
+- `actualizado_por`: el operador de la última edición.
+- `actualizado_en`: cuándo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.paquete_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.paquete_socio.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
-COMMENT ON COLUMN publicidad.paquete_socio.nombre IS '[NEGOCIO] Nombre descriptivo de la entidad para visualización y referencia en el sistema. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.max_productos IS '[NEGOCIO] Atributo que representa max productos en el modelo de `paquete_socio`. [SISTEMA] integer, opcional.';
-COMMENT ON COLUMN publicidad.paquete_socio.max_sucursales IS '[NEGOCIO] Atributo que representa max sucursales en el modelo de `paquete_socio`. [SISTEMA] integer, opcional.';
-COMMENT ON COLUMN publicidad.paquete_socio.max_usuarios IS '[NEGOCIO] Atributo que representa max usuarios en el modelo de `paquete_socio`. [SISTEMA] integer, opcional.';
-COMMENT ON COLUMN publicidad.paquete_socio.incluye_chat IS '[NEGOCIO] Atributo que representa incluye chat en el modelo de `paquete_socio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.incluye_publicidad IS '[NEGOCIO] Atributo que representa incluye publicidad en el modelo de `paquete_socio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.incluye_importacion IS '[NEGOCIO] Atributo que representa incluye importacion en el modelo de `paquete_socio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.todas_las_categorias IS '[NEGOCIO] Atributo que representa todas las categorias en el modelo de `paquete_socio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.creado_por IS '[NEGOCIO] Identificador del usuario u operador que dio de alta el registro. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.paquete_socio.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio.actualizado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.paquete_socio.actualizado_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre este registro. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE publicidad.paquete_socio_categoria IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio paqcat [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.paquete_socio.codigo IS '[NEGOCIO] su identificador estable; único. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.paquete_socio.nombre IS '[NEGOCIO] cómo se muestra. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.descripcion IS '[NEGOCIO] qué incluye, en una frase. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.max_productos IS '[NEGOCIO] tope de productos sin contar los retirados; vacío = sin tope. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.paquete_socio.max_sucursales IS '[NEGOCIO] tope de sucursales; vacío = sin tope. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.paquete_socio.max_usuarios IS '[NEGOCIO] tope de usuarios activos; vacío = sin tope. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.paquete_socio.incluye_chat IS '[NEGOCIO] si puede conversar con clientes. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.incluye_publicidad IS '[NEGOCIO] si puede anunciar. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.incluye_importacion IS '[NEGOCIO] si puede cargar productos por archivo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.todas_las_categorias IS '[NEGOCIO] si puede vender en cualquiera; si no, solo en las de [[paquete_socio_categoria]]. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.estado IS '[NEGOCIO] `ACTIVO` o `RETIRADO`; el retirado no se habilita a nadie más y quien lo tiene lo conserva. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.version IS '[NEGOCIO] sube con cada edición. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.creado_por IS '[NEGOCIO] el operador que lo creó; vacío en el de la semilla. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.paquete_socio.creado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio.actualizado_por IS '[NEGOCIO] el operador de la última edición. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.paquete_socio.actualizado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.paquete_socio_categoria IS '[NEGOCIO] una categoría de la tienda incluida en un paquete.
+
+**Para qué sirve**: limitar en qué rubros vende un negocio.. usa el catálogo que ya existe ([[categoria_comercial]]) en vez de repetirlo.
+
+- `paquete_socio_id`: el paquete.
+- `categoria_id`: la categoría.
+- `agregada_en`: cuándo se incluyó.
+- `retirada_en`: cuándo se sacó; vacío mientras está incluida. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.paquete_socio_categoria.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.paquete_socio_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `paquete_socio`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `paquete_socio`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.categoria_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `categoria_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `categoria_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.agregada_en IS '[NEGOCIO] Marca temporal o fecha de agregada en `paquete_socio_categoria`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_socio_categoria.retirada_en IS '[NEGOCIO] Marca temporal o fecha de retirada en `paquete_socio_categoria`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE publicidad.paquete_asignado_socio IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio paqasi [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.paquete_socio_id IS '[NEGOCIO] el paquete. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `paquete_socio`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.categoria_id IS '[NEGOCIO] la categoría. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `categoria_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.agregada_en IS '[NEGOCIO] cuándo se incluyó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_socio_categoria.retirada_en IS '[NEGOCIO] cuándo se sacó; vacío mientras está incluida. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.paquete_asignado_socio IS '[NEGOCIO] el paquete que un negocio tiene, o tuvo, habilitado.
+
+**Para qué sirve**: es lo que miran los topes de R-PUB-32 en cada alta.. guardar el paquete en el negocio perdería qué tenía antes y quién lo cambió.
+
+- `socio_comercial_id`: el negocio; tiene que estar aprobado (R-PUB-31).
+- `paquete_socio_id`: el paquete.
+- `asignado_por`: el operador; vacío si lo puso la migración.
+- `motivo`: por qué se cambió.
+- `clave_idempotencia`: repetir el pedido no lo asigna dos veces.
+- `vigente_desde`: desde cuándo vale.
+- `vigente_hasta`: hasta cuándo valió; vacío en el vigente (uno por negocio). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.paquete_asignado_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.paquete_socio_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `paquete_socio`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `paquete_socio`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.asignado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(300), opcional.';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.vigente_desde IS '[NEGOCIO] Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.paquete_asignado_socio.vigente_hasta IS '[NEGOCIO] Hasta cuándo rigió esta versión; vacía mientras sigue vigente. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.socio_comercial_id IS '[NEGOCIO] el negocio; tiene que estar aprobado (R-PUB-31). [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.paquete_socio_id IS '[NEGOCIO] el paquete. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `paquete_socio`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.asignado_por IS '[NEGOCIO] el operador; vacío si lo puso la migración. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.motivo IS '[NEGOCIO] por qué se cambió. [SISTEMA] varchar(300), opcional.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.clave_idempotencia IS '[NEGOCIO] repetir el pedido no lo asigna dos veces. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.vigente_desde IS '[NEGOCIO] desde cuándo vale. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.paquete_asignado_socio.vigente_hasta IS '[NEGOCIO] hasta cuándo valió; vacío en el vigente (uno por negocio). [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.expediente_kyb_socio IS '[NEGOCIO] el expediente de debida diligencia de la empresa (KYB) y de su representante (KYP), uno por socio.
 
 **Para qué sirve**: reúne el estado de la verificación —documentos, KYC del representante, cribado en listas— y la decisión de Operaciones; el socio pasa a `ACTIVO` solo con el expediente `APROBADO` (R-PUB-12).. `socio_comercial.verificado_por` decía quién, pero no con qué evidencia ni contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.
@@ -4963,7 +5038,8 @@ COMMENT ON TABLE publicidad.expediente_kyb_socio IS '[NEGOCIO] el expediente de 
 - `resuelto_en`: cuándo se decidió.
 - `clave_idempotencia`: la clave del alta; reintentar devuelve el mismo expediente.
 - `creado_en`: cuándo se abrió.
-- `actualizado_en`: el último cambio de estado. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `actualizado_en`: el último cambio de estado.
+- `version`: sube con cada edición del expediente; `NULL` es 0 (los anteriores a E7). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.socio_comercial_id IS '[NEGOCIO] el socio; uno por socio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.estado IS '[NEGOCIO] `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
@@ -4977,7 +5053,7 @@ COMMENT ON COLUMN publicidad.expediente_kyb_socio.resuelto_en IS '[NEGOCIO] cuá
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.clave_idempotencia IS '[NEGOCIO] la clave del alta; reintentar devuelve el mismo expediente. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.creado_en IS '[NEGOCIO] cuándo se abrió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.actualizado_en IS '[NEGOCIO] el último cambio de estado. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS '[NEGOCIO] sube con cada edición del expediente; `NULL` es 0 (los anteriores a E7). [SISTEMA] integer, opcional.';
 COMMENT ON TABLE publicidad.documento_socio_comercial IS '[NEGOCIO] un documento del expediente (NIT, matrícula, poder del representante u otro) guardado en el almacén de archivos privado.
 
 **Para qué sirve**: que Operaciones lo revise y quede la huella de qué se presentó.. el archivo vive en MinIO (ADR-034); la base guarda solo la clave del objeto, su tipo real y su huella, para probar que no cambió.
