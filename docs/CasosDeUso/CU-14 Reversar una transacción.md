@@ -163,6 +163,10 @@ Cuando se ejecuta
 Entonces se genera una obligación de restitución
 Y el saldo_disponible no baja de cero
 
+Dado un reverso que no se pudo hacer porque la plata ya se gasto
+Cuando Tesorería lista los reversos
+Entonces sale como pendiente de restitución, sin fecha de ejecución, y no entre los ejecutados
+
 # Reverso de una recarga con cargo
 Dada una recarga acreditada con un cargo cotizado
 Cuando se reversa

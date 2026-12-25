@@ -36,7 +36,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1250,9 +1250,9 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION] }
             minItems: 1
-            maxItems: 4
+            maxItems: 5
           style: form
           explode: false
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
@@ -2087,9 +2087,12 @@ components:
           type: string
           enum: [BOB, USD]
           description: 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
-        estado: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+        estado:
+          type: string
+          enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION]
+          description: PENDIENTE_DE_RESTITUCION = se autorizo, pero la plata ya se habia gastado y no se movio nada (AP-CU14-03).
         solicitadaEn: { type: string, format: date-time }
-        ejecutadaEn: { type: [string, 'null'], format: date-time }
+        ejecutadaEn: { type: [string, 'null'], format: date-time, description: Nula mientras no se haya devuelto la plata. }
     PaginaDeBloqueos:
       type: object
       additionalProperties: false
