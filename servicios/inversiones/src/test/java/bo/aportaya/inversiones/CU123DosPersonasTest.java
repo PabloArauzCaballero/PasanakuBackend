@@ -23,6 +23,8 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
 
     private static final LocalDate FECHA = LocalDate.of(2026, 10, 22);
 
+    private static final String MOTIVO = "El reloj no corrió ese día";
+
     private UUID posicion;
     private ContextoSesion quien;
     private ContextoSesion otra;
@@ -59,7 +61,7 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
     }
 
     private VistaCorrida pedida() {
-        return aMano.pedirDevengo(FECHA, clave(), quien);
+        return aMano.pedirDevengo(FECHA, MOTIVO, clave(), quien);
     }
 
     @Test
@@ -119,12 +121,12 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
             "reintento: pedir con la misma clave devuelve la misma corrida; con otra fecha u otra persona, AP-CU123-03")
     void mismaClave() {
         String clave = clave();
-        var primera = aMano.pedirDevengo(FECHA, clave, quien);
+        var primera = aMano.pedirDevengo(FECHA, MOTIVO, clave, quien);
 
-        assertThat(aMano.pedirDevengo(FECHA, clave, quien).id()).isEqualTo(primera.id());
-        assertThatThrownBy(() -> aMano.pedirDevengo(FECHA.plusDays(1), clave, quien))
+        assertThat(aMano.pedirDevengo(FECHA, MOTIVO, clave, quien).id()).isEqualTo(primera.id());
+        assertThatThrownBy(() -> aMano.pedirDevengo(FECHA.plusDays(1), MOTIVO, clave, quien))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-03"));
-        assertThatThrownBy(() -> aMano.pedirDevengo(FECHA, clave, otra))
+        assertThatThrownBy(() -> aMano.pedirDevengo(FECHA, MOTIVO, clave, otra))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-03"));
     }
 
@@ -151,7 +153,7 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
     @Test
     @DisplayName("rechaza aprobar el propio reintento de instrucciones; con otra persona corre con el limite pedido")
     void elReintentoTambien() {
-        var corrida = aMano.pedirReintento(50, clave(), quien);
+        var corrida = aMano.pedirReintento(50, MOTIVO, clave(), quien);
 
         assertThatThrownBy(() -> aMano.aprobar(corrida.id(), quien))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-05"));
@@ -193,5 +195,81 @@ class CU123DosPersonasTest extends BaseDeAnalisis {
                 .hasStackTraceContaining("R-INV-20");
 
         assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
+    }
+
+    private List<UUID> pendientes() {
+        return aMano.pendientes(null, null, 100, otra).stream()
+                .map(p -> p.corrida().id())
+                .toList();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un devengo pedido a mano · Cuando otra persona lo rechaza con su motivo · Entonces no corre, deja de esperar y no se puede aprobar")
+    void rechazada() {
+        var corrida = pedida();
+        assertThat(aMano.pendientes(null, null, 100, otra))
+                .filteredOn(p -> p.corrida().id().equals(corrida.id()))
+                .singleElement()
+                .satisfies(p -> {
+                    assertThat(p.alcance()).isPositive();
+                    assertThat(p.motivo()).isEqualTo(MOTIVO);
+                });
+        assertThatThrownBy(() -> aMano.rechazar(corrida.id(), "No corresponde", quien))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-05"));
+
+        assertThat(aMano.rechazar(corrida.id(), "No corresponde ese día", otra).estado())
+                .isEqualTo("RECHAZADA");
+        assertThat(aMano.rechazar(corrida.id(), "No corresponde ese día", otra).estado())
+                .isEqualTo("RECHAZADA");
+
+        assertThat(pendientes()).doesNotContain(corrida.id());
+        assertThatThrownBy(() -> aMano.aprobar(corrida.id(), otra))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-06"));
+        assertThat(devengos()).isZero();
+        assertThat(deLaCorrida(corrida.clave(), "motivo_rechazo")).isEqualTo("No corresponde ese día");
+    }
+
+    @Test
+    @DisplayName("rechaza decir que no a una que ya corrio (AP-CU123-06)")
+    void yaCorrio() {
+        var corrida = pedida();
+        aMano.aprobar(corrida.id(), otra);
+
+        assertThatThrownBy(() -> aMano.rechazar(corrida.id(), "Tarde para decir que no", otra))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU123-06"));
+        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("OK");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', terminada_en = now(), rechazada_por = pedida_por, motivo_rechazo = 'x' where id = '%1$s'",
+                "update inversiones.corrida_trabajo set estado = 'RECHAZADA', terminada_en = now(), rechazada_por = '%2$s' where id = '%1$s'",
+                "update inversiones.corrida_trabajo set rechazada_por = '%2$s', motivo_rechazo = 'x' where id = '%1$s'",
+                "update inversiones.corrida_trabajo set motivo = 'otro' where id = '%1$s'"
+            })
+    @DisplayName("rechaza por R-INV-20 un rechazo mal hecho directo en la base, con el rol del servicio")
+    void laBaseCuidaElRechazo(String sql) {
+        var corrida = pedida();
+        assertThatThrownBy(() -> tx.en(() -> {
+                    dsl.execute(sql.formatted(corrida.id(), otra.usuarioId()));
+                }))
+                .hasStackTraceContaining("R-INV-20");
+        assertThat(deLaCorrida(corrida.clave(), "estado")).isEqualTo("PEDIDA");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-INV-20 volver a poner en marcha una corrida rechazada")
+    void laRechazadaNoVuelve() {
+        var corrida = pedida();
+        aMano.rechazar(corrida.id(), "No corresponde ese día", otra);
+        assertThatThrownBy(() -> tx.en(() -> {
+                    dsl.execute(
+                            "update inversiones.corrida_trabajo set estado = 'EN_CURSO', terminada_en = null, aprobada_por = ? where id = ?",
+                            otra.usuarioId(),
+                            corrida.id());
+                }))
+                .hasStackTraceContaining("R-INV-20");
     }
 }

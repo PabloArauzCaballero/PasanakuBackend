@@ -48,7 +48,8 @@ class CU99RechazosTest extends BaseDeAportes {
                 1,
                 true,
                 true,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
     }
 
     @Test
@@ -144,7 +145,8 @@ class CU99RechazosTest extends BaseDeAportes {
                         1,
                         true,
                         true,
-                        "alta-" + java.util.UUID.randomUUID()),
+                        "alta-" + java.util.UUID.randomUUID(),
+                        "Hace falta otra pasarela"),
                 ctx);
 
         var ruta = transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("idem-c"), ctx));
@@ -172,7 +174,8 @@ class CU99RechazosTest extends BaseDeAportes {
                 1,
                 false,
                 true,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
 
         assertThatThrownBy(() -> transaccion.execute(t -> proveedorCU.darDeAlta(sinContrato, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -199,7 +202,8 @@ class CU99RechazosTest extends BaseDeAportes {
                 1,
                 true,
                 false,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
 
         assertThatThrownBy(() -> transaccion.execute(t -> proveedorCU.darDeAlta(sinPruebas, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)

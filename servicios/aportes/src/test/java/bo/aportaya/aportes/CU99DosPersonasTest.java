@@ -43,7 +43,8 @@ class CU99DosPersonasTest extends BaseDeAportes {
                 1,
                 true,
                 true,
-                "alta-" + UUID.randomUUID());
+                "alta-" + UUID.randomUUID(),
+                "Hace falta otra pasarela");
         return transaccion.execute(t -> proveedorCU.darDeAlta(entrada, quien)).proveedorId();
     }
 
@@ -163,5 +164,77 @@ class CU99DosPersonasTest extends BaseDeAportes {
                         """,
                         quien.usuarioId())))
                 .hasStackTraceContaining("R-TAR-31");
+    }
+
+    private void rechazar(UUID id, ContextoSesion ctx) {
+        transaccion.execute(t -> activarProveedorCU.rechazar(id, "No está el contrato firmado", ctx));
+    }
+
+    private List<UUID> pendientes() {
+        return transaccion.execute(t -> activarProveedorCU.pendientes(null, null, 50, otra)).stream()
+                .map(p -> p.id())
+                .toList();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un proveedor recién dado de alta · Cuando otra persona lo rechaza con su motivo · Entonces deja de esperar, no recibe cobros y no se puede activar")
+    void rechazado() {
+        UUID id = alta("rechazado");
+        assertThat(pendientes()).containsExactly(id);
+        assertThatThrownBy(() -> rechazar(id, quien)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU99-07"));
+
+        rechazar(id, otra);
+        rechazar(id, otra);
+
+        assertThat(pendientes()).isEmpty();
+        rechaza(id, contextoDe(fixtura.usuario()), "AP-CU99-08");
+        assertThat(activo(id)).isFalse();
+        var fila = dslFixtura.fetchOne(
+                "SELECT rechazado_por, motivo_rechazo, motivo FROM aportes.proveedor_pago WHERE id = ?", id);
+        assertThat(fila.get(0, UUID.class)).isEqualTo(otra.usuarioId());
+        assertThat(fila.get(1, String.class)).isEqualTo("No está el contrato firmado");
+        assertThat(fila.get(2, String.class)).isEqualTo("Hace falta otra pasarela");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.proveedor_rechazado' AND agregado_id = ?",
+                        id))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void laListaVaDelMasViejoAlMasNuevoYSigueDondeQuedo() {
+        UUID uno = alta("uno");
+        UUID dos = alta("dos");
+        UUID activo = alta("tres");
+        transaccion.execute(t -> activarProveedorCU.activar(activo, otra));
+
+        var primera = transaccion.execute(t -> activarProveedorCU.pendientes(null, null, 1, otra));
+        assertThat(primera).singleElement().satisfies(p -> {
+            assertThat(p.id()).isEqualTo(uno);
+            assertThat(p.solicitadoPor()).isEqualTo(quien.usuarioId());
+            assertThat(p.motivo()).isEqualTo("Hace falta otra pasarela");
+        });
+        var resto = transaccion.execute(
+                t -> activarProveedorCU.pendientes(primera.get(0).solicitadoEn(), uno, 50, otra));
+        assertThat(resto).extracting(p -> p.id()).containsExactly(dos);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "UPDATE aportes.proveedor_pago SET rechazado_por = creado_por, motivo_rechazo = 'x' WHERE id = '%1$s'",
+                "UPDATE aportes.proveedor_pago SET rechazado_por = '%2$s' WHERE id = '%1$s'",
+                "UPDATE aportes.proveedor_pago SET rechazado_por = '%2$s', motivo_rechazo = 'x', activo = true WHERE id = '%1$s'",
+                "UPDATE aportes.proveedor_pago SET motivo = 'otro' WHERE id = '%1$s'"
+            })
+    @DisplayName("rechaza por R-TAR-31 un rechazo mal hecho directo en la base, con el rol del servicio")
+    void laBaseCuidaElRechazo(String sql) {
+        UUID id = alta("directo");
+        assertThatThrownBy(
+                        () -> transaccion.executeWithoutResult(t -> dsl.execute(sql.formatted(id, otra.usuarioId()))))
+                .hasStackTraceContaining("R-TAR-31");
+        assertThat(pendientes()).containsExactly(id);
     }
 }

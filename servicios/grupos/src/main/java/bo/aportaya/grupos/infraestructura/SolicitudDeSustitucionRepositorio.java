@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.infraestructura;
 
 import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
+import bo.aportaya.grupos.dominio.SustitucionQueEspera;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -10,7 +11,7 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
-/** Los pedidos de cambiar al administrador. La tabla es append-only: pendiente es el que todavía no se aplicó. */
+/** Los pedidos de cambiar al administrador. Pendiente es el que no se aplicó ni se rechazó. */
 @Component
 public class SolicitudDeSustitucionRepositorio {
     public Optional<PedidoDeSustitucion> porId(DSLContext dsl, UUID grupoId, UUID id) {
@@ -25,20 +26,46 @@ public class SolicitudDeSustitucionRepositorio {
                 .map(SolicitudDeSustitucionRepositorio::pedido);
     }
 
-    /** Sin aplicar, y con el mismo administrador que cuando se pidió: si ya es otro, ese pedido no sirve más. */
-    public List<PedidoDeSustitucion> pendientes(DSLContext dsl, UUID grupoId) {
+    /** De todos los grupos, el mas viejo primero. Si el grupo ya tiene otro administrador, ese pedido no sirve mas. */
+    public List<SustitucionQueEspera> pendientes(
+            DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int cuantos) {
         return dsl.fetch(
                         """
-                        SELECT s.* FROM grupos.solicitud_sustitucion s
-                          JOIN grupos.participante p ON p.id = s.saliente_participante_id AND p.es_organizador
-                         WHERE s.grupo_id = ?
+                        SELECT s.*, g.nombre AS grupo_nombre, sale.usuario_id AS sale_usuario, entra.usuario_id AS entra_usuario
+                          FROM grupos.solicitud_sustitucion s
+                          JOIN grupos.grupo g ON g.id = s.grupo_id
+                          JOIN grupos.participante sale ON sale.id = s.saliente_participante_id AND sale.es_organizador
+                          JOIN grupos.participante entra ON entra.id = s.entrante_participante_id
+                         WHERE s.rechazada_por IS NULL
                            AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a
                                             WHERE a.clave_idempotencia = s.id)
-                         ORDER BY s.solicitada_en DESC, s.id
-                         LIMIT 50
+                           AND (?::timestamptz IS NULL OR (s.solicitada_en, s.id) > (?::timestamptz, ?::uuid))
+                         ORDER BY s.solicitada_en, s.id
+                         LIMIT ?
                         """,
-                        grupoId)
-                .map(SolicitudDeSustitucionRepositorio::pedido);
+                        despuesDe,
+                        despuesDe,
+                        despuesDeId,
+                        cuantos)
+                .map(f -> new SustitucionQueEspera(
+                        pedido(f),
+                        f.get("grupo_nombre", String.class),
+                        f.get("sale_usuario", UUID.class),
+                        f.get("entra_usuario", UUID.class)));
+    }
+
+    /** La precondicion va en la escritura: uno ya rechazado no se vuelve a escribir. */
+    public void rechazar(DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE grupos.solicitud_sustitucion
+                   SET rechazada_por = ?, rechazada_en = ?::timestamptz, motivo_rechazo = ?
+                 WHERE id = ? AND rechazada_por IS NULL
+                """,
+                quien,
+                ahora,
+                motivo,
+                id);
     }
 
     public void guardar(DSLContext dsl, PedidoDeSustitucion p) {
@@ -70,6 +97,7 @@ public class SolicitudDeSustitucionRepositorio {
                 f.get("motivo", String.class),
                 f.get("solicitada_por", UUID.class),
                 f.get("solicitada_en", OffsetDateTime.class).withOffsetSameInstant(ZoneOffset.UTC),
-                f.get("correlacion_id", UUID.class));
+                f.get("correlacion_id", UUID.class),
+                Optional.ofNullable(f.get("rechazada_por", UUID.class)));
     }
 }

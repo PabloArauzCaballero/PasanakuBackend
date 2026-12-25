@@ -39,7 +39,9 @@ public class CorridaRepositorio {
             OffsetDateTime terminadaEn,
             String parametro,
             UUID pedidaPor,
-            UUID aprobadaPor) {}
+            UUID aprobadaPor,
+            String motivo,
+            UUID rechazadaPor) {}
 
     /** Que paso al reservar: quien llama decide segun esto. */
     public enum Reserva {
@@ -100,6 +102,7 @@ public class CorridaRepositorio {
             String clave,
             String hash,
             String parametro,
+            String motivo,
             UUID quien,
             OffsetDateTime ahora) {
         dsl.insertInto(t("corrida_trabajo"))
@@ -112,6 +115,7 @@ public class CorridaRepositorio {
                 .set(f("iniciada_en", OffsetDateTime.class), ahora)
                 .set(f("parametro", String.class), parametro)
                 .set(f("pedida_por", UUID.class), quien)
+                .set(f("motivo", String.class), motivo)
                 .onConflictDoNothing()
                 .execute();
     }
@@ -133,6 +137,30 @@ public class CorridaRepositorio {
                 .where(f("id", UUID.class).eq(id))
                 .and(f("estado", String.class).eq("PEDIDA"))
                 .execute();
+    }
+
+    public void rechazar(DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora) {
+        dsl.update(t("corrida_trabajo"))
+                .set(f("estado", String.class), "RECHAZADA")
+                .set(f("terminada_en", OffsetDateTime.class), ahora)
+                .set(f("rechazada_por", UUID.class), quien)
+                .set(f("motivo_rechazo", String.class), motivo)
+                .where(f("id", UUID.class).eq(id))
+                .and(f("estado", String.class).eq("PEDIDA"))
+                .execute();
+    }
+
+    /** Las que esperan a la segunda persona, la mas vieja primero. */
+    public List<Corrida> pendientes(DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int cuantas) {
+        var fecha = f("iniciada_en", OffsetDateTime.class);
+        var id = f("id", UUID.class);
+        Condition desde =
+                despuesDe == null ? DSL.trueCondition() : DSL.row(fecha, id).gt(despuesDe, despuesDeId);
+        var filtradas = dsl.selectFrom(t("corrida_trabajo"))
+                .where(f("estado", String.class).eq("PEDIDA"))
+                .and(desde)
+                .orderBy(fecha, id);
+        return filtradas.limit(cuantas).fetch(this::corrida);
     }
 
     /** Vuelve a poner en curso una que fallo o se cayo, sin tocar quien la pidio ni quien la aprobo. */
@@ -209,6 +237,8 @@ public class CorridaRepositorio {
                 r.get("terminada_en", OffsetDateTime.class),
                 r.get("parametro", String.class),
                 r.get("pedida_por", UUID.class),
-                r.get("aprobada_por", UUID.class));
+                r.get("aprobada_por", UUID.class),
+                r.get("motivo", String.class),
+                r.get("rechazada_por", UUID.class));
     }
 }

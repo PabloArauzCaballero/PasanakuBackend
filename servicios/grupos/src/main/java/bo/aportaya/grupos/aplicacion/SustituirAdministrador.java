@@ -179,7 +179,7 @@ public class SustituirAdministrador {
             throw error(12, "Esa persona ya es la administradora del grupo.");
         }
         if (entrante.usuarioId().equals(ctx.usuarioId())) {
-            throw error(13, "Quien decide la sustitucion no puede ser quien queda como administrador.");
+            throw conflicto();
         }
     }
 
@@ -187,7 +187,10 @@ public class SustituirAdministrador {
             SolicitudDeSustitucionRepositorio pedidos, DSLContext dsl, UUID grupoId, UUID id, ContextoSesion ctx) {
         var pedido = pedidos.porId(dsl, grupoId, id).orElseThrow(SustituirAdministrador::noPendiente);
         if (pedido.solicitadaPor().equals(ctx.usuarioId())) {
-            throw error(18, "Lo tiene que aprobar otra persona que quien lo pidio.");
+            throw error(18, "Lo tiene que decidir otra persona que quien lo pidio.");
+        }
+        if (pedido.rechazadaPor().isPresent()) {
+            throw noPendiente();
         }
         return pedido;
     }
@@ -196,8 +199,12 @@ public class SustituirAdministrador {
         return error(11, "El nuevo administrador debe ser participante activo del grupo.");
     }
 
-    private static ErrorDeNegocio noPendiente() {
-        return error(19, "Ese pedido ya no espera aprobacion.");
+    static ErrorDeNegocio conflicto() {
+        return error(13, "Quien decide la sustitucion no puede ser quien queda como administrador.");
+    }
+
+    static ErrorDeNegocio noPendiente() {
+        return error(19, "Ese pedido ya no espera una decision.");
     }
 
     static ErrorDeNegocio error(int numero, String mensaje) {

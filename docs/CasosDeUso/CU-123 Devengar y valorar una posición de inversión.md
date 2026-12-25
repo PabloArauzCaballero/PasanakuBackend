@@ -288,6 +288,10 @@ Entonces el valor de cuota lleva la moneda de la posicion, no BOB
 Dada una posicion de fondo en USD y un valor de cuota publicado en BOB
 Cuando se valora
 Entonces no hay valoracion: no se mezclan monedas
+
+Dado un devengo pedido a mano
+Cuando otra persona lo rechaza con su motivo
+Entonces no corre, deja de esperar y no se puede aprobar
 ```
 
 Además, las pruebas de cuadre (los 180 devengos diarios de un DPF suman exactamente

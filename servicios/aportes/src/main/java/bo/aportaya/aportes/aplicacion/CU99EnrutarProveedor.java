@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -114,7 +115,9 @@ public class CU99EnrutarProveedor {
                     entrada.soportaConsultaEstado(),
                     entrada.prioridad(),
                     entrada.claveIdempotencia(),
-                    ctx.usuarioId());
+                    ctx.usuarioId(),
+                    TextoSinDatosPersonales.de(entrada.motivo()),
+                    ahora);
 
             outbox.emitir(
                     dsl,
@@ -179,7 +182,8 @@ public class CU99EnrutarProveedor {
             int prioridad,
             boolean tieneContratoVigente,
             boolean pruebasCompletas,
-            String claveIdempotencia) {}
+            String claveIdempotencia,
+            String motivo) {}
 
     public record SalidaAlta(UUID proveedorId, String codigo, boolean activo) {}
 

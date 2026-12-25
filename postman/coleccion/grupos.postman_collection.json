@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**46 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**47 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -675,7 +675,7 @@
       ]
     },
     {
-      "name": "listarSustitucionesPendientes · Los pedidos de cambiar al administrador que esperan a la segunda persona",
+      "name": "listarSustitucionesPendientes · Los pedidos de cambiar al administrador de un grupo que esperan a la segunda persona, el más viejo primero",
       "request": {
         "method": "GET",
         "header": [
@@ -685,25 +685,38 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/administrador/sustitucion",
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/administrador/sustituciones-pendientes",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
             "grupos",
-            ":grupoId",
             "administrador",
-            "sustitucion"
+            "sustituciones-pendientes"
           ],
-          "variable": [
+          "variable": [],
+          "query": [
             {
-              "key": "grupoId",
-              "value": "{{grupoId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDeId",
+              "value": "{{despuesDeId}}",
+              "description": "",
+              "disabled": true
             }
           ]
         },
-        "description": "## Los pedidos de cambiar al administrador que esperan a la segunda persona\n\nLos que siguen pendientes, del más nuevo al más viejo, hasta 50. Uno deja de estarlo cuando se aprueba o cuando el grupo ya tiene otro administrador.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarSustitucionesPendientes` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/administrador/sustitucion` |\n| **Permiso** | `GRUPO_SUSTITUCION_APROBAR` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los pedidos de cambiar al administrador de un grupo que esperan a la segunda persona, el más viejo primero\n\nDe todos los grupos. Exige GRUPO_SUSTITUCION_APROBAR. Cursor (solicitadaEn, id): van los dos o ninguno. Un pedido deja de estar pendiente cuando se aprueba, se rechaza o el grupo ya tiene otro administrador.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarSustitucionesPendientes` |\n| **Ruta** | `GET /api/v1/grupos/administrador/sustituciones-pendientes` |\n| **Permiso** | `GRUPO_SUSTITUCION_APROBAR` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -877,6 +890,100 @@
           ]
         },
         "description": "## Otra persona aprueba el cambio de administrador, y recién ahí ocurre\n\nEl saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aprobarSustitucionDeAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion` |\n| **Permiso** | `GRUPO_SUSTITUCION_APROBAR` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rechazarSustitucionDeAdministrador · Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/administrador/sustitucion/:pedidoId/rechazo",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "administrador",
+            "sustitucion",
+            ":pedidoId",
+            "rechazo"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "pedidoId",
+              "value": "{{pedidoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Otra persona rechaza el cambio de administrador, y el grupo sigue como estaba\n\nAP-CU68-13 lo rechaza quien quedaría administrando · 18 lo rechaza quien lo pidió · 19 ese pedido no está pendiente. Repetirlo responde lo mismo y no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `rechazarSustitucionDeAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/rechazo` |\n| **Permiso** | `GRUPO_SUSTITUCION_APROBAR` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
       "response": [],
       "event": [
@@ -3775,6 +3882,10 @@
     },
     {
       "key": "cupoId",
+      "value": ""
+    },
+    {
+      "key": "despuesDeId",
       "value": ""
     },
     {

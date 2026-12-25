@@ -463,6 +463,55 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /inversiones/corridas/pendientes:
+    get:
+      operationId: listarCorridasPorAprobar      # CU-123 · R-INV-20
+      tags: [Operaciones]
+      summary: Lo que una persona pidió correr y espera a la segunda, lo más viejo primero
+      description: >-
+        Exige INVERSIONES_APROBAR. Cursor (solicitadaEn, id): van los dos o ninguno.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Las pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCorridasPorAprobar' }
+        '403':
+          description: Sin INVERSIONES_APROBAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /inversiones/corridas/{corridaId}/rechazo:
+    post:
+      operationId: rechazarCorridaDeInversiones      # CU-123 · R-INV-20
+      tags: [Operaciones]
+      summary: Rechaza lo que pidió otra persona, sin correr nada
+      description: >-
+        Exige INVERSIONES_APROBAR. Quien la pidio recibe AP-CU123-05; una que no espera decisión, AP-CU123-06. Repetirlo
+        responde lo mismo y no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: corridaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '200':
+          description: La corrida rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Corrida' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /inversiones/corridas/{corridaId}/aprobacion:
     post:
       operationId: aprobarCorridaDeInversiones      # CU-123 · R-INV-20
@@ -721,9 +770,10 @@ components:
     EntradaDevengo:
       type: object
       additionalProperties: false
-      required: [fecha]
+      required: [fecha, motivo]
       properties:
         fecha: { type: string, format: date }
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Lo lee quien lo aprueba. Sin datos personales. }
     Distribucion:
       type: object
       additionalProperties: false
@@ -898,7 +948,9 @@ components:
     EntradaReintento:
       type: object
       additionalProperties: false
+      required: [motivo]
       properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Lo lee quien lo aprueba. Sin datos personales. }
         limite: { type: integer, minimum: 1, maximum: 500, default: 200 }
     Corrida:
       type: object
@@ -909,13 +961,48 @@ components:
         operacion: { type: string, enum: [SINCRONIZAR_CATALOGO, SINCRONIZAR_VALORES, DEVENGAR, REINTENTAR_INSTRUCCIONES] }
         clave:     { type: string }
         origen:    { type: string, enum: [API, PROGRAMADO] }
-        estado:    { type: string, enum: [PEDIDA, EN_CURSO, OK, PARCIAL, FALLIDA] }
+        estado:    { type: string, enum: [PEDIDA, EN_CURSO, OK, PARCIAL, FALLIDA, RECHAZADA] }
         parametro: { type: string, description: La fecha del devengo o cuantas instrucciones; solo si la pidio una persona. }
         pedidaPor: { type: string, format: uuid, description: Solo si la pidio una persona. }
         resultado: { type: object, additionalProperties: { type: string } }
         error:     { type: string }
         iniciadaEn:  { type: string, format: date-time }
         terminadaEn: { type: string, format: date-time }
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    PaginaDeCorridasPorAprobar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/CorridaPorAprobar' }
+        proximoDespuesDe: { type: string, format: date-time, description: Falta si no hay más. }
+        proximoDespuesDeId: { type: string, format: uuid }
+    CorridaPorAprobar:
+      type: object
+      additionalProperties: false
+      required: [corridaId, operacion, alcance, solicitadaPor, solicitadaEn, motivo]
+      properties:
+        corridaId: { type: string, format: uuid }
+        operacion: { type: string, enum: [DEVENGAR, REINTENTAR_INSTRUCCIONES] }
+        fecha: { type: string, format: date, description: La del devengo. }
+        alcance:
+          type: integer
+          description: Hoy, a cuántas posiciones devengaría o cuántas instrucciones reintentaría como mucho.
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
+        motivo: { type: string }
+        impedimento:
+          type: string
+          enum: [LA_PEDISTE]
+          description: Por qué esta sesión no puede decidirlo. Si falta, puede.
     ListaDeCorridas:
       type: object
       additionalProperties: false

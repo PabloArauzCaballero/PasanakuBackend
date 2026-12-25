@@ -2,14 +2,18 @@ package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador.Entrada;
 import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
+import bo.aportaya.grupos.dominio.SustitucionQueEspera;
 import bo.aportaya.grupos.infraestructura.SolicitudDeSustitucionRepositorio;
 import bo.aportaya.grupos.infraestructura.SustitucionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,16 +72,49 @@ public class PedirSustitucion {
                     entrada.motivo(),
                     ctx.usuarioId(),
                     reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC),
-                    UUID.fromString(ctx.traza().id()));
+                    UUID.fromString(ctx.traza().id()),
+                    Optional.empty());
             pedidos.guardar(dsl, pedido);
             return pedido;
         });
     }
 
-    @Transactional(readOnly = true)
-    public List<PedidoDeSustitucion> pendientes(UUID grupoId, ContextoSesion ctx) {
+    /** La segunda persona dice que no: el grupo sigue como estaba. Repetirlo la misma persona devuelve lo mismo. */
+    @Transactional
+    public PedidoDeSustitucion rechazar(UUID grupoId, UUID pedidoId, String motivo, ContextoSesion ctx) {
         SustituirAdministrador.exigirBackoffice(ctx);
-        return datos.conContexto(ctx, dsl -> pedidos.pendientes(dsl, grupoId));
+        return datos.conContexto(ctx, dsl -> {
+            sustituciones.bloquearGrupo(dsl, grupoId);
+            var pedido = pedidos.porId(dsl, grupoId, pedidoId).orElseThrow(SustituirAdministrador::noPendiente);
+            if (pedido.rechazadaPor().filter(ctx.usuarioId()::equals).isPresent()) {
+                return pedido;
+            }
+            SustituirAdministrador.deOtraPersona(pedidos, dsl, grupoId, pedidoId, ctx);
+            if (sustituciones.porClave(dsl, pedidoId).isPresent()) {
+                throw SustituirAdministrador.noPendiente();
+            }
+            boolean quedaria = sustituciones
+                    .participante(dsl, pedido.entranteParticipanteId())
+                    .filter(p -> p.usuarioId().equals(ctx.usuarioId()))
+                    .isPresent();
+            if (quedaria) {
+                throw SustituirAdministrador.conflicto();
+            }
+            pedidos.rechazar(
+                    dsl,
+                    pedidoId,
+                    ctx.usuarioId(),
+                    TextoSinDatosPersonales.de(motivo),
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            return pedidos.porId(dsl, grupoId, pedidoId).orElseThrow();
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public List<SustitucionQueEspera> pendientes(
+            OffsetDateTime despuesDe, UUID despuesDeId, int cuantos, ContextoSesion ctx) {
+        SustituirAdministrador.exigirBackoffice(ctx);
+        return datos.conContexto(ctx, dsl -> pedidos.pendientes(dsl, despuesDe, despuesDeId, cuantos));
     }
 
     /** Quién quedaría administrando, para preguntar por su identidad antes de aprobar. A quien lo pidió no se le dice. */

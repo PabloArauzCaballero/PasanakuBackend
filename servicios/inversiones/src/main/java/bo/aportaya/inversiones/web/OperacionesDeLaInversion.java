@@ -4,9 +4,12 @@ import bo.aportaya.inversiones.aplicacion.CorridasDeDosPersonas;
 import bo.aportaya.inversiones.aplicacion.OperacionesProgramables;
 import bo.aportaya.inversiones.aplicacion.VistaCorrida;
 import bo.aportaya.inversiones.web.generado.modelo.Corrida;
+import bo.aportaya.inversiones.web.generado.modelo.CorridaPorAprobar;
 import bo.aportaya.inversiones.web.generado.modelo.ListaDeCorridas;
+import bo.aportaya.inversiones.web.generado.modelo.PaginaDeCorridasPorAprobar;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSincronizacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -37,17 +40,51 @@ class OperacionesDeLaInversion {
         return sincronizacion(operaciones.sincronizarValores(clave.toString(), OperacionesProgramables.API, ctx));
     }
 
-    Corrida devengo(UUID clave, LocalDate fecha, ContextoSesion ctx) {
-        return corrida(aMano.pedirDevengo(fecha, clave.toString(), ctx));
+    Corrida devengo(UUID clave, LocalDate fecha, String motivo, ContextoSesion ctx) {
+        return corrida(aMano.pedirDevengo(fecha, motivo, clave.toString(), ctx));
     }
 
-    Corrida reintento(UUID clave, Integer limite, ContextoSesion ctx) {
+    Corrida reintento(UUID clave, Integer limite, String motivo, ContextoSesion ctx) {
         int tope = limite == null ? 0 : limite; // cero = el de una vuelta del reloj
-        return corrida(aMano.pedirReintento(tope, clave.toString(), ctx));
+        return corrida(aMano.pedirReintento(tope, motivo, clave.toString(), ctx));
     }
 
     Corrida aprobar(UUID corridaId, ContextoSesion ctx) {
         return corrida(aMano.aprobar(corridaId, ctx));
+    }
+
+    Corrida rechazar(UUID corridaId, String motivo, ContextoSesion ctx) {
+        return corrida(aMano.rechazar(corridaId, motivo, ctx));
+    }
+
+    PaginaDeCorridasPorAprobar pendientes(CursorDePagina cursor, int limite, ContextoSesion ctx) {
+        var filas = aMano.pendientes(cursor.fecha(), cursor.id(), limite + 1, ctx);
+        var pagina = new PaginaDeCorridasPorAprobar();
+        filas.stream().limit(limite).forEach(p -> pagina.addItemsItem(porAprobar(p, ctx.usuarioId())));
+        if (filas.size() > limite) {
+            var ultima = filas.get(limite - 1).corrida();
+            pagina.setProximoDespuesDe(ultima.iniciadaEn().withOffsetSameInstant(ZoneOffset.UTC));
+            pagina.setProximoDespuesDeId(ultima.id());
+        }
+        return pagina;
+    }
+
+    private static CorridaPorAprobar porAprobar(CorridasDeDosPersonas.Pendiente p, UUID quien) {
+        var c = p.corrida();
+        var s = new CorridaPorAprobar();
+        s.setCorridaId(c.id());
+        s.setOperacion(CorridaPorAprobar.OperacionEnum.fromValue(c.operacion()));
+        if (OperacionesProgramables.DEVENGAR.equals(c.operacion())) {
+            s.setFecha(LocalDate.parse(c.parametro()));
+        }
+        s.setAlcance(p.alcance());
+        s.setSolicitadaPor(c.pedidaPor());
+        s.setSolicitadaEn(c.iniciadaEn().withOffsetSameInstant(ZoneOffset.UTC));
+        s.setMotivo(p.motivo() == null ? "Sin motivo: se pidió antes de que fuera obligatorio." : p.motivo());
+        if (quien.equals(c.pedidaPor())) {
+            s.setImpedimento(CorridaPorAprobar.ImpedimentoEnum.LA_PEDISTE);
+        }
+        return s;
     }
 
     ListaDeCorridas corridas(String operacion, Integer limite, ContextoSesion ctx) {

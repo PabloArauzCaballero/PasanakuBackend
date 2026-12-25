@@ -26,8 +26,8 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 254,
-   "relaciones": 42,
+   "columnas": 259,
+   "relaciones": 43,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
@@ -123,9 +123,9 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 322,
+   "columnas": 325,
    "relaciones": 49,
-   "appendOnly": 6,
+   "appendOnly": 5,
    "conDatosPersonales": 2,
    "servicio": "grupos"
   },
@@ -145,8 +145,8 @@
    "descripcion": "Inversiones voluntarias. Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo.",
    "tablas": 17,
    "tablasDeNegocio": 14,
-   "columnas": 215,
-   "relaciones": 20,
+   "columnas": 218,
+   "relaciones": 21,
    "appendOnly": 8,
    "conDatosPersonales": 0,
    "servicio": "inversiones"
@@ -4696,6 +4696,58 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "rechazado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de rechazado en proveedor_pago.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de proveedor_pago.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -4716,6 +4768,16 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_proveedor_pago_activado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "rechazado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_proveedor_pago_rechazado_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -50047,13 +50109,13 @@
    "modulo": "02",
    "nombreModulo": "Grupos, Cupos, Turnos y Gobernanza",
    "servicio": "grupos",
-   "appendOnly": true,
+   "appendOnly": false,
    "negocio": {
     "queEs": "El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.",
     "negocio": "Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.",
     "porQue": "Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas."
    },
-   "notaDeSistema": "Append-only (R-GRP-23): lo que se aprueba es lo que se pidió. No guarda un estado: está pendiente mientras no exista la sustitucion_administrador cuya clave es su id y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
+   "notaDeSistema": "Lo pedido no se edita ni se borra (R-GRP-23): lo que se aprueba es lo que se pidió. Lo único que se escribe después es el rechazo: quién, cuándo y por qué. No guarda un estado: está pendiente mientras no tenga rechazo, no exista la sustitucion_administrador cuya clave es su id y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
    "reglas": [
     "ck_solicitud_sustitucion_distintos",
     "ck_solicitud_sustitucion_motivo"
@@ -50149,13 +50211,43 @@
      "origenNegocio": "convencion",
      "sistema": "UUID, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa rechazada por en el modelo de solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de rechazada en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: ck_solicitud_sustitucion_distintos, ck_solicitud_sustitucion_motivo.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_solicitud_sustitucion_distintos, ck_solicitud_sustitucion_motivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -61050,6 +61142,16 @@
       "obligatoria": false
      },
      {
+      "columna": "rechazado_por",
+      "tabla": "proveedor_pago",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_proveedor_pago_rechazado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "registrado_por",
       "tabla": "pago",
       "esquema": "aportes",
@@ -63170,6 +63272,16 @@
       "obligatoria": false
      },
      {
+      "columna": "rechazada_por",
+      "tabla": "corrida_trabajo",
+      "esquema": "inversiones",
+      "columnaDestino": "id",
+      "restriccion": "fk_corrida_trabajo_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "cliente_id",
       "tabla": "conversacion",
       "esquema": "conversaciones",
@@ -64455,6 +64567,38 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de corrida_trabajo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -64475,6 +64619,16 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_corrida_trabajo_aprobada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "rechazada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_corrida_trabajo_rechazada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false

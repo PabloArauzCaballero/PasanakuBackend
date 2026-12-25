@@ -48,7 +48,8 @@ class CU99Test extends BaseDeAportes {
                 prioridad,
                 true,
                 true,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
     }
 
     @Test
@@ -122,7 +123,8 @@ class CU99Test extends BaseDeAportes {
                 1,
                 true,
                 true,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
 
         assertThatThrownBy(() -> transaccion.execute(t -> proveedorCU.darDeAlta(conSecreto, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -209,7 +211,8 @@ class CU99Test extends BaseDeAportes {
                 1,
                 false,
                 true,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
         EntradaAlta sinPruebas = new EntradaAlta(
                 "sinpruebas",
                 "Sin pruebas",
@@ -223,7 +226,8 @@ class CU99Test extends BaseDeAportes {
                 1,
                 true,
                 false,
-                "alta-" + java.util.UUID.randomUUID());
+                "alta-" + java.util.UUID.randomUUID(),
+                "Hace falta otra pasarela");
 
         assertThatThrownBy(() -> transaccion.execute(t -> proveedorCU.darDeAlta(sinContrato, ctx)))
                 .hasMessageContaining("contrato de tercero vigente");

@@ -755,6 +755,11 @@ entity "proveedor_pago" as prov {
   # creado_por : UUID <<FK, NULL>>
   # activado_por : UUID <<FK, NULL>>
   activado_en : TIMESTAMPTZ <<NULL>>
+  creado_en : TIMESTAMPTZ <<NULL>>
+  motivo : VARCHAR(500) <<NULL>>
+  # rechazado_por : UUID <<FK, NULL>>
+  rechazado_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
 }
 
 entity "orden_cobro" as orden {

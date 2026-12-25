@@ -120,12 +120,20 @@ COLUMNAS_AGREGADAS = {
     ("proveedor_pago", "creado_por"),
     ("proveedor_pago", "activado_por"),
     ("proveedor_pago", "activado_en"),
+    ("proveedor_pago", "creado_en"),
+    ("proveedor_pago", "motivo"),
+    ("proveedor_pago", "rechazado_por"),
+    ("proveedor_pago", "rechazado_en"),
+    ("proveedor_pago", "motivo_rechazo"),
     # 2026-12-25 · R-INV-20 (E13): con que se pidio correr un trabajo a mano, quien lo pidio y quien lo aprobo. NULL en las
     # corridas del reloj y en las de antes.
     ("corrida_trabajo", "parametro"),
     ("corrida_trabajo", "pedida_por"),
     ("corrida_trabajo", "aprobada_por"),
     ("corrida_trabajo", "aprobada_en"),
+    ("corrida_trabajo", "motivo"),
+    ("corrida_trabajo", "rechazada_por"),
+    ("corrida_trabajo", "motivo_rechazo"),
     # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),

@@ -53,7 +53,9 @@ public class ProveedorPagoRepositorio {
             boolean soportaConsultaEstado,
             int prioridad,
             String claveIdempotencia,
-            UUID creadoPor) {
+            UUID creadoPor,
+            String motivo,
+            java.time.OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("aportes", "proveedor_pago")))
@@ -69,6 +71,8 @@ public class ProveedorPagoRepositorio {
                 .set(DSL.field("soporta_consulta_estado", Boolean.class), soportaConsultaEstado)
                 .set(DSL.field("activo", Boolean.class), false)
                 .set(DSL.field("creado_por", UUID.class), creadoPor)
+                .set(DSL.field("creado_en", java.time.OffsetDateTime.class), ahora)
+                .set(DSL.field("motivo", String.class), motivo)
                 .set(DSL.field("prioridad", Short.class), (short) prioridad)
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .execute();
@@ -76,7 +80,12 @@ public class ProveedorPagoRepositorio {
     }
 
     public record ParaActivar(
-            UUID id, String codigo, int prioridad, boolean activo, java.util.Optional<UUID> creadoPor) {}
+            UUID id,
+            String codigo,
+            int prioridad,
+            boolean activo,
+            java.util.Optional<UUID> creadoPor,
+            java.util.Optional<UUID> rechazadoPor) {}
 
     /** El proveedor, tomado hasta el fin de la transaccion: dos activaciones a la vez se ven una a la otra. */
     public java.util.Optional<ParaActivar> bloquear(DSLContext dsl, UUID id) {
@@ -85,7 +94,8 @@ public class ProveedorPagoRepositorio {
                         DSL.field("codigo", String.class),
                         DSL.field("prioridad", Short.class),
                         DSL.field("activo", Boolean.class),
-                        DSL.field("creado_por", UUID.class))
+                        DSL.field("creado_por", UUID.class),
+                        DSL.field("rechazado_por", UUID.class))
                 .from(DSL.table(DSL.name("aportes", "proveedor_pago")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
@@ -94,7 +104,8 @@ public class ProveedorPagoRepositorio {
                         f.get("codigo", String.class),
                         f.get("prioridad", Short.class),
                         f.get("activo", Boolean.class),
-                        java.util.Optional.ofNullable(f.get("creado_por", UUID.class))));
+                        java.util.Optional.ofNullable(f.get("creado_por", UUID.class)),
+                        java.util.Optional.ofNullable(f.get("rechazado_por", UUID.class))));
     }
 
     public void activar(DSLContext dsl, UUID id, UUID quien, java.time.OffsetDateTime ahora) {

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,7 +43,7 @@ class AltaDeProveedorDePagoWebTest {
             {"codigo":"PASARELA_X","nombre":"Pasarela de prueba","tipo":"PASARELA",
              "urlBase":"https://pasarela.ejemplo.invalid/v1","referenciaCredenciales":"vault://pagos/pasarela-x",
              "comisionFija":"0.50","comisionPorcentual":"1.2500","prioridad":10,
-             "tieneContratoVigente":true,"pruebasCompletas":true}
+             "tieneContratoVigente":true,"pruebasCompletas":true,"motivo":"Hace falta otra pasarela"}
             """;
 
     @Autowired
@@ -142,5 +143,74 @@ class AltaDeProveedorDePagoWebTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detalle." + campo).exists());
         verifyNoInteractions(cu99);
+    }
+
+    @Test
+    @DisplayName("los que esperan los ve solo quien los puede activar; al que lo pidió se le dice por qué no puede")
+    void losQueEsperan() throws Exception {
+        var cuando = java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z");
+        var id = UUID.randomUUID();
+        when(activacion.pendientes(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any()))
+                .thenReturn(java.util.List.of(
+                        pendiente(id, bo.aportaya.plataforma.pruebas.web.Sesiones.USUARIO, cuando),
+                        pendiente(UUID.randomUUID(), UUID.randomUUID(), cuando)));
+
+        mvc.perform(get("/pagos/proveedores/pendientes")
+                        .param("limite", "1")
+                        .with(SesionDeCargo.de("ADMIN_PLATAFORMA")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].impedimento").value("LA_PEDISTE"))
+                .andExpect(jsonPath("$.items[0].referenciaCredenciales").doesNotExist())
+                .andExpect(jsonPath("$.proximoDespuesDeId").value(id.toString()));
+        mvc.perform(get("/pagos/proveedores/pendientes")
+                        .param("despuesDeId", id.toString())
+                        .with(SesionDeCargo.de("ADMIN_PLATAFORMA")))
+                .andExpect(status().isBadRequest());
+        for (String cargo : new String[] {"TESORERIA", "SOPORTE", "AUDITOR_INTERNO"}) {
+            mvc.perform(get("/pagos/proveedores/pendientes").with(SesionDeCargo.de(cargo)))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    private static bo.aportaya.aportes.dominio.ProveedorQueEspera pendiente(
+            UUID id, UUID quien, java.time.OffsetDateTime cuando) {
+        return new bo.aportaya.aportes.dominio.ProveedorQueEspera(
+                id,
+                "PASARELA_X",
+                "Pasarela",
+                "PASARELA",
+                "https://x.test",
+                "0.50",
+                "1.250",
+                true,
+                true,
+                5,
+                quien,
+                cuando,
+                "Hace falta otra pasarela");
+    }
+
+    @Test
+    @DisplayName("rechazar exige el mismo permiso que activar y un motivo")
+    void rechazar() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(activacion.rechazar(any(), any(), any()))
+                .thenReturn(new CU99EnrutarProveedor.SalidaAlta(id, "PASARELA_X", false));
+
+        rechazarComo("ADMIN_PLATAFORMA", id, "{\"motivo\":\"No hay contrato firmado\"}")
+                .andExpect(status().isOk());
+        rechazarComo("ADMIN_PLATAFORMA", id, "{\"motivo\":\"no\"}").andExpect(status().isBadRequest());
+        rechazarComo("TESORERIA", id, "{\"motivo\":\"No hay contrato firmado\"}")
+                .andExpect(status().isForbidden());
+        verify(activacion, times(1)).rechazar(any(), any(), any());
+    }
+
+    private ResultActions rechazarComo(String cargo, UUID id, String cuerpo) throws Exception {
+        return mvc.perform(post("/pagos/proveedores/{id}/rechazo", id)
+                .with(SesionDeCargo.de(cargo))
+                .header("Idempotency-Key", UUID.randomUUID())
+                .contentType("application/json")
+                .content(cuerpo));
     }
 }

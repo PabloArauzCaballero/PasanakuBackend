@@ -239,6 +239,11 @@ ALTER TABLE aportes.proveedor_pago
   ADD CONSTRAINT fk_proveedor_pago_creado_por
   FOREIGN KEY (creado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE aportes.proveedor_pago DROP CONSTRAINT IF EXISTS fk_proveedor_pago_rechazado_por;
+ALTER TABLE aportes.proveedor_pago
+  ADD CONSTRAINT fk_proveedor_pago_rechazado_por
+  FOREIGN KEY (rechazado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE aportes.qr_cobro DROP CONSTRAINT IF EXISTS fk_qr_cobro_orden_cobro_id;
 ALTER TABLE aportes.qr_cobro
   ADD CONSTRAINT fk_qr_cobro_orden_cobro_id

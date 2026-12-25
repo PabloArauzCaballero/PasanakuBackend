@@ -253,6 +253,10 @@ Entonces cambia una sola vez y queda escrito quién lo pidió y quién lo aprob�
 Dado un pedido cuyo administrador saliente ya no administra
 Cuando otra persona lo quiere aprobar
 Entonces AP-CU68-19 y no cambia nada
+
+Dado un pedido de cambiar al administrador
+Cuando otra persona lo rechaza con su motivo
+Entonces el grupo sigue como estaba y ese pedido ya no se puede aprobar
 ```
 
 ## Ver también

@@ -1583,6 +1583,14 @@ BEGIN
   IF NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL THEN
     RAISE EXCEPTION 'R-TAR-31: quien dio de alta al proveedor no se cambia';
   END IF;
+  IF OLD.rechazado_por IS NOT NULL AND (NEW.activo OR NEW.rechazado_por <> OLD.rechazado_por) THEN
+    RAISE EXCEPTION 'R-TAR-31: un proveedor rechazado no se activa ni se vuelve a decidir';
+  END IF;
+  IF OLD.rechazado_por IS NULL AND NEW.rechazado_por IS NOT NULL
+     AND (OLD.activo OR NEW.activo OR NEW.creado_por IS NULL OR NEW.rechazado_por = NEW.creado_por
+          OR length(btrim(coalesce(NEW.motivo_rechazo, ''))) = 0) THEN
+    RAISE EXCEPTION 'R-TAR-31: a un proveedor que espera lo rechaza otra persona que quien lo dio de alta, y dice por qué';
+  END IF;
   IF NEW.activo AND NOT OLD.activo THEN
     IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
       RAISE EXCEPTION 'R-TAR-31: al proveedor lo activa otra persona que quien lo dio de alta';
@@ -1595,7 +1603,7 @@ END $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS tg_proveedor_pago_segunda_persona ON proveedor_pago;
 CREATE TRIGGER tg_proveedor_pago_segunda_persona
-  BEFORE UPDATE OF activo, creado_por, activado_por ON proveedor_pago
+  BEFORE UPDATE OF activo, creado_por, activado_por, rechazado_por ON proveedor_pago
   FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
 
 DROP TRIGGER IF EXISTS tg_proveedor_pago_no_nace_activo ON proveedor_pago;
@@ -1606,11 +1614,14 @@ CREATE TRIGGER tg_proveedor_pago_no_nace_activo
 
 DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
 CREATE TRIGGER tg_proveedor_pago_personas_no_se_borran
-  BEFORE UPDATE OF creado_por, activado_por ON proveedor_pago
+  BEFORE UPDATE OF creado_por, activado_por, rechazado_por, motivo, motivo_rechazo ON proveedor_pago
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
         (OLD.creado_por IS NOT NULL AND NEW.creado_por IS NULL)
-     OR (OLD.activado_por IS NOT NULL AND NEW.activado_por IS NULL)))
-  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta y quién activó no se borran');
+     OR (OLD.activado_por IS NOT NULL AND NEW.activado_por IS NULL)
+     OR (OLD.rechazado_por IS NOT NULL AND NEW.rechazado_por IS NULL)
+     OR (OLD.motivo IS NOT NULL AND NEW.motivo IS DISTINCT FROM OLD.motivo)
+     OR (OLD.motivo_rechazo IS NOT NULL AND NEW.motivo_rechazo IS DISTINCT FROM OLD.motivo_rechazo)))
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta, quién decidió y por qué no se borran');
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
@@ -3688,7 +3699,8 @@ BEGIN
    WHERE s.id = NEW.clave_idempotencia
      AND s.grupo_id = NEW.grupo_id
      AND s.saliente_participante_id = NEW.saliente_participante_id
-     AND s.entrante_participante_id = NEW.entrante_participante_id;
+     AND s.entrante_participante_id = NEW.entrante_participante_id
+     AND s.rechazada_por IS NULL;
   IF v_pidio IS NULL THEN
     RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió';
   END IF;
@@ -3704,6 +3716,31 @@ CREATE TRIGGER tg_sustitucion_administrador_dos_personas
   BEFORE INSERT ON grupos.sustitucion_administrador
   FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
   EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
+
+-- Lo pedido no se edita ni se borra. Lo único que se escribe después es el rechazo, una vez, de otra persona y con motivo.
+CREATE OR REPLACE FUNCTION fn_grp_pedido_de_sustitucion_fijo() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.rechazada_por IS NULL AND NEW.rechazada_por IS NOT NULL
+     AND NEW.rechazada_por <> OLD.solicitada_por AND NEW.rechazada_en IS NOT NULL
+     AND length(btrim(coalesce(NEW.motivo_rechazo, ''))) > 0
+     AND to_jsonb(NEW) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
+         = to_jsonb(OLD) - 'rechazada_por' - 'rechazada_en' - 'motivo_rechazo'
+     AND NOT EXISTS (SELECT 1 FROM grupos.sustitucion_administrador a WHERE a.clave_idempotencia = OLD.id) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'R-GRP-23: lo pedido no se cambia ni se borra; lo rechaza otra persona, una vez y con motivo';
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_fija ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_fija
+  BEFORE UPDATE OR DELETE ON grupos.solicitud_sustitucion
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo();
+
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_nace_sin_decidir ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_nace_sin_decidir
+  BEFORE INSERT ON grupos.solicitud_sustitucion
+  FOR EACH ROW WHEN (NEW.rechazada_por IS NOT NULL)
+  EXECUTE FUNCTION fn_grp_pedido_de_sustitucion_fijo();
 
 -- R-GRP-18 · plantel, calendario y reglas congelados al comprometer el sorteo
 ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS ck_snapshot_sorteo_hash;
@@ -6479,12 +6516,26 @@ BEGIN
          IS DISTINCT FROM (OLD.operacion, OLD.origen, OLD.parametro, OLD.hash_solicitud) THEN
       RAISE EXCEPTION 'R-INV-20: lo que se pidió no se cambia al aprobarlo';
     END IF;
-    IF NEW.estado <> 'PEDIDA'
+    IF NEW.motivo IS DISTINCT FROM OLD.motivo THEN
+      RAISE EXCEPTION 'R-INV-20: el motivo de lo que se pidió no se cambia';
+    END IF;
+    IF NEW.estado = 'RECHAZADA' THEN
+      IF OLD.pedida_por IS NULL OR NEW.rechazada_por IS NULL OR NEW.rechazada_por = OLD.pedida_por
+         OR NEW.aprobada_por IS NOT NULL OR length(btrim(coalesce(NEW.motivo_rechazo, ''))) = 0 THEN
+        RAISE EXCEPTION 'R-INV-20: la corrida la rechaza otra persona que quien la pidió, y dice por qué';
+      END IF;
+    ELSIF NEW.estado <> 'PEDIDA'
        AND (OLD.pedida_por IS NULL OR NEW.aprobada_por IS NULL OR NEW.aprobada_por = OLD.pedida_por) THEN
       RAISE EXCEPTION 'R-INV-20: la corrida la aprueba otra persona que quien la pidió';
     END IF;
   ELSIF NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por AND NEW.aprobada_por IS NOT NULL THEN
     RAISE EXCEPTION 'R-INV-20: quién aprobó la corrida se escribe al aprobarla, y no se cambia';
+  END IF;
+  IF (OLD.estado = 'RECHAZADA' OR (NEW.estado = 'RECHAZADA' AND OLD.estado <> 'PEDIDA')
+      OR (NEW.rechazada_por IS NOT NULL AND NEW.estado <> 'RECHAZADA'))
+     AND (OLD.estado, OLD.rechazada_por, OLD.motivo_rechazo)
+         IS DISTINCT FROM (NEW.estado, NEW.rechazada_por, NEW.motivo_rechazo) THEN
+    RAISE EXCEPTION 'R-INV-20: solo se rechaza una corrida pedida, y una rechazada no se vuelve a decidir';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;

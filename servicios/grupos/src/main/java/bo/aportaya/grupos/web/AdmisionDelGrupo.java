@@ -5,17 +5,18 @@ import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.aplicacion.PedirSustitucion;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.dominio.DecisionDeIngreso;
-import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
 import bo.aportaya.grupos.dominio.TraspasoAdmisible;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
+import bo.aportaya.grupos.web.generado.modelo.PaginaDeSustitucionesPendientes;
 import bo.aportaya.grupos.web.generado.modelo.SolicitudSustitucion;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -46,16 +47,20 @@ public class AdmisionDelGrupo {
     public SolicitudSustitucion pedirSustitucion(
             UUID grupoId, UUID clave, EntradaSustitucionAdministrador cuerpo, ContextoSesion ctx) {
         exigirIdentidadVerificada(cuerpo.getNuevoAdministradorId());
-        return salida(pedidos.dejar(
+        return MapeoDeSustituciones.pedido(pedidos.dejar(
                 new SustituirAdministrador.Entrada(
                         grupoId, cuerpo.getNuevoAdministradorId(), clave, cuerpo.getMotivo()),
                 ctx));
     }
 
-    public List<SolicitudSustitucion> sustitucionesPendientes(UUID grupoId, ContextoSesion ctx) {
-        return pedidos.pendientes(grupoId, ctx).stream()
-                .map(AdmisionDelGrupo::salida)
-                .toList();
+    public PaginaDeSustitucionesPendientes sustitucionesPendientes(
+            CursorDePagina cursor, int limite, ContextoSesion ctx) {
+        var filas = pedidos.pendientes(cursor.fecha(), cursor.id(), limite + 1, ctx);
+        return MapeoDeSustituciones.pagina(filas, limite, ctx.usuarioId());
+    }
+
+    public SolicitudSustitucion rechazarSustitucion(UUID grupoId, UUID pedidoId, String motivo, ContextoSesion ctx) {
+        return MapeoDeSustituciones.pedido(pedidos.rechazar(grupoId, pedidoId, motivo, ctx));
     }
 
     public SustitucionAdministrador aprobarSustitucion(UUID grupoId, UUID pedidoId, ContextoSesion ctx) {
@@ -81,18 +86,6 @@ public class AdmisionDelGrupo {
             throw new ErrorDeNegocio(
                     CodigoError.de(68, 14), "El nuevo administrador debe tener su identidad verificada.");
         }
-    }
-
-    private static SolicitudSustitucion salida(PedidoDeSustitucion p) {
-        var salida = new SolicitudSustitucion();
-        salida.setId(p.id());
-        salida.setGrupoId(p.grupoId());
-        salida.setSalienteParticipanteId(p.salienteParticipanteId());
-        salida.setEntranteParticipanteId(p.entranteParticipanteId());
-        salida.setMotivo(p.motivo());
-        salida.setSolicitadaPor(p.solicitadaPor());
-        salida.setSolicitadaEn(p.solicitadaEn());
-        return salida;
     }
 
     public DecisionIngreso decidir(

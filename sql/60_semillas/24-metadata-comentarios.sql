@@ -682,7 +682,7 @@ COMMENT ON COLUMN grupos.sustitucion_administrador.actor_id IS '[NEGOCIO] Identi
 COMMENT ON COLUMN grupos.sustitucion_administrador.obligaciones_conservadas IS '[NEGOCIO] Atributo que representa obligaciones conservadas en el modelo de `sustitucion_administrador`. [SISTEMA] text, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.sustitucion_administrador.ocurrida_en IS '[NEGOCIO] Marca temporal o fecha de ocurrida en `sustitucion_administrador`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.sustitucion_administrador.correlacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de correlacion en `sustitucion_administrador`. [SISTEMA] uuid, obligatoria (NOT NULL).';
-COMMENT ON TABLE grupos.solicitud_sustitucion IS '[NEGOCIO] El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.. Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba. [SISTEMA] Esquema `grupos`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `grupos`.';
+COMMENT ON TABLE grupos.solicitud_sustitucion IS '[NEGOCIO] El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.. Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.saliente_participante_id IS '[NEGOCIO] Identificador de referencia para el concepto de saliente participante en `solicitud_sustitucion`. [SISTEMA] uuid, obligatoria (NOT NULL).';
@@ -692,6 +692,9 @@ COMMENT ON COLUMN grupos.solicitud_sustitucion.motivo IS '[NEGOCIO] Justificaci�
 COMMENT ON COLUMN grupos.solicitud_sustitucion.solicitada_por IS '[NEGOCIO] Atributo que representa solicitada por en el modelo de `solicitud_sustitucion`. [SISTEMA] uuid, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `solicitud_sustitucion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.solicitud_sustitucion.correlacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de correlacion en `solicitud_sustitucion`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN grupos.solicitud_sustitucion.rechazada_por IS '[NEGOCIO] Atributo que representa rechazada por en el modelo de `solicitud_sustitucion`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN grupos.solicitud_sustitucion.rechazada_en IS '[NEGOCIO] Marca temporal o fecha de rechazada en `solicitud_sustitucion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN grupos.solicitud_sustitucion.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `solicitud_sustitucion`. [SISTEMA] varchar(500), opcional.';
 COMMENT ON TABLE grupos.enlace_grupo IS '[NEGOCIO] El enlace —y su QR— que el organizador comparte para que **cualquier persona** pida unirse al grupo, sin tener que invitar teléfono por teléfono.. Es como se arma un pasanaku en la práctica: el organizador pega un enlace en el grupo de WhatsApp de la familia o muestra el QR en persona. Como el enlace se puede reenviar a desconocidos, **no da entrada**: cada pedido es una `solicitud_ingreso` que el organizador aprueba (decisión del dueño, 2026-10-19). Vence a los 7 días o al llenarse el grupo, y el organizador lo puede anular cuando quiera. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.enlace_grupo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN grupos.enlace_grupo.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `grupo`, con índice B-tree.';
@@ -976,6 +979,11 @@ COMMENT ON COLUMN aportes.proveedor_pago.clave_idempotencia IS '[NEGOCIO] Clave 
 COMMENT ON COLUMN aportes.proveedor_pago.creado_por IS '[NEGOCIO] Identificador del usuario u operador que dio de alta el registro. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN aportes.proveedor_pago.activado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN aportes.proveedor_pago.activado_en IS '[NEGOCIO] Marca temporal o fecha de activado en `proveedor_pago`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN aportes.proveedor_pago.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN aportes.proveedor_pago.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN aportes.proveedor_pago.rechazado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN aportes.proveedor_pago.rechazado_en IS '[NEGOCIO] Marca temporal o fecha de rechazado en `proveedor_pago`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN aportes.proveedor_pago.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `proveedor_pago`. [SISTEMA] varchar(500), opcional.';
 COMMENT ON TABLE aportes.orden_cobro IS '[NEGOCIO] La instrucción concreta de cobro para una obligación: monto exacto, proveedor, referencia única, vigencia.. Es la traducción de "debés Bs 500" a "acá está el QR para pagar esos Bs 500". Separarla de la obligación resuelve varios problemas prácticos:
 
 - Una obligación puede tener **varias órdenes**: la primera expiró, se generó otra; o la primera era por el banco A y falló, se generó otra por el banco B.
@@ -5449,6 +5457,9 @@ COMMENT ON COLUMN inversiones.corrida_trabajo.parametro IS '[NEGOCIO] Atributo q
 COMMENT ON COLUMN inversiones.corrida_trabajo.pedida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN inversiones.corrida_trabajo.aprobada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN inversiones.corrida_trabajo.aprobada_en IS '[NEGOCIO] Marca temporal o fecha de aprobada en `corrida_trabajo`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.rechazada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `corrida_trabajo`. [SISTEMA] varchar(500), opcional.';
 
 -- ===========================================================================
 -- MÓDULO 16 — KYC Y EXPEDIENTE DE IDENTIDAD

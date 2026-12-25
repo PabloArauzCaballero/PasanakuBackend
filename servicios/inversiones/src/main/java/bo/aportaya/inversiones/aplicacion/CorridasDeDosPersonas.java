@@ -4,11 +4,14 @@ import bo.aportaya.inversiones.infraestructura.CorridaRepositorio;
 import bo.aportaya.inversiones.infraestructura.CorridaRepositorio.Corrida;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -45,19 +48,28 @@ public class CorridasDeDosPersonas {
         this.caducidadEnCurso = caducidadEnCurso;
     }
 
-    public VistaCorrida pedirDevengo(LocalDate fecha, String clave, ContextoSesion ctx) {
-        return dejarPedida(OperacionesProgramables.DEVENGAR, 123, fecha.toString(), clave, ctx);
+    public VistaCorrida pedirDevengo(LocalDate fecha, String motivo, String clave, ContextoSesion ctx) {
+        return dejarPedida(OperacionesProgramables.DEVENGAR, 123, fecha.toString(), motivo, clave, ctx);
     }
 
     /** @param limite cuantas instrucciones como mucho; cero = las de una vuelta del reloj */
-    public VistaCorrida pedirReintento(int limite, String clave, ContextoSesion ctx) {
-        return dejarPedida(OperacionesProgramables.REINTENTO, 122, Integer.toString(limite), clave, ctx);
+    public VistaCorrida pedirReintento(int limite, String motivo, String clave, ContextoSesion ctx) {
+        return dejarPedida(OperacionesProgramables.REINTENTO, 122, Integer.toString(limite), motivo, clave, ctx);
     }
 
-    private VistaCorrida dejarPedida(String operacion, int caso, String parametro, String clave, ContextoSesion ctx) {
+    private VistaCorrida dejarPedida(
+            String operacion, int caso, String parametro, String motivo, String clave, ContextoSesion ctx) {
         String hash = EjecucionDeCorridas.hash(operacion + "|" + parametro);
         return tx.en(() -> datos.conContexto(ctx, dsl -> {
-            corridas.guardarPedida(dsl, operacion, clave, hash, parametro, ctx.usuarioId(), ahora());
+            corridas.guardarPedida(
+                    dsl,
+                    operacion,
+                    clave,
+                    hash,
+                    parametro,
+                    TextoSinDatosPersonales.de(motivo),
+                    ctx.usuarioId(),
+                    ahora());
             Corrida corrida = corridas.porClave(dsl, operacion, clave).orElseThrow();
             if (!corrida.hashSolicitud().equals(hash) || !ctx.usuarioId().equals(corrida.pedidaPor())) {
                 throw Errores.de(caso, 3, "Esa clave de idempotencia ya se uso con otro contenido.");
@@ -70,7 +82,7 @@ public class CorridasDeDosPersonas {
         Corrida tomada = tx.en(() -> datos.conContexto(ctx, dsl -> {
             Corrida corrida = corridas.bloquear(dsl, corridaId)
                     .filter(c -> c.pedidaPor() != null)
-                    .orElseThrow(() -> Errores.de(123, 6, "Esa corrida no espera la aprobacion de nadie."));
+                    .orElseThrow(CorridasDeDosPersonas::noEspera);
             if (corrida.pedidaPor().equals(ctx.usuarioId())) {
                 throw Errores.de(123, 5, "La tiene que aprobar otra persona que quien la pidio.");
             }
@@ -83,6 +95,7 @@ public class CorridasDeDosPersonas {
                     }
                     corridas.retomar(dsl, corridaId, ahora());
                 }
+                case "RECHAZADA" -> throw noEspera();
                 default -> {
                     return corrida; // Ya termino: se devuelve lo que dejo.
                 }
@@ -95,6 +108,41 @@ public class CorridasDeDosPersonas {
         Corrida corrida = leer(corridaId, ctx);
         operaciones.correrAprobada(corrida.operacion(), corrida.parametro(), corrida.clave(), ctx);
         return VistaCorrida.de(leer(corridaId, ctx));
+    }
+
+    /** La segunda persona dice que no: no corre nada. Repetirlo la misma persona devuelve lo mismo. */
+    public VistaCorrida rechazar(UUID corridaId, String motivo, ContextoSesion ctx) {
+        return tx.en(() -> datos.conContexto(ctx, dsl -> {
+            Corrida corrida = corridas.bloquear(dsl, corridaId)
+                    .filter(c -> c.pedidaPor() != null)
+                    .orElseThrow(CorridasDeDosPersonas::noEspera);
+            if (corrida.pedidaPor().equals(ctx.usuarioId())) {
+                throw Errores.de(123, 5, "La tiene que decidir otra persona que quien la pidio.");
+            }
+            if (ctx.usuarioId().equals(corrida.rechazadaPor())) {
+                return VistaCorrida.de(corrida);
+            }
+            if (!"PEDIDA".equals(corrida.estado())) {
+                throw noEspera();
+            }
+            corridas.rechazar(dsl, corridaId, ctx.usuarioId(), TextoSinDatosPersonales.de(motivo), ahora());
+            return VistaCorrida.de(corridas.bloquear(dsl, corridaId).orElseThrow());
+        }));
+    }
+
+    /** Una que espera, con cuanto alcanzaria hoy. */
+    public record Pendiente(VistaCorrida corrida, String motivo, int alcance) {}
+
+    public List<Pendiente> pendientes(OffsetDateTime despuesDe, UUID despuesDeId, int cuantas, ContextoSesion ctx) {
+        return tx.en(
+                () -> datos.conContexto(ctx, dsl -> corridas.pendientes(dsl, despuesDe, despuesDeId, cuantas).stream()
+                        .map(c -> new Pendiente(
+                                VistaCorrida.de(c), c.motivo(), operaciones.alcance(dsl, c.operacion(), c.parametro())))
+                        .toList()));
+    }
+
+    private static ErrorDeNegocio noEspera() {
+        return Errores.de(123, 6, "Esa corrida no espera la decision de nadie.");
     }
 
     private Corrida leer(UUID corridaId, ContextoSesion ctx) {

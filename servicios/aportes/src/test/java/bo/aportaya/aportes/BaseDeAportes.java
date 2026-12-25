@@ -89,8 +89,12 @@ abstract class BaseDeAportes {
                 Duration.ofDays(7));
         proveedorCU = new CU99EnrutarProveedor(
                 datos, new ProveedorPagoRepositorio(), outbox, Reloj.delSistema(), UMBRAL_DE_SALUD);
-        activarProveedorCU =
-                new CU99ActivarProveedor(datos, new ProveedorPagoRepositorio(), outbox, Reloj.delSistema());
+        activarProveedorCU = new CU99ActivarProveedor(
+                datos,
+                new ProveedorPagoRepositorio(),
+                new bo.aportaya.aportes.infraestructura.ProveedoresPorActivarRepositorio(),
+                outbox,
+                Reloj.delSistema());
 
         ProveedorDeSecretoWebhook secretoFijo = codigo -> Optional.of(SECRETO_DE_PRUEBA);
         webhookCU = new CU100RecibirWebhookPasarela(

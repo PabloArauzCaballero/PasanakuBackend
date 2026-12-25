@@ -40,7 +40,8 @@ class CU99IdempotenciaTest extends BaseDeAportes {
                 1,
                 true,
                 true,
-                clave);
+                clave,
+                "Hace falta otra pasarela");
     }
 
     private SalidaAlta darDeAlta(EntradaAlta entrada, ContextoSesion ctx) {

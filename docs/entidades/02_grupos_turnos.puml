@@ -830,6 +830,9 @@ entity "solicitud_sustitucion" as solsust {
   solicitada_por : UUID
   solicitada_en : TIMESTAMPTZ
   correlacion_id : UUID
+  rechazada_por : UUID <<NULL>>
+  rechazada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
 }
 
 entity "enlace_grupo" as enlgrp {

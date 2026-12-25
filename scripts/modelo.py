@@ -530,8 +530,6 @@ APPEND_ONLY = {
     # ADR-059 · la calificación con la que se asignó el orden de cobro no se reescribe (R-GRP-21).
     "calificacion_turno",
     "sustitucion_administrador",
-    # R-GRP-23 · lo que una persona pidio es lo que otra aprueba: no se edita entre una cosa y la otra.
-    "solicitud_sustitucion",
     # Un indicador corregido entra como fila nueva, con la version de definicion
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
     # mantener disponible.

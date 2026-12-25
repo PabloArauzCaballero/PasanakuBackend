@@ -209,6 +209,15 @@ public class OperacionesProgramables {
         });
     }
 
+    /** Hoy, a cuantas posiciones devengaria esa fecha o cuantas instrucciones reintentaria como mucho. */
+    int alcance(DSLContext dsl, String operacion, String parametro) {
+        if (DEVENGAR.equals(operacion)) {
+            return devengo.alcanzadas(dsl, LocalDate.parse(parametro));
+        }
+        int limite = Integer.parseInt(parametro);
+        return Math.min(limite > 0 ? limite : porVuelta, instrucciones.contarPendientes(dsl, 0));
+    }
+
     /** Lo que hace el reloj en cada vuelta: las que le tocan segun la politica, con el limite de una vuelta. */
     public Map<String, String> reintentarDelReloj(String clave) {
         return reintentarInstrucciones(0, false, clave, PROGRAMADO, sistema());

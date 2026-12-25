@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS aportes.proveedor_pago (
   creado_por                         UUID,
   activado_por                       UUID,
   activado_en                        TIMESTAMPTZ,
+  creado_en                          TIMESTAMPTZ,
+  motivo                             VARCHAR(500),
+  rechazado_por                      UUID,
+  rechazado_en                       TIMESTAMPTZ,
+  motivo_rechazo                     VARCHAR(500),
   CONSTRAINT pk_proveedor_pago PRIMARY KEY (id),
   CONSTRAINT ck_proveedor_pago_tipo CHECK (tipo IN ('BANCO', 'BILLETERA', 'PASARELA'))
 );

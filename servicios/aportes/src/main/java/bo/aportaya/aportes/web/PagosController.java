@@ -9,7 +9,9 @@ import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
+import bo.aportaya.aportes.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
+import bo.aportaya.aportes.web.generado.modelo.PaginaDeProveedoresPorActivar;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
 import bo.aportaya.aportes.web.generado.modelo.SalidaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEjecucionReembolso;
@@ -18,12 +20,14 @@ import bo.aportaya.aportes.web.generado.modelo.SalidaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.SalidaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.SalidaWebhook;
 import bo.aportaya.aportes.web.generado.modelo.WebhookRecibido;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -139,7 +143,8 @@ public class PagosController implements PagosApi {
                         Boolean.TRUE.equals(cuerpo.getTieneContratoVigente()),
                         Boolean.TRUE.equals(cuerpo.getPruebasCompletas()),
                         // F1.L1.M09: antes la clave llegaba y se descartaba.
-                        idempotencyKey.toString()),
+                        idempotencyKey.toString(),
+                        cuerpo.getMotivo()),
                 sesion.actual());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(proveedor(salida));
@@ -150,6 +155,24 @@ public class PagosController implements PagosApi {
     public ResponseEntity<SalidaProveedor> activarProveedorDePago(UUID idempotencyKey, UUID proveedorId) {
         Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
         return ResponseEntity.ok(proveedor(activacion.activar(proveedorId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
+    public ResponseEntity<SalidaProveedor> rechazarProveedorDePago(
+            UUID idempotencyKey, UUID proveedorId, EntradaRechazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
+        return ResponseEntity.ok(proveedor(activacion.rechazar(proveedorId, cuerpo.getMotivo(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
+    public ResponseEntity<PaginaDeProveedoresPorActivar> listarProveedoresPorActivar(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        var cursor = new CursorDePagina(despuesDe, despuesDeId);
+        var ctx = sesion.actual();
+        var filas = activacion.pendientes(cursor.fecha(), cursor.id(), limite + 1, ctx);
+        return ResponseEntity.ok(MapeoDeProveedoresPorActivar.pagina(filas, limite, ctx.usuarioId()));
     }
 
     private static SalidaProveedor proveedor(CU99EnrutarProveedor.SalidaAlta salida) {

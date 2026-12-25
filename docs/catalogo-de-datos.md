@@ -569,6 +569,11 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `creado_por` | UUID | Identificador del usuario u operador que dio de alta el registro. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `activado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `activado_en` | TIMESTAMPTZ | Marca temporal o fecha de activado en `proveedor_pago`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo` | VARCHAR(500) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(500), opcional. | NINGUNA |
+| `rechazado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `rechazado_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazado en `proveedor_pago`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `proveedor_pago`. | VARCHAR(500), opcional. | NINGUNA |
 
 ### `qr_cobro`
 
@@ -6215,7 +6220,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Casos de uso que la nombran.** CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_solicitud_sustitucion_distintos`, `ck_solicitud_sustitucion_motivo`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_solicitud_sustitucion_distintos`, `ck_solicitud_sustitucion_motivo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6228,6 +6233,9 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `solicitada_por` | UUID | Atributo que representa solicitada por en el modelo de `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `solicitud_sustitucion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
+| `rechazada_por` | UUID | Atributo que representa rechazada por en el modelo de `solicitud_sustitucion`. | UUID, opcional. | NINGUNA |
+| `rechazada_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazada en `solicitud_sustitucion`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `solicitud_sustitucion`. | VARCHAR(500), opcional. | NINGUNA |
 
 ### `sorteo_turnos`
 
@@ -7563,6 +7571,9 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `pedida_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `aprobada_en` | TIMESTAMPTZ | Marca temporal o fecha de aprobada en `corrida_trabajo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo` | VARCHAR(500) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(500), opcional. | NINGUNA |
+| `rechazada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `corrida_trabajo`. | VARCHAR(500), opcional. | NINGUNA |
 
 ### `devengo_dpf`
 

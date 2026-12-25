@@ -10,6 +10,7 @@ import bo.aportaya.inversiones.web.generado.InversionesApi;
 import bo.aportaya.inversiones.web.generado.modelo.Corrida;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaDevengo;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaOrden;
+import bo.aportaya.inversiones.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaReintento;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaRescate;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaSimulacion;
@@ -18,6 +19,7 @@ import bo.aportaya.inversiones.web.generado.modelo.ListaDeCorridas;
 import bo.aportaya.inversiones.web.generado.modelo.ListaDeDistribuciones;
 import bo.aportaya.inversiones.web.generado.modelo.ListaDePosiciones;
 import bo.aportaya.inversiones.web.generado.modelo.ListaDeProductos;
+import bo.aportaya.inversiones.web.generado.modelo.PaginaDeCorridasPorAprobar;
 import bo.aportaya.inversiones.web.generado.modelo.ProductoInversion;
 import bo.aportaya.inversiones.web.generado.modelo.ReporteFiscal;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaComision;
@@ -28,11 +30,13 @@ import bo.aportaya.inversiones.web.generado.modelo.SalidaSimulacion;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSincronizacion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.web.CursorDePagina;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -171,7 +175,8 @@ public class InversionesController implements InversionesApi {
     @Permiso("INVERSIONES_PROCESAR")
     public ResponseEntity<Corrida> correrDevengoDeDpf(UUID idempotencyKey, EntradaDevengo cuerpo) {
         Traza.marcarCasoDeUso("CU-123", cuerpo.getFecha().toString());
-        return ResponseEntity.accepted().body(operaciones.devengo(idempotencyKey, cuerpo.getFecha(), sesion.actual()));
+        return ResponseEntity.accepted()
+                .body(operaciones.devengo(idempotencyKey, cuerpo.getFecha(), cuerpo.getMotivo(), sesion.actual()));
     }
 
     @Override
@@ -218,7 +223,7 @@ public class InversionesController implements InversionesApi {
     public ResponseEntity<Corrida> reintentarInstruccionesAlLibro(UUID idempotencyKey, EntradaReintento cuerpo) {
         Traza.marcarCasoDeUso("CU-122", "reintento");
         return ResponseEntity.accepted()
-                .body(operaciones.reintento(idempotencyKey, cuerpo.getLimite(), sesion.actual()));
+                .body(operaciones.reintento(idempotencyKey, cuerpo.getLimite(), cuerpo.getMotivo(), sesion.actual()));
     }
 
     @Override
@@ -226,6 +231,22 @@ public class InversionesController implements InversionesApi {
     public ResponseEntity<Corrida> aprobarCorridaDeInversiones(UUID idempotencyKey, UUID corridaId) {
         Traza.marcarCasoDeUso("CU-123", corridaId.toString());
         return ResponseEntity.ok(operaciones.aprobar(corridaId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("INVERSIONES_APROBAR")
+    public ResponseEntity<Corrida> rechazarCorridaDeInversiones(
+            UUID idempotencyKey, UUID corridaId, EntradaRechazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-123", corridaId.toString());
+        return ResponseEntity.ok(operaciones.rechazar(corridaId, cuerpo.getMotivo(), sesion.actual()));
+    }
+
+    @Override
+    @Permiso("INVERSIONES_APROBAR")
+    public ResponseEntity<PaginaDeCorridasPorAprobar> listarCorridasPorAprobar(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        var cursor = new CursorDePagina(despuesDe, despuesDeId);
+        return ResponseEntity.ok(operaciones.pendientes(cursor, limite, sesion.actual()));
     }
 
     @Override

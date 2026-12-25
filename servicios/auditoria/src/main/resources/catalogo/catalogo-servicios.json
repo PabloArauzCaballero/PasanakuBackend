@@ -27,7 +27,7 @@
         "titulo": "aportes",
         "version": "4.0.0",
         "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 29
+        "rutas": 31
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -291,7 +291,7 @@
         "titulo": "grupos",
         "version": "4.0.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 44
+        "rutas": 46
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -366,7 +366,7 @@
         "titulo": "inversiones",
         "version": "2.0.0",
         "descripcion": "Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 21
+        "rutas": 23
       },
       "fuentes": {
         "contrato": "openapi info",

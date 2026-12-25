@@ -195,6 +195,10 @@ Entonces se usa la misma clave de idempotencia y no se cobra dos veces
 Dado un intento de guardar una credencial en la tabla del proveedor
 Cuando se envía
 Entonces se rechaza con CREDENCIAL_EN_TABLA
+
+Dado un proveedor recién dado de alta
+Cuando otra persona lo rechaza con su motivo
+Entonces deja de esperar, no recibe cobros y no se puede activar
 ```
 
 ## Ver también

@@ -5,7 +5,7 @@ tags:
 tabla: solicitud_sustitucion
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 9
+columnas: 12
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -28,6 +28,9 @@ append_only: false
 | `solicitada_por` | UUID | — | no | — |
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 | `correlacion_id` | UUID | — | no | — |
+| `rechazada_por` | UUID | — | sí | NULL |
+| `rechazada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_rechazo` | VARCHAR(500) | — | sí | NULL |
 
 ## Reglas del catálogo
 

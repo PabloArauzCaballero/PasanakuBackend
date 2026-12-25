@@ -70,7 +70,8 @@ class AdmisionDelGrupoSustitucionTest {
                 "Habilitación revocada",
                 backoffice.usuarioId(),
                 OffsetDateTime.now(),
-                UUID.randomUUID());
+                UUID.randomUUID(),
+                java.util.Optional.empty());
         when(pedidos.dejar(any(), any())).thenReturn(pedido);
 
         var salida = adaptador.pedirSustitucion(GRUPO, CLAVE, cuerpo, backoffice);
@@ -126,5 +127,39 @@ class AdmisionDelGrupoSustitucionTest {
         assertThatThrownBy(() -> adaptador.aprobarSustitucion(GRUPO, PEDIDO, backoffice))
                 .isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(sustitucion);
+    }
+
+    @Test
+    void laListaDiceAQuienNoPuedeDecidirPorQue() {
+        UUID entra = UUID.randomUUID();
+        var filas = java.util.List.of(
+                pendiente(backoffice.usuarioId(), entra),
+                pendiente(UUID.randomUUID(), backoffice.usuarioId()),
+                pendiente(UUID.randomUUID(), entra));
+        when(pedidos.pendientes(any(), any(), org.mockito.ArgumentMatchers.eq(4), any()))
+                .thenReturn(filas);
+
+        var pagina = adaptador.sustitucionesPendientes(
+                new bo.aportaya.plataforma.web.CursorDePagina(null, null), 3, backoffice);
+
+        assertThat(pagina.getItems())
+                .extracting(p -> String.valueOf(p.getImpedimento()))
+                .containsExactly("LA_PEDISTE", "TENES_PARTE", "null");
+        assertThat(pagina.getProximoDespuesDeId()).isNull();
+    }
+
+    private static bo.aportaya.grupos.dominio.SustitucionQueEspera pendiente(UUID pidio, UUID entra) {
+        var pedido = new PedidoDeSustitucion(
+                UUID.randomUUID(),
+                GRUPO,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                CLAVE,
+                "No responde",
+                pidio,
+                OffsetDateTime.now(),
+                UUID.randomUUID(),
+                java.util.Optional.empty());
+        return new bo.aportaya.grupos.dominio.SustitucionQueEspera(pedido, "Grupo", UUID.randomUUID(), entra);
     }
 }

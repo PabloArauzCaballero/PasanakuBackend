@@ -141,7 +141,7 @@ class InversionesControllerWebTest extends BaseWebInversiones {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fecha\":\"2026-10-12\"}"))
+                        .content("{\"fecha\":\"2026-10-12\",\"motivo\":\"El reloj no corrio\"}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu120, cu121, cu123, operaciones, cu124);
     }
