@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 18 / 30 — 60,0 %.**
+> **AVANCE: 19 / 30 — 63,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -22,7 +22,8 @@
 | H2.S2.M13 | El mes deja de recibir asientos antes de sellar sus totales, y se cierra después de su último día (R-CTB-17) | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 | H2.S2.M15 | Lo que no dice quién lo cargó se bloquea hasta que otra persona responda por ello, con su pantalla | `:servicios:erp:integrationTest` y vitest | PASS: [autor-conocido.txt](./evidencia/autor-conocido.txt) |
 | H2.S2.M16 | La factura de un mes cerrado se carga y se aprueba en el primer mes abierto, con su fecha original | mismo comando | PASS **contra un doble del libro**, misma evidencia |
-| H2.S2.M7, M9, M10 y M18 | Una factura, un pago o una cuenta por cobrar se anula entre dos personas, sin borrar; una factura anulada se vuelve a cargar como corrección (CU-210, R-CTB-18) | `:servicios:erp:integrationTest` | PASS en el servidor: [anulaciones.txt](./evidencia/anulaciones.txt). Sin pantalla todavía |
+| H2.S2.M7, M9, M10 y M18 | Una factura, un pago o una cuenta por cobrar se anula entre dos personas, sin borrar; una factura anulada se vuelve a cargar como corrección (CU-210, R-CTB-18) | `:servicios:erp:integrationTest` | PASS en el servidor: [anulaciones.txt](./evidencia/anulaciones.txt) |
+| H2.S3.M6 | Se pide anular una factura, un pago o una cuenta por cobrar desde su pantalla, y otra persona confirma o descarta en la cola | vitest y `playwright test visual-anulaciones` | PASS **con respuestas simuladas**: [anulaciones-pantalla.txt](./evidencia/anulaciones-pantalla.txt) |
 
 ## A medias
 ninguna
@@ -30,14 +31,14 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (12 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (11 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, commit `e789eed2b`, sin PR todavía.
-- Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `f3c7c31f2`, sin PR todavía.
+- Artifact de capturas: ninguno todavía. Se sacaron en tres anchos y dos temas y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
 - Los problemas 1, 2 y 5 a 11 salen de leer el código, sin reproducir. El 3, el 4 y el 6 (órdenes) se reprodujeron y se corrigieron.
@@ -46,7 +47,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
 - Las pantallas se probaron con respuestas simuladas, no con los servicios reales.
-- El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
+- El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Un asiento cuyo mes no existe hace que el cierre se rechace y lo diga; probado con #1029 y esa rama, repitiendo la consulta del libro en la prueba ([cierre-unido-con-e15-29.txt](./evidencia/cierre-unido-con-e15-29.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
 
 ## Desvíos del plan
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
