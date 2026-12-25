@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 211: 1 cerrada, 25 preparadas, 185 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 212: 1 cerrada, 25 preparadas, 186 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -217,9 +217,10 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y oscuro, sin P0 ni P1 de aspecto o ergonomía | Abierta | No lo reproduje | V1, V2, V3 (R1, R2, R6) | TEST |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión | Abierta | No lo reproduje | E6 (R1, R7, T2) | TEST |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real | Abierta | No lo reproduje | D1, A1, E6, T1 | TEST y producción |
-| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | Abierta | No lo reproduje | E2, E11, F1 | TEST |
+| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | Abierta | Escrita, sin subir: E2 `-h4` (7472fa57b), probada contra dobles (por mensaje). Espera el permiso del usuario; después E8 la repite contra los servicios reales | E2, E11, F1 | TEST |
 | 206 | Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 | Abierta | La guía frena si están encendidos (pasos 1-D y 7). Para encenderlos faltan la parte del servidor (E1 `-h38`) y la del portal (E3), sin PR | E1, E3, R7, D1 | TEST y producción |
 | 207 | Si las alarmas y los avisos se caen a la vez, una persona de guardia se entera por un canal que no depende de ninguna de las dos ni del mismo servidor, probado apagándolas | Abierta | Es la sección 16 de `RIESGOS-MAIN.md`; va después de lo de TEST | E6 | Producción |
+| 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y retirar explica el motivo; probado en la app contra los servicios reales | Abierta | Escrita, sin subir: E2 `-h7` (adcabfbd0), probada contra dobles (por mensaje). Espera el permiso del usuario; después E8 la repite contra los servicios reales | E2, E8, R1 | TEST |
 
 ## Fuera de la lista, y también frena
 

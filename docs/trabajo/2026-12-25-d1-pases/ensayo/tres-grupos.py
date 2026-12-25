@@ -110,7 +110,6 @@ ENVIADAS = {'206': 'el freno ya está en la guía; para encenderlos faltan E1 `-
             '198': 'E17 `-h17`, en curso',
             '203': '#1107, E6; la revisan R1, R7 y T2',
             '204': 'los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final',
-            '205': 'falta la rama de E2',
             '194': '#1170, la revisa R7',
             '35': '#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace',
             '158': '#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace'}
@@ -119,7 +118,9 @@ USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',
             '65': 'E2 `-h7`; el servidor es #1073, aprobado',
             '111': 'E9, rama de fotos sin subir; el commit va a cambiar',
-            '38': 'E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco'}
+            '38': 'E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco',
+            '205': 'E2 `-h4` (7472fa57b), escrita sin subir; E8 la repite contra los servicios reales',
+            '208': 'E2 `-h7` (adcabfbd0), escrita sin subir; E8 la repite contra los servicios reales'}
 SIN.update({k: v for k, v in USUARIO.items() if k in SIN})
 for g in (USUARIO, FUSIONADA, APROBADA, SERVIDOR, ENVIADAS):
     assert set(g) <= set(test), set(g) - set(test)

@@ -7,9 +7,9 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 46 |
 | 2. Aprobada, esperando CI y fusión | 19 |
-| 3. Todavía sin aprobar | 48: 42 en revisión, 1 en trabajo y 5 esperando al usuario |
+| 3. Todavía sin aprobar | 49: 41 en revisión, 1 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **124** |
+| **Total** | **125** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -131,7 +131,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **201** · Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR (E15, en curso; la revisan R1 y R7. Si no llega, la guía trae la restricción)
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
 - **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
-- **205** · #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) (falta la rama de E2)
 - **206** · Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 (el freno ya está en la guía; para encenderlos faltan E1 `-h38` y el portal de E3)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
@@ -141,6 +140,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **65** · Registrar o cambiar la cuenta destino de una persona pide código (E2 `-h7`; el servidor es #1073, aprobado)
 - **111** · Las fotos se guardan sin metadatos (E9, rama de fotos sin subir; el commit va a cambiar)
 - **127** · Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria (E9, `local/e9-subidas`)
+- **205** · #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) (E2 `-h4` (7472fa57b), escrita sin subir; E8 la repite contra los servicios reales)
+- **208** · La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y retirar explica el motivo; probado en la app contra los servicios reales (E2 `-h7` (adcabfbd0), escrita sin subir; E8 la repite contra los servicios reales)
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
