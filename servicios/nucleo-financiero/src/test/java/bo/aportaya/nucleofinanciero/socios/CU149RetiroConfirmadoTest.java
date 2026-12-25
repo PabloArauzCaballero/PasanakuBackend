@@ -120,6 +120,23 @@ class CU149RetiroConfirmadoTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
+    @DisplayName(
+            "reintento: el aviso de retiro igual no gasta el código; «es otro» sale con la misma clave y el mismo código, una vez")
+    void esOtroConElMismoCodigo() {
+        String antes = UUID.randomUUID().toString();
+        retirar(exigente, "100.00", codigoPara("100.00", destino, antes), antes);
+        String codigo = codigoPara("100.00", destino, clave);
+        var importe = Dinero.de("100.00", Moneda.BOB);
+
+        rechazado(exigente, "100.00", codigo, "AP-CU11-25");
+        var otro = exigente.solicitar(socio, importe, codigo, clave, true, admin);
+        var repetido = exigente.solicitar(socio, importe, codigo, clave, true, admin);
+
+        assertThat(repetido.salida().ordenRetiroId()).isEqualTo(otro.salida().ordenRetiroId());
+        assertThat(ordenes()).isEqualTo(2);
+    }
+
+    @Test
     @DisplayName("concurrencia: dos envíos a la vez del mismo retiro con el mismo código dan la misma orden a los dos")
     void dosALaVez() {
         String codigo = codigoPara("100.00", destino, clave);
