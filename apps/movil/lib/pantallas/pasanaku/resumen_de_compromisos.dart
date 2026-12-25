@@ -3,7 +3,9 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/atomos/esqueleto_brillante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
@@ -83,12 +85,30 @@ class _Compromisos extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            TextosDeCompromisos.resumenTitulo,
-            style: Tipo.etiqueta.copyWith(color: t.text3),
+          Row(
+            children: [
+              IconoEnDisco(
+                icono: primera.vencida
+                    ? IconosDeMarca.estadoAviso
+                    : IconosDeMarca.vencimiento,
+                tinte: Tinte.miel,
+              ),
+              const SizedBox(width: Espacio.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      TextosDeCompromisos.resumenTitulo,
+                      style: Tipo.etiqueta.copyWith(color: t.text3),
+                    ),
+                    Text(totales, style: Tipo.cifra.copyWith(color: t.text)),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: Espacio.s1),
-          Text(totales, style: Tipo.cifra.copyWith(color: t.text)),
+          const SizedBox(height: Espacio.s2),
           Text(
             '${TextosDeCompromisos.cuotas(cuotas.length)} · $cuando',
             style: Tipo.cuerpoChico.copyWith(
@@ -99,6 +119,7 @@ class _Compromisos extends StatelessWidget {
           Boton(
             key: const ValueKey('compromisos-pagar'),
             texto: TextosDeCompromisos.pagarAhora,
+            icono: IconosDeMarca.aportar,
             variante: BotonVariante.urgencia,
             expandido: true,
             onPressed: () => context.push(

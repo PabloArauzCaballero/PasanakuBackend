@@ -110,6 +110,37 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 | H4.S2.M2 | Averiguar por qué no se ve el dibujo 3D | Causa con evidencia | capturas que cargan el recurso real | HECHO |
 | H4.S2.M3 | Devolver las imágenes de referencia a la base | Ninguna difiere de 8c647da7f | `git diff --stat 8c647da7f -- '*.png'` → vacío | HECHO |
 
+## H5 — Correcciones de la orquestadora y segundo lote
+**CA:** Dada una persona en Inicio, grupos, perfil o campana, cuando mira una tarjeta o una acción, entonces un icono le dice de qué trata.
+**DoD:** suite completa de la app y del paquete en verde; capturas miradas en 360, 412 y 768, claro y oscuro, y a 360 con letra al doble.
+**Estado:** HECHO
+**OUT:** Cargar y Retirar (E2); `pantalla_de_saldo`, `cuerpo_de_saldo`, `pantalla_mis_grupos`, `pantalla_perfil` y `acceso_al_aporte`, que cambian otras ramas en vuelo.
+
+### H5.S1 — Primera vuelta corregida
+**CA:** Marcador, estado, negocio y no leídos se distinguen de un vistazo.
+**DoD:** `flutter test test/alianzas test/conversaciones` → verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Marcador guardado en disco sólido | Se distingue del no guardado | captura `tienda` mirada | HECHO |
+| H5.S1.M2 | «Entregada y pagada» en un renglón a 360 | No se parte ni achica la letra | captura `mis-compras` mirada | HECHO |
+| H5.S1.M3 | Mensajes: color por negocio y fondo en no leídos | Negocios con id distinto pueden diferir; el no leído lleva fondo | captura `lista` mirada | HECHO |
+
+### H5.S2 — Segundo lote
+**CA:** Igual que el hito.
+**DoD:** `flutter test test/capturas/v1_segundo_lote_capturas_test.dart --update-goldens` y mirarlas.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | Lista y detalle de grupos con iconos y jerarquía | El rol entra en un renglón a 360 | capturas `grupos`, `grupo-abierto`, `grupo-iniciado` miradas | HECHO |
+| H5.S2.M2 | Perfil: color por tipo de ajuste | Cuatro ajustes, cuatro colores | captura `perfil` mirada | HECHO |
+| H5.S2.M3 | Campana: icono según a dónde lleva el aviso | Una ruta desconocida lleva la campana | `flutter test test/notificaciones` → verde | HECHO |
+| H5.S2.M4 | Inicio: grupos con color y acciones con icono; vacíos propios en transparencia, libro y enlace | Ninguno muestra la bandeja genérica | captura `inicio-vacio` mirada | HECHO |
+| H5.S2.M5 | `CampoMontoGrande(accion:)`, pedido de E2 | Por omisión no cambia nada | `flutter test test/widget/campo_monto_grande_test.dart` → verde | HECHO |
+| H5.S2.M6 | Suite, puertas, lint y tipos | Sin rojos | `yarn turbo run lint typecheck` y suites → verde | HECHO |
+
 ## H3 — Skill impeccable en el repositorio
 **CA:** Dada una sesión nueva, cuando busca la skill, entonces encuentra solo texto, con licencia y procedencia.
 **DoD:** `find .claude/skills/impeccable -type f` sin scripts ni hooks.

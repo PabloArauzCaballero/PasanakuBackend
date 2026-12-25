@@ -20,6 +20,7 @@ import '../../navegacion/ruta_del_aviso.dart';
 import '../alianzas/pie_del_catalogo.dart';
 import 'dominio.dart';
 import 'dominio/mis_avisos.dart';
+import 'icono_de_aviso.dart';
 import 'proveedor_bandeja.dart';
 import 'textos.dart';
 
@@ -174,6 +175,7 @@ class ListaDeAvisos extends StatelessWidget {
             cuando: _cuandoLegible(a.cuando.toLocal()),
             tono: _tonoDesde(a.tono),
             leida: a.leida,
+            icono: iconoDeAviso(rutaDelAviso(a.ruta)),
             onTap: () => alAbrir(a),
           ),
       ],
