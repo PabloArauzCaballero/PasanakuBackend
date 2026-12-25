@@ -2884,6 +2884,37 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_viva
   ON solicitud_recuperacion_acceso (usuario_id, alcance)
   WHERE (estado IN ('PENDIENTE','APROBADA','EMITIDA'));
 
+-- R-SEG-30 · una recuperación asistida la verifica una persona y la aprueba OTRA, y ninguna es la dueña
+--
+-- CU-09 §4b: quien perdió el teléfono o el correo recupera con revisión de identidad. La base rechaza que la misma
+-- persona haga las dos partes, que la dueña decida la suya, y que salga un código sin las dos firmas y su espera.
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_dos_personas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_firmas_completas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_dos_personas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_firmas_completas;
+ALTER TABLE recuperacion_asistida
+  ADD CONSTRAINT ck_recuperacion_asistida_dos_personas CHECK (
+        (verificada_por IS NULL OR aprobada_por IS NULL OR verificada_por <> aprobada_por)
+    AND (usuario_id IS NULL OR (
+             usuario_id IS DISTINCT FROM verificada_por AND usuario_id IS DISTINCT FROM aprobada_por
+         AND usuario_id IS DISTINCT FROM rechazada_por))),
+  ADD CONSTRAINT ck_recuperacion_asistida_firmas_completas CHECK (
+        (estado NOT IN ('VERIFICADA','APROBADA','EMITIDA','COMPLETADA') OR (
+             usuario_id IS NOT NULL AND verificada_por IS NOT NULL AND verificada_en IS NOT NULL
+         AND motivo_verificacion IS NOT NULL
+         AND clave_anverso IS NOT NULL AND clave_reverso IS NOT NULL AND clave_selfie IS NOT NULL))
+    AND (estado NOT IN ('APROBADA','EMITIDA','COMPLETADA') OR (
+             aprobada_por IS NOT NULL AND aprobada_en IS NOT NULL AND motivo_aprobacion IS NOT NULL
+         AND espera_hasta > aprobada_en))
+    AND (estado NOT IN ('EMITIDA','COMPLETADA') OR (token_id IS NOT NULL AND emitida_en >= espera_hasta))
+    AND (estado <> 'RECHAZADA' OR (rechazada_por IS NOT NULL AND rechazada_en IS NOT NULL AND motivo_rechazo IS NOT NULL)));
+
+-- Una sola con identidad verificada a la vez por persona. En revisión puede haber varias: que alguien mande un pedido
+-- ajeno no le cierra el camino a la dueña.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_viva
+  ON recuperacion_asistida (usuario_id)
+  WHERE (estado IN ('VERIFICADA','APROBADA','EMITIDA'));
+
 -- R-SEG-18 · solo el personal interno puede estar «sin dato» de fecha de nacimiento
 --
 -- GU-17: la fecha de un operador la declara quien da el alta; los operadores dados de alta antes de

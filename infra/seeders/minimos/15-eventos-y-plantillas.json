@@ -51,6 +51,19 @@
           "activo": true
         },
         {
+          "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA",
+          "descripcion": "El equipo aprobó devolverle la cuenta a quien lo pidió con otro correo — se avisa a los canales de siempre para que la persona pueda frenarlo",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "TELEFONO_CAMBIADO",
           "descripcion": "El teléfono de la cuenta fue modificado — se avisa al número anterior",
           "categoria": "SEGURIDAD",
@@ -876,6 +889,19 @@
           "activa": true
         },
         {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "CONTRASENA_CAMBIADA_PUSH",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -889,6 +915,19 @@
           "activa": true
         },
         {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "CONTRASENA_CAMBIADA_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -896,6 +935,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Tu contraseña cambió",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pidieron recuperar tu cuenta",
           "categoria_proveedor": "AUTHENTICATION",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -2744,6 +2796,29 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/recuperacion"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "CONTRASENA_CAMBIADA_PUSH"
           },
           "version": 1,
@@ -2768,6 +2843,29 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/recuperacion"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "CONTRASENA_CAMBIADA_CORREO"
           },
           "version": 1,
@@ -2777,6 +2875,23 @@
           "variables": {
             "fecha_hora": "datetime",
             "dispositivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
           },
           "botones": null,
           "url_encabezado_media": null,

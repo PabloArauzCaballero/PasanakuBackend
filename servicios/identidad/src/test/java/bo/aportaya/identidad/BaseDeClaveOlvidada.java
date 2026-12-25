@@ -64,6 +64,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     protected CU09PedirClaveOlvidada pedir;
     protected CU09ConfirmarClaveOlvidada confirmar;
     protected CU04StepUp stepUp;
+    protected bo.aportaya.identidad.aplicacion.CodigoDeRecuperacionAsistida codigoAsistido;
     protected CU04Autenticar ingreso;
 
     /** Cada transaccion del caso de uso empieza como el servicio; las semillas y las comprobaciones, como el dueno. */
@@ -123,18 +124,19 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         var usuarios = new UsuarioRepositorio();
         var accesos = new AccesoRepositorio();
         var personas = new PersonaQueRecuperaRepositorio();
-        pedir = new CU09PedirClaveOlvidada(
-                datos,
-                servicio,
-                usuarios,
-                accesos,
-                correos(),
-                personas,
+        var proteccion = new ProteccionDeVerificacionCorreo(PEPPER);
+        var envio = new EnvioDeClaveOlvidada(correo, codigos, datos, servicio, reloj, ejecutor);
+        var expedientes = new bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio();
+        codigoAsistido = new bo.aportaya.identidad.aplicacion.CodigoDeRecuperacionAsistida(
                 codigos,
-                new EnvioDeClaveOlvidada(correo, codigos, datos, servicio, reloj, ejecutor),
-                reloj,
-                ERRORES_POR_DIA,
-                0);
+                expedientes,
+                new bo.aportaya.identidad.infraestructura.VinculoDeCorreoRepositorio(),
+                accesos,
+                proteccion,
+                envio,
+                ERRORES_POR_DIA);
+        pedir = new CU09PedirClaveOlvidada(
+                datos, servicio, usuarios, accesos, correos(), personas, codigos, envio, reloj, ERRORES_POR_DIA, 0);
         confirmar = new CU09ConfirmarClaveOlvidada(
                 datos,
                 servicio,
@@ -145,6 +147,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 personas,
                 codigos,
                 new RastroDeClaveOlvidada(new Outbox("identidad")),
+                codigoAsistido,
                 Ids.seguros(),
                 reloj,
                 8,

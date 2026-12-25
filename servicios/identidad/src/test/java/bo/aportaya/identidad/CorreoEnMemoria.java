@@ -42,6 +42,11 @@ final class CorreoEnMemoria implements CorreoDeVerificacion {
         registrar(new Enviado(destino, codigo, vigencia, false));
     }
 
+    @Override
+    public void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
+        registrar(new Enviado(destino, codigo, vigencia, false));
+    }
+
     private void registrar(Enviado enviado) {
         if (fallaAlEnviar != null) {
             throw fallaAlEnviar;

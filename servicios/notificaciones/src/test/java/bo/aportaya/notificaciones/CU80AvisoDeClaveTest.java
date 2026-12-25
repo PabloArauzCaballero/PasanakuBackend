@@ -101,6 +101,46 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName(
+            "Dada una persona a la que le están por devolver la cuenta a otro correo · Cuando notificaciones recibe el aviso · Entonces sale por todos sus canales con la fecha en que se habilita")
+    void recuperacionEnEspera() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID persona = fixtura.usuario();
+            fixtura.canalVerificado(
+                    persona, "PUSH", "ficha-" + persona.toString().substring(0, 8));
+            comoServicio(() -> avisos.registrar(UUID.randomUUID(), enEspera(persona, "2026-12-26T14:00:00Z")));
+            assertThat(dsl.fetch("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                            .getValues("resumen", String.class))
+                    .singleElement()
+                    .asString()
+                    .contains("26/12/2026 10:00")
+                    .doesNotContain("{{");
+            assertThat(dsl.fetchCount(
+                            org.jooq.impl.DSL.table("notificaciones.notificacion"),
+                            org.jooq.impl.DSL.condition("usuario_id = ?", persona)))
+                    .isGreaterThanOrEqualTo(2);
+        });
+    }
+
+    @Test
+    @DisplayName("rechaza · el aviso de una recuperacion que no dice desde cuando se rechaza sin consumir")
+    void sinFecha() {
+        assertThatThrownBy(() -> enEspera(UUID.randomUUID(), null)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static Aviso enEspera(UUID persona, String desde) {
+        return Aviso.deV1(
+                "1",
+                "RECUPERACION_ASISTIDA_EN_ESPERA",
+                "IN_APP",
+                "RECUPERACION_EN_ESPERA",
+                persona,
+                List.of(persona),
+                UUID.randomUUID(),
+                desde == null ? null : java.time.OffsetDateTime.parse(desde));
+    }
+
+    @Test
     @DisplayName("rechaza · el aviso de clave con el canal de otro aviso se rechaza sin consumir")
     void conCanalAjeno() {
         UUID persona = UUID.randomUUID();

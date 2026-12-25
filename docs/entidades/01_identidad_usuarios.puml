@@ -1382,6 +1382,38 @@ entity "solicitud_recuperacion_acceso" as solrec {
   clave_idempotencia : VARCHAR(80) <<UQ>>
 }
 
+entity "recuperacion_asistida" as recasi {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  estado : VARCHAR(20) <<CK: CORREO_POR_CONFIRMAR|FOTOS_PENDIENTES|EN_REVISION|VERIFICADA|APROBADA|RECHAZADA|FRENADA|EMITIDA|COMPLETADA|VENCIDA>>
+  correo_nuevo : VARCHAR(150) <<IDX>>
+  hash_codigo : VARCHAR(255)
+  codigo_expira_en : TIMESTAMPTZ
+  codigo_intentos : SMALLINT <<CK: >= 0>>
+  hash_credencial : VARCHAR(255) <<NULL, UQ>>
+  solicitada_en : TIMESTAMPTZ
+  clave_anverso : VARCHAR(255) <<NULL>>
+  clave_reverso : VARCHAR(255) <<NULL>>
+  clave_selfie : VARCHAR(255) <<NULL>>
+  enviada_en : TIMESTAMPTZ <<NULL>>
+  verificada_por : UUID <<FK, NULL>>
+  verificada_en : TIMESTAMPTZ <<NULL>>
+  motivo_verificacion : VARCHAR(200) <<NULL>>
+  aprobada_por : UUID <<FK, NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
+  motivo_aprobacion : VARCHAR(200) <<NULL>>
+  rechazada_por : UUID <<FK, NULL>>
+  rechazada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(200) <<NULL>>
+  espera_hasta : TIMESTAMPTZ <<NULL>>
+  frenada_en : TIMESTAMPTZ <<NULL>>
+  # token_id : UUID <<FK, NULL, UQ>>
+  emitida_en : TIMESTAMPTZ <<NULL>>
+  completada_en : TIMESTAMPTZ <<NULL>>
+  ip_origen : INET
+}
+
 usuario ||--o| dir : "reside en"
 usuario ||--o| perfin : "declara"
 usuario ||--|| cred : "autentica con"
@@ -1390,6 +1422,8 @@ usuario ||--o{ token : "recibe"
 usuario ||--o{ evidsu : "consume step-up"
 usuario ||--o{ solrec : "pide recuperar su acceso"
 solrec }o--o| token : "emite"
+usuario |o--o{ recasi : "recupera con ayuda"
+recasi |o--o| token : "emite su codigo"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"
 usuario ||--o{ sesion : "abre"

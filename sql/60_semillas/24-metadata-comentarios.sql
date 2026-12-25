@@ -486,6 +486,35 @@ COMMENT ON COLUMN identidad.solicitud_recuperacion_acceso.token_id IS '[NEGOCIO]
 COMMENT ON COLUMN identidad.solicitud_recuperacion_acceso.emitida_en IS '[NEGOCIO] Marca temporal o fecha de emitida en `solicitud_recuperacion_acceso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.solicitud_recuperacion_acceso.completada_en IS '[NEGOCIO] Marca temporal o fecha de completada en `solicitud_recuperacion_acceso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.solicitud_recuperacion_acceso.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON TABLE identidad.recuperacion_asistida IS '[NEGOCIO] El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.. Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.correo_nuevo IS '[NEGOCIO] Atributo que representa correo nuevo en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(150), obligatoria (NOT NULL), con índice B-tree, sensibilidad PERSONAL.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.hash_codigo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de codigo. [SISTEMA] varchar(255), obligatoria (NOT NULL), sensibilidad DERIVADO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.codigo_expira_en IS '[NEGOCIO] Marca temporal o fecha de codigo expira en `recuperacion_asistida`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.codigo_intentos IS '[NEGOCIO] Código normalizado o mnemotécnico de intentos. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.hash_credencial IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de credencial. [SISTEMA] varchar(255), opcional, restricción UNIQUE, sensibilidad DERIVADO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `recuperacion_asistida`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.clave_anverso IS '[NEGOCIO] Atributo que representa clave anverso en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.clave_reverso IS '[NEGOCIO] Atributo que representa clave reverso en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.clave_selfie IS '[NEGOCIO] Atributo que representa clave selfie en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.enviada_en IS '[NEGOCIO] Marca temporal o fecha de enviada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_en IS '[NEGOCIO] Marca temporal o fecha de verificada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_verificacion IS '[NEGOCIO] Atributo que representa motivo verificacion en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(200), opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.aprobada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.aprobada_en IS '[NEGOCIO] Marca temporal o fecha de aprobada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_aprobacion IS '[NEGOCIO] Atributo que representa motivo aprobacion en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(200), opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.rechazada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.rechazada_en IS '[NEGOCIO] Marca temporal o fecha de rechazada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(200), opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.espera_hasta IS '[NEGOCIO] Atributo que representa espera hasta en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS '[NEGOCIO] Marca temporal o fecha de frenada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`, restricción UNIQUE, sensibilidad SECRETO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.emitida_en IS '[NEGOCIO] Marca temporal o fecha de emitida en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.completada_en IS '[NEGOCIO] Marca temporal o fecha de completada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.ip_origen IS '[NEGOCIO] Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. [SISTEMA] inet, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 02 — GRUPOS, CUPOS, TURNOS Y GOBERNANZA

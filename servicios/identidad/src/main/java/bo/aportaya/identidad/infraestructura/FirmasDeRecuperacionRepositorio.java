@@ -1,0 +1,142 @@
+package bo.aportaya.identidad.infraestructura;
+
+import bo.aportaya.identidad.web.generado.modelo.RecuperacionAsistida;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Component;
+
+/**
+ * Las dos firmas de una recuperacion asistida (CU-09 §4b). Que sean de dos personas distintas, y ninguna la duena, lo exige
+ * tambien la base (R-SEG-30). La bandeja solo ve pedidos que coinciden con una cuenta y ya se mandaron a revision.
+ */
+@Component
+public class FirmasDeRecuperacionRepositorio {
+
+    private static final String SELECCION =
+            """
+            SELECT r.*, u.nombres, u.apellidos,
+                   EXISTS (SELECT 1 FROM identidad.usuario o WHERE lower(o.correo) = r.correo_nuevo AND o.id <> r.usuario_id)
+                       AS correo_ajeno
+              FROM identidad.recuperacion_asistida r JOIN identidad.usuario u ON u.id = r.usuario_id
+             WHERE r.enviada_en IS NOT NULL
+            """;
+
+    /** Lo que hace falta para decidir, con el candado de la fila tomado. */
+    public record ParaDecidir(
+            UUID usuarioId, String estado, UUID verificadaPor, UUID aprobadaPor, boolean correoAjeno) {}
+
+    public Optional<ParaDecidir> paraDecidir(DSLContext dsl, UUID id) {
+        if (dsl.fetchOptional("SELECT id FROM identidad.recuperacion_asistida WHERE id = ? FOR UPDATE", id)
+                .isEmpty()) {
+            return Optional.empty();
+        }
+        return dsl.fetchOptional(SELECCION + " AND r.id = ?", id)
+                .map(f -> new ParaDecidir(
+                        f.get("usuario_id", UUID.class),
+                        f.get("estado", String.class),
+                        f.get("verificada_por", UUID.class),
+                        f.get("aprobada_por", UUID.class),
+                        f.get("correo_ajeno", Boolean.class)));
+    }
+
+    public Optional<RecuperacionAsistida> porId(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(SELECCION + " AND r.id = ?", id).map(FirmasDeRecuperacionRepositorio::salida);
+    }
+
+    public List<RecuperacionAsistida> listar(
+            DSLContext dsl, String estado, int limite, OffsetDateTime antesDe, UUID antesDeId) {
+        return dsl.fetch(
+                        SELECCION
+                                + """
+                                 AND (?::text IS NULL OR r.estado = ?::text)
+                                 AND (?::timestamptz IS NULL OR (r.enviada_en, r.id) < (?::timestamptz, ?::uuid))
+                                 ORDER BY r.enviada_en DESC, r.id DESC LIMIT ?
+                                """,
+                        estado,
+                        estado,
+                        antesDe,
+                        antesDe,
+                        antesDeId == null ? new UUID(0, 0) : antesDeId,
+                        limite)
+                .map(FirmasDeRecuperacionRepositorio::salida);
+    }
+
+    /** La clave de la foto, con la cuenta de quien es: cada lectura deja su rastro. */
+    public Optional<Foto> foto(DSLContext dsl, UUID id, String cara) {
+        String columna = "clave_" + cara.toLowerCase(java.util.Locale.ROOT);
+        return dsl.fetchOptional(SELECCION + " AND r.id = ?", id)
+                .filter(f -> f.get(columna) != null)
+                .map(f -> new Foto(f.get("usuario_id", UUID.class), f.get(columna, String.class)));
+    }
+
+    public record Foto(UUID usuarioId, String clave) {}
+
+    public boolean verificar(DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE identidad.recuperacion_asistida SET estado = 'VERIFICADA', verificada_por = ?,
+                        verificada_en = ?::timestamptz, motivo_verificacion = ? WHERE id = ? AND estado = 'EN_REVISION'
+                        """,
+                        quien,
+                        ahora,
+                        motivo,
+                        id)
+                == 1;
+    }
+
+    public boolean aprobar(
+            DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora, OffsetDateTime esperaHasta) {
+        return dsl.execute(
+                        """
+                        UPDATE identidad.recuperacion_asistida SET estado = 'APROBADA', aprobada_por = ?,
+                        aprobada_en = ?::timestamptz, motivo_aprobacion = ?, espera_hasta = ?::timestamptz
+                        WHERE id = ? AND estado = 'VERIFICADA' AND verificada_por <> ?
+                        """,
+                        quien,
+                        ahora,
+                        motivo,
+                        esperaHasta,
+                        id,
+                        quien)
+                == 1;
+    }
+
+    public boolean rechazar(DSLContext dsl, UUID id, UUID quien, String motivo, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE identidad.recuperacion_asistida SET estado = 'RECHAZADA', rechazada_por = ?,
+                        rechazada_en = ?::timestamptz, motivo_rechazo = ?
+                        WHERE id = ? AND estado IN ('EN_REVISION','VERIFICADA')
+                        """,
+                        quien,
+                        ahora,
+                        motivo,
+                        id)
+                == 1;
+    }
+
+    private static RecuperacionAsistida salida(Record f) {
+        return new RecuperacionAsistida(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("nombres", String.class),
+                        f.get("apellidos", String.class),
+                        RecuperacionAsistida.EstadoEnum.fromValue(f.get("estado", String.class)),
+                        f.get("enviada_en", OffsetDateTime.class),
+                        f.get("correo_ajeno", Boolean.class))
+                .verificadaPor(f.get("verificada_por", UUID.class))
+                .verificadaEn(f.get("verificada_en", OffsetDateTime.class))
+                .motivoVerificacion(f.get("motivo_verificacion", String.class))
+                .aprobadaPor(f.get("aprobada_por", UUID.class))
+                .aprobadaEn(f.get("aprobada_en", OffsetDateTime.class))
+                .motivoAprobacion(f.get("motivo_aprobacion", String.class))
+                .rechazadaPor(f.get("rechazada_por", UUID.class))
+                .rechazadaEn(f.get("rechazada_en", OffsetDateTime.class))
+                .motivoRechazo(f.get("motivo_rechazo", String.class))
+                .esperaHasta(f.get("espera_hasta", OffsetDateTime.class));
+    }
+}

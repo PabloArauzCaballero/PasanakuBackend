@@ -15,4 +15,9 @@ public interface CorreoDeVerificacion {
     default void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
         throw new UnsupportedOperationException("Este canal no manda codigos de recuperacion de clave");
     }
+
+    /** El codigo que confirma el correo nuevo de quien perdio el telefono o el correo (CU-09 §4b). */
+    default void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
+        throw new UnsupportedOperationException("Este canal no manda codigos de recuperacion asistida");
+    }
 }

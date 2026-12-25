@@ -47,6 +47,7 @@ public class CU09ConfirmarClaveOlvidada {
     private final PersonaQueRecuperaRepositorio frenos;
     private final ClaveOlvidadaRepositorio codigos;
     private final RastroDeClaveOlvidada rastro;
+    private final CodigoDeRecuperacionAsistida asistida;
     private final Ids ids;
     private final Reloj reloj;
     private final ReglasDeClaveNueva reglas;
@@ -64,6 +65,7 @@ public class CU09ConfirmarClaveOlvidada {
             PersonaQueRecuperaRepositorio personas,
             ClaveOlvidadaRepositorio codigos,
             RastroDeClaveOlvidada rastro,
+            CodigoDeRecuperacionAsistida asistida,
             Ids ids,
             Reloj reloj,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
@@ -82,6 +84,7 @@ public class CU09ConfirmarClaveOlvidada {
         this.frenos = personas;
         this.codigos = codigos;
         this.rastro = rastro;
+        this.asistida = asistida;
         this.ids = ids;
         this.reloj = reloj;
         this.reglas = new ReglasDeClaveNueva(
@@ -152,6 +155,11 @@ public class CU09ConfirmarClaveOlvidada {
             return rechazo(debil);
         }
 
+        // Si el codigo salio de una recuperacion asistida, el correo nuevo pasa a ser el de la cuenta en este mismo
+        // acto.
+        if (!asistida.completar(dsl, emitido.id(), usuario, ahora)) {
+            return rechazo(codigoInvalido());
+        }
         credenciales.fijarClave(
                 dsl, usuario, hasheador.hashear(entrada.claveNueva().toCharArray()), hasheador.parametros(), ahora);
         int cerradas = credenciales.cerrarSesiones(
@@ -201,7 +209,7 @@ public class CU09ConfirmarClaveOlvidada {
     }
 
     /** Un solo texto: no distingue errado, vencido, usado ni un pedido que nunca existio. */
-    static ErrorDeNegocio codigoInvalido() {
+    public static ErrorDeNegocio codigoInvalido() {
         return new ErrorDeNegocio(
                 CodigoError.de(9, 4), "Ese codigo no es correcto o ya no sirve. Revisalo o pedi uno nuevo.");
     }

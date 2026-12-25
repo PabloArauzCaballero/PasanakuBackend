@@ -317,6 +317,10 @@ Entonces queda en su bandeja
 Dada una persona que cambió su clave con la sesión abierta
 Cuando notificaciones recibe el aviso
 Entonces su bandeja dice que la cambió con la contraseña anterior
+
+Dada una persona a la que le están por devolver la cuenta a otro correo
+Cuando notificaciones recibe el aviso
+Entonces sale por todos sus canales con la fecha en que se habilita
 ```
 
 ## Ver también

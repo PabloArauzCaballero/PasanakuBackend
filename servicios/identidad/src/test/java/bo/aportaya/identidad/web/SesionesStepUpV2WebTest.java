@@ -133,7 +133,7 @@ class SesionesStepUpV2WebTest {
     }
 
     @Test
-    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 25 actos")
+    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 27 actos")
     void participanteNoPideNingunActo() throws Exception {
         String[] entregas = {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"};
         String[] nucleo = {"APROBAR_RETIRO", "RECHAZAR_RETIRO"};
@@ -150,7 +150,7 @@ class SesionesStepUpV2WebTest {
             n += participante("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-identidad\",\"acto\":\"" + acto.name()
                     + "\"" + recurso + "}");
         }
-        assertThat(n).isEqualTo(25);
+        assertThat(n).isEqualTo(27);
         verifyNoInteractions(cu04StepUp);
     }
 

@@ -79,8 +79,12 @@ public class ConsumidorDeAvisosDeAccesoKafka {
                     texto(carga, "accion"),
                     UUID.fromString(texto(carga, "afectadoId")),
                     destinatarios,
-                    correlacion);
-        } catch (JsonProcessingException | IllegalArgumentException ilegible) {
+                    correlacion,
+                    carga.hasNonNull("habilitadaDesde")
+                            ? java.time.OffsetDateTime.parse(
+                                    carga.get("habilitadaDesde").asText())
+                            : null);
+        } catch (JsonProcessingException | IllegalArgumentException | java.time.DateTimeException ilegible) {
             throw new IllegalArgumentException(
                     "El aviso de acceso no se puede leer: " + ilegible.getMessage(), ilegible);
         }

@@ -54,6 +54,15 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    el alta y **no alcanza solo**: el código sale únicamente si se pide desde un teléfono donde esa persona ya había
    ingresado. Desde otro corresponde la vía asistida (4b). La respuesta del pedido es la misma exista o no la cuenta; un código errado, vencido, usado o inexistente da un
    solo rechazo (`TOKEN_INVALIDO`); una clave que no cumple la política no gasta el código.
+   **4b · Vía asistida.** Quien cambió de teléfono, reinstaló la app o perdió el correo pide su cuenta sin haber ingresado:
+   confirma un **correo nuevo** con un código, manda su documento por los dos lados y su cara, y queda en
+   `recuperacion_asistida`. Una persona del equipo con `RECUPERACION_PERSONA_VERIFICAR` compara las fotos con el
+   expediente de identidad; **otra**, con `RECUPERACION_PERSONA_APROBAR`, aprueba. Las dos firman con su segundo factor y
+   ninguna puede ser la dueña (`R-SEG-30`). Al aprobar empieza una espera de 24 horas y la dueña recibe el aviso por todos
+   sus canales de siempre: con su sesión lo frena (`POST /cuenta/recuperacion-asistida/freno`). Cumplida la espera, el
+   código sale al correo nuevo y se confirma como en el paso 4; en esa misma transacción el correo nuevo pasa a ser el de
+   la cuenta y los teléfonos de antes dejan de ser conocidos. Después rige la espera para sacar plata. El recorrido es el
+   mismo exista o no la cuenta: el pedido se guarda sin persona, el equipo no lo ve y vence solo a los siete días.
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de
    cobro. Recuperar el acceso y vaciar la billetera en el mismo minuto es el patrón
@@ -239,6 +248,10 @@ export const ErroresCU09 = {
   SOLICITUD_NO_ENCONTRADA:         'AP-CU09-11',
   SOLICITUD_NO_DECIDIBLE:          'AP-CU09-12',
   CUENTA_EN_ESPERA:                'AP-CU09-14',
+  PEDIDO_DE_RECUPERACION_INVALIDO: 'AP-CU09-15',
+  FOTOS_INCOMPLETAS:               'AP-CU09-16',
+  VERIFICO_Y_APRUEBA_LA_MISMA_PERSONA: 'AP-CU09-17',
+  CORREO_DE_OTRA_CUENTA:           'AP-CU09-18',
 } as const
 ```
 
@@ -256,6 +269,10 @@ export const ErroresCU09 = {
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
 | `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible; `detalle.habilitadoDesde` dice desde cuándo |
+| `PEDIDO_DE_RECUPERACION_INVALIDO` | La credencial no es de ese pedido, el pedido no existe, o el paso no corresponde (falta una firma, no terminó la espera o la dueña lo frenó). Un solo texto para todo |
+| `FOTOS_INCOMPLETAS` | Se manda a revisión sin el documento por los dos lados y la cara |
+| `VERIFICO_Y_APRUEBA_LA_MISMA_PERSONA` | Quien verificó la identidad intenta aprobar el mismo pedido |
+| `CORREO_DE_OTRA_CUENTA` | El correo nuevo ya es de otra cuenta; se pide con otro |
 | `FACTOR_EN_ENFRIAMIENTO` | El operador reenroló su factor y la acción exige `requiere_mfa`; se responde con el tiempo restante |
 
 ## Descomposición atómica
@@ -294,7 +311,7 @@ export const ErroresCU09 = {
 
 ## Restricciones aplicables
 
-`R-SEG-02` · `R-SEG-03` · `R-SEG-07` · `R-SEG-10` · `R-SEG-11` · `R-SEG-16` · `R-BIL-13` · `R-AUD-01` · `R-AUD-04` · `R-CON-05`
+`R-SEG-02` · `R-SEG-03` · `R-SEG-07` · `R-SEG-10` · `R-SEG-11` · `R-SEG-16` · `R-SEG-30` · `R-BIL-13` · `R-AUD-01` · `R-AUD-04` · `R-CON-05`
 
 ## Evidencia que deja
 
@@ -399,6 +416,26 @@ Y los errores anteriores dejan de contar
 Dada una persona para la que alguien pidió un código que nadie usó
 Cuando quiere retirar
 Entonces no hay ninguna espera
+
+Dada una persona que perdió el teléfono y el correo
+Cuando confirma un correo nuevo, manda sus fotos, una persona verifica, otra aprueba y pasa la espera
+Entonces elige su clave con el código del correo nuevo
+Y ese correo queda como el de su cuenta
+
+Dada una cuenta que no existe
+Cuando alguien pide recuperarla y manda las fotos
+Entonces ve lo mismo que con una que existe
+Y el equipo no recibe nada
+
+Dada la persona del equipo que verificó la identidad
+Cuando intenta aprobar el mismo pedido
+Entonces se rechaza con VERIFICO_Y_APRUEBA_LA_MISMA_PERSONA
+Y la base también lo rechaza
+
+Dada una dueña que recibió el aviso de una recuperación que no pidió
+Cuando la frena desde su cuenta
+Entonces el código ya emitido no sirve
+Y su clave y su correo no cambian
 
 Dada una persona con su correo confirmado que olvidó la clave
 Cuando pide el código con su celular

@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.8.0   # 2.8.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4-§5, la persona recupera su clave con un codigo a su correo verificado); abrirDesafioDeStepUp y el enrolamiento o rotacion del TOTP pueden responder AP-CU09-14 (espera tras recuperar). 2.7.0 reservada a #1006. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.9.0   # 2.9.0 = E17 (aditivo): recuperacion con revision de identidad y dos personas (CU-09 §4b). 2.8.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4-§5, la persona recupera su clave con un codigo a su correo verificado); abrirDesafioDeStepUp y el enrolamiento o rotacion del TOTP pueden responder AP-CU09-14 (espera tras recuperar). 2.7.0 reservada a #1006. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -235,6 +235,149 @@ paths:
       responses:
         '204': { description: Sesión revocada o ya revocada }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /recuperaciones-asistidas:
+    get:
+      operationId: listarRecuperacionesAsistidas  # CU-09 §4b
+      summary: Bandeja de recuperaciones con revision de identidad
+      description: >-
+        Exige `RECUPERACION_PERSONA_VERIFICAR` o `RECUPERACION_PERSONA_APROBAR`. Solo pedidos que coinciden con una cuenta y
+        ya se mandaron a revision, del mas nuevo al mas viejo. No devuelve telefono ni correos.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: estado, in: query, required: false, schema: { type: string, maxLength: 20 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de pedidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRecuperacionesAsistidas' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ninguno de los dos permisos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /recuperaciones-asistidas/{id}/fotos/{cara}:
+    get:
+      operationId: verFotoDeRecuperacionAsistida  # CU-09 §4b
+      summary: Ver una foto del pedido
+      description: Exige uno de los dos permisos. Cada lectura queda en el rastro de accesos.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cara, in: path, required: true, schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE] } }
+      responses:
+        '200':
+          description: La foto
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /recuperaciones-asistidas/{id}/verificacion:
+    post:
+      operationId: verificarRecuperacionAsistida
+      summary: Primera firma - la persona de las fotos es la duena
+      description: >-
+        Exige `RECUPERACION_PERSONA_VERIFICAR` y segundo factor. Comparar con el expediente de identidad.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: El expediente actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionAsistida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-09 · AP-CU09-09 AUTOAPROBACION · AP-CU09-11 · AP-CU09-12 · AP-CU09-18 CORREO_DE_OTRA_CUENTA
+
+  /recuperaciones-asistidas/{id}/aprobacion:
+    post:
+      operationId: aprobarRecuperacionAsistida
+      summary: Segunda firma - la da OTRA persona y empieza la espera
+      description: >-
+        Exige `RECUPERACION_PERSONA_APROBAR` y segundo factor. Avisa a la duena por todos sus canales de siempre.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: El expediente actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionAsistida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-09 · AP-CU09-09 · AP-CU09-11 · AP-CU09-12 · AP-CU09-17 MISMA_PERSONA · AP-CU09-18
+
+  /recuperaciones-asistidas/{id}/rechazo:
+    post:
+      operationId: rechazarRecuperacionAsistida
+      summary: Rechazar el pedido
+      description: >-
+        Exige cualquiera de los dos permisos.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: El expediente actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionAsistida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-09 · AP-CU09-11 · AP-CU09-12
 
   /sesion/factores/totp:
     post:
@@ -499,6 +642,193 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaConfirmacionDeClaveOlvidada' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA · AP-CU09-04 TOKEN_INVALIDO
+
+  /cuenta/recuperacion-asistida:
+    post:
+      operationId: pedirRecuperacionAsistida  # CU-09 §4b
+      summary: Pedir la cuenta cuando se perdio el telefono o el correo (sin sesion)
+      description: >-
+        Publica. Exactamente uno de `telefonoE164` o `correo` dice que cuenta es; `correoNuevo` es donde va a llegar todo.
+        Manda un codigo a `correoNuevo` y responde 202 con el MISMO cuerpo exista o no la cuenta, y se haya o no llegado al
+        tope. `pedidoId` lo genera el cliente: repetirlo no manda otro codigo.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeRecuperacionAsistida' }
+      responses:
+        '202':
+          description: Pedido recibido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaPedidoDeClaveOlvidada' }
+
+  /cuenta/recuperacion-asistida/{id}/correo:
+    post:
+      operationId: confirmarCorreoDeRecuperacion  # CU-09 §4b
+      summary: Confirmar el correo nuevo y recibir la credencial del pedido
+      description: >-
+        Publica por codigo. La credencial devuelta es lo unico que permite mandar las fotos y seguir el pedido; no abre
+        sesion ni sirve para nada mas. Un codigo errado, vencido o de un pedido que no existe responde el mismo AP-CU09-04.
+      security: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCodigoDeRecuperacion' }
+      responses:
+        '200':
+          description: Correo confirmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCredencialDeRecuperacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-04 TOKEN_INVALIDO
+
+  /cuenta/recuperacion-asistida/{id}/fotos:
+    post:
+      operationId: subirFotoDeRecuperacion    # CU-09 §4b
+      summary: Mandar una foto (documento por los dos lados, o la cara)
+      description: >-
+        Publica por credencial. El tipo se decide por los primeros bytes: JPEG o PNG. Repetir una cara deja la ultima. La
+        foto va al almacen privado; solo la ve quien revisa la identidad.
+      security: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Credencial-De-Recuperacion
+          in: header
+          required: true
+          description: La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido.
+          schema: { type: string, minLength: 64, maxLength: 64, pattern: '^[0-9a-f]+$' }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [cara, archivo]
+              properties:
+                cara: { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
+                archivo: { type: string, format: binary }
+      responses:
+        '200':
+          description: En que esta el pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeRecuperacionAsistida' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-15 PEDIDO_INVALIDO (credencial que no es, pedido que no existe o que ya no admite fotos)
+
+  /cuenta/recuperacion-asistida/{id}/envio:
+    post:
+      operationId: enviarRecuperacionAsistida # CU-09 §4b
+      summary: Mandar el pedido a revision, con las tres fotos
+      description: Publica por credencial. Repetirlo responde lo mismo.
+      security: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Credencial-De-Recuperacion
+          in: header
+          required: true
+          description: La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido.
+          schema: { type: string, minLength: 64, maxLength: 64, pattern: '^[0-9a-f]+$' }
+      responses:
+        '200':
+          description: En que esta el pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeRecuperacionAsistida' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-15 PEDIDO_INVALIDO · AP-CU09-16 FOTOS_INCOMPLETAS
+
+  /cuenta/recuperacion-asistida/{id}:
+    get:
+      operationId: consultarRecuperacionAsistida  # CU-09 §4b
+      summary: En que esta el pedido
+      description: >-
+        Publica por credencial. Un pedido para una cuenta que no existe se ve igual que uno en revision, hasta que vence.
+      security: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Credencial-De-Recuperacion
+          in: header
+          required: true
+          description: La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido.
+          schema: { type: string, minLength: 64, maxLength: 64, pattern: '^[0-9a-f]+$' }
+      responses:
+        '200':
+          description: En que esta el pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeRecuperacionAsistida' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-15 PEDIDO_INVALIDO
+
+  /cuenta/recuperacion-asistida/{id}/codigo:
+    post:
+      operationId: pedirCodigoDeRecuperacionAsistida  # CU-09 §4b
+      summary: Con la espera cumplida, recibir en el correo nuevo el codigo para elegir la clave
+      description: >-
+        Publica por credencial. El codigo se presenta en `confirmarClaveOlvidada` con el `pedidoId` que devuelve esta
+        operacion. Recien ahi cambian la clave y el correo de la cuenta. Uno nuevo invalida el anterior.
+      security: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Credencial-De-Recuperacion
+          in: header
+          required: true
+          description: La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido.
+          schema: { type: string, minLength: 64, maxLength: 64, pattern: '^[0-9a-f]+$' }
+      responses:
+        '200':
+          description: Codigo pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCodigoDeRecuperacionAsistida' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-15 PEDIDO_INVALIDO (tambien si no esta aprobado, la espera no se cumplio o la duena lo freno)
+
+  /cuenta/recuperacion-asistida/en-espera:
+    get:
+      operationId: consultarRecuperacionEnEspera  # CU-09 §4b
+      summary: Si alguien esta recuperando MI cuenta con otro correo, y desde cuando podria entrar
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      responses:
+        '200':
+          description: La que esta por habilitarse; sin `habilitadaDesde` si no hay ninguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionEnEspera' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /cuenta/recuperacion-asistida/freno:
+    post:
+      operationId: frenarRecuperacionAsistida # CU-09 §4b
+      summary: No fui yo - frenar la recuperacion de mi cuenta
+      description: >-
+        Con la sesion de la duena. Frena todo pedido vivo sobre SU cuenta e invalida el codigo que hubiera salido.
+        Repetirlo responde lo mismo con cero.
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      responses:
+        '200':
+          description: Cuantas se frenaron
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFrenoDeRecuperacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
 
   /cuenta/recuperaciones:
     post:
@@ -2357,6 +2687,97 @@ components:
         telefonoE164:      { type: string, pattern: '^\+591\d{8}$' }
         correo:            { type: string, format: email, maxLength: 150 }
         huellaDispositivo: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$' }
+    EntradaPedidoDeRecuperacionAsistida:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, correoNuevo]
+      example:
+        pedidoId: 0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e11
+        telefonoE164: '+59178123456'
+        correoNuevo: alguien@ejemplo.test
+      properties:
+        pedidoId:     { type: string, format: uuid, description: 'Aleatorio, del cliente.' }
+        telefonoE164: { type: string, pattern: '^\+591\d{8}$' }
+        correo:       { type: string, format: email, maxLength: 150 }
+        correoNuevo:  { type: string, format: email, maxLength: 150 }
+    EntradaCodigoDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [codigo]
+      properties:
+        codigo: { type: string, pattern: '^\d{8}$', writeOnly: true }
+    SalidaCredencialDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [credencial]
+      properties:
+        credencial: { type: string, minLength: 64, maxLength: 64 }
+    EstadoDeRecuperacionAsistida:
+      type: object
+      additionalProperties: false
+      required: [estado, fotos]
+      properties:
+        estado:
+          type: string
+          enum: [FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA, RECHAZADA, FRENADA, COMPLETADA, VENCIDA]
+        fotos:
+          type: array
+          maxItems: 3
+          description: Las caras ya recibidas
+          items: { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
+        habilitadaDesde: { type: string, format: date-time, nullable: true }
+    SalidaCodigoDeRecuperacionAsistida:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, vigenciaSegundos, esperaParaReenviarSegundos]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        vigenciaSegundos: { type: integer, minimum: 1 }
+        esperaParaReenviarSegundos: { type: integer, minimum: 0 }
+    RecuperacionEnEspera:
+      type: object
+      additionalProperties: false
+      properties:
+        habilitadaDesde: { type: string, format: date-time, nullable: true }
+    SalidaFrenoDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [frenadas]
+      properties:
+        frenadas: { type: integer, minimum: 0 }
+    RecuperacionAsistida:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, nombres, apellidos, estado, enviadaEn, correoNuevoDeOtraCuenta]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        nombres: { type: string, maxLength: 80 }
+        apellidos: { type: string, maxLength: 80 }
+        estado: { type: string, enum: [EN_REVISION, VERIFICADA, APROBADA, RECHAZADA, FRENADA, EMITIDA, COMPLETADA, VENCIDA] }
+        enviadaEn: { type: string, format: date-time }
+        correoNuevoDeOtraCuenta: { type: boolean, description: 'El correo nuevo ya es de otra cuenta; asi no se puede aprobar.' }
+        verificadaPor: { type: string, format: uuid, nullable: true }
+        verificadaEn: { type: string, format: date-time, nullable: true }
+        motivoVerificacion: { type: string, maxLength: 200, nullable: true }
+        aprobadaPor: { type: string, format: uuid, nullable: true }
+        aprobadaEn: { type: string, format: date-time, nullable: true }
+        motivoAprobacion: { type: string, maxLength: 200, nullable: true }
+        rechazadaPor: { type: string, format: uuid, nullable: true }
+        rechazadaEn: { type: string, format: date-time, nullable: true }
+        motivoRechazo: { type: string, maxLength: 200, nullable: true }
+        esperaHasta: { type: string, format: date-time, nullable: true }
+    SalidaRecuperacionesAsistidas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RecuperacionAsistida' }
+        siguienteAntesDe: { type: string, format: date-time, nullable: true }
+        siguienteAntesDeId: { type: string, format: uuid, nullable: true }
     SalidaPedidoDeClaveOlvidada:
       type: object
       additionalProperties: false
@@ -2665,6 +3086,8 @@ components:
             - ROTAR_CUENTA_DE_SERVICIO
             - REVOCAR_CUENTA_DE_SERVICIO
             - APROBAR_RECUPERACION
+            - VERIFICAR_RECUPERACION_DE_PERSONA
+            - APROBAR_RECUPERACION_DE_PERSONA
             - REVELAR_DATO_DE_PARTICIPANTE
             - DECIDIR_MEDIDA
             - RESOLVER_MEDIDA

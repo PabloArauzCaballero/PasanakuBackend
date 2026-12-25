@@ -147,5 +147,14 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09RecuperarConAyuda recuperarConAyuda;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida frenarRecuperacion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09DecidirRecuperacionAsistida decidirRecuperacion;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
 }

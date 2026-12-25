@@ -54,6 +54,11 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
     }
 
     @Override
+    public void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
+        enviar(destino, codigo, vigencia, PlantillaCorreoDeVerificacion.Motivo.CORREO_NUEVO);
+    }
+
+    @Override
     public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         enviarHtml(
                 destino,
