@@ -158,6 +158,9 @@ DE_DESARROLLO = {
     "CUMPLIMIENTO_SERVICIO_TELEFONO": "",
     "CUMPLIMIENTO_SERVICIO_CLAVE": "",
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
+    # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
+    "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
+    "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
     "ERP_SERVICIO_TELEFONO": "",
     "ERP_SERVICIO_CLAVE": "",
     "ERP_SERVICIO_TOTP_SEMILLA": "",
@@ -202,9 +205,12 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_HABILITADOS": "false",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
+    # Hasta que el portal pida el codigo con `ligadura`; con eso en dev, a true.
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "false",
     # nucleo-financiero · desarrollo: «simular desembolso» encendido (perfil local). El QR de negocio de prueba necesita un socio
     # ACTIVO: el de 61_dev/28-socios-demo.sql.
     "RETIRO_DESEMBOLSO_MODO": "prueba",
+    "RETIROS_CUPO_PONER_AL_DIA": "false",
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
@@ -279,6 +285,9 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
+    # identidad · ingresos a la vez: menos que sus conexiones, y 64 MiB cada uno fuera de Java.
+    "IDENTIDAD_INGRESOS_A_LA_VEZ": "4",
+    "IDENTIDAD_INGRESOS_DE_SERVICIOS": "1",
     # identidad · L4: el backoffice de desarrollo (apps/backoffice, puerto 4200; el perfil local admite localhost).
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
@@ -286,6 +295,11 @@ DE_DESARROLLO = {
     "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
     "NOTIFICACIONES_CORREO_RESERVADO": "200",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "false",
+    "NOTIFICACIONES_CONSULTAS_HABILITADO": "false",
+    "NOTIFICACIONES_SERVICIO_TELEFONO": "",
+    "NOTIFICACIONES_SERVICIO_CLAVE": "",
+    "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -302,6 +316,8 @@ DE_DESARROLLO = {
     # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "true",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "true",
     "EXIGIR_CUENTA_DE_SERVICIO": "false",
     # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
     # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
@@ -450,6 +466,10 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · ingresos a la vez: menos que sus conexiones (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE) y 64 MiB cada uno
+    # fuera de Java. Si no entran, identidad no arranca y lo dice.
+    "IDENTIDAD_INGRESOS_A_LA_VEZ": "${IDENTIDAD_INGRESOS_A_LA_VEZ:-4}",
+    "IDENTIDAD_INGRESOS_DE_SERVICIOS": "${IDENTIDAD_INGRESOS_DE_SERVICIOS:-1}",
     # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
     # pide siempre): vacia o en localhost, identidad no arranca (EmisorDeInvitaciones, regla 90.3.4).
     "URL_BACKOFFICE": "${URL_BACKOFFICE}",
@@ -461,6 +481,13 @@ DE_ENTORNO = {
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
+    # CU-181 (ADR-086): los avisos comerciales al telefono nacen apagados; los enciende Operacion.
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "${NOTIFICACIONES_CAMPANAS_HABILITADO:-false}",
+    # Con la cuenta SERVICIO_NOTIFICACIONES le pregunta a identidad quienes lo permiten hoy. Sin ella no sale ninguna.
+    "NOTIFICACIONES_CONSULTAS_HABILITADO": "${NOTIFICACIONES_CONSULTAS_HABILITADO:-false}",
+    "NOTIFICACIONES_SERVICIO_TELEFONO": "${NOTIFICACIONES_SERVICIO_TELEFONO:-}",
+    "NOTIFICACIONES_SERVICIO_CLAVE": "${NOTIFICACIONES_SERVICIO_CLAVE:-}",
+    "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:-}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
@@ -515,6 +542,9 @@ DE_ENTORNO = {
     "CUMPLIMIENTO_SERVICIO_TELEFONO": "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}",
     "CUMPLIMIENTO_SERVICIO_CLAVE": "${CUMPLIMIENTO_SERVICIO_CLAVE:-}",
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}",
+    # CU-114: apagado hasta que Contabilidad diga el plazo de vencimiento. Encendido sin plazo, erp no arranca.
+    "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}",
+    "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}",
     "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
     "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
     "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",
@@ -567,10 +597,14 @@ DE_ENTORNO = {
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
+    # CONVIVENCIA TRANSITORIA (condicion 108): el portal todavia pide el codigo del retiro sin importe ni destino. Con el portal
+    # nuevo se pone en true. En produccion hay que ponerlo en true: con false no arranca (GuardiaDeSimulaciones).
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "${SOCIOS_RETIRO_EXIGIR_LIGADO:-false}",
     # nucleo-financiero · simulaciones de dinero (E1): APAGADAS por omision, este archivo lo comparten TEST y produccion. TEST
     # las enciende en Coolify con RETIRO_DESEMBOLSO_MODO=prueba y el id de un socio ACTIVO en QR_NEGOCIO_DE_PRUEBA_SOCIO.
     # Fuera de los perfiles local/test, con cualquiera de las dos el servicio no arranca (GuardiaDeSimulaciones).
     "RETIRO_DESEMBOLSO_MODO": "${RETIRO_DESEMBOLSO_MODO:-proveedor}",
+    "RETIROS_CUPO_PONER_AL_DIA": "${RETIROS_CUPO_PONER_AL_DIA:-false}",
     # 3.0.0 · CONVIVENCIA TRANSITORIA: el segundo factor de transferir y comprar es obligatorio y el servicio lo exige por omision.
     # Aca se apaga a proposito para que TEST siga transfiriendo y comprando mientras la app (E2) y publicidad (E3) no manden la
     # evidencia; con las dos en dev se vuelve a encender. pagarQr no tiene interruptor. En produccion hay que ponerlos en true:
@@ -598,7 +632,9 @@ DE_ENTORNO = {
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
-    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:-true}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-true}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
     # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.
@@ -1126,6 +1162,12 @@ def recursos_de(servicio):
     return f"{int(cpu.group(1)) / 1000:.3f}".rstrip("0").rstrip("."), f"{memoria.group(1)}m"
 
 
+def tope_de_java(servicio):
+    """El porcentaje de la memoria que puede tomar Java, si el descriptor lo baja. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
+    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8"), re.M)
+    return f"-XX:MaxRAMPercentage={hallado.group(1)}" if hallado else None
+
+
 # Arranque en OLAS de a cuatro, no los catorce a la vez. Arrancar una JVM de Spring es
 # CPU pura durante un par de minutos, y catorce juntas llevaron la carga de la máquina a
 # 73 —una máquina que además sostiene otro proyecto—. En olas, cada una espera a que la
@@ -1249,6 +1291,8 @@ def main():
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
             lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"0\"")
+            if tope_de_java(servicio):
+                lineas.append(f"      JDK_JAVA_OPTIONS: \"{tope_de_java(servicio)}\"")
             cpus, memoria = recursos_de(servicio)
             bloques.append(BLOQUE_DESPLEGADO.format(
                 nombre=servicio, ambiente="\n".join(lineas), dependencias=dependencias_de(servicio, servicios),

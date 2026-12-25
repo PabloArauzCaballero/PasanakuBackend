@@ -254,7 +254,8 @@ public class ExpedienteRepositorio {
                 DSL.field("dias_mora_al_detectar", Short.class),
                 DSL.field("numero_reincidencia", Short.class),
                 DSL.field("notificado_en", OffsetDateTime.class),
-                DSL.field("fecha_limite_subsanacion", OffsetDateTime.class));
+                DSL.field("fecha_limite_subsanacion", OffsetDateTime.class),
+                DSL.field("detectado_en", OffsetDateTime.class));
     }
 
     Expediente aExpediente(org.jooq.Record f) {
@@ -273,7 +274,8 @@ public class ExpedienteRepositorio {
                 f.get("dias_mora_al_detectar", Short.class),
                 f.get("numero_reincidencia", Short.class),
                 f.get("notificado_en", OffsetDateTime.class),
-                f.get("fecha_limite_subsanacion", OffsetDateTime.class));
+                f.get("fecha_limite_subsanacion", OffsetDateTime.class),
+                f.get("detectado_en", OffsetDateTime.class));
     }
 
     public record Expediente(
@@ -292,5 +294,6 @@ public class ExpedienteRepositorio {
             int diasMoraAlDetectar,
             int numeroReincidencia,
             OffsetDateTime notificadoEn,
-            OffsetDateTime fechaLimiteSubsanacion) {}
+            OffsetDateTime fechaLimiteSubsanacion,
+            OffsetDateTime detectadoEn) {}
 }

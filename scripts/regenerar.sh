@@ -24,7 +24,8 @@ trap 'rm -f "$salida" "$antes" "$despues"' EXIT
 
 # Huella de cada archivo tocado o nuevo: asi se distingue lo que cambio esta corrida de lo que ya estaba editado.
 foto() {
-  git status --porcelain --untracked-files=all --no-renames | cut -c4- | while IFS= read -r archivo; do
+  # quotePath=false: si no, git escribe entre comillas las rutas con acentos y no se encontraria el archivo.
+  git -c core.quotePath=false status --porcelain --untracked-files=all --no-renames | cut -c4- | while IFS= read -r archivo; do
     if [ -f "$archivo" ]; then echo "$(git hash-object -- "$archivo") $archivo"; else echo "borrado $archivo"; fi
   done | sort
 }

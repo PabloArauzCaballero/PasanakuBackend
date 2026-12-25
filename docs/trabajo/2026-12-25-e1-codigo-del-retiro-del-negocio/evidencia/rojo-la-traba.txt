@@ -1,0 +1,17 @@
+$ sin el arreglo: ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU149RetiroConfirmado*" --tests "*CU11RetiroSimultaneo*"
+CU11RetiroSimultaneoTest > concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba > repetition 1 of 5 FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-BD-05","mensaje":"Otra operacion cambio estos datos al mismo tiempo. Volve a intentar.","trazaId":"e0966938-bdda-4088-bda2-3c3fb741b09a"}] 
+CU11RetiroSimultaneoTest > concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba > repetition 2 of 5 FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-BD-05","mensaje":"Otra operacion cambio estos datos al mismo tiempo. Volve a intentar.","trazaId":"0e41f28a-7366-4d2f-a0c2-faf9c4c5a777"}] 
+CU11RetiroSimultaneoTest > concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba > repetition 3 of 5 FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-BD-05","mensaje":"Otra operacion cambio estos datos al mismo tiempo. Volve a intentar.","trazaId":"3ed53878-85ed-4517-9296-ba78811675f1"}] 
+CU11RetiroSimultaneoTest > concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba > repetition 4 of 5 FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-BD-05","mensaje":"Otra operacion cambio estos datos al mismo tiempo. Volve a intentar.","trazaId":"370ede91-7841-443a-9f71-97be62c33c84"}] 
+CU11RetiroSimultaneoTest > concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba > repetition 5 of 5 FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-BD-05","mensaje":"Otra operacion cambio estos datos al mismo tiempo. Volve a intentar.","trazaId":"9b5b5ffb-f421-42bf-95f9-447cf042e5b0"}] 
+CU149RetiroConfirmadoTest > concurrencia: envíos de la misma clave a la vez, unos con el código bueno y otros sin él: una orden, y ninguno se traba FAILED
+    java.util.concurrent.CompletionException: org.jooq.exception.DataAccessException: SQL [select id, usuario_id, moneda, estado, nivel_debida_diligencia, permite_saldo_negativo, version from "nucleo_financiero"."cuenta_billetera" where id = cast(? as uuid) fo
+        org.jooq.exception.DataAccessException: SQL [select id, usuario_id, moneda, estado, nivel_debida_diligencia, permite_saldo_negativo, version from "nucleo_financiero"."cuenta_billetera" where id = cast(? as uuid) for update]; ERROR: deadlock detected
+            org.postgresql.util.PSQLException: ERROR: deadlock detected
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+20 tests completed, 6 failed

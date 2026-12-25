@@ -1,0 +1,102 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "proponerPoliticaDeCampanas",
+  "metodo": "post",
+  "ruta": "/campanas-push/politica/propuestas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "04:24",
+        "descansoHasta": "04:24",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": true,
+        "propuesta": {
+          "id": "289c55ca-cd05-4896-8599-bd5cf5a23e60",
+          "descansoDesde": "04:24",
+          "descansoHasta": "04:24",
+          "maximoEnvios": 1,
+          "ventanaDias": 1,
+          "esPropia": true,
+          "propuestaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "00:00",
+        "descansoHasta": "00:00",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": false,
+        "propuesta": {
+          "id": "289c55ca-cd05-4896-8599-bd5cf5a23e60",
+          "descansoDesde": "00:00",
+          "descansoHasta": "00:00",
+          "maximoEnvios": 1,
+          "ventanaDias": 1,
+          "esPropia": false,
+          "propuestaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "descansoDesde": "04:24",
+        "descansoHasta": "04:24",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": true,
+        "propuesta": {
+          "id": "289c55ca-cd05-4896-8599-bd5cf5a23e60",
+          "descansoDesde": "04:24",
+          "descansoHasta": "04:24",
+          "maximoEnvios": 1,
+          "ventanaDias": 1,
+          "esPropia": true,
+          "propuestaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "descansoDesde": "04:24",
+        "descansoHasta": "04:24",
+        "maximoEnvios": 1,
+        "ventanaDias": 1,
+        "provisoria": true,
+        "propuesta": {
+          "id": "289c55ca-cd05-4896-8599-bd5cf5a23e60",
+          "descansoDesde": "04:24",
+          "descansoHasta": "04:24",
+          "maximoEnvios": 1,
+          "ventanaDias": 1,
+          "esPropia": true,
+          "propuestaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 409,
+      "cuerpo": {
+        "codigo": "AP-CU181-03",
+        "mensaje": "Ya hay un cambio",
+        "detalle": {},
+        "trazaId": "traza-proponerPoliticaDeCampanas-rechazo"
+      }
+    }
+  }
+}

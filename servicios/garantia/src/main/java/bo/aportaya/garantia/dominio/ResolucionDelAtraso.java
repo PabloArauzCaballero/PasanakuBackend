@@ -1,6 +1,5 @@
 package bo.aportaya.garantia.dominio;
 
-import java.time.Duration;
 import java.time.OffsetDateTime;
 
 /**
@@ -18,8 +17,8 @@ public enum ResolucionDelAtraso {
     A_FAVOR_DE_LA_PERSONA,
     CERRADO_CON_ATRASO;
 
-    public static ResolucionDelAtraso de(Firmeza.Hechos h, Duration plazoDeApelacion, OffsetDateTime ahora) {
-        return switch (Firmeza.de(h, plazoDeApelacion, ahora)) {
+    public static ResolucionDelAtraso de(Firmeza.Hechos h, OffsetDateTime ahora) {
+        return switch (Firmeza.de(h, ahora)) {
             case EN_PLAZO_DE_DESCARGO, DESCARGO_SIN_RESOLVER, EN_PLAZO_DE_APELACION, EN_APELACION -> EN_PROCESO;
             case FIRME -> FIRME;
             case TERMINADO ->

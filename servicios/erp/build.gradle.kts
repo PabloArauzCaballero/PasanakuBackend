@@ -37,6 +37,8 @@ dependencies {
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)
+    // CU114FacturaPorKafkaTest arranca un broker real; el motivo, en servicios/notificaciones/build.gradle.kts.
+    testRuntimeOnly("commons-codec:commons-codec")
     testImplementation(libs.spring.boot.jdbc)  // las pruebas de CU cablean la transaccion a mano   // JUnit 5, AssertJ, Testcontainers, ArchUnit
 }
 

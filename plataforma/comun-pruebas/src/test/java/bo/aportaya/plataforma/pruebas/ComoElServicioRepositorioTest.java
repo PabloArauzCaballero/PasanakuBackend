@@ -57,6 +57,16 @@ class ComoElServicioRepositorioTest {
     }
 
     @Test
+    @DisplayName("con el rol rige su search_path: lo de otro servicio, sin calificar, ni siquiera existe")
+    void rigeSuRutaDeEsquemas() {
+        var servicio = new JdbcTemplate(ComoElServicio.conRol("svc_erp"));
+        assertThat(servicio.queryForObject("SHOW search_path", String.class).replace(" ", ""))
+                .isEqualTo("erp,catalogo,comun");
+        assertThatThrownBy(() -> servicio.queryForList("SELECT id FROM usuario LIMIT 1"))
+                .hasStackTraceContaining("does not exist");
+    }
+
+    @Test
     @DisplayName("no se puede pedir un rol que no sea de servicio")
     void soloRolesDeServicio() {
         assertThatThrownBy(() -> ComoElServicio.conRol("pasanaku")).isInstanceOf(IllegalArgumentException.class);

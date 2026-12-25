@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
@@ -148,6 +149,7 @@ public class InvitacionesDeCuenta {
         });
     }
 
+    @ConTurno
     @Transactional
     public Resultado completar(Entrada entrada, Origen origen) {
         OffsetDateTime ahora = ahora();
