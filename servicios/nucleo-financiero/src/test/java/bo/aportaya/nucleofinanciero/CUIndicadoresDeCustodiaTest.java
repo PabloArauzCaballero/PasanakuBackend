@@ -149,6 +149,9 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
                     .as("se deben 999,99 y hay 999,98")
                     .isEqualByComparingTo("-0.01");
             assertThat(valor(c, "DINERO_DE_CLIENTES")).isEqualByComparingTo("999.99");
+            assertThat(valor(c, "COBERTURA_DE_CUSTODIA"))
+                    .as("falta un centavo: no puede decir 1")
+                    .isEqualByComparingTo("0.9999");
             assertThat(valor(c, "NEGATIVO_FONDO")).as("cuál y por cuánto").isEqualByComparingTo("-0.01");
             assertThat(valor(c, "NEGATIVO_PERSONAS")).isEqualByComparingTo("0");
         });
@@ -201,6 +204,27 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
 
             asiento("1892-07-05", "1.1.02", "1.2.02", "105.00", null);
             assertThat(contandoElCamino("1892-07-05")).as("pago el moroso").isEqualByComparingTo("0");
+        });
+    }
+
+    @Test
+    @DisplayName("cuadre: comisiones sin cobrar cuyo ingreso ya se llevó a otra cuenta no tapan un faltante")
+    void loRetenidoNoBajaDeCero() {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            var enEsta = new FixturaDeNucleoFinanciero(dsl);
+            crearSiFalta(enEsta, "1.2.01", "ACTIVO", "DEUDORA");
+            crearSiFalta(enEsta, "4.1.01", "INGRESO", "ACREEDORA");
+            crearSiFalta(enEsta, "3.9.99", "PATRIMONIO", "ACREEDORA");
+            asiento("1892-08-01", "1.1.01", "2.1.01", "1000.00", null);
+            asiento("1892-08-01", "1.2.01", "4.1.01", "100.00", null);
+            asiento("1892-08-02", "4.1.01", "3.9.99", "100.00", null);
+            assertThat(contandoElCamino("1892-08-02")).isEqualByComparingTo("0");
+
+            asiento("1892-08-03", "3.9.99", "1.1.01", "50.00", null);
+            assertThat(contandoElCamino("1892-08-03"))
+                    .as("se deben 1.000 y hay 950")
+                    .isEqualByComparingTo("-50.00");
         });
     }
 
