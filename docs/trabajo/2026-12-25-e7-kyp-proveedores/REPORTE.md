@@ -1,8 +1,8 @@
-> **AVANCE: 27 / 28 — 96.4 %.**
+> **AVANCE: 32 / 36 — 88.9 %.** El alta todavía no termina con una persona verificada de verdad: falta una decisión (D10).
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (incluye la de E3, PR #977)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (sobre #977 de E3, `3b9c6bf41`)
 - Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad e identidad · pantallas `TESTED` con backend
   simulado y capturas miradas. El peldaño del trabajo es el más bajo: **`TESTED`**.
 
@@ -16,7 +16,8 @@
 | H3.S3 | Invitación de un solo uso con segundo factor, reenvío, revocación inmediata, permisos por acción y sucursal | `*CU145*` y recorrido, pasos 8 a 13 | PASS |
 | H3.S4 | Suben documentos y se registra la cuenta bancaria | recorrido, pasos 2 y 5 | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **118 de 118 PASS** |
+| H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **126 de 126 PASS** |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
 ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token deja de entrar), sin sesión (401), escalar los
@@ -30,8 +31,14 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 - Qué falta exactamente: recorrerlo entero solo con teclado y con lector de pantalla; el E2E usa el mouse.
 - Dónde quedó: `apps/backoffice/src/app/rutas/publicidad/socios`, compila y con pruebas en verde.
 
+### H5.S1.M3 — Reporte y PR
+- Qué anda: reporte y evidencia. Qué no anda: el PR no está abierto. Qué falta: que se fusione #977. Dónde quedó: esta rama.
+
 ## Pendiente
-Ninguna.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H5.S3.M7 | BLOQUEADO (`DECISION_REQUIRED`) | El usuario define el nivel de identidad del representante (D10) |
+| H5.S3.M8 | TODO | Que se fusione el PR de T1 con `verificar_rol_real.py` |
 
 ## Evidencia
 - `evidencia/01-reproduccion.txt`, `evidencia/02-recorrido-nuevo.txt`, `evidencia/03-pruebas-y-gates.txt`.
@@ -57,6 +64,10 @@ Este trabajo no genera asientos ni cambia importes: no toca `nucleo-financiero` 
 ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 
 ## No cubierto
+- El alta con una persona verificada por kyc: el recorrido usa una cuenta sintética que ya trae el nivel INTERMEDIO (D10).
+- Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
+  «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
+- Kafka real para el aviso de miembros del chat: publicador y consumidor se probaron cada uno contra PostgreSQL.
 - El correo real: el envío es simulado y el recorrido abre el enlace reemplazando su huella en la base local.
 - Las listas de cumplimiento reales: el stack local usa la fuente de prueba de cumplimiento.
 - Las pantallas contra los servicios reales: los E2E usan backend simulado; los servicios reales se recorrieron por HTTP.
@@ -65,9 +76,10 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Carga y rendimiento.
 
 ## Desvíos del plan
-- Se integró la rama de E3 antes de cerrar, para usar sus sucursales en lugar de un doble. El PR contiene #977.
+- Se integró la rama de E3 dos veces: la segunda, por orden de la orquestadora, partiendo de su commit final.
 - Se tocaron archivos del resto del portal (`nucleo/roles.ts`, `socio-activo.ts`, `guardas.ts` y los botones de productos,
-  ventas, reseñas, sugerencias, perfil y sucursales): el menú decidía por rol fijo y una persona «a medida» no veía nada.
+  ventas, reseñas, sugerencias, perfil y sucursales). En la unión quedó la versión de E3; de esta rama, solo sugerencias y la
+  regla de analítica.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
@@ -84,6 +96,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D4 | Teléfono y nacimiento de una cuenta nueva | Los declara quien invita | Usuario / legal |
 | D5 | Umbral de 20 % y nivel de KYC exigido | Configuración | Cumplimiento |
 | D6 | «Quien carga no aprueba» | Nadie que haya cargado algo del expediente | Usuario |
+| D10 | Nivel de identidad del representante | INTERMEDIO, como antes; kyc solo otorga BASICO | Usuario |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

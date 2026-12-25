@@ -12,3 +12,15 @@ $ sql: aplicar + semillas + dev x2, base vacia        ->  sin errores; segunda s
 $ sql: base de origin/dev con datos, y encima la nueva x2 -> sin errores
 $ prueba_humo.sql en las dos bases                    ->  160 OK (el ERROR R-BIL-01 es deliberado del guion)
 $ verificadores python del CI                         ->  todos con salida 0
+
+--- sobre la union con #977 (daf92d714) ---
+$ ./gradlew :servicios:publicidad:{spotlessCheck,test,webTest,integrationTest} :servicios:conversaciones:spotlessCheck
+BUILD SUCCESSFUL in 4m 20s
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*Miembro*'   -> en verde
+$ ./gradlew :servicios:publicidad:testBarrido :servicios:conversaciones:testBarrido -> salida 0
+$ portal: 157 pruebas; Playwright portal, accesibilidad y teclado 18 de 18; capturas de usuarios, sucursales y sugerencias 10 de 10
+$ backoffice: e2e/socios 15 de 15
+$ sql: base vacia, base de dev y base de #977, cada una con la nueva x2 -> sin errores, 160 OK de humo en las tres
+$ siembra repetida: mismo numero de filas en todas las tablas
+CONCURRENCIA | dos invitaciones, revocada=false -> [A_MEDIDA, AP-CU145-01] queda A_MEDIDA:PRODUCTOS_VER
+CONCURRENCIA | dos invitaciones, revocada=true -> [AP-CU145-01, ADMIN] queda ADMIN:
