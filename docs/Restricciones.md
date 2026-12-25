@@ -4534,6 +4534,10 @@ RETURNS TABLE (cuenta_id UUID, guardado NUMERIC, segun_el_mayor NUMERIC) AS $$
    WHERE c.saldo <> CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
 $$ LANGUAGE sql STABLE;
 
+-- Dice saldos: solo la corre el servicio que lleva el libro, para su control diario.
+REVOKE ALL ON FUNCTION fn_ctb_saldos_distintos() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ctb_saldos_distintos() TO svc_nucleo_financiero;
+
 -- La reparación, cuenta por cuenta y con el dueño de la base. La usa el ensayo de restauración; ningún servicio puede.
 CREATE OR REPLACE FUNCTION fn_ctb_recalcular_saldo(p_cuenta UUID) RETURNS VOID AS $$
 DECLARE v_saldo NUMERIC(16,2); v_naturaleza TEXT;

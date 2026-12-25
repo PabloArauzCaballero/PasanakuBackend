@@ -463,6 +463,8 @@ SELECT CASE WHEN has_column_privilege('svc_nucleo_financiero', 'nucleo_financier
              AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'UPDATE')
              AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'INSERT')
              AND NOT has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_recalcular_saldo(uuid)', 'EXECUTE')
+             AND has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+             AND NOT has_function_privilege('svc_publicidad', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
             THEN 'OK    · R-CTB-22 el servicio no puede escribir el saldo contable'
             ELSE 'FALLA · R-CTB-22 el servicio puede escribir el saldo contable' END;
 SELECT pg_temp.debe_pasar('R-CTB-22 con una diferencia no se cierra el mes', $q$
