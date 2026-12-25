@@ -423,6 +423,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 275 | TEST | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 |
 | 276 | TEST | Un cambio de accesos o de permisos rige enseguida en todas las sesiones | E13, E17, R5, R4 |
 | 277 | TEST | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, E3, R2, T2 |
+| 279 | TEST | Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró | E14, R6, R1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
