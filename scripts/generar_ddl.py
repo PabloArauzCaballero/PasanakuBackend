@@ -95,6 +95,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
     # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
     ("orden_compra", "creada_por"),
+    # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
+    ("cuenta_por_cobrar", "abierta_por"),
+    ("cobro_cuenta_por_cobrar", "registrado_por"),
     ("presupuesto", "creado_por"),
     ("partida_presupuestaria", "agregada_por"),
     # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.

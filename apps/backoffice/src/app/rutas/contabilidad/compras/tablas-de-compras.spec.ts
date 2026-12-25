@@ -114,6 +114,13 @@ describe('TablaDeOrdenes · CU-102 sin permiso de compras', () => {
 describe('TablaDeFacturas · CU-103 por cursor', () => {
   let http: HttpTestingController
 
+  it('límite · un gasto que no se sumó a ningún presupuesto se dice en su fila, y sólo en esa', async () => {
+    http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
+    const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura({ sinAsignar: true }), factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-0010' })] } })
+    const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
+    expect(filas.map((x) => x.includes('Gasto sin asignar'))).toEqual([true, false])
+  })
+
   it('aceptado · con CONTABILIDAD_ERP_PAGAR y sin haberla aprobado, ofrece pagar como acción de fila con ícono', async () => {
     http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura()] } })

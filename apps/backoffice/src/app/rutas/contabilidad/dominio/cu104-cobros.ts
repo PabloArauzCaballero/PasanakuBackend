@@ -36,6 +36,10 @@ export type CuentaPorCobrar = {
   saldoPendiente: Importe
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se cobra (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Cierto si esta cuenta de usuario la abrió: su cobro lo registra otra persona (R-CTB-52). Lo resuelve el servidor. */
+  abiertaPorLaSesion?: boolean
+  /** Cierto si no consta quién la abrió: no se cobra hasta que alguien la reconfirme. */
+  sinAutor?: boolean
   /** Falso si este ambiente todavía no registra cobros: lo dice el servidor. */
   cobroHabilitado?: boolean
 }
@@ -57,6 +61,8 @@ export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolea
   if (cuenta.anulacionPendiente) return 'Alguien pidió anular esta cuenta. No se cobra hasta que otra persona responda.'
   if (cuenta.estado === 'INCOBRABLE') return 'Cuenta declarada incobrable: no admite cobros.'
   if (!admiteCobro(cuenta)) return 'La cuenta no tiene saldo pendiente que cobrar.'
+  if (cuenta.sinAutor) return 'No consta quién abrió esta cuenta. Alguien la tiene que reconfirmar en Compras, «Por reconfirmar».'
+  if (cuenta.abiertaPorLaSesion) return 'Quien abrió la cuenta no registra su cobro. Lo tiene que registrar otra persona.'
   return null
 }
 

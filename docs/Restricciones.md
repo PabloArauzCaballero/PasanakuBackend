@@ -4178,6 +4178,8 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-50 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, no cambia más que lo ejecutado | Control interno · segregación | [[CU-101 Presupuestar por centro de costo]] |
+| R-CTB-51 | Una factura gasta sólo del presupuesto de su centro de costo; sin centro, su gasto queda sin asignar | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4574,6 +4576,7 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_autor(p_tipo TEXT, p_id UUID) RETURNS UUID
       WHEN 'ORDEN' THEN (SELECT creada_por FROM erp.orden_compra WHERE id = p_id)
       WHEN 'FACTURA' THEN (SELECT registrada_por FROM erp.factura_proveedor WHERE id = p_id)
       WHEN 'PRESUPUESTO' THEN (SELECT creado_por FROM erp.presupuesto WHERE id = p_id)
+      WHEN 'CUENTA_POR_COBRAR' THEN (SELECT abierta_por FROM erp.cuenta_por_cobrar WHERE id = p_id)
     END,
     (SELECT reconfirmada_por FROM erp.reconfirmacion_de_autor WHERE documento_tipo = p_tipo AND documento_id = p_id))
 $$ LANGUAGE sql STABLE;
@@ -4617,6 +4620,7 @@ BEGIN
     WHEN 'PROVEEDOR' THEN EXISTS (SELECT 1 FROM tercero_comercial WHERE id = NEW.documento_id)
     WHEN 'ORDEN' THEN EXISTS (SELECT 1 FROM orden_compra WHERE id = NEW.documento_id)
     WHEN 'PRESUPUESTO' THEN EXISTS (SELECT 1 FROM presupuesto WHERE id = NEW.documento_id AND estado = 'BORRADOR')
+    WHEN 'CUENTA_POR_COBRAR' THEN EXISTS (SELECT 1 FROM cuenta_por_cobrar WHERE id = NEW.documento_id)
     ELSE EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id) END;
   IF NOT v_existe THEN
     RAISE EXCEPTION 'R-CTB-15: el documento % % no existe', NEW.documento_tipo, NEW.documento_id;
@@ -4626,6 +4630,8 @@ BEGIN
   END IF;
   IF (NEW.documento_tipo = 'ORDEN' AND EXISTS (
         SELECT 1 FROM orden_compra WHERE id = NEW.documento_id AND aprobada_por = NEW.reconfirmada_por))
+     OR (NEW.documento_tipo = 'CUENTA_POR_COBRAR' AND EXISTS (
+        SELECT 1 FROM cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = NEW.documento_id AND registrado_por = NEW.reconfirmada_por))
      OR EXISTS (
         SELECT 1 FROM factura_proveedor f
           LEFT JOIN aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
@@ -4792,6 +4798,57 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_partida_presupuestaria_autor
   BEFORE INSERT OR UPDATE OR DELETE ON partida_presupuestaria
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_partida_con_autor();
+
+-- R-CTB-51 · una factura gasta solo del presupuesto de su centro
+CREATE OR REPLACE FUNCTION fn_ctb_gasto_en_su_centro() RETURNS trigger AS $$
+BEGIN
+  IF NEW.movimiento = 'IMPUTACION' AND NOT EXISTS (
+       SELECT 1 FROM factura_proveedor f
+         JOIN presupuesto b ON b.centro_costo_id = f.centro_costo_id
+         JOIN partida_presupuestaria p ON p.presupuesto_id = b.id
+        WHERE f.id = NEW.factura_proveedor_id AND p.id = NEW.partida_presupuestaria_id) THEN
+    RAISE EXCEPTION 'R-CTB-51: la factura % no gasta de una partida que no es de su centro de costo', NEW.factura_proveedor_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_ejecucion_presupuestaria_centro
+  BEFORE INSERT ON ejecucion_presupuestaria
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_gasto_en_su_centro();
+
+-- R-CTB-52 · quien abre una cuenta por cobrar no registra su cobro
+-- La que abre el sistema por un evento lleva el identificador del proceso: la cobra cualquier persona habilitada.
+CREATE OR REPLACE FUNCTION fn_ctb_cuenta_con_autor() RETURNS trigger AS $$
+BEGIN
+  IF NEW.abierta_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-52: la cuenta por cobrar dice quién la abrió';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cuenta_por_cobrar_autor
+  BEFORE INSERT ON cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cuenta_con_autor();
+
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_cobro() RETURNS trigger AS $$
+DECLARE
+  v_autor UUID := erp.fn_ctb_autor('CUENTA_POR_COBRAR', NEW.cuenta_por_cobrar_id);
+BEGIN
+  IF NEW.registrado_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-52: el cobro dice quién lo registró';
+  END IF;
+  IF v_autor IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-52: no consta quién abrió la cuenta %; antes lo reconfirma otra persona', NEW.cuenta_por_cobrar_id;
+  END IF;
+  IF v_autor = NEW.registrado_por THEN
+    RAISE EXCEPTION 'R-CTB-52: el cobro de la cuenta % lo registra otra persona que quien la abrió', NEW.cuenta_por_cobrar_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cobro_cuenta_por_cobrar_segregacion
+  BEFORE INSERT ON cobro_cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_cobro();
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.

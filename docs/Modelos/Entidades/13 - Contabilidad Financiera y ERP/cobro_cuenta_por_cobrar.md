@@ -7,8 +7,8 @@ tabla: cobro_cuenta_por_cobrar
 clase: CobroCuentaPorCobrar
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 7
-fk_salientes: 2
+columnas: 8
+fk_salientes: 3
 fk_entrantes: 0
 append_only: true
 ---
@@ -28,6 +28,7 @@ append_only: true
 | `fecha_cobro` | TIMESTAMPTZ | — | no | — |
 | `forma_cobro` | VARCHAR(20) | — | no | CK |
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
+| `registrado_por` | UUID | FK | sí | FK, NULL |
 
 ## Claves foráneas salientes
 
@@ -35,10 +36,11 @@ append_only: true
 | --- | --- | :-: | :-: | --- |
 | `asiento_contable_id` | [[asiento_contable]] | ↗ 03 | sí | [[cobro_cuenta_por_cobrar.asiento_contable_id → asiento_contable]] |
 | `cuenta_por_cobrar_id` | [[cuenta_por_cobrar]] | 13 | no | [[cobro_cuenta_por_cobrar.cuenta_por_cobrar_id → cuenta_por_cobrar]] |
+| `registrado_por` | [[usuario]] | ↗ 01 | sí | [[cobro_cuenta_por_cobrar.registrado_por → usuario]] |
 
 ## Entidades vecinas
 
-[[asiento_contable]] · [[cuenta_por_cobrar]]
+[[asiento_contable]] · [[cuenta_por_cobrar]] · [[usuario]]
 
 ## Ver también
 

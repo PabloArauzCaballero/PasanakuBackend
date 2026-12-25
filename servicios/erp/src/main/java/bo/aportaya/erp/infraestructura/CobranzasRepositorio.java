@@ -25,7 +25,8 @@ public class CobranzasRepositorio {
             UUID terceroId,
             BigDecimal monto,
             String moneda,
-            java.time.LocalDate vencimiento) {
+            java.time.LocalDate vencimiento,
+            UUID abiertaPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
@@ -38,6 +39,7 @@ public class CobranzasRepositorio {
                 .set(DSL.field("monto_cobrado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
+                .set(DSL.field("abierta_por", UUID.class), abiertaPor)
                 .execute();
         return id;
     }
@@ -64,7 +66,9 @@ public class CobranzasRepositorio {
                         DSL.field(
                                         "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
                                         Boolean.class)
-                                .as("con_anulacion"))
+                                .as("con_anulacion"),
+                        DSL.field("erp.fn_ctb_autor('CUENTA_POR_COBRAR', id)", UUID.class)
+                                .as("autor"))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOne();
@@ -83,7 +87,8 @@ public class CobranzasRepositorio {
                 cobrado,
                 cuenta.get("moneda", String.class),
                 cuenta.get("estado", String.class),
-                cuenta.get("con_anulacion", Boolean.class)));
+                cuenta.get("con_anulacion", Boolean.class),
+                cuenta.get("autor", UUID.class)));
     }
 
     public UUID cobrar(
@@ -94,7 +99,8 @@ public class CobranzasRepositorio {
             String formaCobro,
             BigDecimal cobradoNuevo,
             BigDecimal montoTotal,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID registradoPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
@@ -104,6 +110,7 @@ public class CobranzasRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("fecha_cobro", OffsetDateTime.class), ahora)
                 .set(DSL.field("forma_cobro", String.class), formaCobro)
+                .set(DSL.field("registrado_por", UUID.class), registradoPor)
                 .execute();
 
         // La cuenta NO se toca: es append-only. Su estado se deriva de la suma de sus
@@ -112,5 +119,11 @@ public class CobranzasRepositorio {
     }
 
     public record Cuenta(
-            UUID id, BigDecimal monto, BigDecimal montoCobrado, String moneda, String estado, boolean conAnulacion) {}
+            UUID id,
+            BigDecimal monto,
+            BigDecimal montoCobrado,
+            String moneda,
+            String estado,
+            boolean conAnulacion,
+            UUID autor) {}
 }

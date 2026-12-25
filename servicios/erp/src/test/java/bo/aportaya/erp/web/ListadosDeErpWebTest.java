@@ -164,24 +164,7 @@ class ListadosDeErpWebTest {
     @DisplayName(
             "200: Tesoreria (CONTABILIDAD_ERP_PAGAR) ve las facturas que paga, con aprobadaPorLaSesion del servidor")
     void facturasParaTesoreria() throws Exception {
-        var fila = new FilasDeErp.Factura(
-                ID,
-                "F-1",
-                OTRO,
-                "Imprenta SRL",
-                Optional.empty(),
-                LocalDate.of(2026, 3, 1),
-                LocalDate.of(2026, 3, 31),
-                "PAGADA_PARCIAL",
-                bob("1000.00"),
-                bob("400.25"),
-                bob("599.75"),
-                false,
-                true,
-                false,
-                true,
-                false,
-                Optional.empty());
+        var fila = FilasDeEnsayo.factura(ID, OTRO);
         when(listados.facturas(any(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.empty(), Optional.empty()));
 
@@ -190,6 +173,7 @@ class ListadosDeErpWebTest {
                 .andExpect(jsonPath("$.items[0].saldoPendiente.monto").value("599.75"))
                 .andExpect(jsonPath("$.items[0].estado").value("PAGADA_PARCIAL"))
                 .andExpect(jsonPath("$.items[0].sinAutor").value(true))
+                .andExpect(jsonPath("$.items[0].sinAsignar").value(true))
                 .andExpect(jsonPath("$.items[0].aprobadaPorLaSesion").value(false))
                 .andExpect(jsonPath("$.items[0].cargadaPorLaSesion").value(true))
                 .andExpect(jsonPath("$.items[0].pedidaPorLaSesion").value(false))
@@ -203,18 +187,7 @@ class ListadosDeErpWebTest {
     @Test
     @DisplayName("200: cuentas por cobrar y activos con su permiso de modulo, y CONTABILIDAD_ERP_REPORTES lee todos")
     void cuentasYActivos() throws Exception {
-        var cuenta = new FilasDeErp.CuentaPorCobrar(
-                ID,
-                "VENTA_SERVICIO",
-                OTRO,
-                Optional.of(OTRO),
-                Optional.of("Cliente SA"),
-                LocalDate.of(2026, 6, 30),
-                "COBRADA_PARCIAL",
-                bob("500.00"),
-                bob("120.40"),
-                bob("379.60"),
-                false);
+        var cuenta = FilasDeEnsayo.cuenta(ID, OTRO);
         var activo = new FilasDeErp.Activo(
                 ID,
                 "INV-1",

@@ -30,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU104CobrarCuenta {
 
+    private static final CodigoError MISMA_PERSONA = CodigoError.de(104, 5);
+
     private final Datos datos;
     private final CobranzasRepositorio cobranzas;
     private final Outbox outbox;
@@ -52,7 +54,8 @@ public class CU104CobrarCuenta {
                     entrada.terceroId(),
                     entrada.monto(),
                     entrada.moneda(),
-                    entrada.vencimiento());
+                    entrada.vencimiento(),
+                    ctx.usuarioId());
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -85,6 +88,15 @@ public class CU104CobrarCuenta {
                         CodigoError.de(104, 3), "Esa cuenta esta dada por incobrable: primero se rehabilita.");
             }
 
+            // AP-CU104-05 · R-CTB-52. Se comprueba aca para explicarlo; quien lo impide es la base.
+            if (cuenta.autor() == null) {
+                throw new ErrorDeNegocio(
+                        MISMA_PERSONA, "No consta quien abrio esta cuenta: antes la reconfirma otra persona.");
+            }
+            if (cuenta.autor().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(MISMA_PERSONA, "El cobro lo registra otra persona que quien abrio la cuenta.");
+            }
+
             BigDecimal cobradoNuevo = cuenta.montoCobrado().add(entrada.monto());
             // AP-CU104-02 · R-CTB-06.
             if (cobradoNuevo.compareTo(cuenta.monto()) > 0) {
@@ -106,7 +118,8 @@ public class CU104CobrarCuenta {
                     entrada.formaCobro(),
                     cobradoNuevo,
                     cuenta.monto(),
-                    ahora);
+                    ahora,
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,

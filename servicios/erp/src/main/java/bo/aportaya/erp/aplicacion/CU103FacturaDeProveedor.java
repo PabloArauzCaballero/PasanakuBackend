@@ -125,8 +125,15 @@ public class CU103FacturaDeProveedor {
             // no puede parar una compra ya hecha.
             boolean imputada = periodo.isPresent()
                     && entrada.cuentaGastoId() != null
+                    && entrada.centroCostoId() != null
                     && presupuestos.imputar(
-                            dsl, id, entrada.cuentaGastoId(), periodo.get().id(), entrada.monto(), entrada.moneda());
+                            dsl,
+                            id,
+                            entrada.centroCostoId(),
+                            entrada.cuentaGastoId(),
+                            periodo.get().id(),
+                            entrada.monto(),
+                            entrada.moneda());
 
             outbox.emitir(
                     dsl,

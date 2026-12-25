@@ -48,6 +48,8 @@ export type FacturaDeProveedor = {
   sinAutor?: boolean
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se aprueba ni se paga (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Cierto si su gasto no se sumó a ningún presupuesto (R-CTB-51). */
+  sinAsignar?: boolean
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
   pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */

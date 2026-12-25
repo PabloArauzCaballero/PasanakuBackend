@@ -532,8 +532,15 @@ $q$);
 -- R-CTB-06 · no se cobra más de lo que se debe
 SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado, abierta_por)
+  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE', gen_random_uuid())
+$q$);
+
+-- R-CTB-52 · una cuenta por cobrar dice quién la abrió
+SELECT pg_temp.debe_fallar('R-CTB-52 cuenta por cobrar sin autor', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
       monto_cobrado, fecha_vencimiento, estado)
-  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE')
+  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
 $q$);
 
 -- R-CTB-07 · una depreciación por activo y período

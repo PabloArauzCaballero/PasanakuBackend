@@ -100,6 +100,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU210-07': 'El documento está anulado o tiene una anulación pedida.',
   'AP-CU210-08': 'Solo se vuelve a cargar una factura que esté anulada.',
   'AP-CU104-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
+  'AP-CU104-05': 'El cobro lo registra otra persona que quien abrió la cuenta. Si no consta quién la abrió, primero hay que reconfirmarla en Compras, «Por reconfirmar».',
   'AP-CU105-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU110-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU111-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

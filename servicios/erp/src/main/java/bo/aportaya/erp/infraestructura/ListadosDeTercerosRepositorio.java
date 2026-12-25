@@ -104,7 +104,8 @@ public class ListadosDeTercerosRepositorio {
                        COALESCE(s.id IN (q.cargo, q.alta), false) AS cargada_por_la_sesion,
                        COALESCE(s.id = q.pidio, false) AS pedida_por_la_sesion,
                        q.cargo IS NULL OR q.alta IS NULL OR (f.orden_compra_id IS NOT NULL AND q.pidio IS NULL) AS sin_autor,
-                       erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente
+                       erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
+                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
                  CROSS JOIN (SELECT ?::uuid AS id) s
@@ -151,20 +152,23 @@ public class ListadosDeTercerosRepositorio {
                         f.get("cargada_por_la_sesion", Boolean.class),
                         f.get("pedida_por_la_sesion", Boolean.class),
                         f.get("sin_autor", Boolean.class),
-                        f.get("anulacion_pendiente", Boolean.class)));
+                        f.get("anulacion_pendiente", Boolean.class),
+                        f.get("sin_asignar", Boolean.class)));
     }
 
     /** Lo cobrado, el saldo y el estado se derivan de {@code cobro_cuenta_por_cobrar}, igual que en CU-104. */
     public List<CuentaPorCobrar> cuentasPorCobrar(
-            DSLContext dsl, List<String> estados, LocalDate antesDe, UUID antesDeId, int limite) {
+            DSLContext dsl, UUID sesion, List<String> estados, LocalDate antesDe, UUID antesDeId, int limite) {
         return dsl.fetch(
                         """
                 SELECT c.id, c.origen_tipo, c.origen_id, c.tercero_comercial_id, t.razon_social,
                        c.fecha_vencimiento, e.estado, c.monto, x.cobrado AS monto_cobrado,
                        c.monto - x.cobrado AS saldo_pendiente, c.moneda,
-                       erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', c.id) AS anulacion_pendiente
+                       erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', c.id) AS anulacion_pendiente,
+                       COALESCE(q.abrio = ?::uuid, false) AS abierta_por_la_sesion, q.abrio IS NULL AS sin_autor
                   FROM erp.cuenta_por_cobrar c
                   LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
+                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
                  CROSS JOIN LATERAL (SELECT COALESCE(sum(k.monto), 0) AS cobrado FROM erp.cobro_cuenta_por_cobrar k
                                       WHERE k.cuenta_por_cobrar_id = c.id) x
                  CROSS JOIN LATERAL (SELECT CASE WHEN erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id) THEN 'ANULADA'
@@ -177,6 +181,7 @@ public class ListadosDeTercerosRepositorio {
                  ORDER BY c.fecha_vencimiento DESC, c.id DESC
                  LIMIT ?
                 """,
+                        sesion,
                         ListadosDeErpRepositorio.arreglo(estados),
                         antesDe,
                         antesDe,
@@ -194,7 +199,9 @@ public class ListadosDeTercerosRepositorio {
                         f.get("monto_cobrado", BigDecimal.class),
                         f.get("saldo_pendiente", BigDecimal.class),
                         ListadosDeErpRepositorio.moneda(f),
-                        f.get("anulacion_pendiente", Boolean.class)));
+                        f.get("anulacion_pendiente", Boolean.class),
+                        f.get("abierta_por_la_sesion", Boolean.class),
+                        f.get("sin_autor", Boolean.class)));
     }
 
     public record Proveedor(
@@ -237,7 +244,8 @@ public class ListadosDeTercerosRepositorio {
             boolean cargadaPorLaSesion,
             boolean pedidaPorLaSesion,
             boolean sinAutor,
-            boolean anulacionPendiente) {}
+            boolean anulacionPendiente,
+            boolean sinAsignar) {}
 
     public record CuentaPorCobrar(
             UUID id,
@@ -251,5 +259,7 @@ public class ListadosDeTercerosRepositorio {
             BigDecimal cobrado,
             BigDecimal saldo,
             String moneda,
-            boolean anulacionPendiente) {}
+            boolean anulacionPendiente,
+            boolean abiertaPorLaSesion,
+            boolean sinAutor) {}
 }

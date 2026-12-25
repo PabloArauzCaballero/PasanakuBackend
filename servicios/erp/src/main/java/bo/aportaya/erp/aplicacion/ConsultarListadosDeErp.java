@@ -178,7 +178,8 @@ public class ConsultarListadosDeErp {
                         f.pedidaPorLaSesion(),
                         f.sinAutor(),
                         f.anulacionPendiente(),
-                        Optional.ofNullable(f.asientoContableId())))
+                        Optional.ofNullable(f.asientoContableId()),
+                        f.sinAsignar()))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }
@@ -190,7 +191,8 @@ public class ConsultarListadosDeErp {
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> terceros.cuentasPorCobrar(dsl, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                        dsl -> terceros.cuentasPorCobrar(
+                                dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(c -> new CuentaPorCobrar(
                         c.id(),
@@ -203,7 +205,9 @@ public class ConsultarListadosDeErp {
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
                         dinero(c.saldo(), c.moneda()),
-                        c.anulacionPendiente()))
+                        c.anulacionPendiente(),
+                        c.abiertaPorLaSesion(),
+                        c.sinAutor()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }

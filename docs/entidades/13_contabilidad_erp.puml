@@ -240,7 +240,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
 
   class ReconfirmacionDeAutor {
     - id: UUID
-    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO>>
+    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO | CUENTA_POR_COBRAR>>
     - documentoId: UUID
     - reconfirmadaPor: UUID
     - reconfirmadaEn: DateTime
@@ -639,6 +639,7 @@ entity "cuenta_por_cobrar" as cxc {
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   fecha_vencimiento : DATE
   estado : VARCHAR(15) <<CK, IDX>>
+  abierta_por : UUID <<NULL>>
 }
 
 entity "cobro_cuenta_por_cobrar" as cobrocxc {
@@ -650,6 +651,7 @@ entity "cobro_cuenta_por_cobrar" as cobrocxc {
   fecha_cobro : TIMESTAMPTZ
   forma_cobro : VARCHAR(20) <<CK>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  # registrado_por : UUID <<FK, NULL>>
 }
 
 entity "categoria_activo_fijo" as catact {

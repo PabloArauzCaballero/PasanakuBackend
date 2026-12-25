@@ -72,6 +72,7 @@
 #   AP-CU104-02  MONTO_MAYOR_AL_SALDO         · el cobro excede lo adeudado
 #   AP-CU104-03  CUENTA_YA_INCOBRABLE         · una cuenta incobrable no se cobra
 #   AP-CU104-04  FILTRO_DE_LISTADO_INVALIDO   · listado de cuentas: cursor a medias o estado desconocido
+#   AP-CU104-05  COBRA_QUIEN_ABRIO            · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes
@@ -1093,7 +1094,7 @@ components:
           items: { $ref: '#/components/schemas/PagoDeFactura' }
     TipoDeDocumento:
       type: string
-      enum: [PROVEEDOR, ORDEN, FACTURA, PRESUPUESTO]
+      enum: [PROVEEDOR, ORDEN, FACTURA, PRESUPUESTO, CUENTA_POR_COBRAR]
     DocumentoSinAutor:
       type: object
       additionalProperties: false
@@ -1280,6 +1281,9 @@ components:
           type: boolean
           description: Cierto si el sujeto del token pidio la orden de esta factura (no puede aprobarla, R-CTB-15).
         asientoContableId: { type: [string, 'null'], format: uuid }
+        sinAsignar:
+          type: boolean
+          description: Cierto si su gasto no se sumo a ningun presupuesto (sin centro, sin cuenta o sin partida, R-CTB-51).
     PaginaDeCuentasPorCobrar:
       type: object
       additionalProperties: false
@@ -1309,6 +1313,12 @@ components:
         anulacionPendiente:
           type: boolean
           description: Cierto si alguien pidio anularla y falta que otra persona responda. No se cobra.
+        abiertaPorLaSesion:
+          type: boolean
+          description: Cierto si el sujeto del token abrio esta cuenta (no registra su cobro, R-CTB-52).
+        sinAutor:
+          type: boolean
+          description: Cierto si no consta quien la abrio. No se cobra hasta que se lo reconfirme (reconfirmarAutor).
     PaginaDeActivos:
       type: object
       additionalProperties: false

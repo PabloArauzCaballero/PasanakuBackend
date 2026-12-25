@@ -152,8 +152,8 @@ class CU210AnularDocumentoTest extends EscenarioDeAnulacion {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.cobro_cuenta_por_cobrar
-                            (cuenta_por_cobrar_id, monto, moneda, fecha_cobro, forma_cobro)
-                        VALUES (?, 10, 'BOB', now(), 'TRANSFERENCIA')
+                            (cuenta_por_cobrar_id, monto, moneda, fecha_cobro, forma_cobro, registrado_por)
+                        VALUES (?, 10, 'BOB', now(), 'TRANSFERENCIA', gen_random_uuid())
                         """,
                         mala))
                 .contains("R-CTB-18");
@@ -206,7 +206,7 @@ class CU210AnularDocumentoTest extends EscenarioDeAnulacion {
     }
 
     private void cobrar(UUID cuenta) {
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuenta, new BigDecimal("10.00"), "TRANSFERENCIA"), pide));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuenta, new BigDecimal("10.00"), "TRANSFERENCIA"), contextoDe(fixtura.usuario())));
     }
 }

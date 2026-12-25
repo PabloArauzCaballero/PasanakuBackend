@@ -11,7 +11,8 @@ import org.jooq.DSLContext;
  */
 public class AutoresRepositorio {
 
-    /** Proveedores que no son solo clientes, ordenes sin cancelar, facturas con saldo y presupuestos en borrador: lo demas ya no espera a nadie. */
+    /** Proveedores que no son solo clientes, ordenes sin cancelar, facturas y cuentas por cobrar con saldo y presupuestos en
+     * borrador: lo demas ya no espera a nadie. */
     public List<DocumentoSinAutor> pendientes(DSLContext dsl, String despuesDe, UUID despuesDeId, int limite) {
         return dsl.fetch(
                         """
@@ -31,7 +32,14 @@ public class AutoresRepositorio {
                         UNION ALL
                         SELECT 'PRESUPUESTO', b.id, b.nombre, NULL, cc.nombre
                           FROM erp.presupuesto b JOIN erp.centro_costo cc ON cc.id = b.centro_costo_id
-                         WHERE b.creado_por IS NULL AND b.estado = 'BORRADOR') d
+                         WHERE b.creado_por IS NULL AND b.estado = 'BORRADOR'
+                        UNION ALL
+                        SELECT 'CUENTA_POR_COBRAR', c.id, NULL, c.tercero_comercial_id, 'Sin cliente registrado'
+                          FROM erp.cuenta_por_cobrar c
+                         WHERE c.abierta_por IS NULL AND c.estado <> 'INCOBRABLE'
+                           AND NOT erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id)
+                           AND c.monto > (SELECT coalesce(sum(h.monto), 0) FROM erp.cobro_cuenta_por_cobrar h
+                                           WHERE h.cuenta_por_cobrar_id = c.id)) d
                   LEFT JOIN erp.tercero_comercial t ON t.id = d.tercero_id
                  WHERE NOT EXISTS (SELECT 1 FROM erp.reconfirmacion_de_autor r
                                     WHERE r.documento_tipo = d.tipo AND r.documento_id = d.id)

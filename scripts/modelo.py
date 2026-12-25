@@ -630,6 +630,7 @@ PARTICIONADAS = {
 # fila existente queda invalida.
 CK_AMPLIADOS = {
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
+    # R-CTB-52: y una cuenta por cobrar.
     "reconfirmacion_de_autor": ["documento_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.

@@ -72,6 +72,7 @@ export const ErroresCU104 = {
   MONTO_MAYOR_AL_SALDO: 'AP-CU104-02',
   CUENTA_YA_INCOBRABLE: 'AP-CU104-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU104-04',
+  COBRA_QUIEN_ABRIO: 'AP-CU104-05',
 } as const
 ```
 
@@ -81,6 +82,7 @@ export const ErroresCU104 = {
 | `MONTO_MAYOR_AL_SALDO` | El cobro excede `saldo_pendiente` |
 | `CUENTA_YA_INCOBRABLE` | Se intenta cobrar una cuenta ya marcada `INCOBRABLE` |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `COBRA_QUIEN_ABRIO` | Registra el cobro quien abrió la cuenta, o no consta quién la abrió y falta reconfirmarla (`R-CTB-52`) |
 
 **Listado del backoffice (carril A).** `GET /erp/cuentas-por-cobrar` (`listarCuentasPorCobrar`) devuelve las cuentas con cursor `(fechaVencimiento, id)` descendente: origen, tercero por razón social si tiene, monto, cobrado y saldo con su moneda. Lo cobrado, el saldo y el estado se **derivan de `cobro_cuenta_por_cobrar`**, igual que al cobrar; `INCOBRABLE` se conserva tal como nació. Exige `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU104-04` y no una lista vacía.
 
@@ -114,7 +116,7 @@ export const ErroresCU104 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-52`
 
 ## Evidencia que deja
 

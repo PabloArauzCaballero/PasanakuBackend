@@ -93,6 +93,15 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(kpis).toEqual(['1', '0', '1'])
   })
 
+  it('límite · quien la abrió no la cobra, y sin autor nadie: cada fila dice qué falta', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ abiertaPorLaSesion: true }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAutor: true })] },
+    })
+    expect(botonDe(f.nativeElement.querySelector('tbody'), 'Registrar el cobro')).toBeUndefined()
+    expect(textoDe(f)).toContain('Lo tiene que registrar otra persona')
+    expect(textoDe(f)).toContain('No consta quién abrió esta cuenta')
+  })
+
   it('límite · vacío sin datos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [] } })
     expect(textoDe(f)).toContain('No hay cuentas por cobrar con estos filtros.')

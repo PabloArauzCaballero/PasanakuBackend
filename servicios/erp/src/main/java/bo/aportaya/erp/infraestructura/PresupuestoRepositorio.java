@@ -111,7 +111,7 @@ public class PresupuestoRepositorio {
     }
 
     /**
-     * Imputa la factura a la partida de esa cuenta, ese periodo y esa moneda, y deja escrito cuanto y donde: es lo que
+     * Imputa la factura a la partida de su centro, esa cuenta, ese periodo y esa moneda (R-CTB-51), y deja escrito cuanto y donde: es lo que
      * despues permite devolverlo si la factura se anula.
      *
      * <p>Devuelve false si no hay partida: **gastar en una cuenta sin presupuestar no se
@@ -120,12 +120,19 @@ public class PresupuestoRepositorio {
      * frenar el negocio.
      */
     public boolean imputar(
-            DSLContext dsl, UUID facturaId, UUID cuentaId, UUID periodoId, BigDecimal monto, String moneda) {
+            DSLContext dsl,
+            UUID facturaId,
+            UUID centroId,
+            UUID cuentaId,
+            UUID periodoId,
+            BigDecimal monto,
+            String moneda) {
         return dsl.execute(
                         """
                 WITH p AS (
                   UPDATE erp.partida_presupuestaria SET monto_ejecutado = monto_ejecutado + ?
                    WHERE cuenta_contable_id = ? AND periodo_contable_id = ? AND moneda = ?
+                     AND presupuesto_id IN (SELECT id FROM erp.presupuesto WHERE centro_costo_id = ?)
                   RETURNING id)
                 INSERT INTO erp.ejecucion_presupuestaria
                     (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
@@ -135,6 +142,7 @@ public class PresupuestoRepositorio {
                         cuentaId,
                         periodoId,
                         moneda,
+                        centroId,
                         facturaId,
                         monto,
                         moneda)

@@ -71,7 +71,7 @@ const EXPORTABLES = [
       <ap-pestanas etiqueta="Cuentas por cobrar" [pestanas]="PESTANAS" [elegida]="pestana()" (elegidaChange)="cambiarPestana($event)" />
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
       @if (pestana() === 'anulaciones') { <ap-tabla-de-anulaciones /> } @else {
-      <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay cuentas por cobrar abiertas. Cuando se emita un cobro pendiente aparece acá hasta que se cancele." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
+      <ap-tabla-por-cursor densidad="compacta" [titulo]="t.titulo" explicacionVacio="No hay cuentas por cobrar abiertas. Cuando se emita un cobro pendiente aparece acá hasta que se cancele." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-c let-columna="columna">
           @switch (columna.clave) {
             @case ('origenTipo') { <span class="texto">{{ origen(c) }}</span> }
@@ -84,6 +84,7 @@ const EXPORTABLES = [
           }
         </ng-template>
         <ng-template #acciones let-c>
+          <div class="acciones">
           @if (motivo(c); as porQueNo) {
             <span class="motivo">{{ porQueNo }}</span>
           } @else {
@@ -92,6 +93,7 @@ const EXPORTABLES = [
             </ap-acciones-de-fila>
           }
           @if (anulable(c)) { <ap-anular-documento tipo="CUENTA_POR_COBRAR" [documentoId]="c.cuentaPorCobrarId" [nombre]="'Cuenta de ' + tercero(c)" (pedida)="alPedirAnulacion(c)" /> }
+          </div>
         </ng-template>
       </ap-tabla-por-cursor>
       }
@@ -104,10 +106,11 @@ const EXPORTABLES = [
   `,
   styles: `
     /* Los textos largos se parten en la celda: así la tabla entra en su marco y la columna fija de acciones no tapa un importe. */
-    .texto { display: inline-block; min-width: 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .texto { display: inline-block; min-width: 4.5rem; white-space: normal; overflow-wrap: anywhere; }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s3); }
-    .motivo { display: block; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
+    .acciones { display: grid; justify-items: start; gap: var(--s1); }
+    .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
   `,
 })
 export class PantallaDeCobros {

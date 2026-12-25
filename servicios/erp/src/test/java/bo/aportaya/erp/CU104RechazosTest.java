@@ -18,12 +18,14 @@ class CU104RechazosTest extends BaseDeErp {
 
     private UUID cliente;
     private ContextoSesion ctx;
+    private ContextoSesion abre;
 
     @BeforeEach
     void escenario() {
         cliente = fixtura.tercero(
                 "CLIENTE", "NIT-104R-" + UUID.randomUUID().toString().substring(0, 8));
         ctx = contextoDe(fixtura.usuario());
+        abre = contextoDe(fixtura.usuario());
     }
 
     private UUID cuenta(String monto) {
@@ -35,7 +37,7 @@ class CU104RechazosTest extends BaseDeErp {
                         new BigDecimal(monto),
                         "BOB",
                         LocalDate.now().plusDays(30)),
-                ctx));
+                abre));
     }
 
     @Test
@@ -113,8 +115,9 @@ class CU104RechazosTest extends BaseDeErp {
                         """
                         INSERT INTO erp.cuenta_por_cobrar
                             (origen_tipo, origen_id, tercero_comercial_id, monto, moneda,
-                             monto_cobrado, fecha_vencimiento, estado)
-                        VALUES ('OTRO', gen_random_uuid(), ?, 100, 'BOB', 150, current_date + 10, 'PENDIENTE')
+                             monto_cobrado, fecha_vencimiento, estado, abierta_por)
+                        VALUES ('OTRO', gen_random_uuid(), ?, 100, 'BOB', 150, current_date + 10, 'PENDIENTE',
+                                gen_random_uuid())
                         """,
                         cliente))
                 .contains("ck_cxc_cobrado");

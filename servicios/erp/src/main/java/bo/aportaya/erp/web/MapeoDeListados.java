@@ -77,6 +77,7 @@ final class MapeoDeListados {
                 .pedidaPorLaSesion(f.pedidaPorLaSesion())
                 .sinAutor(f.sinAutor())
                 .anulacionPendiente(f.anulacionPendiente())
+                .sinAsignar(f.sinAsignar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -92,6 +93,8 @@ final class MapeoDeListados {
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
                 .anulacionPendiente(c.anulacionPendiente())
+                .abiertaPorLaSesion(c.abiertaPorLaSesion())
+                .sinAutor(c.sinAutor())
                 .saldoPendiente(dinero(c.saldoPendiente()));
     }
 

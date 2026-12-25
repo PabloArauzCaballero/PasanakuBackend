@@ -25980,6 +25980,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "COBRA_QUIEN_ABRIO · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26138,6 +26144,12 @@
         "codigo": "AP-CU104-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "COBRA_QUIEN_ABRIO · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

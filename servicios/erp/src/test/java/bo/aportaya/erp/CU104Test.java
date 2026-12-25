@@ -18,12 +18,14 @@ class CU104Test extends BaseDeErp {
 
     private UUID cliente;
     private ContextoSesion ctx;
+    private ContextoSesion abre;
 
     @BeforeEach
     void escenario() {
         cliente = fixtura.tercero(
                 "CLIENTE", "NIT-104-" + UUID.randomUUID().toString().substring(0, 8));
         ctx = contextoDe(fixtura.usuario());
+        abre = contextoDe(fixtura.usuario());
     }
 
     private UUID cuenta(String monto) {
@@ -35,7 +37,7 @@ class CU104Test extends BaseDeErp {
                         new BigDecimal(monto),
                         "BOB",
                         LocalDate.now().plusDays(30)),
-                ctx));
+                abre));
     }
 
     @Test

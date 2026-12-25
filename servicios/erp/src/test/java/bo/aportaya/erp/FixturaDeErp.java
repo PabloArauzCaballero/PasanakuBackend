@@ -160,9 +160,9 @@ class FixturaDeErp {
                 """
                 INSERT INTO erp.cuenta_por_cobrar
                     (id, origen_tipo, origen_id, tercero_comercial_id, monto, moneda,
-                     monto_cobrado, fecha_vencimiento, estado)
+                     monto_cobrado, fecha_vencimiento, estado, abierta_por)
                 VALUES (?, 'OTRO', gen_random_uuid(), ?, ?::numeric, 'BOB', 0,
-                        current_date - 120, 'INCOBRABLE')
+                        current_date - 120, 'INCOBRABLE', gen_random_uuid())
                 """,
                 id,
                 terceroId,
