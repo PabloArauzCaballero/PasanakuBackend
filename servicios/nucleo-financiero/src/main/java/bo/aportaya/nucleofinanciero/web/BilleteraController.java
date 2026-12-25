@@ -61,7 +61,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Permiso("BILLETERA_OPERAR")
-public class BilleteraController extends RutasDeRecargasDeLaBilletera {
+public class BilleteraController extends RutasDeRetirosPropios {
 
     private final FondeoDeLaBilletera fondeo;
     private final QrDeLaBilletera qr;
