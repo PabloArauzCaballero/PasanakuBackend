@@ -20,7 +20,8 @@
     "transaccionOriginalId": {
       "type": "string"
     },
-    "usuarioId": {}
+    "usuarioId": {},
+    "canal": {}
   },
   "required": [
     "estadoDeLaObligacion",
@@ -29,7 +30,8 @@
     "obligacionId",
     "pagoId",
     "transaccionOriginalId",
-    "usuarioId"
+    "usuarioId",
+    "canal"
   ],
   "additionalProperties": false
 }

@@ -2,7 +2,7 @@
  "productor": "aportes",
  "consumidor": "notificaciones",
  "version": 1,
- "descripcion": "CU-14: la billetera reverso un aporte y la cuota volvio a deberse. notificaciones avisa APORTE_REVERTIDO. Productor: CU14RevertirAporte.",
+ "descripcion": "CU-14: la billetera reverso un aporte y la cuota volvio a deberse. notificaciones avisa APORTE_REVERTIDO si se habia pagado con saldo (canal BILLETERA_MOVIL: la reversa ya lo devolvio) y APORTE_ANULADO en cualquier otro caso, sin afirmar que el dinero volvio. Productor: CU14RevertirAporte.",
  "topico": "aportaya.aportes.aporte_revertido",
  "tipo": "aportes.aporte_revertido",
  "agregado": "obligacion_aporte",
@@ -18,7 +18,8 @@
   "moneda": "ISO-4217 del importe (regla 91.1.2)",
   "estadoDeLaObligacion": "PENDIENTE | PAGADO_PARCIAL | EN_MORA",
   "usuarioId": "uuid de quien pago; vacio en el pago automatico (aditivo)",
-  "transaccionOriginalId": "uuid de la transaccion reversada"
+  "transaccionOriginalId": "uuid de la transaccion reversada",
+  "canal": "con que se pago (ck_pago_canal): solo BILLETERA_MOVIL vuelve al saldo (aditivo)"
  },
  "consumidorExige": [
   "pagoId",
@@ -33,7 +34,8 @@
   "moneda": "BOB",
   "estadoDeLaObligacion": "PENDIENTE",
   "usuarioId": "ea000000-0000-4000-8000-000000000083",
-  "transaccionOriginalId": "ea000000-0000-4000-8000-000000000084"
+  "transaccionOriginalId": "ea000000-0000-4000-8000-000000000084",
+  "canal": "BILLETERA_MOVIL"
  },
  "garantias": [
   "un aviso por hecho: el mismo evento dos veces no avisa dos veces",

@@ -72,7 +72,7 @@ final class LecturaDeMovimientos {
                         yield alNegocio;
                     }
                     case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
-                    case APORTE_REVERTIDO -> deDinero("APORTE_REVERTIDO", "usuarioId", "pagoId", cuerpo, agregado);
+                    case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
@@ -121,6 +121,14 @@ final class LecturaDeMovimientos {
             }
             default -> throw new IllegalArgumentException("titularTipo fuera del pacto");
         };
+    }
+
+    /**
+     * Solo lo que se pago con saldo vuelve al saldo. Lo que entro por QR vuelve a la cuenta puente, y decirle a la persona
+     * que lo tiene en su saldo seria falso: con otro canal, o sin saberlo, el aviso no lo afirma.
+     */
+    private static String deReversa(JsonNode cuerpo) {
+        return "BILLETERA_MOVIL".equals(cuerpo.path("canal").asText()) ? "APORTE_REVERTIDO" : "APORTE_ANULADO";
     }
 
     /** Sin persona (evento anterior al pacto, o una transferencia a la billetera de un socio) no hay a quien avisar: lista vacia. */

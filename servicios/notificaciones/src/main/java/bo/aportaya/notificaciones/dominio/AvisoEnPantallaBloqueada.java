@@ -73,6 +73,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay un cambio en tu aporte",
                     "Mirá qué pasó y cómo seguir en la app.",
                     MI_ESTADO),
+            hecho("APORTE_ANULADO", "Hay un cambio en una de tus cuotas", "Mirá qué pasó en la app.", MI_ESTADO),
             hecho(
                     "TRANSFERENCIA_RECIBIDA",
                     "Novedades en tu billetera",

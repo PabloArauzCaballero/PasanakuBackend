@@ -134,6 +134,20 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
+    @DisplayName("aporte pagado por QR y revertido: tiene sus plantillas, sin hablar del saldo")
+    void aporteAnulado() throws IOException {
+        JsonNode pacto = pacto("aportes-notificaciones-aporte-revertido");
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+        cuerpo.put("canal", "QR_INTEROPERABLE");
+
+        var movimiento = leer(pacto.path("topico").asText(), cuerpo);
+
+        assertThat(movimiento.avisos()).singleElement().satisfies(a -> assertThat(a.tipo())
+                .isEqualTo("APORTE_ANULADO"));
+        sePuedenEscribir(movimiento);
+    }
+
+    @Test
     @DisplayName("pacto de turnos: cada titular recibe todos los suyos; un turno sin usuario no se adivina")
     void pactoDeTurnos() throws IOException {
         JsonNode pacto = pacto("grupos-notificaciones-turnos-asignados");

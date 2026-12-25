@@ -62,13 +62,17 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
     protected record Caso(UUID usuario, UUID obligacion, UUID pago, ContextoSesion ctx) {}
 
     protected SalidaCobro pagar(UUID obligacion, ContextoSesion ctx, String monto) {
+        return pagarPor("BILLETERA_MOVIL", obligacion, ctx, monto);
+    }
+
+    protected SalidaCobro pagarPor(String canal, UUID obligacion, ContextoSesion ctx, String monto) {
         return transaccion.execute(t -> cobroCU.acreditar(
                 new EntradaCobro(
                         "cob-" + UUID.randomUUID(),
                         obligacion,
                         bob(monto),
                         bob("0.00"),
-                        "BILLETERA_MOVIL",
+                        canal,
                         "ref-" + UUID.randomUUID(),
                         Optional.empty(),
                         true),

@@ -119,11 +119,17 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
                 .isEqualTo(Resultado.SIN_DESTINATARIO);
     }
 
-    @Test
-    @DisplayName("un aporte revertido se avisa a quien pago: el dinero volvio y la cuota quedo sin pagar")
-    void aporteRevertido() {
+    @ParameterizedTest(name = "canal {0} -> {1}")
+    @CsvSource({
+        "BILLETERA_MOVIL, Se revirtió tu aporte, volvió a tu saldo",
+        "QR_INTEROPERABLE, Se anuló el pago de tu cuota, Estamos resolviendo la devolución",
+        "UN_CANAL_NUEVO, Se anuló el pago de tu cuota, Estamos resolviendo la devolución",
+        "'', Se anuló el pago de tu cuota, Estamos resolviendo la devolución"
+    })
+    @DisplayName("un aporte revertido se avisa a quien pago; solo lo pagado con saldo dice que volvio al saldo")
+    void aporteRevertido(String canal, String titulo, String dice) {
         UUID persona = fixtura.usuario();
-        String cuerpo = aporte(persona);
+        String cuerpo = aporte(persona).replace("{", "{\"canal\":\"" + canal + "\",");
 
         llega("aportes.aporte_revertido", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
         llega("aportes.aporte_revertido", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
@@ -131,8 +137,11 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         assertThat(bandeja(persona))
                 .singleElement()
                 .asString()
-                .startsWith("Se revirtió tu aporte |")
-                .contains("400.00 BOB", "volvió a tu saldo", "sin pagar");
+                .startsWith(titulo + " |")
+                .contains("400.00 BOB", dice, "pendiente");
+        if (!"BILLETERA_MOVIL".equals(canal)) {
+            assertThat(bandeja(persona).get(0)).doesNotContain("saldo");
+        }
     }
 
     private static String aporte(UUID persona) {

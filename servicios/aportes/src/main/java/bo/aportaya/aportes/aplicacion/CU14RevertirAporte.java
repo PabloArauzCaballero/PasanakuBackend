@@ -212,6 +212,7 @@ public class CU14RevertirAporte {
                                     "monto", e.monto().toString(),
                                     "moneda", e.monto().moneda().name(),
                                     "estadoDeLaObligacion", estadoNuevo,
+                                    "canal", reversas.canalDe(dsl, pagoId.get()),
                                     "usuarioId",
                                             pagos.quienPago(dsl, pagoId.get())
                                                     .map(UUID::toString)

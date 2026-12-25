@@ -18,7 +18,8 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('TURNO_ASIGNADO', 'Se definió el orden de cobro del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('APORTE_REVERTIDO', 'Se reversó un aporte y la cuota vuelve a deberse', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMPRA_REEMBOLSADA', 'Se reversó el pago de una compra ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('VENTA_REVERTIDA', 'Se reversó el pago de una venta ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('VENTA_REVERTIDA', 'Se reversó el pago de una venta ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('APORTE_ANULADO', 'Se reversó un aporte que no se pagó con saldo; la devolución está en trámite', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -258,7 +259,10 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('COMPRA_REEMBOLSADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_REEMBOLSADA'), 'CORREO', 'Te devolvimos el dinero de una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VENTA_REVERTIDA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_REVERTIDA'), 'IN_APP', 'Se revirtió el pago de una venta', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VENTA_REVERTIDA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_REVERTIDA'), 'PUSH', 'Se revirtió el pago de una venta', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('VENTA_REVERTIDA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_REVERTIDA'), 'CORREO', 'Se revirtió el pago de una venta', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('VENTA_REVERTIDA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_REVERTIDA'), 'CORREO', 'Se revirtió el pago de una venta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APORTE_ANULADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'APORTE_ANULADO'), 'IN_APP', 'Se anuló el pago de tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APORTE_ANULADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'APORTE_ANULADO'), 'PUSH', 'Se anuló el pago de tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APORTE_ANULADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'APORTE_ANULADO'), 'CORREO', 'Se anuló el pago de tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -585,9 +589,9 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_RECHAZADO_CORREO'), 2, 'es-BO', 'No pudimos registrar tu aporte', '{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_IN_APP'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_PUSH'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_CORREO'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_IN_APP'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_PUSH'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_REVERTIDO_CORREO'), 1, 'es-BO', 'Se revirtió tu aporte', '{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_REEMBOLSADA_IN_APP'), 1, 'es-BO', 'Te devolvimos el dinero de una compra', '{{fecha}} · Te devolvimos el dinero de una compra. Miralo en tus movimientos. Compra {{comprobante}}.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
@@ -599,5 +603,10 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VENTA_REVERTIDA_PUSH'), 1, 'es-BO', 'Se revirtió el pago de una venta', '{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VENTA_REVERTIDA_CORREO'), 1, 'es-BO', 'Se revirtió el pago de una venta', '{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_ANULADO_IN_APP'), 1, 'es-BO', 'Se anuló el pago de tu cuota', '{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_ANULADO_PUSH'), 1, 'es-BO', 'Se anuló el pago de tu cuota', '{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_ANULADO_CORREO'), 1, 'es-BO', 'Se anuló el pago de tu cuota', '{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

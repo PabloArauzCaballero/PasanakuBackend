@@ -41,7 +41,7 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("la reversa dice QUIEN habia pagado, como exige el pacto con notificaciones")
+    @DisplayName("la reversa dice QUIEN habia pagado y con que: lo pagado por QR no vuelve al saldo")
     void diceQuienPago() throws Exception {
         Caso c = pagado("500.00", 10);
 
@@ -51,6 +51,17 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
                         .path("usuarioId")
                         .asText())
                 .isEqualTo(c.usuario().toString());
+        assertThat(cargaDelPacto("aporte_revertido", c.obligacion())
+                        .path("canal")
+                        .asText())
+                .isEqualTo("BILLETERA_MOVIL");
+
+        UUID usuario = fixtura.usuario();
+        UUID porQr = fixtura.obligacion(usuario, "500.00", 10).id();
+        pagarPor("QR_INTEROPERABLE", porQr, contextoDe(usuario), "500.00");
+        revertir(reverso(porQr, "500.00"));
+        assertThat(cargaDelPacto("aporte_revertido", porQr).path("canal").asText())
+                .isEqualTo("QR_INTEROPERABLE");
     }
 
     @Test

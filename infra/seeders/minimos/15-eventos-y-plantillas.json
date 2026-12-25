@@ -218,6 +218,19 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "APORTE_ANULADO",
+          "descripcion": "Se reversó un aporte que no se pagó con saldo; la devolución está en trámite",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -3119,6 +3132,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Se revirtió el pago de una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_ANULADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_ANULADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se anuló el pago de tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_ANULADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_ANULADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se anuló el pago de tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APORTE_ANULADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APORTE_ANULADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se anuló el pago de tu cuota",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7170,7 +7222,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se revirtió tu aporte",
-          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -7189,7 +7241,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se revirtió tu aporte",
-          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -7208,7 +7260,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se revirtió tu aporte",
-          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota quedó sin pagar. Pagala de nuevo desde la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Se revirtió tu aporte de {{monto}}: el dinero volvió a tu saldo y la cuota vuelve a figurar pendiente. Pagala de nuevo desde la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
             "comprobante": "string",
@@ -7319,6 +7371,63 @@
           "asunto": "Se revirtió el pago de una venta",
           "cuerpo": "{{fecha}} · Se revirtió el pago de una venta. Mirá el detalle en Ventas. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_ANULADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló el pago de tu cuota",
+          "cuerpo": "{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_ANULADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló el pago de tu cuota",
+          "cuerpo": "{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_ANULADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló el pago de tu cuota",
+          "cuerpo": "{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
             "comprobante": "string",
             "fecha": "string"
           },
