@@ -100,6 +100,8 @@ COLUMNAS_AGREGADAS = {
     ("factura_proveedor", "cuenta_gasto_id"),
     # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
     ("factura_proveedor", "iva_declarado"),
+    # 2026-12-25 · E14 (R-CTB-55): si al aprobarla hizo falta otra firma. NULL en las de antes: no hizo falta.
+    ("aprobacion_factura_proveedor", "exige_segunda"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),

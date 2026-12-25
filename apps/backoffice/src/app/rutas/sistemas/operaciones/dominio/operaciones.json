@@ -22046,6 +22046,14 @@
       },
       {
         "esquema": "erp",
+        "tabla": "segunda_aprobacion_factura",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `segunda_aprobacion_factura` al invocar `aprobarPresupuesto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -22733,25 +22741,25 @@
     "tablasImpactadas": [
       {
         "esquema": "erp",
+        "tabla": "tope_de_compra",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "reconfirmacion_de_autor",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "erp",
-        "tabla": "anulacion_de_documento",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `anulacion_de_documento` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "erp",
-        "tabla": "resolucion_de_anulacion",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `resolucion_de_anulacion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -22888,6 +22896,18 @@
         "codigo": "AP-CU103-13",
         "http": null,
         "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23437,17 +23457,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_tope",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDePago`.",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverAnulacionDePago`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_anulacion",
+        "tabla": "anulacion_de_documento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverAnulacionDePago`.",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDePago`.",
         "principal": true,
         "auditoria": false
       },
@@ -23770,9 +23790,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_tope",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDeCuentaPorCobrar`.",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverAnulacionDeCuentaPorCobrar`.",
         "principal": true,
         "auditoria": false
       },
@@ -24085,6 +24105,14 @@
     "pideSesion": true,
     "idempotencia": true,
     "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverAnulacionDeCobro`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "erp",
         "tabla": "anulacion_de_documento",
@@ -24689,17 +24717,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "reconfirmacion_de_autor",
+        "tabla": "tope_de_compra",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_tope",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `anulacion_de_documento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -24844,17 +24872,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "reconfirmacion_de_autor",
+        "tabla": "tope_de_compra",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `crearOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_tope",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `crearOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -25059,9 +25087,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "reconfirmacion_de_autor",
+        "tabla": "segunda_aprobacion_factura",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `aprobarOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `segunda_aprobacion_factura` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -25207,7 +25235,7 @@
     "modulo": "erp",
     "cu": null,
     "proposito": "Las cuentas por pagar, de la emision mas reciente a la mas antigua",
-    "explicacionNegocio": "Monto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.",
+    "explicacionNegocio": "Monto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_REPORTES o CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarFacturasDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -25524,6 +25552,13 @@
           "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
         },
         {
+          "nombre": "esperaSegundaAprobacion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto si falta la segunda aprobacion (R-CTB-55)."
+        },
+        {
           "nombre": "asientoContableId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
@@ -25551,6 +25586,7 @@
       "monto": "150.00",
       "montoPagado": "150.00",
       "saldoPendiente": "150.00",
+      "esperaSegundaAprobacion": true,
       "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
@@ -25642,6 +25678,18 @@
         "codigo": "AP-CU103-13",
         "http": null,
         "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -25762,6 +25810,13 @@
           "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
         },
         {
+          "nombre": "esperaSegundaAprobacion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto si falta la segunda aprobacion (R-CTB-55)."
+        },
+        {
           "nombre": "asientoContableId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
@@ -25779,6 +25834,7 @@
       "monto": "150.00",
       "montoPagado": "150.00",
       "saldoPendiente": "150.00",
+      "esperaSegundaAprobacion": true,
       "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
@@ -25870,6 +25926,644 @@
         "codigo": "AP-CU103-13",
         "http": null,
         "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-aprobarOtraVezFacturaDeProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/segunda-aprobacion",
+    "operationId": "aprobarOtraVezFacturaDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-103",
+    "proposito": "CU-103 · La segunda aprobacion de una compra que llega al tope",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va al libro (R-CTB-55).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarOtraVezFacturaDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `aprobarOtraVezFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `aprobarOtraVezFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOtraVezFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarOtraVezFacturaDeProveedor",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaFactura",
+      "campos": [
+        {
+          "nombre": "facturaProveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo facturaProveedorId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: REGISTRADA, APROBADA, PAGADA_PARCIAL, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "montoPagado",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "saldoPendiente",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "esperaSegundaAprobacion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto si falta la segunda aprobacion (R-CTB-55)."
+        },
+        {
+          "nombre": "asientoContableId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo escribe nucleo-financiero (invariante 12). Viaja nulo hasta que responde el evento."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "REGISTRADA",
+      "monto": "150.00",
+      "montoPagado": "150.00",
+      "saldoPendiente": "150.00",
+      "esperaSegundaAprobacion": true,
+      "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Factura APROBADA",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-01",
+        "http": null,
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-02",
+        "http": null,
+        "condicion": "MISMO_APROBADOR_Y_PAGADOR · R-CTB-05: cuatro ojos sobre el egreso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-03",
+        "http": null,
+        "condicion": "FACTURA_DUPLICADA · ese proveedor ya tiene ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-04",
+        "http": null,
+        "condicion": "MONTO_PAGO_MAYOR_AL_SALDO · el pago excede el saldo pendiente",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-05",
+        "http": null,
+        "condicion": "CLAVE_DE_IDEMPOTENCIA_REUTILIZADA · R-CTB-11: esa clave ya es de otro pago de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-06",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-consultarTopesDeCompra",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/topes-de-compra",
+    "operationId": "consultarTopesDeCompra",
+    "modulo": "erp",
+    "cu": "CU-211",
+    "proposito": "CU-211 · Desde que importe una compra lleva dos aprobaciones, y los ultimos cambios",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE, CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `consultarTopesDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "orden_compra",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `orden_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "tope_de_compra",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "TopesDeCompra",
+      "campos": [
+        {
+          "nombre": "vigente",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El importe desde el que rige hoy, como cadena decimal; nulo si no hay tope y no se pide otra firma."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "ultimos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "vigente": "valor",
+      "moneda": "Ejemplo de texto",
+      "ultimos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El tope que rige hoy (nulo si no hay) y los ultimos veinte",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU211-01",
+        "http": null,
+        "condicion": "TOPE_NO_ADMITIDO · mayor que cero, dos decimales y desde hoy en adelante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-02",
+        "http": null,
+        "condicion": "CAMBIO_YA_PROPUESTO · ya hay un tope esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-03",
+        "http": null,
+        "condicion": "MISMA_PERSONA · lo confirma otra persona que quien lo propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-04",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-proponerTopeDeCompra",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/topes-de-compra",
+    "operationId": "proponerTopeDeCompra",
+    "modulo": "erp",
+    "cu": "CU-211",
+    "proposito": "CU-211 · Propone un tope nuevo, que confirma otra persona",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio esperando a la vez (422 AP-CU211-02).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `proponerTopeDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "orden_compra",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `orden_compra` al invocar `proponerTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "tope_de_compra",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `proponerTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `proponerTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaTope",
+      "campos": [
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{1,12}\\.\\d{2}$",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaTope",
+      "campos": [
+        {
+          "nombre": "topeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo topeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "monto": "Ejemplo de texto",
+      "vigenteDesde": "2026-10-20",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "topeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Propuesto, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-01",
+        "http": null,
+        "condicion": "TOPE_NO_ADMITIDO · mayor que cero, dos decimales y desde hoy en adelante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-02",
+        "http": null,
+        "condicion": "CAMBIO_YA_PROPUESTO · ya hay un tope esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-03",
+        "http": null,
+        "condicion": "MISMA_PERSONA · lo confirma otra persona que quien lo propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-04",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverTopeDeCompra",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/topes-de-compra/{topeId}/resolucion",
+    "operationId": "resolverTopeDeCompra",
+    "modulo": "erp",
+    "cu": "CU-211",
+    "proposito": "CU-211 · Confirma o descarta un tope propuesto",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverTopeDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "orden_compra",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `orden_compra` al invocar `resolverTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "tope_de_compra",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `resolverTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverTopeDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeTope",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADO, DESCARTADO",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADO"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-01",
+        "http": null,
+        "condicion": "TOPE_NO_ADMITIDO · mayor que cero, dos decimales y desde hoy en adelante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-02",
+        "http": null,
+        "condicion": "CAMBIO_YA_PROPUESTO · ya hay un tope esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-03",
+        "http": null,
+        "condicion": "MISMA_PERSONA · lo confirma otra persona que quien lo propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU211-04",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no existe o ya se respondio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26040,6 +26734,18 @@
         "http": null,
         "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26173,6 +26879,13 @@
           "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
         },
         {
+          "nombre": "esperaSegundaAprobacion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto si falta la segunda aprobacion (R-CTB-55)."
+        },
+        {
           "nombre": "asientoContableId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
@@ -26193,6 +26906,7 @@
       "monto": "150.00",
       "montoPagado": "150.00",
       "saldoPendiente": "150.00",
+      "esperaSegundaAprobacion": true,
       "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
@@ -26284,6 +26998,18 @@
         "codigo": "AP-CU103-13",
         "http": null,
         "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-14",
+        "http": null,
+        "condicion": "FALTA_SEGUNDA_APROBACION · la factura llega al tope y espera otra firma: no se paga",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-15",
+        "http": null,
+        "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27828,9 +28554,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "reconfirmacion_de_autor",
+        "tabla": "tope_de_compra",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

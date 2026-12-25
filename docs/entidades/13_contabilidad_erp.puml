@@ -268,6 +268,32 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - resueltaEn: DateTime
   }
 
+  class SegundaAprobacionFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - aprobadaPor: UUID
+    - aprobadaEn: DateTime
+  }
+
+  class TopeDeCompra {
+    - id: UUID
+    - monto: Decimal
+    - moneda: String
+    - vigenteDesde: Date
+    - provisorio: Boolean
+    - motivo: String
+    - propuestoPor: UUID
+    - propuestoEn: DateTime
+  }
+
+  class ResolucionDeTope {
+    - id: UUID
+    - topeDeCompraId: UUID
+    - resultado: String <<CONFIRMADO | DESCARTADO>>
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+  }
+
   class EjecucionPresupuestaria {
     - id: UUID
     - facturaProveedorId: UUID
@@ -739,6 +765,36 @@ entity "aprobacion_factura_proveedor" as aprfac {
   # factura_proveedor_id : UUID <<FK, UQ>>
   # aprobada_por : UUID <<FK, IDX>>
   aprobada_en : TIMESTAMPTZ
+  exige_segunda : BOOLEAN <<NULL>>
+}
+
+entity "segunda_aprobacion_factura" as segapr {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ>>
+  # aprobada_por : UUID <<FK, IDX>>
+  aprobada_en : TIMESTAMPTZ
+}
+
+entity "tope_de_compra" as topcom {
+  * id : UUID <<PK>>
+  --
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  vigente_desde : DATE
+  provisorio : BOOLEAN <<def: false>>
+  motivo : VARCHAR(300)
+  # propuesto_por : UUID <<FK, NULL>>
+  propuesto_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_tope" as restop {
+  * id : UUID <<PK>>
+  --
+  # tope_de_compra_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelto_por : UUID <<FK, IDX>>
+  resuelto_en : TIMESTAMPTZ
 }
 
 entity "reconfirmacion_de_autor" as reconf {
@@ -804,6 +860,8 @@ tercom ||--o{ facprov : "emite"
 ordcom ||--o{ facprov : "genera"
 facprov ||--o{ pagprov : "se paga con"
 facprov ||--o| aprfac : "se aprueba con"
+facprov ||--o| segapr : "y desde el tope, con otra"
+topcom ||--o| restop : "lo confirma"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
 catact ||--o{ actfij : "clasifica"

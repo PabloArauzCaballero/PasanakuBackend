@@ -367,6 +367,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/linea_plantilla_asiento.sql
 \ir 10_tablas/13_contabilidad_erp/estado_financiero_generado.sql
 \ir 10_tablas/13_contabilidad_erp/aprobacion_factura_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/segunda_aprobacion_factura.sql
+\ir 10_tablas/13_contabilidad_erp/tope_de_compra.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_tope.sql
 \ir 10_tablas/13_contabilidad_erp/reconfirmacion_de_autor.sql
 \ir 10_tablas/13_contabilidad_erp/anulacion_de_documento.sql
 \ir 10_tablas/13_contabilidad_erp/resolucion_de_anulacion.sql

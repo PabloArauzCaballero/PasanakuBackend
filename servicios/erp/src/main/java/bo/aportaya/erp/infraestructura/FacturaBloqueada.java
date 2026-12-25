@@ -15,6 +15,7 @@ public record FacturaBloqueada(
         BigDecimal montoPagado,
         String estado,
         boolean anulacionPendiente,
+        boolean esperaSegunda,
         Personas personas) {
 
     /** Pedida o confirmada: mientras tanto no se aprueba ni se paga. */
@@ -23,7 +24,13 @@ public record FacturaBloqueada(
     }
 
     /** Quien hizo cada paso. Nulo: no consta. */
-    public record Personas(UUID cargo, UUID pidioLaOrden, UUID dioDeAltaAlProveedor, UUID aprobo, boolean tieneOrden) {
+    public record Personas(
+            UUID cargo,
+            UUID pidioLaOrden,
+            UUID dioDeAltaAlProveedor,
+            UUID aprobo,
+            UUID dioLaSegunda,
+            boolean tieneOrden) {
 
         /** Si falta alguna, no hay como probar que sean personas distintas: comparar con un nulo da siempre que si. */
         public boolean constan() {

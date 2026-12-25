@@ -61,6 +61,8 @@ ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
+ALTER TABLE erp.aprobacion_factura_proveedor ADD COLUMN IF NOT EXISTS exige_segunda BOOLEAN;
+COMMENT ON COLUMN erp.aprobacion_factura_proveedor.exige_segunda IS 'NULL';
 ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;
 COMMENT ON COLUMN erp.cobro_cuenta_por_cobrar.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS registrado_por UUID;

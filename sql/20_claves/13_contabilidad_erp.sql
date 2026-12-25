@@ -274,6 +274,26 @@ ALTER TABLE erp.resolucion_de_anulacion
   ADD CONSTRAINT fk_resolucion_de_anulacion_resuelta_por
   FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_resuelto_por;
+ALTER TABLE erp.resolucion_de_tope
+  ADD CONSTRAINT fk_resolucion_de_tope_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_tope_de_compra_id;
+ALTER TABLE erp.resolucion_de_tope
+  ADD CONSTRAINT fk_resolucion_de_tope_tope_de_compra_id
+  FOREIGN KEY (tope_de_compra_id) REFERENCES erp.tope_de_compra (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.segunda_aprobacion_factura DROP CONSTRAINT IF EXISTS fk_segunda_aprobacion_factura_aprobada_por;
+ALTER TABLE erp.segunda_aprobacion_factura
+  ADD CONSTRAINT fk_segunda_aprobacion_factura_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.segunda_aprobacion_factura DROP CONSTRAINT IF EXISTS fk_segunda_aprobacion_factura_factura_proveedor_id;
+ALTER TABLE erp.segunda_aprobacion_factura
+  ADD CONSTRAINT fk_segunda_aprobacion_factura_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_creado_por;
 ALTER TABLE erp.tercero_comercial
   ADD CONSTRAINT fk_tercero_comercial_creado_por
@@ -283,3 +303,8 @@ ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial
 ALTER TABLE erp.tercero_comercial
   ADD CONSTRAINT fk_tercero_comercial_cuenta_contable_id
   FOREIGN KEY (cuenta_contable_id) REFERENCES nucleo_financiero.cuenta_contable (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE erp.tope_de_compra DROP CONSTRAINT IF EXISTS fk_tope_de_compra_propuesto_por;
+ALTER TABLE erp.tope_de_compra
+  ADD CONSTRAINT fk_tope_de_compra_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;

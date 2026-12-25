@@ -49,7 +49,7 @@ export const rutasContabilidad: Routes = [
     path: 'compras',
     loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
     title: 'Compras y cuentas por pagar · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')],
   },
   {
     path: 'cobros',

@@ -48,7 +48,10 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
    Si el mes de la emisión ya cerró, se aprueba igual: el hecho cita la fecha original y el
    libro lo asienta en el primer mes abierto, sin tocar lo sellado. Si no hay ninguno
    abierto, `AP-CU103-12`.
-3. **En la misma transacción** que la aprobación se informa el hecho contable
+   Si su importe llega al tope ([[CU-211 Fijar el tope de la segunda aprobación]]), queda esperando a **otra persona
+   más** (`aprobarOtraVezFacturaDeProveedor`, [[segunda_aprobacion_factura]]), que no la cargó, pidió ni aprobó, ni dio
+   de alta al proveedor (`R-CTB-55`). Hasta entonces sigue `REGISTRADA`: no se paga ni va al libro.
+3. **En la misma transacción** que la aprobación —la segunda, si hace falta— se informa el hecho contable
    (`erp.hecho_contable`: qué pasó, importes y moneda, sin cuentas). El
    [[asiento_contable]] lo escribe `nucleo-financiero` y vuelve enlazado en
    [[enlace_asiento_documento]] (ver
@@ -69,6 +72,8 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces. La serie cuenta: «1-12» y «11-2» son dos facturas |
+| 2a | Las facturas de un proveedor en siete días corridos llegan juntas al tope, y ninguna sola | Se avisa a quien aprueba, para que revise si es una compra partida. No se frena |
+| 2b | El mes cierra con compras que esperan la segunda firma | El cierre las muestra y no se frena; al firmarlas, su gasto se asienta en el mes abierto |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
 | 1b | La factura cita una orden y, con las anteriores, supera lo aprobado | Se rechaza y dice cuánto queda por facturar (`R-CTB-13`) |
@@ -124,6 +129,8 @@ export const ErroresCU103 = {
   SIN_AUTOR_CONOCIDO: 'AP-CU103-11',
   SIN_PERIODO_DONDE_ASENTAR: 'AP-CU103-12',
   IVA_NO_ADMITIDO: 'AP-CU103-13',
+  FALTA_SEGUNDA_APROBACION: 'AP-CU103-14',
+  YA_INTERVINO: 'AP-CU103-15',
 } as const
 ```
 
@@ -142,6 +149,8 @@ export const ErroresCU103 = {
 | `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura, pidió su orden o dio de alta al proveedor |
 | `SIN_PERIODO_DONDE_ASENTAR` | El mes de la factura cerró y no hay otro abierto después |
 | `IVA_NO_ADMITIDO` | El IVA declarado no es menor que el total de la factura, o lleva más de dos decimales |
+| `FALTA_SEGUNDA_APROBACION` | Se quiere pagar una factura que llega al tope y espera otra firma |
+| `YA_INTERVINO` | Da la segunda aprobación quien cargó, pidió o aprobó la compra, o dio de alta al proveedor |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
@@ -175,7 +184,7 @@ export const ErroresCU103 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` ·
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` · `R-CTB-55` ·
 `R-CTB-15` · `R-CTB-16` · `R-CTB-51`
 
 ## Evidencia que deja
@@ -186,6 +195,18 @@ export const ErroresCU103 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dada una compra que llega al tope
+Cuando la aprueba una sola persona
+Entonces no se paga ni va al libro hasta que la aprueba otra que no intervino
+
+Dada una compra que espera la segunda firma
+Cuando cierra su mes
+Entonces el cierre lo muestra, no se frena, y al firmarla su gasto se informa con su fecha original
+
+Dadas dos compras del mismo proveedor en siete días que juntas llegan al tope
+Cuando van a aprobarse
+Entonces cada una lo avisa y no se frena
+
 Dada una factura_proveedor aprobada con saldo_pendiente > 0
 Cuando Tesorería registra un pago_a_proveedor por el saldo total
 Entonces la factura pasa a estado PAGADA y queda su asiento contable enlazado
@@ -226,4 +247,4 @@ Entonces no se repiten y la pagada figura PAGADA con saldo cero
 
 ## Ver también
 
-[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-210 Anular un documento de compra o de cobro]]
+[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-210 Anular un documento de compra o de cobro]] · [[CU-211 Fijar el tope de la segunda aprobación]]

@@ -2,21 +2,21 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { formatearDia } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { formatearMonto } from '@aportaya/ui/monto/formatear'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, facturaSinAsentar, motivoParaNoAprobar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
+import { admiteAnulacion, cargadorDeFacturas, esperaAprobacion, facturaSinAsentar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
 import { MovimientosDeDocumento } from '../anulaciones/movimientos-de-documento'
+import { APROBAR_COMPRA_GRANDE } from '../dominio/cu211-tope'
+import { AprobarFactura } from './aprobar-factura'
 import { FichaDeFactura } from './ficha-de-factura'
 import { textosContabilidad } from '../textos'
 
@@ -55,10 +55,10 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, AnularDocumento, MovimientosDeDocumento, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, AprobarFactura, MovimientosDeDocumento, ChipEstado, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
-    @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} {{ pagosHabilitados() ? 'ya se puede pagar. La tiene que pagar otra persona.' : 'quedó aprobada. ' + PAGOS_SIN_HABILITAR }}</ap-alerta> }
+    @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">{{ numero }}</ap-alerta> }
     @if (porAnular(); as texto) { <ap-alerta tono="aviso" titulo="Anulación pedida">{{ texto }}</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
     <ap-tabla-por-cursor densidad="compacta" [titulo]="t.facturas" explicacionVacio="No hay facturas de compra cargadas. Registrá la primera desde una orden recibida y aparece acá." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="facturas" [textoVacio]="t.enCeroFacturas" ayudaDeBusqueda="Busca por número o proveedor en la página cargada: el servidor no busca por texto.">
@@ -74,14 +74,8 @@ const EXPORTABLES = [
         }
       </ng-template>
       <ng-template #acciones let-f>
-        @if (puedeAprobar() && espera(f)) {
-          @if (motivoDeAprobacion(f); as porQueNoAprueba) {
-            <span class="motivo">{{ porQueNoAprueba }}</span>
-          } @else {
-            <ap-acciones-de-fila [fila]="'Factura ' + f.numeroFactura">
-              <button type="button" apAccionDeFila [disabled]="enviando()" [attr.aria-label]="'Aprobar la factura ' + f.numeroFactura" (click)="preguntar(f)"><ap-icono nombre="aprobar" tamano="s4" /><span>Aprobar</span></button>
-            </ap-acciones-de-fila>
-          }
+        @if (muestraAprobar(f)) {
+          <ap-aprobar-factura [factura]="f" (aprobada)="alAprobar(f, $event)" (fallo)="errorDeEnvio.set($event)" />
         } @else if (motivo(f); as porQueNo) {
           <span class="motivo">{{ porQueNo }}</span>
         } @else {
@@ -98,9 +92,6 @@ const EXPORTABLES = [
       </ng-template>
     </ap-tabla-por-cursor>
 
-    @if (porAprobar(); as f) {
-      <ap-dialogo-de-confirmacion [titulo]="'Aprobar la factura ' + f.numeroFactura" [descripcion]="t.confirmarAprobacion(f.terceroRazonSocial, importe(f))" textoDeConfirmar="Aprobar la factura" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="aprobar(f)" (cancelar)="porAprobar.set(null)" />
-    }
     @if (conPagos(); as f) { <ap-movimientos-de-documento tipo="PAGO" [documentoId]="f.facturaProveedorId" [titulo]="'Pagos de la factura ' + f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
     @if (elegida(); as f) {
       <ap-ficha-de-factura [factura]="f" (pagada)="alPagar(f)" (cerrada)="elegida.set(null)" />
@@ -129,22 +120,15 @@ export class TablaDeFacturas {
   private readonly sesion = inject(Sesion)
   protected readonly puedePagar = computed(() => this.sesion.puede('CONTABILIDAD_ERP_PAGAR'))
   protected readonly puedeAprobar = computed(() => this.sesion.puede('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR'))
-  protected readonly espera = esperaAprobacion
-  protected readonly motivoDeAprobacion = motivoParaNoAprobar
-  protected readonly importe = (f: FacturaDeProveedor) => formatearMonto(f.monto)
+  protected readonly muestraAprobar = (f: FacturaDeProveedor) => esperaAprobacion(f) && (this.puedeAprobar() || this.sesion.puede(APROBAR_COMPRA_GRANDE))
   protected readonly dia = formatearDia // Un vencimiento es un día, sin zona.
   protected readonly anulable = admiteAnulacion
   protected readonly sinAsentar = facturaSinAsentar
-  protected readonly PAGOS_SIN_HABILITAR = PAGOS_SIN_HABILITAR
   protected readonly pagosHabilitados = computed(() => this.listado.filas().every((f) => f.pagoHabilitado !== false))
   protected readonly conPagos = signal<FacturaDeProveedor | null>(null)
   protected readonly porAnular = signal<string | null>(null)
-  protected readonly porAprobar = signal<FacturaDeProveedor | null>(null)
-  protected readonly abierto = signal(false)
-  protected readonly enviando = signal(false)
   protected readonly aprobada = signal<string | null>(null)
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
-  private readonly enviarAprobacion = crearAprobacionDeFactura()
   protected readonly motivo = (f: FacturaDeProveedor): string | null => motivoParaNoPagar(f, this.puedePagar())
   protected readonly listado = crearListadoPorCursor<FacturaDeProveedor>({
     cargador: cargadorDeFacturas(),
@@ -162,34 +146,11 @@ export class TablaDeFacturas {
     this.listado.recargar()
   }
 
-  protected preguntar(f: FacturaDeProveedor): void {
-    this.porAprobar.set(f)
-    this.abierto.set(true)
-  }
-
-  protected aprobar(f: FacturaDeProveedor): void {
-    if (this.enviando()) return
-    this.enviando.set(true)
+  protected alAprobar(f: FacturaDeProveedor, faltaOtra: boolean): void {
     this.errorDeEnvio.set(null)
-    this.aprobada.set(null)
     this.pagada.set(null)
-    this.enviarAprobacion(f.facturaProveedorId).subscribe({
-      next: () => {
-        this.cerrarAprobacion()
-        this.aprobada.set(f.numeroFactura)
-        this.listado.recargar()
-      },
-      error: (e: ErrorTraducido) => {
-        this.cerrarAprobacion()
-        this.errorDeEnvio.set(e)
-      },
-    })
-  }
-
-  private cerrarAprobacion(): void {
-    this.enviando.set(false)
-    this.abierto.set(false)
-    this.porAprobar.set(null)
+    this.aprobada.set(`La factura ${f.numeroFactura} ` + (faltaOtra ? 'tiene tu aprobación. Por su importe, falta la de otra persona.' : this.pagosHabilitados() ? 'ya se puede pagar. La tiene que pagar otra persona.' : `quedó aprobada. ${PAGOS_SIN_HABILITAR}`))
+    this.listado.recargar()
   }
 
   protected alPagar(f: FacturaDeProveedor): void {

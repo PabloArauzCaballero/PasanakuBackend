@@ -35,7 +35,7 @@ public class HechosPorInformarRepositorio {
                   FROM erp.factura_proveedor f
                   LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
                  WHERE f.asiento_contable_id IS NULL AND f.estado <> 'ANULADA'
-                   AND (a.id IS NOT NULL OR f.estado <> 'REGISTRADA')
+                   AND (a.id IS NOT NULL OR f.estado <> 'REGISTRADA') AND NOT erp.fn_ctb_espera_segunda(f.id)
                    AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                 UNION ALL
                 SELECT 'PAGO_REGISTRADO', p.id, 'factura_proveedor|' || p.factura_proveedor_id,

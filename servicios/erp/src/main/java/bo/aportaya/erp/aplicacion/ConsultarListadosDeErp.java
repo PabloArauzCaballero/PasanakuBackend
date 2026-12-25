@@ -181,7 +181,9 @@ public class ConsultarListadosDeErp {
                         Optional.ofNullable(f.asientoContableId()),
                         f.sinAsignar(),
                         f.anulacionSinAsentar(),
-                        Optional.ofNullable(f.ivaDeclarado()).map(iva -> dinero(iva, f.moneda()))))
+                        Optional.ofNullable(f.ivaDeclarado()).map(iva -> dinero(iva, f.moneda())),
+                        f.esperaSegunda(),
+                        Optional.ofNullable(f.compraPartida()).map(suma -> dinero(suma, f.moneda()))))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }

@@ -16,9 +16,9 @@ const { roles, tokenDe } = leerCatalogoDeRoles(readFileSync(join(process.cwd(), 
 
 /** Qué pestañas de Compras abre cada rol SEMBRADO. Ninguno junta todos los permisos: probar con todos juntos escondía que Tesorería no entraba. */
 const PESTANAS: Record<string, string[]> = {
-  CONTABILIDAD: ['Proveedores', 'Órdenes de compra', 'Facturas de proveedor', 'Anulaciones', 'Por reconfirmar'],
-  TESORERIA: ['Facturas de proveedor', 'Anulaciones'],
-  FINANCE_MANAGER: ['Facturas de proveedor', 'Anulaciones'],
+  CONTABILIDAD: ['Proveedores', 'Órdenes de compra', 'Facturas de proveedor', 'Anulaciones', 'Por reconfirmar', 'Compras grandes'],
+  TESORERIA: ['Facturas de proveedor', 'Anulaciones', 'Compras grandes'],
+  FINANCE_MANAGER: ['Facturas de proveedor', 'Anulaciones', 'Compras grandes'],
 }
 
 describe('Compras · con los permisos de cada rol sembrado', () => {

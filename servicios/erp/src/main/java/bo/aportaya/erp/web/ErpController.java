@@ -21,6 +21,7 @@ import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
+import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaCierre;
 import bo.aportaya.erp.web.generado.modelo.EntradaCobro;
@@ -95,9 +96,10 @@ public class ErpController extends FacturasDeProveedorController {
             CU106DescargarEstadoFinanciero descarga,
             CU106ListarEstadosFinancieros generados,
             CU103OpcionesDeGasto opciones,
+            CU211FijarTopeDeCompra topes,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(cu103, aprobarFactura, opciones, autores, cu210, listados, sesion);
+        super(cu103, aprobarFactura, opciones, topes, autores, cu210, listados, sesion);
         this.cu100 = cu100;
         this.cu101 = cu101;
         this.cu102 = cu102;

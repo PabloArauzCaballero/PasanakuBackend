@@ -107,7 +107,10 @@ de operar publicidad, no solo el ingreso que genera.
 | `tercero_comercial` | Un proveedor o cliente comercial: a quién la empresa le compra o le vende fuera del circuito del pasanaku. |
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
-| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo, y si por su importe hacía falta otra firma. Una sola por factura. |
+| `segunda_aprobacion_factura` | La otra firma de una compra grande: una persona distinta de todas las demás. |
+| `tope_de_compra` | Desde qué importe una compra lleva dos aprobaciones, y desde qué día rige. |
+| `resolucion_de_tope` | Quién confirmó o descartó un cambio del tope: otra persona que quien lo propuso. |
 | `anulacion_de_documento` | Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca. |
 | `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
 | `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
@@ -138,6 +141,10 @@ no superan lo aprobado (`R-CTB-13`).
 `aprobacion_factura_proveedor` es una fila aparte porque la factura no se edita: quien la
 carga no la aprueba (`R-CTB-15`). `factura_proveedor.aprobada_por` queda solo para las
 facturas anteriores a esa tabla.
+
+Desde el importe de `tope_de_compra`, la factura lleva además una `segunda_aprobacion_factura`
+(`R-CTB-55`). Si hace falta queda escrito al dar la primera (`exige_segunda`): cambiar el tope
+después no altera las que ya están en curso. Hasta la segunda no se paga ni se asienta.
 
 `reconfirmacion_de_autor` es la salida para lo que se cargó antes de guardar quién lo cargaba:
 una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo.

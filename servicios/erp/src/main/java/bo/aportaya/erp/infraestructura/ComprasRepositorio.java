@@ -170,6 +170,8 @@ public class ComprasRepositorio {
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
                        f.orden_compra_id IS NOT NULL AS con_orden,
                        coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
+                       erp.fn_ctb_espera_segunda(f.id) AS espera_segunda,
+                       (SELECT s.aprobada_por FROM erp.segunda_aprobacion_factura s WHERE s.factura_proveedor_id = f.id) AS segunda,
                        erp.fn_ctb_autor('FACTURA', f.id) AS registrada_por,
                        erp.fn_ctb_autor('ORDEN', f.orden_compra_id) AS solicitada_por,
                        erp.fn_ctb_autor('PROVEEDOR', f.tercero_comercial_id) AS proveedor_creado_por
@@ -197,11 +199,13 @@ public class ComprasRepositorio {
                 pagado,
                 factura.get("estado", String.class),
                 factura.get("anulacion_pendiente", Boolean.class),
+                factura.get("espera_segunda", Boolean.class),
                 new FacturaBloqueada.Personas(
                         factura.get("registrada_por", UUID.class),
                         factura.get("solicitada_por", UUID.class),
                         factura.get("proveedor_creado_por", UUID.class),
                         factura.get("aprobada_por", UUID.class),
+                        factura.get("segunda", UUID.class),
                         factura.get("con_orden", Boolean.class))));
     }
 
@@ -212,6 +216,21 @@ public class ComprasRepositorio {
                 .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
                 .set(DSL.field("aprobada_en", OffsetDateTime.class), ahora)
                 .execute();
+    }
+
+    /** La otra firma de una compra grande (R-CTB-55). */
+    public void aprobarOtraVez(DSLContext dsl, UUID facturaId, UUID aprobadaPor, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("erp", "segunda_aprobacion_factura")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("factura_proveedor_id", UUID.class), facturaId)
+                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("aprobada_en", OffsetDateTime.class), ahora)
+                .execute();
+    }
+
+    /** Si la aprobacion recien escrita pide otra firma: lo decide la base, contra el tope de hoy. */
+    public boolean esperaSegunda(DSLContext dsl, UUID facturaId) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_espera_segunda(?)", facturaId).get(0, Boolean.class);
     }
 
     /** Si ese comprobante ya respalda otro pago, comparado como lo compara la base (R-CTB-16). */

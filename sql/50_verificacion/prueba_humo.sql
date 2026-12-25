@@ -186,9 +186,10 @@ $q$);
 -- 75 → 76 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
 -- 76 → 77 al sellar nucleo_financiero.hecho_contable_recibido (R-CTB-23, 2026-12-25).
 -- 77 → 78 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
-SELECT CASE WHEN count(*) = 78
-            THEN 'OK    · R-AUD-01 las 78 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 78 tablas selladas' END
+-- 78 → 81 al sellar erp.segunda_aprobacion_factura, erp.tope_de_compra y erp.resolucion_de_tope (R-CTB-55 y 56, 2026-12-25).
+SELECT CASE WHEN count(*) = 81
+            THEN 'OK    · R-AUD-01 las 81 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 81 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -911,6 +912,9 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-CTB-06 ck_cxc_cobrado',                'ck_cxc_cobrado'),
       ('R-CTB-07 uq_depreciacion_activo_periodo','uq_depreciacion_activo_periodo'),
       ('R-CTB-08 uq_estado_financiero_periodo_tipo_situacion','uq_estado_financiero_periodo_tipo_situacion'),
+      ('R-CTB-55 tg_segunda_aprobacion_segregacion','tg_segunda_aprobacion_segregacion'),
+      ('R-CTB-55 tg_pago_proveedor_con_firmas','tg_pago_proveedor_con_firmas'),
+      ('R-CTB-56 tg_resolucion_de_tope_segregacion','tg_resolucion_de_tope_segregacion'),
       ('R-PUB-01 ck_anunciante_tipo_exclusivo',  'ck_anunciante_tipo_exclusivo'),
       ('R-PUB-02 uq_cuenta_publicitaria_anunciante','uq_cuenta_publicitaria_anunciante'),
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),

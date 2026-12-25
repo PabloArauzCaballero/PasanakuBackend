@@ -4295,6 +4295,8 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-53 | Cada hecho de un documento, y su anulación, se informa al libro una sola vez | Regla 91.1.4 (idempotencia) · integridad del libro | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-54 | Un cobro por cuenta y clave de idempotencia: reintentar el mismo cobro no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-55 | Desde el importe del tope, una factura de compra lleva una segunda aprobación, de una persona que no la cargó, pidió, aprobó ni dio de alta al proveedor; sin ella no se paga, y quien la da no paga | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-56 | El tope de compra se cambia entre dos personas y rige desde su fecha, nunca hacia atrás | Control interno | [[CU-211 Fijar el tope de la segunda aprobación]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-23 | Cada hecho del ERP entra una vez, completo, y tiene un solo asiento | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-24 | La plata de la empresa y la de la gente no se mezclan en un asiento | Ley 393 · custodia separada | [[CU-24 Registrar el asiento contable de una operación]] |
@@ -5352,6 +5354,146 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_factura_proveedor_correccion
   BEFORE INSERT ON factura_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_correccion_de_factura();
+
+-- R-CTB-56 · el tope de compra: lo propone una persona y lo confirma otra
+-- El provisorio se siembra sin autor y rige sin confirmar; el servicio no puede escribir uno así.
+ALTER TABLE tope_de_compra
+  ADD CONSTRAINT ck_tope_de_compra_autor CHECK (provisorio OR propuesto_por IS NOT NULL);
+
+CREATE OR REPLACE FUNCTION fn_ctb_proponer_tope() RETURNS trigger AS $$
+BEGIN
+  -- El disparador corre como el dueño: quién escribe lo dice la sesión, entre por su usuario o con SET ROLE.
+  IF NEW.provisorio AND (session_user LIKE 'svc\_%' OR current_setting('role', true) LIKE 'svc\_%') THEN
+    RAISE EXCEPTION 'R-CTB-56/PROVISORIO: un tope provisorio sólo se siembra';
+  END IF;
+  IF NOT NEW.provisorio THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('tope_de_compra|' || NEW.moneda, 0::bigint));
+    IF NEW.vigente_desde < (now() AT TIME ZONE 'America/La_Paz')::date THEN
+      RAISE EXCEPTION 'R-CTB-56/HACIA_ATRAS: un tope no rige antes de proponerse';
+    END IF;
+    IF EXISTS (SELECT 1 FROM tope_de_compra t
+                WHERE t.moneda = NEW.moneda AND NOT t.provisorio
+                  AND NOT EXISTS (SELECT 1 FROM resolucion_de_tope r WHERE r.tope_de_compra_id = t.id)) THEN
+      RAISE EXCEPTION 'R-CTB-56/YA_PROPUESTO: ya hay un cambio esperando respuesta';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_tope_de_compra_proponer
+  BEFORE INSERT ON tope_de_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_proponer_tope();
+
+CREATE OR REPLACE FUNCTION fn_ctb_resolver_tope() RETURNS trigger AS $$
+DECLARE v_tope tope_de_compra%ROWTYPE;
+BEGIN
+  SELECT * INTO v_tope FROM tope_de_compra WHERE id = NEW.tope_de_compra_id;
+  IF v_tope.provisorio THEN
+    RAISE EXCEPTION 'R-CTB-56/NADA_QUE_RESOLVER: el provisorio se reemplaza, no se confirma';
+  END IF;
+  IF NEW.resultado = 'CONFIRMADO' AND NEW.resuelto_por = v_tope.propuesto_por THEN
+    RAISE EXCEPTION 'R-CTB-56/MISMA_PERSONA: quien propuso el tope no lo confirma';
+  END IF;
+  -- Confirmado tarde rige desde la confirmación: lo que ya se aprobó no cambia y el historial no miente.
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resolucion_de_tope_segregacion
+  BEFORE INSERT ON resolucion_de_tope
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_resolver_tope();
+
+-- El importe que rige un día en una moneda; nulo si no hay ninguno, y entonces no se exige otra firma.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_tope_vigente(p_moneda TEXT, p_dia DATE) RETURNS NUMERIC AS $$
+  SELECT x.monto FROM (
+    SELECT t.monto, t.provisorio, t.propuesto_en,
+           greatest(t.vigente_desde, (r.resuelto_en AT TIME ZONE 'America/La_Paz')::date) AS desde, r.resuelto_en
+      FROM erp.tope_de_compra t
+      LEFT JOIN erp.resolucion_de_tope r ON r.tope_de_compra_id = t.id
+     WHERE t.moneda = p_moneda AND (t.provisorio OR r.resultado = 'CONFIRMADO')) x
+   WHERE x.desde <= p_dia
+   ORDER BY x.provisorio, x.desde DESC, x.resuelto_en DESC NULLS LAST, x.propuesto_en DESC LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+-- R-CTB-55 · desde el tope, otra persona más
+CREATE OR REPLACE FUNCTION fn_ctb_exige_segunda() RETURNS trigger AS $$
+BEGIN
+  SELECT coalesce(f.monto >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date), FALSE)
+    INTO NEW.exige_segunda FROM factura_proveedor f WHERE f.id = NEW.factura_proveedor_id;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_aprobacion_factura_exige_segunda
+  BEFORE INSERT ON aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_exige_segunda();
+
+CREATE OR REPLACE FUNCTION erp.fn_ctb_espera_segunda(p_factura UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor a
+                  WHERE a.factura_proveedor_id = p_factura AND a.exige_segunda
+                    AND NOT EXISTS (SELECT 1 FROM erp.segunda_aprobacion_factura s
+                                     WHERE s.factura_proveedor_id = p_factura))
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_ctb_segunda_aprobacion() RETURNS trigger AS $$
+DECLARE v_factura factura_proveedor%ROWTYPE;
+BEGIN
+  SELECT * INTO v_factura FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  PERFORM fn_ctb_candado_del_documento('FACTURA', NEW.factura_proveedor_id);
+  IF NOT erp.fn_ctb_espera_segunda(NEW.factura_proveedor_id) THEN
+    RAISE EXCEPTION 'R-CTB-55: la factura % no espera una segunda aprobación', NEW.factura_proveedor_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM (VALUES (erp.fn_ctb_autor('FACTURA', v_factura.id)),
+                                   (erp.fn_ctb_autor('PROVEEDOR', v_factura.tercero_comercial_id)),
+                                   (CASE WHEN v_factura.orden_compra_id IS NOT NULL
+                                         THEN erp.fn_ctb_autor('ORDEN', v_factura.orden_compra_id)
+                                         ELSE '00000000-0000-0000-0000-000000000000'::uuid END),
+                                   ((SELECT aprobada_por FROM aprobacion_factura_proveedor
+                                      WHERE factura_proveedor_id = v_factura.id))) q(persona)
+              WHERE q.persona IS NULL OR q.persona = NEW.aprobada_por) THEN
+    RAISE EXCEPTION 'R-CTB-55: % ya intervino en la factura %, o no consta quién lo hizo; no da la segunda aprobación',
+      NEW.aprobada_por, v_factura.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_segunda_aprobacion_segregacion
+  BEFORE INSERT ON segunda_aprobacion_factura
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segunda_aprobacion();
+
+CREATE TRIGGER tg_segunda_aprobacion_sin_anulacion
+  BEFORE INSERT ON segunda_aprobacion_factura
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE OR REPLACE FUNCTION fn_ctb_pago_con_firmas() RETURNS trigger AS $$
+BEGIN
+  IF erp.fn_ctb_espera_segunda(NEW.factura_proveedor_id) THEN
+    RAISE EXCEPTION 'R-CTB-55: la factura % espera una segunda aprobación; no se paga', NEW.factura_proveedor_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM segunda_aprobacion_factura
+              WHERE factura_proveedor_id = NEW.factura_proveedor_id AND aprobada_por = NEW.autorizado_por) THEN
+    RAISE EXCEPTION 'R-CTB-55: % dio la segunda aprobación de la factura %; no la paga',
+      NEW.autorizado_por, NEW.factura_proveedor_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_con_firmas
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_con_firmas();
+
+-- Partir una compra: lo que ese proveedor factura en siete días corridos que incluyen a esta, si junto llega al tope y sola
+-- no. Avisa a quien aprueba; no frena.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUMERIC AS $$
+  SELECT max(x.suma) FROM erp.factura_proveedor f
+   CROSS JOIN LATERAL generate_series(0, 6) d
+   CROSS JOIN LATERAL (
+     SELECT sum(o.monto) AS suma FROM erp.factura_proveedor o
+      WHERE o.tercero_comercial_id = f.tercero_comercial_id AND o.moneda = f.moneda
+        AND o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
+        AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)) x
+   WHERE f.id = p_factura
+     AND f.monto < erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
+     AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
+$$ LANGUAGE sql STABLE;
 ```
 
 ---

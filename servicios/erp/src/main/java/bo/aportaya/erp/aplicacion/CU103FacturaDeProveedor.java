@@ -304,5 +304,16 @@ public class CU103FacturaDeProveedor {
     }
 
     public record SalidaFactura(
-            UUID facturaId, String estado, BigDecimal monto, BigDecimal montoPagado, BigDecimal saldoPendiente) {}
+            UUID facturaId,
+            String estado,
+            BigDecimal monto,
+            BigDecimal montoPagado,
+            BigDecimal saldoPendiente,
+            boolean esperaSegundaAprobacion) {
+
+        public SalidaFactura(
+                UUID facturaId, String estado, BigDecimal monto, BigDecimal montoPagado, BigDecimal saldoPendiente) {
+            this(facturaId, estado, monto, montoPagado, saldoPendiente, false);
+        }
+    }
 }

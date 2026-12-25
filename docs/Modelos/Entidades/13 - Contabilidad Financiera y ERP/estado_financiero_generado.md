@@ -35,7 +35,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `uq_estado_financiero_periodo_tipo` | UNIQUE | `periodo_contable_id`, `tipo` |
+| `uq_estado_financiero_periodo_tipo_situacion` | UNIQUE | expresión |
 
 ## Claves foráneas salientes
 

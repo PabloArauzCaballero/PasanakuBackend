@@ -19,6 +19,7 @@ export const textosContabilidad = {
     cerrar: 'Cerrar el período',
     cerrarIrreversible: 'El cierre es irreversible: no existe reabrir un período.',
     confirmarCierre: (nombre: string) => `Vas a cerrar ${nombre}. El cierre es irreversible y ningún asiento podrá registrarse en ese mes después.`,
+    siSeApruebanDespues: 'Si las aprueban después, se asientan en el mes abierto. Están en Compras, «Facturas de proveedor».',
     motivoCerrado: 'Período cerrado: no se puede asentar en él. La corrección va en el período abierto siguiente, con glosa que lo referencie.',
     motivoNoEsElMasAntiguo: 'Hay un mes anterior todavía abierto: los períodos se cierran en orden estricto.',
     motivoSinTerminar: 'El mes todavía no terminó: se cierra a partir del primer día del siguiente.',
@@ -110,7 +111,8 @@ export const textosContabilidad = {
       hecho: (nombre: string) => `${nombre} ya tiene responsable. Lo que sigue lo hace otra persona.`,
       sinPermiso: 'Lo reconfirma quien carga compras o facturas.',
     },
-    sinAprobarAlCerrar: (n: number) => (n === 1 ? 'Queda 1 factura de este mes sin aprobar.' : `Quedan ${n} facturas de este mes sin aprobar.`),
+    sinAprobarAlCerrar: (n: number, grandes: number) =>
+      [n === 1 ? 'Queda 1 factura de este mes sin aprobar.' : n > 1 ? `Quedan ${n} facturas de este mes sin aprobar.` : '', grandes === 1 ? '1 compra grande espera su segunda aprobación.' : grandes > 1 ? `${grandes} compras grandes esperan su segunda aprobación.` : ''].filter(Boolean).join(' '),
     segregacionGeneral: 'Una persona carga la factura, otra la aprueba y otra la paga. Cada fila dice qué podés hacer vos y, si no podés, por qué.',
     sinPermisoDePago: 'Registrar el pago es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_PAGAR.',
     confirmarAprobacion: (proveedor: string, importe: string) => `La empresa pasa a deberle ${importe} a ${proveedor}. Revisá que la compra se haya recibido. Después la paga otra persona.`,

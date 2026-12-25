@@ -1,6 +1,8 @@
 package bo.aportaya.erp.web;
 
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRAS;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
+import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
 
 import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
@@ -8,18 +10,24 @@ import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
+import bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaPago;
 import bo.aportaya.erp.web.generado.modelo.EntradaReconfirmacion;
+import bo.aportaya.erp.web.generado.modelo.EntradaResolucionDeTope;
+import bo.aportaya.erp.web.generado.modelo.EntradaTope;
 import bo.aportaya.erp.web.generado.modelo.OpcionesDeGasto;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeDocumentosSinAutor;
 import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
+import bo.aportaya.erp.web.generado.modelo.SalidaTope;
 import bo.aportaya.erp.web.generado.modelo.TipoDeDocumento;
+import bo.aportaya.erp.web.generado.modelo.TopesDeCompra;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -31,6 +39,7 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
     private final CU103FacturaDeProveedor cu103;
     private final CU103AprobarFactura aprobarFactura;
     private final CU103OpcionesDeGasto opciones;
+    private final CU211FijarTopeDeCompra topes;
     private final CU102ReconfirmarAutor autores;
     private final SesionDeLaPeticion sesion;
 
@@ -38,6 +47,7 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
             CU103FacturaDeProveedor cu103,
             CU103AprobarFactura aprobarFactura,
             CU103OpcionesDeGasto opciones,
+            CU211FijarTopeDeCompra topes,
             CU102ReconfirmarAutor autores,
             CU210AnularDocumento cu210,
             ConsultarListadosDeErp listados,
@@ -46,6 +56,7 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
         this.cu103 = cu103;
         this.aprobarFactura = aprobarFactura;
         this.opciones = opciones;
+        this.topes = topes;
         this.autores = autores;
         this.sesion = sesion;
     }
@@ -109,5 +120,38 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
     public ResponseEntity<OpcionesDeGasto> consultarOpcionesDeGasto() {
         Traza.marcarCasoDeUso("CU-103", "opciones");
         return ResponseEntity.ok(MapeoDeListados.opciones(opciones.consultar(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE")
+    public ResponseEntity<SalidaFactura> aprobarOtraVezFacturaDeProveedor(UUID facturaId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-103", facturaId.toString());
+        return ResponseEntity.ok(MapeoDeFacturas.factura(aprobarFactura.aprobarOtraVez(facturaId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE")
+    @PermisoAlternativo({COMPRAS, CUENTAS_POR_PAGAR, PAGAR, REPORTES})
+    public ResponseEntity<TopesDeCompra> consultarTopesDeCompra() {
+        Traza.marcarCasoDeUso("CU-211", "consulta");
+        return ResponseEntity.ok(MapeoDeFacturas.topes(topes.consultar(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE")
+    public ResponseEntity<SalidaTope> proponerTopeDeCompra(UUID idempotencyKey, EntradaTope cuerpo) {
+        Traza.marcarCasoDeUso("CU-211", "propuesta");
+        var id = topes.proponer(
+                new BigDecimal(cuerpo.getMonto()), cuerpo.getVigenteDesde(), cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new SalidaTope().topeId(id));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE")
+    public ResponseEntity<Void> resolverTopeDeCompra(UUID topeId, UUID idempotencyKey, EntradaResolucionDeTope cuerpo) {
+        Traza.marcarCasoDeUso("CU-211", topeId.toString());
+        topes.resolver(
+                topeId, cuerpo.getResultado() == EntradaResolucionDeTope.ResultadoEnum.CONFIRMADO, sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 }

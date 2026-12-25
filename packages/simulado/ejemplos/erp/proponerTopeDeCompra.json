@@ -1,0 +1,50 @@
+{
+  "servicio": "erp",
+  "operacion": "proponerTopeDeCompra",
+  "metodo": "post",
+  "ruta": "/erp/topes-de-compra",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "topeId": "3a2a34d7-bded-427f-87c7-96a8f817d756"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "topeId": "3a2a34d7-bded-427f-87c7-96a8f817d756"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "topeId": "3a2a34d7-bded-427f-87c7-96a8f817d756"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "topeId": "3a2a34d7-bded-427f-87c7-96a8f817d756"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU211-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU211-01.",
+        "detalle": {},
+        "trazaId": "traza-proponerTopeDeCompra-rechazo"
+      }
+    }
+  }
+}

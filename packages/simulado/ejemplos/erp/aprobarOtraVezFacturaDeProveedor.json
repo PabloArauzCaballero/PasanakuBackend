@@ -1,0 +1,74 @@
+{
+  "servicio": "erp",
+  "operacion": "aprobarOtraVezFacturaDeProveedor",
+  "metodo": "post",
+  "ruta": "/erp/facturas-de-proveedor/{facturaId}/segunda-aprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "65dd1909-7ea4-4123-8b79-a82ae481ca2c",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "esperaSegundaAprobacion": true,
+        "asientoContableId": "3866f1a6-f6ac-4cca-8eca-fd6c2f12fe70"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "65dd1909-7ea4-4123-8b79-a82ae481ca2c",
+        "estado": "REGISTRADA",
+        "monto": "0.00",
+        "montoPagado": "0.00",
+        "saldoPendiente": "0.00",
+        "esperaSegundaAprobacion": false,
+        "asientoContableId": "3866f1a6-f6ac-4cca-8eca-fd6c2f12fe70"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "65dd1909-7ea4-4123-8b79-a82ae481ca2c",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "esperaSegundaAprobacion": true,
+        "asientoContableId": "3866f1a6-f6ac-4cca-8eca-fd6c2f12fe70"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "facturaProveedorId": "65dd1909-7ea4-4123-8b79-a82ae481ca2c",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "esperaSegundaAprobacion": true,
+        "asientoContableId": "3866f1a6-f6ac-4cca-8eca-fd6c2f12fe70"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU103-15",
+        "mensaje": "La operación fue rechazada por la regla AP-CU103-15.",
+        "detalle": {},
+        "trazaId": "traza-aprobarOtraVezFacturaDeProveedor-rechazo"
+      }
+    }
+  }
+}

@@ -43,6 +43,18 @@ final class ControlesDelPago {
                     CodigoError.de(103, 2), "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
         }
 
+        // AP-CU103-14 · R-CTB-55.
+        if (factura.esperaSegunda()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 14),
+                    "Por su importe la factura espera una segunda aprobacion: todavia no se paga.");
+        }
+        if (autorizadoPor.equals(factura.personas().dioLaSegunda())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 2),
+                    "Quien dio la segunda aprobacion no puede ademas autorizar el pago (R-CTB-55).");
+        }
+
         exigirQueConsten(factura.personas());
         if (autorizadoPor.equals(factura.personas().cargo())
                 || autorizadoPor.equals(factura.personas().dioDeAltaAlProveedor())) {

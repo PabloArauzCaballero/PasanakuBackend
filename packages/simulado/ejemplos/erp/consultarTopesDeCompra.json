@@ -1,0 +1,52 @@
+{
+  "servicio": "erp",
+  "operacion": "consultarTopesDeCompra",
+  "metodo": "get",
+  "ruta": "/erp/topes-de-compra",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": "vigente",
+        "moneda": "moneda",
+        "ultimos": [
+          {
+            "topeId": "32a715d8-d427-436a-8680-36b206ce3942",
+            "monto": "4.44",
+            "vigenteDesde": "2026-01-15",
+            "estado": "PROVISORIO",
+            "motivo": "motivo",
+            "propuestoEn": "2026-01-15T10:30:00Z",
+            "propuestoPorLaSesion": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": "vigente",
+        "moneda": "moneda",
+        "ultimos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": "vigente",
+        "moneda": "moneda",
+        "ultimos": [
+          {
+            "topeId": "32a715d8-d427-436a-8680-36b206ce3942",
+            "monto": "4.44",
+            "vigenteDesde": "2026-01-15",
+            "estado": "PROVISORIO",
+            "motivo": "motivo",
+            "propuestoEn": "2026-01-15T10:30:00Z",
+            "propuestoPorLaSesion": true
+          }
+        ]
+      }
+    }
+  }
+}

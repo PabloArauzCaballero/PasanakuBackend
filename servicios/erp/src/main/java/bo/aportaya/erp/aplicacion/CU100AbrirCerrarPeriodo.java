@@ -239,7 +239,8 @@ public class CU100AbrirCerrarPeriodo {
                             Optional.ofNullable(p.cerradoEn()),
                             Optional.ofNullable(p.totalDebe()),
                             Optional.ofNullable(p.totalHaber()),
-                            p.facturasSinAprobar()))
+                            p.facturasSinAprobar(),
+                            p.facturasSinSegunda()))
                     .toList();
             return new PeriodosDelEjercicio(ejercicio.id(), ejercicio.anio(), ejercicio.estado(), filas);
         });
@@ -254,7 +255,8 @@ public class CU100AbrirCerrarPeriodo {
             Optional<OffsetDateTime> cerradoEn,
             Optional<java.math.BigDecimal> totalDebe,
             Optional<java.math.BigDecimal> totalHaber,
-            int facturasSinAprobar) {}
+            int facturasSinAprobar,
+            int facturasSinSegunda) {}
 
     public record PeriodosDelEjercicio(UUID ejercicioId, int anio, String estado, List<PeriodoConCierre> periodos) {}
 }

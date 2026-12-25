@@ -118,6 +118,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_aprobacion_factura_proveedor_factura_provee
 CREATE INDEX IF NOT EXISTS ix_aprobacion_factura_proveedor_aprobada_por
   ON erp.aprobacion_factura_proveedor (aprobada_por);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_segunda_aprobacion_factura_factura_proveedor_id
+  ON erp.segunda_aprobacion_factura (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_segunda_aprobacion_factura_aprobada_por
+  ON erp.segunda_aprobacion_factura (aprobada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_tope_tope_de_compra_id
+  ON erp.resolucion_de_tope (tope_de_compra_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_tope_resuelto_por
+  ON erp.resolucion_de_tope (resuelto_por);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reconfirmacion_de_autor_documento_id_documento_tipo
   ON erp.reconfirmacion_de_autor (documento_id, documento_tipo);
 

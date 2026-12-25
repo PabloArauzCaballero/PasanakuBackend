@@ -175,4 +175,4 @@ Entonces el sistema devuelve MISMA_PERSONA y el cobro sigue vigente
 
 ## Ver también
 
-[[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-24 Registrar el asiento contable de una operación]]
+[[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-211 Fijar el tope de la segunda aprobación]]

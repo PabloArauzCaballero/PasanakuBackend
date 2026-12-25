@@ -55,6 +55,8 @@
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
 #   AP-CU103-13  IVA_NO_ADMITIDO              · el IVA declarado no es menor que el total o lleva mas de dos decimales
+#   AP-CU103-14  FALTA_SEGUNDA_APROBACION     · la factura llega al tope y espera otra firma: no se paga
+#   AP-CU103-15  YA_INTERVINO                 · la segunda aprobacion la da quien no intervino antes
 #
 # CU-210 · Anular un documento de compra o de cobro (R-CTB-18)
 #   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
@@ -68,6 +70,10 @@
 #   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
 #   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otra anulacion
 #   AP-CU210-11  SIN_AUTOR_CONOCIDO           · no consta quien cargo la factura, abrio la cuenta o registro el cobro
+#   AP-CU211-01  TOPE_NO_ADMITIDO             · mayor que cero, dos decimales y desde hoy en adelante
+#   AP-CU211-02  CAMBIO_YA_PROPUESTO          · ya hay un tope esperando respuesta
+#   AP-CU211-03  MISMA_PERSONA                · lo confirma otra persona que quien lo propuso
+#   AP-CU211-04  NADA_QUE_RESOLVER            · no existe o ya se respondio
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -698,7 +704,7 @@ paths:
         estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la
         resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades.
         Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR,
-        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.
+        CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_REPORTES o CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.
       parameters:
         - name: estados
           in: query
@@ -768,6 +774,78 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/facturas-de-proveedor/{facturaId}/segunda-aprobacion:
+    post:
+      operationId: aprobarOtraVezFacturaDeProveedor
+      summary: CU-103 · La segunda aprobacion de una compra que llega al tope
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni
+        aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va
+        al libro (R-CTB-55).
+      parameters:
+        - $ref: '#/components/parameters/FacturaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Factura APROBADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/topes-de-compra:
+    get:
+      operationId: consultarTopesDeCompra
+      summary: CU-211 · Desde que importe una compra lleva dos aprobaciones, y los ultimos cambios
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE, CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR,
+        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: El tope que rige hoy (nulo si no hay) y los ultimos veinte
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopesDeCompra' }
+    post:
+      operationId: proponerTopeDeCompra
+      summary: CU-211 · Propone un tope nuevo, que confirma otra persona
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio
+        esperando a la vez (422 AP-CU211-02).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTope' }
+      responses:
+        '201':
+          description: Propuesto, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaTope' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/topes-de-compra/{topeId}/resolucion:
+    post:
+      operationId: resolverTopeDeCompra
+      summary: CU-211 · Confirma o descarta un tope propuesto
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03).
+      parameters:
+        - { name: topeId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeTope' }
+      responses:
+        '204':
+          description: Respondido
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /erp/facturas-de-proveedor/{facturaId}/pagos:
@@ -1146,6 +1224,50 @@ components:
           enum: [DINERO_VOLVIO, NUNCA_ENTRO]
           description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_ENTRO no lo admite.
         numeroDevolucion: { type: string, maxLength: 40 }
+    TopesDeCompra:
+      type: object
+      additionalProperties: false
+      required: [moneda, ultimos]
+      properties:
+        vigente:
+          type: [string, 'null']
+          description: El importe desde el que rige hoy, como cadena decimal; nulo si no hay tope y no se pide otra firma.
+        moneda: { type: string }
+        ultimos:
+          type: array
+          items: { $ref: '#/components/schemas/TopeDeCompra' }
+    TopeDeCompra:
+      type: object
+      additionalProperties: false
+      required: [topeId, monto, vigenteDesde, estado, motivo, propuestoEn, propuestoPorLaSesion]
+      properties:
+        topeId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Monto' }
+        vigenteDesde: { type: string, format: date }
+        estado: { type: string, enum: [PROVISORIO, PENDIENTE, CONFIRMADO, DESCARTADO] }
+        motivo: { type: string }
+        propuestoEn: { type: string, format: date-time }
+        propuestoPorLaSesion: { type: boolean, description: Quien lo propuso no lo confirma }
+    EntradaTope:
+      type: object
+      additionalProperties: false
+      required: [monto, vigenteDesde, motivo]
+      properties:
+        monto: { type: string, pattern: '^\d{1,12}\.\d{2}$' }
+        vigenteDesde: { type: string, format: date }
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+    SalidaTope:
+      type: object
+      additionalProperties: false
+      required: [topeId]
+      properties:
+        topeId: { type: string, format: uuid }
+    EntradaResolucionDeTope:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [CONFIRMADO, DESCARTADO] }
     SalidaAnulacion:
       type: object
       additionalProperties: false
@@ -1290,6 +1412,9 @@ components:
         estado: { type: string, enum: [ABIERTO, EN_CIERRE, CERRADO] }
         fechaInicio: { type: string, format: date }
         fechaFin: { type: string, format: date }
+        facturasSinSegundaAprobacion:
+          type: integer
+          description: Facturas del mes que esperan la segunda aprobacion. No frenan el cierre; su gasto pasaria al mes abierto.
         facturasSinAprobar:
           type: integer
           minimum: 0
@@ -1469,6 +1594,10 @@ components:
           description: Cierto si el sujeto del token pidio la orden de esta factura (no puede aprobarla, R-CTB-15).
         asientoContableId: { type: [string, 'null'], format: uuid }
         ivaDeclarado: { $ref: '#/components/schemas/Dinero' }
+        esperaSegundaAprobacion:
+          type: boolean
+          description: Cierto si ya la aprobo una persona y por su importe falta otra (R-CTB-55); su estado sigue REGISTRADA.
+        compraPartida: { $ref: '#/components/schemas/Dinero' }
         sinAsignar:
           type: boolean
           description: Cierto si su gasto no se sumo a ningun presupuesto (sin centro, sin cuenta o sin partida, R-CTB-51).
@@ -1718,6 +1847,9 @@ components:
         monto: { $ref: '#/components/schemas/Monto' }
         montoPagado: { $ref: '#/components/schemas/Monto' }
         saldoPendiente: { $ref: '#/components/schemas/Monto' }
+        esperaSegundaAprobacion:
+          type: boolean
+          description: Cierto si falta la segunda aprobacion (R-CTB-55).
         asientoContableId:
           type: [string, 'null']
           format: uuid

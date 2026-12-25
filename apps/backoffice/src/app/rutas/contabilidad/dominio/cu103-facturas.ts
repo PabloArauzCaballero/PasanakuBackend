@@ -52,6 +52,10 @@ export type FacturaDeProveedor = {
   sinAsignar?: boolean
   /** Se anuló y el libro todavía no hizo su contra-asiento. */
   anulacionSinAsentar?: boolean
+  /** Ya la aprobó una persona y por su importe falta otra (R-CTB-55). Su estado sigue `REGISTRADA`. */
+  esperaSegundaAprobacion?: boolean
+  /** Lo que ese proveedor factura en siete días con esta, si junto llega al tope y sola no. */
+  compraPartida?: Importe | null
   /** El IVA que dice la factura, si se cargó. No se calcula. */
   ivaDeclarado?: Importe | null
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
@@ -96,6 +100,7 @@ export function motivoParaNoPagar(factura: FacturaDeProveedor, tienePermisoDePag
   if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la paga. Tiene que pagarla otra persona.'
   if (factura.sinAutor && factura.estado !== 'ANULADA' && factura.estado !== 'PAGADA') return SIN_AUTOR
   if (factura.estado === 'ANULADA') return 'La factura está anulada: no admite pagos.'
+  if (factura.esperaSegundaAprobacion) return 'Por su importe le falta la segunda aprobación: se paga después.'
   if (factura.estado === 'REGISTRADA') return 'La factura todavía no está aprobada: se paga después de aprobarla.'
   if (!admitePago(factura)) return 'La factura no tiene saldo pendiente que pagar.'
   return null
@@ -110,6 +115,7 @@ export function esperaAprobacion(factura: FacturaDeProveedor): boolean {
 export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null {
   if (factura.anulacionPendiente) return ANULACION_PEDIDA
   if (factura.sinAutor) return SIN_AUTOR
+  if (factura.esperaSegundaAprobacion && factura.aprobadaPorLaSesion) return 'Ya la aprobaste. Por su importe, falta que la apruebe otra persona.'
   if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la aprueba. Tiene que aprobarla otra persona.'
   if (factura.pedidaPorLaSesion) return 'Quien pidió la compra no aprueba su factura. Tiene que aprobarla otra persona.'
   return null
@@ -149,9 +155,9 @@ export function crearPagoDeFactura(): (facturaId: string, pago: EntradaPago) => 
     http.post<FacturaDeProveedor>(`${gateway}/erp/facturas-de-proveedor/${facturaId}/pagos`, pago, { context: contextoConClave() })
 }
 
-/** `POST /erp/facturas-de-proveedor/{facturaId}/aprobacion`, sin cuerpo: aprueba el sujeto de la sesión. */
-export function crearAprobacionDeFactura(): (facturaId: string) => Observable<unknown> {
+/** Aprueba el sujeto de la sesión, sin cuerpo: la primera vez o, en una compra grande, la segunda. */
+export function crearAprobacionDeFactura(): (factura: FacturaDeProveedor) => Observable<FacturaDeProveedor> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (facturaId) => http.post(`${gateway}/erp/facturas-de-proveedor/${facturaId}/aprobacion`, null, { context: contextoConClave() })
+  return (f) => http.post<FacturaDeProveedor>(`${gateway}/erp/facturas-de-proveedor/${f.facturaProveedorId}/${f.esperaSegundaAprobacion ? 'segunda-aprobacion' : 'aprobacion'}`, null, { context: contextoConClave() })
 }
