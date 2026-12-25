@@ -195,19 +195,6 @@ public class ConsultasRepositorio {
                 fila.get("cupos_libres", Integer.class)));
     }
 
-    /** Si ya cobro su turno. Cambia de que lado queda al retirarse. */
-    public boolean yaCobroSuTurno(DSLContext dsl, UUID participanteId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COUNT(*)::int AS cobrados
-                  FROM grupos.turno t
-                  JOIN grupos.cupo c ON c.id = t.cupo_id
-                 WHERE c.participante_id = ? AND t.estado = 'COBRADO'
-                """,
-                participanteId);
-        return fila != null && fila.get("cobrados", Integer.class) > 0;
-    }
-
     /** Si ese usuario ya esta en el grupo. Invitar a quien ya entro es ruido. */
     public boolean yaEsParticipante(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         return dsl.fetchExists(org.jooq
@@ -264,10 +251,13 @@ public class ConsultasRepositorio {
                 .get("si", Boolean.class));
     }
 
-    /** Un periodo admite pago salvo que este CERRADO, LIQUIDADO o CANCELADO (o no exista). */
+    /**
+     * Un periodo admite pago salvo que se haya CANCELADO (o no exista). Uno ya LIQUIDADO o CERRADO lo admite: el turno se
+     * entrego sin la cuota de quien se atraso, y esa cuota se sigue debiendo. Que la cuota este viva lo dice {@code aportes}.
+     */
     public boolean periodoAdmitePago(DSLContext dsl, UUID periodoId) {
         return Boolean.TRUE.equals(dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado IN ('PROGRAMADO','ABIERTO','EN_GRACIA')) AS si",
+                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado <> 'CANCELADO') AS si",
                         periodoId)
                 .get("si", Boolean.class));
     }
