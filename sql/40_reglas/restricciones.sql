@@ -4988,17 +4988,38 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_documento_erp
   WHERE asiento_reversa_id IS NULL
     AND origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP');
 
--- Lo que lee la alarma: cuántos hechos esperan su asiento y desde cuándo. No dice cuáles ni cuánto.
-CREATE OR REPLACE FUNCTION fn_ops_hechos_contables_en_espera()
-RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
-  SELECT count(*)::int, min(h.recibido_en)
+-- ALR-59 · compras, pagos, ventas y cobros de la empresa que el libro no tiene. Dos motivos: NO_LLEGO, el ERP lo avisó y el libro no
+-- lo guardó (no salió, no lo procesó o lo rechazó); EN_ESPERA, lo guardó y todavía no lo pudo asentar (una cuenta sin definir o
+-- ningún mes abierto). Con p_minutos en cero cuenta todo. No dice cuáles ni cuánto.
+DROP FUNCTION IF EXISTS fn_ops_hechos_contables_en_espera();
+CREATE OR REPLACE FUNCTION fn_ops_hechos_sin_asentar(p_minutos INTEGER)
+RETURNS TABLE (motivo TEXT, hecho TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT 'NO_LLEGO', coalesce(e.payload ->> 'hecho', 'SIN_DATO') || CASE WHEN e.tipo = 'erp.hecho_contable_anulado' THEN ' (anulación)' ELSE '' END,
+         count(*), min(e.ocurrido_en)
+    FROM erp.evento_dominio e
+   WHERE e.tipo IN ('erp.hecho_contable', 'erp.hecho_contable_anulado')
+     AND e.ocurrido_en <= now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (
+         SELECT 1 FROM nucleo_financiero.hecho_contable_recibido h
+          WHERE h.origen_tipo = e.payload ->> 'origenTipo' AND h.origen_id::text = e.payload ->> 'origenId'
+            AND (h.anulacion_id IS NOT NULL) = (e.tipo = 'erp.hecho_contable_anulado'))
+   GROUP BY 1, 2
+  UNION ALL
+  SELECT 'EN_ESPERA', h.hecho || CASE WHEN h.anulacion_id IS NOT NULL THEN ' (anulación)' ELSE '' END, count(*), min(h.recibido_en)
     FROM nucleo_financiero.hecho_contable_recibido h
-   WHERE NOT EXISTS (
+   WHERE h.recibido_en <= now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (
          SELECT 1 FROM nucleo_financiero.asiento_contable a
           WHERE a.origen_tipo = h.origen_tipo AND a.origen_id = h.origen_id
             AND (a.asiento_reversa_id IS NOT NULL) = (h.anulacion_id IS NOT NULL))
+   GROUP BY 1, 2
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
-REVOKE ALL ON FUNCTION fn_ops_hechos_contables_en_espera() FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_hechos_sin_asentar(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_hechos_sin_asentar(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-CTB-24 · la plata de la empresa y la de la gente no se mezclan en un asiento
 --

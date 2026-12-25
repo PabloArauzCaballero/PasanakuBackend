@@ -127,7 +127,7 @@ vuelve a avisarle con el mismo asiento, por si el primer aviso se perdió.
 | `COBRO_REGISTRADO` de publicidad | Banco propio | 1.2.03 Por cobrar, publicidad |
 
 Las cuentas son **provisorias, a confirmar por Contabilidad**. El banco propio (1.1.04) no se usa hasta que alguien lo ponga en
-`CUENTA_LOGICA_BANCO_PROPIO_BOB`: mientras tanto los pagos y los cobros esperan, y se reintentan solos cada diez minutos. Lo mismo
+`CUENTA_LOGICA_BANCO_PROPIO_BOB`: mientras tanto los pagos y los cobros esperan, se reintentan solos cada diez minutos, y a los treinta avisa la alarma `ALR-59`. Lo mismo
 las ventas de otro tipo, que no tienen cuenta definida. La plata de la empresa no se mezcla con la de la gente (`R-CTB-24`).
 
 ## Interfaz
