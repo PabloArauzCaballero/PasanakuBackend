@@ -62,6 +62,12 @@ class CuentaControllerWebTest {
     @MockitoBean
     private CambiarClaveDeCuenta cambioDeClave;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
+
     private static RequestPostProcessor token(UUID usuario, String rol, String... permisos) {
         return jwt().jwt(t -> t.subject(usuario.toString())
                 .claim("rol", rol)

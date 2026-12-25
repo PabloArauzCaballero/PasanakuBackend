@@ -9,6 +9,7 @@
   "cabeceras": ["event_id", "correlation_id"],
   "campos": {
     "grupoId": "uuid del grupo (clave del mensaje)",
+    "grupoNombre": "nombre del grupo; lo usa notificaciones para el aviso de grupo completo (desde 2026-12-25)",
     "moneda": "ISO-4217 del aporte (BOB)",
     "cuposTotales": "entero: los cupos del grupo ya achicado (= cupos OCUPADO = periodos)",
     "iniciadoEn": "ISO-8601 con zona, UTC",
@@ -21,11 +22,13 @@
     "cupos[].cupoId": "uuid del cupo OCUPADO, renumerado 1..N",
     "cupos[].numero": "entero 1..N (el organizador es el 1)",
     "cupos[].participanteId": "uuid del titular del cupo",
+    "cupos[].usuarioId": "uuid de la persona titular; a quien avisar (desde 2026-12-25; aportes no lo usa)",
     "cupos[].montoAporte": "cadena decimal con dos decimales (dinero-decimal); positivo o el consumidor rechaza"
   },
   "consumidorExige": ["grupoId", "moneda", "periodo.periodoId", "periodo.numero", "periodo.fechaLimitePago", "periodo.fechaFinGracia", "cupos (no vacio)", "cupos[].cupoId", "cupos[].participanteId", "cupos[].montoAporte"],
   "ejemplo": {
     "grupoId": "d0000000-0000-4000-8000-000000000001",
+    "grupoNombre": "Grupo de ejemplo",
     "moneda": "BOB",
     "cuposTotales": 2,
     "iniciadoEn": "2026-10-30T15:00:00Z",
@@ -38,8 +41,8 @@
       "fechaEntregaPrevista": "2026-12-04"
     },
     "cupos": [
-      { "cupoId": "d0000000-0000-4000-8000-000000000011", "numero": 1, "participanteId": "d0000000-0000-4000-8000-000000000021", "montoAporte": "500.00" },
-      { "cupoId": "d0000000-0000-4000-8000-000000000012", "numero": 2, "participanteId": "d0000000-0000-4000-8000-000000000022", "montoAporte": "500.00" }
+      { "cupoId": "d0000000-0000-4000-8000-000000000011", "numero": 1, "participanteId": "d0000000-0000-4000-8000-000000000021", "usuarioId": "d0000000-0000-4000-8000-000000000031", "montoAporte": "500.00" },
+      { "cupoId": "d0000000-0000-4000-8000-000000000012", "numero": 2, "participanteId": "d0000000-0000-4000-8000-000000000022", "usuarioId": "d0000000-0000-4000-8000-000000000032", "montoAporte": "500.00" }
     ]
   },
   "garantias": [

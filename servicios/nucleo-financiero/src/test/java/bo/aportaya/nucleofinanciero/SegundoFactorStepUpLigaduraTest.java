@@ -64,7 +64,7 @@ class SegundoFactorStepUpLigaduraTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("los cuatro propositos: la huella y el nombre de cada uno son los del pacto con identidad")
+    @DisplayName("cada proposito de este servicio: la huella y el nombre de cada uno son los del pacto con identidad")
     void vectoresPorProposito() throws Exception {
         Path raiz = Path.of("").toAbsolutePath();
         while (!Files.isRegularFile(raiz.resolve(PACTO))) {
@@ -73,8 +73,13 @@ class SegundoFactorStepUpLigaduraTest extends BaseDeBilletera {
         var vectores = new ObjectMapper()
                 .readTree(Files.readString(raiz.resolve(PACTO)))
                 .path("vectoresPorProposito");
-        assertThat(vectores).hasSize(Proposito.values().length);
+        int mios = 0;
         for (JsonNode v : vectores) {
+            // Los que dicen otra audiencia los verifica otro servicio: su mitad del pacto se prueba alla.
+            if (v.hasNonNull("audiencia")) {
+                continue;
+            }
+            mios++;
             var ligadura = new LigaduraDeRetiro(
                     Proposito.valueOf(v.path("proposito").asText()),
                     CUENTA,
@@ -83,6 +88,7 @@ class SegundoFactorStepUpLigaduraTest extends BaseDeBilletera {
                     "clave-1");
             assertThat(ligadura.huella()).isEqualTo(v.path("huella").asText());
         }
+        assertThat(mios).isEqualTo(Proposito.values().length);
     }
 
     @Test

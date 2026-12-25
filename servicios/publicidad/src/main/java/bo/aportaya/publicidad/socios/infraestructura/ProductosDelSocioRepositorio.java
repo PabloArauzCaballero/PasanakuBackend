@@ -140,29 +140,65 @@ public class ProductosDelSocioRepositorio {
     }
 
     /**
-     * Titulo, texto o imagen: la pieza vuelve a moderacion (PENDIENTE) y, si el producto estaba PUBLICADA, pasa a
-     * PAUSADA en la misma transaccion (R-PUB-04: nada sin revision aprobada llega a la tienda; decision L1-A19).
+     * Titulo, texto o imagen: lo corregido vuelve a moderacion (PENDIENTE) y, si el producto estaba PUBLICADA, pasa a PAUSADA en
+     * la misma transaccion (R-PUB-04: nada sin revision aprobada llega a la tienda; decision L1-A19).
+     *
+     * <p>Una pieza se revisa una sola vez (AP-CU112-01). Si ya la revisaron, lo corregido es OTRA pieza y la revisada queda
+     * intacta con su revision: reescribirla la dejaba PENDIENTE para siempre. Si nadie la reviso, se edita la misma. Un
+     * producto que ya habia quedado trabado asi se destraba con su proxima correccion.
      */
     public int editarContenido(
             DSLContext dsl, UUID socioId, UUID publicacionId, String titulo, String texto, String claveImagen) {
-        int n = dsl.execute(
+        var pieza = dsl.fetchOptional(
                 """
-                UPDATE publicidad.pieza_creativa c
-                   SET titulo = coalesce(?, c.titulo), texto = coalesce(?, c.texto),
-                       url_recurso = coalesce(?, c.url_recurso), estado_moderacion = 'PENDIENTE'
-                  FROM publicidad.publicacion_comercial p
-                 WHERE p.pieza_creativa_id = c.id AND p.id = ?::uuid AND p.socio_comercial_id = ?::uuid
-                   AND p.estado <> 'RETIRADA'
+                SELECT c.id, c.estado_moderacion <> 'PENDIENTE'
+                       OR EXISTS (SELECT 1 FROM publicidad.revision_creativa r WHERE r.pieza_creativa_id = c.id) AS revisada
+                  FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id
+                 WHERE p.id = ?::uuid AND p.socio_comercial_id = ?::uuid AND p.estado <> 'RETIRADA'
+                   FOR UPDATE OF p, c
                 """,
-                titulo,
-                texto,
-                claveImagen,
                 publicacionId,
                 socioId);
-        dsl.execute(
-                "UPDATE publicidad.publicacion_comercial SET estado = 'PAUSADA' WHERE id = ?::uuid AND estado = 'PUBLICADA'",
+        if (pieza.isEmpty()) {
+            return 0;
+        }
+        UUID actual = pieza.get().get("id", UUID.class);
+        UUID corregida = actual;
+        if (pieza.get().get("revisada", Boolean.class)) {
+            corregida = UUID.randomUUID();
+            dsl.execute(
+                    """
+                    INSERT INTO publicidad.pieza_creativa
+                        (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion)
+                    SELECT ?::uuid, anunciante_id, coalesce(?, titulo), coalesce(?, texto), coalesce(?, url_recurso),
+                           tipo_recurso, 'PENDIENTE'
+                      FROM publicidad.pieza_creativa WHERE id = ?::uuid
+                    """,
+                    corregida,
+                    titulo,
+                    texto,
+                    claveImagen,
+                    actual);
+        } else {
+            dsl.execute(
+                    """
+                    UPDATE publicidad.pieza_creativa
+                       SET titulo = coalesce(?, titulo), texto = coalesce(?, texto), url_recurso = coalesce(?, url_recurso)
+                     WHERE id = ?::uuid
+                    """,
+                    titulo,
+                    texto,
+                    claveImagen,
+                    actual);
+        }
+        return dsl.execute(
+                """
+                UPDATE publicidad.publicacion_comercial
+                   SET pieza_creativa_id = ?::uuid, estado = CASE estado WHEN 'PUBLICADA' THEN 'PAUSADA' ELSE estado END
+                 WHERE id = ?::uuid
+                """,
+                corregida,
                 publicacionId);
-        return n;
     }
 
     /** La transicion con la precondicion en la escritura; {@code exigeAprobada} agrega la pieza APROBADA. */
