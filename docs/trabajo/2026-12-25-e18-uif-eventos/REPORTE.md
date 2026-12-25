@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 27 — 33,3 %.**
+> **AVANCE: 10 / 28 — 35,7 %.**
 
 # Reporte — Detección de umbral UIF y eventos sin datos sensibles (E18)
 
@@ -21,6 +21,7 @@ Cumplimiento. El formulario que exige declaración nace con el motivo «declarac
 | H0.S1.M7 | La secuencia del libro es el orden en que se confirman las transacciones; varias a la vez quedan todas contadas | `integrationTest --tests '*CU41VentanaSiguiente*'` | PASS, `evidencia/H0.S1.M7-orden-y-pendientes.txt` |
 | H0.S1.M8 | Si no se puede evaluar, la operación se completa y queda pendiente con su constancia | `integrationTest --tests '*CU41ControlNoFrena*'` | PASS, el mismo |
 | H0.S1.M9 | Alarma ALR-05 para Cumplimiento, con su procedimiento | `ensayo_alarmas.sh` | PASS, el mismo |
+| H0.S1.M10 | El costo del control no crece con las operaciones ajenas; ocho a la vez de tipos mezclados quedan exactas | `integrationTest --tests '*AcumuladoDeUnaPersona*' --tests '*CU41MuchasALaVez*'` | PASS, `evidencia/H0.S1.M10-costo.txt` |
 
 ## A medias
 ninguna
@@ -32,7 +33,7 @@ ninguna
 
 ## Evidencia
 ```text
-./gradlew :servicios:nucleo-financiero:integrationTest      -> BUILD SUCCESSFUL, 942 pruebas, 0 fallos
+./gradlew :servicios:nucleo-financiero:integrationTest      -> BUILD SUCCESSFUL, 944 pruebas, 0 fallos
 ./gradlew :servicios:cumplimiento:integrationTest           -> BUILD SUCCESSFUL, 423 pruebas, 0 fallos
 ./gradlew :servicios:nucleo-financiero:test                 -> 172 pruebas, 0 fallos
 ./gradlew :plataforma:comun-pruebas:testBarrido, contractTest y testBarrido de nucleo-financiero -> BUILD SUCCESSFUL
@@ -66,7 +67,8 @@ No cambia ningún importe, asiento ni redondeo: cambia lo que se escribe en el r
 - El plan empezaba por el motor en cumplimiento. La orquestadora pidió este PR primero.
 
 ## Riesgos residuales
-- La evaluación corre todavía dentro de la transacción de la operación: un control lento la demora. La entrega 2 la separa.
+- La evaluación corre todavía dentro de la transacción de la operación y le suma unos 13 ms (una por vez). La entrega 2 la
+  separa.
 - El reintento de las pendientes lo corre una persona según `ALR-05`; la entrega 2 lo hace solo.
 - La secuencia del libro puede saltar números, como ya pasaba con una transacción deshecha.
 

@@ -1,0 +1,9 @@
+# Costo del control por operacion. 400 cargas de una persona por medicion, base de prueba en contenedor, rol del servicio.
+# Con 2.300 a 5.100 transacciones en la base:
+una por vez        sin control p50 25-27 ms, p95 31-34 · con control p50 39-40 ms, p95 50
+ocho a la vez      sin control p50 110-134 ms, p95 126-153 · con control p50 205-226 ms, p95 245-262
+# (ocho a la vez de la misma persona se confirman de a una: el tiempo incluye la espera)
+AcumuladoDeUnaPersonaRepositorioTest -> PASS: con 20.000 operaciones ajenas lee casi las mismas paginas que con 100
+CU41MuchasALaVezTest con 200 vueltas -> PASS en 74 s: 1.600 operaciones de cuatro tipos, ocho a la vez, cada una en su conexion;
+  registros exactos en todas las vueltas, ninguna fallida y ninguna pendiente. En el repositorio queda con 50 vueltas.
+# Regresion: nucleo-financiero integrationTest 944, cumplimiento 423, 0 fallos

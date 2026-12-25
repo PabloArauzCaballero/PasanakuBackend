@@ -1836,17 +1836,26 @@ BEGIN
   -- que el formulario tiene que citar. No se puede resolver con un agregado
   -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
   -- problema— y aunque lo definiera, el UUID menor no es el más antiguo.
-  SELECT COALESCE(sum(x.usd), 0),
-         (array_agg(x.id ORDER BY x.ocurrida_en, x.secuencia))[1]
+  -- Parte de los movimientos de la persona y no de las operaciones de la plataforma: el costo no crece con las ajenas.
+  -- Los MATERIALIZED fijan ese orden; el titular, que es lo caro, se pregunta solo por las de su ventana.
+  WITH suyas AS MATERIALIZED (
+    SELECT DISTINCT m.transaccion_id
+      FROM cuenta_billetera c JOIN movimiento_billetera m ON m.cuenta_billetera_id = c.id
+     WHERE c.usuario_id = p_usuario
+  ), en_ventana AS MATERIALIZED (
+    SELECT t.id, t.ocurrida_en, t.secuencia, t.monto_total, t.moneda
+      FROM suyas s JOIN transaccion_billetera t ON t.id = s.transaccion_id
+     WHERE t.estado = 'APLICADA'
+       AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
+       AND t.secuencia > COALESCE(v_ultima, 0) AND t.secuencia <= p_secuencia
+       AND t.ocurrida_en::date BETWEEN v_inicio AND p_fecha
+  )
+  SELECT COALESCE(sum(x.usd), 0), (array_agg(x.id ORDER BY x.ocurrida_en, x.secuencia))[1]
     INTO monto, inicio_id
-    FROM (SELECT t.id, t.ocurrida_en, t.secuencia,
-                 (fn_fx_a_usd(t.monto_total, t.moneda, t.ocurrida_en::date)).monto_usd AS usd
-            FROM transaccion_billetera t
-           WHERE t.estado = 'APLICADA'
-             AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
-             AND fn_uif_titular(t.id) = p_usuario
-             AND t.secuencia > COALESCE(v_ultima, 0) AND t.secuencia <= p_secuencia
-             AND t.ocurrida_en::date BETWEEN v_inicio AND p_fecha) x;
+    FROM (SELECT v.id, v.ocurrida_en, v.secuencia,
+                 (fn_fx_a_usd(v.monto_total, v.moneda, v.ocurrida_en::date)).monto_usd AS usd
+            FROM en_ventana v
+           WHERE fn_uif_titular(v.id) = p_usuario) x;
 END $$ LANGUAGE plpgsql STABLE;
 
 -- R-UIF-02 · registra la operación relevante en la misma transacción del hecho
