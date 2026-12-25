@@ -1,0 +1,115 @@
+# Plan — E8: push que dice lo que pasó, campañas con medición y anuncios
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `2026-12-25-brechas-experiencia` (inventario, sección 6; rama `claude/happy-hopper-tvzma3`)
+- Resultado observable: la persona recibe avisos que dicen qué pasó sin mostrar importes y que abren su pantalla; alguien que no es de sistemas arma, prueba, hace aprobar y mide una campaña push o un anuncio desde el backoffice; la app muestra el anuncio marcado como publicidad.
+- Kill-test: dos hechos distintos (chat y aporte acreditado) salen con el mismo texto o la misma ruta.
+
+## Alcance
+- IN: envío y campañas en `servicios/notificaciones`; anuncios en `servicios/publicidad`; `apps/backoffice/src/app/rutas/publicidad` salvo `socios` y `chat`; anuncio y consentimiento en `apps/movil`; catálogo de permisos y espacios; ADR-086/087; CU-180 a 184.
+- OUT: `lib/navegacion` (E2), `nucleo/menu.ts` (E5), proveedores de mensajería (E6), tienda y socios (E3/E7), links (E9). Credenciales reales de Firebase y Apple. Entornos TEST y PROD.
+- Los cambios en archivos ajenos se piden a su dueña y se sigue contra un doble.
+
+### Hallazgos (con ruta)
+- `infraestructura/push/EnrutadorDePush.java`: título y cuerpo fijos y `ruta=/conversaciones` para todo.
+- `apps/movil/lib/navegacion/ruta_del_aviso.dart`: solo acepta cuatro destinos y `/conversaciones` no está, así que **tocar el push de chat no abre nada**.
+- `dominio/VentanaDeEnvio.java` compara la hora del `OffsetDateTime` que recibe y CU-80 le pasa UTC: 08:00–21:00 rige como 04:00–17:00 de La Paz.
+- Las plantillas PUSH sembradas llevan importes, saldos y códigos en el cuerpo (`infra/seeders/minimos/15-eventos-y-plantillas.json`): no pueden ir a la pantalla bloqueada.
+- `crearCampana` exige `PUBLICIDAD_CAMPANA_GESTIONAR` (solo rol `ANUNCIANTE`) y la pantalla `PUBLICIDAD_ANUNCIANTES`; quien crea tampoco puede listar. `ADMIN_PLATAFORMA` no tiene ningún permiso de publicidad.
+- `bandeja_entrada.url_accion` siempre es nula y ningún endpoint sirve la bandeja: la app la muestra vacía.
+
+### Ambigüedades y supuestos
+- El administrador recibe `PUBLICIDAD_ANUNCIANTES` y no aprobar ni moderar (pares incompatibles de P-3). Confirmar con el usuario.
+- Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
+- Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
+
+## H1 — Lo roto (PR 1)
+**CA:** Dado un aporte acreditado y un mensaje de chat, cuando salen por push, entonces cada uno dice qué pasó, sin importes ni datos, y lleva su propia ruta; y dado el administrador, cuando entra al backoffice, entonces ve Publicidad y puede crear una campaña.
+**DoD:** pruebas de `notificaciones` y `publicidad` en verde con rol `svc_*`, seeds regenerados, specs del backoffice.
+**Estado:** A MEDIAS (falta H1.S1.M6)
+
+### H1.S1 — Push por hecho
+**CA:** cada tipo de evento del catálogo tiene texto seguro y destino. **DoD:** `./gradlew :servicios:notificaciones:test`. **Estado:** A MEDIAS (falta H1.S1.M6)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Catálogo de texto seguro y destino por tipo de evento | todo evento sembrado con PUSH tiene entrada; ningún texto tiene variables ni cifras | `./gradlew :servicios:notificaciones:test --tests '*AvisoEnPantallaBloqueada*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S1.M2 | CU-83 lleva el hecho al adaptador y el push sale con su texto y ruta | chat y aporte salen distintos | `--tests '*PushDelChat*' --tests '*PushPorHecho*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S1.M3 | La bandeja guarda la misma ruta | `url_accion` igual a la ruta del push | `--tests '*PushDelChat*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S1.M4 | La ventana de envío rige en hora de La Paz | 07:59 y 21:00 locales se reprograman; 08:00 sale | `--tests '*VentanaDeEnvio*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S1.M5 | Despacho con rol `svc_notificaciones` | sale con el rol real | `--tests '*PushPorHechoRolReal*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S1.M6 | La app abre los destinos de los avisos (pedido a E2) | cada destino del catálogo pasa por `rutaDelAviso` | `flutter test test/unidad/ruta_del_aviso_test.dart` | A MEDIAS: el servidor manda la ruta y su prueba cierra la lista de destinos; falta que `rutaDelAviso` los acepte (pedido a E2, archivo suyo) |
+
+### H1.S2 — Permisos de Publicidad
+**CA:** el permiso de la pantalla es el del servidor. **DoD:** specs y pruebas web. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Crear y listar campañas con el permiso de quien gestiona | operador 201/200; participante 403 | `./gradlew :servicios:publicidad:webTest` | HECHO (`evidencia/h1.txt`) |
+| H1.S2.M2 | El administrador ve Publicidad | `matriz-de-roles.spec` lo declara y el par incompatible se respeta | `yarn workspace @aportaya/backoffice test:front` | HECHO (`evidencia/h1.txt`) |
+| H1.S2.M3 | La lista de campañas se muestra a quien crea | spec con el permiso del operador | ídem | HECHO (`evidencia/h1.txt`) |
+
+## H2 — Campañas push con medición (PR 2 servidor, PR 3 backoffice)
+**CA:** Dado un operador de marketing, cuando elige público, escribe, prueba y pide aprobación, y otra persona aprueba, entonces el envío sale una vez por persona con consentimiento, respeta descanso y frecuencia, se reanuda tras un corte y muestra sus números con definición.
+**DoD:** pruebas con PostgreSQL real y rol `svc_notificaciones`; capturas en tres anchos y dos temas.
+**Estado:** TODO
+
+### H2.S1 — Servidor
+**CA:** ciclo completo por API. **DoD:** `./gradlew :servicios:notificaciones:check`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | ADR-086 con el estándar investigado, y CU-180 a 182 | el ADR nombra fuentes y qué cambió en el diseño | `python3 scripts/verificar_boveda.py` | TODO |
+| H2.S1.M2 | Modelo: campaña, destinatario, consentimiento, política y evento de apertura | esquema aplica dos veces y sin deriva | `psql -f aplicar.sql` + verificaciones | TODO |
+| H2.S1.M3 | Consentimiento de marketing separado, con baja | sin consentimiento no recibe; la baja no toca lo transaccional | `--tests '*ConsentimientoDeMarketing*'` | TODO |
+| H2.S1.M4 | Ciclo de la campaña con cuatro ojos | quien la creó no la aprueba; editar vuelve a borrador | `--tests '*CU180*'` | TODO |
+| H2.S1.M5 | Envío reanudable y sin duplicados | corte a mitad y dos réplicas: una por persona | `--tests '*CU181*'` | TODO |
+| H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | TODO |
+| H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | TODO |
+| H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | TODO |
+
+### H2.S2 — Backoffice
+**CA:** lo usa alguien que no es de sistemas. **DoD:** specs, a11y y capturas miradas. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Lista y editor con público en palabras y vista previa del teléfono | sin identificadores técnicos a la vista | spec + a11y | TODO |
+| H2.S2.M2 | Prueba, pedido de aprobación, aprobación y pausa | quien creó no ve aprobar | spec | TODO |
+| H2.S2.M3 | Resultados con definición y «sin medición» | nulo nunca se ve como cero | spec | TODO |
+| H2.S2.M4 | Entrada de menú (pedida a E5) y capturas | tres anchos y dos temas miradas | e2e de capturas | TODO |
+
+## H3 — Anuncios (PR 4 servidor y backoffice)
+**CA:** Dado un operador, cuando sube la imagen, elige lugar, público, fechas y tope, entonces el anuncio aprobado sale en ese lugar y se ven impresiones, clics y porcentaje.
+**DoD:** pruebas de `publicidad` con rol `svc_publicidad` y capturas.
+**Estado:** TODO
+
+### H3.S1 — Servidor y backoffice
+**CA:** ciclo completo. **DoD:** `./gradlew :servicios:publicidad:check` + specs. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | TODO |
+| H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
+| H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
+| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
+
+## H4 — La app (PR 5)
+**CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.
+**DoD:** `flutter test` y goldens en dos temas.
+**Estado:** TODO
+
+### H4.S1 — Anuncio, consentimiento y apertura
+**CA:** los tres funcionan con error, vacío y sin conexión. **DoD:** `flutter test`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | TODO |
+| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | TODO |
+| H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | TODO |
+| H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Sin credenciales de Firebase ni Apple | no se prueba en un teléfono | doble declarado en tres niveles; ADR-086 dice qué cargar y dónde |
+| `menu.ts` y `lib/navegacion` son de otras sesiones | pantalla o destino sin llegar | pedido con el cambio exacto; ruta directa mientras tanto |
+| Semillas `DO NOTHING` | una base ya sembrada no cambia textos | el texto seguro vive en código, no en la semilla |

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { anunciante, boton, buscar, campana, configurar, elegir, esperar, GW, montar, pagina, texto } from '../publicidad.apoyo'
 import { PantallaDeCampanas } from './pantalla-de-campanas'
 
-/** H1.S3.M3 · CU-111 · `listarCampanas` por lotes; exige PUBLICIDAD_APROBAR_CAMPANA (cola de Operaciones). */
+/** H1.S3.M3 · CU-111 · `listarCampanas` por lotes; acepta PUBLICIDAD_APROBAR_CAMPANA o PUBLICIDAD_ANUNCIANTES. */
 const URL = `${GW}/publicidad/campanas?limite=100&estados=EN_REVISION`
 const TODOS = `${GW}/publicidad/campanas?limite=100&estados=BORRADOR,EN_REVISION,ACTIVA,PAUSADA,RECHAZADA,FINALIZADA`
 const ANUNCIANTES = `${GW}/publicidad/anunciantes?limite=100`
@@ -71,11 +71,21 @@ describe('PantallaDeCampanas · CU-111', () => {
     expect(texto(f)).toContain('Campaña creada y enviada a revisión')
   })
 
-  it('límite · sin PUBLICIDAD_APROBAR_CAMPANA no pide la cola (sería un 403 seguro) y dice por qué', async () => {
+  it('límite · quien crea sin poder aprobar ve sus campañas y no ve «Revisar»', async () => {
     const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
     const f = await montar(PantallaDeCampanas)
+    http.expectOne(URL).flush(pagina([campana()]))
+    await esperar(f)
+    expect(texto(f)).toContain('Lanzamiento')
+    expect(boton(f.nativeElement, 'Crear campaña')).toBeTruthy()
+    expect([...f.nativeElement.querySelectorAll('button')].some((b: Element) => b.textContent?.includes('Revisar'))).toBe(false)
+  })
+
+  it('inválido · sin ninguno de los dos permisos no pide la lista (sería un 403 seguro) y dice por qué', async () => {
+    const http = configurar(['PUBLICIDAD_MODERAR'])
+    const f = await montar(PantallaDeCampanas)
     expect(http.match(() => true)).toHaveLength(0)
-    expect(texto(f)).toContain('La lista de campañas es la cola de Operaciones')
+    expect(texto(f)).toContain('No tenés permiso para ver las campañas')
   })
 
   it('límite · cola en revisión vacía ofrece «Quitar filtros» (→ todos los estados); crear sin completar no envía', async () => {

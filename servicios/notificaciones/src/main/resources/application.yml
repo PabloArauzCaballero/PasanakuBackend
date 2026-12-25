@@ -79,7 +79,8 @@ aportaya:
       habilitado: false
       proveedor: simulado
       tiempo-maximo: PT5S
-      # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
+      # Texto de RESPALDO, sin datos de nadie (C4): sale solo si el hecho todavia no tiene el suyo en
+      # dominio/AvisoEnPantallaBloqueada (o no se pudo leer). Abre la bandeja.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
     # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del

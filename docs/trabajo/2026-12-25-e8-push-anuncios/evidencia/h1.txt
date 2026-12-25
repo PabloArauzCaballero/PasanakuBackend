@@ -1,0 +1,28 @@
+H1 · 2026-12-25 · contenedor local, PostgreSQL 16 en Testcontainers
+
+$ ./gradlew :servicios:notificaciones:test :webTest :integrationTest --continue
+test 126 pruebas 0 fallas 0 salteadas
+webTest 63 pruebas 0 fallas 0 salteadas
+integrationTest 210 pruebas 0 fallas 0 salteadas
+(la corrida terminó en BUILD FAILED solo por spotlessJavaCheck: faltaba aplicar formato; corregido después)
+
+$ ./gradlew ... test --tests '*AvisoEnPantalla*' --tests '*Arquitectura*' integrationTest --tests '*PushPorHecho*' --tests '*PushDelChat*'
+BUILD SUCCESSFUL   (después de renombrar una constante; PushPorHechoRolReal corre con SET ROLE svc_notificaciones)
+
+$ ./gradlew :servicios:publicidad:webTest
+BUILD SUCCESSFUL in 37s
+$ ./gradlew :servicios:identidad:test --tests '*SegregacionDeFunciones*' :servicios:publicidad:integrationTest --tests '*AutorizacionNegativa*' --tests '*Arranque*'
+BUILD SUCCESSFUL in 48s
+
+$ ng test (rutas/publicidad + nucleo)
+Tests  9 failed | 426 passed (435)   <- faltaba construir packages/simulado en el contenedor
+$ yarn workspace @aportaya/simulado build && ng test entrada-estricta.spec.ts
+Tests  9 passed (9)
+$ yarn typecheck (backoffice)   -> 0
+
+$ psql -f 60_semillas/sembrar.sql   (dos veces; filas de rol_permiso | concesiones nuevas)
+siembra1=0   280|2
+siembra2=0   280|2
+
+$ integrationTest --tests PushDelChat (con la aserción de bandeja_entrada.url_accion)
+BUILD SUCCESSFUL in 17s

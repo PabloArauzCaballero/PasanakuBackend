@@ -1761,6 +1761,26 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ANUNCIANTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ANUNCIANTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "OPERADOR_PUBLICIDAD"
           },
           "permiso_id": {
