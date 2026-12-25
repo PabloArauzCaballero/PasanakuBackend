@@ -24,3 +24,10 @@ CONTROLES
 
 IMAGENES DE REFERENCIA MIRADAS
   diseno_flutter 20 · apps/movil/test/goldens 156 · docs/ (H10, H8) 144 · las 10 de arriba
+
+SEGUNDA VUELTA
+  diseno_flutter  test/unidad test/widget test/a11y           +502: All tests passed!
+  apps/movil, sin aceptar imagenes                            07:28 +2560 ~2 -328
+      325 de imagen de referencia y 3 de funcionamiento (accion fuera de la pantalla), corregidas en el producto
+  apps/movil, --update-goldens (imagenes descartadas despues) 07:04 +2888 ~2: All other tests passed!
+  git diff --stat 8c647da7f -- '*.png'                        vacio

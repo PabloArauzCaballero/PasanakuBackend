@@ -80,6 +80,36 @@
 | H2.S3.M2 | Crítica con puntaje, después | Ningún P0 ni P1 abierto | `evidencia/critica.md`, columna «Después» | HECHO |
 | H2.S3.M3 | Página privada antes y después | Enlace entregado a la orquestadora | enlace en `REPORTE.md` | HECHO |
 
+## H4 — Segunda vuelta: color, jerarquía y pedidos de E2
+Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada de pantallas: tienda, producto, negocio, guardados, mis compras, tu compra, calificar, lista de mensajes, conversación y permiso de avisos.
+
+**CA:** Dada la tienda, cuando se abre, entonces categorías, negocios y tipos de aviso se distinguen por color además de icono y texto.
+**DoD:** suite del paquete y de la app en verde salvo imágenes de referencia, que regenera F1 una sola vez.
+**Estado:** HECHO
+
+### H4.S1 — Base, un único commit más
+**CA:** E2 puede armar Retirar y Cargar sin tocar el paquete.
+**DoD:** `flutter test test/unidad test/widget test/a11y` → verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Tonos suaves (`Tinte`) por categoría y por negocio | Estables, y sin dos categorías vecinas iguales | `flutter test test/unidad/tinte_test.dart test/unidad/icono_de_categoria_test.dart` → verde | HECHO |
+| H4.S1.M2 | Vacíos y errores con dibujo grande | El icono preside el estado | captura mirada | HECHO |
+| H4.S1.M3 | Pedidos de E2: desglose y cuenta | «Neto» entra a 360 con letra al doble; el número no se parte | `flutter test test/widget/desglose_de_cobro_test.dart` → verde | HECHO |
+| H4.S1.M4 | Señal de «hay más abajo» en las hojas | El detalle cortado se desvanece sobre el botón | captura `compra-en-duda` mirada | HECHO |
+
+### H4.S2 — Pantallas
+**CA:** Precio y acción pesan más que los datos secundarios.
+**DoD:** `flutter test test/alianzas test/conversaciones` → verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | Color y jerarquía en tienda, compras, chat y avisos | Igual que la subtarea | `flutter test test/alianzas test/conversaciones` → verde | HECHO |
+| H4.S2.M2 | Averiguar por qué no se ve el dibujo 3D | Causa con evidencia | capturas que cargan el recurso real | HECHO |
+| H4.S2.M3 | Devolver las imágenes de referencia a la base | Ninguna difiere de 8c647da7f | `git diff --stat 8c647da7f -- '*.png'` → vacío | HECHO |
+
 ## H3 — Skill impeccable en el repositorio
 **CA:** Dada una sesión nueva, cuando busca la skill, entonces encuentra solo texto, con licencia y procedencia.
 **DoD:** `find .claude/skills/impeccable -type f` sin scripts ni hooks.
