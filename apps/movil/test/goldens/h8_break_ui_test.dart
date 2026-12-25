@@ -143,12 +143,15 @@ void main() {
       }),
     );
     await tester.pumpWidget(
-      conApp(const PantallaDeSaldo(cuentaId: _cuenta), dio: dio),
+      conApp(
+        const PantallaDeSaldo(cuentaId: _cuenta),
+        dio: dio,
+        pagosDePrueba: false,
+      ),
     );
     await asentar(tester);
 
     comprobarEscala200(tester);
-    expect(find.text('Tus pasanakus'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (w) =>
@@ -164,6 +167,12 @@ void main() {
     );
     // EJEC-3z2 (UX-M-14): al 200 % las acciones del saldo se apilan y el vacío de
     // pasanakus queda más abajo: se baja hasta él en vez de exigirlo en la primera vista.
+    await tester.dragUntilVisible(
+      find.text('Tus pasanakus'),
+      find.byType(CustomScrollView).first,
+      const Offset(0, -100),
+    );
+    expect(find.text('Tus pasanakus'), findsOneWidget);
     await tester.dragUntilVisible(
       find.textContaining('Todavía no estás en ningún pasanaku'),
       find.byType(CustomScrollView).first,
@@ -206,6 +215,7 @@ void main() {
       conApp(
         const PantallaDeSaldo(cuentaId: _cuenta),
         dio: dio,
+        pagosDePrueba: false,
         brillo: Brightness.dark,
       ),
     );
@@ -269,7 +279,11 @@ void main() {
       }),
     );
     await tester.pumpWidget(
-      conApp(const PantallaDeSaldo(cuentaId: _cuenta), dio: dio),
+      conApp(
+        const PantallaDeSaldo(cuentaId: _cuenta),
+        dio: dio,
+        pagosDePrueba: false,
+      ),
     );
     await asentar(tester);
     await tester.pumpAndSettle();
@@ -297,6 +311,7 @@ void main() {
       conApp(
         const PantallaDeSaldo(cuentaId: _cuenta),
         dio: dio,
+        pagosDePrueba: false,
         brillo: Brightness.dark,
       ),
     );

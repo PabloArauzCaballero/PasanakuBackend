@@ -7,13 +7,16 @@ package bo.aportaya.plataforma.documentos;
  *
  * <p>Se recorre una sola vez, letra por letra: una expresion regular con estas vueltas es cuadratica ante un texto hostil.
  */
-final class TextoDePlanilla {
+public final class TextoDePlanilla {
 
     /** Los que vienen marcados o se marcan seguido al importar, y los saltos de linea. */
     private static final String SEPARADORES = ";,|\t\r\n";
     /**
      * Tambien se pueden elegir, pero son parte de cualquier frase: despues de ellos, «+» y «-» solo cuentan si van pegados a lo
      * que sigue. Asi «pago =1+1» se marca y «Retiro - orden 1» queda como se escribio.
+     *
+     * <p>Limite conocido: si alguien importa eligiendo «:» como separador, «a:+ 1+1» queda sin marcar. LibreOffice lo lee como
+     * texto; en Excel no se probo.
      */
     private static final String SEPARADORES_COMUNES = " :";
 
@@ -28,7 +31,8 @@ final class TextoDePlanilla {
 
     private TextoDePlanilla() {}
 
-    static String neutralizar(String valor) {
+    /** El texto con un apostrofo delante de cada signo que una planilla leeria como el comienzo de una formula. */
+    public static String neutralizar(String valor) {
         if (valor.isEmpty()) {
             return valor;
         }

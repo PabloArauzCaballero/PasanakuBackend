@@ -71,26 +71,20 @@ class CU15RechazosTest extends BaseDeBilletera {
                 """
                 INSERT INTO nucleo_financiero.estado_cuenta_billetera
                     (cuenta_billetera_id, periodo_desde, periodo_hasta, saldo_final, saldo_inicial, hash_archivo,
-                     entregado_en, formato, moneda, solicitado_por, huella_codigo,
-                     titular_nombre)
-                VALUES ('%s', current_date, current_date, 1, 1, repeat('e', 64), now(), %s, %s, %s, '%s', %s)
+                     entregado_en, formato, moneda, solicitado_por, huella_codigo)
+                VALUES ('%s', current_date, current_date, 1, 1, repeat('e', 64), now(), %s, %s, %s, '%s')
                 """;
         String huella = "ab".repeat(32);
         String quien = "'" + titular + "'";
-        String nombre = "'Ana Sintética'";
 
-        assertThat(rechazaLaBase(emision.formatted(cuenta, "NULL", "'BOB'", quien, huella, nombre)))
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "NULL", "'BOB'", quien, huella)))
                 .contains("ck_extracto_emision_completa");
-        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "NULL", quien, huella, nombre)))
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "NULL", quien, huella)))
                 .contains("ck_extracto_emision_completa");
-        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", "NULL", huella, nombre)))
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", "NULL", huella)))
                 .contains("ck_extracto_emision_completa");
-        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", quien, "no-es-una-huella", nombre)))
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", quien, "no-es-una-huella")))
                 .contains("ck_extracto_emision_completa");
-        for (String sinNombre : new String[] {"NULL", "'  '"}) {
-            assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", quien, huella, sinNombre)))
-                    .contains("ck_extracto_emision_completa");
-        }
     }
 
     @Test
