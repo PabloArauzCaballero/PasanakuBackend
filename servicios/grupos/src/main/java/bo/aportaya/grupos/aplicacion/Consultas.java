@@ -242,7 +242,8 @@ public class Consultas {
 
     /**
      * CU-21 · de quien es HOY esa participacion y si el periodo admite el pago, para cobrar de madrugada la cuota de quien
-     * encendio el pago automatico. Vacio si no existe, si el periodo es de otro grupo o si la persona ya no participa.
+     * encendio el pago automatico. Vacio si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa.
+     * Lista cerrada: un estado nuevo no se cobra hasta que alguien lo decida.
      */
     @Transactional(readOnly = true)
     public Optional<TitularParaCobro> titularParaCobro(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
@@ -254,7 +255,7 @@ public class Consultas {
                                   JOIN grupos.periodo q ON q.grupo_id = p.grupo_id
                                   JOIN grupos.grupo g ON g.id = p.grupo_id
                                  WHERE p.id = ? AND q.id = ?
-                                   AND p.estado NOT IN ('RETIRADO', 'EXPULSADO', 'REEMPLAZADO', 'POSTULANTE', 'INVITADO')
+                                   AND p.estado IN ('ACTIVO', 'EN_MORA', 'SUSPENDIDO')
                                 """,
                         participanteId,
                         periodoId)

@@ -135,13 +135,14 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
         assertThat(paraCobro(participante, periodo(otro, 1))).isEmpty();
         assertThat(paraCobro(UUID.randomUUID(), periodo(grupo, 1))).isEmpty();
         assertThat(paraCobro(participante, UUID.randomUUID())).isEmpty();
-        for (String estado : java.util.List.of("RETIRADO", "EXPULSADO", "REEMPLAZADO")) {
+        for (String estado : java.util.List.of(
+                "RETIRADO", "EXPULSADO", "REEMPLAZADO", "POSTULANTE", "INVITADO", "ACEPTADO_PENDIENTE_FIRMA")) {
             dslFixtura.execute("UPDATE grupos.participante SET estado = ? WHERE id = ?", estado, participante);
             assertThat(paraCobro(participante, periodo(grupo, 1))).as(estado).isEmpty();
         }
-        dslFixtura.execute("UPDATE grupos.participante SET estado = 'EN_MORA' WHERE id = ?", participante);
-        assertThat(paraCobro(participante, periodo(grupo, 1)))
-                .as("en mora se le cobra igual")
-                .isPresent();
+        for (String estado : java.util.List.of("ACTIVO", "EN_MORA", "SUSPENDIDO")) {
+            dslFixtura.execute("UPDATE grupos.participante SET estado = ? WHERE id = ?", estado, participante);
+            assertThat(paraCobro(participante, periodo(grupo, 1))).as(estado).isPresent();
+        }
     }
 }
