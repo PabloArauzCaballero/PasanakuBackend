@@ -107,7 +107,7 @@ services:
       retries: 12
 
   kafka:
-    image: confluentinc/cp-kafka:7.7.1
+    image: confluentinc/cp-kafka:8.2.5
     container_name: aportaya-kafka
     restart: unless-stopped
     networks:

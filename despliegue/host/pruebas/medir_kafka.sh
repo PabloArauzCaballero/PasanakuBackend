@@ -5,7 +5,7 @@
 #   despliegue/host/pruebas/medir_kafka.sh <directorio-de-trabajo>
 set -euo pipefail
 RAIZ=$(cd "$(dirname "$0")/../../.." && pwd)
-IMG=${IMAGEN_KAFKA:-confluentinc/cp-kafka:7.7.1}
+IMG=${IMAGEN_KAFKA:-confluentinc/cp-kafka:8.2.5}
 TMP=${1:?falta el directorio de trabajo}
 mkdir -p "$TMP"
 python3 - "$RAIZ/despliegue/compose/base.yml" "$TMP/kafka.yml" "$IMG" <<'PY'

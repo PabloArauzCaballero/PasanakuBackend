@@ -1155,7 +1155,7 @@ jobs:
   # H2.S6.M1: nucleo-financiero y comun-mensajeria (outbox) son los dos modulos
   # con logica de dinero de verdad; corren en cada push a `dev` (no solo en main,
   # a diferencia del `e2e` de abajo) y tambien a demanda. `apache/kafka` (el que
-  # pide el encargo) no es la imagen que corre en este repo: `confluentinc/cp-kafka:7.7.1`
+  # pide el encargo) no es la imagen que corre en este repo: `confluentinc/cp-kafka:8.2.5`
   # en modo KRaft es la que ya esta verificada y funcionando en
   # despliegue/compose/base.yml:169 — se sigue el patron real, no el sugerido sin
   # verificar (regla 00 §1.4). KAFKA_ADVERTISED_LISTENERS usa `localhost`, no
@@ -1181,7 +1181,7 @@ jobs:
           --health-cmd "pg_isready -U pasanaku -d pasanaku"
           --health-interval 5s --health-timeout 5s --health-retries 20
       kafka:
-        image: mirror.gcr.io/confluentinc/cp-kafka:7.7.1
+        image: mirror.gcr.io/confluentinc/cp-kafka:8.2.5
         env:
           CLUSTER_ID: aportaya-ci-e2e-financiero
           KAFKA_NODE_ID: "1"

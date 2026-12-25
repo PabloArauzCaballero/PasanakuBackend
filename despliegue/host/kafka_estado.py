@@ -5,7 +5,7 @@
         [--familia conversaciones-tiempo-real-]
 
 Habla el protocolo de Kafka con la biblioteca estandar (ListGroups v0, DescribeGroups v0,
-OffsetFetch v2, ListOffsets v1; validos en el 3.7 que trae cp-kafka 7.7.1, NO en 4.x sin revisar).
+OffsetFetch v2, ListOffsets v1; probado contra cp-kafka 7.7.1 y 8.2.5, o sea Kafka 3.7 y 4.2).
 Solo lee. Sirve para UN broker: es coordinador de todos los grupos y lider de todas las particiones.
 Se conecta por IP porque el nombre `kafka` solo resuelve dentro de la red de Docker.
 
