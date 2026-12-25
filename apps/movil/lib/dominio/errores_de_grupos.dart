@@ -15,6 +15,10 @@ const Map<String, String> erroresDeGrupos = {
       'Ya hay una votación abierta sobre esto. Esperá a que termine para pedir otra.',
   'AP-CU63-06':
       'Para pedir la votación hay que elegir el cupo y a una persona del grupo. Elegilos y probá de nuevo.',
+  'AP-CU63-09':
+      'Todavía no se puede pasar un cupo a otra persona. Tu lugar en el grupo sigue igual.',
+  'AP-CU64-08':
+      'Todavía no se puede pasar un cupo a otra persona. Tu lugar en el grupo sigue igual.',
   'AP-CU64-07':
       'No pudimos comprobar la identidad de quien entra. El cupo sigue siendo tuyo: '
       'probá de nuevo en unos minutos.',
@@ -23,7 +27,7 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU65-01':
       'Ya no figurás como integrante activo de este grupo. Volvé a la lista de tus grupos para ver cómo quedó.',
   'AP-CU65-02':
-      'Todavía tenés aportes pendientes con este grupo. Ponete al día o traspasá tu cupo, y después pedí salir.',
+      'Todavía tenés aportes pendientes con este grupo. Ponete al día y después pedí salir.',
   'AP-CU65-04':
       'Tu turno se está pagando. Esperá a recibir el depósito y después pedí salir.',
   'AP-CU65-05':

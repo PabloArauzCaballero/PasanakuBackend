@@ -54,6 +54,8 @@ const _noLlegan = <String, String>{
   'AP-CU63-03': _votar,
   'AP-CU63-04': _votar,
   'AP-CU63-05': _votar,
+  'AP-CU63-07': 'la app todavía no permite disolver un grupo',
+  'AP-CU63-08': 'la app todavía no permite cancelar una votación',
   'AP-CU65-03': 'reservado: el servidor no lo emite',
   'AP-CU69-02':
       'se contesta como enviada, para no revelar un dato del invitado',
@@ -76,6 +78,9 @@ const _noLlegan = <String, String>{
   'AP-CU167-04': _delNegocio,
   'AP-CU167-06': _delNegocio,
 };
+
+/// Los que el contrato suma con la condición 185: pueden no estar todavía.
+const _porLlegar = {'AP-CU63-07', 'AP-CU63-08'};
 
 /// Casos de uso enteros de `publicidad.yaml` que son del negocio o de un operador.
 const _casosAjenos = <String, String>{
@@ -129,7 +134,9 @@ void main() {
     };
     for (final c in _noLlegan.keys) {
       final s = porServicio.keys.where((s) => porServicio[s]!.contains(c));
-      expect(s, isNotEmpty, reason: '$c ya no está en ningún contrato');
+      if (!_porLlegar.contains(c)) {
+        expect(s, isNotEmpty, reason: '$c ya no está en ningún contrato');
+      }
       expect(s.any((s) => conTexto(s, c)), isFalse, reason: c);
     }
   });
@@ -145,6 +152,14 @@ void main() {
       }
     },
   );
+
+  test('límite: nadie recomienda pasar el cupo, que está apagado', () {
+    expect(
+      mensajeDe('AP-CU65-02', estado: 422).toLowerCase(),
+      isNot(contains('traspas')),
+    );
+    expect(tieneMensajePropio('AP-CU64-08'), isTrue);
+  });
 
   test('inválido: un código que nadie conoce sigue en el genérico', () {
     expect(conTexto('grupos', 'AP-CU65-99'), isFalse);

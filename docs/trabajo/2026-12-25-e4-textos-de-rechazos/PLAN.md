@@ -19,6 +19,7 @@
 | H1.S1.M1 | Textos de grupos en un mapa propio | los que llegan a la app tienen texto propio, sin hablar de la reputación de otra persona | `test/unidad/codigos_de_grupos_y_chat_test.dart` | HECHO |
 | H1.S1.M2 | Los dos rechazos al abrir un chat | «es tu propio negocio» y «ese producto ya no está» tienen texto propio | ídem | HECHO |
 | H1.S1.M3 | La prueba recorre los tres contratos | un código sin texto y sin motivo anotado la hace fallar | ídem, y con un código agregado a propósito | HECHO |
+| H1.S1.M4 | Códigos de la 185 (E12): pasar un cupo y disolver, apagados | `AP-CU63-09` y `AP-CU64-08` tienen texto; `AP-CU65-02` no aconseja pasar el cupo; la prueba pasa con y sin ese contrato | ídem, unido con `3cee05d72` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

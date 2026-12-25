@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 3 — 100,0 %.** Falta el CI, con turno de F1.
+> **AVANCE: 4 / 4 — 100,0 %.** Falta el CI, con turno de F1.
 
 # Reporte — Ningún rechazo de grupos, chat o tienda termina en «Algo salió mal» (condición 208)
 
@@ -11,6 +11,7 @@
 | H1.S1.M1 | 30 rechazos de grupos dicen qué pasó y qué hacer | suite de la app | PASS, 2.894, [`pruebas.txt`](./evidencia/pruebas.txt) |
 | H1.S1.M2 | Al abrir un chat: «este negocio es tuyo» y «ese producto ya no está publicado» | ídem | PASS |
 | H1.S1.M3 | La prueba recorre los contratos de grupos, chat y tienda; un código nuevo sin texto la hace fallar | `codigos_de_grupos_y_chat_test.dart` | PASS, y falla con un código agregado a propósito |
+| H1.S1.M4 | Los códigos de la 185: pasar un cupo está apagado y se dice; nadie lo aconseja | ídem, con el contrato de `3cee05d72` | PASS |
 
 ## A medias
 Ninguna.
