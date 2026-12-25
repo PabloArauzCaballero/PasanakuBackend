@@ -93,6 +93,17 @@
 | H5.S1.M2 | Aplicar lo medido (el compose lo cambia E6) | El total no supera lo que admite la base | cuenta contra `max_connections` | TODO |
 | H5.S1.M3 | Buscar qué lectura pública justifica caché | Cada candidata medida, o «ninguna» con el número | informe | TODO |
 
+## H6 — Una prueba de recargas que falla a veces (pedido de la orquestadora)
+**CA:** Dada una falla intermitente en carga de saldo, cuando se investiga, entonces se sabe si es la prueba o el producto.
+**DoD:** caso mínimo que da siempre lo mismo y repeticiones con y sin la causa.
+**Estado:** HECHO
+
+### H6.S1 — Causa y clase
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Reproducir la falla y demostrar la causa | Misma línea y mensaje; sin la causa, cero | `integrationTest` repetido → `evidencia/cu10-consulta-intermitente.txt` | HECHO |
+| H6.S1.M2 | Comprobar dev con el contexto vivo y con carga | 0 rojas | ídem | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
