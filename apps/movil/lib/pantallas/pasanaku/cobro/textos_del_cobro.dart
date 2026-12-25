@@ -127,7 +127,7 @@ abstract final class TextosDelCobro {
 
   static String desvioDetalle(DesvioDeEntrega d) => switch (d) {
     DesvioDeEntrega.faltaPlata =>
-      'Algún aporte del periodo no llegó. El fondo del grupo lo cubre y te avisamos apenas se libere.',
+      'Algún aporte del periodo no llegó. Tu entrega espera hasta que se complete.',
     DesvioDeEntrega.enRevision =>
       'Estamos revisando un dato antes de depositarte. No tenés que hacer nada; te avisamos.',
     DesvioDeEntrega.rechazada =>
