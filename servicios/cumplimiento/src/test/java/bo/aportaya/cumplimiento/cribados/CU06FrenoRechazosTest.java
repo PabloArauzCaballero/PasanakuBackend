@@ -67,13 +67,13 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     }
 
     @Test
-    @DisplayName("rechaza que alguien resuelva su propia coincidencia (R-UIF-14)")
+    @DisplayName("rechaza que alguien resuelva su propia coincidencia (R-UIF-26)")
     void resolverLoPropio() {
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE cumplimiento.cribado_contraparte SET resultado = 'DESCARTADA', resuelto_por = ?, resuelto_en = now() WHERE id = ?",
                         persona,
                         cribado))
-                .hasMessageContaining("R-UIF-14");
+                .hasMessageContaining("R-UIF-26");
     }
 
     @Test

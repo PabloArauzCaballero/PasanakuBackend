@@ -52,7 +52,7 @@ public class LiberarSalidas {
         return datos.conContexto(ctx, dsl -> {
             var ficha = cribados.porId(dsl, cribadoId);
             var puesto = frenos.de(dsl, cribadoId);
-            if (ficha.isEmpty() || puesto.isEmpty() || cribados.esSobre(dsl, cribadoId, ctx.usuarioId())) {
+            if (ficha.isEmpty() || puesto.isEmpty()) {
                 return Optional.<FichaDeCribado>empty();
             }
             if (!"DESCARTADA".equals(ficha.get().resultado())) {

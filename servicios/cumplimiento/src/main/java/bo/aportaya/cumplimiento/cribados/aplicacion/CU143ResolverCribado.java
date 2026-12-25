@@ -86,7 +86,7 @@ public class CU143ResolverCribado {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             Optional<FichaDeCribado> actual = cribados.porId(dsl, cribadoId);
-            if (actual.isEmpty() || cribados.esSobre(dsl, cribadoId, ctx.usuarioId())) {
+            if (actual.isEmpty()) {
                 return Optional.<FichaDeCribado>empty();
             }
             if (!cribados.resolver(dsl, cribadoId, decision, ctx.usuarioId(), ahora)) {

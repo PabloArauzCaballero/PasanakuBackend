@@ -1,4 +1,4 @@
-> **AVANCE: 21 / 33 — 63,6 %.**
+> **AVANCE: 23 / 33 — 69,7 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -30,6 +30,8 @@
 | H3.S2.M4 | Nace apagado; encendido sin listas, identidad o kyc el servicio no arranca y dice cuál falta; apagado donde es exigido suena `ALR-42` | `*GuardiaDelControlDePersonas*`, `ensayo_alarmas.sh` | PASS, `evidencia/H3.S2.M4-M5-M9.txt` |
 | H3.S2.M5 | A quien ya operaba solo se lo cuenta; dos personas deciden aplicarlo y frena de a tandas; una aprobación anterior no frena (R-UIF-25) | `*PrimerRecorrido*`, `*ControlDePersonasWeb*` | PASS, el mismo |
 | H3.S2.M9 | Las altas y el recorrido de la lista, a la vez y sobre las mismas personas, no se traban | `*PrimerRecorrido*` (concurrencia) | PASS, el mismo |
+| H3.S2.M3 | Quien comparte grupo o negocio con la persona no ve, no resuelve ni libera; lo impide la base (R-UIF-26) | `*CasoPropio*`, `*CU06FrenoRechazos*` | PASS, `evidencia/H3.S2.M3-M11.txt` |
+| H3.S2.M11 | Lo suyo no deja hueco: conteos, listados y casos son los mismos que antes de que existiera; el caso queda a nombre de otra persona | `*CasoPropio*` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -41,7 +43,7 @@ ninguna
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S1.M5 | TODO | Nada: es lo siguiente |
-| H3.S2.M3, M6 a M8, M11 | TODO | Nada: es lo siguiente |
+| H3.S2.M6 a M8 | TODO | Nada: es lo siguiente |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
@@ -55,6 +57,7 @@ ninguna
 - `evidencia/H3.S1.M7.txt`
 - `evidencia/H4.S1.M2.txt`
 - `evidencia/H3.S2.M4-M5-M9.txt`
+- `evidencia/H3.S2.M3-M11.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
@@ -94,7 +97,13 @@ ninguna
 - La unión con `dev` (#1052) tiene que conservar la marca del rechazo definitivo de una cuota también para este freno: rechazada,
   compensada, freno levantado y evento repetido no puede debitar. Va con su prueba el día de la unión.
 
+- Para que alguien vea el caso cuando el observado es el Oficial hace falta otra persona con el permiso: hoy es organización, no
+  código. Los permisos propios (H4.S1.M3) se lo dan a dos cargos.
+- `CU-02` le contesta a quien opera que hay una coincidencia sin resolver, también si comparte grupo con esa persona. No se tocó: es de otro caso
+  de uso y queda informado a la orquestadora.
+
 ## Decisiones y ambigüedades
+- Qué es compartir grupo o negocio (D23). A confirmar con Cumplimiento.
 - Reportes generados antes del control de registros fuera de reporte: decide la fecha. Antes de activarlo hay que contar cuántos hay.
 - A Cumplimiento: si un reporte rechazado u observado sigue contando sus registros como informados.
 - Si falta la extensión de un lado, la coincidencia queda a revisar. A confirmar con Cumplimiento.

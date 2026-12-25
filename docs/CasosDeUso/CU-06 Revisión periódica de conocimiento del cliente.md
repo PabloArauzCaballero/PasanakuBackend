@@ -37,6 +37,7 @@ normas: [UIF EBR]
    persona en [[persona_por_cribar]], y una versión nueva de las listas se aplica a todas y guarda su avance en
    [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia. Mientras se
    resuelve puede regir un [[freno_de_salidas]], que levantan dos personas (`R-UIF-22`).
+   Nadie ve ni decide lo suyo ni lo de alguien con quien comparte grupo o negocio: para esa persona no existe (`R-UIF-26`).
    A quien ya operaba cuando se encendió el control solo se lo cuenta, hasta que dos personas deciden aplicarlo
    ([[control_de_personas]], `R-UIF-25`); la misma persona no puede las dos cosas (409 `AP-CU143-14`), y sin nada que decidir
    responde 409 `AP-CU143-15`.
@@ -120,7 +121,7 @@ export const ErroresCU06 = {
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-UIF-22` · `R-UIF-23` · `R-UIF-25` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-22` · `R-UIF-23` · `R-UIF-25` · `R-UIF-26` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 

@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -121,11 +122,14 @@ public class CasoLftRepositorio {
 
     public record Caso(UUID id, UUID usuarioId, UUID analistaId, String estado, OffsetDateTime plazoLimite) {}
 
+    /** Se pregunta como sistema: un caso que quien opera no puede ver (R-UIF-26) igual tiene que contar. */
     public boolean hayCasoAbiertoDe(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchCount(
-                        DSL.table(DSL.name("cumplimiento", "caso_investigacion_lft")),
-                        DSL.field("usuario_id", UUID.class).eq(usuarioId),
-                        DSL.field("cerrado_en").isNull())
+        return Datos.comoSistema(
+                        dsl,
+                        () -> dsl.fetchCount(
+                                DSL.table(DSL.name("cumplimiento", "caso_investigacion_lft")),
+                                DSL.field("usuario_id", UUID.class).eq(usuarioId),
+                                DSL.field("cerrado_en").isNull()))
                 > 0;
     }
 }

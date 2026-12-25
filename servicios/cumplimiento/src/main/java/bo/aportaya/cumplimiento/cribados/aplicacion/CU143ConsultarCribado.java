@@ -40,9 +40,8 @@ public class CU143ConsultarCribado {
     @Transactional
     public Optional<FichaDeCribado> ejecutar(UUID cribadoId, boolean soloNegocios, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            Optional<FichaDeCribado> ficha = cribados.porId(dsl, cribadoId)
-                    .filter(f -> !soloNegocios || "PERSONA_JURIDICA".equals(f.tipo()))
-                    .filter(f -> !cribados.esSobre(dsl, cribadoId, ctx.usuarioId()));
+            Optional<FichaDeCribado> ficha =
+                    cribados.porId(dsl, cribadoId).filter(f -> !soloNegocios || "PERSONA_JURIDICA".equals(f.tipo()));
             ficha.ifPresent(
                     f -> bitacora.lectura(dsl, cribadoId, ctx, reloj.ahora().atOffset(ZoneOffset.UTC)));
             return ficha;
