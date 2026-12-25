@@ -25,7 +25,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Revisión de R2 (pantalla) y R4 (permisos y debido proceso) | pedida | Sus vistos buenos |
+| Visto bueno de R4 (permisos y debido proceso) | R4 encontró el código conforme y pidió actualizar el catálogo de servicios, ya hecho. R2 aprobó la pantalla en `eec0052ab` | Su confirmación |
 | CI | sin turno | F1, corrida 10 |
 
 ## Evidencia
@@ -61,8 +61,11 @@ la persona, en su expediente              -> ve la decisión y el motivo
 
 ## Riesgos residuales
 - El portal necesita garantía 5.3.0: garantía se publica antes que el portal.
+- Resolver una apelación no pide segundo factor (P3 de R4): `identidad` no tiene un acto para eso. Lo mismo pasa con los descargos.
+- La base no impide dos descargos del mismo expediente (P3 de R4). El caso de uso sí: `presentarDescargo` bloquea el expediente y devuelve el que ya existe, así que la lista no repite filas.
+- El botón de la confirmación dice «Resolver apelación» en los dos casos (P3 de R2): conviene «Aceptar» o «Rechazar».
 - `EntradaResolucionDescargo` todavía admite un motivo vacío en el servidor. El portal no lo deja enviar. Queda fuera de este pedido.
 
 ## Decisiones y ambigüedades
-- Un motivo vacío o de solo espacios ahora es 400. Ningún cliente del repositorio llamaba a la operación. A confirmar con R4.
-- El plazo vencido se marca y no impide resolver: la persona igual espera una respuesta. A confirmar con R4.
+- Un motivo vacío o de solo espacios ahora es 400. Ningún cliente del repositorio llamaba a la operación. R4 lo aceptó.
+- El plazo vencido se marca y no impide resolver: la persona igual espera una respuesta. R4 lo aceptó.
