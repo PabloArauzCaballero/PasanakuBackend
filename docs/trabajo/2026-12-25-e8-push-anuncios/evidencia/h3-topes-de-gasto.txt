@@ -18,3 +18,15 @@ Asientos y reversa: este cambio no genera ninguno.
 Límites: con cobro por toque, el tope del día decide si se muestra; un toque sobre una vista ya mostrada puede pasarlo. El total de la
 campaña y el límite mensual no se pasan. Una campaña que cruza varios meses redondea una vez por mes: la suma de sus facturas puede
 diferir de su presupuesto en centavos.
+
+--- Bases que ya existen: sql/15_infra/correccion_topes_de_publicidad.sql ---
+Corre una vez (la marca es que la columna tenga 2 decimales). Recalcula lo gastado desde los cargos, que no se tocan.
+Probado sobre bases creadas con dev 9046448f5 y con test e74ddb1b6, con datos sintéticos; esquema y semillas dos veces, 0 errores:
+  cuenta con límite 10 que ya gastó 12 este mes   → queda en 10,0000 del mes: no gasta más
+  campaña de 1,00 con cargos por 1,0450           → queda en 1,0000
+  cuenta sin límite, 0,0450 este mes y 1,00 antes → 0,0450 del mes
+  segunda corrida: nada cambia
+  NOTICE: 1 campanas habian pasado su presupuesto y 1 cuentas su limite de este mes; quedan en el tope
+Con un dueño que no ve todos los cargos (política de fila): ERROR y ninguna fila cambia. La primera versión daba cero y borraba lo gastado.
+Humo sobre base nueva: 164 OK, 0 FALLA. CU-111, CU-113 topes y CU-114: 53 pruebas, 0 fallas.
+Lo ya cobrado por encima del límite antes del cambio sale en la factura de ese mes: si se cobra o se perdona lo decide Contabilidad.

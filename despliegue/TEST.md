@@ -803,6 +803,15 @@ HAVING count(*) > 1;
 Lo esperado es ninguna fila. Si aparece alguna, **no se promueve**: pasale los identificadores a Contabilidad para que decida
 cuál factura respalda ese comprobante. No edites ni borres facturas a mano.
 
+## Anunciantes que ya pasaron su límite de gasto (2026-12-25)
+
+Al aplicar el esquema, lo gastado en publicidad se recalcula una sola vez desde los cargos. El registro dice cuántas campañas
+habían pasado su presupuesto y cuántas cuentas su límite del mes (`NOTICE: R-PUB-02/03`): quedan en el tope y no gastan más.
+Lo ya cobrado de más **sigue en la factura de ese mes**. Si el número no es cero, avisá a Contabilidad antes de liquidar.
+
+Si aparece `query would be affected by row-level security`, el esquema se aplicó con un usuario que no ve todos los cargos: no
+cambió nada; hay que aplicarlo con el administrador de la base.
+
 ## Primer ingreso al backoffice y siembra de operadores (ADR-092, 2026-12-25)
 
 Variables, orden y pasos para entrar: `docs/operacion/ingreso-al-backoffice.md`. Variables nuevas de identidad, opcionales y

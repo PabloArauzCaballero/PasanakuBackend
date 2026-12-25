@@ -455,6 +455,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
 \ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
 
+-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).
+\ir 15_infra/correccion_topes_de_publicidad.sql
+
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 
