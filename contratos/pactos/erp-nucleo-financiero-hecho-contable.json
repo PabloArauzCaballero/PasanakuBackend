@@ -1,0 +1,37 @@
+{
+ "productor": "erp",
+ "consumidor": "nucleo-financiero",
+ "version": 1,
+ "descripcion": "ADR-096. erp informa lo que le paso a un documento, sin cuentas; nucleo-financiero elige las cuentas y registra UN asiento por (origenTipo, origenId, hecho). Los importes viajan como texto con dos decimales, por concepto, y TOTAL va siempre. centroCostoId vacio: sin area. Reintentar el documento no repite el hecho. La clave del mensaje es origenId.",
+ "topico": "aportaya.erp.hecho_contable",
+ "tipo": "erp.hecho_contable",
+ "agregado": "comprobante_erp",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "hechos": {
+  "FACTURA_APROBADA": "FACTURA_PROVEEDOR",
+  "PAGO_REGISTRADO": "PAGO_PROVEEDOR"
+ },
+ "consumidorExige": [
+  "hecho",
+  "origenTipo",
+  "origenId",
+  "fecha",
+  "moneda",
+  "conceptos"
+ ],
+ "ejemplo": {
+  "hecho": "FACTURA_APROBADA",
+  "origenTipo": "FACTURA_PROVEEDOR",
+  "origenId": "e1400000-0000-4000-8000-0000000000f1",
+  "fecha": "2026-12-25",
+  "moneda": "BOB",
+  "conceptos": {
+   "TOTAL": "1250.50"
+  },
+  "centroCostoId": ""
+ }
+}

@@ -181,9 +181,10 @@ $q$);
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
-SELECT CASE WHEN count(*) = 70
-            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
+-- 70 → 71 al sellar nucleo_financiero.hecho_contable_recibido (R-CTB-23, 2026-12-25).
+SELECT CASE WHEN count(*) = 71
+            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -432,6 +433,20 @@ SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
   UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);
 SELECT pg_temp.debe_fallar('R-CTB-17 cerrar un período sin pasar por EN_CIERRE', $q$
   UPDATE periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO' $q$);
+
+-- R-CTB-23 · un hecho del ERP entra una vez y completo
+SELECT pg_temp.debe_pasar('R-CTB-23 un hecho completo', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f1', '2999-01-05', 'BOB',
+          '{"TOTAL":"1.00"}', gen_random_uuid(), gen_random_uuid()) $q$);
+SELECT pg_temp.debe_fallar('R-CTB-23 el mismo documento otra vez', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f1', '2999-01-05', 'BOB',
+          '{"TOTAL":"2.00"}', gen_random_uuid(), gen_random_uuid()) $q$);
+SELECT pg_temp.debe_fallar('R-CTB-23 un hecho sin su total', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f2', '2999-01-05', 'BOB',
+          '{}', gen_random_uuid(), gen_random_uuid()) $q$);
 
 -- R-CTB-02 · una cuenta sumarizadora no recibe movimientos
 SELECT pg_temp.debe_pasar('alta de cuenta contable sumarizadora', $q$

@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,11 @@ public class CU24RegistrarAsiento {
     }
 
     public SalidaAsiento ejecutar(DSLContext dsl, EntradaAsiento entrada, ContextoSesion ctx) {
+        return ejecutar(dsl, entrada, reloj.ahora().atOffset(ZoneOffset.UTC), ctx);
+    }
+
+    /** Con la fecha del documento y no la de hoy. El periodo lo pone la base: el de esa fecha o el primero abierto que sigue. */
+    public SalidaAsiento ejecutar(DSLContext dsl, EntradaAsiento entrada, OffsetDateTime fecha, ContextoSesion ctx) {
         CuadrarPartidas.Totales totales = CuadrarPartidas.verificar(entrada.partidas());
 
         List<PartidaResuelta> resueltas =
@@ -68,7 +74,7 @@ public class CU24RegistrarAsiento {
 
         AsientoRepositorio.AsientoCreado asiento = asientos.crear(
                 dsl,
-                reloj.ahora().atOffset(ZoneOffset.UTC),
+                fecha,
                 entrada.glosa(),
                 entrada.origenTipo().name(),
                 entrada.origenId(),
@@ -115,6 +121,11 @@ public class CU24RegistrarAsiento {
      * R-AUD-05 se lo exige.
      */
     public SalidaAsiento reversar(DSLContext dsl, UUID asientoOriginalId, String motivo, ContextoSesion ctx) {
+        return reversar(dsl, asientoOriginalId, motivo, reloj.ahora().atOffset(ZoneOffset.UTC), ctx);
+    }
+
+    public SalidaAsiento reversar(
+            DSLContext dsl, UUID asientoOriginalId, String motivo, OffsetDateTime fecha, ContextoSesion ctx) {
         AsientoRepositorio.AsientoExistente original = asientos.porId(dsl, asientoOriginalId)
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(24, 2),
@@ -131,7 +142,7 @@ public class CU24RegistrarAsiento {
 
         AsientoRepositorio.AsientoCreado reversa = asientos.crear(
                 dsl,
-                reloj.ahora().atOffset(ZoneOffset.UTC),
+                fecha,
                 glosaReversa,
                 original.origenTipo(),
                 original.origenId(),

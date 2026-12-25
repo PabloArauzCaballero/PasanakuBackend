@@ -25,6 +25,7 @@
 #   AP-CU24-07  EVENTO_ILEGIBLE      · el asiento propuesto por el evento no se puede leer
 #   AP-CU24-08  FILTRO_DE_LISTADO_INVALIDO · listarAsientos: rango de fechas al reves (2.2.0)
 #   AP-CU24-09  ASIENTO_NO_ENCONTRADO · 404 de verAsiento (2.2.0)
+#   AP-CU24-10  HECHO_EN_ESPERA      · interno: un hecho del ERP guardado que todavia no se puede asentar
 #
 # CU-11 · el despacho al proveedor y la confirmacion del pago NO tienen ruta HTTP (los
 # corre el flujo de retiros y la reconciliacion). Sus codigos viven aca por la misma razon:
@@ -2746,7 +2747,7 @@ components:
         proximoCursor: { type: string, maxLength: 200 }
     OrigenDeAsiento:
       type: string
-      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR]
+      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR, PAGO_PROVEEDOR, CUENTA_POR_COBRAR, COBRO_ERP]
     AsientoDelMayor:
       type: object
       additionalProperties: false
