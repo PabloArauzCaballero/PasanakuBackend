@@ -47,6 +47,8 @@ ninguna de este plan. Fuera de él: la página (E12), y sumar el cobro del turno
 - El cobro del turno salió del contrato: su tarifa está sembrada cien veces más alta y publicarla mostraría un precio falso.
 
 ## Riesgos residuales y deuda
+- `verificar_tarifas.py` (CI) falla si la web muestra un tarifario distinto del que se cobra (pedido de R1). Compara los valores por omisión: una variable cambiada solo en el servidor no la ve.
+- Con caché de cinco minutos, un tarifario recién publicado puede tardar ese rato en verse.
 - Con el tarifario actual, cargar y retirar son gratis: la página muestra 0,00.
 - El IVA incluido se calcula como hasta ahora; el método correcto se define en la condición 155.
 

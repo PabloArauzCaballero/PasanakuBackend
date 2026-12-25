@@ -6,6 +6,8 @@ que nadie se enterara. Lo gratuito tambien se siembra, con metodo GRATUITO.
 
 Los hechos salen del codigo de cada servicio que llama a `/comisiones/cotizaciones`: las constantes que declara para cotizar y
 las que envia en sus pactos con tarifas. Un servicio que cotiza y no declara ninguno tambien falla: no se puede comprobar.
+
+Condicion 146: la pagina publica muestra el costo con el mismo tarifario con que se cobra. Si alguien cambia uno solo, falla.
 """
 
 from __future__ import annotations
@@ -75,11 +77,36 @@ def conceptos_activos(semilla: dict) -> set[str]:
     } & activos
 
 
+# El tarifario por omision de quien cobra y el de la simulacion publica (que lo trae el codigo si el yml no lo dice).
+QUE_COBRA = re.compile(
+    r"^\s+codigo-tarifario:\s*(?:\$\{\w+:)?(\w+)\}?\s*$", re.MULTILINE
+)
+QUE_MUESTRA = re.compile(r"\$\{aportaya\.tarifas\.simulacion\.tarifario:(\w+)\}")
+
+
+def distinto_tarifario(raiz: Path) -> list[str]:
+    muestra = {
+        m
+        for f in raiz.glob("servicios/tarifas/src/main/java/**/*.java")
+        for m in QUE_MUESTRA.findall(f.read_text(encoding="utf-8"))
+    }
+    if not muestra:
+        return []
+    fallas = []
+    for yml in sorted(raiz.glob("servicios/*/src/main/resources/application.yml")):
+        for cobra in QUE_COBRA.findall(yml.read_text(encoding="utf-8")):
+            if {cobra} != muestra:
+                fallas.append(
+                    f"{yml.parts[-5]}: cobra con el tarifario {cobra} y la pagina publica muestra {', '.join(sorted(muestra))}"
+                )
+    return fallas
+
+
 def revisar(raiz: Path) -> tuple[list[str], int]:
     con_tarifa = conceptos_activos(
         json.loads((raiz / SEMILLA).read_text(encoding="utf-8"))
     )
-    fallas: list[str] = []
+    fallas: list[str] = distinto_tarifario(raiz)
     comprobados = 0
     for principal in sorted(raiz.glob("servicios/*/src/main/java")):
         servicio = principal.parts[-4]
@@ -144,8 +171,23 @@ def autoprueba() -> int:
             )
             return revisar(raiz)[0]
 
+    def con_tarifarios(cobra: str, muestra: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            yml = raiz / "servicios/uno/src/main/resources/application.yml"
+            java = raiz / "servicios/tarifas/src/main/java/Simular.java"
+            for f, texto in (
+                (yml, f"aportaya:\n  tarifas:\n    codigo-tarifario: {cobra}\n"),
+                (java, f'"${{aportaya.tarifas.simulacion.tarifario:{muestra}}}"'),
+            ):
+                f.parent.mkdir(parents=True)
+                f.write_text(texto, encoding="utf-8")
+            return distinto_tarifario(raiz)
+
     llama = f'uri("{RUTA}"); '
     casos = [
+        ("se muestra lo que se cobra", con_tarifarios("${COD:GENERAL}", "GENERAL"), 0),
+        ("se muestra otro tarifario", con_tarifarios("GENERAL", "VIEJO"), 1),
         (
             "con su concepto pasa",
             caso(llama + 'String HECHO_GENERADOR = "A_HECHO";', [concepto("A_HECHO")]),

@@ -21,3 +21,17 @@ verificar_criterios rc=0
 verificar_matriz_negativa rc=0
 verificar_narrativas rc=0
 verificar_rol_real rc=0
+
+$ python3 scripts/verificar_tarifas.py --self-test && python3 scripts/verificar_tarifas.py
+  OK    se muestra lo que se cobra
+  OK    se muestra otro tarifario
+  OK    con su concepto pasa
+  OK    sin concepto falla
+  OK    concepto apagado falla
+  OK    hecho mal escrito falla
+  OK    constante usada en costoDe
+  OK    constante que no se resuelve
+  OK    cotiza y no dice que
+  OK    quien no cotiza no cuenta
+Cada operacion que se cotiza tiene su tarifa (10 comprobadas).
+# con nucleo-financiero cobrando con otro tarifario (despues restaurado): falla, rc=1
