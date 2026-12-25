@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { Component, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { provideRouter, Router } from '@angular/router'
+import { provideRouter, Router, type CanMatchFn } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
@@ -113,6 +113,35 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
     const { texto } = await conSondas(['ADMIN_PLATAFORMA', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], { pagos: estado, recargas: estado, retiros: estado })
     expect(texto).toContain('No encontramos esta página')
     expect(TestBed.inject(Sesion).haySimulador()).toBe(false)
+  })
+
+  it('si el token se renueva mientras se pregunta, la respuesta vale igual', () => {
+    const sesion = TestBed.inject(Sesion)
+    sesion.abrir('t1', ['ENTREGA_EJECUTAR'], 'r', 'persona')
+    TestBed.inject(SimuladorDePagos).consultar().subscribe()
+    sesion.abrir('t2', ['ENTREGA_EJECUTAR'], 'r', 'persona')
+    http.expectOne((r) => r.url.endsWith('/retiros')).flush({ items: [] })
+    expect(sesion.haySimulador()).toBe(true)
+  })
+
+  it('la precarga en reposo corre la guarda sin navegar: no pregunta nada al servidor', () => {
+    TestBed.inject(Sesion).abrir('t', ['ENTREGA_EJECUTAR'], 'r')
+    const guarda = rutasOperacion.find((r) => r.path === 'pagos-simulados')!.canMatch![1] as CanMatchFn
+    expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBe(false)
+    http.expectNone(() => true)
+  })
+
+  it.each([[true, ['cuotas']], [false, []]])('al entrar pregunta una sola vez, a la operación que contesta 200 en todos lados: disponible=%s', (disponible, esperado) => {
+    const sesion = TestBed.inject(Sesion)
+    TestBed.runInInjectionContext(() => TestBed.inject(SimuladorDePagos).vigilar())
+    sesion.abrir('t', ['RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 'r', 'tesoreria')
+    TestBed.tick()
+    http.expectNone(() => true)
+    sesion.abrir('t', ['ADMIN_PLATAFORMA', 'RECARGA_VER', 'RECARGA_ACREDITAR'], 'r', 'plataforma')
+    TestBed.tick()
+    http.expectOne(`${GW}/aportes/simulador-de-pagos`).flush({ disponible })
+    expect(sesion.simulables()).toEqual(esperado)
+    http.expectNone(() => true)
   })
 
   it('si la sesión se cerró mientras se preguntaba, la respuesta no le abre el simulador a la siguiente', async () => {

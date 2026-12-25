@@ -6,6 +6,7 @@
 
 ## Alcance
 - IN: `apps/backoffice/src/app/{nucleo,layout,rutas/operacion}` (menú, sonda, pantalla del simulador), `scripts/testflight_ios.sh`.
+- IN (agregado tras el CI): `verSimuladorDePagos` en `aportes`, para que el menú no averigüe con un 404.
 - OUT: las operaciones del servidor (las escribe E1 en `nucleo-financiero`), la siembra de `RECARGA_ACREDITAR` (E13), «Sistemas › Errores» (entra al menú cuando #995 esté en `dev`).
 - Ambigüedades registradas: con qué permiso simula el operador. Supuesto: `RECARGA_ACREDITAR` y `ENTREGA_EJECUTAR`, según lo indicado por la orquestadora. E13 y E1 lo confirmaron el 2026-12-25; `RECARGA_ACREDITAR` está en la rama `-h4` de E13, todavía fuera de `dev`.
 
@@ -36,6 +37,7 @@ E1 aceptó rutas, permisos y respuestas el 2026-12-25.
 | H1.S1.M2 | Entrada en el menú, que solo se dibuja si el servidor lo tiene | con 404 el menú queda igual que hoy | `ng test` menú y guardias | HECHO |
 | H1.S1.M3 | Recargas y retiros por simular, con sus acciones | correcto, límite e inválido | `ng test` simulador | HECHO |
 | H1.S1.M4 | Prueba visual | seis combinaciones miradas | Playwright | HECHO |
+| H1.S1.M6 | (agregada: el CI falló) Entrar al backoffice no deja errores en la consola | `verSimuladorDePagos` contesta 200 en todo ambiente; la precarga no pregunta | todos los E2E del backoffice; `*SimuladorDePagos*WebTest` | HECHO |
 | H1.S1.M5 | Conectar con las operaciones reales de E1 | tipos del cliente generado y recorrido real | `ng test` + recorrido | BLOQUEADO (simulado en los tres niveles; espera las operaciones de E1 en `dev`) |
 
 ## H2 — El IPA lleva siempre los clientes del commit

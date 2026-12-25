@@ -10,9 +10,12 @@ import { SimuladorDePagos } from './pagos-simulados/dominio/simulador-de-pagos'
  * `SimuladorDePagos` sondea las listas que el permiso alcanza, con el `?grupo=` de la navegación. Si ninguna contesta 200
  * devuelve `false` y el router sigue con la ruta hermana «no encontrada». Ninguna bandera paralela en el front.
  */
-const simuladorDisponible: CanMatchFn = () =>
+const simuladorDisponible: CanMatchFn = (_ruta, segmentos) =>
   // El router suscribe todas las guardas a la vez: sin permiso no se sondea (gana el redirect de `requiereAlguno`).
-  inject(SimuladorDePagos).consultar(inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined)
+  // Sin segmentos no hay navegación: es la precarga (`PrecargaSegunSesion`) probando la guarda. No se pregunta por eso.
+  segmentos.length === 0
+    ? inject(Sesion).haySimulador()
+    : inject(SimuladorDePagos).consultar(inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined)
 
 /** Como `requierePermiso`, pero basta con UNO de los permisos (el contrato de `listarDesembolsos` acepta dos). */
 const requiereAlguno =

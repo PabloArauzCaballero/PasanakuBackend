@@ -1,6 +1,6 @@
 # Reporte — Simulador de pagos en el menú del backoffice, y clientes siempre regenerados en TestFlight
 
-> **AVANCE: 5 / 6 — 83,3 %.**
+> **AVANCE: 6 / 7 — 85,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h5`
 - Peldaño de evidencia alcanzado: `TESTED`. La pantalla de recargas y retiros se probó contra un doble del contrato; el servidor todavía no tiene esas operaciones.
@@ -12,6 +12,7 @@
 | H1.S1.M2 | «Pagos simulados» está en Operación › Recargas y desaparece si el servidor contesta 404, 403 o 500 | `ng test` y Playwright | PASS |
 | H1.S1.M3 | El operador acredita una recarga y da por pagado o rechaza un retiro | `ng test` | PASS contra doble |
 | H1.S1.M4 | Capturas en tres anchos y dos temas | `playwright test visual-pagos-simulados` | 42 de 42 |
+| H1.S1.M6 | Entrar al backoffice no deja errores 404 en la consola, tampoco en producción | todos los E2E; `:servicios:aportes:{check,integrationTest}` | PASS |
 | H2.S1.M1 | El guion de TestFlight regenera siempre los clientes Dart | alterar un cliente y correr el paso de Gradle | el archivo volvió a su contenido |
 
 ## A medias
@@ -37,11 +38,12 @@ ninguna
 - El guion de TestFlight no se corrió entero: necesita una Mac con Xcode. Se probó su sintaxis y el paso de Gradle.
 
 ## Desvíos del plan
+- La primera versión averiguaba si había simulador con un 404. El CI la rechazó con razón (`entregas-automaticas.e2e.ts` exige la consola sin errores): cada operador con esos permisos los habría visto en producción. Salían del shell y de la precarga de pantallas, que corre las guardas sin navegar. No corrí todos los E2E antes de abrir el PR; ahora sí.
 - La primera versión pedía la lista antes de saber si eran recargas o retiros, y fallaba. Lo detectaron las pruebas; ahora la clase llega como atributo fijo.
 - La pantalla de cuotas pasó a `cuotas-simuladas.ts`. Su prueba dejó de comprobar el rótulo «Entorno de prueba», que ahora está en la pantalla contenedora y lo comprueban `ruta-del-simulador.spec.ts` y Playwright.
 
 ## Riesgos residuales
-- En producción, quien tenga alguno de los tres permisos genera hasta tres respuestas 404 al entrar, visibles en la consola del navegador. Es el precio de que lo decida el servidor.
+- El menú muestra la entrada a quien puede simular cuotas. A Tesorería le aparece cuando `nucleo-financiero` publique qué simula (pedido a E1).
 - `RECARGA_ACREDITAR` todavía no está en `dev`: hasta entonces la parte de recargas no se ve.
 
 ## Decisiones y ambigüedades

@@ -56,5 +56,6 @@ export 'package:aportaya_cliente_aportes/src/model/salida_enrutamiento.dart';
 export 'package:aportaya_cliente_aportes/src/model/salida_proveedor.dart';
 export 'package:aportaya_cliente_aportes/src/model/salida_reembolso.dart';
 export 'package:aportaya_cliente_aportes/src/model/salida_webhook.dart';
+export 'package:aportaya_cliente_aportes/src/model/simulador_de_pagos.dart';
 export 'package:aportaya_cliente_aportes/src/model/webhook_recibido.dart';
 

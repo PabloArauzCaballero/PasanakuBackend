@@ -64,10 +64,14 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.4.0 (2026-12-25) · EJEC-18, backoffice. ADITIVO: `verSimuladorDePagos` dice con un 200 si este entorno tiene la
+    pasarela simulada, para no averiguarlo con un 404.
+
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -612,6 +616,24 @@ paths:
               schema: { $ref: '#/components/schemas/RecaudoDelPeriodo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /aportes/simulador-de-pagos:
+    get:
+      operationId: verSimuladorDePagos   # CU-100 · EJEC-18, menu del backoffice
+      summary: Si este entorno tiene la pasarela SIMULADA
+      description: >-
+        Existe y responde 200 en TODOS los entornos: solo informa. `disponible` es falso salvo en `local`/`test` con la
+        pasarela simulada, que es donde existen las rutas `/qr/simulador/**`. No habilita ninguna operacion.
+      responses:
+        '200':
+          description: Si se puede simular o no
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimuladorDePagos' }
+        '403':
+          description: Sin el permiso RECARGA_VER
+        '401':
+          description: Sin sesion
+
   /aportes/recaudo-diario:
     get:
       operationId: consultarRecaudoDiario       # CU-51 (backoffice carril A · H8)
@@ -978,6 +1000,12 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    SimuladorDePagos:
+      type: object
+      additionalProperties: false
+      required: [disponible]
+      properties:
+        disponible: { type: boolean }
     EntradaAvisoSimulado:
       type: object
       additionalProperties: false
