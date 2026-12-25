@@ -20,7 +20,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
@@ -75,8 +74,6 @@ abstract class BaseDeBilletera {
     protected static CU50ConciliarCustodia conciliacionCU;
     protected static CU51EjecutarCierreDiario cierreDiarioCU;
     protected static ConciliacionRepositorio conciliaciones;
-    protected static ProveedorDeRetiroLocal proveedorDeRetiro;
-    protected static bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros reconciliacionCU;
     protected static io.micrometer.core.instrument.simple.SimpleMeterRegistry metricas;
 
     /** La cuenta puente: el otro lado de todo ingreso. Una sola para toda la corrida. */
@@ -112,7 +109,6 @@ abstract class BaseDeBilletera {
         new FixturaDeSistema(dslFixtura, fixtura).ingresosDePlataforma("BOB");
         FixturaDeEspejo.armar(dslFixtura, contable, puente);
         recargaCU = SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.GENEROSO);
-        proveedorDeRetiro = new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11"));
         var ordenRetiroRepo = new OrdenRetiroRepositorio();
         metricas = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
         retiroCU = new CU11RetirarSaldo(
@@ -125,12 +121,9 @@ abstract class BaseDeBilletera {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 puente,
-                proveedorDeRetiro,
                 metricas,
                 new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto(),
                 FixturaDeEspejo.actual().salida());
-        reconciliacionCU =
-                new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),

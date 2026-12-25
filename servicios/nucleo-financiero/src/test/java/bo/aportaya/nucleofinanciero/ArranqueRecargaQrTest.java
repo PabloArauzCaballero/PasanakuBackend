@@ -70,8 +70,7 @@ class ArranqueRecargaQrTest {
     @Test
     void enProduccionElModoPruebaNoArranca() {
         var contenedor = BaseDePrueba.contenedor();
-        // F1.L1.M04: production ya trae su ProveedorDeRetiro (ProveedorDeRetiroNoConfigurado, falla cerrado);
-        // registrar otro aca lo duplicaria y el arranque fallaria por eso, no por el que esta prueba mira.
+        // production ya trae su ProveedorDeRetiros deshabilitado: aca solo se mira el modo del QR.
         var arranque = new SpringApplicationBuilder(Aplicacion.class).profiles("production");
 
         // Como argumentos y no con .properties(): esas son propiedades por defecto y el perfil las pisa.

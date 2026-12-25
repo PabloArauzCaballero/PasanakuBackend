@@ -7,9 +7,6 @@ aportaya:
     origenes: "http://localhost"   # solo lo que usan webTest/integrationTest
   mfa:
     doble-local: false       # cada prueba de MFA fija esto explicitamente
-  retiro-local:
-    monto-rechazado: 666.66
-    monto-en-timeout: 111.11
   contabilidad:
     consumo-de-socios:
       # MKT Ola 2 · L2: encendido en dev/test; la cuenta 2.3.02 (decision de Pablo, 2026-12-06) viene en el plan MINIMO y la

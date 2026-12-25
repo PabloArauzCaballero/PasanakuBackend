@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.BancoPagador;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -42,9 +43,7 @@ public class CU11InstruirRetiro {
         return datos.conContexto(ctx, dsl -> {
             ordenes.bloquear(dsl, ordenId).orElseThrow(this::noExiste);
             var orden = ordenes.ver(dsl, ordenId).orElseThrow(this::noExiste);
-            if (!ctx.esSistema() && !ctx.usuarioId().equals(orden.solicitadaPor())) {
-                throw new ErrorDeNegocio(CodigoError.de(11, 4), "Solo quien pidio el retiro puede despacharlo.");
-            }
+            exigirQueSeaSuya(orden, ctx);
             boolean abierta = "AUTORIZADA".equals(orden.estado()) || "EN_PROCESO".equals(orden.estado());
             // Las condiciones frenan la SALIDA. Una orden EN_PROCESO ya salio (o pudo salir): impedirle cerrarse con el
             // encaje
@@ -69,6 +68,7 @@ public class CU11InstruirRetiro {
             return new EnvioDeRetiro(
                     orden.id(),
                     orden.neto(),
+                    orden.instrumentoDestinoId(),
                     abierta ? "EN_PROCESO" : orden.estado(),
                     orden.transaccionId().orElse(null));
         });
@@ -79,12 +79,20 @@ public class CU11InstruirRetiro {
     public EnvioDeRetiro ver(UUID ordenId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             var orden = ordenes.ver(dsl, ordenId).orElseThrow(this::noExiste);
+            exigirQueSeaSuya(orden, ctx);
             return new EnvioDeRetiro(
                     orden.id(),
                     orden.neto(),
+                    orden.instrumentoDestinoId(),
                     orden.estado(),
                     orden.transaccionId().orElse(null));
         });
+    }
+
+    private static void exigirQueSeaSuya(OrdenRetiroRepositorio.Orden orden, ContextoSesion ctx) {
+        if (!ctx.esSistema() && !ctx.usuarioId().equals(orden.solicitadaPor())) {
+            throw new ErrorDeNegocio(CodigoError.de(11, 4), "Solo quien pidio el retiro puede despacharlo.");
+        }
     }
 
     private ErrorDeNegocio noExiste() {
@@ -92,5 +100,9 @@ public class CU11InstruirRetiro {
     }
 
     /** {@code neto} es lo que se le instruye al proveedor: el monto pedido menos el costo. */
-    public record EnvioDeRetiro(UUID ordenId, Dinero neto, String estado, UUID transaccionId) {}
+    public record EnvioDeRetiro(UUID ordenId, Dinero neto, UUID destino, String estado, UUID transaccionId) {
+        BancoPagador.Salida salida() {
+            return new BancoPagador.Salida(ordenId, neto, destino);
+        }
+    }
 }

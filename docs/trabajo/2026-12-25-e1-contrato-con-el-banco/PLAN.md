@@ -1,0 +1,36 @@
+# Plan — Antes de conectar un banco real: guardar, después pedir, y nunca dos veces
+
+- Fecha: 2026-12-25 · `plataforma`, `nucleo-financiero` · Predecesor: condición 133 (#1125) · Origen: condición 175 (PRODUCCIÓN)
+- Resultado observable: hay un solo contrato para mandar plata por un banco, y todo adaptador y todo el que lo use tiene que pasar sus pruebas.
+- Kill-test: el banco recibe un pedido de una orden que todavía no está guardada, o dos pedidos con claves distintas por el mismo retiro.
+
+## Hallazgos (leídos en el código)
+- El camino que corre guarda la orden `EN_PROCESO` en su transacción y recién después llama (`RetirosConProveedor.despachar`), con el id de la orden como clave.
+- Quedaba un camino viejo que llamaba primero y guardaba después (`CU11RetirarSaldo.instruirPago`). Solo lo usaban pruebas.
+- El puerto no le decía al banco a qué cuenta pagar.
+- Un aviso sobre una orden sin mandar la pasaba a `EN_PROCESO`.
+- ADR-058 (PX-2) ya decidió un puerto único para entregas, retiros y garantía.
+
+## Diseño (acordado con E4)
+1. `BancoPagador` en `comun-dominio`: `pedir(clave, importe, destino)` y `consultar(clave)`. No contestar, o contestar algo que no se puede creer, nunca es un rechazo. La rechazada trae motivo.
+2. Un aviso solo hace consultar. Así repetido o fuera de orden no cambia nada.
+3. Dos contratos de prueba en `comun-pruebas`: `ContratoDelBancoPagador` para cada adaptador y `ContratoDeQuienPagaPorBanco` para quien manda la plata. Este mira la base por otra conexión en el momento en que el banco recibe el pedido.
+4. Hablarle al banco dentro de una transacción es un error que corta (`IllegalStateException`).
+5. Se borra el camino viejo con su puerto, sus dobles y su trabajo.
+
+## Alcance
+- IN: retiros de personas y de negocios. OUT: entregas (E4), el adaptador de un banco real (no hay ninguno contratado).
+- Ambigüedades: qué banco y qué guarda de sus claves. El contrato exige que recuerde la clave mientras la orden siga abierta; hay que pedírselo por escrito.
+
+## H1 — Un solo contrato
+**CA:** Dado un pedido repetido, una respuesta perdida, un rechazo tardío o un aviso repetido o fuera de orden, cuando se procesa, entonces la plata sale una vez o ninguna. **DoD:** los de abajo. **Estado:** EN CURSO
+
+### H1.S1 — El contrato y quien lo cumple
+**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | El puerto | Compara clave, importe y moneda; un estado incoherente no se construye | `*BancoPagador*` | TODO |
+| H1.S1.M2 | Los dos adaptadores que hay | El doble en memoria y el del proceso simulado pasan el contrato | `*Contrato*` en `nucleo-financiero` | TODO |
+| H1.S1.M3 | Quien manda la plata | Persona y negocio pasan el contrato, con la base real | `*ContratoConElBanco*` | TODO |
+| H1.S1.M4 | Sin el camino viejo | No queda `instruirPago` | `grep -rn instruirPago servicios` | TODO |
+| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `plataforma`, `testBarrido` | TODO |

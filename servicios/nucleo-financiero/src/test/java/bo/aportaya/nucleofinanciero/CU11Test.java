@@ -99,8 +99,8 @@ class CU11Test extends BaseDeBilletera {
                 .isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION'"))
                 .isZero();
-        var instruccion = transaccion.execute(t -> retiroCU.instruirPago(salida.ordenRetiroId(), e.ctx()));
-        assertThat(instruccion.estado()).isEqualTo("EN_PROCESO");
+        assertThat(transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId())))
+                .isTrue();
     }
 
     @Test
@@ -109,7 +109,7 @@ class CU11Test extends BaseDeBilletera {
     void criterio2() {
         Escenario e = escenario("1000.00", null);
         SalidaRetiro salida = pedir(e, "400.00", "ret-2");
-        transaccion.execute(t -> retiroCU.instruirPago(salida.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId()));
 
         transaccion.execute(t -> retiroCU.rechazar(salida.ordenRetiroId(), "PROVEEDOR_RECHAZO", e.ctx()));
 
@@ -204,7 +204,7 @@ class CU11Test extends BaseDeBilletera {
         // Pagar y rechazar la misma orden: la decide el WHERE estado = 'PENDIENTE'.
         Escenario e = escenario("1000.00", null);
         SalidaRetiro salida = pedir(e, "300.00", "ret-carrera");
-        transaccion.execute(t -> retiroCU.instruirPago(salida.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId()));
 
         transaccion.execute(t -> retiroCU.confirmarPago(salida.ordenRetiroId(), e.ctx()));
 
@@ -223,7 +223,7 @@ class CU11Test extends BaseDeBilletera {
         // COMPLETO: el costo lo paga quien retira, no se cobra aparte.
         Escenario e = escenario("1000.00", null);
         SalidaRetiro salida = pedir(e, "400.00", "ret-cuadre");
-        transaccion.execute(t -> retiroCU.instruirPago(salida.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, salida.ordenRetiroId()));
 
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(salida.ordenRetiroId(), e.ctx()));
 

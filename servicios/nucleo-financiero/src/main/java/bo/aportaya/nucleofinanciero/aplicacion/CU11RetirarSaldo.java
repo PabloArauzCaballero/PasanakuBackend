@@ -1,7 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
-import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiro;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
@@ -28,16 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
  * otra operacion y el retiro saldria contra un disponible que ya no existe. Retener
  * primero cuesta un paso mas y cierra ese hueco entero.
  *
- * <p>El proveedor se instruye **fuera de la transaccion** (invariante 6): una llamada
- * de red adentro mantiene abierta la transaccion tanto como tarde el proveedor, y si
- * el timeout llega, se revierte una retencion que el proveedor quiza ya acepto.
+ * <p>Al banco le habla {@link RetirosConProveedor}, fuera de toda transaccion y con la orden ya guardada (condicion 175).
  */
 @Service
 public class CU11RetirarSaldo {
 
     private final Datos datos;
     private final OrdenRetiroRepositorio ordenes;
-    private final ProveedorDeRetiro proveedor;
     private final ResolucionDeRetiro resolucion;
     private final SolicitudDeRetiro solicitud;
 
@@ -54,13 +50,11 @@ public class CU11RetirarSaldo {
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
-            ProveedorDeRetiro proveedor,
             MeterRegistry metricas,
             bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo,
             AsientoEspejoDeSalida asientos) {
         this.datos = datos;
         this.ordenes = ordenes;
-        this.proveedor = proveedor;
         Counter retirosSolicitados = Counter.builder("withdrawal_requested_total")
                 .description("Retiros solicitados, cualquiera sea su estado inicial")
                 .register(metricas);
@@ -98,44 +92,6 @@ public class CU11RetirarSaldo {
     @Transactional
     public SalidaRetiro solicitar(EntradaRetiro entrada, ContextoSesion ctx) {
         return solicitud.solicitar(entrada, ctx, resolucion);
-    }
-
-    /** Consulta las ordenes EN_PROCESO que recorre la reconciliacion. */
-    @Transactional(readOnly = true)
-    public java.util.List<OrdenRetiroRepositorio.Orden> ordenesEnProceso(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> ordenes.enProceso(dsl));
-    }
-
-    /** Instruye al proveedor fuera de la transaccion que cambia el estado. */
-    public SalidaInstruccion instruirPago(UUID ordenId, ContextoSesion ctx) {
-        var orden = datos.conContexto(ctx, dsl -> ordenes.ver(dsl, ordenId))
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa orden no existe."));
-        if (!EstadoDeRetiro.AUTORIZADA.name().equals(orden.estado())) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(11, 8),
-                    "Esa orden esta " + orden.estado() + ": solo se instruye una orden AUTORIZADA.");
-        }
-
-        var resultado = proveedor.instruir(ordenId, orden.neto());
-
-        return switch (resultado.estado()) {
-            case ACEPTADO, TIMEOUT -> {
-                // TIMEOUT tambien queda EN_PROCESO: no se sabe todavia, y el job de
-                // reconciliacion (H4.S2.M3) es quien lo resuelve mas tarde — nunca se
-                // asume un rechazo que nadie confirmo.
-                boolean ok =
-                        datos.conContexto(ctx, dsl -> ordenes.pasarAEnProceso(dsl, ordenId, resultado.referencia()));
-                if (!ok) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(11, 8), "Esa orden ya no esta AUTORIZADA: otra instruccion la adelanto.");
-                }
-                yield new SalidaInstruccion(ordenId, EstadoDeRetiro.EN_PROCESO.name(), resultado.referencia());
-            }
-            case RECHAZADO -> {
-                var salidaRechazo = rechazar(ordenId, "Proveedor rechazo la instruccion en firme.", ctx);
-                yield new SalidaInstruccion(salidaRechazo.ordenRetiroId(), "RECHAZADA", resultado.referencia());
-            }
-        };
     }
 
     @Transactional
@@ -228,5 +184,4 @@ public class CU11RetirarSaldo {
 
     public record SalidaRechazo(UUID ordenRetiroId, String motivo, Dinero saldoDespues) {}
 
-    public record SalidaInstruccion(UUID ordenRetiroId, String estado, String referenciaProveedor) {}
 }

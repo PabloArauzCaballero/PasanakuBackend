@@ -5,7 +5,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.RegistrarDiscrepancia.EntradaDisc
 import bo.aportaya.nucleofinanciero.dominio.DiscrepanciaDelProveedor;
 import bo.aportaya.nucleofinanciero.dominio.DiscrepanciaDelProveedor.Tipo;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
-import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros.Confirmacion;
+import bo.aportaya.plataforma.dominio.BancoPagador.Respuesta;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -17,6 +17,7 @@ import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * H4.S1.M4 · El pago de un retiro con resultado desconocido.
@@ -67,6 +68,7 @@ public class RetirosConProveedor {
 
     /** Pone la orden en camino: consulta, envia solo si el proveedor no la conoce, y consulta de nuevo. */
     public ResultadoDeRetiro despachar(UUID ordenId, ContextoSesion ctx) {
+        exigirSinTransaccion();
         if ("AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado())) {
             frenos.exigirQuePuedaSalir(ordenId, ctx);
         }
@@ -74,13 +76,13 @@ public class RetirosConProveedor {
         if (esTerminal(envio)) {
             return resolver(ordenId, ctx);
         }
-        Optional<Confirmacion> conocida = consultar(envio, ctx);
+        Optional<Respuesta> conocida = consultar(envio, ctx);
         if (conocida == null) {
             return enProceso();
         }
         if (conocida.isEmpty()) {
             try {
-                proveedor.instruir(ordenId, envio.neto());
+                proveedor.pedir(envio.salida());
             } catch (DiscrepanciaDelProveedor d) {
                 return discrepancia(envio, d.tipo(), d.huella(), Optional.empty(), d.getMessage(), ctx);
             } catch (ErrorDeNegocio sinRespuesta) {
@@ -96,7 +98,8 @@ public class RetirosConProveedor {
 
     /** Solo pregunta: lo que se hace despues de un resultado desconocido, o cuando llega el aviso. */
     public ResultadoDeRetiro resolver(UUID ordenId, ContextoSesion ctx) {
-        var envio = instrucciones.preparar(ordenId, ctx);
+        exigirSinTransaccion();
+        var envio = instrucciones.ver(ordenId, ctx);
         if ("PAGADA".equals(envio.estado()) || "RECHAZADA".equals(envio.estado())) {
             // Ya cerrada: igual se contrasta con el proveedor, para detectar si se contradice.
             var conocida = consultar(envio, ctx);
@@ -109,36 +112,39 @@ public class RetirosConProveedor {
         return conocida == null || conocida.isEmpty() ? enProceso() : aplicar(envio, conocida.get(), ctx);
     }
 
-    private ResultadoDeRetiro aplicar(EnvioDeRetiro envio, Confirmacion c, ContextoSesion ctx) {
-        if (!envio.ordenId().equals(c.referencia())) {
+    private ResultadoDeRetiro aplicar(EnvioDeRetiro envio, Respuesta c, ContextoSesion ctx) {
+        if (!envio.ordenId().equals(c.clave())) {
             return discrepancia(
                     envio, Tipo.REFERENCIA_DISTINTA, huellaDe(c), Optional.empty(), "Respondio otra referencia.", ctx);
         }
-        if (!envio.neto().equals(c.monto())) {
+        if (!envio.neto().equals(c.importe())) {
             return discrepancia(
                     envio,
                     Tipo.MONTO_DISTINTO,
                     huellaDe(c),
-                    Optional.of(c.monto()),
+                    Optional.of(c.importe()),
                     "El proveedor informa un importe distinto del neto de la orden.",
                     ctx);
+        }
+        if ("AUTORIZADA".equals(envio.estado())) {
+            return contradice(envio, c, "El banco conoce una orden que todavia no se le mando.", ctx);
         }
         boolean pagada = "PAGADA".equals(envio.estado());
         boolean rechazada = "RECHAZADA".equals(envio.estado());
         return switch (c.estado()) {
-            case "CONFIRMADO" -> {
+            case PAGADA -> {
                 if (rechazada) {
                     yield contradice(envio, c, "El libro rechazo esta orden y el proveedor dice que la pago.", ctx);
                 }
                 yield pagada ? cerrada(envio) : pagar(envio, ctx);
             }
-            case "RECHAZADO" -> {
+            case RECHAZADA -> {
                 if (pagada) {
                     yield contradice(envio, c, "El libro pago esta orden y el proveedor dice que la rechazo.", ctx);
                 }
                 yield rechazada ? cerrada(envio) : rechazar(envio, ctx);
             }
-            default -> {
+            case EN_CURSO -> {
                 if (pagada || rechazada) {
                     yield contradice(
                             envio, c, "La orden esta cerrada en el libro y el proveedor la tiene pendiente.", ctx);
@@ -174,7 +180,7 @@ public class RetirosConProveedor {
     }
 
     /** {@code null} = no se pudo preguntar (resultado desconocido); vacio = el proveedor no conoce la referencia. */
-    private Optional<Confirmacion> consultar(EnvioDeRetiro envio, ContextoSesion ctx) {
+    private Optional<Respuesta> consultar(EnvioDeRetiro envio, ContextoSesion ctx) {
         try {
             return proveedor.consultar(envio.ordenId());
         } catch (DiscrepanciaDelProveedor d) {
@@ -185,7 +191,7 @@ public class RetirosConProveedor {
         }
     }
 
-    private ResultadoDeRetiro contradice(EnvioDeRetiro envio, Confirmacion c, String detalle, ContextoSesion ctx) {
+    private ResultadoDeRetiro contradice(EnvioDeRetiro envio, Respuesta c, String detalle, ContextoSesion ctx) {
         return discrepancia(envio, Tipo.ESTADO_CONTRADICTORIO, huellaDe(c), Optional.empty(), detalle, ctx);
     }
 
@@ -206,6 +212,13 @@ public class RetirosConProveedor {
                 "El proveedor respondio algo que no coincide con la orden: queda para revision.");
     }
 
+    /** Dentro de una transaccion, la orden todavia no estaria guardada cuando el banco recibe el pedido (condicion 175). */
+    private static void exigirSinTransaccion() {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Al banco se le habla fuera de toda transaccion.");
+        }
+    }
+
     private static boolean esTerminal(EnvioDeRetiro envio) {
         return "PAGADA".equals(envio.estado()) || "RECHAZADA".equals(envio.estado());
     }
@@ -220,8 +233,8 @@ public class RetirosConProveedor {
         return new ResultadoDeRetiro(Desenlace.EN_PROCESO, null);
     }
 
-    private static String huellaDe(Confirmacion c) {
-        String material = c.referencia() + "|" + c.transaccionProveedor() + "|" + c.monto() + "|" + c.estado();
+    private static String huellaDe(Respuesta c) {
+        String material = c.clave() + "|" + c.referenciaDelBanco() + "|" + c.importe() + "|" + c.estado();
         try {
             return HexFormat.of()
                     .formatHex(MessageDigest.getInstance("SHA-256").digest(material.getBytes(StandardCharsets.UTF_8)));

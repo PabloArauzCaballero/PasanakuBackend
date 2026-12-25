@@ -8,7 +8,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio.Resultado;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
-import bo.aportaya.plataforma.dominio.Dinero;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -65,12 +64,12 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
         }
 
         @Override
-        public void instruir(UUID ordenId, Dinero neto) {
-            enviados.add(ordenId);
+        public void pedir(Salida salida) {
+            enviados.add(salida.clave());
         }
 
         @Override
-        public Optional<Confirmacion> consultar(UUID ordenId) {
+        public Optional<Respuesta> consultar(UUID ordenId) {
             return Optional.empty();
         }
     }

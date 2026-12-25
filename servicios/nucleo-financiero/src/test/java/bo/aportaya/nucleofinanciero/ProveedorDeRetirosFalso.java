@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /** El proveedor: una operacion por referencia, y fallos que se arman de a uno. */
 final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
-    final Map<UUID, Confirmacion> operaciones = new HashMap<>();
+    final Map<UUID, Respuesta> operaciones = new HashMap<>();
     int envios;
     int consultas;
     boolean caido;
@@ -33,15 +33,15 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
     }
 
     @Override
-    public synchronized void instruir(UUID referencia, Dinero neto) {
+    public synchronized void pedir(Salida salida) {
         envios++;
         if (caido || pierdeAntes) {
             pierdeAntes = false;
             throw new ErrorDeNegocio(bo.aportaya.plataforma.dominio.CodigoError.de(10, 5), "sin respuesta");
         }
         operaciones.computeIfAbsent(
-                referencia,
-                r -> liquidaYPierde ? confirmacion(r, neto, "CONFIRMADO") : confirmacion(r, neto, "PENDIENTE"));
+                salida.clave(),
+                clave -> confirmacion(clave, salida.importe(), liquidaYPierde ? "CONFIRMADO" : "PENDIENTE"));
         if (liquidaYPierde) {
             liquidaYPierde = false;
             throw new ErrorDeNegocio(bo.aportaya.plataforma.dominio.CodigoError.de(10, 5), "sin respuesta");
@@ -49,7 +49,7 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
     }
 
     @Override
-    public synchronized Optional<Confirmacion> consultar(UUID referencia) {
+    public synchronized Optional<Respuesta> consultar(UUID referencia) {
         consultas++;
         if (hostil != null) {
             throw hostil;
@@ -63,23 +63,38 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
     synchronized void resuelve(UUID referencia, String estado) {
         var anterior = operaciones.get(referencia);
         operaciones.put(
-                referencia, confirmacion(referencia, anterior.monto(), estado, anterior.transaccionProveedor()));
+                referencia, confirmacion(referencia, anterior.importe(), estado, UUID.fromString(anterior.referenciaDelBanco())));
     }
 
     synchronized void dice(UUID referencia, String monto, String estado) {
         operaciones.put(referencia, confirmacion(referencia, Dinero.de(monto, Moneda.BOB), estado, UUID.randomUUID()));
     }
 
-    private static Confirmacion confirmacion(UUID ref, Dinero monto, String estado) {
+    private static Respuesta confirmacion(UUID ref, Dinero monto, String estado) {
         return confirmacion(ref, monto, estado, UUID.randomUUID());
     }
 
-    private static Confirmacion confirmacion(UUID ref, Dinero monto, String estado, UUID transaccion) {
-        return new Confirmacion(
-                ref,
-                transaccion,
-                monto,
-                estado,
-                "CONFIRMADO".equals(estado) ? OffsetDateTime.now(ZoneOffset.UTC) : null);
+    private static Respuesta confirmacion(UUID ref, Dinero monto, String estado, UUID transaccion) {
+        return switch (estado) {
+            case "CONFIRMADO" ->
+                new Respuesta(
+                        ref,
+                        transaccion.toString(),
+                        monto,
+                        Estado.PAGADA,
+                        Optional.empty(),
+                        Optional.of(OffsetDateTime.now(ZoneOffset.UTC)));
+            case "RECHAZADO" ->
+                new Respuesta(
+                        ref,
+                        transaccion.toString(),
+                        monto,
+                        Estado.RECHAZADA,
+                        Optional.of(MotivoDeRechazo.SIN_EXPLICAR),
+                        Optional.empty());
+            default ->
+                new Respuesta(
+                        ref, transaccion.toString(), monto, Estado.EN_CURSO, Optional.empty(), Optional.empty());
+        };
     }
 }

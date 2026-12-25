@@ -10,7 +10,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
@@ -107,7 +106,6 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 puente,
-                new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11")),
                 new SimpleMeterRegistry(),
                 new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto(),
                 // El retiro del socio no asienta aca: sin mapeo a proposito, si lo intentara fallaria.
