@@ -2,7 +2,7 @@
 
 # Reporte — Una salida de plata termina en 20 segundos o no pasó
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h45`, sobre la corrida 4 (#1162)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h45`, sobre la corrida 5 (#1169)
 - Peldaño de evidencia alcanzado: `TESTED`: PostgreSQL real, sin los servicios encendidos juntos ni TEST
 
 ## Completado
@@ -40,11 +40,10 @@ ninguna
 - Artifact de capturas: ninguno: sin cambio visual.
 
 ## No cubierto
-- Los 20 segundos reales: las pruebas usan plazos de 1,5 a 2 segundos.
-- Con PgBouncer encendido, con el gateway delante, y en TEST.
+- Las pruebas de esta rama usan plazos de 1,5 a 2 segundos. Con los 20 reales, PgBouncer y el gateway delante lo probó R7: 46 cortes y demoras, siempre una sola salida. Con los servicios reales, E3: un pedido trabado 200 segundos no aparta saldo tarde.
+- En TEST.
 - El pedido de pagar una cuota no tiene prueba propia del corte: usa las mismas piezas, y la suite de `aportes` corre con el plazo puesto.
 - El guardado de la respuesta y la reserva de la clave no tienen plazo.
-- La integración con base de `nucleo-financiero` y `aportes` completa es anterior al último cambio de `GestorConPlazo` (qué rechazos quedan en duda); después se repitieron las pruebas del tope y las de esa clase.
 - La integración con base de los demás servicios: reciben la pieza apagada y la corre el CI.
 
 ## Desvíos del plan
