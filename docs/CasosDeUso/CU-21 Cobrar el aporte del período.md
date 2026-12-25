@@ -491,6 +491,10 @@ Entonces su cuota nace anulada y las demás no
 Dada una cuota de Bs 500 con Bs 200 pagados
 Cuando otro servicio pregunta cuánto le falta aportar a esa persona
 Entonces la respuesta es Bs 300, y no figura como deuda vencida
+
+Dado quien se retira con una cuota cuyo pago espera el débito
+Cuando aportes recibe su retiro
+Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda pagada si se confirma
 ```
 
 ## Ver también

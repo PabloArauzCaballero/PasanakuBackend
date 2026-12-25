@@ -26,6 +26,20 @@ public class CuotasDelRetiradoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
+    /** Las anotadas con esa marca que siguen vivas y ya no tienen un pago esperando el debito. */
+    public List<UUID> porAnular(DSLContext dsl, String marca, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT o.id FROM aportes.obligacion_aporte o
+                          JOIN aportes.evento_consumido e ON e.id_evento = o.id AND e.consumidor = ?
+                         WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO', 'PAGADO_PARCIAL', 'REPROGRAMADO', 'VENCIDO', 'EN_MORA')
+                        """
+                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO + " ORDER BY o.id LIMIT ?",
+                        marca,
+                        limite)
+                .map(f -> f.get(0, UUID.class));
+    }
+
     /** Las de ese periodo que nacieron a nombre de quien ya se habia retirado: el aviso de la apertura llego despues. */
     public List<UUID> nacidasTarde(DSLContext dsl, UUID periodoId, Collection<UUID> participantes, String marca) {
         return dsl.select(DSL.field("o.id", UUID.class))
