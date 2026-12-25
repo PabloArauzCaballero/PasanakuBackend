@@ -19,31 +19,35 @@
 | B3 | Un retiro sale solo: AUTORIZADA → EN_PROCESO → PAGADA o RECHAZADA | `DespacharRetiros`, `ReconciliacionDeRetiros` |
 
 ## H1 — Bandeja
-**CA:** Dado un retiro en curso hace dos horas y otro de recién, cuando Tesorería abre la bandeja, entonces el viejo está primero y marcado. **DoD:** pruebas de los dos lados y capturas. **Estado:** TODO
+**CA:** Dado un retiro en curso hace dos horas y otro de recién, cuando Tesorería abre la bandeja, entonces el viejo está primero y marcado. **DoD:** pruebas de los dos lados y capturas. **Estado:** A MEDIAS
 
 ### H1.S1 — Servidor
-**CA:** quien no tiene el permiso recibe 403 y cada lectura deja rastro. **DoD:** `*BandejaDeRetiros*`. **Estado:** TODO
+**CA:** quien no tiene el permiso recibe 403 y cada lectura deja rastro. **DoD:** `*BandejaDeRetiros*`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Permiso `RETIRO_VER` en el catálogo | Seis roles, idempotente | sembrar dos veces | TODO |
-| H1.S1.M2 | `listarRetiros`: en curso, del más viejo al más nuevo; todos, al revés | Cursor sin saltos ni repetidos | `integrationTest` | TODO |
-| H1.S1.M3 | Filtros por estado y antigüedad; cuántos hay trabados | Lista cerrada y 422 si no | ídem | TODO |
-| H1.S1.M4 | Rastro de lectura y prueba negativa | Una fila por titular; 401 y 403 | `integrationTest`, `webTest` | TODO |
+| H1.S1.M1 | Permiso `RETIRO_VER` en el catálogo | Seis roles, idempotente | sembrar dos veces | HECHO |
+| H1.S1.M2 | `listarRetiros`: en curso, del más viejo al más nuevo; todos, al revés | Cursor sin saltos ni repetidos | `integrationTest` | HECHO |
+| H1.S1.M3 | Filtros por estado y antigüedad; cuántos hay trabados | Lista cerrada y 422 si no | ídem | HECHO |
+| H1.S1.M4 | Rastro de lectura y prueba negativa | Una fila por titular; 401 y 403 | `integrationTest`, `webTest` | HECHO |
 
 ### H1.S2 — Pantalla
-**CA:** se entiende qué hacer con uno trabado. **DoD:** `test:front`, a11y, capturas. **Estado:** TODO
+**CA:** se entiende qué hacer con uno trabado. **DoD:** `test:front`, a11y, capturas. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Bandeja con cargando, vacío, sin permiso y error | Cuatro estados | `test:front` | TODO |
-| H1.S2.M2 | Menú y ruta con su permiso | Sin el permiso no aparece | ídem | TODO |
-| H1.S2.M3 | Tres anchos y dos temas mirados | Sin cortes | capturas en el CI | TODO |
+| H1.S2.M1 | Bandeja con cargando, vacío, sin permiso y error | Cuatro estados | `test:front` | HECHO |
+| H1.S2.M2 | Menú y ruta con su permiso | Sin el permiso no aparece | ídem | HECHO |
+| H1.S2.M3 | Tres anchos y dos temas mirados | Sin cortes | capturas en el CI | A MEDIAS |
 
 ### H1.S3 — Entrega
-**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Generados, controles y regresión | 0 fallos | suites | TODO |
-| H1.S3.M2 | REPORTE y PR | PR abierto | URL | TODO |
+| H1.S3.M1 | Generados, controles y regresión | 0 fallos | suites | A MEDIAS |
+| H1.S3.M2 | REPORTE y PR | PR abierto | URL | A MEDIAS |
+
+## Lo que cambia de una decisión anterior
+F2.L4.M01 (ADR-055) quitó la bandeja **junto con la aprobación** de retiros. Vuelve solo la lectura, sin ninguna acción: la prueba
+que prohibía la ruta `retiros` ahora exige que sea la única y que no exista ruta de aprobación.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

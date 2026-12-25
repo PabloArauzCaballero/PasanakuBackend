@@ -151,7 +151,8 @@ public class BilleteraController extends RutasDeRetirosPropios {
     }
 
     // EJEC10 · la orden por id, solo para Auditoria (lectura auditada, 90.2.7). F2.L4.M01: no hay
-    // aprobacion de retiros y la bandeja es de solo lectura (RutasDeRetirosDeOperacion); un retiro dentro de los controles nace AUTORIZADA.
+    // aprobacion de retiros y la bandeja es de solo lectura (RutasDeRetirosDeOperacion); un retiro dentro de los
+    // controles nace AUTORIZADA.
     @Override
     @Permiso("AUDITORIA_LEER")
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(

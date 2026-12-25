@@ -1,0 +1,88 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRetiros",
+  "metodo": "get",
+  "ruta": "/billetera/retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "623811ae-0421-4f90-8619-2e3e6659513e",
+            "cuentaBilleteraId": "e13e9e3d-456a-4e25-8454-d01826a8ec62",
+            "estado": "PENDIENTE",
+            "solicitado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costo": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "alerta": "alerta",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "pagadaEn": "2026-01-15T10:30:00Z",
+            "trabado": true
+          }
+        ],
+        "trabados": 0,
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "431181f3-c936-4f81-8a27-1e720c482174"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "trabados": 0,
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "431181f3-c936-4f81-8a27-1e720c482174"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "623811ae-0421-4f90-8619-2e3e6659513e",
+            "cuentaBilleteraId": "e13e9e3d-456a-4e25-8454-d01826a8ec62",
+            "estado": "PENDIENTE",
+            "solicitado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costo": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "alerta": "alerta",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "pagadaEn": "2026-01-15T10:30:00Z",
+            "trabado": true
+          }
+        ],
+        "trabados": 0,
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "431181f3-c936-4f81-8a27-1e720c482174"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU40-01",
+        "mensaje": "Sin limite configurado",
+        "detalle": {},
+        "trazaId": "traza-listarRetiros-rechazo"
+      }
+    }
+  }
+}

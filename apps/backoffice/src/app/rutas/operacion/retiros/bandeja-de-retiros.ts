@@ -20,7 +20,7 @@ const TONO: Record<Estado, 'ok' | 'aviso' | 'error' | 'info' | 'neutro'> = {
   PENDIENTE: 'info', AUTORIZADA: 'info', EN_PROCESO: 'info', PAGADA: 'ok', RECHAZADA: 'neutro', REVERSADA: 'neutro',
 }
 const IMPORTES: readonly string[] = ['solicitado', 'costo', 'neto']
-const CLAVES = ['solicitadaEn', 'estado', 'neto', 'solicitado', 'costo', 'alerta', 'pagadaEn', 'ordenRetiroId'] as const
+const CLAVES = ['solicitadaEn', 'estado', 'neto', 'ordenRetiroId', 'solicitado', 'costo', 'alerta', 'pagadaEn'] as const
 const COLUMNAS: Columna<ItemRetiro>[] = CLAVES.map((clave) => ({ clave, titulo: C[clave], numerica: IMPORTES.includes(clave) }))
 const estadoDe = (r: ItemRetiro) => T.estados[r.estado as Estado] ?? r.estado
 const alertaDe = (r: ItemRetiro) => (r.alerta ? (T.alertas[r.alerta as keyof typeof T.alertas] ?? r.alerta) : T.sinDato)

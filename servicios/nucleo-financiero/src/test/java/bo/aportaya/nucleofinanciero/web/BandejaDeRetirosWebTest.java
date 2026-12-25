@@ -84,7 +84,8 @@ class BandejaDeRetirosWebTest extends BaseDeOperacionesWeb {
         when(bandeja.listar(any(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(11, 21), "El cursor de la bandeja va completo."));
 
-        mvc.perform(get(RUTA).param("despuesDeFecha", "2026-12-08T12:00:00Z")
+        mvc.perform(get(RUTA)
+                        .param("despuesDeFecha", "2026-12-08T12:00:00Z")
                         .with(Sesiones.como("TESORERIA", "RETIRO_VER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU11-21"));

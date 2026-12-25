@@ -34,7 +34,11 @@ abstract class RutasDeRetirosDeOperacion extends RutasDeRecargasDeLaBilletera im
     @Override
     @Permiso("RETIRO_VER")
     public ResponseEntity<PaginaRetiros> listarRetiros(
-            Integer limite, String estado, OffsetDateTime pedidoAntesDe, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+            Integer limite,
+            String estado,
+            OffsetDateTime pedidoAntesDe,
+            OffsetDateTime despuesDeFecha,
+            UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-11", "bandeja");
         var pagina = bandejaDeRetiros
                 .getObject()

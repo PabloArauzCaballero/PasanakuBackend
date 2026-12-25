@@ -78,7 +78,8 @@ public class BandejaDeRetiros {
             boolean trabado) {}
 
     /** {@code trabados}: cuantos hay en total, no en la pagina. */
-    public record Pagina(List<Fila> items, int trabados, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
+    public record Pagina(
+            List<Fila> items, int trabados, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
 
     /** Deja una fila de rastro por titular listado, en la misma transaccion (regla 90.2.7): si no se puede, no se muestra. */
     @Transactional
@@ -88,7 +89,8 @@ public class BandejaDeRetiros {
         }
         List<String> estados = pedido.estado().map(BandejaDeRetiros::estados).orElse(EN_CURSO);
         var filtro = new Filtro(estados, pedido.pedidoAntesDe(), EN_CURSO.containsAll(estados));
-        var cursor = pedido.despuesDeFecha().map(f -> new Cursor(f, pedido.despuesDeId().orElseThrow()));
+        var cursor = pedido.despuesDeFecha()
+                .map(f -> new Cursor(f, pedido.despuesDeId().orElseThrow()));
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         OffsetDateTime limiteNormal = ahora.minus(trabadoDespuesDe);
         return datos.conContexto(ctx, dsl -> {

@@ -48,8 +48,7 @@ class CU11BandejaDeRetirosTest extends BaseDeBilletera {
     }
 
     private static Pedido pedido(String estado, int limite) {
-        return new Pedido(
-                Optional.ofNullable(estado), Optional.empty(), Optional.empty(), Optional.empty(), limite);
+        return new Pedido(Optional.ofNullable(estado), Optional.empty(), Optional.empty(), Optional.empty(), limite);
     }
 
     private UUID billetera() {
@@ -83,8 +82,7 @@ class CU11BandejaDeRetirosTest extends BaseDeBilletera {
         Optional<UUID> id = Optional.empty();
         int paginas = 0;
         do {
-            var pagina =
-                    listar(new Pedido(Optional.ofNullable(estado), Optional.empty(), fecha, id, 2), operador, IP);
+            var pagina = listar(new Pedido(Optional.ofNullable(estado), Optional.empty(), fecha, id, 2), operador, IP);
             // Solo los de esta prueba: la base de la corrida puede traer otros.
             pagina.items().stream().map(x -> x.id()).filter(mias::contains).forEach(vistas::add);
             fecha = pagina.proximoFecha();
@@ -192,7 +190,9 @@ class CU11BandejaDeRetirosTest extends BaseDeBilletera {
                 operador.usuarioId(),
                 titular);
         assertThat(filas).hasSize(1);
-        assertThat(filas.get(0).get(0, String.class)).contains(IP, "CU-11", "RETIRO_VER").doesNotContain("95.00");
+        assertThat(filas.get(0).get(0, String.class))
+                .contains(IP, "CU-11", "RETIRO_VER")
+                .doesNotContain("95.00");
 
         ContextoSesion otro = operadorDe(fixtura.usuario());
         assertThatThrownBy(() -> listar(pedido(null, 100), otro, null)).isInstanceOf(IllegalArgumentException.class);
