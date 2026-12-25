@@ -25995,7 +25995,7 @@
     "modulo": "erp",
     "cu": "CU-103",
     "proposito": "CU-103 · La segunda aprobacion de una compra que llega al tope",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va al libro (R-CTB-55).",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va al libro (R-CTB-55). Si la misma persona la repite, devuelve la factura como esta, sin hacer nada mas.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarOtraVezFacturaDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

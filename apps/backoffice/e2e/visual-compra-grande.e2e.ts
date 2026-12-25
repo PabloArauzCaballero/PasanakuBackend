@@ -20,7 +20,7 @@ for (const v of VIEWPORTS) {
       await page.route('**/erp/topes-de-compra', (r) => {
         if (topes === 'nunca') return
         if (topes === 'error') return r.fulfill({ status: 500, json: {} })
-        return r.fulfill({ json: topes === 'sin' ? { vigente: null, moneda: 'BOB', ultimos: [] } : { vigente: '5000.00', moneda: 'BOB', ultimos: [tope(2, { monto: '8000.00', estado: 'PENDIENTE', motivo: 'Las compras de todos los meses pasan de cinco mil' }), tope(1, {})] } })
+        return r.fulfill({ json: topes === 'sin' ? { vigente: null, moneda: 'BOB', ultimos: [] } : { vigente: '5000.00', moneda: 'BOB', ultimos: [tope(2, { monto: '8000.00', estado: 'PENDIENTE', motivo: 'Las compras de todos los meses pasan de cinco mil' }), tope(3, { monto: '9000.00', estado: 'CONFIRMADO', vigenteDesde: '2099-01-15', motivo: 'Sube con el presupuesto nuevo' }), tope(1, {})] } })
       })
       // Los permisos juntos no los tiene nadie: acá, solo para ver todas las acciones en una captura.
       await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE'])

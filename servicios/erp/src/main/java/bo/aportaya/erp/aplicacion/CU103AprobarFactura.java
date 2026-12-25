@@ -85,6 +85,10 @@ public class CU103AprobarFactura {
             if (factura.conAnulacion()) {
                 throw RechazoDeAnulacion.ANULADO.error();
             }
+            if (ctx.usuarioId().equals(factura.personas().dioLaSegunda())) {
+                // El mismo pedido repetido, por ejemplo porque se corto la red: ya esta hecho y no se informa otra vez.
+                return yaAprobada(factura);
+            }
             if (!factura.esperaSegunda()) {
                 throw new ErrorDeNegocio(CodigoError.de(103, 8), "Esa factura no espera una segunda aprobacion.");
             }
@@ -103,6 +107,13 @@ public class CU103AprobarFactura {
             compras.aprobarOtraVez(dsl, facturaId, firma, reloj.ahora().atOffset(ZoneOffset.UTC));
             return aprobada(dsl, factura, ctx);
         });
+    }
+
+    private static SalidaFactura yaAprobada(FacturaBloqueada factura) {
+        BigDecimal saldo = factura.monto().subtract(factura.montoPagado());
+        String estado =
+                factura.montoPagado().signum() == 0 ? "APROBADA" : saldo.signum() > 0 ? "PAGADA_PARCIAL" : "PAGADA";
+        return new SalidaFactura(factura.id(), estado, factura.monto(), factura.montoPagado(), saldo);
     }
 
     /** Aprobada del todo: recien aca es una deuda de la empresa y se informa al libro. */

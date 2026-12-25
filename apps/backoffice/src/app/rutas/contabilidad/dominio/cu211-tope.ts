@@ -21,6 +21,9 @@ export type TopeDeCompra = {
 /** `vigente` nulo: no hay tope y ninguna compra pide otra aprobación. */
 export type TopesDeCompra = { vigente?: string | null; moneda: string; ultimos: TopeDeCompra[] }
 
+/** El día de hoy en Bolivia, `AAAA-MM-DD`: con ese calendario empieza a regir un tope. */
+export const hoyEnLaPaz = (): string => new Date().toLocaleDateString('en-CA', { timeZone: 'America/La_Paz' })
+
 export function topesDeCompra() {
   const gateway = inject(GATEWAY)
   return httpResource<TopesDeCompra>(() => `${gateway}/erp/topes-de-compra`)

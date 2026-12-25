@@ -9,7 +9,7 @@ import { formatearDia } from '@aportaya/ui/fecha/fecha'
 import { formatearMonto } from '@aportaya/ui/monto/formatear'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
-import { APROBAR_COMPRA_GRANDE, crearResolucionDeTope, topesDeCompra, type TopeDeCompra, type TopesDeCompra } from '../dominio/cu211-tope'
+import { APROBAR_COMPRA_GRANDE, crearResolucionDeTope, hoyEnLaPaz, topesDeCompra, type TopeDeCompra, type TopesDeCompra } from '../dominio/cu211-tope'
 import { NuevoTope } from './nuevo-tope'
 
 const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMADO: 'Confirmado', DESCARTADO: 'Descartado' } as const
@@ -28,6 +28,9 @@ const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMA
           <ap-alerta tono="info" [titulo]="'Desde ' + importe(d.vigente)">Una compra de ese importe o más necesita una segunda aprobación, de alguien que no la cargó, pidió ni aprobó. Hasta entonces no se paga.</ap-alerta>
         } @else {
           <ap-alerta tono="aviso" titulo="No hay un importe fijado">Hoy ninguna compra pide una segunda aprobación, sea del importe que sea.</ap-alerta>
+        }
+        @for (t of programados(); track t.topeId) {
+          <ap-alerta tono="aviso" titulo="Hay un cambio programado">Desde el {{ dia(t.vigenteDesde) }} el importe pasa a {{ importe(t.monto) }}, aunque antes se confirme otro. Para cambiarlo, proponé uno que rija desde ese mismo día.</ap-alerta>
         }
         @if (puede() && !hayPendiente()) { <ap-boton icono="editar" (pulsado)="proponiendo.set(true)">{{ d.vigente ? 'Proponer otro importe' : 'Fijar un importe' }}</ap-boton> }
         @if (d.ultimos.length > 0) {
@@ -61,6 +64,7 @@ const ESTADOS = { PROVISORIO: 'Provisorio', PENDIENTE: 'Por confirmar', CONFIRMA
   styles: `
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     h2 { margin: var(--s4) 0 var(--s2); font-size: 1.05em; }
+    ap-alerta + ap-alerta { margin-top: var(--s3); }
     ap-boton { display: inline-block; margin-top: var(--s2); }
     ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
     li { display: grid; align-content: start; gap: var(--s2); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
@@ -79,6 +83,11 @@ export class TopeDeCompraVigente {
   private readonly sesion = inject(Sesion)
   protected readonly puede = computed(() => this.sesion.puede(APROBAR_COMPRA_GRANDE))
   protected readonly hayPendiente = computed(() => !!this.datos()?.ultimos.some((t) => t.estado === 'PENDIENTE'))
+  /** Confirmados que todavía no rigen, uno por día: de dos para el mismo día vale el último. */
+  protected readonly programados = computed(() => {
+    const hoy = hoyEnLaPaz()
+    return (this.datos()?.ultimos ?? []).filter((t, i, todos) => t.estado === 'CONFIRMADO' && t.vigenteDesde > hoy && todos.findIndex((o) => o.estado === 'CONFIRMADO' && o.vigenteDesde === t.vigenteDesde) === i)
+  })
   protected readonly proponiendo = signal(false)
   protected readonly elegido = signal<TopeDeCompra | null>(null)
   protected readonly abierto = signal(false)

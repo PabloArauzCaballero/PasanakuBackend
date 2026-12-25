@@ -48,6 +48,19 @@ class CU103SegundaAprobacionTest extends EscenarioDeCompraGrande {
     }
 
     @Test
+    @DisplayName("reintento de la segunda firma: la misma persona recibe lo ya hecho, sin otra fila ni otro hecho")
+    void reintento() {
+        UUID grande = cargada("5000.00");
+        primera(grande);
+        assertThat(segunda(grande, direccion)).isEqualTo("APROBADA");
+        assertThat(segunda(grande, direccion)).isEqualTo("APROBADA");
+        assertThat(informados(grande)).isEqualTo(1);
+        pagar(grande, "2000.00", tesoreria);
+        assertThat(segunda(grande, direccion)).isEqualTo("PAGADA_PARCIAL");
+        rechazaCon("AP-CU103-08", () -> segunda(grande, contextoDe(fixtura.usuario())));
+    }
+
+    @Test
     @DisplayName(
             "rechaza por R-CTB-55 en la base: pagar sin la segunda firma, firmar dos veces o firmar lo que no la pide")
     void laBase() {

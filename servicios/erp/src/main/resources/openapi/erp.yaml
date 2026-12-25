@@ -785,7 +785,7 @@ paths:
       description: >-
         Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni
         aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va
-        al libro (R-CTB-55).
+        al libro (R-CTB-55). Si la misma persona la repite, devuelve la factura como esta, sin hacer nada mas.
       parameters:
         - $ref: '#/components/parameters/FacturaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

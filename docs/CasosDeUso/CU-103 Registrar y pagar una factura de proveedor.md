@@ -73,6 +73,7 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 | :-: | --- | --- |
 | 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces. La serie cuenta: «1-12» y «11-2» son dos facturas |
 | 2a | Las facturas de un proveedor en siete días corridos llegan juntas al tope, y ninguna sola | Se avisa a quien aprueba, para que revise si es una compra partida. No se frena |
+| 2c | Quien dio la segunda aprobación la repite, por un corte de red | Recibe la factura como está; no se informa otra vez |
 | 2b | El mes cierra con compras que esperan la segunda firma | El cierre las muestra y no se frena; al firmarlas, su gasto se asienta en el mes abierto |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |

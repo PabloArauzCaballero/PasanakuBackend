@@ -110,6 +110,16 @@ describe('Tope de compra', () => {
     expect(boton('Retirar')).toBeDefined()
   })
 
+  it('límite · avisa de un cambio ya confirmado para más adelante, y no de los que ya rigen', async () => {
+    const { f } = await abrir(GRANDE, {
+      vigente: '1000.00', moneda: 'BOB',
+      ultimos: [tope({ topeId: 'c', estado: 'CONFIRMADO', monto: '1000.00', vigenteDesde: '2026-01-01' }), tope({ topeId: 'b', estado: 'CONFIRMADO', monto: '9000.00' }), tope({ topeId: 'a', estado: 'CONFIRMADO', monto: '7000.00' })],
+    })
+    const avisos = Array.from(f.nativeElement.querySelectorAll('ap-alerta') as NodeListOf<HTMLElement>).map((a) => a.textContent ?? '')
+    expect(avisos.filter((a) => a.includes('cambio programado'))).toHaveLength(1)
+    expect(avisos.join()).toContain('pasa a Bs 9.000,00')
+  })
+
   it('error · el rechazo se dice con sus palabras y se vuelve a leer', async () => {
     const { http, f } = await abrir(GRANDE, { vigente: '5000.00', moneda: 'BOB', ultimos: [tope()] })
     boton('Confirmar')!.click()

@@ -35,6 +35,7 @@ normas: [Código de Comercio]
 | 1a | Se propone desde un día que ya pasó, o un importe en cero | Se rechaza |
 | 1b | Ya hay un cambio esperando | Se rechaza: primero se responde ese |
 | 2a | Lo confirma quien lo propuso | Se rechaza; esa persona lo puede retirar |
+| 2c | Se confirma uno desde hoy y ya había otro confirmado para más adelante | Rige el de hoy hasta ese día, y después el otro. La pantalla avisa del cambio programado; para reemplazarlo se confirma otro desde ese mismo día |
 | 2b | Se descarta | Sigue el importe anterior |
 | — | No hay ningún tope confirmado | Ninguna compra pide otra firma, y la pantalla lo dice |
 | — | Hay facturas que ya pedían la segunda firma | No cambian: lo que hacía falta quedó fijado con la primera aprobación |
