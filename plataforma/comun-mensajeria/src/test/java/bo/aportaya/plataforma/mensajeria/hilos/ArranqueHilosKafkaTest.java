@@ -8,7 +8,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -27,8 +26,8 @@ class ArranqueHilosKafkaTest {
     @ValueSource(strings = {"true", "false"})
     @DisplayName("un portador y ocho oyentes: HTTP y salud siguen respondiendo")
     void httpRespondeConOyentes(String virtuales) {
-        var propiedades = new ArrayList<>(PropiedadesDeEnsayo.de(
-                BaseDePrueba.kafka().getBootstrapServers()));
+        var propiedades =
+                new ArrayList<>(PropiedadesDeEnsayo.de(BaseDePrueba.kafka().getBootstrapServers()));
         propiedades.add("spring.threads.virtual.enabled=" + virtuales);
 
         try (var servicio = ProcesoDeEnsayo.arrancar(List.of(), propiedades)) {
@@ -42,7 +41,8 @@ class ArranqueHilosKafkaTest {
                 respuestas.add(servicio.pedir("/actuator/health/readiness", Duration.ofSeconds(2)));
                 pausa(Duration.ofMillis(200));
             }
-            long colgadas = respuestas.stream().filter(r -> !r.startsWith("200 ")).count();
+            long colgadas =
+                    respuestas.stream().filter(r -> !r.startsWith("200 ")).count();
             assertThat(colgadas)
                     .as("peticiones sin 200 de %s\n%s", respuestas.size(), colgadas == 0 ? "" : resumen(servicio))
                     .isZero();
@@ -56,8 +56,8 @@ class ArranqueHilosKafkaTest {
                 return servicio.bitacora().contains("Started ServicioDeEnsayo");
             });
         } catch (IllegalStateException nunca) {
-            throw new AssertionError(
-                    nunca.getMessage() + "\n--- bitacora ---\n" + servicio.cola() + "\n--- hilos ---\n" + resumen(servicio));
+            throw new AssertionError(nunca.getMessage() + "\n--- bitacora ---\n" + servicio.cola() + "\n--- hilos ---\n"
+                    + resumen(servicio));
         }
     }
 

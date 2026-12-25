@@ -17,6 +17,7 @@ final class PropiedadesDeEnsayo {
                 "spring.kafka.bootstrap-servers=" + brokers,
                 "spring.kafka.consumer.auto-offset-reset=earliest",
                 "aportaya.esquema=nucleo_financiero",
+                "aportaya.outbox.habilitado=true", // comun-pruebas lo apaga por omision
                 "aportaya.outbox.intervalo=PT0.5S",
                 "management.endpoint.health.probes.enabled=true");
     }

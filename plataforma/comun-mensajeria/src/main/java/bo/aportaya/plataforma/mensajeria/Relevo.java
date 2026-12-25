@@ -61,6 +61,7 @@ public class Relevo {
     private final Duration timeoutPublicacion;
 
     private final AtomicLong edadDelMasViejo = new AtomicLong();
+    private BrokerDisponible broker = BrokerDisponible.SIEMPRE;
     private final Counter publicacionesOk;
     private final Counter publicacionesError;
 
@@ -93,12 +94,49 @@ public class Relevo {
                 .register(metricas);
     }
 
+    /** N1: en un servicio es el {@link EstadoDelBroker}; sin llamarlo, el broker se da por disponible. */
+    Relevo conBroker(BrokerDisponible estado) {
+        this.broker = Objects.requireNonNull(estado, "estado");
+        return this;
+    }
+
     @Scheduled(fixedDelayString = "${aportaya.outbox.intervalo:PT1S}")
     @SchedulerLock(name = "outbox.relevo", lockAtMostFor = "PT30S")
     public void relevar() {
+        if (!broker.disponible()) {
+            // Sin broker no se toma nada: las filas siguen PENDIENTE y no gastan intentos. Contandolos, un corte de
+            // unos ocho minutos las dejaba FALLIDO a la espera del barrido de rescate.
+            medirEdadDeLoPendiente();
+            return;
+        }
         List<Record> tomados = tomarTanda();
         medirEdad(tomados);
-        tomados.forEach(this::publicarYMarcar);
+        for (int i = 0; i < tomados.size(); i++) {
+            if (!publicarYMarcar(tomados.get(i))) {
+                devolver(tomados.subList(i, tomados.size()));
+                return;
+            }
+        }
+    }
+
+    /** El broker se cayo a mitad de la tanda: lo no publicado vuelve a PENDIENTE sin contar intento. */
+    private void devolver(List<Record> sinPublicar) {
+        dsl.update(DSL.table(DSL.name(esquema, "evento_dominio")))
+                .set(DSL.field("estado", String.class), "PENDIENTE")
+                .where(DSL.field("id")
+                        .in(sinPublicar.stream().map(r -> r.get("id")).toList()))
+                .execute();
+    }
+
+    private void medirEdadDeLoPendiente() {
+        OffsetDateTime masViejo = dsl.select(DSL.min(DSL.field("ocurrido_en", OffsetDateTime.class)))
+                .from(DSL.table(DSL.name(esquema, "evento_dominio")))
+                .where(DSL.field("estado").eq("PENDIENTE"))
+                .fetchOne(0, OffsetDateTime.class);
+        edadDelMasViejo.set(
+                masViejo == null
+                        ? 0
+                        : Duration.between(masViejo.toInstant(), Instant.now()).toSeconds());
     }
 
     /**
@@ -171,7 +209,7 @@ public class Relevo {
     }
 
     /** Kafka, fuera de cualquier transaccion de PostgreSQL; despues, tx2 corta para marcar. */
-    private void publicarYMarcar(Record evento) {
+    private boolean publicarYMarcar(Record evento) {
         UUID id = (UUID) evento.get("id");
         try {
             kafka.send(EnvelopeDeEvento.construir(evento, esquema))
@@ -181,10 +219,15 @@ public class Relevo {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("relevo interrumpido", e);
-        } catch (ExecutionException | TimeoutException e) {
+        } catch (ExecutionException | TimeoutException | RuntimeException e) {
+            // RuntimeException: `send` lanza KafkaException en el acto si no puede ni crear el productor.
+            if (!broker.comprobar()) {
+                return false;
+            }
             publicacionesError.increment();
             marcarFallo(evento, causaDe(e));
         }
+        return true;
     }
 
     private Throwable causaDe(Exception e) {

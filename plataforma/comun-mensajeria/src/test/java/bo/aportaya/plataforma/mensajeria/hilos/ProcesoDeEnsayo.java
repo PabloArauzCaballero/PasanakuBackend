@@ -106,7 +106,8 @@ final class ProcesoDeEnsayo implements AutoCloseable {
         try {
             Path destino = Files.createTempDirectory("volcado").resolve("hilos.txt");
             new ProcessBuilder(
-                            Path.of(System.getProperty("java.home"), "bin", "jcmd").toString(),
+                            Path.of(System.getProperty("java.home"), "bin", "jcmd")
+                                    .toString(),
                             Long.toString(proceso.pid()),
                             "Thread.dump_to_file",
                             destino.toString())
