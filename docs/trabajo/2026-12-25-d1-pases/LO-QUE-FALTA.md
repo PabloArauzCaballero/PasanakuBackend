@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 32
 
-Generado el 25/12, 23:46 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 23:53 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Generado el 25/12, 23:46 UTC, mirado contra GitHub ese día, con las correccione
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | El arreglo, los vistos, y la consulta de E6 para la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
-| 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 y E11 | por definir | por confirmar | **Urgente:** ejecutar una transferencia entre personas y decir qué asiento deja. Sin asiento, frena TEST |
+| 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I) |
 | 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase |
 | 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
@@ -39,6 +39,6 @@ Generado el 25/12, 23:46 UTC, mirado contra GitHub ese día, con las correccione
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, y la 269 y la 276 si no llegaron antes. Nada más sin número de la orquestadora.
+**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, y la 269, la 270 y la 276 si no llegaron antes. Nada más sin número de la orquestadora.
 
 **Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.

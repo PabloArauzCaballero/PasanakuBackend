@@ -592,6 +592,8 @@ if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SE
 
 **Descargos ya aceptados** (condición 261). **Falta la consulta de E6**, que los cuenta: al desplegar, el sistema también los trata. Sin ella, no empezar.
 
+**Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
+
 **Días ya cerrados** (condición 238). Solo lee:
 
 ```bash
@@ -1792,6 +1794,17 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 2. Con una app sin actualizar, intentar pagar otra: tiene que rechazarla, y el saldo no cambia.
 3. **Si algo de esto no da, el pase no está cerrado.** Avisar a la orquestadora.
 
+## Paso 7-I · Regularizar el libro (condición 270)
+
+**Lugar reservado: falta lo de E15.** Va con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Cuando llegue, en este orden:
+
+1. La consulta, que solo lee. Tiene que dar lo mismo que en el paso 3.
+2. La regularización. Agrega asientos; no modifica ni borra ninguno.
+3. La consulta otra vez: tiene que dar `0`.
+4. La regularización por segunda vez: no agrega nada.
+
+Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con la cantidad, sin importes.
+
 ## Paso 8 · Volver a prender lo automático
 
 ```bash
@@ -1821,6 +1834,8 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 ## Paso 8-C-bis · Cerrar los días atrasados (condición 238)
 
 Recién con el pase desplegado y el paso 8 terminado. Lo hace alguien con el rol `CONTABILIDAD`, **por pantalla**: backoffice → Operación → Cierres diarios. No hay comando. Lo escribió E15.
+
+**No empezar sin el paso 7-I terminado**, con la consulta en `0`: un día cerrado no se corrige.
 
 1. Desde qué día. Solo lee:
 

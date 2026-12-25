@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:45 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:53 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -149,7 +149,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R7, y T2)
 - **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)
 - **269** · Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad (E11, desde la -h15 (dfd552f66); revisan R1 y R2)
-- **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15 y E11: ejecutar y decir qué asiento queda)
+- **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía)
 - **275** · Comparación de todas las ramas contra lo que entra, repetida sobre la última unión (D1; falta sobre la última unión armada)
 - **276** · Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida (E13, desde la -h32; revisan R5 y R4)
 
