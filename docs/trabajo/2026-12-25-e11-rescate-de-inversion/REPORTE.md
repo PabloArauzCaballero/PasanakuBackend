@@ -1,8 +1,8 @@
-> **AVANCE: 8 / 10 — 80 %.**
+> **AVANCE: 10 / 11 — 90,9 %.**
 
 # Reporte — El rescate de una inversión no se paga con capital de otra persona (E11, P0)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h2`, sobre #976 (`4a6b2d7f`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h2`, sobre #976 (`68b0f0abf`)
 - Peldaño: `TESTED`. PostgreSQL real en los dos servicios. Falta verlos juntos en un ambiente, con un aliado que confirme.
 
 ## Qué pasaba
@@ -15,21 +15,38 @@ que después no podía cobrar sus 1000. Reproducido por HTTP con el rol `svc_nuc
 | H1.S1.M1 | Reproducido con dos personas y el rol real | `*CU12RescateDeOtro*` antes del cambio | 2 de 2 en rojo; ahora en verde |
 | H1.S1.M2 | La base rechaza un rescate sin orden o por más que el capital de esa orden (`R-BIL-39`), también con dos a la vez | `*CU12Rescate*` | PASS |
 | H1.S1.M3 | El libro lo rechaza antes, con código propio: `AP-CU12-17` (sin orden o de otra persona) y `AP-CU12-18` (excede) | ídem | PASS |
+| H1.S1.M4 | Un reverso no paga dos veces el mismo capital (`AP-CU14-07`); un rescate reversado se puede volver a rescatar. Lo encontró R1 | `*CU14ReversoDeInversion*`, con dos operadores y el rol real, 15 rondas a la vez | PASS |
 | H1.S2.M1 | Capital y rendimiento son dos instrucciones; suman el neto del comprobante | `*CU125*` | PASS |
 | H1.S2.M2 | La persona lee cuánto volvió y cuánto falta; el reporte fiscal no dice que cuadra; un medidor cuenta los pendientes | `*CU125*`, `*CU128*` | PASS |
 | H1.S2.M3 | `inversiones` manda la orden; el pacto se prueba de los dos lados | `contractTest`, `*Pacto*` | PASS |
 | H1.S2.M4 | Invertir viene apagado (`AP-CU121-09`); órdenes ya creadas y rescates siguen | `*CU121Apagado*` | PASS |
+| H2.S1.M2 | Generados al día y regresión de los dos servicios | `check`, `test`, `webTest`, `contractTest`, `testBarrido`, `integrationTest` | PASS, abajo |
 | H2.S1.M1 | ADR-094 con las opciones para Contabilidad; ninguna cuenta ni asiento nuevo | `verificar_boveda.py` | TODO OK |
 
 ## A medias
-@@MEDIAS@@
+### H2.S1.M3 — REPORTE, PR y avisos
+- Qué anda: reporte escrito, rama subida, PR abierto a `dev`.
+- Qué no anda: el PR no se puede fusionar todavía.
+- Qué falta exactamente: que entre #976, integrar `dev`, el CI en verde y la revisión de R1.
+- Dónde quedó: `claude/e11-libro-asientos-20261225-h2`; compila y pasa toda su regresión.
 
 ## Pendiente
 Ninguna otra.
 
 ## Evidencia
 ```text
-@@REG@@
+exit 0
+BUILD SUCCESSFUL in 9m 52s
+nucleo-financiero test 161 fallos 0 salteadas 0
+nucleo-financiero webTest 179 fallos 0 salteadas 0
+nucleo-financiero contractTest 16 fallos 0 salteadas 0
+nucleo-financiero testBarrido 4 fallos 0 salteadas 0
+nucleo-financiero integrationTest 873 fallos 0 salteadas 0
+inversiones test 36 fallos 0 salteadas 0
+inversiones webTest 38 fallos 0 salteadas 0
+inversiones contractTest 23 fallos 0 salteadas 0
+inversiones testBarrido 2 fallos 0 salteadas 0
+inversiones integrationTest 163 fallos 0 salteadas 0
 ```
 - `evidencia/rojo.txt`: el defecto antes del cambio.
 - `evidencia/esquema-en-base-existente.txt`: `aplicar-esquema.sh` (el que usa TEST) dos veces sobre una base con el esquema anterior.
@@ -42,14 +59,16 @@ Ninguna otra.
    custodia debe 300, persona haber 300 (`CU12RescateTest`).
 2. **Idempotencia:** la misma clave, o el mismo rescate con otra clave, devuelve el mismo comprobante y acredita una vez.
 3. **Cuadre:** dos parciales con ganancia devuelven 400 + 600 = 1000, lo invertido; quedan 36,00 y 59,40 pendientes.
-4. **Reversa:** no hay operación nueva de reversa. Lo ya pagado de más se corrige con contra-asiento.
+4. **Reversa:** es CU-14, con dos personas. Escribe el espejo (custodia haber 1000, persona debe 1000) y el capital vuelve a la orden.
+   Una inversión ya rescatada no se reversa. No hay contra-asiento en el mayor porque el original tampoco tiene asiento.
 5. **Redondeo:** no cambia: half-even a centavos y el residuo del costo va al último rescate. El rendimiento es neto menos capital, sin residuo.
 
 ### Seguridad (regla 90.6)
 - **Amenaza:** cobrar con plata ajena, por error o nombrando la orden de otra persona.
 - **Control:** titular de la orden contra titular de la billetera y tope por orden, en el servicio y en la base.
-- **Prueba negativa:** `CU12RescateDeOtroTest`: sin orden, orden inexistente y orden ajena.
-- **Riesgo residual:** los rescates anteriores a este cambio no dicen su orden, así que el tope no los cuenta.
+- **Prueba negativa:** `CU12RescateDeOtroTest` (sin orden, inexistente, ajena) y `CU14ReversoDeInversionTest`.
+- **Riesgo residual:** los rescates anteriores a este cambio no dicen su orden, así que el tope no los cuenta. Por eso la
+  consulta previa es un paso obligatorio del despliegue.
 
 ### Entre servicios (regla 98.8)
 - **Saltos:** `inversiones` → `nucleo-financiero` (`POST /billetera/inversiones/acreditaciones`), un solo salto.
@@ -70,7 +89,6 @@ Ninguna otra.
 ## Riesgos residuales
 - Un rescate con ganancia no termina hasta que Contabilidad defina cómo registrar lo que entrega el aliado.
 - Si vuelve menos que el capital, la diferencia queda en la custodia y nadie la da de baja (ADR-094, punto 3).
-- `CU12ContraTarifasRealTest.retiroConCosto` falló una vez y pasó en las siguientes: carrera del retiro (CU-11), ajena a este cambio. Avisado a E1.
 
 ## Decisiones y ambigüedades
 | Tema | Supuesto tomado | Confirma |
@@ -80,6 +98,7 @@ Ninguna otra.
 | Número ADR-094 | Tomado sin reserva | Orquestadora |
 
 ## Para desplegar
-1. Correr `evidencia/antes-de-desplegar.sql`. Si devuelve filas, revisarlas antes.
+1. **Obligatorio:** correr `evidencia/antes-de-desplegar.sql`. Con filas no se despliega `inversiones`: el archivo dice cómo
+   resolver cada una (reverso con dos personas y nuevo crédito con su orden).
 2. Aplicar esquema; después `nucleo-financiero` y enseguida `inversiones`.
 3. No cargar `INVERSIONES_ORDENES_HABILITADAS`: sin valor, invertir queda cerrado.

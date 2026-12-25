@@ -24,7 +24,7 @@
 
 ## H1 — Contención
 **CA:** Dadas dos inversiones de 1000, cuando la primera se rescata con ganancia, entonces cobra 1000, su rendimiento queda pendiente y la segunda cobra sus 1000.
-**DoD:** pruebas con PostgreSQL en los dos servicios, pacto entre ambos, regresión. **Estado:** TODO
+**DoD:** pruebas con PostgreSQL en los dos servicios, pacto entre ambos, regresión. **Estado:** HECHO
 
 ### H1.S1 — El libro (`nucleo-financiero`)
 **CA:** ningún rescate supera el capital de su orden, tampoco en simultáneo. **DoD:** `integrationTest --tests '*CU12*Rescate*'`. **Estado:** HECHO
@@ -45,14 +45,14 @@
 | H1.S2.M4 | Interruptor de invertir, apagado por omisión | Orden nueva rechazada; rescates y órdenes ya creadas siguen | `*CU121*` | HECHO |
 
 ## H2 — Entrega
-**CA:** nada existente se rompe. **DoD:** regresión y PR. **Estado:** TODO
+**CA:** nada existente se rompe. **DoD:** regresión y PR. **Estado:** A MEDIAS
 ### H2.S1 — Gates
-**CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
+**CA:** verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | ADR para Contabilidad con las opciones | Sin inventar cuentas | `verificar_boveda.py` | HECHO |
-| H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | EN CURSO |
-| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | TODO |
+| H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | HECHO |
+| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | A MEDIAS: PR abierto; falta que entre #976, el CI y la revisión |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
