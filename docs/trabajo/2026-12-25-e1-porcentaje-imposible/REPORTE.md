@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | 30, 1.0001 y negativos no entran en conceptos, reglas ni impuestos; 0.0035 sí | `*CU30Rechazos*` | PASS |
-| H1.S1.M2 | Las seis columnas de porcentaje dicen su unidad, con un ejemplo | `grep FRACCIÓN sql/60_semillas/24-metadata-comentarios.sql` | PASS |
+| H1.S1.M2 | Las siete columnas de porcentaje dicen su unidad, con un ejemplo | `grep FRACCIÓN sql/60_semillas/24-metadata-comentarios.sql` | PASS |
 | H1.S1.M3 | Un valor ilegible en un seeder falla y se nombra | `verificar_porcentajes.py --self-test` | PASS |
 | H1.S1.M4 | Esquema y semillas dos veces, sobre base nueva y ya sembrada; regresión | [base.txt](./evidencia/base.txt), [pruebas.txt](./evidencia/pruebas.txt) | PASS |
 
