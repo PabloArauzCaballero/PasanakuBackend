@@ -73,7 +73,7 @@ import { PanelDeCambios } from './panel-de-cambios'
       <ap-cajon-proveedor [proveedor]="elegido()" [cambios]="cambios()" [puedePedir]="administra()" [habilitado]="habilitado" [(abierto)]="fichaAbierta" (pedir)="pidiendo.set($event)" />
       @if (altaAbierta()) { <ap-dialogo-alta-proveedor (cerrar)="altaAbierta.set(false)" (creado)="creado($event)" /> }
       @if (pidiendo(); as accion) { @if (elegido(); as p) { <ap-dialogo-proponer-cambio [proveedor]="p" [accion]="accion" [todos]="filas()" (cerrar)="pidiendo.set(null)" (propuesto)="propuesto($event)" /> } }
-      @if (resolviendo(); as r) { <ap-dialogo-resolver-cambio [cambio]="r.cambio" [aprueba]="r.aprueba" (cerrar)="resolviendo.set(null)" (resuelto)="resuelto($event)" /> }
+      @if (resolviendo(); as r) { <ap-dialogo-resolver-cambio [cambio]="r.cambio" [aprueba]="r.aprueba" [todos]="filas()" (cerrar)="resolviendo.set(null)" (resuelto)="resuelto($event)" /> }
     </section>
   `,
   styles: `

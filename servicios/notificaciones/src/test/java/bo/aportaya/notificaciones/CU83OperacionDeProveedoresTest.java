@@ -84,15 +84,19 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     private Operacion consultar(String url, String correo) {
-        return new ConsultarOperacionDeProveedores(
-                        new Datos(dsl),
-                        new CambioDeProveedorRepositorio(),
-                        new MetricasDeProveedores(url, Duration.ofMillis(500)),
-                        new AdaptadoresConectados(correo, true, "fcm", false),
-                        Reloj.delSistema(),
-                        transaccion.getTransactionManager(),
-                        "")
-                .consultar(contexto());
+        var consulta = new ConsultarOperacionDeProveedores(
+                new Datos(dsl),
+                new CambioDeProveedorRepositorio(),
+                new MetricasDeProveedores(url, Duration.ofMillis(500)),
+                new AdaptadoresConectados(correo, true, "fcm", false),
+                Reloj.delSistema(),
+                transaccion.getTransactionManager(),
+                "");
+        // Con el rol de producción, no como dueño de la base.
+        return transaccion.execute(estado -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            return consulta.consultar(contexto());
+        });
     }
 
     private static Fila de(Operacion o, UUID id) {
@@ -191,7 +195,10 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
                 metricas);
         assertThat(metricas.find("aportaya.notificaciones.cola_muerta").gauge()).isNull();
 
-        transaccion.executeWithoutResult(t -> medidor.medir());
+        transaccion.executeWithoutResult(t -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            medidor.medir();
+        });
 
         assertThat(metricas.get("aportaya.notificaciones.cola_muerta").gauge().value())
                 .isEqualTo(contar("SELECT count(*) FROM notificaciones.cola_muerta WHERE reprocesado_en IS NULL"));

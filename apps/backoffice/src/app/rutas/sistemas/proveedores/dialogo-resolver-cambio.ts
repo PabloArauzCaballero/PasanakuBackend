@@ -8,7 +8,7 @@ import { CampoDeFirma } from '../compartido/campo-de-firma'
 import { traducirErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { FirmaAtada } from '../dominio/firma-atada'
 import { accionesDeCambio } from './dominio/cambios-de-proveedor'
-import { resumenDeCambio } from './dominio/operacion-de-proveedor'
+import { consecuenciaDe, resumenDeCambio, type ProveedorConOperacion } from './dominio/operacion-de-proveedor'
 
 const MINIMO = 3
 
@@ -25,7 +25,7 @@ const MINIMO = 3
       <p class="que">{{ resumen() }}</p>
       <p class="porque">Motivo de quien lo pidió: {{ cambio().motivo }}</p>
       @if (aprueba()) {
-        <ap-alerta tono="aviso" titulo="Qué va a pasar">El cambio se aplica ahora y queda registrado con tu usuario como segunda persona.</ap-alerta>
+        <ap-alerta tono="aviso" titulo="Qué va a pasar">{{ consecuencia() }} El cambio se aplica ahora y queda registrado con tu usuario como segunda persona.</ap-alerta>
         <ap-campo-de-firma class="firma" [firma]="firma" [deshabilitado]="enviando()" (pedir)="firma.pedir(atadura())" />
       } @else {
         <ap-area-de-texto etiqueta="Por qué no" [(valor)]="motivo" [maximo]="300" [deshabilitado]="enviando()" ayuda="Lo va a leer quien lo pidió. El proveedor queda como está." />
@@ -38,6 +38,8 @@ const MINIMO = 3
 export class DialogoResolverCambio implements OnInit {
   readonly cambio = input.required<CambioDeProveedor>()
   readonly aprueba = input.required<boolean>()
+  /** Todos los proveedores: para decir si un canal se queda sin nadie, igual que a quien lo pidió. */
+  readonly todos = input<readonly ProveedorConOperacion[]>([])
   readonly cerrar = output<void>()
   readonly resuelto = output<CambioDeProveedor>()
   private readonly cambios = accionesDeCambio()
@@ -47,6 +49,11 @@ export class DialogoResolverCambio implements OnInit {
   protected readonly error = signal<{ mensaje: string } | null>(null)
   protected readonly puedeCerrar = () => !this.enviando()
   protected readonly resumen = computed(() => resumenDeCambio(this.cambio()))
+  protected readonly consecuencia = computed(() => {
+    const p = this.todos().find((o) => o.id === this.cambio().proveedorId)
+    // Sin saber cómo trabaja, no se afirma quién más lleva el canal.
+    return p?.operacion ? consecuenciaDe(this.cambio().accion, p, this.todos()) : 'No pudimos ver cómo están trabajando los proveedores: no sabemos si otro lleva los mismos mensajes.'
+  })
   protected readonly atadura = computed(() => ({ acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: this.cambio().id }) as const)
   protected readonly puede = computed(() => (this.aprueba() ? this.firma.conEvidencia() || /^\d{6}$/.test(this.firma.codigo()) : this.motivo().trim().length >= MINIMO))
 

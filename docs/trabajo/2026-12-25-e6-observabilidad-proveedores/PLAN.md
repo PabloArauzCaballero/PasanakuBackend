@@ -78,26 +78,18 @@
 
 ## H4 — Proveedores: pantalla
 **CA:** Dado alguien que no es de sistemas, cuando abre Proveedores, entonces entiende cómo está cada uno y qué puede hacer.
-**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** A MEDIAS (H4.S1.M2: ver REPORTE.md)
+**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Salud, prioridad, adaptador, latencia, error, consumo y costo | Sin dato se lee «Sin medición» | Vitest | HECHO |
-| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | A MEDIAS |
+| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | HECHO |
 | H4.S1.M3 | Enlace a los tableros | Sin dirección configurada se explica cómo entrar | Vitest | HECHO |
-| H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | BLOQUEADO |
+| H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | HECHO |
 | H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | HECHO |
 
-**Bloqueo de H4.S1.M5:** espera el PR 2 de E1, que toca los mismos archivos de `identidad`.
-
-SIMULACION-65: aceptado | limite | invalido
-- **Contrato que falta:** `POST /sesiones/desafios` con el acto `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` y la audiencia `aportaya-notificaciones`, que
-  devuelve una evidencia JWT RS256 atada a persona, acto y recurso.
-- **Doble declarado:** `EmisorDeEvidenciaDeOperador` en las pruebas, y la clave sintética del ensayo en `evidencia/H3-ciclo-http.txt`.
-- **aceptado:** evidencia válida; una persona propone y otra aplica (`CU83CambioDeProveedorTest`, H3).
-- **limite:** el mismo pedido repetido deja un solo cambio; dos aprobaciones a la vez, gana una.
-- **invalido:** vencida, de otra clave, persona, audiencia, acto o recurso, o ya usada: 422 `AP-CU83-16`.
-- **Sigue sin verificar contra `identidad` real**, y por eso la acción sale apagada: la microtarea no se da por hecha.
+H4.S1.M2 y M5 se cierran en la rama `-h2`: `identidad` 2.8.0 firma el acto y el ciclo se repitió sin dobles (`evidencia/H3-ciclo-http.txt`). Se fusiona
+después del PR 2 de E1.
 
 ## H5 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
