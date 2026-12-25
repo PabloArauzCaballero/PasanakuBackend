@@ -57,7 +57,7 @@
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
 - Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
 - La bandeja a través del gateway, con un token de `identidad`, y en un teléfono. Contra `notificaciones` de verdad sí se probó.
-- El extracto (CU-15) usa el mismo cliente con fechas en la consulta y probablemente falla con 400 contra el servidor real: avisado, no es de este trabajo.
+- Al integrar #1009 (corrige el cliente Dart generado, también para fecha con hora), `MisAvisos.pedir` vuelve a usar `listarMisAvisos` y se quita el pedido escrito a mano.
 
 ## Desvíos del plan
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
