@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.client.RestClient;
 
 /**
  * La mitad CONSUMIDORA del pacto {@code contratos/pactos/nucleo-financiero-tarifas-cotizar-comision.json}: el pago a un
@@ -56,7 +55,7 @@ class CU13PactoTarifasTest extends BaseDePagoAlAliado {
         pagoCU = pagoCon(
                 Reloj.delSistema(),
                 conRespaldo(new CotizadorPorHttp(
-                        RestClient.builder(),
+                        clienteEstricto(),
                         "http://127.0.0.1:" + tarifas.getAddress().getPort(),
                         "GENERAL",
                         Duration.ofSeconds(2))));

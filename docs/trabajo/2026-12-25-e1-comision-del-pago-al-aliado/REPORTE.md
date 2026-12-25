@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 9 — 77,8 %.**
+> **AVANCE: 8 / 10 — 80,0 %.**
 
 # Reporte — Lo que tarifas rechazaba: el negocio cobra su venta y la cuota emite su QR
 
@@ -12,6 +12,7 @@
 | H1.S1.M2 | `tarifas` admite a `SERVICIO_PUBLICIDAD` solo para cotizar `COMPRA_A_ALIADO` | `:servicios:tarifas:webTest --tests '*CotizarComisionDeNucleoPacto*'` | PASS · `evidencia/pruebas.txt` |
 | H1.S1.M3 | La aplicación `tarifas` entera, con `svc_tarifas`, responde lo que el pacto promete | `:servicios:tarifas:integrationTest --tests '*CU30CompraAAliadoRolReal*'` | PASS · `evidencia/pruebas.txt` |
 | H1.S1.M4 | Contra la `tarifas` real, una compra trabada se completa con un solo asiento aunque la repitan ocho a la vez | `:servicios:nucleo-financiero:integrationTest --tests '*CU13ContraTarifasReal*'` | PASS · `evidencia/pruebas.txt` |
+| H1.S1.M5 | Con una tarifa cargada, `nucleo-financiero` puede leer el precio. Antes solo andaba lo gratuito | `:servicios:nucleo-financiero:integrationTest --tests '*CU13*Tarifas*'` | FAIL antes, PASS después · `evidencia/pruebas.txt` |
 | H1.S2.M1 | Fallo reproducido: con `aportes` y `tarifas` reales no se podía emitir ninguna orden de cobro de cuota | `:servicios:aportes:integrationTest --tests '*CU21ContraTarifasReal*'` | FAIL antes del arreglo · `evidencia/pruebas.txt` |
 | H1.S2.M2 | La orden se emite con su comisión; repetirla o tocar seis veces a la vez da la misma orden y una sola cotización | idem | PASS · `evidencia/pruebas.txt` |
 | H1.S3.M1 | Sin regresiones en los tres servicios | `check`, `integrationTest`, cobertura y `scripts/verificar_*.py` | PASS · `evidencia/pruebas.txt` |
@@ -67,4 +68,3 @@ No se perdió nada: el saldo de la persona sigue retenido y marcado, sin vencer.
 - `TarifasReal` está en `nucleo-financiero` y en `aportes`: ponerla en `comun-pruebas` la dejaba sin prueba propia y bajaba su cobertura. Sigue el precedente de `GruposReal` en `garantia`.
 - Las órdenes ya emitidas no se tocan: el reintento devuelve la orden guardada antes de cotizar.
 - La clave se deriva del id y no se guarda: el id de la retención ya es único y estable.
-- No se declaró el 403 en el contrato de `cotizarComision`: al hacerlo, el generador de Postman quitaba el caso «sin sesión» del humo.

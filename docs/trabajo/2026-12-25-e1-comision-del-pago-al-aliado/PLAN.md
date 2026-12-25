@@ -15,6 +15,7 @@
 | D5 | Hoy la compra trabada solo se retoma si el negocio vuelve a confirmar | `EntregaDeCompra.pagarSiCorresponde` |
 | D7 | `CU21EmitirOrdenDeCobro` manda la clave `orden-comision:<obligación>:<clave>`: también 400. Ninguna orden de cobro de cuota se puede emitir (AP-CU21-12). Reproducido con las dos partes reales (`evidencia/pruebas.txt`) | `CU21EmitirOrdenDeCobro.java:103`, `ComisionDePasanakuPorHttp` |
 | D8 | Solo tres piezas le mandan clave a `tarifas`: esas dos y `CotizarOperacion` (recarga y retiro), que ya manda un UUID. `inversiones` ya usa el mismo patrón hacia el libro | `LibroPorHttp.java:206` |
+| D10 | El JSON de `nucleo-financiero` es estricto y `CotizadorPorHttp` no declara `desglose` ni `esNueva`: con cualquier tarifa cargada no puede leer el precio, y no sale ningún retiro, pago a un negocio ni compra. Hoy no se nota porque todo es gratuito | `application.yml:26`, `CotizadorPorHttp.Respuesta` |
 | D9 | Ante dos pedidos iguales a la vez, `tarifas` contesta 409 «en proceso» al segundo | `FiltroDeIdempotenciaPersistida` |
 | D6 | El filtro de idempotencia de `tarifas` guarda solo respuestas 2xx: un rechazo de antes no traba el reintento | `FiltroDeIdempotenciaPersistida` |
 
@@ -39,6 +40,7 @@ RFC 9562 §5.3 (UUID por nombre): la clave se deriva del id de la operación, as
 | H1.S1.M3 | La aplicación `tarifas` entera, con `svc_tarifas`, cotiza y rechaza lo que corresponde | 201, 422 gratuita, 400, 403 y una sola cotización con ocho pedidos simultáneos | `:servicios:tarifas:integrationTest --tests '*CU30CompraAAliadoRolReal*'` PASS | HECHO (`evidencia/pruebas.txt`) |
 
 | H1.S1.M4 | Dos pagos de la misma retención van de a uno, aunque traigan claves distintas | Ocho a la vez sobre una compra trabada: un asiento | `:servicios:nucleo-financiero:integrationTest --tests '*CU13ContraTarifasReal*'` PASS | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M5 | `nucleo-financiero` lee la respuesta completa de `tarifas` con su JSON de producción | Rojo sin el cambio, verde con él | `:servicios:nucleo-financiero:integrationTest --tests '*CU13*Tarifas*'` PASS | HECHO (`evidencia/pruebas.txt`) |
 
 ### H1.S2 — La orden de cobro de una cuota
 **CA:** Dada una cuota, cuando la persona pide su QR, entonces la orden lleva cuota más comisión, y repetir no vuelve a cotizar. **DoD:** contra `tarifas` real. **Estado:** HECHO

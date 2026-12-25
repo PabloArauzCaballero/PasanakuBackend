@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class ComisionesController implements ComisionesApi {
 
     private static final String OPERAR = "BILLETERA_OPERAR";
-    private static final String SERVICIO_PUBLICIDAD = "SERVICIO_PUBLICIDAD";
     /** El unico hecho que el servicio puede cotizar: la compra a un aliado que nucleo-financiero esta pagando. */
     private static final String COMPRA_A_ALIADO = "COMPRA_A_ALIADO";
 
@@ -58,8 +57,8 @@ public class ComisionesController implements ComisionesApi {
      * tiene, y con ella solo se cotiza ESE hecho ({@link #exigirAlcanceDelServicio}).
      */
     @Override
-    @Permiso(OPERAR)
-    @PermisoAlternativo(SERVICIO_PUBLICIDAD)
+    @Permiso("BILLETERA_OPERAR")
+    @PermisoAlternativo("SERVICIO_PUBLICIDAD")
     public ResponseEntity<SalidaCotizacion> cotizarComision(UUID idempotencyKey, EntradaCotizacion cuerpo) {
         Traza.marcarCasoDeUso("CU-30", cuerpo.getHechoGenerador());
         exigirAlcanceDelServicio(cuerpo);

@@ -7,6 +7,12 @@ CU21ContraTarifasRealTest > reintento · la orden se emite con la comision de ta
 BUILD FAILED in 1m
 ErrorDeNegocio (AP-CU21-12): No pudimos calcular la comision de Pasanaku: intentalo de nuevo.
 
+# Antes del arreglo · nucleo-financiero con su JSON de produccion y una tarifa cargada
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13*Tarifas*'
+5 tests completed, 4 failed
+UnrecognizedPropertyException: Unrecognized field "desglose" (class CotizadorPorHttp$Respuesta)
+Despues del arreglo: BUILD SUCCESSFUL, tambien CotizadorResiliencia y CU13PagoAlAliado; unitarias 161 y barrido 4, sin fallas
+
 # Despues
 $ ./gradlew :servicios:{tarifas,nucleo-financiero,aportes}:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
 BUILD SUCCESSFUL in 8m 36s

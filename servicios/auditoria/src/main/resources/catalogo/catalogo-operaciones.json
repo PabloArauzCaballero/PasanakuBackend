@@ -89652,6 +89652,12 @@
         "siguiente": "devengar-comision"
       },
       {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
