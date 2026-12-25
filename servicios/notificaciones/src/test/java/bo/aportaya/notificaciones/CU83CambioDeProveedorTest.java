@@ -99,8 +99,9 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
     }
 
     private Object deLaBase(String columna) {
-        return dslFixtura.fetchValue(
-                "SELECT " + columna + " FROM notificaciones.proveedor_mensajeria WHERE id = ?", proveedor);
+        return dslFixtura
+                .fetchOne("SELECT activo, prioridad FROM notificaciones.proveedor_mensajeria WHERE id = ?", proveedor)
+                .get(columna);
     }
 
     private static void rechaza(String esperado, ThrowingCallable acto) {
@@ -141,14 +142,20 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rechaza: quien propuso no aprueba ni rechaza lo suyo (AP-CU83-13), y la base tampoco lo deja")
+    @DisplayName(
+            "rechaza: R-NOT-05, quien propuso no aprueba ni rechaza lo suyo (AP-CU83-13), y la base tampoco lo deja")
     void nadieApruebaLoSuyo() {
         Cambio c = proponer(ana, Accion.APAGAR, null);
 
         rechaza("AP-CU83-13", () -> aprobar(ana, c.id()));
         rechaza("AP-CU83-13", () -> transaccion.execute(t -> gobierno.rechazar(c.id(), "no va", ana)));
-        assertThat(rechazaLaBase("UPDATE notificaciones.cambio_proveedor SET estado = 'APLICADO', revisado_por ="
-                        + " propuesto_por, revisado_en = now() WHERE id = '" + c.id() + "'"))
+        assertThat(rechazaLaBase(
+                        """
+                        UPDATE notificaciones.cambio_proveedor
+                           SET estado = 'APLICADO', revisado_por = propuesto_por, revisado_en = now()
+                         WHERE id = ?
+                        """,
+                        c.id()))
                 .contains("ck_cambio_proveedor_cuatro_ojos");
         assertThat(deLaBase("activo")).isEqualTo(true);
     }
@@ -193,7 +200,7 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: el mismo pedido dos veces con la misma clave deja un solo cambio y devuelve el mismo")
+    @DisplayName("reintento: el mismo pedido dos veces con la misma clave deja un solo cambio y devuelve el mismo")
     void reintento() {
         UUID clave = UUID.randomUUID();
         String e = IDENTIDAD.correcta(ana.usuarioId(), proveedor);
@@ -228,7 +235,7 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "limite: si el proveedor cambió desde que se propuso, aprobar es AP-CU83-15, el cambio sigue pendiente y la evidencia no se gastó")
+            "Dado un proveedor cambiado después de la propuesta · Cuando otra persona aprueba · Entonces recibe AP-CU83-15, el cambio sigue pendiente y la evidencia no se gastó")
     void obsoleto() {
         Cambio c = proponer(ana, Accion.PRIORIDAD, 1);
         dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET prioridad = 7 WHERE id = ?", proveedor);
@@ -243,7 +250,7 @@ class CU83CambioDeProveedorTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: dos personas aprueban a la vez; gana una y la otra recibe AP-CU83-14")
+    @DisplayName("concurrencia: dos personas aprueban a la vez; gana una y la otra recibe AP-CU83-14")
     void dosAprobacionesALaVez() throws Exception {
         Cambio c = proponer(ana, Accion.APAGAR, null);
         ContextoSesion caro = operador();

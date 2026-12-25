@@ -37,8 +37,11 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
         if (prometheus != null) {
             prometheus.stop(0);
         }
-        dslFixtura.execute("DELETE FROM notificaciones.proveedor_mensajeria WHERE codigo LIKE 'OPE\\_%'"
-                + " OR codigo = 'CORREO_GMAIL_API'");
+        dslFixtura.execute(
+                """
+                DELETE FROM notificaciones.proveedor_mensajeria
+                 WHERE codigo LIKE 'OPE!_%' ESCAPE '!' OR codigo = 'CORREO_GMAIL_API'
+                """);
         fixtura.limpiar();
     }
 
@@ -98,7 +101,7 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un proveedor con llamadas · Cuando se consulta · Entonces trae p95 y porcentaje de error; el que no tuvo llamadas queda sin medir")
+            "Dado un proveedor con llamadas · Cuando se consulta la operación · Entonces trae p95 y porcentaje de error; el que no tuvo llamadas queda sin medir")
     void conMedicion() throws Exception {
         UUID medido = nuevo("OPE_MEDIDO", "SMS");
         UUID quieto = nuevo("OPE_QUIETO", "SMS");
@@ -120,7 +123,8 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: Prometheus caído, sin configurar o con error responde igual, sin inventar un número")
+    @DisplayName(
+            "Dado Prometheus caído, sin configurar o con error · Cuando se consulta la operación · Entonces responde igual y sin inventar un número")
     void sinPrometheus() throws Exception {
         UUID id = nuevo("OPE_MEDIDO", "SMS");
         for (String url : new String[] {"", "http://127.0.0.1:1", doble("", "", "", 503)}) {
@@ -132,7 +136,7 @@ class CU83OperacionDeProveedoresTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "El adaptador sale del entorno y no de la fila: Gmail encendido por variable figura encendido aunque su fila esté inactiva")
+            "Dado Gmail encendido por variable de entorno y su fila inactiva · Cuando se consulta la operación · Entonces figura encendido y con su adaptador real")
     void adaptadorReal() {
         UUID gmail = nuevo("CORREO_GMAIL_API", "CORREO");
         UUID sms = nuevo("OPE_SMS", "SMS");

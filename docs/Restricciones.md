@@ -3484,7 +3484,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
-| R-NOT-05 | Un cambio de proveedor lo propone una persona y lo resuelve otra, de a uno por proveedor | Doble autorización (NIST SP 800-53 r5, AC-3(2)) · E6 | [[CU-83 Enrutar el envío por proveedor]] |
+| R-NOT-05 | Un cambio de proveedor lo propone una persona y lo resuelve otra, de a uno por proveedor | Doble autorización (NIST SP 800-53 r5, AC-3(2)) · E6 | [[CU-83 Enrutar el envío por proveedor de mensajería]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
