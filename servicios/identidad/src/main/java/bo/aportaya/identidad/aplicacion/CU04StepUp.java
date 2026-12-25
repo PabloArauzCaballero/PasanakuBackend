@@ -18,8 +18,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -173,16 +171,7 @@ public class CU04StepUp {
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         Instant ahora = reloj.ahora();
-        // ADR-038 §5: el factor recien reinscrito entra, pero no habilita acciones con step-up.
-        OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
-        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se
-        // aplicaba.
-        if (datos.conContexto(
-                ctx, dsl -> Datos.comoSistema(dsl, () -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)))) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(4, 11),
-                    "Tu factor se acaba de reinscribir. Esta accion se habilita pasado el plazo de seguridad.");
-        }
+        EsperaTrasReinscribir.exigirCumplida(datos, accesos, enfriamientoDelFactor, ahora, ctx);
         // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
         // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
         String destino = "CORREO".equals(tipo)
