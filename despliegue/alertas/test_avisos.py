@@ -83,7 +83,7 @@ class VueltaTest(unittest.TestCase):
     def test_correcto_una_critica_sale_tambien_por_correo_una_vez_y_cuando_se_resuelve(self):
         self.vuelta(2, 5, self.CRITICA, True)
         self.vuelta(0, 80, self.CRITICA, True)
-        self.assertEqual([c[0] for c in self.campana.correos], [[("ALR-99", "DISPARADA")], [("ALR-99", "RESUELTA")]])
+        self.assertEqual([c[0] for c in self.campana.correos], [[{"codigo": "ALR-99", "situacion": "DISPARADA"}], [{"codigo": "ALR-99", "situacion": "RESUELTA"}]])
 
     def test_limite_por_correo_solo_las_criticas_y_solo_si_esta_encendido(self):
         self.vuelta(2, 5, CONFIG, True)
@@ -115,6 +115,16 @@ class VueltaTest(unittest.TestCase):
             reglas = [REGLA | {"id": f"ALR-{n}", "severidad": "CRITICA"} for n in range(100, 100 + cuantas)]
             self.vuelta(1, 5, CONFIG | {"reglas": reglas}, True)
             self.assertEqual([len(c[0]) for c in self.campana.correos], tandas)
+
+    def test_limite_por_correo_no_van_los_recordatorios_de_entre_medio(self):
+        config = self.CRITICA | {"reglas": [REGLA | {"severidad": "CRITICA", "cuenta_casos": True}]}
+        for conteo in (1, 2, 3):
+            self.vuelta(conteo, 9 * 60, config, True)
+        self.assertGreater(self.titulos().count("Hay casos nuevos"), 1)
+        self.assertGreater(self.titulos().count("Sigue sin resolverse"), 1)
+        self.assertEqual([c[0][0]["situacion"] for c in self.campana.correos], ["DISPARADA"])
+        self.vuelta(3, 3 * 24 * 60, config, True)
+        self.assertEqual([c[0][0]["situacion"] for c in self.campana.correos], ["DISPARADA", "SIGUE"])
 
     def test_limite_una_sola_lectura_no_avisa_y_la_segunda_si(self):
         self.vuelta(1), self.vuelta(0, 20)
@@ -312,7 +322,7 @@ class CampanaHttpTest(unittest.TestCase):
 
     def setUp(self):
         prueba = self
-        self.pedidos, self.ingreso, self.aviso = [], 200, 201
+        self.pedidos, self.ingreso, self.aviso, self.codigo = [], 200, 201, ""
 
         class Doble(http.server.BaseHTTPRequestHandler):
             def do_POST(self):
@@ -320,7 +330,7 @@ class CampanaHttpTest(unittest.TestCase):
                 prueba.pedidos.append((self.path, dict(self.headers), cuerpo))
                 es_ingreso = self.path == "/sesiones"
                 carga = base64.urlsafe_b64encode(b'{"exp": 1000900}').decode().rstrip("=")
-                salida = json.dumps({"tokenAcceso": f"x.{carga}.y"} if es_ingreso else {"id": "1"}).encode()
+                salida = json.dumps({"tokenAcceso": f"x.{carga}.y"} if es_ingreso else {"id": "1", "codigo": prueba.codigo}).encode()
                 self.send_response(prueba.ingreso if es_ingreso else prueba.aviso)
                 self.end_headers()
                 self.wfile.write(salida)
@@ -383,14 +393,15 @@ class CampanaHttpTest(unittest.TestCase):
 
     def test_el_correo_manda_la_lista_y_sin_superusuarios_no_cuenta_como_entregado(self):
         self.aviso = 202
-        self.campana.correo([("ALR-33", "DISPARADA"), ("ALR-01", "RESUELTA")], "clave")
+        alarmas = [{"codigo": "ALR-33", "situacion": "DISPARADA"}, {"codigo": "ALR-01", "situacion": "RESUELTA"}]
+        self.campana.correo(alarmas, "clave")
         ruta, cabeceras, cuerpo = self.pedidos[-1]
         self.assertEqual(ruta, "/identidad/avisos/superusuarios")
         self.assertEqual(cabeceras["Idempotency-Key"], "clave")
-        self.assertEqual(cuerpo, {"alarmas": [{"codigo": "ALR-33", "situacion": "DISPARADA"}, {"codigo": "ALR-01", "situacion": "RESUELTA"}]})
-        self.aviso = 422
-        with self.assertRaisesRegex(avisos.NoEntregado, "ningun superusuario"):
-            self.campana.correo([("ALR-33", "DISPARADA")], "clave")
+        self.assertEqual(cuerpo, {"alarmas": alarmas})
+        for self.aviso, self.codigo, dice in ((422, "AP-CU08-19", "ningun superusuario"), (422, "AP-CU08-20", "422 AP-CU08-20"), (429, "AP-LIM-01", "429")):
+            with self.assertRaisesRegex(avisos.NoEntregado, dice):
+                self.campana.correo(alarmas, "clave")
 
 
 class PruebaAPedidoTest(unittest.TestCase):
@@ -407,7 +418,7 @@ class PruebaAPedidoTest(unittest.TestCase):
             avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
             self.assertEqual([a[0] for a in campana.recibidos], ["SYSTEMS_ADMIN", "ADMIN_PLATAFORMA"])
             self.assertIn("Esto es una prueba", campana.recibidos[0][2])
-            self.assertEqual(campana.correos[0][0], [("ALR-43", "DISPARADA")])
+            self.assertEqual(campana.correos[0][0], [{"codigo": "ALR-43", "situacion": "DISPARADA", "prueba": True}])
             os.utime(archivo, (0, 0))
             avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
             self.assertEqual(campana.recibidos[2][1:3], ("Dejó de sonar: prueba de alarmas", "Terminó la prueba de las alarmas."))

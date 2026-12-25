@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.Instant;
@@ -53,6 +54,7 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(SERVICIO), SQLDialect.POSTGRES)),
                 new SenalDeVidaRepositorio(),
                 new AvisoInternoRepositorio(),
+                new Outbox("notificaciones"),
                 reloj,
                 Duration.ofMinutes(10));
     }
@@ -60,6 +62,8 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
     @AfterEach
     void limpiar() {
         dslFixtura.execute("DELETE FROM notificaciones.senal_de_vida");
+        dslFixtura.execute(
+                "DELETE FROM notificaciones.evento_dominio WHERE tipo = 'notificaciones.alarmas_sin_revisar'");
         dslFixtura.execute("DELETE FROM notificaciones.aviso_interno WHERE titulo LIKE 'Las alarmas %'");
     }
 
@@ -81,6 +85,18 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
                         """
                         SELECT rol_destinatario || ' · ' || titulo FROM notificaciones.aviso_interno
                          WHERE titulo LIKE 'Las alarmas %' ORDER BY creado_en, rol_destinatario
+                        """)
+                .getValues(0, String.class);
+    }
+
+    /** Lo que sale hacia identidad, que manda el correo. */
+    private List<String> porCorreo() {
+        return dslFixtura
+                .fetch(
+                        """
+                        SELECT payload->>'codigo' || ' ' || (payload->>'situacion') FROM notificaciones.evento_dominio
+                         WHERE tipo = 'notificaciones.alarmas_sin_revisar' AND payload->>'ultimaSenalEn' IS NOT NULL
+                         ORDER BY ocurrido_en
                         """)
                 .getValues(0, String.class);
     }
@@ -124,6 +140,7 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
         }
         assertThat(avisos()).hasSize(2 * 7);
         assertThat(avisos()).filteredOn(a -> a.contains("siguen sin revisarse")).hasSize(2 * 6);
+        assertThat(porCorreo()).as("entre medio solo la campana").containsExactly("ALR-44 DISPARADA", "ALR-44 SIGUE");
     }
 
     @Test
@@ -142,6 +159,7 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
         senal();
         mirar();
         assertThat(avisos()).hasSize(4);
+        assertThat(porCorreo()).containsExactly("ALR-44 DISPARADA", "ALR-44 RESUELTA");
     }
 
     @Test
@@ -176,5 +194,6 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
             }
         }
         assertThat(avisos()).hasSize(2);
+        assertThat(porCorreo()).containsExactly("ALR-44 DISPARADA");
     }
 }

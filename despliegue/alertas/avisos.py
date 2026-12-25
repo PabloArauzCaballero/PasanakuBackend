@@ -5,7 +5,7 @@ Canal: POST /notificaciones/avisos-internos, el que ya usan los operadores. Entr
 
 Las CRITICA salen ademas por correo a los superusuarios de Sistemas (ALARMAS_CORREO_HABILITADO=true), por la operacion de identidad
 que ya sabe quienes son: aca no hay una segunda lista. Solo viaja el codigo de la alarma y su situacion, y las de una misma vuelta
-van juntas en un solo correo.
+van juntas en un solo correo. Sale al dispararse, a las 24 horas si sigue y al resolverse; los demas recordatorios, solo a la campana.
 
 Garantias:
   * un aviso por alarma y por rol: la clave de idempotencia sale de la regla y de cuando empezo; reintentar no duplica;
@@ -64,7 +64,10 @@ def _post(url, cuerpo, cabeceras):
         with urllib.request.urlopen(pedido, timeout=10) as r:
             return r.status, {} if r.status == 204 else json.load(r)
     except urllib.error.HTTPError as e:
-        return e.code, {}
+        try:
+            return e.code, {"codigo": str(json.load(e)["codigo"])[:20]}  # solo el codigo: el mensaje no va al log
+        except (ValueError, KeyError, TypeError, OSError):
+            return e.code, {}
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise NoEntregado(f"sin respuesta ({type(e).__name__})") from e
 
@@ -114,17 +117,17 @@ class Campana:
             raise NoEntregado(f"notificaciones respondio {estado} a la senal de vida")
 
     def correo(self, alarmas, clave):
-        """Un solo correo con todas las criticas de la vuelta. 422 es que no hay a quien mandarlo: no cuenta como entregado."""
+        """Un solo correo con todas las criticas de la vuelta. Sin superusuarios (422) no cuenta como entregado."""
         self._ingresar()
-        estado, _ = _post(self.identidad + "/identidad/avisos/superusuarios",
-                          {"alarmas": [{"codigo": codigo, "situacion": situacion} for codigo, situacion in alarmas]},
+        estado, salida = _post(self.identidad + "/identidad/avisos/superusuarios",
+                          {"alarmas": alarmas},
                           {"Authorization": "Bearer " + self.token, "Idempotency-Key": str(clave)})
         if estado == 401:
             self.token = None
-        if estado == 422:
+        if salida.get("codigo") == "AP-CU08-19":
             raise NoEntregado("no hay ningun superusuario de Sistemas a quien mandarle el correo")
         if estado not in (200, 202):
-            raise NoEntregado(f"identidad respondio {estado}")
+            raise NoEntregado(f"identidad respondio {estado} {salida.get('codigo', '')}".rstrip())
 
 
 VERSION_DEL_ESTADO = 2
@@ -244,7 +247,11 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
             try:
                 if rol == SUPERUSUARIOS:
                     situacion = "RESUELTA" if actual["tipo"] == "resuelta" else "SIGUE" if actual["recordatorios"] or tanda else "DISPARADA"
-                    por_correo.append((rid, situacion, clave, actual))
+                    if situacion == "SIGUE" and actual["recordatorios"] != config["avisos"]["recordatorios_maximo"]:
+                        entregado(actual, rol)  # entre medio solo a la campana: el tope de correos es para lo nuevo
+                        continue
+                    alarma = {"codigo": rid, "situacion": situacion} | ({"prueba": True} if regla.get("fuente") == "prueba" else {})
+                    por_correo.append((alarma, clave, actual))
                     continue
                 campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
                 entregado(actual, rol)
@@ -264,13 +271,13 @@ def mandar_por_correo(pendientes, campana):
     problemas = []
     for i in range(0, len(pendientes), CORREO_MAXIMO):
         tanda = pendientes[i:i + CORREO_MAXIMO]
-        clave = uuid.uuid5(ESPACIO, "|".join(str(p[2]) for p in tanda))
+        clave = uuid.uuid5(ESPACIO, "|".join(str(p[1]) for p in tanda))
         try:
-            campana.correo([(rid, situacion) for rid, situacion, _, _ in tanda], clave)
-            for _, _, _, actual in tanda:
+            campana.correo([alarma for alarma, _, _ in tanda], clave)
+            for _, _, actual in tanda:
                 entregado(actual, SUPERUSUARIOS)
         except NoEntregado as e:
-            problemas.append(f"{', '.join(p[0] for p in tanda)}: aviso a {SUPERUSUARIOS} sin entregar ({e})")
+            problemas.append(f"{', '.join(p[0]['codigo'] for p in tanda)}: aviso a {SUPERUSUARIOS} sin entregar ({e})")
     return problemas
 
 
