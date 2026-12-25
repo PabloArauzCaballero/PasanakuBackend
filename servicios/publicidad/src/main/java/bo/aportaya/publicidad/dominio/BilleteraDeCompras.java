@@ -28,6 +28,28 @@ public interface BilleteraDeCompras {
     Respuesta liberar(UUID retencionId, String clave);
 
     /**
+     * Si esta compra llego a apartar saldo, cuando la respuesta se perdio. Con la identidad de servicio: el pedido original
+     * lleva el token de la persona y su confirmacion, que no se guardan, asi que no se puede repetir solo.
+     */
+    Consulta consultar(UUID compraId);
+
+    /** Solo {@code NINGUNA} dice que no se aparto nada; todo lo que no se entiende es {@code NO_DISPONIBLE}. */
+    record Consulta(Hallazgo hallazgo, Optional<UUID> retencionId, Optional<OffsetDateTime> expiraEn, String codigo) {
+
+        public enum Hallazgo {
+            APARTADA,
+            /** Se aparto y ya se devolvio, o vencio. */
+            DEVUELTA,
+            NINGUNA,
+            NO_DISPONIBLE
+        }
+
+        public static Consulta de(Hallazgo hallazgo, String codigo) {
+            return new Consulta(hallazgo, Optional.empty(), Optional.empty(), codigo);
+        }
+    }
+
+    /**
      * Lo que se aparta y la prueba de que la persona lo confirmo. El negocio lo agrega el adaptador desde la compra.
      *
      * @param claveDeCompra la {@code Idempotency-Key} de la persona: a esa clave quedo ligada la confirmacion

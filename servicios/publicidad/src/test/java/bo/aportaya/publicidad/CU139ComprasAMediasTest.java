@@ -33,12 +33,6 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
                 .get(0, String.class);
     }
 
-    private UUID idPorClave(String clave) {
-        return dslFixtura
-                .fetchOne("SELECT id FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave)
-                .get(0, UUID.class);
-    }
-
     @Test
     @DisplayName("compensa: una entrega que nunca se puede pagar no frena a las que siguen y espera cada vez más")
     void unaTrabadaNoFrenaALasDemas() {

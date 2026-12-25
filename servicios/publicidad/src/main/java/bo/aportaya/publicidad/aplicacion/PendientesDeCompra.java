@@ -62,11 +62,7 @@ final class PendientesDeCompra {
         for (Compra c : cu.enTransaccion(
                 sistema,
                 dsl -> compras.aMedias(
-                        dsl,
-                        ahora,
-                        ahora.minus(espera.primera()),
-                        ahora.minusDays((long) diasDeRetencion + DIAS_DE_MARGEN),
-                        tope))) {
+                        dsl, ahora, ahora.minus(espera.primera()), ahora.minus(espera.consultarTras()), tope))) {
             if (termino(c, sistema)) {
                 terminadas++;
             }
@@ -85,7 +81,8 @@ final class PendientesDeCompra {
     private boolean termino(Compra c, ContextoSesion sistema) {
         try {
             switch (c.estado()) {
-                case "PENDIENTE_RETENCION" -> cierre.sinRespuesta(c, sistema);
+                case "PENDIENTE_RETENCION" ->
+                    cierre.averiguar(c, c.creadaEn().plusDays((long) diasDeRetencion + DIAS_DE_MARGEN), sistema);
                 case "RETENIDA" -> cierre.terminarCancelacion(c, sistema);
                 default -> entrega.pagarSiCorresponde(c, sistema);
             }

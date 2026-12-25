@@ -87,7 +87,7 @@ public class CU139ComprarAAliado {
         this.reloj = reloj;
         this.diasDeRetencion = diasDeRetencion;
         this.sucursales = sucursales;
-        this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion);
+        this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion, espera.consultarTras());
         this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion);
         var aMedias = new ComprasAMediasRepositorio();
         this.cierre = new CierreDeCompra(this, compras, aMedias, billetera);

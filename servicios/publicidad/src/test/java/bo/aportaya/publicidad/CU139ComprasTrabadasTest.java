@@ -29,7 +29,12 @@ class CU139ComprasTrabadasTest extends BaseDeCompras {
         trabadas = new ConsultarComprasTrabadas(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
-                new EsperaDeReintentos(Duration.ofMinutes(1), Duration.ofMinutes(30), 3, Duration.ofMinutes(10)),
+                new EsperaDeReintentos(
+                        Duration.ofMinutes(1),
+                        Duration.ofMinutes(30),
+                        3,
+                        Duration.ofMinutes(10),
+                        Duration.ofMinutes(2)),
                 () -> Instant.now().plus(adelanto));
     }
 

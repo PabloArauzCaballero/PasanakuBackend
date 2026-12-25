@@ -205,4 +205,16 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
         assertThat(apagado.liberar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(b).isNotNull();
     }
+
+    @Test
+    @DisplayName("inválido: un 401 o un 403 a la credencial de servicio suma en su alarma; un rechazo de negocio, no")
+    void credencialRechazada() throws IOException {
+        var alarma = METRICAS.get("aportaya.publicidad.billetera.credencial_rechazada");
+        contra(200, "{}", SERVICIO);
+        double antes = alarma.counter().count();
+        contra(401, "", SERVICIO).pagar(RETENCION, "k");
+        contra(403, error("AP-CU13-09"), SERVICIO).consultar(RETENCION);
+        contra(422, error("AP-CU13-05"), SERVICIO).liberar(RETENCION, "k");
+        assertThat(alarma.counter().count() - antes).isEqualTo(2);
+    }
 }

@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 29 / 29 — 100 %.**
+> **AVANCE: 35 / 36 — 97,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -38,9 +38,19 @@
 | H5.S1.M5 | La invitación cabe en el teléfono | captura | mirada en móvil, tablet y tema oscuro |
 | H5.S1.M6 | La prueba de la planilla bomba ya no falla con la máquina cargada | `:servicios:publicidad:test --rerun` | PASS: 0,6 segundos; antes, 2, y venció el tope de 5 una vez con otras suites en paralelo |
 | H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo | `yarn workspace @aportaya/portal-socios test` y `test:e2e` | PASS |
+| H6.S1.M1 | Solo una lista cerrada de códigos de núcleo es un rechazo; el resto se reintenta | `test --tests '*BilleteraPorHttp*'` | PASS |
+| H6.S1.M2 | Una compra que no sabe si apartó su saldo le pregunta a núcleo a los 2 minutos y se cierra sola | `integrationTest --tests '*EnConfirmacion*'` | PASS, 8 casos; con un doble declarado de núcleo |
+| H6.S1.M3 | Un reintento de la persona reinicia esa espera | el mismo | PASS; sin el cambio, en rojo |
+| H6.S1.M4 | Si núcleo rechaza la marca de la entrega, no se paga | el mismo | PASS |
+| H6.S1.M5 | Métrica `aportaya.publicidad.billetera.credencial_rechazada` | `test --tests '*BilleteraPorHttp*'` | PASS |
+| H6.S1.M6 | Pacto `publicidad-nucleo-financiero-retencion-de-compra`, lado consumidor | `contractTest` | PASS, 23 interacciones con el pacto anterior |
 
 ## A medias
-ninguna
+### H6.S2.M1 — El corte con la consulta real de núcleo
+- Qué anda: todo el lado de publicidad, con PostgreSQL real y núcleo simulado.
+- Qué no anda: nada conocido. Mientras núcleo no tenga la ruta contesta 404: publicidad no cierra nada, sigue preguntando y a los 10 minutos la compra aparece entre las trabadas.
+- Qué falta exactamente: la ruta en núcleo (E1, rama -h41) y repetir el corte con los servicios reales.
+- Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
 ninguna dentro de este plan
@@ -48,7 +58,8 @@ ninguna dentro de este plan
 ## Evidencia
 ```text
 sobre la unión con #977 (9f85a84bc):
-publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 (repetida después de H4.S1.M6)
+publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 
+publicidad, después de H6: integrationTest 396 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 cumplimiento 428 · 138 · 49 · 2, identidad 534 · 243 · 272 · 3 y notificaciones 266 · 63 · 167 · 2, fallos 0
 contratos de todos los servicios, comun-web y barrido general: en verde · verificar_rol_real: salida 0
@@ -74,6 +85,7 @@ evento del mismo reverso conserva la primera fecha.
 ninguno
 
 ## Riesgos residuales y deuda
+- Si núcleo dice que no hay nada, la compra se cierra y recién después un pedido en vuelo aparta el saldo **y** su respuesta también se pierde, ese saldo vuelve solo a los 7 días. Hace falta que un pedido tarde más de 2 minutos en llegar.
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
 

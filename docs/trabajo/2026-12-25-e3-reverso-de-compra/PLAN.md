@@ -98,6 +98,28 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H5.S1.M6 | La prueba de la planilla bomba no depende de la carga de la máquina | mismos 260 MB y mismas comprobaciones, armados más rápido | `:servicios:publicidad:test --rerun` → verde | HECHO |
 | H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo (E1) | el mismo texto que en proceso; «En retiro» no dice cuántos días | `yarn workspace @aportaya/portal-socios test` → verde | HECHO |
 
+## H6 — Una falla de la billetera no es un rechazo (condición 181, TEST)
+**CA:** Dada una compra cuya respuesta se perdió (corte, 401, 403, 429 o 5xx), cuando la billetera vuelve, entonces la compra se cierra sola con lo que de verdad pasó; nunca hay dos saldos apartados ni una compra rechazada con el suyo apartado. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS — falta la consulta en núcleo (E1, rama -h41); hecho contra un doble declarado
+
+### H6.S1 — Publicidad
+**CA:** ver H6. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | El rechazo definitivo es una lista cerrada de códigos | lo que no está en ella se reintenta con la misma clave | `test --tests '*BilleteraPorHttp*'` → verde | HECHO |
+| H6.S1.M2 | A los 2 minutos sin saber, se le pregunta a núcleo | apartada sigue, devuelta o ninguna cierra y devuelve la unidad, sin respuesta espera | `integrationTest --tests '*EnConfirmacion*'` → verde | HECHO |
+| H6.S1.M3 | Un reintento de la persona reinicia esa espera | a los 60 segundos del último pedido no se pregunta; a los 130, sí | mismo comando → verde | HECHO |
+| H6.S1.M4 | Si núcleo no acepta la marca de la entrega, no se paga | ningún pedido de pago; queda PAGO_FALLIDO con su código | mismo comando → verde | HECHO |
+| H6.S1.M5 | Un 401 o 403 a la credencial de publicidad suma en su métrica | un rechazo de negocio no suma | `test --tests '*BilleteraPorHttp*'` → verde | HECHO |
+| H6.S1.M6 | Pacto de la consulta, lado consumidor | seis respuestas, incluido el 404 del gateway | `contractTest` → verde | HECHO |
+
+### H6.S2 — Con núcleo real
+**CA:** ver H6. **DoD:** cortar núcleo con el saldo ya apartado, con los servicios reales. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | `recorridos_t2.py <TMP> r5` con la rama -h41 de E1 | A MEDIAS: el lado de publicidad está hecho y probado con PostgreSQL real y núcleo simulado en los tres niveles del contrato (correcto, límite e inválido); falta la ruta de núcleo |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

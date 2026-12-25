@@ -122,6 +122,9 @@ final class EntregaDeCompra {
         if (marca.resultado() == Resultado.NO_DISPONIBLE) {
             throw CU139ComprarAAliado.noDisponible(marca);
         }
+        if (marca.resultado() != Resultado.HECHO && marca.resultado() != Resultado.YA_CERRADA) {
+            throw pagoRechazado(compra, marca, ctx);
+        }
         // Con la marca puesta, o con la retencion ya cerrada: si la cerro un pago anterior, pagar devuelve la misma
         Respuesta pago = billetera.pagar(retencion, CU139ComprarAAliado.derivada("pagar", compra.id()));
         return switch (pago.resultado()) {
@@ -144,23 +147,27 @@ final class EntregaDeCompra {
                 throw CU139ComprarAAliado.vencida();
             }
             case NO_DISPONIBLE -> throw CU139ComprarAAliado.noDisponible(pago);
-            default -> {
-                // Rechazo definitivo (p. ej. sin cuenta de obligacion): la retencion SIGUE retenida porque el producto
-                // ya se entrego; se resuelve por expediente, nunca automatico (diseño §3, paso 5).
-                cu.enTransaccion(ctx, dsl -> {
-                    compras.cerrar(
-                            dsl,
-                            compra.id(),
-                            List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
-                            "PAGO_FALLIDO",
-                            Optional.of(PAGO_RECHAZADO),
-                            false,
-                            cu.ahora());
-                    return new ComprasAMediasRepositorio().anotarError(dsl, compra.id(), pago.codigo());
-                });
-                BITACORA.error("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), pago.resultado());
-                throw new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
-            }
+            default -> throw pagoRechazado(compra, pago, ctx);
         };
+    }
+
+    /**
+     * Rechazo definitivo de nucleo (p. ej. sin cuenta de obligacion): la retencion SIGUE retenida porque el producto ya se
+     * entrego; se resuelve por expediente, nunca automatico (diseño §3, paso 5).
+     */
+    private ErrorDeNegocio pagoRechazado(Compra compra, Respuesta r, ContextoSesion ctx) {
+        cu.enTransaccion(ctx, dsl -> {
+            compras.cerrar(
+                    dsl,
+                    compra.id(),
+                    List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
+                    "PAGO_FALLIDO",
+                    Optional.of(PAGO_RECHAZADO),
+                    false,
+                    cu.ahora());
+            return new ComprasAMediasRepositorio().anotarError(dsl, compra.id(), r.codigo());
+        });
+        BITACORA.error("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), r.resultado());
+        return new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
     }
 }

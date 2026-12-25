@@ -55,7 +55,12 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                 new CU167EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
                 new SucursalesRepositorio(),
                 new AutorizacionDeEntrega(new RolesDelSocio(new VinculosDelSocioRepositorio())),
-                new EsperaDeReintentos(Duration.ofMinutes(1), Duration.ofMinutes(30), 3, Duration.ofMinutes(10)),
+                new EsperaDeReintentos(
+                        Duration.ofMinutes(1),
+                        Duration.ofMinutes(30),
+                        3,
+                        Duration.ofMinutes(10),
+                        Duration.ofMinutes(2)),
                 transaccion.getTransactionManager(),
                 () -> Instant.now().plus(adelanto),
                 7);
@@ -121,6 +126,12 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
         return dslFixtura
                 .fetchOne("SELECT estado FROM publicidad.compra_a_aliado WHERE id = ?", compraId)
                 .get(0, String.class);
+    }
+
+    UUID idPorClave(String clave) {
+        return dslFixtura
+                .fetchOne("SELECT id FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave)
+                .get(0, UUID.class);
     }
 
     String estadoPorClave(String clave) {

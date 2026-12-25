@@ -18,23 +18,28 @@ public class EsperaDeReintentos {
     private final Duration tope;
     private final int avisarDesde;
     private final Duration avisarTras;
+    private final Duration consultarTras;
 
     public EsperaDeReintentos(
             @Value("${aportaya.publicidad.entrega.reintento-antiguedad}") Duration primera,
             @Value("${aportaya.publicidad.entrega.reintento-espera-maxima}") Duration tope,
             @Value("${aportaya.publicidad.entrega.reintento-avisar-desde}") int avisarDesde,
-            @Value("${aportaya.publicidad.entrega.reintento-avisar-tras}") Duration avisarTras) {
+            @Value("${aportaya.publicidad.entrega.reintento-avisar-tras}") Duration avisarTras,
+            @Value("${aportaya.publicidad.entrega.consultar-tras}") Duration consultarTras) {
         if (primera.isNegative()
                 || primera.isZero()
                 || tope.compareTo(primera) < 0
                 || avisarDesde < 1
-                || avisarTras.isNegative()) {
+                || avisarTras.isNegative()
+                || consultarTras.isNegative()
+                || consultarTras.isZero()) {
             throw new IllegalStateException("aportaya.publicidad.entrega: la espera entre reintentos no es valida");
         }
         this.primera = primera;
         this.tope = tope;
         this.avisarDesde = avisarDesde;
         this.avisarTras = avisarTras;
+        this.consultarTras = consultarTras;
     }
 
     Duration primera() {
@@ -56,6 +61,11 @@ public class EsperaDeReintentos {
 
     boolean hayQueAvisar(int fallidos) {
         return fallidos % avisarDesde == 0;
+    }
+
+    /** Cuanto se le deja a la persona para reintentar una compra sin respuesta antes de preguntarle a nucleo. */
+    Duration consultarTras() {
+        return consultarTras;
     }
 
     Duration avisarTras() {

@@ -138,7 +138,34 @@ final class CierreDeCompra {
                 .orElse(false);
     }
 
-    /** Nadie supo si el saldo se aparto y ya paso el plazo en que se habria liberado solo: se cierra y vuelve el stock. */
+    /**
+     * La respuesta de nucleo se perdio y nadie reintento: se le pregunta. Mientras no conteste, la compra sigue como esta;
+     * desde {@code limite} el saldo ya se habria liberado solo y se cierra igual. Si dice que no hay nada y el pedido original
+     * llega despues, {@link #apartada} lo devuelve en el momento.
+     */
+    void averiguar(Compra compra, OffsetDateTime limite, ContextoSesion ctx) {
+        var consulta = billetera.consultar(compra.id());
+        switch (consulta.hallazgo()) {
+            case APARTADA -> {
+                var vence = consulta.expiraEn().orElseThrow();
+                apartada(compra, Respuesta.hecho(consulta.retencionId().orElseThrow(), vence), vence, ctx);
+            }
+            case DEVUELTA ->
+                cu.enTransaccion(
+                        ctx,
+                        dsl -> alLiberarseLaRetencion(
+                                dsl, compra.id(), consulta.retencionId().orElseThrow()));
+            case NINGUNA -> sinRespuesta(compra, ctx);
+            case NO_DISPONIBLE -> {
+                if (cu.ahora().isBefore(limite)) {
+                    throw CU139ComprarAAliado.noDisponible(Respuesta.de(Resultado.NO_DISPONIBLE, consulta.codigo()));
+                }
+                sinRespuesta(compra, ctx);
+            }
+        }
+    }
+
+    /** No se aparto nada, o ya se habria liberado solo: se cierra y vuelve el stock. */
     boolean sinRespuesta(Compra compra, ContextoSesion ctx) {
         return cu.enTransaccion(
                 ctx,

@@ -82,6 +82,8 @@ aportaya:
       reintento-avisar-desde: 20
       # Sin terminar pasado este tiempo, cuenta en la metrica de compras trabadas, que tiene alarma.
       reintento-avisar-tras: PT10M
+      # Una compra que no sabe si su saldo se aparto: cuanto se espera a que la persona reintente antes de preguntarle a nucleo.
+      consultar-tras: PT2M
     # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
     # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
     # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la
