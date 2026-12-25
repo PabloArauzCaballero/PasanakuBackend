@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 45 — 62,2 %.**
+> **AVANCE: 31 / 51 — 60,8 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -13,11 +13,15 @@
 | `-h9` | dd421336a | Quien aprueba ve quiénes reciben un permiso | **Aprobada** |
 | `-h7` | 7a6298572 | Cuatro rutas de `organizador` piden permiso | **Aprobada** |
 | `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | **Aprobada** |
-| `-h10` | dd1be1ac8 | Dos personas para responder a una autoridad, y aviso de plazo | Aprobada en a63d36000; lo nuevo, en espera |
+| `-h10` | dd1be1ac8 | Dos personas para responder a una autoridad, y aviso de plazo | **Aprobada** |
 | `-h11` | 4c7130dae | Qué tarea no puede terminar cada rol | **Aprobada** |
 | `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | **Aprobada** |
-| `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | Enviada, en espera |
-| `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | Enviada, en espera |
+| `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | **Aprobada** |
+| `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | **Aprobada** |
+| `-h15` (sobre `-h13`) | 1b10c18fd | Dos personas para poner en marcha un tarifario o una regla automática; mostrador sin el motivo de una medida; CU-49 por funciones | Aprobada en 954bd59af; los dos commits siguientes, en espera |
+| `-h16` (sobre `-h12`, para TEST) | 41c120afc | Las fotos de identidad las abre solo Cumplimiento, con motivo | **Aprobada**; falta R4 |
+| `-h18` (sobre `-h16`, para TEST) | ca8a60863 | La bitácora tapa documentos, cuentas, teléfonos y correos | Enviada, en espera |
+| `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
 Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`, `-h13`. `-h12` puede entrar apenas esté `-h5`, y `-h14` cuando esté #978. `-h3` y `-h4` entran dentro de `-h6`.
@@ -49,6 +53,14 @@ Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`
 
 Salidas en [`evidencia/tercera-tanda.txt`](evidencia/tercera-tanda.txt), [`evidencia/parte-a.txt`](evidencia/parte-a.txt) y [`evidencia/h1s2-rechazo-en-la-base.txt`](evidencia/h1s2-rechazo-en-la-base.txt).
 
+Quinta tanda, 2026-12-25 (salidas en `evidencia/quinta-tanda.txt`):
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S3.M10 | Quien publica un tarifario no lo pone en vigencia y quien define una regla no la enciende | `integrationTest` de tarifas y organizador, con el rol del servicio | PASS |
+| H2.S1.M7 | Las fotos de identidad quedan en cuatro cargos, con motivo en la bitácora de lectura | `QuienVeElDocumentoWebTest`, `CU02MotivoDeLecturaTest` | PASS |
+| H2.S1.M8 | La bitácora no muestra ni guarda datos de contacto, documentos ni cuentas | `CUBitacoraDeAccesosTest` y corrida real | PASS |
+
 ## A medias
 ### H1.S1.M2 — Permisos nuevos, pares y concesiones corregidas
 - Qué anda: 12 permisos y 5 pares nuevos; ningún rol junta un par.
@@ -65,10 +77,12 @@ Salidas en [`evidencia/tercera-tanda.txt`](evidencia/tercera-tanda.txt), [`evide
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S3.M2 · Conciliar separado de acreditar en las rutas | TODO | Que entren #976 y #1006; E1 autorizó el cambio |
 | H3.S1.M1 · El correo llega | TODO | La rama `-h3` de E12, que registra el canal |
 | H3.S1.M3, M4 · Alarma si el correo no sale, y fallas críticas | TODO | Contrato acordado con E6; falta la operación y que entren sus alarmas |
-| H1.S3.M10 · Tarifario y reglas automáticas con otra persona | TODO | Va antes de producción |
+| H1.S3.M11 · Operaciones sin asignar a propósito y retiro de `RETIRO_APROBAR` | TODO | Nada; es lo próximo |
+| H1.S3.M12 · Segunda persona en proveedor de pagos, inversiones y sustitución de administradores | TODO | Nada; antes de producción |
+| H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
+| H4.S1.M4 · Recorrido con el servidor en marcha, un usuario por cargo | TODO | Usa la `-h13` de E12 para el correo |
 | H1.S4.M5 · Hash de la respuesta a una autoridad | TODO | Lo sugirió R6; no frena |
 | Parte B: H1.S1.M3, H1.S2.M4, M5, H2.S1.M3, M4, M5, H2.S2, H4 | TODO | Va después de la parte A, con D-1 a D-8 provisorias |
 
@@ -79,6 +93,8 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Artifact de capturas: todavía ninguno; se tomaron y se miraron en el contenedor. Las publica el CI del PR.
 
 ## No cubierto
+- `-h15`, `-h16` y `-h18`: no se corrió el backoffice completo ni los servicios juntos.
+- La bitácora de TEST no se miró: la corrida real fue sobre una base local con datos de prueba.
 - Un correo real, ni el recorrido identidad → Kafka → notificaciones.
 - El paso de CI que prueba el guion del dueño del esquema: vuelve cuando el guion de D1 esté en `dev`.
 - `-h2` sola se corrió antes de su último commit, que cambia un teléfono de prueba; ese archivo sí corrió dentro de las ramas de arriba.

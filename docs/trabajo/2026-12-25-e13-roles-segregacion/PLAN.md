@@ -71,7 +71,9 @@ superadministradores sin el sí del usuario.
 | H1.S3.M7 | Ninguna ruta de un servicio de dinero pide un cargo | Falla con una nueva, esté o no en la lista | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M8 | Quien puede resolver una solicitud de ingreso llega y la resuelve, salvo que sea parte del grupo | Quien participa u organiza recibe el rechazo, con el rol real | `CU68AdmisionTest` y `CU68AceptarIngresoTest` | HECHO |
 | H1.S3.M9 | Se abre la pantalla de lo que el rol ya puede hacer | De las 24, quedan solo las de `SUPER_ADMIN` (D-1, D-2) | `tareas-por-rol.spec.ts` | HECHO |
-| H1.S3.M10 | Tarifario y reglas automáticas piden otra persona para entrar en vigencia (condición 95) | Quien lo definió no lo pone en vigencia | `integrationTest` con rol real | TODO |
+| H1.S3.M10 | Tarifario y reglas automáticas piden otra persona para entrar en vigencia (condición 95) | Quien lo definió no lo pone en vigencia | `integrationTest` con rol real | HECHO |
+| H1.S3.M11 | Operaciones que ningún cargo debe tener: permiso propio marcado «sin asignar a propósito» con su motivo, y retiro de `RETIRO_APROBAR` | Falla si alguien lo asigna sin quitar la marca | `contractTest` sobre la siembra | TODO |
+| H1.S3.M12 | Segunda persona para dar de alta un proveedor de pagos, procesar inversiones y sustituir administradores (PRODUCCIÓN) | Con una sola persona no se completa, tampoco directo en la base | `integrationTest` con rol real | TODO |
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -97,6 +99,9 @@ superadministradores sin el sí del usuario.
 | H2.S1.M1 | Correo y teléfono del personal enmascarados | La respuesta no contiene el dato sembrado | `webTest` | HECHO |
 | H2.S1.M2 | Búsqueda que no permite adivinar | Un fragmento no encuentra; sin resultados queda rastro; hay límite | `integrationTest` | HECHO |
 | H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | HECHO |
+| H2.S1.M7 | Las fotos de identidad las abre solo Cumplimiento, con motivo; la administración ve al titular ofuscado (condición 116) | Con los permisos sembrados, los demás cargos reciben 403 | `QuienVeElDocumentoWebTest` y `CU02MotivoDeLecturaTest` | HECHO |
+| H2.S1.M8 | La bitácora de eventos no muestra ni guarda documentos, cuentas, teléfonos ni correos | Se tapan al leer y al escribir; la fila guardada no cambia | `CUBitacoraDeAccesosTest` y corrida real de los que escriben | HECHO |
+| H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | BLOQUEADO (DECISION_REQUIRED: lo confirma el usuario; código listo en -h19, sin integrar) |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
@@ -134,6 +139,7 @@ superadministradores sin el sí del usuario.
 | H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO |
 | H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | TODO |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | TODO |
+| H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Cada cargo termina sus tareas y no entra donde no le toca | recorrido real y su salida | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
