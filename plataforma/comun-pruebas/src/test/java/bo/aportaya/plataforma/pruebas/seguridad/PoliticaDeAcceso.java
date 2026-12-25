@@ -33,7 +33,8 @@ final class PoliticaDeAcceso {
             "listarBloques", "los eslabones se publican para auditarlos (CU-72)",
             "abrirEnlace",
                     "quien toca un enlace o escanea un QR no tiene cuenta; recibe un codigo al azar, nunca una direccion, y solo "
-                            + "redirige a un destino https aprobado. Todo lo que no abre responde la misma pagina (CU-185, R-ENL-02)",
+                            + "redirige a un destino https aprobado. Todo lo que no abre responde la misma pagina. Sin datos de "
+                            + "nadie; el gateway corta a 100 pedidos por segundo por IP (CU-185, R-ENL-02)",
             "verificarCertificado", "un certificado se verifica por su codigo, sin cuenta (CU-75)",
             "consultarEstadoDeVerificacion",
                     "lee sin sesion obligatoria porque quien se acaba de registrar aun no puede abrirla (CU-02); "
