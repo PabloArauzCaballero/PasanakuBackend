@@ -16,6 +16,11 @@ const _mensajes = <String, String>{
       'La lista cambió mientras la mirabas. Deslizá hacia abajo para verla de nuevo.',
   'AP-CU140-06':
       'No pudimos usar esa ubicación. Elegila de nuevo en el filtro.',
+  'AP-CU13-12':
+      'Falta tu confirmación. No se apartó nada de tu saldo: tocá «Comprar» de nuevo.',
+  'AP-CU13-13':
+      'Tu confirmación venció o ya no vale para esta compra. No se apartó nada de tu saldo: '
+      'tocá «Comprar» y confirmá de nuevo.',
   'AP-CU139-11': 'Esa sucursal ya no entrega. Cerrá y elegí otra para retirar.',
   'AP-CU167-01':
       'Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.',

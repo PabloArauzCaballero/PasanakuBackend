@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'compra_protegida.dart';
+import 'dominio/compra_en_duda.dart';
+import 'dominio/confirmacion_de_compra.dart';
 import 'dominio/cu139_comprar_a_aliado.dart';
 import 'dominio/oferta.dart';
 import 'dominio/sucursal.dart';
@@ -53,6 +55,15 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
           publicacionId: widget.oferta.id,
           monto: widget.oferta.precio,
           sucursalId: elegida ?? sucursales.firstOrNull?.id,
+          socioId: widget.oferta.socioId,
+          // Ya lo leyó y volvió a tocar: quiere otra.
+          aunqueHayaOtra:
+              ref.read(comprarAAliadoProvider).error is CompraSinConfirmar,
+          confirmar: (operacion) => ref.read(confirmacionDeCompraProvider)(
+            context,
+            operacion,
+            widget.oferta.socioNombre,
+          ),
         );
   }
 
@@ -139,7 +150,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
             Alerta(
               key: const ValueKey('compra-error'),
               titulo: _mensaje(error),
-              tono: Tono.error,
+              tono: error is CompraSinConfirmar ? Tono.aviso : Tono.error,
             ),
           ],
         ],
@@ -155,6 +166,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
 
   static String _mensaje(Object error) => switch (error) {
     SinBilleteraActiva() => TextosDeLaTienda.sinBilletera,
+    CompraSinConfirmar() => TextosDeLaTienda.compraSinConfirmar,
     ErrorPresentable(:final mensaje) => mensaje,
     _ => 'No pudimos completar la compra. Probá de nuevo en un momento.',
   };
