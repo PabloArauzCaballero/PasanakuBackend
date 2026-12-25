@@ -43,13 +43,19 @@ final class AsignacionesPedidas {
         this.eventos = new EventosDeRoles(outbox, reloj);
     }
 
+    /** Si ese rol tiene algun permiso ALTO o CRITICO y por eso lo tiene que aprobar otra persona. */
+    boolean haceFalta(DSLContext dsl, UUID rolId) {
+        Set<String> permisos = accesos.permisosDelRol(dsl, rolId);
+        return ReglasDeRolPersonalizado.exigeCuatroOjos(permisos, roles.riesgoDe(dsl, permisos));
+    }
+
     /** La solicitud que queda esperando, o vacio si el rol se puede dar en el acto. Pedir lo mismo no la duplica. */
     Optional<UUID> pedirSiHaceFalta(
             DSLContext dsl, UUID rolId, AsignacionPedida pedida, ContextoSesion ctx, OffsetDateTime ahora) {
-        Set<String> permisos = accesos.permisosDelRol(dsl, rolId);
-        if (!ReglasDeRolPersonalizado.exigeCuatroOjos(permisos, roles.riesgoDe(dsl, permisos))) {
+        if (!haceFalta(dsl, rolId)) {
             return Optional.empty();
         }
+        Set<String> permisos = accesos.permisosDelRol(dsl, rolId);
         // El conflicto se dice ya: nadie tiene que aprobar algo que la regla va a rechazar igual.
         asignar.exigirSinConflicto(dsl, pedida.usuarioId(), rolId, ahora);
         Optional<UUID> yaPedida = roles.asignacionPendiente(dsl, rolId, pedida.usuarioId());

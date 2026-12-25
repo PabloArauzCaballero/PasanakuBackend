@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
+import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -131,6 +132,55 @@ class CU08DosPersonasTest extends BaseDeGobiernoCU08 {
 
             assertThat(asignaciones(destinatario)).isZero();
             rechaza("AP-CU135-14", () -> solicitudes.aprobar(solicitud, MOTIVO, EVIDENCIA, como(operador())));
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "Dada un alta con un rol de riesgo alto · Cuando la hace una sola persona · Entonces la cuenta nace sin rol y el rol queda pedido")
+    void elAltaNoEsUnAtajo() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID rol = rolDeRiesgo("CRITICO");
+            String codigo = (String) columna("SELECT codigo FROM identidad.rol WHERE id = ?", rol);
+            var entrada = new EntradaAltaUsuarioInterno()
+                    .nombres("Sintetica")
+                    .apellidos("Prueba")
+                    .correo("alta." + UUID.randomUUID() + "@correo.example")
+                    .telefono("+59175" + java.util.concurrent.ThreadLocalRandom.current().nextInt(100_000, 1_000_000))
+                    .fechaNacimiento(java.time.LocalDate.of(1990, 1, 1))
+                    .departamento("SISTEMAS")
+                    .cargo("Analista de prueba")
+                    .rolCodigo(codigo)
+                    .motivo("Alta de prueba con rol alto")
+                    .evidenciaMfa(EVIDENCIA);
+
+            var detalle = gestion.crear(entrada, como(operador()));
+
+            assertThat(detalle.getRoles()).isEmpty();
+            assertThat(asignaciones(detalle.getUsuarioId())).isZero();
+            UUID solicitud = (UUID) columna(
+                    "SELECT id FROM identidad.solicitud_cambio_rol WHERE rol_id = ? AND estado = 'PENDIENTE'", rol);
+            solicitudes.aprobar(solicitud, MOTIVO, EVIDENCIA, como(operador()));
+            assertThat(asignaciones(detalle.getUsuarioId())).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un rol pedido · Cuando la persona recibe antes otro incompatible · Entonces la aprobacion se rechaza")
+    void elConflictoLlegoEnElMedio() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID destinatario = operador();
+            UUID ejecuta = rolDeRiesgo("CRITICO");
+            fixtura.darPermisoAlRol(ejecuta, fixtura.permisoDelCatalogo("ENTREGA_EJECUTAR", "segregacion", "SEGREGAR"));
+            UUID solicitud = pedir(operador(), destinatario, ejecuta);
+            UUID autoriza = rolDeRiesgo("BAJO");
+            fixtura.darPermisoAlRol(
+                    autoriza, fixtura.permisoDelCatalogo("ENTREGA_AUTORIZAR", "segregacion", "SEGREGAR"));
+            fixtura.asignarRol(destinatario, autoriza, operador());
+
+            rechaza("AP-CU08-03", () -> solicitudes.aprobar(solicitud, MOTIVO, EVIDENCIA, como(operador())));
+            assertThat(asignaciones(destinatario)).isEqualTo(1);
         });
     }
 

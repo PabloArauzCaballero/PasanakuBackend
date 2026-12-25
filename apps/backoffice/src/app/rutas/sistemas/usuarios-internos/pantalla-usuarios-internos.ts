@@ -186,9 +186,9 @@ export class PantallaUsuariosInternos {
     })
   }
 
-  protected onUsuarioCreado(): void {
+  protected onUsuarioCreado(roles: readonly string[]): void {
     this.mostrarAlta.set(false)
-    this.aviso.set('Usuario creado. Tiene una contraseña provisional y debe configurar su segundo factor al ingresar.')
+    this.aviso.set(`Usuario creado. Le mandamos la invitación a su correo para que defina su clave y su segundo factor.${roles.length ? '' : ' Todavía no tiene rol: el que pediste es de riesgo alto o crítico y otra persona lo tiene que aprobar en «Roles internos».'}`)
     this.recargar()
   }
 

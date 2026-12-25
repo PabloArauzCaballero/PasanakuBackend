@@ -52,6 +52,7 @@ public class GestionarUsuariosInternos {
     private final Reloj reloj;
     private final Outbox outbox;
     private final InvitadorDeOperador invitador;
+    private final AsignacionesPedidas pedidas;
 
     public GestionarUsuariosInternos(
             Datos datos,
@@ -73,6 +74,7 @@ public class GestionarUsuariosInternos {
         this.reloj = reloj;
         this.outbox = outbox;
         this.invitador = invitador;
+        this.pedidas = new AsignacionesPedidas(datos, accesos, outbox, reloj);
     }
 
     @Transactional
@@ -82,7 +84,14 @@ public class GestionarUsuariosInternos {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
         return datos.conContexto(ctx, dsl -> {
-            UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora);
+            UUID rolId = repositorio.rolDelAlta(dsl, entrada);
+            // Un rol de riesgo alto no se da en el alta: la cuenta nace sin rol y lo aprueba otra persona (ADR-095).
+            boolean rolPendiente = pedidas.haceFalta(dsl, rolId);
+            UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora, !rolPendiente);
+            if (rolPendiente) {
+                var pedida = new AsignacionPedida(detalle.getUsuarioId(), "GLOBAL", Optional.empty(), motivo);
+                pedidas.pedirSiHaceFalta(dsl, rolId, pedida, ctx, ahora);
+            }
             registrar(
                     dsl,
                     HechoDeAcceso.Accion.OPERADOR_DADO_DE_ALTA,
@@ -90,6 +99,7 @@ public class GestionarUsuariosInternos {
                     motivo,
                     Map.of(
                             "rolCodigo", entrada.getRolCodigo(),
+                            "rolPendiente", rolPendiente,
                             "departamento", entrada.getDepartamento(),
                             "cargo", entrada.getCargo()),
                     ctx,
