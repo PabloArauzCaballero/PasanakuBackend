@@ -766,7 +766,7 @@
   {
    "type": "timeseries",
    "title": "Compras trabadas",
-   "description": "Compras del marketplace con dinero apartado que ya no se arreglan solas: el negocio no cobró. Tiene que ser cero.",
+   "description": "Compras del marketplace con dinero apartado que hay que revisar: el negocio no cobró. Tiene que ser cero.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"

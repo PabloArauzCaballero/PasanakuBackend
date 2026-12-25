@@ -9,23 +9,27 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Diagnóstico
 
-1. En el log de `publicidad`, buscar «revisarla»: da el identificador de la compra, su estado y la clase del fallo.
-2. Si fallan todas a la vez: mirar `nucleo-financiero` en el tablero «Servicios».
-3. Si falla una sola: `nucleo-financiero` la está rechazando; el motivo es de esa compra.
+En la bitácora de `publicidad`, buscar «revisarla»: da el identificador de la compra, su estado y la clase del fallo. Hay dos casos:
+
+1. **`ENTREGA_CONFIRMADA` con varios intentos: el pago está pendiente.** `nucleo-financiero` o `tarifas` no contestan, o la comisión está mal cargada (`AP-CU13-06`). Se sigue reintentando solo, cada vez más espaciado.
+2. **`PAGO_FALLIDO`: `nucleo-financiero` lo rechazó por una regla**, por ejemplo falta la cuenta contable (`AP-CU13-07`). No se reintenta solo.
 
 ## Acciones seguras
 
-- Restablecer `nucleo-financiero` si está caído: las compras que todavía se reintentan se terminan solas.
-- No repetir el pago a mano ni editar la compra o el mayor en la base: puede pagarse dos veces.
+- Caso 1: arreglar la causa (levantar el servicio o corregir la comisión). La compra se paga sola y una sola vez; no hay que tocarla.
+- Caso 2: anotar el identificador de la compra y escalar. El dinero sigue apartado mientras tanto.
+- En ningún caso repetir el pago a mano ni editar la compra o el mayor en la base: puede pagarse dos veces.
 
 ## Recuperación
 
-- Las que quedaron en `PAGO_FALLIDO` no se reintentan solas: las resuelve Tesorería por el circuito de publicidad.
+- Caso 1: automática después de arreglar la causa; el próximo intento puede tardar hasta 30 minutos.
+- Caso 2: **pendiente.** Todavía no hay pantalla ni operación para volver a intentar un `PAGO_FALLIDO`; lo resuelve el equipo de `publicidad`.
 
 ## Validación
 
-- El panel «Compras trabadas» del tablero «Colas y mensajes trabados» vuelve a cero. El aviso de resuelta tarda unos 25 minutos.
+- El panel «Compras trabadas» del tablero «Colas y mensajes trabados» vuelve a cero. El aviso de resuelta tarda unos 25 minutos más.
 
 ## Escalamiento
 
-- Si hay dinero apartado de varias personas o pasó un día: responsable de Tesorería y dueño de `publicidad`.
+- Todo `PAGO_FALLIDO`: dueño de `publicidad`, con el identificador de la compra.
+- Si hay dinero apartado de varias personas o pasó un día: también al responsable de Tesorería.

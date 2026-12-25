@@ -21,7 +21,7 @@ parametros:
   errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
   proveedor_porcentaje: 20  # % de llamadas fallidas a un proveedor en 30 min    (provisorio)
   proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
-  compras_trabadas_maximo: 0  # compras con dinero apartado que ya no se arreglan solas (provisorio)
+  compras_trabadas_maximo: 0  # compras con dinero apartado que hay que revisar (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -206,7 +206,7 @@ reglas:
 
   - id: ALR-09
     nombre: compras_trabadas
-    aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio y ya no se arreglan solas."
+    aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio. Alguien tiene que revisar la causa."
     enlace: /tablero
     descripcion: >-
       Hay mas de :compras_trabadas_maximo compras del marketplace en PAGO_FALLIDO, o que agotaron los reintentos que avisan (8).
@@ -216,8 +216,8 @@ reglas:
     evento_notificable: OPERACION_COMPRAS_TRABADAS
     runbook: docs/operacion/alarmas/ALR-09-compras-trabadas.md
     fuente: prometheus
-    # Maximo entre replicas y de 15 minutos: el medidor nace en 0 cuando publicidad se reinicia, y ese 0 no quiere decir que se
-    # hayan arreglado.
+    # Maximo entre replicas y de 15 minutos: mientras publicidad se reinicia no hay medida, y sin medida no se da por
+    # resuelta.
     detector: |
       max(max_over_time(aportaya_publicidad_compras_trabadas[15m]) > :compras_trabadas_maximo)
 

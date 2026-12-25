@@ -262,7 +262,7 @@ def colas():
             consulta(f'60 * sum by (resultado) (rate({ob}publicaciones_total{{{SERV}}}[$__rate_interval]))', "{{resultado}}")], colores=RESULTADOS),
         linea("Eventos recibidos que no se pudieron procesar", "Quedaron en la cola muerta de Kafka, por tópico, en la última hora. «Sin medición» = ninguno.",
               [consulta(f"sum by (topico) ({nuevos(f'aportaya_kafka_cola_muerta_total{{{SERV}}}', '1h')}) > 0", "{{topico}}")]),
-        linea("Compras trabadas", "Compras del marketplace con dinero apartado que ya no se arreglan solas: el negocio no cobró. Tiene que ser cero.",
+        linea("Compras trabadas", "Compras del marketplace con dinero apartado que hay que revisar: el negocio no cobró. Tiene que ser cero.",
               [consulta("max(aportaya_publicidad_compras_trabadas)", "Compras")], ancho=24, colores={"Compras": ROJO}),
     ])
 
