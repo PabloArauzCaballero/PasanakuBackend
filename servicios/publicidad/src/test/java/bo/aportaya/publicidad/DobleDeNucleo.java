@@ -23,6 +23,9 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile boolean retenerSinContestar;
 
     volatile boolean consultaCaida;
+    /** La consulta falla de un modo que nadie previo. */
+    volatile boolean consultaInesperada;
+
     final java.util.Set<UUID> devueltas = ConcurrentHashMap.newKeySet();
     volatile boolean exigeConfirmacion;
     volatile boolean pagaYSePierdeLaRespuesta;
@@ -80,6 +83,9 @@ final class DobleDeNucleo implements BilleteraDeCompras {
 
     @Override
     public Consulta consultar(UUID compraId) {
+        if (consultaInesperada) {
+            throw new IllegalStateException("fallo sintetico");
+        }
         if (consultaCaida || alRetener == Resultado.NO_DISPONIBLE) {
             return Consulta.de(Consulta.Hallazgo.NO_DISPONIBLE, "HTTP_404");
         }

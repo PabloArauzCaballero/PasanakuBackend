@@ -44,8 +44,8 @@
 | H6.S1.M4 | Si núcleo rechaza la marca de la entrega, no se paga | el mismo | PASS |
 | H6.S1.M5 | Métrica `aportaya.publicidad.billetera.credencial_rechazada` | `test --tests '*BilleteraPorHttp*'` | PASS |
 | H6.S1.M6 | Pacto `publicidad-nucleo-financiero-retencion-de-compra`, lado consumidor | `contractTest` | PASS, 23 interacciones con el pacto anterior |
-| H7.S1.M1 | `publicidad.compra_actualizada`: un evento por cada cambio, en la misma transacción | `integrationTest --tests '*AvisosDeCompra*'` | PASS, 6 casos |
-| H7.S1.M2 | «En confirmación» a los 10 minutos, una vez; después, confirmada o no realizada | la misma | PASS |
+| H7.S1.M1 | `publicidad.compra_actualizada`: un evento por cada cambio, en la misma transacción | `integrationTest --tests '*AvisosDeCompra*'` | PASS, 7 casos |
+| H7.S1.M2 | «En confirmación» a los 20 intentos (entre 12 y 17 minutos), una vez, también si la consulta falla de un modo no previsto; después, confirmada o no realizada | la misma | PASS |
 | H7.S1.M3 | Solo recibe quien atiende las ventas de esa sucursal, de a 20 personas por evento | la misma | PASS |
 | H7.S1.M4 | Con el reverso antes que el pago no sale «cobraste»; el reverso repetido no avisa de nuevo | `integrationTest --tests '*PagoRevertido*'` | PASS; las dos en rojo antes del arreglo |
 | H7.S1.M5 | Pacto `publicidad-notificaciones-compra-actualizada` y esquema del evento | la prueba lee el pacto | PASS |
@@ -53,7 +53,7 @@
 ## A medias
 ### H6.S2.M1 — El corte con la consulta real de núcleo
 - Qué anda: todo el lado de publicidad, con PostgreSQL real y núcleo simulado.
-- Qué no anda: nada conocido. Mientras núcleo no tenga la ruta contesta 404: publicidad no cierra nada, sigue preguntando y a los 10 minutos la compra aparece entre las trabadas.
+- Qué no anda: nada conocido. Mientras núcleo no tenga la ruta contesta 404: publicidad no cierra nada, sigue preguntando y a los 20 intentos la compra aparece entre las trabadas.
 - Qué falta exactamente: la ruta en núcleo (E1, rama -h41) y repetir el corte con los servicios reales.
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
@@ -65,7 +65,7 @@ ninguna dentro de este plan
 sobre la unión con #977 (9f85a84bc):
 publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 
 publicidad, después de H6: integrationTest 396 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
-publicidad, después de H7: integrationTest 402 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
+publicidad, después de H7: integrationTest 403 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 cumplimiento 428 · 138 · 49 · 2, identidad 534 · 243 · 272 · 3 y notificaciones 266 · 63 · 167 · 2, fallos 0
 contratos de todos los servicios, comun-web y barrido general: en verde · verificar_rol_real: salida 0

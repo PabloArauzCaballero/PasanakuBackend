@@ -129,7 +129,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | Cada cambio de la compra se publica una vez, en su misma transacción | comprar, entregar, cobrar, cancelar, vencer y rechazo del pago, repetidos, dan un evento cada uno | `integrationTest --tests '*AvisosDeCompra*'` → verde | HECHO |
-| H7.S1.M2 | En confirmación, y cómo terminó | un aviso a los 10 minutos; después, confirmada o no realizada | mismo comando → verde | HECHO |
+| H7.S1.M2 | En confirmación, y cómo terminó | un aviso a los 20 intentos (entre 12 y 17 minutos), aunque la consulta falle de un modo no previsto; después, confirmada o no realizada | mismo comando → verde | HECHO |
 | H7.S1.M3 | Solo a quien atiende esa sucursal | 21 personas dan 2 eventos; otra sucursal o vínculo revocado, nada | mismo comando → verde | HECHO |
 | H7.S1.M4 | Nadie recibe «cobraste» después de «se revirtió» | si el reverso llega antes que el pago, solo sale el reverso | `integrationTest --tests '*PagoRevertido*'` → verde | HECHO |
 | H7.S1.M5 | Pacto y esquema del evento | la prueba compara el evento con los campos del pacto | mismo comando → verde | HECHO |

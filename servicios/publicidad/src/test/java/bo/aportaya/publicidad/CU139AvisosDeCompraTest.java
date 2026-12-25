@@ -93,6 +93,18 @@ class CU139AvisosDeCompraTest extends BaseDeCompras {
     }
 
     @Test
+    @DisplayName("reintento de la consulta con un fallo inesperado: no se espacia, y la persona se entera a tiempo")
+    void falloInesperado() throws Exception {
+        nucleo.apartaYSePierdeLaRespuesta = true;
+        UUID compra = sinRespuesta();
+        nucleo.consultaInesperada = true;
+        retomarTras(Duration.ofMinutes(3));
+        retomarTras(Duration.ofSeconds(61));
+        retomarTras(Duration.ofSeconds(61));
+        assertThat(hechosDe(compra)).as("al tercer intento").containsExactly("EN_CONFIRMACION");
+    }
+
+    @Test
     @DisplayName("compensa: si no se apartó nada, a la persona se le avisa que no se le cobró")
     void noRealizada() throws Exception {
         nucleo.retenerSinContestar = true;

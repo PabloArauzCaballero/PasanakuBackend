@@ -20,7 +20,7 @@
   "ocurridoEn": "ISO-8601 con zona"
  },
  "hechos": {
-  "EN_CONFIRMACION": "hace unos 10 minutos que no se sabe si su saldo se apartó. A quien compró: «Tu compra está en confirmación. No compres de nuevo». Al negocio, nada",
+  "EN_CONFIRMACION": "hace entre 12 y 17 minutos que no se sabe si su saldo se apartó. A quien compró: «Tu compra está en confirmación. No compres de nuevo». Al negocio, nada",
   "APARTADA": "venta nueva, al negocio",
   "CONFIRMADA": "se supo sola que el saldo se apartó. A quien compró: «Tu compra quedó confirmada». Al negocio, nada (ya recibió APARTADA)",
   "ENTREGADA": "el negocio confirmó la entrega con el código",

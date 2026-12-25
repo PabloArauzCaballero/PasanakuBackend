@@ -94,10 +94,12 @@ final class PendientesDeCompra {
         } catch (RuntimeException fallo) {
             int fallidos = c.intentosDeCierre() + 1;
             Optional<String> codigo = codigoDe(fallo);
-            var proximo = cu.ahora().plus(espera.despuesDe(fallidos, fallo));
+            boolean enConfirmacion = "PENDIENTE_RETENCION".equals(c.estado());
+            // Alguien espera saber si compro: esa consulta no se espacia, asi el aviso y la alarma no tardan horas.
+            var proximo = cu.ahora().plus(enConfirmacion ? espera.primera() : espera.despuesDe(fallidos, fallo));
             cu.enTransaccion(sistema, dsl -> {
                 compras.postergar(dsl, c.id(), fallidos, proximo);
-                if ("PENDIENTE_RETENCION".equals(c.estado()) && fallidos == espera.avisarDesde()) {
+                if (enConfirmacion && fallidos == espera.avisarDesde()) {
                     avisos.decir(dsl, c, Hecho.EN_CONFIRMACION, sistema); // una vez: cuando ya cuenta como trabada
                 }
                 return codigo.map(k -> compras.anotarError(dsl, c.id(), k)).orElse(false);
