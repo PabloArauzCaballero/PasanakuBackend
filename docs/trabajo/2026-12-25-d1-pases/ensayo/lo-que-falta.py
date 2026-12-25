@@ -27,6 +27,8 @@ FILAS = '''
 228 | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión
 239 | E4 | R2 y R6 | última (4f0820f48); **frena** | Los dos vistos
 240 | E6 | R1 | última (#1188), si llega con visto | E6 rehace el arreglo. No frena: si no llega, pasa a producción (orquestadora)
+243 | E4 | R2 y R4 | última | En trabajo; no tengo el commit
+244 | E4 | R2 | última | En trabajo; no tengo el commit
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
 70 | E17 y T2 | R4 | la guía; el arreglo de E17 entra si llega con vistos | Que E17 confirme que ninguna suspensión ocurre sola (si hay alguna, frena hasta apagarla). La pantalla es la 241, de producción
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final

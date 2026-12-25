@@ -7,9 +7,9 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 65 |
 | 2. Aprobada, esperando CI y fusión | 30 |
-| 3. Todavía sin aprobar | 28: 21 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 30: 23 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **136** |
+| **Total** | **138** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -142,6 +142,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4 en 4f0820f48; revisan R2 y R6)
 - **240** · No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada (#1188, E6 lo rehace; revisa R1)
+- **243** · La declaración de «Verificación adicional» se envía desde la app y se confirma (E4; revisan R2 y R4)
+- **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4; revisa R2)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
