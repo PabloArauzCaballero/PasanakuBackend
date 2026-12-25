@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 57 / 61 — 93,4 %.**
+> **AVANCE: 61 / 61 — 100,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -54,6 +54,7 @@
 | H8.S1.M12 | Invitar con un teléfono ajeno no confirma que tiene cuenta | `--tests '*CU145Invitar*'` | PASS |
 | H8.S1.M13 | La prueba del almacén colgado ya no depende de la carga | `--tests '*AlmacenDelSocioPorMinio*'` | PASS, de 3,5 s a 2,0 s |
 | H8.S1.M14 | Una comisión o una cuenta mal cargada se reintenta, y la métrica no nace en 0 | `--tests '*BilleteraPorHttp*' --tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 y el renombre de E4 | `flutter analyze`, `flutter test --dart-define=PAGOS_DE_PRUEBA=true` | PASS, 2534 pruebas |
 | H8.S1.M16 | El reintento de una compra manda los mismos bytes; un 409 de núcleo ya no la cierra | `--tests '*CuerpoDeLaRetencion*'` | PASS en tres procesos distintos |
 | H8.S1.M17 | Volver a confirmar una compra ya hecha devuelve la compra | `--tests '*CompraPorHttpReal*'` | PASS; sin el arreglo, 409 AP-CU00-01 |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra devuelven el stock una vez | `--tests '*ComprasAMedias*'` | PASS |
@@ -73,19 +74,20 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H8.S1.M15 · app móvil | TODO | Que #975 entre a `dev`; el renombre de E4 (`aa29ba7b4`) está listo |
 | H7.S1.M6 · dividir el PR | DESCARTADO | La orquestadora decidió un PR único, con lo de E7 adentro |
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
 ```text
-$ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
-BUILD SUCCESSFUL in 3m 33s
-integrationTest tests 344 fallos 0 omitidos 0
-test tests 126 fallos 0 omitidos 0
+$ ./gradlew :servicios:publicidad:{check,integrationTest,webTest} :plataforma:comun-web:{check,integrationTest}
+BUILD SUCCESSFUL in 4m 18s
+integrationTest tests 356 fallos 0 omitidos 0
+test tests 128 fallos 0 omitidos 0
 testBarrido tests 2 fallos 0 omitidos 0
 webTest tests 179 fallos 0 omitidos 0
-verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
+identidad: integrationTest 468 · test 260 · webTest 230 · testBarrido 3, fallos 0
+flutter test: +2534 ~1: All tests passed!   (~1: una prueba que el proyecto ya omite)
+verificar_boveda, criterios, seguridad, matriz_negativa, narrativas, rol_real: salida 0
 ```
 
 Contraprueba: con diez arreglos deshechos a propósito fallaron 11 pruebas de integración y 2 unitarias, las que

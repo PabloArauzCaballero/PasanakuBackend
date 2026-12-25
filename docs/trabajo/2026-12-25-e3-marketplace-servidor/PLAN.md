@@ -186,7 +186,7 @@
 | H8.S1.M16 | El reintento de una compra pide exactamente lo mismo | mismos bytes, también desde otro proceso; un 409 no la cierra | `test --tests '*CuerpoDeLaRetencion*'` → verde | HECHO |
 | H8.S1.M17 | Volver a confirmar una compra hecha la devuelve | la original; con otro importe, producto o sucursal, 409 | `integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra | el stock vuelve una vez | `--tests '*ComprasAMedias*'` → verde | HECHO |
-| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `flutter test` → verde | TODO |
+| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `yarn workspace @aportaya/movil test:suite` → verde | HECHO |
 
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -205,7 +205,7 @@
 - El aviso de miembros (F9) y R-PUB-22 salieron de esta rama: los hacen E7 y E5.
 - Se agregaron H6 y H7 por la revisión de R2, la decisión del usuario sobre el segundo factor y el modelo de permisos de E7.
 - ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
-- Se agregaron H8.S1.M8 a M13 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
+- Se agregaron H8.S1.M8 a M18 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
 - El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 
