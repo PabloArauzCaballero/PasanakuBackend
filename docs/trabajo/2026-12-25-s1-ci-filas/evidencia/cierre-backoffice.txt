@@ -1,0 +1,98 @@
+# cierre-backoffice H1.S1.M3/M4 — 2026-12-25
+
+## H1.S1.M3: el PR de integración #956 quedó contenido en #960; #960 con CI verde y mergeado
+$ gh api .../pulls/<n> --jq "#n state merged merged_at base title"  (n = 941..956)
+#941	closed	merged=true	2026-12-25T00:05:15Z	dev	L5: visuales rotos del backoffice (botón oscuro, variables C
+#942	closed	merged=true	2026-12-25T00:05:15Z	dev	L1: step-up en dos pasos en firma atada (dinero) y recuperac
+#943	closed	merged=true	2026-12-25T00:05:15Z	dev	L8 · Mapa de flujos como grafo (generador, 15 flujos, vista 
+#944	closed	merged=true	2026-12-25T00:05:15Z	dev	L3 · Cuentas de servicio: selector de candidatas + semilla
+#945	closed	merged=true	2026-12-25T00:05:15Z	dev	L7 · Servicios y SLO: estado combinado, 17 servicios y ficha
+#946	closed	merged=true	2026-12-25T00:05:15Z	dev	L2: TOTP con QR al ingresar y rotación desde Mi perfil
+#947	closed	merged=true	2026-12-25T00:05:15Z	dev	L4: correo por Gmail, URL del backoffice y observabilidad en
+#948	closed	merged=true	2026-12-25T00:05:15Z	dev	L6: despliegues, respaldos e incidentes con fuente real (aud
+#949	closed	merged=true	2026-12-25T00:05:15Z	dev	L10 · Parámetros financieros: cuatro ojos visibles (propuest
+#950	closed	merged=true	2026-12-25T00:05:15Z	dev	L9 · Tarifario: formulario «Nueva versión»
+#951	closed	merged=true	2026-12-25T00:05:15Z	dev	L12: catálogos operativos persistentes (alta, edición y baja
+#952	closed	merged=true	2026-12-25T00:05:15Z	dev	L14 · Guía de procedimientos: una sola guía en Ayuda y «Ver 
+#953	closed	merged=true	2026-12-25T00:05:15Z	dev	L13 · Reportes: permisos de lectura, consultas reparadas y e
+#954	closed	merged=true	2026-12-25T00:05:15Z	dev	L11: mensajería con estados reales, plantillas con aprobació
+#955	closed	merged=true	2026-12-25T00:05:15Z	dev	fix(backoffice): abrir el desafío de seguridad antes de pedi
+#956	closed	merged=true	2026-12-25T00:05:15Z	dev	fix(backoffice): integrar los carriles pendientes de AportaY
+
+Check-runs del HEAD de #960: ver 960-check-runs.txt (18 success, 2 skipped, 0 failure)
+
+## H1.S1.M4: tareas.json (2026-12-12-backoffice-aportaya) vs GitHub
+$ git diff origin/dev -- docs/trabajo/2026-12-12-backoffice-aportaya/tareas.json | grep "^[-+]\"carril"
+-"carril": "Esta sesión"
++"carril": "Esta sesión · código en dev (#955/#960); la prueba en TEST espera la promoción #961"
+-"carril": "L1 · PR #942 en revisión"
++"carril": "L1 · PR #942 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L1 · PR #942 en revisión"
++"carril": "L1 · PR #942 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L2 · PR #946 en revisión"
++"carril": "L2 · PR #946 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L4 · PR #947 en revisión"
++"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L3 · PR #944 en revisión"
++"carril": "L3 · PR #944 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L4 · PR #947 en revisión"
++"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L4 · PR #947 en revisión"
++"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L7 · PR #945 en revisión"
++"carril": "L7 · PR #945 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L8 · PR #943 en revisión"
++"carril": "L8 · PR #943 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L5 · PR #941 en revisión"
++"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L5 · PR #941 en revisión"
++"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L5 · PR #941 en revisión"
++"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L6 · PR #948 en revisión"
++"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L6 · PR #948 en revisión"
++"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L6 · PR #948 en revisión"
++"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L11 · PR #954 en revisión"
++"carril": "L11 · PR #954 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L12 · PR #951 en revisión"
++"carril": "L12 · PR #951 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L13 · PR #953 en revisión"
++"carril": "L13 · PR #953 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L7 · PR #945 en revisión"
++"carril": "L7 · PR #945 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L8 · PR #943 en revisión"
++"carril": "L8 · PR #943 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L9 · PR #950 en revisión"
++"carril": "L9 · PR #950 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L10 · PR #949 en revisión"
++"carril": "L10 · PR #949 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "L11 · PR #954 en revisión"
++"carril": "L11 · PR #954 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "Continuacion Codex · PR #956 · 8 unitarios y 4 integraciones PostgreSQL; despliegue pendiente"
++"carril": "Continuacion Codex · PR #956 mergeado en dev el 2026-12-25 (vía #960) · 8 unitarios y 4 integraciones PostgreSQL; despliegue a TEST pendiente (#961)"
+-"carril": "L14 · PR #952 en revisión"
++"carril": "L14 · PR #952 mergeado en dev el 2026-12-25 (vía #960)"
+-"carril": "—"
++"carril": "S3 · 2026-12-25 (cierre-backoffice H2.S1.M2, session_017i5ct6yWWjG1BLrDbnH486)"
+
+$ comprobación: cada PR citado en tareas.json está merged=true en GitHub
+#941 merged=true
+#942 merged=true
+#943 merged=true
+#944 merged=true
+#945 merged=true
+#946 merged=true
+#947 merged=true
+#948 merged=true
+#949 merged=true
+#950 merged=true
+#951 merged=true
+#952 merged=true
+#953 merged=true
+#954 merged=true
+#956 merged=true
+15/15 PR citados mergeados; filas aún "en revisión": 0
+estados: {'HECHO': 28, 'PENDIENTE': 2}

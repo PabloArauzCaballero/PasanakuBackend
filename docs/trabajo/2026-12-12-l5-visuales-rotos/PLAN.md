@@ -28,7 +28,7 @@ catálogo, entonces el botón primario se lee con contraste AA, las tarjetas tie
 fila miden lo mismo y no hay frases sueltas que arranquen con nombre de columna.
 **DoD:** `yarn typecheck`, eslint, `ng test` de lo afectado, `python3 scripts/verificar_frontend.py backoffice`,
 capturas Playwright antes/después (claro/oscuro × escritorio/móvil) inspeccionadas.
-**Estado:** A MEDIAS
+**Estado:** HECHO — S1 2026-12-25: H1.S5.M1 cerrada con el job «Frontend — Flutter y Angular (ADR-044)» del CI verde de #960 (`../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`)
 
 ### H1.S1 — Token del botón primario oscuro
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -56,7 +56,7 @@ capturas Playwright antes/después (claro/oscuro × escritorio/móvil) inspeccio
 ### H1.S5 — Gates y prueba visual
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | typecheck + eslint + ng test afectado | verdes (salvo `entrada-estricta.spec.ts`, ajeno) | comandos con salida pegada | A MEDIAS (root `yarn typecheck` sin `dart`: ENVIRONMENT; resto verde) |
+| H1.S5.M1 | typecheck + eslint + ng test afectado | verdes (salvo `entrada-estricta.spec.ts`, ajeno) | comandos con salida pegada | HECHO — S1 2026-12-25: job 153843973441 del run 49915618003 (success), con dart: `yarn lint` → Tasks 12 successful/12 · `yarn typecheck` (11 paquetes, incluye diseno-flutter y movil) → 16 successful/16 · `yarn test:front` → 16 successful/16, `entrada-estricta.spec.ts` 9 tests verdes · `yarn test:a11y` 16/16 (`../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`) · (antes) A MEDIAS por falta de `dart` local |
 | H1.S5.M2 | Capturas antes/después inspeccionadas | 3 pantallas × claro/oscuro × escritorio/móvil | script Playwright → PNG en artifact/adjunto, no en el repo | HECHO |
 
 ## Riesgos y bloqueos previstos

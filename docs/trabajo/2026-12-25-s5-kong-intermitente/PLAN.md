@@ -1,0 +1,27 @@
+# Plan — intermitente de kong H6.S1.M10 en invitacion.e2e (5.ª vuelta)
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: docs/trabajo/2026-12-11-dec11-lote20/
+- Resultado observable: las filas H1.S1.M8 (dec3-cierres) y H1.S1.M6 (dec3-correcciones-c) reflejan el triage con evidencia de las corridas posteriores al 2026-12-11.
+- Kill-test: existe una corrida de ci.yml posterior al 2026-12-11 con f5 en rojo por invitacion.e2e que no está analizada.
+
+## Alcance
+- IN: `apps/web/pruebas/e2e/invitacion.e2e.ts` y `apps/web/playwright.config.ts` (solo si la causa queda demostrada); las dos filas del plan; este plan y su reporte.
+- OUT: `servicios/`, otros e2e y otros workflows. Ningún timeout ni reintento sin causa demostrada (80.5.2/80.5.3).
+- Ambigüedades registradas: ninguna.
+
+## H1 — triage del intermitente
+**CA:** Dado el historial de CI posterior al 2026-12-11, cuando se revisa el paso f5, entonces cada rojo de invitacion.e2e queda clasificado (80.4) o se demuestra que no hubo ninguno.
+**DoD:** salidas en `evidencia/`, las dos filas actualizadas.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Revisar las corridas de ci.yml posteriores al 2026-12-11 (incluida la de #960) | cada corrida con f5 ejecutado tiene su resultado registrado | `gh api .../runs/<id>/jobs` → `evidencia/corridas-ci-post-1211.txt` | HECHO |
+| H1.S1.M2 | Intento de reproducción local con contención distinta a la de las vueltas anteriores | resultado registrado | `playwright test invitacion.e2e.ts -g "sin código" --workers=4 --repeat-each=200 --retries=0 --trace on` + suite completa → `evidencia/repro-local.txt` | HECHO |
+| H1.S1.M3 | Causa demostrada y corrección (PRODUCT_BUG/TEST_BUG) | trace de un rojo que explica el fallo | trace de `web-e2e-reporte` de un rojo | A MEDIAS |
+| H1.S1.M4 | Filas H1.S1.M8 y H1.S1.M6 actualizadas | las dos filas con las cuatro respuestas | `grep -n "2026-12-25" <dos PLAN.md>` | HECHO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| El rojo no se repite | causa sin demostrar | trace y reporte ya se suben en el CI (retain-on-failure + upload-artifact `web-e2e-reporte`) |
