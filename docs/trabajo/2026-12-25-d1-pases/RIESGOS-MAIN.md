@@ -207,3 +207,11 @@ Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cu
 ## 16. Si las alarmas y los avisos se caen a la vez (condición 207)
 
 - [ ] Si `alarmas` y `notificaciones` se detienen juntas, el vigía del servidor las levanta y lo anota, pero no le llega a ninguna persona (E6). Antes de producción, una persona de guardia se entera por un canal que no dependa de esos dos servicios ni del mismo servidor, y se prueba apagándolos.
+
+## 17. El método del IVA (#1139)
+
+Antes de desplegar, mirar `catalogo.impuesto`. Si quedaron dos versiones **distintas** del mismo impuesto con fechas que se pisan, el despliegue se frena a propósito (R-TAR-26): Contabilidad decide cuál vale. Las repetidas iguales se cierran solas (E1; lo comprobó R1).
+
+## 18. Confirmaciones con código
+
+`CUOTA_EXIGIR_SEGUNDO_FACTOR` y `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` van en `true`. En producción, con `false` el servicio no arranca.

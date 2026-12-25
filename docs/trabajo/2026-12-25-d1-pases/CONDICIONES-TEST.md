@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:53 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 21:38 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 46 |
-| 2. Aprobada, esperando CI y fusión | 19 |
-| 3. Todavía sin aprobar | 49: 41 en revisión, 1 en trabajo y 7 esperando al usuario |
+| 1. Ya fusionada en `dev` | 58 |
+| 2. Aprobada, esperando CI y fusión | 11 |
+| 3. Todavía sin aprobar | 50: 43 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **125** |
+| **Total** | **130** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -25,6 +25,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **10** · #991 antes que #976; sin tarifas cargadas (#1034 y #1036)
 - **11** · `CONTACTO_LLAVES` y tópicos (#1070; falta cargar la llave en el servidor)
 - **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
+- **16** · Convivencia de #977 apagada (#1033, R5 y R2; va en #1162)
 - **17** · Fondo de garantía: reverso antes que recargo (#1002)
 - **20** · Datos personales de la semilla (#994)
 - **29** · Un mes cerrado no acepta asientos (#1075)
@@ -32,10 +33,12 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **33** · Recuperar la clave sin haber ingresado (#1080)
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052; en TEST rige con la app de E2 `-h4`)
+- **42** · La devolución a quien deja un grupo se paga de verdad (#1159)
 - **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
 - **44** · Una cuenta suspendida puede pagar sus cuotas (#1045)
 - **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
+- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (#1159)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
@@ -44,12 +47,15 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
+- **79** · Una transferencia no acepta decir que paga una cuota (#1057)
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro (#1097)
+- **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
 - **90** · Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más (#1063)
 - **91** · El portal muestra la cuenta para retirar (#1063)
 - **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
 - **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
 - **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
+- **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
 - **109** · El chat en vivo funciona con el rol real de la base (#1084)
 - **110** · Un aviso de pago rechazado no acredita (#1090)
 - **113** · Los topes de gasto de los anuncios se cumplen (#998)
@@ -59,32 +65,30 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque (#1102)
 - **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116, dentro de #1152)
 - **145** · El simulador de costos de `/tarifas`, en la web pública, muestra el costo real (#1122)
+- **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (#1159)
 - **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (#1114)
 - **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1143)
+- **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
+- **172** · Una cuota no figura pagada si su plata ya volvió (#1159)
+- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (#1161, R5)
+- **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (#1157, R3)
 - **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
 - **136** · Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro (#1120)
 - **152** · Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) (#1113)
+- **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
 
 ## 2. Aprobada, esperando CI y fusión
 
 - **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
-- **16** · Convivencia de #977 apagada (#1033, R5 y R2; va en #1162)
 - **18** · Sellado de grupos nuevos (#995; choca con `dev`)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **34** · Datos del registro validados en el servidor (#1098; choca con `dev`)
 - **36** · Alarma por operación sin asiento (#979 y #1026; choca con `dev`)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042; choca con `dev`)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (#1026; choca con `dev`)
-- **79** · Una transferencia no acepta decir que paga una cuota (#1057; choca con `dev`)
-- **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057; choca con `dev`)
 - **100** · La cotización del Banco Central avisa antes de vencer (#1092; choca con `dev`)
-- **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081; choca con `dev`)
 - **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109)
-- **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
-- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (#1161, R5)
-- **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (#1157, R3)
 - **161** · Los esquemas de eventos coinciden con lo publicado y el CI lo controla (#1147)
-- **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
 - **174** · Cada control que decide si algo pasa da rojo con una falla puesta a propósito (#1142)
 
 ## 3. Todavía sin aprobar
@@ -96,13 +100,11 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **28** · La comisión devengada entra al mayor (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
-- **42** · La devolución a quien deja un grupo se paga de verdad (#1159)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
-- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (#1159)
 - **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h32`, sin PR)
-- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (sin rama encontrada; E10)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (E10, sin subir, con la 209; la revisa R4)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7 (b9f1ae2f5), la revisa R4; puede pasar después si entra la 185)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
@@ -117,25 +119,28 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, la revisa R7)
 - **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
 - **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h16`: R3 aprobó 453405875; por mensaje de la orquestadora, falta escrito)
-- **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (#1159)
 - **158** · Identidad tiene topes de correo propios (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
-- **172** · Una cuota no figura pagada si su plata ya volvió (#1159)
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, falta que R2 confirme 3819c3f29)
-- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 y #1151; faltan E2 `-h4`, E3 y E4)
+- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 en `dev` y #1169; falta la app de E2 `-h4`)
 - **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153, conforme de R4; #1138, falta que R4 confirme; #1138 puede pasar después si entra #1153)
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1141 y #1164, falta que R3 confirme)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170, la revisa R7)
 - **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
-- **201** · Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR (E15, en curso; la revisan R1 y R7. Si no llega, la guía trae la restricción)
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
 - **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
 - **206** · Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 (el freno ya está en la guía; para encenderlos faltan E1 `-h38` y el portal de E3)
+- **209** · El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales (E10, sin subir (48fd83f73), con la 58; la revisa R4)
+- **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (T1, en curso; la revisa R4)
+- **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16; revisan R6 y R4)
+- **215** · La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos (E8 y V1; revisa R2)
+- **216** · Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas (E7; revisan R4 y R2)
+- **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
+- **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
-- **38** · El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva (E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco)
 - **63** · La persona puede leer sus avisos dentro de la app (E8 `-h5`)
 - **65** · Registrar o cambiar la cuenta destino de una persona pide código (E2 `-h7`; el servidor es #1073, aprobado)
 - **111** · Las fotos se guardan sin metadatos (E9, rama de fotos sin subir; el commit va a cambiar)

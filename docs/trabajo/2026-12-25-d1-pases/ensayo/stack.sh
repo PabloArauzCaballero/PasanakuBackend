@@ -48,7 +48,7 @@ SALDO_MAXIMO_BILLETERA_USD=0.01
 V
 }
 infra() { docker compose -p aportaya-d3-infra --env-file "$ENVF" -f "$NUEVO/despliegue/ensayos/arranque/infra.yml" "$@"; }
-app() { local a=$1; shift; (cd "$a" && docker compose -p aportaya-d3 --env-file "$ENVF" -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml "$@"); }
+app() { local a=$1; shift; (cd "$a" && docker compose -p aportaya-d3 --env-file "$ENVF" -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml $(grep -q IDENTIDAD_INGRESOS_A_LA_VEZ docker-compose.coolify.yml && echo "-f $AQUI/identidad.override.yml") "$@"); }
 clave() { grep "^$1=" "$ENVF" | cut -d= -f2-; }
 pg() { docker exec -i -e PGUSER=pasanaku -e PGPASSWORD="$(clave BD_CLAVE_ADMIN)" aportaya-d3-infra-postgres-1 "$@"; }
 usar() { local s; for s in esquema kong $SERVICIOS; do docker tag "aportaya/$s:$1" "aportaya/$s:test"; done; }
@@ -58,7 +58,13 @@ arrancar() { # arbol: levanta en las olas del compose y mide hasta tener los 17 
   app "$1" up -d --remove-orphans > "$SAL/up-$(basename "$1").log" 2>&1 || { marca "compose up devolvio error: $(tail -1 "$SAL/up-$(basename "$1").log")"; return 1; }
   while [ "$(sanos | wc -l)" -lt 18 ]; do t=$(( $(date +%s) - t0 )); [ $t -gt 540 ] && { marca "NO llegaron a sanos en ${t}s"; break; }; sleep 3; done
   marca "   sanos: $(sanos | wc -l) de 18 en $(( $(date +%s) - t0 ))s"
+  local v=''; for _ in $(seq 60); do v=$(gateway_ve "$(docker ps --filter label=com.docker.compose.project=aportaya-d3 --filter label=com.docker.compose.service=gateway --format '{{.Names}}' | head -1)"); [ "$(tail -1 <<<"$v")" = SEGUIR ] && break; sleep 5; done
+  marca "   el gateway ve a todos: $(tail -1 <<<"$v") a los $(( $(date +%s) - t0 ))s"
 }
+# La misma comprobacion de la guia: sanos no alcanza, el gateway tarda en encontrar a uno recreado (lo vio T1).
+source <(sed -n '/^gateway_ve() {/,/^}/p' "$AQUI/../GUIA-DEL-PASE.md")
+# Las cuentas de servicio que exige el compose del arbol que se levanta.
+cuentas() { grep -q "^CON_CUENTA_DE_SERVICIO=" "$1/despliegue/ensayos/arranque/lib.sh" || return 0; source <(sed -n '/^CON_CUENTA_DE_SERVICIO=/,/^}/p' "$1/despliegue/ensayos/arranque/lib.sh"); completar_entorno "$ENVF"; }
 ejercitar() { D3_DIR=$D3_DIR "$PY" "$AQUI/ejercicio.py" "$1" "$2" 2>&1 | tee "$SAL/ejercicio-$2.txt"; }
 estado() { app "$1" ps -a --format '{{.Service}} {{.Image}} {{.Status}}' | sort > "$SAL/estado-$2.txt"; docker ps -aq --filter label=com.docker.compose.project=aportaya-d3 | xargs -r docker inspect -f '{{.Name}} reinicios={{.RestartCount}} oom={{.State.OOMKilled}}' | grep -vE 'reinicios=0 oom=false' | tee "$SAL/reinicios-$2.txt"; }
 
@@ -66,13 +72,13 @@ entorno
 for paso in "$@"; do case $paso in
 infra) marca "infraestructura"; infra up -d 2>&1 | tail -1; infra up -d --wait postgres pgbouncer redis kafka 2>&1 | tail -1
   bash "$NUEVO/despliegue/host/crear-topicos.sh" aportaya-d3-infra-kafka-1 2>&1 | tail -2 ;;
-viejo) marca "A. codigo y esquema viejos, con datos"; usar viejo; app "$VIEJO" up --no-deps esquema 2>&1 | tail -2
+viejo) marca "A. codigo y esquema viejos, con datos"; usar viejo; cuentas "$VIEJO"; app "$VIEJO" up --no-deps esquema 2>&1 | tail -2
   docker exec aportaya-d3-infra-postgres-1 rm -rf /sql-viejo; docker cp "$VIEJO/sql" aportaya-d3-infra-postgres-1:/sql-viejo >/dev/null
   pg psql -qd pasanaku -c "ALTER DATABASE pasanaku SET app.entorno='dev'"
   pg sh -c 'cd /sql-viejo && psql -v ON_ERROR_STOP=1 -qd pasanaku -f 61_dev/sembrar_dev.sql' > "$SAL/semillas.log" 2>&1 || marca "semillas de desarrollo: error"
   pg psql -qd pasanaku -c "ALTER DATABASE pasanaku RESET app.entorno"
   arrancar "$VIEJO"; estado "$VIEJO" viejo; ejercitar "$VIEJO" viejo ;;
-pase) INI=$(date +%s); marca "B. PASE. Se cierra la entrada (gateway abajo): empieza el corte"
+pase) cuentas "$NUEVO"; INI=$(date +%s); marca "B. PASE. Se cierra la entrada (gateway abajo): empieza el corte"
   docker stop aportaya-d3-gateway-1 >/dev/null
   t=$(date +%s%N); pg pg_dump -Fc -d pasanaku -f /tmp/pase.dump; marca "   respaldo: $(( ($(date +%s%N)-t)/1000000 )) ms, $(pg stat -c %s /tmp/pase.dump) bytes"
   usar nuevo; t=$(date +%s); app "$NUEVO" up --no-deps esquema > "$SAL/esquema-pase.log" 2>&1; marca "   trabajo de esquema: $(( $(date +%s)-t ))s; $(grep -c 'esquema: listo' "$SAL/esquema-pase.log") listo"

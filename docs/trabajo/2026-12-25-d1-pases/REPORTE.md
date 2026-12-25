@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 186 de las 212 condiciones siguen abiertas.
+> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 196 de las 222 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -76,6 +76,14 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 ### Subir y bajar el nivel de registro del gateway
 
 `nivel_gateway`, de la guía, con la imagen real de Kong y un doble de identidad: a `error` escribe las fallas, a `crit` no; la ficha sigue valiendo en los dos cambios, también con identidad caída; sin claves se niega y no cambia nada. El camino previsto por Kong (`/debug/node/log-level`) no sirve sin base de datos: lo rechaza. No se probó en el servidor.
+
+### Ensayo con todos los servicios, `dev` 7dffa87c8, corrido por T1
+
+La primera ida **falló** por dos errores de mis guiones, no del producto: `identidad` con menos memoria que en el despliegue real, y `aportes` sin su cuenta. Con esos dos arreglos, 18 de 18 sanos en 65 segundos, y la vuelta atrás completa en 117. Los pasé a `ensayo/stack.sh` y todavía no se volvieron a correr desde ahí. También mostró que, con todo sano, el gateway tarda hasta un minuto en encontrar a un servicio recreado: la guía ahora lo espera con `gateway_ve`, probada con el Kong real y servicios simulados (todos caídos, todos arriba, uno que falta y uno que vuelve en 60 segundos). Salida en `evidencia/ensayo-pase-7dffa87c8-t1.txt`.
+
+### `test` cambió a las 21:28 UTC
+
+#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones; falta ensayar los datos desde esa versión.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

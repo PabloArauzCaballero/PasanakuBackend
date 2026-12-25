@@ -1,0 +1,28 @@
+Lo corrio T1 en su contenedor (15 GB de memoria, 4 nucleos) con ensayo/todo.sh; salida copiada de sus mensajes. Datos sinteticos.
+test e0e600dbc -> dev 7dffa87c8
+
+IDA
+[19:58:42]    sanos: 18 de 18 en 97s   (codigo viejo)
+[19:58:45] B. PASE. Se cierra la entrada
+[19:58:56]    respaldo: 466 ms, 4979361 bytes
+[19:59:13]    trabajo de esquema: 17s; 1 listo
+[19:59:18]    servicios viejos detenidos: 5s
+[19:59:40] compose up devolvio error: dependency failed to start: container aportaya-d3-identidad-1 is unhealthy
+Dos causas, las dos del ENSAYO: identidad con 512 MB (el compose real le da 1024) y aportes sin su cuenta de servicio.
+Con los dos arreglos en su copia: 18 sanos de 18 en 65 s.
+
+OTRAS
+cuentas de servicio con el guion del repo: 13 creadas; segunda corrida, 0
+alta.py: operaciones mal: 0 · interruptores.py: corridas: 136  mal: 0
+
+VUELTA ATRAS (7dffa87c8 -> e0e600dbc)
+[20:33:05] C. VUELTA ATRAS: respaldo restaurado y codigo viejo
+[20:33:35]    todo detenido
+[20:33:39]    respaldo restaurado: 4s
+[20:33:45]    nombres cambiados y PgBouncer arriba
+[20:35:02]    sanos: 18 de 18 en 77s
+[20:35:02]    CORTE TOTAL de la vuelta atras: 117s
+Enseguida: 2 operaciones con HTTP 503 AP-BOR-02 (el gateway todavia no encontraba a esos servicios).
+Unos minutos despues, sin tocar nada: operaciones mal: 0; mayor: suma global 0.00; transacciones descuadradas 0
+
+PENDIENTE: ingresos.py y los frenos de las condiciones 204 y 206.

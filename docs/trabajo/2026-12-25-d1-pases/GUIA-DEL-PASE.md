@@ -3,7 +3,7 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- `test` ya recibió #1001 y #1132 el 25/12, y está en `e0e600dbc`. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+- `test` recibió #1001 y #1132 el 25/12, y a las 21:28 UTC también #1167, el tramo 1 (`fc3963287`). **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
   guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
@@ -98,18 +98,19 @@ Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la
 2. Detener la web pública (`aportaya-web`) hasta terminar.
 3. Si no alcanza, **no empezar** y avisar: hace falta más memoria en el servidor. No bajar el tope de ningún servicio que mueve dinero.
 
-**Qué versión corre hoy TEST.** Puede ser la de antes de #1001, la de #1001 o la de #1132. Hay que anotarla, porque es a la que se vuelve si algo falla:
+**Qué versión corre hoy TEST.** Puede ser la de antes de #1001, la de #1001, la de #1132 o la del tramo 1 (#1167). Hay que anotarla, porque es a la que se vuelve si algo falla:
 
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
-sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con este pase: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
+sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con el tramo 1: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)||', base con este pase: '||(to_regclass('nucleo_financiero.devolucion_de_movimiento') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
 ```
 
 | Sale | Qué es | Qué hacer |
 |---|---|---|
-| `5b391ffd8` y las dos en `false` | Antes de #1001 | **Desplegar primero #1001**, con su guía. En esta versión no existe el rol de servicio de `aportes`, así que su cuenta no se puede crear antes del pase, y sin ella nadie podría pagar una cuota |
-| `e74ddb1b6`, y `true` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
-| `e0e600dbc`, y `true` / `false` | #1001 y #1132 desplegados | Seguir |
+| `5b391ffd8` y las tres en `false` | Antes de #1001 | **Desplegar primero #1001**, con su guía. En esta versión no existe el rol de servicio de `aportes`, así que su cuenta no se puede crear antes del pase, y sin ella nadie podría pagar una cuota |
+| `e74ddb1b6`, y `true` / `false` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
+| `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
+| `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Que #1001 esté desplegado de verdad.** Solo lee:
@@ -733,11 +734,11 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
 
-**Control de listas, si el pase trae #977.** Lo decidió el usuario: TEST usa listas simuladas, con cartel. Sin esto no se aprueba ningún negocio. Las dos variables hacen falta: la primera la lee #977 y la segunda, la
-rama de E7, que también trae el cartel.
+**Control de listas** (condición 216). Lo decidió el usuario: TEST usa listas simuladas, con cartel a la vista. `CRIBADO_LISTAS_SIMULADAS=true` se carga **solo si el pase trae la 216**, que es la que muestra el cartel; `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_DOBLE_REGISTROS` no se cargan. En producción, nunca. Cambiar `NUMERO`:
 
 ```bash
-for v in CRIBADO_DOBLE_DISPONIBLE CRIBADO_LISTAS_SIMULADAS; do grep -qx "$v=true" respaldos/valores-de-test.txt && echo "bien $v" || echo "PARAR: cargar $v=true en Coolify y repetir el paso 1-D"; done
+git -C repo fetch -q origin refs/pull/NUMERO/head
+if git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then grep -qx 'CRIBADO_LISTAS_SIMULADAS=true' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargarla en true"; else echo "sin la 216: no cargar nada; ningun negocio se aprueba"; fi
 ```
 
 **Personas restringidas sin aviso, para Cobranzas, si el pase trae #1065.** Antes del pase la tabla de avisos puede no existir, así que se cuenta después (paso 7). Avisarle a Cobranzas: desde esta versión nadie queda restringido
@@ -924,7 +925,7 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
 
 ```bash
-git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = e0e600dbc0202b9d8e027f161ffa7d8e0de669b2 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = fc396328709de88ac1f16b0eaf630baa60f8c0d8 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1064,7 +1065,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
@@ -1180,9 +1181,29 @@ docker logs "$(docker ps --format '{{.Names}}' | grep '^grupos-' | head -1)" 2>&
 
 Tiene que decir `listo en el intento`. Si dice `sin completar`, no frena, pero o la credencial de `grupos` o `transparencia` no están respondiendo: mirar el freno 2.
 
-### Cuatro frenos, antes de avisar que TEST volvió
+### Que el gateway encuentre a todos
 
-El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los cuatro.
+Un servicio sano no alcanza: el gateway tarda hasta un minuto en encontrar a uno recreado, y mientras tanto contesta `503` (`AP-BOR-02`). Un pase bueno parecería malo. **Antes de los frenos:**
+
+```bash
+gateway_ve() {
+  docker exec "$1" bash -c '
+    mal=0 n=0
+    for u in $(grep -oE "[a-z-]+\.upstream" /opt/aportaya/kong.yml | sort -u); do
+      exec 3<>/dev/tcp/127.0.0.1/8001; printf "GET /upstreams/%s/health?balancer_health=1 HTTP/1.0\r\nHost: localhost\r\n\r\n" "$u" >&3
+      n=$((n+1)); tail -n 1 <&3 | grep -qE "\"health\":\"HEALTHY\"" || { echo "no lo ve: ${u%.upstream}"; mal=1; }; exec 3>&-
+    done; [ "$n" -ge 17 ] && [ $mal = 0 ] && echo SEGUIR || echo ESPERAR'
+}
+for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"); [ "$(tail -1 <<<"$V")" = SEGUIR ] && break; sleep 10; done; echo "$V"
+```
+
+Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién no encuentra: mirar ese servicio.
+
+**Crear un grupo de prueba**, con una persona de prueba, antes de abrir. Si falla, los circuitos de `grupos` pueden haber quedado abiertos mientras arrancaban los demás (R4, #1165): cargar `GRUPOS_PRECALENTAMIENTO_HABILITADO=false`, redesplegar `grupos` y repetir.
+
+### Seis frenos, antes de avisar que TEST volvió
+
+El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los seis.
 
 **1 · Ningún canal sin crear.** La misma comparación del paso 5-B, ahora con todo arriba:
 
@@ -1203,7 +1224,7 @@ sin_publicar | tee respaldos/eventos-despues-1.txt; sleep 300; sin_publicar > re
 
 Con `PARAR`, repetir una vez. Si el mismo servicio no baja, seguir `docs/operacion/alarmas/ALR-03-cola-detenida.md`. **Nunca marcar eventos como publicados a mano.** Antes de cerrar el pase tienen que estar todos en `0`.
 
-**Cuando el 3 dé `SEGUIR`, mirar lo que quedó sin asentar** (no es un freno): `atrasados | tee respaldos/asientos-atrasados-despues.txt`. Con `(0 rows)`, no hay nada que hacer. Si quedan filas, esperar diez minutos y repetir. Las que sigan se resuelven **otro día**, con el visto de Contabilidad, siguiendo `docs/operacion/asentar-atrasados.md` (#1172, de T1). Puede contar de más algún hecho ya asentado; reenviarlo no lo duplica. **Nunca cargarlos a mano:** quedarían dos veces.
+**Cuando el 3 dé `SEGUIR`, mirar lo que quedó sin asentar** (no es un freno): `atrasados | tee respaldos/asientos-atrasados-despues.txt`. Con `(0 rows)`, no hay nada que hacer. Si quedan filas, esperar diez minutos y repetir. Las que sigan se resuelven **otro día**, con el visto de Contabilidad, con la herramienta de #1172 (T1), que **no va en este pase**: acá solo se anotan. Puede contar de más algún hecho ya asentado; reenviarlo no lo duplica. **Nunca cargarlos a mano:** quedarían dos veces.
 
 **4 · Los retiros de negocios, apagados** (condición 206). No alcanza con el valor por omisión: se mira el servicio ya levantado, lo que recibió y lo que leyó. Con la función `apagados` del paso 1-D:
 
@@ -1213,6 +1234,22 @@ c=$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | head -1); [ -
 ```
 
 Tiene que decir `SEGUIR` dos veces. Después, en el portal del proveedor, con quien administra un negocio de prueba: el menú no muestra «Retirar», y al abrir a mano la dirección `/retirar` no se puede cargar un importe. Si aparece un aviso, dice «Los retiros todavía no están habilitados». El servidor rechaza el pedido directo con `AP-CU149-01`; ese intento se hace en el ensayo final. **No se encienden sin el visto de R7**, aunque sus arreglos ya estén en `dev`.
+
+**5 · El teléfono de un integrante no se comparte** (condiciones 210 y 211). `CONTACTO_EN_GRUPO_HABILITADO` no se carga:
+
+```bash
+c=$(docker ps --format '{{.Names}}' | grep '^identidad-' | head -1); v=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^CONTACTO_EN_GRUPO_HABILITADO=//p'); [ -n "$c" ] && [ "${v:-false}" = false ] && echo SEGUIR || echo PARAR
+```
+
+En la app, el detalle de un integrante muestra su reputación, y no su teléfono.
+
+**6 · Ninguna entrega apartada** (E15). Si las dos versiones de `nucleo-financiero` se cruzan unos segundos, una entrega adelantada puede quedar en la cola de error:
+
+```bash
+sin_reprocesar aportaya.entregas.desembolso_acreditado
+```
+
+Tiene que dar `0`. Si no: `reprocesar nucleo-financiero aportaya.entregas.desembolso_acreditado; sleep 15`, y repetir. No la asienta dos veces.
 
 ### Las alarmas andan
 
@@ -1232,6 +1269,8 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 3. **El correo**, recién con la campana comprobada y si ya está `POST /identidad/avisos/superusuarios` (E13, con la corrida 6): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
+
+**Apelaciones** (condición 214), si el pase la trae: para probarla en TEST hacen falta **dos oficiales de Cumplimiento distintos**, porque quien rechazó el descargo no puede resolver la apelación.
 
 **Avisar a todo el personal, apenas se reabre:** cerrar sesión en el backoffice y volver a entrar. Quien siga con la sesión de antes va a ver rechazos
 en algunas pantallas hasta que se renueve sola, hasta 14 minutos. No es una falla del pase.
@@ -1377,6 +1416,17 @@ for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{
 ```
 
 Si dice `PARAR`, poner las cuatro en `true` en Coolify, redesplegar y repetir.
+
+Las cuatro van en `true` **desde la instalación**, no después: TEST no se abre hasta que esté publicada la app del mismo commit. Lo comprueba quien opera el pase, antes de avisar que TEST volvió, con dos personas de prueba y la app nueva. **Cada una dos veces: sin código se rechaza, con código sale.**
+
+| Operación | Sin código | Con código |
+|---|---|---|
+| Pagar una cuota con saldo | La cuota sigue pendiente y el saldo no cambia | La cuota queda pagada |
+| Transferir | No sale plata | Llega, y se ve a quién |
+| Comprar en el mercado | No se aparta plata | Queda la compra |
+| Registrar la cuenta donde se cobra | No queda registrada | Queda, con su espera |
+
+Con una sola que no cumpla, **PARAR**: cerrar la entrada y avisar.
 
 **Reemplazo, disolución y traspaso, apagados** (condición 185; freno, antes de avisar que TEST volvió):
 
@@ -1665,7 +1715,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   - **159**, elegir a la persona de la lista al transferir (#1138): solo si el pase trae #1153, que rechaza un nombre repetido.
   - **8**, el libro de asientos en el backoffice (#1076): solo si esa pantalla no entra en el pase.
   - **197**, el aviso de un reembolso cerrado por reversa: sin requisito.
-- **Reversar una cuota pagada por QR** (condición 201): si el pase no trae la 201, en TEST **nadie reversa cuotas pagadas por QR** hasta tenerla. Avisarles antes de abrir a quienes pueden pedir o autorizar un reverso.
+- **Reversar una cuota pagada por QR** (condiciones 38 y 201): apagado en TEST y en producción. Decidido el 25/12: esa plata vuelve al **saldo** de la persona; el código entra después de TEST. Si el pase trae #1174, probarlo una vez: el servidor lo rechaza con `AP-CU14-13`. Si no lo trae, en TEST **nadie reversa cuotas pagadas por QR**, y se les avisa antes de abrir a quienes pueden pedir o autorizar un reverso.
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
 - **Código de retiro de un negocio atado al importe y al destino** (condición 108, #1113): `SOCIOS_RETIRO_EXIGIR_LIGADO=false` hasta que esté desplegado el portal nuevo de E9; ese día pasa a `true`.
 

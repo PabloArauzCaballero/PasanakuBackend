@@ -1,0 +1,10 @@
+# Con turnos de ingreso (#1143), identidad no arranca con los 512 MB del ensayo: se le da lo que tiene el compose real.
+services:
+  identidad:
+    mem_limit: 1024m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx460m"
+    deploy:
+      resources:
+        limits:
+          memory: 1024m
