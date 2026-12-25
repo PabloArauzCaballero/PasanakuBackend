@@ -86,6 +86,7 @@ public class IndicadorRepositorio {
                 .where(DSL.field("k.periodo").eq(periodo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
                 .orderBy(
                         DSL.field("k.codigo").asc(),
                         UNIDAD.asc(),
@@ -144,6 +145,7 @@ public class IndicadorRepositorio {
                 .where(DSL.field("k.codigo").eq(codigo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
                 .and(UNIDAD.eq(unidad))
                 .and(periodo.lessThan(hastaPeriodo))
                 .and(DSL.length(periodo).eq(hastaPeriodo.length()))
@@ -206,10 +208,16 @@ public class IndicadorRepositorio {
     }
 
     /** Lo ultimo guardado de un periodo GLOBAL, con esa definicion y esa unidad. */
-    public record Guardado(BigDecimal valor, long casos, int cantidadCorrecciones) {}
+    public record Guardado(
+            BigDecimal valor, long casos, int cantidadCorrecciones, OffsetDateTime calculadoEn, boolean retirado) {}
 
     public Optional<Guardado> ultimoGuardado(DSLContext dsl, Calculado c) {
-        return dsl.select(DSL.field("k.valor", BigDecimal.class), DSL.field("k.casos", Integer.class), CORRECCIONES)
+        return dsl.select(
+                        DSL.field("k.valor", BigDecimal.class),
+                        DSL.field("k.casos", Integer.class),
+                        CORRECCIONES,
+                        DSL.field("k.calculado_en", OffsetDateTime.class),
+                        DSL.field(IndicadorSinValorRepositorio.RETIRADO))
                 .from(DSL.table(TABLA).as("k"))
                 .where(DSL.field("k.definicion_indicador_id", UUID.class).eq(c.definicionId()))
                 .and(DSL.field("k.codigo", String.class).eq(c.codigo()))
@@ -218,7 +226,8 @@ public class IndicadorRepositorio {
                 .and(UNIDAD.eq(c.unidad()))
                 .orderBy(CORRECCIONES.desc())
                 .limit(1)
-                .fetchOptional(f -> new Guardado(f.value1(), f.value2() == null ? 0 : f.value2(), f.value3()));
+                .fetchOptional(f -> new Guardado(
+                        f.value1(), f.value2() == null ? 0 : f.value2(), f.value3(), f.value4(), f.value5()));
     }
 
     /**

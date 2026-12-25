@@ -1694,6 +1694,11 @@ components:
         motivo:
           type: string
           enum: [SIN_DATOS, MUESTRA_INSUFICIENTE, NO_IMPLEMENTADO, FUENTE_NO_CONFIGURADA, SIN_HISTORIA]
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si antes se habia publicado un valor de ese periodo: sus operaciones
+            se reversaron.
         calculadoEn: { type: string, format: date-time }
     Indicador:
       type: object

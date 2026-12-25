@@ -20,6 +20,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         var r = new ConsumerRecord<>("aportaya.nucleo_financiero.indicador_calculado", 0, 0L, "clave", cuerpo);
         r.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        r.headers().add("occurred_at", "2026-12-01T06:15:00Z".getBytes(StandardCharsets.UTF_8));
         return r;
     }
 
@@ -38,6 +39,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.periodo()).isEqualTo("2026-09");
         assertThat(e.casos()).isEqualTo(6);
         assertThat(e.provisorio()).isFalse();
+        assertThat(e.calculadoEn()).isEqualTo("2026-12-01T06:15:00Z");
     }
 
     @Test
@@ -85,9 +87,11 @@ class ConsumidorDeIndicadoresKafkaTest {
 
         var e = ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo));
 
-        assertThat(e.codigo()).isEqualTo("SALDO_CARGADO");
-        assertThat(e.periodo()).isEqualTo("2026-10-15");
-        assertThat(e.motivo()).isEqualTo("SIN_DATOS");
+        assertThat(e.hueco().codigo()).isEqualTo("SALDO_CARGADO");
+        assertThat(e.hueco().periodo()).isEqualTo("2026-10-15");
+        assertThat(e.hueco().motivo()).isEqualTo("SIN_DATOS");
+        assertThat(e.hueco().unidad()).isEqualTo("BOB");
+        assertThat(e.hueco().reconstruible()).isTrue();
         assertThatThrownBy(() ->
                         ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo.replace("SIN_DATOS", "PORQUE_SI"))))
                 .isInstanceOf(IllegalArgumentException.class);

@@ -328,7 +328,9 @@ package "Reportes y Explotacion" {
     - id: UUID
     - codigo: String
     - periodo: String
+    - unidad: String
     - motivo: MotivoSinValor
+    - reconstruible: Boolean
     - calculadoEn: DateTime
   }
 
@@ -785,16 +787,22 @@ end note
 entity "indicador_sin_valor" as kpisinvalor {
   * id : UUID <<PK>>
   --
-  codigo : VARCHAR(40) <<UQ+periodo>>
+  codigo : VARCHAR(40) <<UQ+periodo+unidad>>
   periodo : VARCHAR(10)
+  unidad : VARCHAR(15) <<NULL>>
   motivo : VARCHAR(25) <<CK>>
+  reconstruible : BOOLEAN
   calculado_en : TIMESTAMPTZ
 }
 
 note bottom of kpisinvalor
   Un hueco con su explicacion. `indicador_kpi` no admite un valor nulo, y un cero
-  diria que se midio y dio nada. Si despues llega el valor, manda el valor: por eso
-  esta tabla se actualiza y la otra no.
+  diria que se midio y dio nada. Manda lo calculado mas tarde: si despues llega el valor,
+  manda el valor; si se reversaron todas las operaciones de un dia ya publicado, el hueco
+  retira el importe (`reconstruible`), sin borrar la fila. Por eso esta tabla se actualiza
+  y la otra no.
+
+  `unidad` es la moneda cuando el hueco es de una sola; vacia vale para todas.
 end note
 
 entity "umbral_operativo" as umbral {

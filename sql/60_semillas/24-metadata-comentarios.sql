@@ -2828,7 +2828,9 @@ COMMENT ON TABLE auditoria.indicador_sin_valor IS '[NEGOCIO] Los períodos en qu
 COMMENT ON COLUMN auditoria.indicador_sin_valor.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN auditoria.indicador_sin_valor.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN auditoria.indicador_sin_valor.periodo IS '[NEGOCIO] Atributo que representa periodo en el modelo de `indicador_sin_valor`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.unidad IS '[NEGOCIO] Atributo que representa unidad en el modelo de `indicador_sin_valor`. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN auditoria.indicador_sin_valor.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.reconstruible IS '[NEGOCIO] Atributo que representa reconstruible en el modelo de `indicador_sin_valor`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_sin_valor.calculado_en IS '[NEGOCIO] Marca temporal o fecha de calculado en `indicador_sin_valor`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE catalogo.umbral_operativo IS '[NEGOCIO] Cuánto puede mover un usuario según su nivel de KYC.. Implementa el principio de **KYC escalonado**, que es lo que permite tener a la vez baja fricción y cumplimiento:
 

@@ -1063,7 +1063,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Para qué sirve.** Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
 
-**Por qué existe.** `indicador_kpi` no admite un valor nulo. Si más tarde llega el valor, manda el valor: por eso esta tabla se actualiza y la otra solo agrega.
+**Por qué existe.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
@@ -1072,7 +1072,9 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
 | `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `indicador_sin_valor`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `indicador_sin_valor`. | VARCHAR(15), opcional. | NINGUNA |
 | `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `reconstruible` | BOOLEAN | Atributo que representa reconstruible en el modelo de `indicador_sin_valor`. | BOOLEAN, obligatoria. | NINGUNA |
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_sin_valor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `politica_retencion`

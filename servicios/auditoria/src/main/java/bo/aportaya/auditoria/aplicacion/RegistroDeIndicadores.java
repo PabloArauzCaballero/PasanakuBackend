@@ -3,9 +3,9 @@ package bo.aportaya.auditoria.aplicacion;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio.Calculado;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.math.BigDecimal;
@@ -13,7 +13,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,23 +57,21 @@ public class RegistroDeIndicadores {
             String periodo,
             long casos,
             boolean provisorio,
-            boolean reconstruible) {}
+            boolean reconstruible,
+            OffsetDateTime calculadoEn) {}
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
-    public record IndicadorSinValor(UUID eventoId, UUID correlationId, String codigo, String periodo, String motivo) {}
+    public record IndicadorSinValor(UUID eventoId, UUID correlationId, Hueco hueco) {}
 
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
-    private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
-    public RegistroDeIndicadores(
-            Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos, Reloj reloj) {
+    public RegistroDeIndicadores(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
-        this.reloj = reloj;
     }
 
     @Transactional
@@ -99,12 +96,18 @@ public class RegistroDeIndicadores {
                     e.periodo(),
                     e.casos(),
                     e.provisorio(),
-                    reloj.ahora().atOffset(ZoneOffset.UTC));
+                    e.calculadoEn());
             var guardado = indicadores.ultimoGuardado(dsl, calculado);
             if (guardado.isEmpty()) {
                 return indicadores.guardar(dsl, calculado, 0) ? Resultado.GUARDADO : Resultado.YA_ESTABA;
             }
-            boolean igual = guardado.get().valor().compareTo(e.valor().setScale(ESCALA, RoundingMode.HALF_UP)) == 0
+            if (guardado.get().calculadoEn().isAfter(e.calculadoEn())) {
+                // Llego tarde: lo que hay se calculo despues.
+                return Resultado.YA_ESTABA;
+            }
+            // El importe de un dia que se habia retirado vuelve como correccion aunque sea el mismo.
+            boolean igual = !guardado.get().retirado()
+                    && guardado.get().valor().compareTo(e.valor().setScale(ESCALA, RoundingMode.HALF_UP)) == 0
                     && guardado.get().casos() == e.casos();
             if (igual || !e.reconstruible()) {
                 return Resultado.YA_ESTABA;
@@ -121,8 +124,7 @@ public class RegistroDeIndicadores {
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         datos.conContexto(ctx, dsl -> {
             if (consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
-                huecos.guardar(
-                        dsl, e.codigo(), e.periodo(), e.motivo(), reloj.ahora().atOffset(ZoneOffset.UTC));
+                huecos.guardar(dsl, e.hueco());
             }
             return null;
         });

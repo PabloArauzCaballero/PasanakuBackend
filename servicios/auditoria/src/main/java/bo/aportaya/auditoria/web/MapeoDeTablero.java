@@ -26,7 +26,8 @@ final class MapeoDeTablero {
         salida.dimensionId().ifPresent(cuerpo::setDimensionId);
         cuerpo.setSinValor(salida.sinValor().stream()
                 .map(s -> new IndicadorSinValor(
-                        s.codigo(), IndicadorSinValor.MotivoEnum.fromValue(s.motivo()), s.calculadoEn()))
+                                s.codigo(), IndicadorSinValor.MotivoEnum.fromValue(s.motivo()), s.calculadoEn())
+                        .corregido(s.corregido()))
                 .toList());
         return cuerpo;
     }

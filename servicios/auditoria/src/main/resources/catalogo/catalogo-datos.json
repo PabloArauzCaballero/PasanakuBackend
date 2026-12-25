@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 23,
    "tablasDeNegocio": 19,
-   "columnas": 236,
+   "columnas": 238,
    "relaciones": 15,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -8009,7 +8009,7 @@
    "negocio": {
     "queEs": "Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.",
     "negocio": "Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.",
-    "porQue": "indicador_kpi no admite un valor nulo. Si más tarde llega el valor, manda el valor: por eso esta tabla se actualiza y la otra solo agrega."
+    "porQue": "indicador_kpi no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega."
    },
    "reglas": [],
    "columnas": [
@@ -8044,6 +8044,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "motivo",
      "tipo": "VARCHAR(25)",
      "nulable": false,
@@ -8051,6 +8061,16 @@
      "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reconstruible",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa reconstruible en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

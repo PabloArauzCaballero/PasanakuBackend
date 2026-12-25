@@ -3,12 +3,17 @@ package bo.aportaya.auditoria.consumo;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
+import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
 import bo.aportaya.plataforma.dominio.Indicador;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -69,10 +74,14 @@ public class ConsumidorDeIndicadoresKafka {
             return new IndicadorSinValor(
                     UUID.fromString(cabecera(mensaje, "event_id")),
                     UUID.fromString(cabecera(mensaje, "correlation_id")),
-                    texto(cuerpo, "codigo"),
-                    periodo(cuerpo),
-                    // Un motivo que no conocemos se rechaza aca, y no como un error de la base.
-                    Indicador.Motivo.valueOf(texto(cuerpo, "motivo")).name());
+                    new Hueco(
+                            texto(cuerpo, "codigo"),
+                            periodo(cuerpo),
+                            cuerpo.hasNonNull("unidad") ? texto(cuerpo, "unidad") : null,
+                            // Un motivo que no conocemos se rechaza aca, y no como un error de la base.
+                            Indicador.Motivo.valueOf(texto(cuerpo, "motivo")).name(),
+                            cuerpo.path("reconstruible").asBoolean(false),
+                            calculadoEn(mensaje)));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
@@ -106,7 +115,8 @@ public class ConsumidorDeIndicadoresKafka {
                     periodo,
                     cuerpo.get("casos").asLong(),
                     cuerpo.path("provisorio").asBoolean(false),
-                    cuerpo.path("reconstruible").asBoolean(false));
+                    cuerpo.path("reconstruible").asBoolean(false),
+                    calculadoEn(mensaje));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
@@ -117,6 +127,15 @@ public class ConsumidorDeIndicadoresKafka {
             throw new IllegalArgumentException("El evento no trae " + campo);
         }
         return cuerpo.get(campo).asText();
+    }
+
+    /** Cuando el dueño lo calculo, y no cuando llego: dos calculos del mismo periodo pueden llegar cruzados. */
+    private static OffsetDateTime calculadoEn(ConsumerRecord<String, String> mensaje) {
+        try {
+            return Instant.parse(cabecera(mensaje, "occurred_at")).atOffset(ZoneOffset.UTC);
+        } catch (DateTimeParseException ilegible) {
+            throw new IllegalArgumentException("La cabecera occurred_at no es una fecha", ilegible);
+        }
     }
 
     private static String cabecera(ConsumerRecord<String, String> mensaje, String nombre) {

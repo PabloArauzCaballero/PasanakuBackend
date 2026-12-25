@@ -3,7 +3,6 @@ package bo.aportaya.plataforma.mensajeria;
 import bo.aportaya.plataforma.dominio.Indicador;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -44,20 +43,27 @@ public final class PublicadorDeIndicadores {
             boolean reconstruible,
             UUID correlationId) {
         var evento = evento(modulo, indicador, nombre, periodo, provisorio, reconstruible, correlationId);
-        outbox.emitir(dsl, evento.orElseGet(() -> eventoSinValor(modulo, indicador, periodo, correlationId)));
+        outbox.emitir(
+                dsl, evento.orElseGet(() -> eventoSinValor(modulo, indicador, periodo, reconstruible, correlationId)));
         return evento.isPresent();
     }
 
     /** Puro: por que ese indicador no tiene valor en ese periodo. */
-    static EventoDominio eventoSinValor(String modulo, Indicador indicador, String periodo, UUID correlationId) {
+    static EventoDominio eventoSinValor(
+            String modulo, Indicador indicador, String periodo, boolean reconstruible, UUID correlationId) {
+        var carga = new HashMap<String, Object>();
+        carga.put("codigo", indicador.codigo());
+        carga.put("periodo", periodo);
+        carga.put("motivo", indicador.motivo().name());
+        carga.put("reconstruible", reconstruible);
+        if (indicador.unidad() != Indicador.Unidad.DINERO || indicador.moneda() != null) {
+            carga.put("unidad", unidad(indicador));
+        }
         return new EventoDominio(
                 modulo + ".indicador_sin_valor",
                 "indicador",
                 agregado(modulo, indicador, periodo),
-                Map.of(
-                        "codigo", indicador.codigo(),
-                        "periodo", periodo,
-                        "motivo", indicador.motivo().name()),
+                carga,
                 correlationId);
     }
 

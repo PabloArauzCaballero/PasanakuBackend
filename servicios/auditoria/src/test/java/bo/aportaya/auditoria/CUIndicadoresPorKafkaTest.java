@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.Espera;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -95,6 +96,7 @@ class CUIndicadoresPorKafkaTest {
         var mensaje = new ProducerRecord<>(topico, CODIGO, cuerpo);
         mensaje.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));
         mensaje.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        mensaje.headers().add("occurred_at", Instant.now().toString().getBytes(StandardCharsets.UTF_8));
         productor.send(mensaje).get();
     }
 

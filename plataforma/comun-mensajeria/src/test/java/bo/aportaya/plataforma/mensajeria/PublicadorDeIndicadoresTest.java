@@ -108,12 +108,16 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("sin valor: se emite el motivo por otro tipo de evento, sin ningún número, con el mismo agregado")
     void sinValorEmiteElMotivo() {
-        var e = PublicadorDeIndicadores.eventoSinValor("x_y", cargado("0.00", 0), "2026-10-15", CORRELACION);
+        var e = PublicadorDeIndicadores.eventoSinValor("x_y", cargado("0.00", 0), "2026-10-15", true, CORRELACION);
 
         assertThat(e.tipo()).isEqualTo("x_y.indicador_sin_valor");
         assertThat(e.carga())
                 .containsOnly(
-                        entry("codigo", "SALDO_CARGADO"), entry("periodo", "2026-10-15"), entry("motivo", "SIN_DATOS"));
+                        entry("codigo", "SALDO_CARGADO"),
+                        entry("periodo", "2026-10-15"),
+                        entry("motivo", "SIN_DATOS"),
+                        entry("reconstruible", true),
+                        entry("unidad", "BOB"));
         assertThat(e.agregadoId())
                 .isEqualTo(PublicadorDeIndicadores.evento(
                                 "x_y", cargado("1.00", 1), "N", "2026-10-15", false, true, CORRELACION)

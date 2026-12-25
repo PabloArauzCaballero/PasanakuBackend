@@ -87,8 +87,16 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_kpi_dimension_dimension_id_periodo_defini_c77a35
   ON auditoria.indicador_kpi (dimension, dimension_id, periodo, definicion_indicador_id, unidad, cantidad_correcciones, codigo) NULLS NOT DISTINCT;
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_sin_valor_periodo_codigo
-  ON auditoria.indicador_sin_valor (periodo, codigo);
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'auditoria' AND c.relname = 'uq_indicador_sin_valor_periodo_unidad_codigo'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX auditoria.uq_indicador_sin_valor_periodo_unidad_codigo;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_sin_valor_periodo_unidad_codigo
+  ON auditoria.indicador_sin_valor (periodo, unidad, codigo) NULLS NOT DISTINCT;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_umbral_operativo_nivel_kyc_requerido_concepto
   ON catalogo.umbral_operativo (nivel_kyc_requerido, concepto);

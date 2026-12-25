@@ -97,7 +97,7 @@ public class CU98PublicarTablero {
     private List<SinValor> sinValor(org.jooq.DSLContext dsl, String periodo, Set<String> familias) {
         return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
                 .filter(s -> familias.contains(s.familia()))
-                .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn()))
+                .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn(), s.corregido()))
                 .toList();
     }
 
@@ -236,8 +236,8 @@ public class CU98PublicarTablero {
             List<Indicador> indicadores,
             List<SinValor> sinValor) {}
 
-    /** Un indicador sin valor en el periodo: el motivo, y nunca un cero. */
-    public record SinValor(String codigo, String motivo, OffsetDateTime calculadoEn) {}
+    /** Un indicador sin valor en el periodo: el motivo, y nunca un cero. {@code corregido}: antes se publico un valor. */
+    public record SinValor(String codigo, String motivo, OffsetDateTime calculadoEn, boolean corregido) {}
 
     public record Indicador(
             String codigo,
