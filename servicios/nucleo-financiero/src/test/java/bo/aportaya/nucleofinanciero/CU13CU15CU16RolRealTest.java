@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.EntradaBloqueo;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -121,14 +123,34 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
     @DisplayName(
             "rls · CU-13 · la compra a un aliado aparta el saldo de la persona; ella no la puede liberar por la billetera")
     void compraAAliado() throws Exception {
+        UUID publicacion = UUID.randomUUID();
+        UUID socio = UUID.randomUUID();
+        var destino = hacer(
+                persona,
+                post("/billetera/compras/destino")
+                        .content("{\"publicacionId\":\"" + publicacion + "\",\"socioComercialId\":\"" + socio + "\"}"));
+        String evidencia = identidad.ligada(
+                "COMPRA",
+                persona,
+                UUID.randomUUID(),
+                new LigaduraDeRetiro(
+                                Proposito.COMPRA,
+                                billetera,
+                                UUID.fromString(destino.json()
+                                        .path("destinoDeConfirmacion")
+                                        .asText()),
+                                EscenarioDeRetiro.bob("40.00"),
+                                "compra-rol-real")
+                        .huella());
         var compra = hacer(
                 persona,
                 post("/billetera/retenciones")
                         .content(
                                 """
                                 {"cuentaBilleteraId":"%s","monto":{"monto":"40.00","moneda":"BOB"},"motivo":"COMPRA_A_ALIADO",
-                                 "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s"}"""
-                                        .formatted(billetera, UUID.randomUUID())));
+                                 "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s","socioComercialId":"%s",
+                                 "confirmacionDeCompra":{"publicacionId":"%s","claveDeCompra":"compra-rol-real","evidenciaMfa":"%s"}}"""
+                                        .formatted(billetera, UUID.randomUUID(), socio, publicacion, evidencia)));
         assertThat(compra.estado()).as(compra.crudo()).isEqualTo(201);
         assertThat(cerrarRetencion(persona, compra.json().path("retencionId").asText())
                         .codigo())

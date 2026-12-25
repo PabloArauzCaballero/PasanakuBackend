@@ -10,12 +10,13 @@ import { nombreDelTipo, SITUACIONES, textosDelLibro } from '../textos-del-libro'
 const C = textosDelLibro.libro.columnas
 const COLUMNAS: Columna<AsientoDelMayor>[] = [
   { clave: 'numero', titulo: C.numero },
+  // Segunda y no última: en una tablet la última queda fuera de la vista, y un asiento reversado se leería como vigente.
+  { clave: 'situacion', titulo: C.situacion },
   { clave: 'fecha', titulo: C.fecha },
   { clave: 'operacion', titulo: C.operacion },
   { clave: 'glosa', titulo: C.glosa },
   { clave: 'totalDebe', titulo: C.totalDebe, numerica: true },
   { clave: 'totalHaber', titulo: C.totalHaber, numerica: true },
-  { clave: 'situacion', titulo: C.situacion },
 ]
 
 /** Los asientos en una tabla: la del libro y la de los que no cuadran. Un asiento roto se marca y no muestra un total único. */

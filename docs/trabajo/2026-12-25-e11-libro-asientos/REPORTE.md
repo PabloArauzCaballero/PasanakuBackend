@@ -1,11 +1,11 @@
-> **AVANCE: 24 / 27 — 88,9 %.**
+> **AVANCE: 28 / 29 — 96,6 %.**
 
 # Reporte — E11: libro de asientos en el backoffice
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225` (con #976 de E1 en `da4e1bb2`)
 - Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado y, para el libro, contra el servicio real en el contenedor. El trabajo completo queda en `TESTED`.
-- **Integrado con `dev` 6bbe43ddd (la pila de E1, que reemplazó a #976) y con #1007.** Contrato 3.2.0. El PR se abre con la regresión y las
-  capturas que corre E9 sobre esta punta.
+- **Integrado con `dev` 6bbe43ddd (la pila de E1, que reemplazó a #976) y con #1007.** Contrato 3.2.0. Lo revisó otra sesión (E9)
+  corriendo todo de nuevo: ningún error de producto; pidió corregir dos pruebas viejas y la tabla en tablet, y está hecho.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -22,25 +22,17 @@
 | H3.S1.M7 | El archivo neutraliza fórmulas con espacios delante o signos de ancho completo | `CsvDelLibroTest` | PASS |
 | H3.S1.M8 | Las ocho rutas del libro con el rol real de la base, con y sin permiso | `CU192RolRealTest`; `verificar_rol_real.py` unido a #989 | PASS; ninguna de este trabajo figura como hueco |
 | H3.S1.M5 | Propuesta para los movimientos sin asiento | base real con `ROLLBACK` | Escrita abajo; falta la decisión |
+| H3.S1.M1 | Clientes, Postman, catálogos y simulado al día con `dev` 6bbe43ddd y #1007 | scripts del repositorio | PASS |
+| H3.S1.M2 | Regresión sobre 315dec609: `nucleo-financiero` 194 + 191 + 16 + 4 + 939, `inversiones` 8 + 23, backoffice 1866 y 111 | suites completas, corridas por E9 | PASS con un fallo, corregido en M10 · `evidencia/revision-e9.txt` |
+| H3.S1.M9 | En tablet la situación del asiento se ve sin desplazar; en móvil ningún importe se corta | Playwright | PASS, 48, con el estado «cargando» |
+| H3.S1.M10 | Las dos pruebas viejas mandan el segundo factor, sin apagarlo | `*CU13CU15CU16*`; `playwright.real.config.ts` | PASS; 5 de 5 contra el servicio real |
 
 ## A medias
-### H3.S1.M1 — Generados
-- Qué anda: clientes, Postman, catálogos y simulado regenerados sobre `da4e1bb2`.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: regenerar al integrar la corrección de #976.
-- Dónde quedó: commiteado en la rama.
-
-### H3.S1.M2 — Regresión
-- Qué anda: `nucleo-financiero` completo (158, 188, 16 y 823 pruebas) y backoffice, sin fallos. El barrido marcó dos cifras en el código; corregido y verde.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: repetir todo al integrar la corrección de #976. Las 823 de integración no se repitieron después del arreglo del barrido; sí las 27 del libro y las 188 web.
-- Dónde quedó: rama subida.
-
 ### H3.S1.M3 — Entrega
-- Qué anda: este reporte.
-- Qué no anda: no hay PR.
-- Qué falta exactamente: la corrección de #976, integrarla, repetir gates y abrir el PR a `dev`.
-- Dónde quedó: pedido a E1 que avise.
+- Qué anda: el código, las pruebas y este reporte.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: abrir el PR a `dev` con la base que dé F1.
+- Dónde quedó: rama subida, compila.
 
 ## Pendiente
 ninguna sin empezar.

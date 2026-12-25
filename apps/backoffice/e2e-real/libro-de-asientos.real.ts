@@ -46,6 +46,12 @@ async function enviar(ruta: string, cuerpo: object, estado: number, clave: strin
   return JSON.parse(texto) as Record<string, unknown>
 }
 
+/** Lo que daría `identidad` tras el código del autenticador: sirve para ese acto y para ningún otro. */
+function evidencia(proposito: string, version: string, destino: string, monto: string, clave: string): string {
+  const ligadura = createHash('sha256').update([version, BILLETERA, destino, monto, 'BOB', clave].join('|')).digest('hex')
+  return firmar({ sub: PERSONA, proposito, desafio_id: randomUUID(), acr: 'mfa', amr: ['totp'], ligadura })
+}
+
 test.beforeAll(async () => {
   dobles = createServer((q, r) => {
     const [estado, cuerpo] = RESPUESTAS[new URL(q.url ?? '/', 'http://x').pathname] ?? [500, {}]
@@ -53,12 +59,15 @@ test.beforeAll(async () => {
   })
   await new Promise<void>((listo) => dobles.listen(4555, '127.0.0.1', listo))
   const clave = randomUUID()
-  const ligadura = createHash('sha256').update(['retiro-v1', BILLETERA, DESTINO, '12.34', 'BOB', clave].join('|')).digest('hex')
-  const evidenciaMfa = firmar({ sub: PERSONA, proposito: 'RETIRO', desafio_id: randomUUID(), acr: 'mfa', amr: ['totp'], ligadura })
+  const evidenciaMfa = evidencia('RETIRO', 'retiro-v1', DESTINO, '12.34', clave)
   const orden = await enviar('/billetera/retiros', { cuentaBilleteraId: BILLETERA, monto: { monto: '12.34', moneda: 'BOB' }, instrumentoDestinoId: DESTINO, evidenciaMfa }, 201, clave)
   retiro = String(orden['ordenRetiroId'])
   await enviar(`/pagos-de-prueba/retiros/${retiro}/desembolso`, { resultado: 'PAGADO' }, 200)
-  await enviar('/billetera/transferencias', { cuentaOrigenId: BILLETERA, destino: { tipo: 'GRUPO', valor: GRUPO }, monto: { monto: '5.67', moneda: 'BOB' }, concepto: 'Prueba sintetica' }, 201)
+  // Mover saldo pide siempre segundo factor: la evidencia va ligada al destino que informa el servidor, al importe y a la clave.
+  const destino = { tipo: 'GRUPO', valor: GRUPO }
+  const { destinoDeConfirmacion } = await enviar('/billetera/transferencias/destino', destino, 200)
+  const claveT = randomUUID()
+  await enviar('/billetera/transferencias', { cuentaOrigenId: BILLETERA, destino, monto: { monto: '5.67', moneda: 'BOB' }, concepto: 'Prueba sintetica', evidenciaMfa: evidencia('TRANSFERENCIA', 'transferencia-v1', String(destinoDeConfirmacion), '5.67', claveT) }, 201, claveT)
 })
 test.afterAll(() => dobles.close())
 

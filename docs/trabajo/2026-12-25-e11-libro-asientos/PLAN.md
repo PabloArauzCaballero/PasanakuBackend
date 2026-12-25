@@ -81,14 +81,16 @@
 **CA:** verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | A MEDIAS: al día con #976 en da4e1bb2; se repite al integrar su corrección |
-| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: sin fallos sobre da4e1bb2 (`evidencia/regresion.txt`); se repite al integrar la corrección de #976 |
+| H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | HECHO |
+| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | HECHO |
 | H3.S1.M4 | (agregada, pedido de la orquestadora) Pantallas contra `nucleo-financiero` real en el contenedor | Retiro con debe y haber, filtro, archivo exportado y rol sin permiso rechazado | Playwright sin rutas simuladas del libro → `evidencia/contra-servidor-real.txt` | HECHO (5 de 5) |
 | H3.S1.M5 | (agregada, ídem) Propuesta a Contabilidad para los tres movimientos sin asiento | Solo cuentas que existen en el plan, sin implementar | sección en REPORTE + consulta del plan de cuentas en `evidencia/` | HECHO (propuesta escrita; la decisión es de Contabilidad) |
 | H3.S1.M6 | (agregada, P2-3 de R1) Permiso propio `CONTABILIDAD_LIBRO_LEER`, solo Contabilidad, Finanzas, Tesorería y Auditoría | Sistemas, identidades, fraude y seguridad reciben 403 aunque tengan `AUDITORIA_LEER`; el menú no lo muestra | `webTest --tests '*ControlContable*'`, `integrationTest` del libro, `quien-lee-el-libro.spec` | HECHO (`evidencia/permiso-del-libro.txt`) |
 | H3.S1.M7 | (agregada, P3 de R1) Fórmulas con espacio delante o signos de ancho completo en el CSV | Salen como texto | prueba de `CsvDelLibro` | HECHO (ídem) |
 | H3.S1.M8 | (agregada, pedido de la fusionadora) Cada ruta del libro a la vista del control de rol real de #989 (ADR-093) | Con su permiso responde y con el de la bitácora no, sin rastro | `integrationTest --tests '*CU192RolReal*'` y `verificar_rol_real.py` sobre la unión con #989 | HECHO (`evidencia/regresion.txt`) |
-| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
+| H3.S1.M9 | (agregada, revisión de E9) La situación del asiento se ve en tablet sin desplazar y en móvil no se corta ningún importe | Lo exige la prueba visual | `playwright test visual-libro-de-asientos` | HECHO |
+| H3.S1.M10 | (agregada, revisión de E9) Las dos pruebas viejas mandan el segundo factor | Verde sin apagar la exigencia | `*CU13CU15CU16*` y `playwright.real.config.ts` | HECHO |
+| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera el turno de F1 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

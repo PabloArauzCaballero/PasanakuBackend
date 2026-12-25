@@ -35,8 +35,12 @@ const CONTROL = {
 const desembolso = (n: number) => ({ ordenId: id(n), entregaId: id(100 + n), proveedorId: id(1), monto: { monto: '6000.00', moneda: 'BOB' }, estado: 'ACREDITADA', intentos: 1, creadaEn: '2026-12-08T12:00:00Z' })
 
 type Ruta = [RegExp, unknown, number?]
-const PANTALLAS: { nombre: string; url: string; titulo: RegExp; espera: RegExp; rutas: Ruta[] }[] = [
+/** El servidor todavía no contestó: la petición queda abierta. */
+const SIN_RESPUESTA = 0
+const CARGANDO = 'Cargando los asientos'
+const PANTALLAS: { nombre: string; url: string; titulo: RegExp; espera: RegExp | typeof CARGANDO; rutas: Ruta[] }[] = [
   { nombre: 'libro', url: '/contabilidad/asientos', titulo: /Libro de asientos/, espera: /Asiento con dos monedas/, rutas: [[/contabilidad\/asientos/, LIBRO]] },
+  { nombre: 'libro-cargando', url: '/contabilidad/asientos', titulo: /Libro de asientos/, espera: CARGANDO, rutas: [[/contabilidad\/asientos/, null, SIN_RESPUESTA]] },
   { nombre: 'libro-vacio', url: '/contabilidad/asientos?moneda=USD', titulo: /Libro de asientos/, espera: /Ningún asiento coincide/, rutas: [[/contabilidad\/asientos/, { items: [] }]] },
   { nombre: 'libro-error', url: '/contabilidad/asientos', titulo: /Libro de asientos/, espera: /No se pudo cargar el libro/, rutas: [[/contabilidad\/asientos/, { codigo: 'X', trazaId: 'traza-visual' }, 500]] },
   { nombre: 'asiento', url: `/contabilidad/asientos/${id(1041)}`, titulo: /Asiento 1041/, espera: /Cuadra: el debe/, rutas: [[/contabilidad\/asientos\//, REVERSADO]] },
@@ -66,13 +70,17 @@ for (const p of PANTALLAS) {
         page.on('console', (m) => {
           if (m.type() === 'error' && !/500/.test(m.text())) errores.push(m.text())
         })
-        for (const [patron, cuerpo, status] of p.rutas) await page.route((u) => u.pathname.startsWith('/api/') && patron.test(u.href), (r) => r.fulfill({ status: status ?? 200, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
+        for (const [patron, cuerpo, status] of p.rutas) await page.route((u) => u.pathname.startsWith('/api/') && patron.test(u.href), (r) => status === SIN_RESPUESTA ? undefined : r.fulfill({ status: status ?? 200, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
         await page.setViewportSize({ width: v.width, height: v.height })
         await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
         await iniciarSesionDePrueba(page, ['CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_REPORTES'])
         await navegarSinRecargar(page, p.url)
         await expect(page.getByRole('heading', { level: 1, name: p.titulo })).toBeVisible()
-        await expect(page.getByText(p.espera).first()).toBeVisible()
+        if (p.espera === CARGANDO) await expect(page.getByLabel(CARGANDO)).toBeVisible()
+        else await expect(page.getByText(p.espera).first()).toBeVisible()
+        // En tablet la tabla se desplaza a lo ancho: que un asiento está reversado se tiene que ver antes de desplazarla.
+        if (p.nombre === 'libro' && v.nombre !== 'movil') await expect(page.getByRole('row').filter({ hasText: id(541) }).getByText('Reversado', { exact: true })).toBeInViewport({ ratio: 1 })
+        if (p.nombre.startsWith('asiento')) for (const importe of await page.getByRole('table').first().locator('ap-monto').all()) await expect(importe, 'ningún importe cortado').toBeInViewport({ ratio: 1 })
         await sinDesborde(page)
         await page.screenshot({ path: `../../.playwright/backoffice/visual/libro/${p.nombre}.${v.nombre}.${tema}.png`, fullPage: true })
         expect(errores, 'consola sin errores').toEqual([])
