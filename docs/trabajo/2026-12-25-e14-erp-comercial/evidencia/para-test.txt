@@ -1,0 +1,15 @@
+Rama claude/e14-para-test-20261225, 578fd82f1: un merge automatico de 3fba12321 y 56a63aaeb, sin resolver nada a mano.
+
+$ generadores del esquema, catalogos, Postman y gateway: sin diferencias
+$ base armada y aplicada dos veces: 2a rc=0 ; humo OK=187 FALLA=0
+$ controles Python del CI: R=0
+$ ./gradlew :servicios:erp:check :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:check
+BUILD SUCCESSFUL in 10m 35s        (suite, pruebas, fallas)
+erp integrationTest 314 0
+erp test 29 0
+erp testBarrido 2 0
+erp webTest 62 0
+nucleo-financiero integrationTest 1096 0
+nucleo-financiero test 201 0
+nucleo-financiero testBarrido 4 0
+nucleo-financiero webTest 197 0
