@@ -111,5 +111,6 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 9. Nivel BASICO de identidad para el representante del negocio.
 10. Avisos comerciales: ninguno de 20:00 a 09:00 y hasta 2 cada 7 días.
 11. Las inversiones no se abren a la gente hasta resolver el rescate.
+12. Espera de 24 horas para retirar después de cambiar la cuenta de destino (`ENFRIAMIENTO_DE_CUENTA_DESTINO`). Falta la confirmación de Cumplimiento. En TEST se carga por la API con dos personas, después del pase.
 
-Sigue abierto: días de espera al cambiar la cuenta de destino, vencimiento y devengo de la factura de publicidad, asientos por definir con Contabilidad, y el pase a TEST, que se pide aparte.
+Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por definir con Contabilidad, y el pase a TEST, que se pide aparte.
