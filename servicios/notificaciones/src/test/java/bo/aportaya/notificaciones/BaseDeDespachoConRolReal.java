@@ -9,12 +9,9 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +22,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -47,21 +42,6 @@ abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
     protected final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private final List<String> disparadores = new ArrayList<>();
 
-    /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
-    private static DataSource comoServicio() {
-        var c = BaseDePrueba.contenedor();
-        return new DelegatingDataSource(new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
-            @Override
-            public Connection getConnection() throws SQLException {
-                Connection conexion = super.getConnection();
-                try (Statement s = conexion.createStatement()) {
-                    s.execute("SET ROLE svc_notificaciones");
-                }
-                return conexion;
-            }
-        };
-    }
-
     @BeforeEach
     void armarDespachoConElRolDelServicio() {
         AdaptadorMensajeria proveedor = (codigo, canal, destinatario, envioId, clave) -> {
@@ -77,7 +57,7 @@ abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
 
     /** Un despacho con el rol del servicio (otra «replica» si se arma dos veces), con esa reserva y ese proveedor. */
     protected static CU83DespacharLote despachoCon(Duration reserva, AdaptadorMensajeria proveedor) {
-        DataSource fuente = comoServicio();
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         return new CU83DespacharLote(
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),
                 new EnvioRepositorio(),

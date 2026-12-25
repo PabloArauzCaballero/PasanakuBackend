@@ -6,10 +6,7 @@ import bo.aportaya.notificaciones.infraestructura.CanalPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,8 +22,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,23 +40,9 @@ abstract class BaseDeCanalPush extends BaseDeNotificaciones {
     protected DSLContext comoServicio;
     protected final NotificacionRepositorio emisor = new NotificacionRepositorio();
 
-    private static DataSource fuenteConRolDelServicio() {
-        var c = BaseDePrueba.contenedor();
-        return new DelegatingDataSource(new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
-            @Override
-            public Connection getConnection() throws SQLException {
-                Connection conexion = super.getConnection();
-                try (Statement s = conexion.createStatement()) {
-                    s.execute("SET ROLE svc_notificaciones");
-                }
-                return conexion;
-            }
-        };
-    }
-
     @BeforeEach
     void armarConElRolDelServicio() {
-        DataSource fuente = fuenteConRolDelServicio();
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         comoServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         tx = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         servicio = new GestionarCanalPush(new Datos(comoServicio), new CanalPushRepositorio(), Reloj.delSistema());

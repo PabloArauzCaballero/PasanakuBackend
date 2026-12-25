@@ -16,7 +16,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -38,7 +38,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -79,9 +78,7 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
     /** A CU-83 wired like production: push is not involved, so the e-mail router sits right in front of the spy. */
     private CU83DespacharLote lote(boolean correoHabilitado) {
-        var contenedor = BaseDePrueba.contenedor();
-        var fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        var fuente = ComoElServicio.conRol("svc_notificaciones");
         var gestor = new DataSourceTransactionManager(fuente);
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         String base = "http://127.0.0.1:" + gmailDoble.getAddress().getPort();
