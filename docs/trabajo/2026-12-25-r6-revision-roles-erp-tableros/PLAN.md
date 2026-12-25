@@ -115,6 +115,17 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M70 | E18, segunda entrega, 958cae3c y eeabc58c3 | Veredicto enviado: Aprobadas; falta R4 | 60 historias con 300 formularios, ninguno de más ni de menos; cumplimiento 60, 470 y 141; núcleo 628; 0 fallas | HECHO |
 | H3.S1.M71 | Condición 121 de E15, 938392c84 | Veredicto enviado: Aprobada; importes R1 | 25 facturas en desorden y con seis hilos, 0 diferencias; núcleo 221 y 194, 0 fallas | HECHO |
 | H3.S1.M72 | E13 -h22, 3eec6ae3a, sus dos commits | Veredicto enviado: Aprobada; falta R4 por la unión -h21 | semillas 314 a 322 sin pérdidas e idempotentes; 3 millones de textos sin diferencias; 0 fallas en 7 módulos; 12 capturas miradas, servidor simulado | HECHO |
+| H3.S1.M73 | E14 -h10, f77d967e4 | Veredicto enviado: Aprobada | ataque propio de páginas, empates y rastro; erp 208, 60 y 19; pantalla 681; 0 fallas | HECHO |
+| H3.S1.M74 | E14 -h9, suites para R1, 97a919360 | Veredicto enviado: Conteos enviados a R1, no es aprobación | erp 233, 59 y 20; núcleo 942, 189, 194 y 16; backoffice 2.055; 0 fallas | HECHO |
+| H3.S1.M75 | E15, condición 121, 23a7a68dc y eb5f97b5a | Veredicto enviado: 23a7a68dc rechazada; eb5f97b5a aprobada, importes R1 | actualización desde la versión anterior probada con el rol real; 220 de integración dirigidas, 0 fallas | HECHO |
+| H3.S1.M76 | E13 -h23 unida, cc4ce49f4 y af371d9d6 | Veredicto enviado: Aprobadas; falta R4 y volver a unir con dev | erp 203, identidad web 236, backoffice 2.039, 0 fallas; semillas sobre base ya sembrada; humo 168 OK | HECHO |
+| H3.S1.M77 | E16 -h12, b482f8352 | Veredicto enviado: Aprobada; cuenta R1, base R5 | núcleo 757, auditoría 159, 95 y 107, tableros 112, 0 fallas; capturas miradas, datos simulados | HECHO |
+| H3.S1.M78 | E14, balance definitivo, diferencia de 28953535a | Veredicto enviado: Aprobada solo la diferencia | doce meses con pedidos a la vez contra el cierre; base con un balance anterior, actualizada dos veces | HECHO |
+| H3.S1.M79 | E14, punta única, e5423285c y 1d660531d | Veredicto enviado: e5423285c aprobada y luego retirada (humo con 1 falla, no lo había corrido); 1d660531d aprobada, dinero R1 | erp 291, 62 y 20; núcleo 947, 194, 190 y 16; backoffice 2.063; humo 172 OK; 0 fallas | HECHO |
+| H3.S1.M80 | E15 #1075 unida, f010979ba | Veredicto enviado: Aprobada | núcleo 933, erp 138, humo 162 OK, 0 fallas | HECHO |
+| H3.S1.M81 | Comparación de esquemas contra test de las puntas aprobadas | Veredicto enviado: Informada a la orquestadora | control con una diferencia puesta: detectada; 0 diferencias en las cuatro; el primer intento no valía, por una consulta rota | HECHO |
+| H3.S1.M82 | E13, línea de producción, d1f1be72b | Veredicto enviado: Rechazada | dos pruebas en rojo: humo (tablas selladas) y CU49; el resto de nueve servicios y backoffice 2.057, 0 fallas | HECHO |
+| H3.S1.M83 | E16 -h15, fa79aab02 | Veredicto enviado: Aprobada; cuenta R1, base R5 | núcleo 764 y 162, backoffice 1.951, 0 fallas; una visual en rojo por un defecto anterior del buscador, causa hallada con la traza | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
