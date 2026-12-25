@@ -44,7 +44,8 @@ public class RecuperacionAsistidaRepositorio {
             String hashCredencial,
             Set<String> fotos,
             OffsetDateTime esperaHasta,
-            boolean perdioAutenticador) {
+            boolean perdioAutenticador,
+            boolean enVivo) {
         @Override
         public String toString() {
             return "Pedido[id=" + id + ", estado=" + estado + "]";
@@ -55,7 +56,7 @@ public class RecuperacionAsistidaRepositorio {
             """
             SELECT id, usuario_id, estado, correo_nuevo, hash_codigo, codigo_expira_en, codigo_intentos::int AS intentos,
                    hash_credencial, clave_anverso, clave_reverso, clave_selfie, espera_hasta,
-                   perdio_autenticador
+                   perdio_autenticador, en_vivo_desde IS NOT NULL AS en_vivo
               FROM identidad.recuperacion_asistida WHERE id = ?
             """;
 
@@ -131,10 +132,13 @@ public class RecuperacionAsistidaRepositorio {
                 == 1;
     }
 
-    /** La que habia para esa cara, si alguna: al reemplazarla se da de baja. */
+    /** La que habia para esa cara, con la fila tomada: de varias subidas a la vez, cada una da de baja la que piso. */
     public Optional<String> claveDe(DSLContext dsl, UUID id, String cara) {
         return dsl.fetchOptional(
-                        "SELECT clave_anverso, clave_reverso, clave_selfie FROM identidad.recuperacion_asistida WHERE id = ?",
+                        """
+                        SELECT clave_anverso, clave_reverso, clave_selfie FROM identidad.recuperacion_asistida
+                        WHERE id = ? FOR UPDATE
+                        """,
                         id)
                 .map(f -> f.get("clave_" + cara.toLowerCase(java.util.Locale.ROOT), String.class));
     }
@@ -155,14 +159,20 @@ public class RecuperacionAsistidaRepositorio {
                 == 1;
     }
 
-    public boolean enviar(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+    /** Si otro pedido de la misma cuenta ya paso a revision en vivo, este nace ahi: volver a empezar no lo saltea. */
+    public boolean enviar(DSLContext dsl, UUID id, OffsetDateTime ahora, OffsetDateTime memoria) {
         return dsl.execute(
                         """
-                        UPDATE identidad.recuperacion_asistida SET estado = 'EN_REVISION', enviada_en = ?::timestamptz
+                        UPDATE identidad.recuperacion_asistida r SET estado = 'EN_REVISION', enviada_en = ?::timestamptz,
+                        en_vivo_desde = (SELECT ?::timestamptz WHERE EXISTS (
+                              SELECT 1 FROM identidad.recuperacion_asistida o WHERE o.usuario_id = r.usuario_id
+                                AND o.id <> r.id AND o.en_vivo_desde > ?::timestamptz AND o.estado <> 'COMPLETADA'))
                         WHERE id = ? AND estado = 'FOTOS_PENDIENTES' AND clave_anverso IS NOT NULL
                           AND clave_reverso IS NOT NULL AND clave_selfie IS NOT NULL
                         """,
                         ahora,
+                        ahora,
+                        memoria,
                         id)
                 == 1;
     }
@@ -215,6 +225,7 @@ public class RecuperacionAsistidaRepositorio {
                 f.get("hash_credencial", String.class),
                 fotos,
                 f.get("espera_hasta", OffsetDateTime.class),
-                f.get("perdio_autenticador", Boolean.class));
+                f.get("perdio_autenticador", Boolean.class),
+                f.get("en_vivo", Boolean.class));
     }
 }

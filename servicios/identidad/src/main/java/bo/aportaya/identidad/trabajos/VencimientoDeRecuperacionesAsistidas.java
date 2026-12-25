@@ -1,6 +1,6 @@
 package bo.aportaya.identidad.trabajos;
 
-import bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida;
+import bo.aportaya.identidad.aplicacion.VencerRecuperacionesAsistidas;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,14 +15,14 @@ import org.springframework.stereotype.Component;
         matchIfMissing = true)
 public class VencimientoDeRecuperacionesAsistidas {
 
-    private final CU09FrenarRecuperacionAsistida recuperaciones;
+    private final VencerRecuperacionesAsistidas recuperaciones;
 
-    public VencimientoDeRecuperacionesAsistidas(CU09FrenarRecuperacionAsistida recuperaciones) {
+    public VencimientoDeRecuperacionesAsistidas(VencerRecuperacionesAsistidas recuperaciones) {
         this.recuperaciones = recuperaciones;
     }
 
     @Scheduled(fixedDelayString = "${aportaya.acceso.recuperacion.intervalo-de-vencimiento:PT1H}")
     public void vencer() {
-        recuperaciones.vencer(new Traza(UUID.randomUUID().toString()));
+        recuperaciones.ejecutar(new Traza(UUID.randomUUID().toString()));
     }
 }

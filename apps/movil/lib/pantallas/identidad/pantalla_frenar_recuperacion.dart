@@ -33,6 +33,7 @@ class _PantallaDeFrenarRecuperacionState
     extends ConsumerState<PantallaDeFrenarRecuperacion> {
   var _frenando = false;
   var _frenada = false;
+  var _alEquipo = false;
   Object? _fallo;
 
   Future<void> _frenar() async {
@@ -42,8 +43,13 @@ class _PantallaDeFrenarRecuperacionState
       _fallo = null;
     });
     try {
-      await ref.read(recuperacionConAyudaProvider).frenar();
-      if (mounted) setState(() => _frenada = true);
+      final alEquipo = await ref.read(recuperacionConAyudaProvider).frenar();
+      if (mounted) {
+        setState(() {
+          _frenada = true;
+          _alEquipo = alEquipo;
+        });
+      }
     } on Object catch (e) {
       if (mounted) setState(() => _fallo = e);
     } finally {
@@ -118,12 +124,19 @@ class _PantallaDeFrenarRecuperacionState
   List<Widget> _hecho() => [
     Semantics(
       liveRegion: true,
-      child: const EstadoDeTramite(
-        icono: IconosDeMarca.listo,
-        tono: Tono.ok,
-        titulo: TextosDeAsistida.frenada,
-        detalle: TextosDeAsistida.frenadaDetalle,
-      ),
+      child: _alEquipo
+          ? const EstadoDeTramite(
+              icono: IconosDeMarca.estadoAviso,
+              tono: Tono.aviso,
+              titulo: TextosDeAsistida.enManosDelEquipo,
+              detalle: TextosDeAsistida.enManosDelEquipoDetalle,
+            )
+          : const EstadoDeTramite(
+              icono: IconosDeMarca.listo,
+              tono: Tono.ok,
+              titulo: TextosDeAsistida.frenada,
+              detalle: TextosDeAsistida.frenadaDetalle,
+            ),
     ),
     const SizedBox(height: Espacio.s4),
     Boton(

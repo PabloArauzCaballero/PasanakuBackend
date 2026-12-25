@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import bo.aportaya.identidad.aplicacion.CU09RecuperarConAyuda;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -172,8 +173,115 @@ class CU09CuidadosDeAsistidaTest extends BaseDeRecuperacionAsistida {
         assertThat(correo.enviados).hasSize(antes);
     }
 
+    @Test
+    @DisplayName("reintento · con el almacen caido no se anota nada, y cuando vuelve se dan de baja las tres")
+    void almacenCaidoYRecuperado() {
+        Pedido p = enRevision(persona());
+        servicio.execute(t -> equipo.rechazar(p.id(), "No es la misma persona", operador(ana)));
+        avanzar(Duration.ofDays(91));
+        org.mockito.Mockito.doThrow(new IllegalStateException("almacen caido"))
+                .when(almacen)
+                .marcarDeBaja(any(), any());
+        vencer();
+        assertThat(deBaja(p.id())).isFalse();
+        org.mockito.Mockito.doNothing().when(almacen).marcarDeBaja(any(), any());
+        org.mockito.Mockito.clearInvocations(almacen);
+        vencer();
+        assertThat(deBaja(p.id())).isTrue();
+        verify(almacen, org.mockito.Mockito.atLeast(3)).marcarDeBaja(any(), any());
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: de varias subidas a la vez de la misma cara queda una, y todas las demas se dan de baja")
+    void ningunaFotoHuerfana() throws Exception {
+        Pedido p = correoConfirmado(TelefonosDePrueba.unico());
+        var largada = new CyclicBarrier(5);
+        try (var hilos = Executors.newFixedThreadPool(5)) {
+            for (var f : hilos.invokeAll(java.util.Collections.nCopies(5, (Callable<Object>) () -> {
+                largada.await();
+                return ayuda.subirFoto(p.id(), p.credencial(), "SELFIE", foto(), origen());
+            }))) {
+                f.get();
+            }
+        }
+        var dadasDeBaja = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.archivos.ClaveObjeto.class);
+        verify(almacen, times(4)).marcarDeBaja(dadasDeBaja.capture(), any());
+        String queda = (String)
+                dsl.fetchValue("SELECT clave_selfie FROM identidad.recuperacion_asistida WHERE id = ?", p.id());
+        assertThat(dadasDeBaja.getAllValues().stream().map(Object::toString))
+                .doesNotHaveDuplicates()
+                .doesNotContain(queda);
+    }
+
+    @Test
+    @DisplayName("compensa · si el pedido se mando a revision mientras subia, esa foto no queda suelta")
+    void fotoQueLlegaTarde() {
+        Pedido p = correoConfirmado(TelefonosDePrueba.unico());
+        CARAS.forEach(c -> ayuda.subirFoto(p.id(), p.credencial(), c, foto(), origen()));
+        org.mockito.Mockito.clearInvocations(almacen);
+        when(almacen.guardar(any(), any(), any())).thenAnswer(i -> {
+            ayuda.enviar(p.id(), p.credencial(), origen());
+            return new bo.aportaya.plataforma.archivos.ArchivoGuardado(
+                    bo.aportaya.plataforma.archivos.ClaveObjeto.de("s3://identidad/" + p.id() + "/tarde"),
+                    "0".repeat(64),
+                    "image/jpeg",
+                    10);
+        });
+        rechaza("AP-CU09-15", () -> ayuda.subirFoto(p.id(), p.credencial(), "SELFIE", foto(), origen()));
+        verify(almacen)
+                .marcarDeBaja(
+                        org.mockito.ArgumentMatchers.argThat(c -> c.toString().endsWith("/tarde")), any());
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · con otro pedido ya verificado dice cual es; al rechazar ese, aunque este aprobado, el de la duena sigue")
+    void otroPedidoEnCurso() {
+        Persona duenia = persona();
+        Pedido delImpostor = aprobado(duenia);
+        Pedido suyo = enRevision(duenia);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> verificar(suyo.id(), ana))
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU09-19");
+                    assertThat(e.detalle())
+                            .containsEntry("pedidoEnCurso", delImpostor.id().toString());
+                });
+        avanzar(ESPERA);
+        var codigo = ayuda.pedirCodigoFinal(delImpostor.id(), delImpostor.credencial(), origen());
+        String recibido = correo.ultimo().codigo();
+        servicio.execute(t -> equipo.rechazar(delImpostor.id(), "Las fotos son de otra persona", operador(beto)));
+        assertThat(confirmar(codigo.pedidoId(), recibido, CLAVE_NUEVA).exito())
+                .as("el codigo que ya habia salido murio con el rechazo")
+                .isFalse();
+        assertThat(verificar(suyo.id(), ana).getEstado().getValue()).isEqualTo("VERIFICADA");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · dos verificaciones a la vez de dos pedidos de la misma persona: entra una y la otra dice por que")
+    void dosPedidosALaVez() throws Exception {
+        Persona duenia = persona();
+        var pedidos = java.util.List.of(enRevision(duenia), enRevision(duenia));
+        var largada = new CyclicBarrier(2);
+        try (var hilos = Executors.newFixedThreadPool(2)) {
+            var r = hilos.invokeAll(pedidos.stream()
+                    .map(p -> (Callable<String>) () -> {
+                        largada.await();
+                        try {
+                            verificar(p.id(), ana);
+                            return "OK";
+                        } catch (ErrorDeNegocio e) {
+                            return e.codigo().valor();
+                        }
+                    })
+                    .toList());
+            assertThat(java.util.List.of(r.get(0).get(), r.get(1).get())).containsExactlyInAnyOrder("OK", "AP-CU09-19");
+        }
+    }
+
     private void vencer() {
-        servicio.execute(t -> freno.vencer(new Traza(UUID.randomUUID().toString())));
+        vencimiento.ejecutar(new Traza(UUID.randomUUID().toString()));
     }
 
     private static boolean deBaja(UUID id) {

@@ -33379,6 +33379,13 @@
           "descripcion": "Campo motivo de la operación"
         },
         {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
+        },
+        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -33451,7 +33458,7 @@
           "tipo": "integer",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+          "descripcion": "Cuantos pedidos por esta cuenta se frenaron desde una sesion abierta. No dice quien lo hizo."
         },
         {
           "nombre": "otrosPedidosVivos",
@@ -33529,11 +33536,26 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo esperaHasta de la operación"
+        },
+        {
+          "nombre": "enVivoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
+        },
+        {
+          "nombre": "correoDeContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Solo con `enVivoDesde` - para citarla."
         }
       ]
     },
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -33556,7 +33578,9 @@
       "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "rechazadaEn": "2026-10-20T14:30:00Z",
       "motivoRechazo": "Ejemplo de texto",
-      "esperaHasta": "2026-10-20T14:30:00Z"
+      "esperaHasta": "2026-10-20T14:30:00Z",
+      "enVivoDesde": "2026-10-20T14:30:00Z",
+      "correoDeContacto": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -33638,6 +33662,13 @@
           "descripcion": "Campo motivo de la operación"
         },
         {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
+        },
+        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -33710,7 +33741,7 @@
           "tipo": "integer",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+          "descripcion": "Cuantos pedidos por esta cuenta se frenaron desde una sesion abierta. No dice quien lo hizo."
         },
         {
           "nombre": "otrosPedidosVivos",
@@ -33788,11 +33819,26 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo esperaHasta de la operación"
+        },
+        {
+          "nombre": "enVivoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
+        },
+        {
+          "nombre": "correoDeContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Solo con `enVivoDesde` - para citarla."
         }
       ]
     },
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -33815,7 +33861,9 @@
       "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "rechazadaEn": "2026-10-20T14:30:00Z",
       "motivoRechazo": "Ejemplo de texto",
-      "esperaHasta": "2026-10-20T14:30:00Z"
+      "esperaHasta": "2026-10-20T14:30:00Z",
+      "enVivoDesde": "2026-10-20T14:30:00Z",
+      "correoDeContacto": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -33861,7 +33909,7 @@
     "modulo": "RecuperacionesAsistidas",
     "cu": null,
     "proposito": "Rechazar el pedido",
-    "explicacionNegocio": "Exige cualquiera de los dos permisos.",
+    "explicacionNegocio": "Exige cualquiera de los dos permisos. Sirve hasta que la persona elige su clave: tambien con el pedido aprobado o con el codigo mandado, que deja de servir.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `rechazarRecuperacionAsistida`.",
     "permiso": "PARTICIPANTE",
     "riesgo": "CRITICO",
@@ -33895,6 +33943,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 200",
           "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
         },
         {
           "nombre": "evidenciaMfa",
@@ -33969,7 +34024,7 @@
           "tipo": "integer",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+          "descripcion": "Cuantos pedidos por esta cuenta se frenaron desde una sesion abierta. No dice quien lo hizo."
         },
         {
           "nombre": "otrosPedidosVivos",
@@ -34047,11 +34102,26 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo esperaHasta de la operación"
+        },
+        {
+          "nombre": "enVivoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
+        },
+        {
+          "nombre": "correoDeContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Solo con `enVivoDesde` - para citarla."
         }
       ]
     },
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -34074,7 +34144,9 @@
       "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "rechazadaEn": "2026-10-20T14:30:00Z",
       "motivoRechazo": "Ejemplo de texto",
-      "esperaHasta": "2026-10-20T14:30:00Z"
+      "esperaHasta": "2026-10-20T14:30:00Z",
+      "enVivoDesde": "2026-10-20T14:30:00Z",
+      "correoDeContacto": "Ejemplo de texto"
     },
     "decisiones": [
       {
@@ -35536,7 +35608,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_VIVO, EN_ESPERA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -35662,7 +35734,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_VIVO, EN_ESPERA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -35783,7 +35855,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_VIVO, EN_ESPERA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -36054,7 +36126,7 @@
     "modulo": "Cuenta",
     "cu": null,
     "proposito": "No fui yo - frenar la recuperacion de mi cuenta",
-    "explicacionNegocio": "Con la sesion de la duena. Frena todo pedido vivo sobre SU cuenta e invalida el codigo que hubiera salido. Repetirlo responde lo mismo con cero.",
+    "explicacionNegocio": "Con una sesion de la cuenta. La primera vez cancela todo pedido vivo e invalida el codigo que hubiera salido. La segunda no cancela - el pedido pasa a dos personas del equipo que comprueban la identidad en vivo, y desde ahi esta sesion ya no lo alcanza. Repetirlo sin pedidos vivos responde cero.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `frenarRecuperacionAsistida`.",
     "permiso": "PARTICIPANTE",
     "riesgo": "CRITICO",
@@ -36105,12 +36177,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
           "descripcion": "Campo frenadas de la operación"
+        },
+        {
+          "nombre": "pasoAlEquipo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Era la segunda vez. No se cancelo - lo resuelven dos personas que comprueban la identidad en vivo."
         }
       ]
     },
     "payloadEjemplo": null,
     "payloadRespuesta": {
-      "frenadas": 0
+      "frenadas": 0,
+      "pasoAlEquipo": true
     },
     "decisiones": [
       {
@@ -36445,6 +36525,13 @@
           "descripcion": "Campo motivo de la operación"
         },
         {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
+        },
+        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -36551,6 +36638,7 @@
     },
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -36664,6 +36752,13 @@
           "descripcion": "Campo motivo de la operación"
         },
         {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
+        },
+        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -36770,6 +36865,7 @@
     },
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {

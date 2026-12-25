@@ -35,9 +35,19 @@ PASS 29 sacar plata queda en espera
 PASS 30 veinte subidas a la vez: nunca mas de doce
 PASS 31 un archivo que no es foto se rechaza
 PASS 32 tope por correo: misma respuesta y a lo sumo tres mensajes
+PASS 34 el primer freno cancela; el segundo lo pasa al equipo
+PASS 35 quien pidio ve que lo van a ver en vivo
+PASS 36 mientras tanto no sale plata
+PASS 37 sin comprobacion en vivo no se firma
+PASS 38 con ella si, y dice a donde escribirle
+PASS 39 otro pedido de la misma cuenta dice cual resolver primero
+PASS 40 aprobada en vivo
+PASS 41 la sesion vieja ya no entra
 PASS 33 ni correos, telefonos, codigos ni credenciales en el log
 FALLAS 0 []
 
 Suites del mismo codigo:
-identidad: test 268, web 240, integracion 512, 0 fallas. notificaciones: test 116, web 63, integracion 214, 0 fallas. check de las dos: BUILD SUCCESSFUL.
-app: recuperacion_asistida_test 8/8. backoffice: acceso 15/15, visual 18/18 (3 anchos, 2 temas, capturas miradas).
+identidad: test 268, web 240, integracion 524, 0 fallas, check BUILD SUCCESSFUL.
+backoffice: acceso 16/16, visual 24/24 (3 anchos, 2 temas, capturas miradas).
+app, suite entera con la bandera del CI: 2552 pasan y 1 falla, nota_de_custodia_visible (ingreso 360 dark). Compara la foto
+del ingreso; cambia solo el degradado de la cabecera, que esta rama no toca. Sola pasa 3 de 3. La causa no esta demostrada.

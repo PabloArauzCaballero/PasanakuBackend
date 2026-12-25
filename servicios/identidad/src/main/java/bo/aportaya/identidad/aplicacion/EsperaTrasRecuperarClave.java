@@ -29,6 +29,8 @@ import org.springframework.stereotype.Component;
 public class EsperaTrasRecuperarClave {
 
     static final Set<String> SIN_FRENO = Set.of("ADMIN");
+    private static final bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio EN_REVISION =
+            new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio();
 
     private final AccesoRepositorio accesos;
     private final Reloj reloj;
@@ -69,19 +71,26 @@ public class EsperaTrasRecuperarClave {
 
     private static void exigirCumplida(
             DSLContext dsl, AccesoRepositorio accesos, UUID persona, Duration plazo, Instant ahora) {
+        // Con la recuperacion en revision en vivo no se sabe quien tiene la cuenta: no sale plata hasta que termine.
+        EN_REVISION.revisionEnVivoHasta(dsl, persona).ifPresent(hasta -> {
+            throw enEspera("Por seguridad, esto se habilita mas adelante.", hasta);
+        });
         var recuperada = accesos.ultimaRecuperacionDeClaveDesde(
                 dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo));
         if (recuperada.isEmpty()) {
             return;
         }
-        String habilitado = recuperada
-                .get()
-                .plus(plazo)
-                .withOffsetSameInstant(ZoneOffset.UTC)
-                .toString();
-        throw new ErrorDeNegocio(
-                CodigoError.de(9, 14),
+        throw enEspera(
                 "Cambiaste tu clave hace poco. Por seguridad, esto se habilita pasado el plazo.",
-                Map.of("habilitadoDesde", habilitado));
+                recuperada.get().plus(plazo));
+    }
+
+    private static ErrorDeNegocio enEspera(String mensaje, java.time.OffsetDateTime hasta) {
+        return new ErrorDeNegocio(
+                CodigoError.de(9, 14),
+                mensaje,
+                Map.of(
+                        "habilitadoDesde",
+                        hasta.withOffsetSameInstant(ZoneOffset.UTC).toString()));
     }
 }

@@ -45,9 +45,13 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
     protected CU09RecuperarConAyuda ayuda;
     protected CU09DecidirRecuperacionAsistida equipo;
     protected CU09FrenarRecuperacionAsistida freno;
+    protected bo.aportaya.identidad.aplicacion.VencerRecuperacionesAsistidas vencimiento;
     protected AlmacenDeArchivos almacen;
     /** Lo que declara quien pide en los pedidos que arma la prueba. */
     protected boolean perdioAutenticador;
+
+    /** Lo que declara quien firma en las pruebas: que vio a la persona en vivo. */
+    protected boolean enVivo;
 
     protected UUID ana;
     protected UUID beto;
@@ -75,17 +79,19 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 new ProteccionDeVerificacionCorreo(PEPPER),
                 secretos,
                 correo,
-                almacen,
+                new bo.aportaya.identidad.aplicacion.SubidaDeFotoAsistida(datos, servicio, expedientes, almacen, 5),
                 reloj,
                 3,
-                5,
                 1000,
+                Duration.ofDays(90),
                 0);
         equipo = new CU09DecidirRecuperacionAsistida(
                 datos,
                 new FirmasDeRecuperacionRepositorio(),
                 rastro,
                 mock(ReglasDeGobierno.class),
+                new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
+                new bo.aportaya.identidad.infraestructura.CredencialRepositorio(),
                 almacen,
                 reloj,
                 ESPERA);
@@ -94,6 +100,12 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
                 new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
                 rastro,
+                reloj,
+                Duration.ofDays(90));
+        vencimiento = new bo.aportaya.identidad.aplicacion.VencerRecuperacionesAsistidas(
+                datos,
+                servicio,
+                new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
                 almacen,
                 reloj,
                 Duration.ofDays(7),
@@ -140,11 +152,12 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
     }
 
     protected RecuperacionAsistida verificar(UUID id, UUID quien) {
-        return servicio.execute(t -> equipo.verificar(id, "Las fotos coinciden", "evidencia", operador(quien)));
+        return servicio.execute(t -> equipo.verificar(id, "Las fotos coinciden", enVivo, "evidencia", operador(quien)));
     }
 
     protected RecuperacionAsistida aprobar(UUID id, UUID quien) {
-        return servicio.execute(t -> equipo.aprobar(id, "Revisado el expediente", "evidencia", operador(quien)));
+        return servicio.execute(
+                t -> equipo.aprobar(id, "Revisado el expediente", enVivo, "evidencia", operador(quien)));
     }
 
     protected java.util.Optional<java.time.OffsetDateTime> enEspera(Persona quien) {
@@ -152,7 +165,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
     }
 
     protected int frenar(Persona quien) {
-        return servicio.execute(t -> freno.frenar(como(quien.id())));
+        return servicio.execute(t -> freno.frenar(como(quien.id()))).frenadas();
     }
 
     protected List<UUID> ids() {

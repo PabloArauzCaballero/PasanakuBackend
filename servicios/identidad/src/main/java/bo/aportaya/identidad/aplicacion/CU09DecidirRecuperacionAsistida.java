@@ -1,6 +1,8 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
+import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.FirmasDeRecuperacionRepositorio;
 import bo.aportaya.identidad.infraestructura.FirmasDeRecuperacionRepositorio.ParaDecidir;
 import bo.aportaya.identidad.web.generado.modelo.RecuperacionAsistida;
@@ -34,6 +36,8 @@ public class CU09DecidirRecuperacionAsistida {
     private final FirmasDeRecuperacionRepositorio firmas;
     private final RastroDeRecuperacionAsistida rastro;
     private final ReglasDeGobierno reglas;
+    private final AccesoRepositorio accesos;
+    private final CredencialRepositorio credenciales;
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
     private final Duration espera;
@@ -43,6 +47,8 @@ public class CU09DecidirRecuperacionAsistida {
             FirmasDeRecuperacionRepositorio firmas,
             RastroDeRecuperacionAsistida rastro,
             ReglasDeGobierno reglas,
+            AccesoRepositorio accesos,
+            CredencialRepositorio credenciales,
             AlmacenDeArchivos almacen,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.enfriamiento:PT24H}") Duration espera) {
@@ -50,6 +56,8 @@ public class CU09DecidirRecuperacionAsistida {
         this.firmas = firmas;
         this.rastro = rastro;
         this.reglas = reglas;
+        this.accesos = accesos;
+        this.credenciales = credenciales;
         this.almacen = almacen;
         this.reloj = reloj;
         this.espera = espera;
@@ -101,15 +109,23 @@ public class CU09DecidirRecuperacionAsistida {
     }
 
     @Transactional
-    public RecuperacionAsistida verificar(UUID id, String motivo, String evidenciaMfa, ContextoSesion ctx) {
+    public RecuperacionAsistida verificar(
+            UUID id, String motivo, boolean enVivo, String evidenciaMfa, ContextoSesion ctx) {
         reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.VERIFICAR_RECUPERACION_DE_PERSONA, id);
         return comoEquipo(ctx, dsl -> {
-            ParaDecidir p = decidible(firmas.paraDecidir(dsl, id), ctx);
+            ParaDecidir p = decidible(tomar(dsl, id), ctx);
             if (ctx.usuarioId().equals(p.verificadaPor())) {
                 return firmas.porId(dsl, id).orElseThrow();
             }
             exigirCorreoLibre(p);
-            if (!firmas.verificar(dsl, id, ctx.usuarioId(), motivo, ahora())) {
+            exigirEnVivo(p, enVivo);
+            firmas.otroEnCurso(dsl, p.usuarioId(), id).ifPresent(otro -> {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(9, 19),
+                        "Hay otro pedido por esta cuenta que ya paso la verificacion. Resolve ese primero.",
+                        java.util.Map.of("pedidoEnCurso", otro.toString()));
+            });
+            if (!firmas.verificar(dsl, id, ctx.usuarioId(), motivo, enVivo, ahora())) {
                 throw noDecidible();
             }
             rastro.registrar(
@@ -119,10 +135,11 @@ public class CU09DecidirRecuperacionAsistida {
     }
 
     @Transactional
-    public RecuperacionAsistida aprobar(UUID id, String motivo, String evidenciaMfa, ContextoSesion ctx) {
+    public RecuperacionAsistida aprobar(
+            UUID id, String motivo, boolean enVivo, String evidenciaMfa, ContextoSesion ctx) {
         reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.APROBAR_RECUPERACION_DE_PERSONA, id);
         return comoEquipo(ctx, dsl -> {
-            ParaDecidir p = decidible(firmas.paraDecidir(dsl, id), ctx);
+            ParaDecidir p = decidible(tomar(dsl, id), ctx);
             if (ctx.usuarioId().equals(p.aprobadaPor())) {
                 return firmas.porId(dsl, id).orElseThrow();
             }
@@ -131,13 +148,24 @@ public class CU09DecidirRecuperacionAsistida {
                         CodigoError.de(9, 17), "Vos verificaste la identidad: la aprobacion la da otra persona.");
             }
             exigirCorreoLibre(p);
+            exigirEnVivo(p, enVivo);
             OffsetDateTime ahora = ahora();
             OffsetDateTime hasta = ahora.plus(espera);
-            if (!firmas.aprobar(dsl, id, ctx.usuarioId(), motivo, ahora, hasta)) {
+            if (!firmas.aprobar(dsl, id, ctx.usuarioId(), motivo, enVivo, ahora, hasta)) {
                 throw noDecidible();
             }
             rastro.registrar(dsl, RastroDeRecuperacionAsistida.Paso.APROBADA, id, p.usuarioId(), motivo, ctx, ahora);
-            rastro.avisarEspera(dsl, p.usuarioId(), hasta, ctx);
+            if (p.enVivo()) {
+                // Dos personas ya la vieron. Quien tenga una sesion vieja deja de entrar, y no se le avisa como sigue.
+                credenciales.cerrarSesiones(
+                        dsl,
+                        p.usuarioId(),
+                        java.util.Optional.empty(),
+                        "recuperacion aprobada con comprobacion en vivo",
+                        ahora);
+            } else {
+                rastro.avisarEspera(dsl, p.usuarioId(), hasta, ctx);
+            }
             return firmas.porId(dsl, id).orElseThrow();
         });
     }
@@ -145,7 +173,7 @@ public class CU09DecidirRecuperacionAsistida {
     @Transactional
     public RecuperacionAsistida rechazar(UUID id, String motivo, ContextoSesion ctx) {
         return comoEquipo(ctx, dsl -> {
-            ParaDecidir p = decidible(firmas.paraDecidir(dsl, id), ctx);
+            ParaDecidir p = decidible(tomar(dsl, id), ctx);
             if (!firmas.rechazar(dsl, id, ctx.usuarioId(), motivo, ahora())) {
                 throw noDecidible();
             }
@@ -162,6 +190,12 @@ public class CU09DecidirRecuperacionAsistida {
         return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> acto.apply(dsl)));
     }
 
+    /** Primero la persona y despues el expediente, como al frenar y al confirmar: al reves se trababan entre si. */
+    private java.util.Optional<ParaDecidir> tomar(org.jooq.DSLContext dsl, UUID id) {
+        firmas.personaDe(dsl, id).ifPresent(persona -> accesos.serializarPorUsuario(dsl, persona));
+        return firmas.paraDecidir(dsl, id);
+    }
+
     /** Nadie decide la recuperacion de su propia cuenta, aunque trabaje aca. */
     private static ParaDecidir decidible(java.util.Optional<ParaDecidir> fila, ContextoSesion ctx) {
         ParaDecidir p = fila.orElseThrow(CU09DecidirRecuperacionAsistida::noEncontrada);
@@ -176,6 +210,14 @@ public class CU09DecidirRecuperacionAsistida {
         if (p.correoAjeno()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(9, 18), "El correo nuevo ya es de otra cuenta: que la persona pida con otro.");
+        }
+    }
+
+    private static void exigirEnVivo(ParaDecidir p, boolean enVivo) {
+        if (p.enVivo() && !enVivo) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(9, 20),
+                    "Este pedido se freno dos veces: hay que comprobar en vivo quien es antes de firmar.");
         }
     }
 

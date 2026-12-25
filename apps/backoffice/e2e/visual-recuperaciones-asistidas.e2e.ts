@@ -19,9 +19,12 @@ const PEDIDO = {
   id: '0c900000-0000-4000-8000-0000000000b1', usuarioId: '0c900000-0000-4000-8000-0000000000a1', nombres: 'Persona', apellidos: 'Sintética',
   estado: 'EN_REVISION', enviadaEn: '2026-12-20T10:00:00Z', correoNuevoDeOtraCuenta: false, perdioAutenticador: true, vecesFrenada: 1, otrosPedidosVivos: 1,
 }
+/** El que se frenó dos veces: se ve primero al abrir la bandeja en su propia captura. */
+const EN_VIVO = { ...PEDIDO, perdioAutenticador: false, otrosPedidosVivos: 0, enVivoDesde: '2026-12-22T10:00:00Z', correoDeContacto: 'persona.sintetica@ejemplo.test' }
 const FOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#9aa"/><text x="90" y="105">foto sintética</text></svg>'
 const ESTADOS = [
   { nombre: 'datos', status: 200, cuerpo: { items: [PEDIDO] }, espera: /Persona Sintética/ },
+  { nombre: 'en-vivo', status: 200, cuerpo: { items: [EN_VIVO] }, espera: /Persona Sintética/ },
   { nombre: 'vacio', status: 200, cuerpo: { items: [] }, espera: /No hay pedidos con este filtro|Ningún registro de esta página coincide/ },
   { nombre: 'error', status: 503, cuerpo: { codigo: 'AP-0000', mensaje: 'x', trazaId: 'traza-visual' }, espera: /intentar/ },
 ] as const
@@ -46,11 +49,20 @@ for (const v of VIEWPORTS) {
         if (e.nombre === 'datos') {
           await page.getByRole('button', { name: 'Revisar el pedido de Persona Sintética' }).click()
           await expect(page.getByRole('img', { name: /Foto de Persona/ })).toHaveCount(3)
-          await expect(page.getByText('La dueña ya frenó un pedido')).toBeVisible()
+          await expect(page.getByText('Ya se frenó un pedido por esta cuenta')).toBeVisible()
           await page.screenshot({ path: `${DIR}/revision.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
           await page.getByRole('button', { name: 'Verificar identidad' }).click()
           await expect(page.getByRole('dialog')).toBeVisible()
           await page.screenshot({ path: `${DIR}/firma.${v.nombre}.${tema}.png`, animations: 'disabled' })
+        }
+        if (e.nombre === 'en-vivo') {
+          await page.getByRole('button', { name: 'Revisar el pedido de Persona Sintética' }).click()
+          await expect(page.getByRole('img', { name: /Foto de Persona/ })).toHaveCount(3)
+          await expect(page.getByText('persona.sintetica@ejemplo.test')).toBeVisible()
+          await page.screenshot({ path: `${DIR}/en-vivo-revision.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+          await page.getByRole('button', { name: 'Verificar identidad' }).click()
+          await expect(page.getByRole('button', { name: 'La vi en vivo: es ella' })).toBeVisible()
+          await page.screenshot({ path: `${DIR}/en-vivo-firma.${v.nombre}.${tema}.png`, animations: 'disabled' })
         }
         expect(errores, 'consola sin errores inesperados').toEqual([])
       })

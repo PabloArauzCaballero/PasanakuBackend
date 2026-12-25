@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,8 +65,8 @@ class RecuperacionesAsistidasWebTest {
     void unPermisoNoSirveParaElOtro() throws Exception {
         mvc.perform(decidir("aprobacion", "RECUPERACION_PERSONA_VERIFICAR")).andExpect(status().isForbidden());
         mvc.perform(decidir("verificacion", "RECUPERACION_PERSONA_APROBAR")).andExpect(status().isForbidden());
-        verify(decision, never()).aprobar(any(), any(), any(), any());
-        verify(decision, never()).verificar(any(), any(), any(), any());
+        verify(decision, never()).aprobar(any(), any(), anyBoolean(), any(), any());
+        verify(decision, never()).verificar(any(), any(), anyBoolean(), any(), any());
     }
 
     @Test

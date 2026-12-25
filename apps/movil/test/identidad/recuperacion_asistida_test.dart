@@ -30,6 +30,7 @@ class _Servidor extends Interceptor {
   String estado = 'FOTOS_PENDIENTES';
   String? desde;
   Object? proxima;
+  bool segundoFreno = false;
   Object? perdioAutenticador;
 
   @override
@@ -89,7 +90,7 @@ class _Servidor extends Interceptor {
         'retirosDesde': '2026-12-27T14:30:00Z',
       },
       'en-espera' => {'habilitadaDesde': desde},
-      'freno' => {'frenadas': 1},
+      'freno' => {'frenadas': 1, 'pasoAlEquipo': segundoFreno},
       _ => {
         'estado': estado,
         'fotos': fotos.toList(),
@@ -298,6 +299,29 @@ void main() {
     expect(find.text('Listo, la frenamos'), findsOneWidget);
     await tocar(tester, find.text('Cambiar mi contraseña'));
     expect(find.text('contrasena'), findsOneWidget);
+  });
+
+  testWidgets(
+    'límite: el segundo freno no dice que la canceló, dice quién lo resuelve',
+    (tester) async {
+      servidor
+        ..desde = '2026-12-26T14:30:00Z'
+        ..segundoFreno = true;
+      await montar(tester, inicial: rutaDeFrenarRecuperacion);
+      await tocar(tester, find.text('No fui yo: frenarla'));
+      expect(find.text('Lo va a resolver el equipo'), findsOneWidget);
+      expect(find.text('Listo, la frenamos'), findsNothing);
+    },
+  );
+
+  testWidgets('límite: a quien pidió le dice que lo van a ver en vivo', (
+    tester,
+  ) async {
+    await guardar();
+    servidor.estado = 'EN_VIVO';
+    await montar(tester);
+    expect(find.text('Tenemos que verte'), findsOneWidget);
+    expect(find.text('Ver si hay novedades'), findsOneWidget);
   });
 
   testWidgets('sin nada en espera lo dice; si falla, se puede reintentar', (

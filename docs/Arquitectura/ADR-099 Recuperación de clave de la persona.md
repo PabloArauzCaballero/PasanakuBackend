@@ -73,6 +73,15 @@ El único canal que hoy se confirma con un código es el **correo** del alta. SM
 - El plazo se calcula al consultar, no se guarda: bajarlo acorta también las esperas en curso.
 - El freno alcanza a lo que exige esa firma. Lo que saca plata sin pedirla (invertir, activar el pago automático) la tiene
   que exigir su servicio.
+- **Teléfono robado con la sesión abierta.** Quien lo tiene puede frenar el pedido de la dueña, y el sistema no sabe quién
+  de las dos es. Decidido por la orquestación el 2026-12-25: se cancela una sola vez; el segundo freno pasa el caso a dos
+  personas con comprobación en vivo, el teléfono viejo deja de alcanzarlo, y la salida de plata queda en espera mientras
+  tanto. El costo: una dueña que frena dos veces a un impostor también depende del equipo, y no puede sacar plata hasta que
+  lo resuelvan (como mucho siete días, que es cuando el pedido vence).
+- **El tope por origen** cuenta por dirección de red, que en una red móvil comparten muchas personas. Es de 200 al día y
+  configurable; llegado al tope, la respuesta es la misma y el correo no sale.
+- **Dar de baja una foto** es marcarla en el almacén. Borrar los bytes le toca al barrido de retención, que hoy no existe:
+  entra con la baja de cuenta. Si el proceso se corta entre guardar una foto y anotarla, esa foto queda sin marcar.
 - La web no guarda una huella entre pestañas: quien solo ingresó por web no tiene teléfono conocido y va a la vía asistida.
 - A confirmar: con Cumplimiento, las 24 horas; con el usuario, que pagar una cuota quede fuera de la espera.
 

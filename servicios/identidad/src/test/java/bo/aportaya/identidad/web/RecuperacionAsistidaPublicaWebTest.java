@@ -138,11 +138,13 @@ class RecuperacionAsistidaPublicaWebTest {
         mvc.perform(post("/cuenta/recuperacion-asistida/freno").with(Sesiones.como("SOPORTE")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(freno);
-        when(freno.frenar(any())).thenReturn(1);
+        when(freno.frenar(any()))
+                .thenReturn(new bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida.Freno(1, true));
         when(freno.enEspera(any())).thenReturn(Optional.empty());
         mvc.perform(post("/cuenta/recuperacion-asistida/freno").with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.frenadas").value(1));
+                .andExpect(jsonPath("$.frenadas").value(1))
+                .andExpect(jsonPath("$.pasoAlEquipo").value(true));
         mvc.perform(get("/cuenta/recuperacion-asistida/en-espera").with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk());
     }

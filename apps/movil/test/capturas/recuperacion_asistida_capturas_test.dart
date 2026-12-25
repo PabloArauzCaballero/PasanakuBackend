@@ -47,7 +47,14 @@ final _estados = <String, EstadoAsistida>{
     seguimiento: _seg('FOTOS_PENDIENTES'),
     subiendo: FotoDeRecuperacion.reverso,
   ),
-  for (final e in ['EN_REVISION', 'EN_ESPERA', 'LISTA', 'RECHAZADA', 'VENCIDA'])
+  for (final e in [
+    'EN_REVISION',
+    'EN_VIVO',
+    'EN_ESPERA',
+    'LISTA',
+    'RECHAZADA',
+    'VENCIDA',
+  ])
     'asistida-${e.toLowerCase().replaceAll('_', '-')}': EstadoAsistida(
       paso: PasoAsistido.seguimiento,
       seguimiento: _seg(e, desde: _desde),
@@ -80,10 +87,18 @@ void main() {
           await t.pumpWidget(const SizedBox());
         });
       }
-      for (final (nombre, desde) in [('freno', _desde), ('freno-nada', null)]) {
+      for (final (nombre, desde) in [
+        ('freno', _desde),
+        ('freno-nada', null),
+        ('freno-equipo', _desde),
+      ]) {
         final tema = brillo == Brightness.dark ? 'oscuro' : 'claro';
         testWidgets('$nombre · $nombreTam · $tema', (t) async {
-          final (:dio, adaptador: _) = dioSimulado();
+          final (:dio, :adaptador) = dioSimulado();
+          adaptador.onPost(
+            '/cuenta/recuperacion-asistida/freno',
+            (r) => r.reply(200, {'frenadas': 1, 'pasoAlEquipo': true}),
+          );
           await montarParaCaptura(
             t,
             const PantallaDeFrenarRecuperacion(),
@@ -98,6 +113,12 @@ void main() {
           await t.pump();
           await t.pump(const Duration(milliseconds: 600));
           await t.pump(const Duration(milliseconds: 600));
+          if (nombre == 'freno-equipo') {
+            await t.tap(find.text('No fui yo: frenarla'));
+            await t.pump(const Duration(milliseconds: 100));
+            await t.pump(const Duration(milliseconds: 600));
+            await t.pump(const Duration(milliseconds: 600));
+          }
           await fotoDeCaptura(
             t,
             '$_salida/$nombre-$nombreTam-$tema.png',

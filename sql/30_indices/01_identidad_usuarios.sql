@@ -233,3 +233,6 @@ DO $nnd$ BEGIN
 END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_token_id
   ON identidad.recuperacion_asistida (token_id);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_ip_origen
+  ON identidad.recuperacion_asistida (ip_origen);

@@ -8,10 +8,7 @@ import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio.Pedido;
 import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
-import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
-import bo.aportaya.plataforma.archivos.AmbitoArchivo;
 import bo.aportaya.plataforma.archivos.ContenidoEntrante;
-import bo.aportaya.plataforma.archivos.DestinoDeObjeto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -54,11 +51,11 @@ public class CU09RecuperarConAyuda {
     private final ProteccionDeVerificacionCorreo proteccion;
     private final SecretoDeInvitacion secretos;
     private final CorreoDeVerificacion correo;
-    private final AlmacenDeArchivos almacen;
+    private final SubidaDeFotoAsistida subidas;
     private final Reloj reloj;
     private final int pedidosPorDia;
-    private final int subidasPorPedido;
     private final int pedidosPorOrigen;
+    private final Duration memoriaDelFreno;
     private final PisoDeRespuesta piso;
     private final SecureRandom azar = new SecureRandom();
 
@@ -72,11 +69,11 @@ public class CU09RecuperarConAyuda {
             ProteccionDeVerificacionCorreo proteccion,
             SecretoDeInvitacion secretos,
             CorreoDeVerificacion correo,
-            AlmacenDeArchivos almacen,
+            SubidaDeFotoAsistida subidas,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.asistidas-por-correo-y-dia:3}") int pedidosPorDia,
-            @Value("${aportaya.acceso.recuperacion.fotos-por-pedido:12}") int subidasPorPedido,
-            @Value("${aportaya.acceso.recuperacion.asistidas-por-origen-y-dia:30}") int pedidosPorOrigen,
+            @Value("${aportaya.acceso.recuperacion.asistidas-por-origen-y-dia:200}") int pedidosPorOrigen,
+            @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoriaDelFreno,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
         this.datos = datos;
         this.transaccion = transaccion;
@@ -87,11 +84,11 @@ public class CU09RecuperarConAyuda {
         this.proteccion = proteccion;
         this.secretos = secretos;
         this.correo = correo;
-        this.almacen = almacen;
+        this.subidas = subidas;
         this.reloj = reloj;
         this.pedidosPorDia = pedidosPorDia;
-        this.subidasPorPedido = subidasPorPedido;
         this.pedidosPorOrigen = pedidosPorOrigen;
+        this.memoriaDelFreno = memoriaDelFreno;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
@@ -163,37 +160,17 @@ public class CU09RecuperarConAyuda {
         });
     }
 
-    /** Primero el archivo y despues la fila: si la base falla queda un objeto suelto, nunca una fila que no abre. */
     public Estado subirFoto(
             UUID id, String credencial, String cara, ContenidoEntrante foto, InvitacionesDeCuenta.Origen origen) {
-        ContextoSesion ctx = sistema(origen);
-        // La subida se cuenta y se confirma en la base antes de tocar el almacen.
-        Optional<String> anterior = enTransaccion(ctx, dsl -> {
-            suyo(pedidos.ver(dsl, id), credencial);
-            if (!pedidos.reservarSubida(dsl, id, subidasPorPedido)) {
-                throw pedidoInvalido();
-            }
-            return pedidos.claveDe(dsl, id, cara);
-        });
-        var guardado = almacen.guardar(
-                foto,
-                AmbitoArchivo.IDENTIDAD,
-                DestinoDeObjeto.deExpediente(id, "recuperacion-" + cara.toLowerCase(java.util.Locale.ROOT)));
-        Estado estado = enTransaccion(ctx, dsl -> {
-            if (!pedidos.anotarFoto(dsl, id, cara, guardado.clave().toString())) {
-                throw pedidoInvalido();
-            }
-            return estado(pedidos.ver(dsl, id).orElseThrow());
-        });
-        anterior.ifPresent(clave -> almacen.marcarDeBaja(
-                bo.aportaya.plataforma.archivos.ClaveObjeto.de(clave), "reemplazada por otra foto del mismo pedido"));
-        return estado;
+        subidas.subir(id, cara, foto, sistema(origen), dsl -> suyo(pedidos.ver(dsl, id), credencial));
+        return consultar(id, credencial, origen);
     }
 
     public Estado enviar(UUID id, String credencial, InvitacionesDeCuenta.Origen origen) {
         return enTransaccion(sistema(origen), dsl -> {
             Pedido p = suyo(pedidos.paraActualizar(dsl, id), credencial);
-            if ("FOTOS_PENDIENTES".equals(p.estado()) && !pedidos.enviar(dsl, id, ahora())) {
+            if ("FOTOS_PENDIENTES".equals(p.estado())
+                    && !pedidos.enviar(dsl, id, ahora(), ahora().minus(memoriaDelFreno))) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(9, 16), "Faltan fotos: tu documento por los dos lados y tu cara.");
             }
@@ -227,7 +204,7 @@ public class CU09RecuperarConAyuda {
         boolean cumplida = p.esperaHasta() != null && !p.esperaHasta().isAfter(ahora());
         String visible =
                 switch (p.estado()) {
-                    case "VERIFICADA" -> "EN_REVISION";
+                    case "EN_REVISION", "VERIFICADA" -> p.enVivo() ? "EN_VIVO" : "EN_REVISION";
                     case "APROBADA", "EMITIDA" -> cumplida ? "LISTA" : "EN_ESPERA";
                     default -> p.estado();
                 };
