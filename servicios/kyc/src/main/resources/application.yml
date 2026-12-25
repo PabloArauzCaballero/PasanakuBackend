@@ -47,6 +47,10 @@ aportaya:
     # (documento_identidad.hash_numero) se calcularon con ella: con otra, ni el duplicado ni el cotejo
     # de titularidad encontrarian nada. Fuera de la base; si falta la variable, el proceso NO levanta.
     pimienta: ${SEGURIDAD_PIMIENTA}
+    # Condicion 125: con que se resume el documento para poder compararlo con las listas sin guardar el numero. La MISMA que
+    # identidad, 32 caracteres o mas (una corta no arranca). Falta la variable: no arranca. Vacia es una ausencia declarada: arranca, lo avisa en la bitacora, los
+    # documentos nuevos quedan sin comparar y la comparacion contesta 503. Cambiarla deja sin comparar a los de antes.
+    clave-huella-documento: ${DOCUMENTO_HUELLA_CLAVE}
   # El servidor de archivos, igual que en identidad (las fotos del expediente cambiaron de dueno, no de
   # lugar, AMB-F1). En la columna va la clave del objeto, nunca una URL publica (ADR-034).
   archivos:

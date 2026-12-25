@@ -62,6 +62,7 @@ class ArranqueSinV1HastaTest {
         configuracion.put("spring.kafka.bootstrap-servers", "localhost:9092");
         configuracion.put("aportaya.jwt.jwks-uri", "http://identidad:8080/.well-known/jwks.json");
         configuracion.put("SEGURIDAD_PIMIENTA", "pimienta-de-prueba");
+        configuracion.put("DOCUMENTO_HUELLA_CLAVE", "");
         configuracion.put("aportaya.entorno.descartable", "true");
         configuracion.put("INVITACIONES_CLAVE", "invitaciones-sinteticas-de-prueba-0000000000");
         configuracion.put("MFA_LLAVES", "1:llave-sintetica-de-prueba-de-32-caracteres-o-mas");

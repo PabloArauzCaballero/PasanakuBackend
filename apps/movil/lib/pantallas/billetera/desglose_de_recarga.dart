@@ -1,10 +1,10 @@
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
-import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../../dominio/cu10_cotizar_recarga.dart';
+import 'desglose_de_cotizacion.dart';
 import 'textos_de_recarga.dart';
 
 /// El desglose que fija `tarifas` (CU-30): la app solo lo muestra, no lo calcula. Y, antes de
@@ -16,17 +16,12 @@ class DesgloseDeRecarga extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = cotizada.cotizacion;
-    final desglose = DesgloseDeCobro(
-      moneda: c.neto.moneda.value,
-      neto: c.neto.monto,
-      lineas: [
-        (concepto: TextosDeRecarga.aPagar, monto: c.base_.monto),
-        if (!c.gratuita) ...[
-          (concepto: TextosDeRecarga.comision, monto: '-${c.comision.monto}'),
-          (concepto: TextosDeRecarga.impuesto, monto: '-${c.impuesto.monto}'),
-        ],
-      ],
-      nota: c.gratuita ? TextosDeRecarga.sinCosto : null,
+    final desglose = DesgloseDeCotizacion(
+      cotizacion: c,
+      base: TextosDeRecarga.aPagar,
+      comision: TextosDeRecarga.comision,
+      impuesto: TextosDeRecarga.impuesto,
+      sinCosto: TextosDeRecarga.sinCosto,
     );
     if (c.salidasDisponibles != false) return desglose;
     return Column(

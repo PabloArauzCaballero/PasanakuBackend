@@ -45,6 +45,9 @@ class BorradorDelAltaPactoWebTest {
     @Autowired
     private MockMvc mvc;
 
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas comparacion;
+
     @Autowired
     private ObjectMapper json;
 

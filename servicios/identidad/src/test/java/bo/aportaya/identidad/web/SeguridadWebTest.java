@@ -33,11 +33,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             "aportaya.acceso.intentos-maximos=3",
             "aportaya.acceso.vigencia-sesion=PT15M",
             "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento=",
         })
 @Import(CookieDeRefresco.class)
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
+            bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
         })
 @MockitoBean(

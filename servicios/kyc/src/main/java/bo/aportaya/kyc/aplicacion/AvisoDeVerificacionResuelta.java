@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -39,28 +40,24 @@ public final class AvisoDeVerificacionResuelta {
         outbox.emitir(dsl, evento(resolucion, revisadaPor, resueltaEn, correlationId));
     }
 
-    /** El payload EXACTO del pacto: seis campos, sin datos de personas. */
+    /**
+     * El payload EXACTO del pacto, sin datos de personas. {@code primeraAprobacionEn} va solo si la persona tiene alguna
+     * aprobacion: con el, cumplimiento distingue un alta de la renovacion de alguien que ya operaba (condicion 125).
+     */
     static EventoDominio evento(Resolucion r, UUID revisadaPor, OffsetDateTime resueltaEn, UUID correlationId) {
-        return new EventoDominio(
-                TIPO,
-                AGREGADO,
-                r.verificacionId(),
-                Map.of(
-                        "verificacionId",
-                        r.verificacionId().toString(),
-                        "usuarioId",
-                        r.usuarioId().toString(),
-                        "decision",
-                        String.valueOf(r.estado()),
-                        "nivelKyc",
-                        String.valueOf(nivelOtorgado(r)),
-                        "revisadaPor",
-                        revisadaPor.toString(),
-                        "resueltaEn",
-                        resueltaEn
-                                .withOffsetSameInstant(ZoneOffset.UTC)
-                                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
-                correlationId);
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("verificacionId", r.verificacionId().toString());
+        cuerpo.put("usuarioId", r.usuarioId().toString());
+        cuerpo.put("decision", String.valueOf(r.estado()));
+        cuerpo.put("nivelKyc", String.valueOf(nivelOtorgado(r)));
+        cuerpo.put("revisadaPor", revisadaPor.toString());
+        cuerpo.put("resueltaEn", enUtc(resueltaEn));
+        r.primeraAprobacion().ifPresent(primera -> cuerpo.put("primeraAprobacionEn", enUtc(primera)));
+        return new EventoDominio(TIPO, AGREGADO, r.verificacionId(), cuerpo, correlationId);
+    }
+
+    private static String enUtc(OffsetDateTime cuando) {
+        return cuando.withOffsetSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
     static String nivelOtorgado(Resolucion r) {

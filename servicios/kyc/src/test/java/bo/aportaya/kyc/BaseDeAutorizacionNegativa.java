@@ -74,6 +74,7 @@ abstract class BaseDeAutorizacionNegativa {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> PIMIENTA);
+        registro.add("DOCUMENTO_HUELLA_CLAVE", () -> "");
         registro.add("aportaya.seguridad.pimienta", () -> PIMIENTA);
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");

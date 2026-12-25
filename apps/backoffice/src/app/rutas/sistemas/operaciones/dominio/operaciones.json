@@ -37753,6 +37753,127 @@
     }
   },
   {
+    "id": "identidad-consultarPersonasParaCribado",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios/cribado/consulta",
+    "operationId": "consultarPersonasParaCribado",
+    "modulo": "identidad",
+    "cu": "CU-143",
+    "proposito": "[INTERNA · SOLO cumplimiento] Nombre y fecha de nacimiento, para comparar con las listas",
+    "explicacionNegocio": "Condicion 125 (CU-143): cumplimiento no copia estos datos; los pide para comparar y no los guarda. Con `usuarioIds` contesta esas personas, en cualquier estado; una sin cuenta no aparece. Sin `usuarioIds` recorre a quienes ya pasaron la verificacion de identidad, ordenadas por identificador y a partir de la siguiente a `despuesDe`; menos de `limite` es la ultima pagina. Las cuentas de servicio no son personas y no aparecen. A lo sumo 200 por pedido. Cada persona devuelta deja su rastro de lectura (90.2.7). Exige la identidad de servicio SERVICIO_CUMPLIMIENTO; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarPersonasParaCribado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `consultarPersonasParaCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarPersonasParaCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaParaCribado",
+      "campos": [
+        {
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioIds de la operación"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo despuesDe de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo limite de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PersonasParaCribado",
+      "campos": [
+        {
+          "nombre": "personas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo personas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "despuesDe": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "limite": 1
+    },
+    "payloadRespuesta": {
+      "personas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las personas, ordenadas por identificador",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la identidad de servicio de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-consultarTitulares",
     "servicio": "identidad",
     "metodo": "POST",
@@ -51751,6 +51872,212 @@
     }
   },
   {
+    "id": "kyc-compararDocumentosDeListas",
+    "servicio": "kyc",
+    "metodo": "POST",
+    "ruta": "/kyc/documentos/coincidencias",
+    "operationId": "compararDocumentosDeListas",
+    "modulo": "kyc",
+    "cu": null,
+    "proposito": "[INTERNA · SOLO cumplimiento] Quienes tienen alguno de estos documentos",
+    "explicacionNegocio": "Condicion 125: cumplimiento manda los documentos de las listas y kyc contesta que personas los tienen y si coincide solo el numero o tambien la extension y el complemento. El documento de una persona nunca sale de kyc. Un documento rechazado no cuenta. A lo sumo 200 por pedido. Cada persona devuelta deja su rastro de lectura. Exige la identidad de servicio SERVICIO_CUMPLIMIENTO; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `compararDocumentosDeListas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `verificacion_kyc` al invocar `compararDocumentosDeListas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "kyc",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "DocumentosDeListas",
+      "campos": [
+        {
+          "nombre": "documentos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentos de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CoincidenciasDeDocumentos",
+      "campos": [
+        {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo coincidencias de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "documentos": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "coincidencias": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las coincidencias; vacio si no hay ninguna",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la identidad de servicio de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-17, este ambiente no tiene la clave para comparar. No es «sin coincidencias»",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "kyc-consultarDocumentosSinComparar",
+    "servicio": "kyc",
+    "metodo": "POST",
+    "ruta": "/kyc/documentos/sin-comparar",
+    "operationId": "consultarDocumentosSinComparar",
+    "modulo": "kyc",
+    "cu": null,
+    "proposito": "[INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar",
+    "explicacionNegocio": "Condicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se cuentan aparte y nunca quedan por limpias. A lo sumo 200 por pedido. Exige SERVICIO_CUMPLIMIENTO.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `consultarDocumentosSinComparar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `verificacion_kyc` al invocar `consultarDocumentosSinComparar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "kyc",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConjuntoDePersonas",
+      "campos": [
+        {
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ConjuntoDePersonas",
+      "campos": [
+        {
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioIds de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las que no se pueden comparar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la identidad de servicio de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-17, este ambiente no tiene la clave para comparar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "kyc-registrarDocumentoDelAlta",
     "servicio": "kyc",
     "metodo": "POST",
@@ -51836,6 +52163,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo fechaExpiracion de la operación"
+        },
+        {
+          "nombre": "huellaNumero",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Resumen con clave del numero, para el cribado (condicion 125). Sin el, el documento queda sin comparar"
+        },
+        {
+          "nombre": "huellaCompleta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Campo huellaCompleta de la operación"
+        },
+        {
+          "nombre": "huellaClave",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{16}$",
+          "descripcion": "Campo huellaClave de la operación"
         }
       ]
     },
@@ -51857,7 +52205,10 @@
       "numeroCifrado": "Ejemplo de texto",
       "paisEmision": "Ejemplo de texto",
       "lugarExpedicion": "LP",
-      "fechaExpiracion": "2026-10-20"
+      "fechaExpiracion": "2026-10-20",
+      "huellaNumero": "Ejemplo de texto",
+      "huellaCompleta": "Ejemplo de texto",
+      "huellaClave": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"

@@ -1,0 +1,36 @@
+{
+  "productor": "kyc",
+  "consumidor": "cumplimiento",
+  "version": 1,
+  "estado": "VIGENTE (condicion 125). Es el mismo aviso que lee identidad (kyc-identidad-verificacion-resuelta.json). Productor: AvisoDeVerificacionResuelta (kyc), VerificacionResueltaPactoContratoTest. Consumidor: ConsumidorDeVerificacionesKafka (cumplimiento), PrimerRecorridoRepositorioTest.",
+  "descripcion": "Una identidad aprobada deja a la persona en espera de su cribado. primeraAprobacionEn distingue un alta de la renovacion de alguien que ya operaba: sin ese dato se la toma por un alta.",
+  "topico": "aportaya.kyc.verificacion_resuelta",
+  "tipo": "kyc.verificacion_resuelta",
+  "agregado": "verificacion_kyc",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "decision": "APROBADA | RECHAZADA",
+    "primeraAprobacionEn": "ISO-8601 con zona, UTC: cuando kyc aprobo por primera vez a esa persona; en su primera aprobacion es la misma hora que resueltaEn. No va si nunca se la aprobo"
+  },
+  "consumidorExige": [
+    "verificacionId",
+    "usuarioId",
+    "decision"
+  ],
+  "ejemplo": {
+    "verificacionId": "e1250000-0000-4000-8000-000000000021",
+    "usuarioId": "e1250000-0000-4000-8000-000000000011",
+    "decision": "APROBADA",
+    "primeraAprobacionEn": "2025-11-20T12:00:00Z"
+  },
+  "garantias": [
+    "una aprobacion siempre lleva primeraAprobacionEn",
+    "el evento nunca trae datos de personas (regla 90.2.1)"
+  ]
+}

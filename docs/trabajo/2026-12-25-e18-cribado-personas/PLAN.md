@@ -82,9 +82,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Lectura de nombre y nacimiento en `identidad` | Solo cumplimiento, por páginas y con rastro; otros roles 403 | `:servicios:identidad:webTest` e `integrationTest` del caso → verde | TODO |
-| H2.S1.M5 | Huellas del documento en `kyc` | Al capturar quedan las dos, con el id de la clave; sin clave no arranca fuera de local | `:servicios:kyc:integrationTest --tests '*HuellasDelDocumento*'` → verde | TODO |
-| H2.S1.M6 | Consulta de coincidencias en `kyc` | Tope por tanda, rastro, solo ids; otros roles 403 | `:servicios:kyc:webTest` y pacto de los dos lados → verde | TODO |
+| H2.S1.M1 | Lectura de nombre y nacimiento en `identidad` | Solo cumplimiento, por páginas y con rastro; otros roles 403 | `:servicios:identidad:webTest` e `integrationTest` del caso → verde |HECHO |
+| H2.S1.M5 | Huellas del documento en `kyc` | Al capturar quedan las dos, con el id de la clave; con una clave corta o sin la variable no arranca; con la variable vacía arranca, lo avisa y ese documento queda sin comparar (cambiado: el control está apagado y no puede tirar abajo el ingreso ni el alta) | `:servicios:kyc:integrationTest --tests '*HuellasDelDocumento*'` → verde |HECHO |
+| H2.S1.M6 | Consulta de coincidencias en `kyc` | Tope por tanda, rastro, solo ids; otros roles 403 | `:servicios:kyc:webTest` y pacto de los dos lados → verde |HECHO |
 | H2.S1.M7 | «Documento sin comparar» | Sin huella nueva la persona se cuenta aparte y no queda limpia | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H2.S1.M2 | Cribado al verificarse la identidad | Oyente idempotente; listas caídas: no se habilita y se reintenta | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H2.S1.M3 | Recorrido por versión nueva | En lotes, retoma donde quedó, no repite | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
@@ -133,7 +133,7 @@
 | H3.S2.M12 | Subir de nivel a quien está en revisión (CU-02) | Quien opera recibe lo mismo que con cualquier diligencia que espera; el pedido queda guardado y no se completa | `:servicios:cumplimiento:integrationTest --tests '*CU02EnRevision*'` → verde | HECHO |
 | H3.S2.M13 | Renovación de quien ya operaba (P2 de R1) | Se criba y se cuenta; no la frena una coincidencia débil ni la espera; alguien nuevo sí | `integrationTest --tests '*PrimerRecorrido*'` → verde | HECHO |
 | H3.S2.M14 | Descartar mientras se aplica (P3 de R1) | No queda frenado lo ya descartado | el mismo | HECHO |
-| H2.S1.M8 | `kyc` dice cuándo fue la primera aprobación | `verificacion_resuelta` suma `primeraAprobacionEn`; pacto de los dos lados | `:servicios:kyc:contractTest` → verde | TODO |
+| H2.S1.M8 | `kyc` dice cuándo fue la primera aprobación | `verificacion_resuelta` suma `primeraAprobacionEn`; pacto de los dos lados | `:servicios:kyc:contractTest` → verde |HECHO |
 
 ## H4 — Lo que ve Cumplimiento
 **CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde

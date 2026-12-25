@@ -102,6 +102,9 @@ aportaya:
     # Fuera de la base a proposito: filtrar la tabla de credenciales no alcanza si
     # la pimienta no esta ahi. Si falta la variable, el proceso NO levanta.
     pimienta: ${SEGURIDAD_PIMIENTA}
+    # Condicion 125: la MISMA clave que kyc, para que el documento del alta se pueda comparar con las listas (32 caracteres o mas; una
+    # corta no arranca). Falta la variable: no arranca. Vacia es una ausencia declarada: el alta funciona igual y ese documento queda sin comparar.
+    clave-huella-documento: ${DOCUMENTO_HUELLA_CLAVE}
   mfa:
     # F1.S3.M2: llaves con que se cifra el secreto TOTP (factor_mfa.secreto_cifrado), por
     # version ("1:<llave>,2:<llave>"). OBLIGATORIAS y sin valor por omision: si faltan, el

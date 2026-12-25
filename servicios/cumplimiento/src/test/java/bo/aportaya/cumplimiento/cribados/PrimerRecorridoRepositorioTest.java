@@ -73,18 +73,21 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
 
     /** {@code primera}: el instante de su primera aprobacion, como lo dice kyc. */
     private boolean aprobada(UUID persona, Instant cuando, String primera) {
-        return new ConsumidorDeVerificacionesKafka(
-                        new Datos(dslServicio),
-                        transaccion,
-                        new PersonasPorCribarRepositorio(),
-                        freno,
-                        control,
-                        Reloj.delSistema())
-                .procesar(
+        return oyente().procesar(
                         UUID.randomUUID(),
                         cuando,
                         "{\"decision\":\"APROBADA\",\"usuarioId\":\"%s\",\"verificacionId\":\"%s\",\"primeraAprobacionEn\":\"%s\"}"
                                 .formatted(persona, UUID.randomUUID(), primera));
+    }
+
+    private ConsumidorDeVerificacionesKafka oyente() {
+        return new ConsumidorDeVerificacionesKafka(
+                new Datos(dslServicio),
+                transaccion,
+                new PersonasPorCribarRepositorio(),
+                freno,
+                control,
+                Reloj.delSistema());
     }
 
     private static boolean frenada(UUID persona) {
@@ -185,6 +188,24 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
         cribado(200).pedidas();
         assertThat(frenada(fuerte)).as("fuerte, y ya se aplica").isTrue();
         assertThat(frenada(sinAviso)).as("debil: sigue operando").isFalse();
+    }
+
+    @Test
+    @DisplayName("pacto: el aviso tal como lo manda kyc se entiende, y una renovacion no frena")
+    void pactoConKyc() throws Exception {
+        String archivo = "contratos/pactos/kyc-cumplimiento-verificacion-resuelta.json";
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        var ejemplo = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(raiz.resolve(archivo).toFile())
+                .get("ejemplo");
+        UUID persona = UUID.fromString(ejemplo.get("usuarioId").asText());
+        fuentes.persona(persona, "Alguien Que Ya Operaba", "7777777 LP", null);
+        assertThat(oyente().procesar(UUID.randomUUID(), Instant.now(), ejemplo.toString()))
+                .isTrue();
+        assertThat(frenada(persona)).isFalse();
     }
 
     @Test

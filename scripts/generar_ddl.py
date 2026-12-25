@@ -96,6 +96,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 125: para comparar el documento sin tener el numero. NULL en los de antes: quedan sin comparar.
+    ("documento_identidad", "huella_numero"),
+    ("documento_identidad", "huella_completa"),
+    ("documento_identidad", "huella_clave"),
     # 2026-12-25 · condicion 125: cuanto coincide (FUERTE o A_REVISAR). NULL en los cribados limpios y en los de antes.
     ("cribado_contraparte", "fuerza"),
     # 2026-12-25 · condicion 125: si se pudo comparar el documento de la persona. NULL en lo que no es una persona.

@@ -155,6 +155,34 @@ class VerificacionResueltaPactoContratoTest {
     }
 
     @Test
+    @DisplayName(
+            "condicion 125: la renovacion dice cuando fue la PRIMERA aprobacion; un rechazo sin ninguna no la lleva")
+    void primeraAprobacion() throws IOException {
+        UUID primera = expediente("BASICO", "EN_REVISION");
+        OffsetDateTime hace = OffsetDateTime.of(2025, 11, 20, 8, 0, 0, 0, ZoneOffset.UTC);
+        decidir(primera, "APROBADA", UUID.randomUUID(), hace);
+        assertThat(primeraEn(primera)).isEqualTo("2025-11-20T08:00:00Z");
+
+        UUID renovacion = expediente("BASICO", "EN_REVISION");
+        dsl.execute(
+                "UPDATE kyc.verificacion_kyc SET usuario_id = (SELECT usuario_id FROM kyc.verificacion_kyc WHERE id = ?) WHERE id = ?",
+                primera,
+                renovacion);
+        decidir(renovacion, "APROBADA", UUID.randomUUID(), OffsetDateTime.now(ZoneOffset.UTC));
+        assertThat(primeraEn(renovacion)).isEqualTo("2025-11-20T08:00:00Z");
+
+        UUID rechazada = expediente("BASICO", "EN_REVISION");
+        decidir(rechazada, "RECHAZADA", UUID.randomUUID(), OffsetDateTime.now(ZoneOffset.UTC));
+        assertThat(primeraEn(rechazada)).isEmpty();
+    }
+
+    private static String primeraEn(UUID verificacion) throws IOException {
+        return JSON.readTree(aviso(verificacion).get("cuerpo", String.class))
+                .path("primeraAprobacionEn")
+                .asText();
+    }
+
+    @Test
     @DisplayName("invalido: un expediente ya resuelto no se vuelve a decidir y no deja un segundo aviso")
     void yaResueltoNoEmiteOtraVez() {
         UUID verificacion = expediente("BASICO", "EN_REVISION");

@@ -217,6 +217,8 @@ DE_DESARROLLO = {
     "CRIBADO_DOBLE_DISPONIBLE": "true",
     "CRIBADO_PERSONAS_HABILITADO": "false",
     "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
+    # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
+    "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
@@ -594,6 +596,8 @@ DE_ENTORNO = {
     "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
     "CRIBADO_PERSONAS_HABILITADO": "${CRIBADO_PERSONAS_HABILITADO:-false}",
     "CRIBADO_HUELLA_CLAVE": "${CRIBADO_HUELLA_CLAVE}",
+    # Vacia no traba el arranque: los documentos nuevos quedan sin comparar y se avisa en la bitacora.
+    "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
     "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.

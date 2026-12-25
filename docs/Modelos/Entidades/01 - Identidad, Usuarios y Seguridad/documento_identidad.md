@@ -34,6 +34,9 @@ append_only: false
 | `url_anverso` | VARCHAR(255) | — | sí | NULL, llega con la foto, no con el alta |
 | `url_reverso` | VARCHAR(255) | — | sí | NULL |
 | `hash_archivo` | VARCHAR(64) | — | sí | NULL, es el hash del anverso |
+| `huella_numero` | VARCHAR(64) | IDX | sí | NULL, IDX, resumen con clave del numero (condicion 125) |
+| `huella_completa` | VARCHAR(64) | — | sí | NULL, idem con extension y complemento |
+| `huella_clave` | VARCHAR(16) | — | sí | NULL, con que clave se calcularon |
 | `estado` | VARCHAR(20) | — | no | CK |
 
 ## Reglas del catálogo
@@ -67,6 +70,11 @@ append_only: false
 > (pgcrypto / KMS). hash_numero permite buscar
 > duplicados sin descifrar: evita que la misma
 > cedula abra dos cuentas.
+>
+> huella_numero y huella_completa son resúmenes con
+> clave (fuera de la base) para comparar con las
+> listas (CU-143). Sin ellas el documento queda «sin
+> comparar», nunca por limpio.
 
 ## Ver también
 

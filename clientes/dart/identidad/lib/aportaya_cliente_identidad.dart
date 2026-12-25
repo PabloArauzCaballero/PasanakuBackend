@@ -25,6 +25,7 @@ export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
+export 'package:aportaya_cliente_identidad/src/model/consulta_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/consumo_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/contacto_en_grupo.dart';
 export 'package:aportaya_cliente_identidad/src/model/correo_a_comprobar.dart';
@@ -96,7 +97,9 @@ export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dar
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_enrolamiento.dart';
+export 'package:aportaya_cliente_identidad/src/model/persona_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/persona_para_socio.dart';
+export 'package:aportaya_cliente_identidad/src/model/personas_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';

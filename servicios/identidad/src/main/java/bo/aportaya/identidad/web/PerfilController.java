@@ -3,12 +3,16 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CU07FotoDePerfil;
 import bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarMiPerfil;
+import bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado;
 import bo.aportaya.identidad.aplicacion.ConsultarTitulares;
 import bo.aportaya.identidad.aplicacion.ConsumirInvitacion;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta;
 import bo.aportaya.identidad.web.generado.modelo.ConsultaDeTitulares;
+import bo.aportaya.identidad.web.generado.modelo.ConsultaParaCribado;
 import bo.aportaya.identidad.web.generado.modelo.CorreoAComprobar;
 import bo.aportaya.identidad.web.generado.modelo.MiPerfil;
+import bo.aportaya.identidad.web.generado.modelo.PersonaParaCribado;
+import bo.aportaya.identidad.web.generado.modelo.PersonasParaCribado;
 import bo.aportaya.identidad.web.generado.modelo.TitularDeExpediente;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -35,6 +39,7 @@ public abstract class PerfilController extends InvitacionesController {
     private ConsultarTitulares titulares;
     private ComprobarVerificacionDeCorreo comprobacionDeCorreo;
     private OperadorQueOrigina operador;
+    private ConsultarPersonasParaCribado cribado;
 
     /** El token que devuelve el alta y autoriza las fotos de ESA persona (las valida kyc); lo emite la subclase. */
     protected final EmitirTokenDeAlta tokenDeAlta;
@@ -87,6 +92,12 @@ public abstract class PerfilController extends InvitacionesController {
         this.operador = operador;
     }
 
+    /** La ruta interna para cumplimiento, por setter por la misma razon. */
+    @Autowired
+    void conRutasParaCumplimiento(ConsultarPersonasParaCribado cribado) {
+        this.cribado = cribado;
+    }
+
     /** CU-07: la foto de perfil propia. Sin id en la ruta: sale de la sesion. */
     @Override
     @Permiso("PARTICIPANTE")
@@ -135,6 +146,21 @@ public abstract class PerfilController extends InvitacionesController {
                         .correo(t.correo()))
                 .toList();
         return ResponseEntity.ok(leidos);
+    }
+
+    /** Condicion 125 (CU-143): lo que cumplimiento compara con las listas. Solo su identidad de servicio. */
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<PersonasParaCribado> consultarPersonasParaCribado(ConsultaParaCribado cuerpo) {
+        Traza.marcarCasoDeUso("CU-143", "personas-para-cribado");
+        var ids = cuerpo.getUsuarioIds();
+        var leidas = ids == null || ids.isEmpty()
+                ? cribado.despuesDe(cuerpo.getDespuesDe(), cuerpo.getLimite(), ip(), sesion.actual())
+                : cribado.de(ids, ip(), sesion.actual());
+        var salida = new PersonasParaCribado();
+        leidas.forEach(p -> salida.addPersonasItem(
+                new PersonaParaCribado(p.usuarioId(), p.nombreCompleto()).fechaNacimiento(p.nacimiento())));
+        return ResponseEntity.ok(salida);
     }
 
     /**

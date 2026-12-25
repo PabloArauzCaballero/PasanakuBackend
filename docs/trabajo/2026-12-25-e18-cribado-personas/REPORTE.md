@@ -1,10 +1,10 @@
-> **AVANCE: 35 / 40 — 87,5 %.**
+> **AVANCE: 39 / 40 — 97,5 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e18-cribado-personas-20261225`
-- Peldaño de evidencia: H1 y el lado de cumplimiento de H2 en TESTED, contra dobles de `identidad` y `kyc`. El freno de salidas en `nucleo-financiero`, en TESTED con
-  Kafka y base reales; falta el recorrido con los dos servicios a la vez.
+- Peldaño de evidencia: TESTED. `identidad` y `kyc` se probaron cada uno con su base y su rol, y el contrato con los pactos de los dos lados; falta correr
+  los servicios reales a la vez. Las listas siguen siendo un doble declarado.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,6 +16,10 @@
 | H2.S1.M3 | Una lista nueva criba a todas de a tandas, retoma donde quedó y no repite | el mismo | PASS, el mismo |
 | H2.S1.M4 | Alarma ALR-08: suena, no se repite y se resuelve | `ensayo_alarmas.sh` | PASS, el mismo |
 | H2.S1.M7 | Sin documento comparable queda dicho en el cribado y no cuenta como limpia | `integrationTest --tests '*CribadoDePersonas*'` | PASS, el mismo |
+| H2.S1.M1 | `identidad` contesta nombre y nacimiento por páginas, solo a cumplimiento y con rastro por persona; sin cuentas de servicio | `:servicios:identidad:{webTest,integrationTest} --tests '*PersonasParaCribado*'` | PASS, `evidencia/H2.S1.M1-M5-M6-M8.txt` |
+| H2.S1.M5 | Al cargar el documento quedan sus dos huellas con el identificador de la clave, y nunca el número | `:servicios:kyc:integrationTest --tests '*HuellasDelDocumento*'` | PASS, el mismo |
+| H2.S1.M6 | `kyc` dice quién tiene un documento de las listas y quién no se puede comparar: solo identificadores, con tope y rastro; sin clave contesta 503 | `*DocumentosDeListasPacto*` (kyc), `*FuentesDelCribadoPacto*` (cumplimiento) | PASS, el mismo |
+| H2.S1.M8 | El aviso de `kyc` dice cuándo fue la primera aprobación de esa persona | `*VerificacionResueltaPacto*` (kyc), `*PrimerRecorrido*` (cumplimiento) | PASS, el mismo |
 | H3.S1.M4 | Una persona descarta y otra distinta devuelve las salidas; confirmada, se abre un caso y nadie la libera | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` | PASS, `evidencia/H3.S1.txt` |
 | H3.S1.M1 | El aviso sale de `cumplimiento` y lo aplica `nucleo-financiero`, una vez y en orden; no lleva motivo | `contractTest` de los dos lados; `CU11SalidasDePersonaKafkaTest` | PASS, `evidencia/H3.S1.M2.txt` |
 | H3.S1.M2 | De esa billetera no sale dinero por ningún camino, lo que entra entra, y el rechazo es el de una cuenta que no opera | `:servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*'` | PASS, el mismo |
@@ -53,7 +57,6 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M1, M5, M6, M8 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S2.M15 | TODO | Que `identidad` emita su aviso (E17, rama -h9) y la prueba de R4 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
@@ -70,6 +73,7 @@ ninguna
 - `evidencia/H3.S2.M3-M11.txt`
 - `evidencia/H3.S2.M6-M7-M8.txt`
 - `evidencia/H3.S2.M16-M17.txt`
+- `evidencia/H2.S1.M1-M5-M6-M8.txt`
 - `evidencia/H4.S1.M3.txt`
 - `evidencia/H4.S1.M1.txt`
 - `evidencia/H3.S2.M12-M14.txt`
@@ -77,8 +81,7 @@ ninguna
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
-- El cribado de personas contra los servicios reales de `identidad` y `kyc`: hoy sus dobles están declarados en las pruebas y,
-  sin adaptador, el servicio falla cerrado. Tampoco Kafka real en este aviso.
+- El cribado de personas contra los procesos reales de `identidad` y `kyc` a la vez, con la cuenta de servicio y Kafka reales: cada lado se probó contra el pacto.
 - Los dos servicios reales a la vez: cada uno se probó con Kafka real contra el mismo pacto, por separado.
 - Las pantallas.
 - El plazo detenido en `garantia` y `aportes`: acá está solo el lado que avisa; lo que hace quien escucha es de E4.
@@ -89,6 +92,11 @@ ninguna
 - La comparación del documento se hace en `kyc` y no en cumplimiento (D6): se sumaron tres microtareas.
 - La normalización se mudó a `plataforma:comun-dominio`, porque la usan dos servicios.
 
+- H2.S1.M5: el criterio decía que sin clave no se arranca. Se cambió: vacía arranca y avisa, porque con el control apagado esa clave no puede tirar abajo el
+  ingreso ni el alta. Con el control encendido y sin ella, `kyc` contesta 503 y nadie queda por limpio.
+- Integración con `dev` del 2026-12-25: el rechazo de una cuota queda con un solo motivo (`DEBITO_NO_APLICADO`), también cuando la billetera no opera. Una cuota ya
+  rechazada no se debita aunque se levante el freno y el aviso se repita, con su prueba.
+- En `CotejoDeCribados` el mismo número con otro complemento pasa a «a revisar»; antes no coincidía.
 - Se sumó H3.S1.M9: `inversiones` leía este rechazo como caída del libro y habría abierto su cortacircuitos.
 - `AP-CU11-22` queda fuera de la tabla de CU-11 hasta que se integre el código 21, que viene por otra rama.
 
@@ -104,15 +112,13 @@ ninguna
 ## Riesgos residuales
 - El publicador común de la bandeja de salida toma cada tanda sin orden: dos avisos seguidos de una misma persona pueden salir al
   revés. Los oyentes de este trabajo ordenan por la hora de la decisión. No se tocó: es de la plataforma y quedó informado.
-- Hasta que `kyc` informe la primera aprobación (H2.S1.M8) el control no se puede encender: el servicio no arranca y lo dice. Quien se aprobó antes de esta
-  versión solo queda cubierto por ese dato.
+- Un documento cargado antes de esta versión no tiene huella y el número no se guarda: esa persona queda «sin comparar» hasta que lo vuelva a cargar. Se la cuenta aparte, nunca por limpia.
+- `kyc` se despliega antes que `identidad`: el alta manda campos que un `kyc` anterior rechaza (solo con la clave puesta).
+- Una aprobación sin fecha de resolución no cuenta como primera aprobación: esa persona se trataría como un alta.
 - `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
 - El umbral de parecido de nombres (0,9) es una propuesta: lo fija Cumplimiento.
-
-- La unión con `dev` (#1052) tiene que conservar la marca del rechazo definitivo de una cuota también para este freno: rechazada,
-  compensada, freno levantado y evento repetido no puede debitar. Va con su prueba el día de la unión.
 
 - Para que alguien vea el caso cuando el observado es el Oficial hace falta otra persona con el permiso: hoy es organización, no
   código. Los permisos propios (H4.S1.M3) se lo dan a dos cargos.

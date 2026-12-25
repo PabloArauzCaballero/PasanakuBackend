@@ -38,7 +38,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @ConDoblesDeUsuariosApi
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosIniciarVerificacionWebTest {
 
     private static final UUID TITULAR = Sesiones.USUARIO;

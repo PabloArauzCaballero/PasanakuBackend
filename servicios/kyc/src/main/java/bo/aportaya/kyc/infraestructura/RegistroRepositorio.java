@@ -7,9 +7,12 @@ import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
 import bo.aportaya.kyc.dominio.HechosDeVerificacion;
 import bo.aportaya.kyc.dominio.ResumenDeDocumento;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
@@ -127,11 +130,25 @@ public class RegistroRepositorio {
                 .set(DOCUMENTO_IDENTIDAD.ESTADO, "EN_REVISION")
                 .set(DOCUMENTO_IDENTIDAD.NUMERO_CIFRADO, numeroCifrado)
                 .set(DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION, documento.fechaExpiracion())
+                .set(huellaDe(documento))
                 .setNull(DOCUMENTO_IDENTIDAD.URL_ANVERSO)
                 .setNull(DOCUMENTO_IDENTIDAD.URL_REVERSO)
                 .setNull(DOCUMENTO_IDENTIDAD.HASH_ARCHIVO)
                 .where(DOCUMENTO_IDENTIDAD.ID.eq(documentoId))
                 .execute();
+    }
+
+    /** Las tres o ninguna. Sin clave el documento se guarda igual y queda sin comparar en el cribado (condicion 125). */
+    private static Map<Field<String>, String> huellaDe(DocumentoDeIdentidad documento) {
+        var huella = documento.huella();
+        if (huella == null) {
+            return Map.of();
+        }
+        var columnas = new HashMap<Field<String>, String>();
+        columnas.put(DOCUMENTO_IDENTIDAD.HUELLA_NUMERO, huella.numero());
+        columnas.put(DOCUMENTO_IDENTIDAD.HUELLA_COMPLETA, huella.completa());
+        columnas.put(DOCUMENTO_IDENTIDAD.HUELLA_CLAVE, huella.claveId());
+        return columnas;
     }
 
     /** La verificacion mas reciente de la persona, si su documento es ESE: el reintento del alta la reencuentra. */
@@ -176,6 +193,7 @@ public class RegistroRepositorio {
                 .set(DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION, documento.lugarExpedicion())
                 .set(DOCUMENTO_IDENTIDAD.PAIS_EMISION, documento.paisEmision())
                 .set(DOCUMENTO_IDENTIDAD.ESTADO, "EN_REVISION")
+                .set(huellaDe(documento))
                 .onConflict(DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION, DOCUMENTO_IDENTIDAD.HASH_NUMERO)
                 .doNothing()
                 .returning(DOCUMENTO_IDENTIDAD.ID)

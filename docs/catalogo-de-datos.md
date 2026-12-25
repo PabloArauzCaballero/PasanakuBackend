@@ -7977,6 +7977,9 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `url_anverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a anverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
 | `url_reverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a reverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
 | `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
+| `huella_numero` | VARCHAR(64) | Numeración secuencial o identificador numérico de huella. | VARCHAR(64), opcional, índice b-tree. | NINGUNA |
+| `huella_completa` | VARCHAR(64) | Atributo que representa huella completa en el modelo de `documento_identidad`. | VARCHAR(64), opcional. | NINGUNA |
+| `huella_clave` | VARCHAR(16) | Atributo que representa huella clave en el modelo de `documento_identidad`. | VARCHAR(16), opcional, sensibilidad secreto. | SECRETO |
 | `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
 
 ### `evento_consumido`

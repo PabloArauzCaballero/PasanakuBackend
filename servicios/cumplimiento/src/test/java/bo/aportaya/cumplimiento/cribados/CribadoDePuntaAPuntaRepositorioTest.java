@@ -116,10 +116,21 @@ class CribadoDePuntaAPuntaRepositorioTest extends BaseDeCribados {
         kafka.send(aviso).get();
     }
 
-    private static UUID cribadoDe(UUID persona) {
-        return dslFixtura
-                .fetchOne("SELECT id FROM cumplimiento.cribado_contraparte WHERE usuario_id = ?", persona)
-                .get(0, UUID.class);
+    /**
+     * El que la freno. Se espera: el primer aviso sale con el control de alta, antes de cribarla. Y no sirve cualquiera: el
+     * recorrido puede haberla alcanzado antes, y ese cribado solo cuenta.
+     */
+    private static UUID cribadoQueFreno(UUID persona) {
+        var origen = new java.util.concurrent.atomic.AtomicReference<UUID>();
+        Espera.hasta(PLAZO, CADA, "el freno por la coincidencia", () -> {
+            dslFixtura
+                    .fetchOptional(
+                            "SELECT origen_id FROM cumplimiento.freno_de_salidas WHERE usuario_id = ? AND causa = 'COINCIDENCIA'",
+                            persona)
+                    .ifPresent(f -> origen.set(f.get(0, UUID.class)));
+            return origen.get() != null;
+        });
+        return origen.get();
     }
 
     @Test
@@ -150,7 +161,7 @@ class CribadoDePuntaAPuntaRepositorioTest extends BaseDeCribados {
             esperar(lector, leidos, limpia, List.of(false, true));
             esperar(lector, leidos, coincide, List.of(false));
 
-            UUID cribado = cribadoDe(coincide);
+            UUID cribado = cribadoQueFreno(coincide);
             resolucion.ejecutar(cribado, "DESCARTADA", "homonimo verificado", oficial(usuario()));
             assertThat(de(leidos, coincide)).as("descartar no alcanza").containsExactly(false);
             liberacion.ejecutar(cribado, "homonimo verificado", oficial(usuario()));

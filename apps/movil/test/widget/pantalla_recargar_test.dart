@@ -126,7 +126,7 @@ void main() {
           findsNWidgets(avisos),
         );
         // Cargar sigue siendo su decisión.
-        expect(find.widgetWithText(FilledButton, 'Recargar'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Generar QR'), findsOneWidget);
       },
     );
   }

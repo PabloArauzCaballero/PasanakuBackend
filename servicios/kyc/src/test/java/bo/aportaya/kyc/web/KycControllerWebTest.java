@@ -53,6 +53,9 @@ class KycControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas comparacion;
+
+    @MockitoBean
     private DocumentosDelAlta documentos;
 
     @MockitoBean

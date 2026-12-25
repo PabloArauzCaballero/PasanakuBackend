@@ -93,6 +93,12 @@ public class KycPorHttp implements ExpedienteEnKyc {
         if (documento.lugarExpedicion() != null) cuerpo.put("lugarExpedicion", documento.lugarExpedicion());
         if (documento.fechaExpiracion() != null)
             cuerpo.put("fechaExpiracion", documento.fechaExpiracion().toString());
+        if (documento.huella() != null) {
+            cuerpo.put("huellaNumero", documento.huella().numero());
+            if (documento.huella().completa() != null)
+                cuerpo.put("huellaCompleta", documento.huella().completa());
+            cuerpo.put("huellaClave", documento.huella().claveId());
+        }
         var abierta = llamar("registrar el documento del alta", rest -> rest.post()
                 .uri("/kyc/altas/{usuarioId}/documento", usuarioId)
                 .headers(this::firmado)

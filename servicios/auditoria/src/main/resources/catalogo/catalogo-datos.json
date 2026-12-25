@@ -156,7 +156,7 @@
    "descripcion": "KYC y expediente de identidad. Que el expediente de identidad lo revise una persona y que el login no dependa de el.",
    "tablas": 7,
    "tablasDeNegocio": 3,
-   "columnas": 81,
+   "columnas": 84,
    "relaciones": 2,
    "appendOnly": 1,
    "conDatosPersonales": 3,
@@ -66920,6 +66920,36 @@
      "sensibilidad": "DERIVADO"
     },
     {
+     "nombre": "huella_numero",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Numeración secuencial o identificador numérico de huella.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella_completa",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella completa en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella_clave",
+     "tipo": "VARCHAR(16)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella clave en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(16), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
      "nombre": "estado",
      "tipo": "VARCHAR(20)",
      "nulable": false,
@@ -66949,7 +66979,7 @@
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
-    "secretos": 0,
+    "secretos": 1,
     "derivados": 2
    },
    "operaciones": [

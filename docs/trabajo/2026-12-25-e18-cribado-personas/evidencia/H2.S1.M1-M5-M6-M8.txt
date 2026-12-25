@@ -1,0 +1,18 @@
+$ ./gradlew :servicios:{kyc,identidad,cumplimiento}:{test,integrationTest,webTest,contractTest,testBarrido} :servicios:{entregas,organizador}:contractTest :servicios:auditoria:test :plataforma:comun-dominio:test :plataforma:comun-pruebas:{contractTest,testBarrido}
+BUILD SUCCESSFUL in 4m 34s
+kyc:test pruebas=25 fallas=0
+kyc:integrationTest pruebas=79 fallas=0
+kyc:webTest pruebas=101 fallas=0
+kyc:contractTest pruebas=14 fallas=0
+identidad:test pruebas=273 fallas=0
+identidad:integrationTest pruebas=542 fallas=0
+identidad:webTest pruebas=245 fallas=0
+identidad:contractTest pruebas=22 fallas=0
+cumplimiento:test pruebas=78 fallas=0
+cumplimiento:integrationTest pruebas=541 fallas=0
+cumplimiento:webTest pruebas=169 fallas=0
+cumplimiento:contractTest pruebas=11 fallas=0
+$ jacocoTestCoverageVerification (los tres) y spotlessCheck -> BUILD SUCCESSFUL
+$ bash apps/movil/scripts/test_front.sh -> 07:20 +2273: All tests passed!
+$ corepack yarn test:front (backoffice) -> 1903 passed · playwright visual-cribados -> 54 passed
+$ prueba_humo.sql sobre base nueva -> 161 OK, 0 FALLA

@@ -42,6 +42,7 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        registro.add("DOCUMENTO_HUELLA_CLAVE", () -> "");
         // H4.S3.M4: el expediente guarda fotos. El almacen no se toca al arrancar, como en identidad.
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");
@@ -49,8 +50,8 @@ class ArranqueTest {
     }
 
     /**
-     * Las rutas de {@code openapi/kyc.yaml}: las diez que se mudaron de identidad, las cuatro internas del alta y la de
-     * diligencia reforzada que pregunta organizador (R-UIF-09).
+     * Las rutas de {@code openapi/kyc.yaml}: las diez que se mudaron de identidad, las cuatro internas del alta, la de
+     * diligencia reforzada que pregunta organizador (R-UIF-09) y las dos que pregunta cumplimiento (condicion 125).
      */
     private static final java.util.List<String> RUTAS_DEL_CONTRATO = java.util.List.of(
             "/usuarios/verificaciones/correo/{verificacionId}/borrador",
@@ -63,6 +64,8 @@ class ArranqueTest {
             "/usuarios/{usuarioId}/verificacion",
             "/usuarios/{usuarioId}/titularidad/verificacion",
             "/kyc/documentos/disponibilidad",
+            "/kyc/documentos/coincidencias",
+            "/kyc/documentos/sin-comparar",
             "/kyc/altas/{usuarioId}/documento",
             "/kyc/borradores/consulta",
             "/kyc/borradores/eliminacion",
@@ -115,6 +118,7 @@ class ArranqueTest {
             "--spring.kafka.bootstrap-servers=localhost:9092",
             "--aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
             "--SEGURIDAD_PIMIENTA=pimienta-de-prueba",
+            "--DOCUMENTO_HUELLA_CLAVE=",
             "--ARCHIVOS_URL=http://archivos-de-prueba:9000",
             "--ARCHIVOS_USUARIO=prueba",
             "--ARCHIVOS_CLAVE=prueba"

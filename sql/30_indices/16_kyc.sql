@@ -15,6 +15,9 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_identidad_lugar_expedicion_hash_numero
   ON kyc.documento_identidad (lugar_expedicion, hash_numero) NULLS NOT DISTINCT;
 
+CREATE INDEX IF NOT EXISTS ix_documento_identidad_huella_numero
+  ON kyc.documento_identidad (huella_numero);
+
 CREATE INDEX IF NOT EXISTS ix_verificacion_kyc_usuario_id
   ON kyc.verificacion_kyc (usuario_id);
 

@@ -3,6 +3,7 @@ package bo.aportaya.kyc.web;
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
 import bo.aportaya.kyc.web.generado.modelo.Documento;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoDelAlta;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
 
 /**
  * Del cuerpo al documento del dominio: traduce, sin logica de negocio.
@@ -16,19 +17,20 @@ final class MapeoDelAlta {
     private MapeoDelAlta() {}
 
     /** El documento del contrato al del dominio. */
-    static DocumentoDeIdentidad documentoDe(Documento documento, String pimienta) {
+    static DocumentoDeIdentidad documentoDe(Documento documento, String pimienta, HuellasDeDocumento huellas) {
         return DocumentoDeIdentidad.de(
-                DocumentoDeIdentidad.Tipo.valueOf(
-                        tipoDelModelo(documento.getTipo().getValue())),
-                documento.getNumero(),
-                pimienta,
-                "BO",
-                // La extension solo la lleva el CI; el contrato la deja opcional
-                // porque depende del tipo, y el dominio es el que la exige.
-                documento.getLugarExpedicion() == null
-                        ? null
-                        : documento.getLugarExpedicion().getValue(),
-                documento.getFechaExpiracion());
+                        DocumentoDeIdentidad.Tipo.valueOf(
+                                tipoDelModelo(documento.getTipo().getValue())),
+                        documento.getNumero(),
+                        pimienta,
+                        "BO",
+                        // La extension solo la lleva el CI; el contrato la deja opcional
+                        // porque depende del tipo, y el dominio es el que la exige.
+                        documento.getLugarExpedicion() == null
+                                ? null
+                                : documento.getLugarExpedicion().getValue(),
+                        documento.getFechaExpiracion())
+                .conHuella(huellas, documento.getNumero());
     }
 
     /** El cifrado real lo hace el adaptador de archivos; aca la frontera. */
@@ -45,7 +47,12 @@ final class MapeoDelAlta {
                 cuerpo.getLugarExpedicion() == null
                         ? null
                         : cuerpo.getLugarExpedicion().getValue(),
-                cuerpo.getFechaExpiracion());
+                cuerpo.getFechaExpiracion(),
+                // Las tres o ninguna: una huella sin su clave no se puede comparar.
+                cuerpo.getHuellaNumero() == null || cuerpo.getHuellaClave() == null
+                        ? null
+                        : new HuellasDeDocumento.Huella(
+                                cuerpo.getHuellaNumero(), cuerpo.getHuellaCompleta(), cuerpo.getHuellaClave()));
     }
 
     /** El contrato dice {@code CEX}; el {@code .puml} dice {@code CARNET_EXTRANJERIA}. */

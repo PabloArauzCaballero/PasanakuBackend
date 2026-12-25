@@ -24,12 +24,17 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * {@code /kyc/...}.
  */
 @ConDoblesDeUsuariosApi
-@PruebaWeb(properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+@PruebaWeb(
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 @MockitoBean(
         types = {
             CU02RevisarExpediente.class,
             DocumentosDelAlta.class,
             BorradoresDelAlta.class,
-            LecturasDelExpediente.class
+            LecturasDelExpediente.class,
+            bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas.class
         })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {}

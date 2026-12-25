@@ -1,10 +1,14 @@
 package bo.aportaya.kyc.web;
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
+import bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.web.generado.KycApi;
 import bo.aportaya.kyc.web.generado.modelo.BorradorDelAlta;
+import bo.aportaya.kyc.web.generado.modelo.CoincidenciaDeDocumento;
+import bo.aportaya.kyc.web.generado.modelo.CoincidenciasDeDocumentos;
+import bo.aportaya.kyc.web.generado.modelo.ConjuntoDePersonas;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeBorrador;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDocumento;
@@ -12,10 +16,13 @@ import bo.aportaya.kyc.web.generado.modelo.DiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.DisponibilidadDeDocumento;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoDelAlta;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoResumido;
+import bo.aportaya.kyc.web.generado.modelo.DocumentosDeListas;
 import bo.aportaya.kyc.web.generado.modelo.VerificacionAbierta;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,16 +43,19 @@ public class KycController implements KycApi {
     private final DocumentosDelAlta documentos;
     private final BorradoresDelAlta borradores;
     private final LecturasDelExpediente lecturas;
+    private final CompararDocumentosDeListas comparacion;
     private final SesionDeLaPeticion sesion;
 
     public KycController(
             DocumentosDelAlta documentos,
             BorradoresDelAlta borradores,
             LecturasDelExpediente lecturas,
+            CompararDocumentosDeListas comparacion,
             SesionDeLaPeticion sesion) {
         this.documentos = documentos;
         this.borradores = borradores;
         this.lecturas = lecturas;
+        this.comparacion = comparacion;
         this.sesion = sesion;
     }
 
@@ -63,6 +73,33 @@ public class KycController implements KycApi {
                 Traza.actual());
         return ResponseEntity.ok(
                 new DisponibilidadDeDocumento(disponibilidad.libre()).titularId(disponibilidad.titularId()));
+    }
+
+    /** Condicion 125: quienes tienen un documento de las listas. El de la persona no sale. */
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<CoincidenciasDeDocumentos> compararDocumentosDeListas(DocumentosDeListas cuerpo) {
+        Traza.marcarCasoDeUso("CU-143", "documentos-de-listas");
+        var documentos = cuerpo.getDocumentos().stream()
+                .map(d -> DocumentoNormalizado.de(d.getNumero(), d.getExtension(), d.getComplemento()))
+                .toList();
+        var salida = new CoincidenciasDeDocumentos();
+        comparacion
+                .coincidencias(documentos, OrigenDeLaPeticion.ip(), sesion.actual())
+                .forEach(c -> salida.addCoincidenciasItem(new CoincidenciaDeDocumento(
+                        c.posicion(),
+                        c.usuarioId(),
+                        CoincidenciaDeDocumento.ComparacionEnum.fromValue(
+                                c.comparacion().name()))));
+        return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<ConjuntoDePersonas> consultarDocumentosSinComparar(ConjuntoDePersonas cuerpo) {
+        Traza.marcarCasoDeUso("CU-143", "documentos-sin-comparar");
+        return ResponseEntity.ok(
+                new ConjuntoDePersonas(List.copyOf(comparacion.sinComparar(cuerpo.getUsuarioIds(), sesion.actual()))));
     }
 
     /** El documento del alta: 201 si abrio la verificacion, 200 si era un reintento de la misma persona. */

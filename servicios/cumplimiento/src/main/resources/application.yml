@@ -35,6 +35,8 @@ aportaya:
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # Condicion 125: a quien se le pregunta que personas tienen un documento de las listas.
+    kyc: ${URL_KYC:http://kyc:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
@@ -138,8 +140,8 @@ cumplimiento:
     # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
     # cuentan siempre.
     umbral-similitud: 0.9
-    # Condicion 125: cribar personas en el alta y con cada lista nueva. Apagado hasta que existan las rutas de identidad y kyc y
-    # kyc informe la primera aprobacion de cada persona: con
+    # Condicion 125: cribar personas en el alta y con cada lista nueva. Nace apagado. Encenderlo exige listas, la cuenta de
+    # servicio de cumplimiento y las rutas de identidad y kyc: con
     # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.
     personas:
       habilitado: ${CRIBADO_PERSONAS_HABILITADO:false}
