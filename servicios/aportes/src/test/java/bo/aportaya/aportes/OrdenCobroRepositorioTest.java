@@ -34,7 +34,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.execute("DELETE FROM aportes.orden_cobro");
+        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -89,7 +89,7 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
                 t -> emisor(T0).emitir(entrada(ob.id(), prov, "500.00", "ref-oc-2b", "k-2"), ctx(usuario)));
 
         assertThat(b.id()).isEqualTo(a.id());
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", "orden_cobro")),
                         org.jooq.impl.DSL.field("obligacion_id").eq(ob.id())))
                 .isEqualTo(1);

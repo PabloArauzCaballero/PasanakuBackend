@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * El borde con Kafka de {@link IngresoAlFondo#revertir}: escucha {@code nucleo_financiero.transaccion_reversada}. Casi
- * ningun reverso es de un recargo por mora; esos pasan sin escribir nada. Un mensaje mal formado se RECHAZA.
+ * ningun reverso es de un recargo por mora: los que no pueden serlo pasan sin escribir nada. Un mensaje mal formado se RECHAZA.
  */
 @Component
 @ConditionalOnProperty(
@@ -57,7 +58,11 @@ public class ConsumidorDeReversosKafka {
                     UUID.fromString(cabecera(registro, "event_id")),
                     UUID.fromString(cabecera(registro, "correlation_id")),
                     uuid(cuerpo, "transaccionOriginalId"),
-                    uuid(cuerpo, "transaccionReversoId"));
+                    uuid(cuerpo, "transaccionReversoId"),
+                    cuerpo.hasNonNull("origenTipo")
+                                    && !cuerpo.get("origenTipo").asText().isBlank()
+                            ? Optional.of(cuerpo.get("origenTipo").asText())
+                            : Optional.empty());
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

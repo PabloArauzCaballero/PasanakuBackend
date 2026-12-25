@@ -156,6 +156,18 @@ public class AccesoRepositorio {
                 .and(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.ge(desde)));
     }
 
+    /** Cuando se completo la ultima: desde ahi corre el plazo que se le informa a la persona. */
+    public Optional<OffsetDateTime> ultimaReinscripcionDelFactor(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN)
+                .from(SOLICITUD_RECUPERACION_ACCESO)
+                .where(SOLICITUD_RECUPERACION_ACCESO.USUARIO_ID.eq(usuarioId))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
+                .orderBy(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.desc())
+                .limit(1)
+                .fetchOptional(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN);
+    }
+
     public SesionAbierta abrirSesion(
             DSLContext dsl, UUID usuarioId, UUID dispositivoId, String ip, Duration vigencia, OffsetDateTime ahora) {
         OffsetDateTime expira = ahora.plus(vigencia);

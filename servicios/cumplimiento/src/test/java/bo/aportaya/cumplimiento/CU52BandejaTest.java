@@ -86,7 +86,8 @@ class CU52BandejaTest extends BaseDeCumplimiento {
         UUID a = ingresar("18.00");
         UUID prorrogado = ingresar(null);
         UUID c = ingresar("7.50");
-        var plazo = dsl.fetchOne("SELECT plazo_respuesta FROM cumplimiento.reclamo_cliente WHERE id = ?", prorrogado)
+        var plazo = dslFixtura
+                .fetchOne("SELECT plazo_respuesta FROM cumplimiento.reclamo_cliente WHERE id = ?", prorrogado)
                 .get(0, OffsetDateTime.class);
         transaccion.execute(t -> {
             reclamoCU.prorrogar(
@@ -174,7 +175,7 @@ class CU52BandejaTest extends BaseDeCumplimiento {
         UUID lector = fixtura.usuario();
         var ficha = transaccion.execute(t -> bandeja.ficha(reclamo, operador(lector), "10.0.0.8"));
         // D9 (H7.S5.M2 fila 22): la ficha lee el texto de una persona: una fila de rastro con su titular.
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
                         org.jooq.impl.DSL.field("usuario_consultor_id").eq(lector)))
                 .isEqualTo(1);
@@ -209,7 +210,7 @@ class CU52BandejaTest extends BaseDeCumplimiento {
         assertThatThrownBy(() -> transaccion.execute(
                         t -> bandeja.bandeja(null, Optional.empty(), Optional.empty(), 25, operador(lector), " ")))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
                         org.jooq.impl.DSL.field("usuario_consultor_id").eq(lector)))
                 .isZero();

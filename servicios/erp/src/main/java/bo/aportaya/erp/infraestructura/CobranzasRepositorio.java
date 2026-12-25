@@ -49,10 +49,13 @@ public class CobranzasRepositorio {
      * {@code monto_cobrado} se queda en cero para siempre. Lo cobrado es la suma de
      * {@code cobro_cuenta_por_cobrar}, que es donde esta el hecho.
      *
-     * <p>{@code FOR UPDATE} porque el saldo se decide leyendo esa suma: sin bloquear,
-     * dos cobros simultaneos leen el mismo total y los dos pasan.
+     * <p>El saldo se decide leyendo esa suma: sin bloquear, dos cobros simultaneos leen el mismo total y los dos
+     * pasan. El candado es consultivo por cuenta y no {@code FOR UPDATE}, porque PostgreSQL exige UPDATE para
+     * bloquear la fila y {@code svc_erp} no lo tiene sobre una tabla append-only: respondia 42501 (ADR-093). La
+     * lectura va DESPUES del candado, asi que ve lo que dejo el cobro anterior.
      */
     public Optional<Cuenta> bloqueada(DSLContext dsl, UUID id) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "cuenta_por_cobrar|" + id);
         var cuenta = dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("monto", BigDecimal.class),
@@ -60,7 +63,6 @@ public class CobranzasRepositorio {
                         DSL.field("estado", String.class))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .forUpdate()
                 .fetchOne();
         if (cuenta == null) {
             return Optional.empty();

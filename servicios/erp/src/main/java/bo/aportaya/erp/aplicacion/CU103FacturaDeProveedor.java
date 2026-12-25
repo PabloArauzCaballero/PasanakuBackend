@@ -182,7 +182,7 @@ public class CU103FacturaDeProveedor {
      * ese pago) sin escribir una fila ni un evento mas; con la misma clave y OTRO pago
      * (otro monto, otra forma, otro autorizante) se rechaza, porque responder con el pago
      * viejo le haria creer al cliente que el nuevo se hizo. La fila de la factura esta
-     * bloqueada ({@code FOR UPDATE}), asi que dos reintentos simultaneos se serializan: el
+     * bloqueada (candado por factura), asi que dos reintentos simultaneos se serializan: el
      * segundo ya ve el pago del primero. El {@code UNIQUE} de la base es la red de abajo.
      */
     @Transactional

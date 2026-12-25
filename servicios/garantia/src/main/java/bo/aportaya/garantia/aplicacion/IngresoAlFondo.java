@@ -8,9 +8,12 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,10 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Un grupo sin fondo propio es un faltante, no un rechazo de negocio: se lanza sin marcar y el reproceso lo aplica
  * cuando el fondo exista (supuesto A6 del plan de tableros, mismo criterio que la apertura de billeteras).
+ *
+ * <p>El recargo y su reverso llegan por dos temas de Kafka, sin orden entre ellos (R-GAR-19): el reverso que llega primero
+ * se guarda, y el recargo lo aplica al anotarse, en la misma transaccion. Los dos caminos se serializan por la transaccion
+ * original; sin eso, a la vez, ninguno veria al otro.
  */
 @Service
 public class IngresoAlFondo {
@@ -43,12 +50,29 @@ public class IngresoAlFondo {
         ANOTADO,
         DUPLICADO,
         NO_ES_DEL_FONDO,
-        REVERTIDO
+        REVERTIDO,
+        /** El reverso llego antes que su recargo (o es de una cuota comun): quedo guardado. */
+        EN_ESPERA,
+        /** El recargo llego despues que su reverso: se anotaron los dos y el saldo no cambio. */
+        ANOTADO_Y_REVERTIDO
     }
 
-    /** Lo que {@code nucleo_financiero.transaccion_reversada} trae: la original y su espejo. */
+    /** El origen que nucleo le pone a la transaccion de un recargo; es el mismo que el de una cuota. */
+    static final String ORIGEN_DEL_RECARGO = "OBLIGACION_APORTE";
+
+    /** Lo que {@code nucleo_financiero.transaccion_reversada} trae: la original, su espejo y de que era la original. */
     public record TransaccionReversada(
-            UUID eventoId, UUID correlationId, UUID transaccionOriginalId, UUID transaccionReversoId) {}
+            UUID eventoId,
+            UUID correlationId,
+            UUID transaccionOriginalId,
+            UUID transaccionReversoId,
+            Optional<String> origenTipo) {
+
+        /** Sin {@code origenTipo} (es un campo opcional del pacto) no se descarta: perderlo es perder plata. */
+        boolean puedeSerDeUnRecargo() {
+            return origenTipo.map(ORIGEN_DEL_RECARGO::equals).orElse(true);
+        }
+    }
 
     /** Lo que {@code nucleo_financiero.aporte_aplicado} trae, ya con tipos: el borde con Kafka valida y convierte. */
     public record AporteAplicado(
@@ -87,6 +111,7 @@ public class IngresoAlFondo {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
+            fondos.serializarPorTransaccion(dsl, e.transaccionId());
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
             }
@@ -100,7 +125,6 @@ public class IngresoAlFondo {
                         + fondo.moneda() + ": no se suma sin tipo de cambio (regla 91.1.2).");
             }
             Dinero saldoDespues = fondo.saldoDisponible().mas(e.monto());
-            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             // B-02 · R-GAR-14: el movimiento va PRIMERO. Su clave es la transaccion de billetera, no el evento: si el
             // mismo recargo llega con otro eventoId (republicacion del outbox), el INSERT no escribe y el saldo no se
             // toca. Moverlo antes dejaria la cabecera sumada dos veces sin movimiento que la explique.
@@ -115,7 +139,7 @@ public class IngresoAlFondo {
                     "Recargo por mora cobrado",
                     null,
                     claveDelRecargo(e.transaccionId()),
-                    ahora);
+                    ahora());
             if (movimiento.isEmpty()) {
                 return Resultado.DUPLICADO;
             }
@@ -123,55 +147,72 @@ public class IngresoAlFondo {
                 // Imposible con el candado de arriba; si pasa, que se reintente entero y no a medias.
                 throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
             }
+            var reversoPrevio = fondos.reversoSinRecargo(dsl, e.transaccionId());
+            if (reversoPrevio.isPresent()) {
+                ajustar(dsl, fondo.id(), e.monto().monto(), reversoPrevio.get());
+                return Resultado.ANOTADO_Y_REVERTIDO;
+            }
             return Resultado.ANOTADO;
         });
     }
 
     /**
      * H1.S2.M4 · el reverso (CU-14) de un recargo ya anotado le devuelve la plata al participante desde la billetera del
-     * fondo; aca el fondo la descuenta con un {@code AJUSTE_CONTABLE} que referencia el reverso. Un reverso de otra
-     * cosa —la gran mayoria— no encuentra recargo anotado y no toca nada ni se marca.
+     * fondo; aca el fondo la descuenta con un {@code AJUSTE_CONTABLE} que referencia el reverso. Un reverso que no puede
+     * ser de un recargo —la gran mayoria— no toca nada. Si podria serlo y el recargo todavia no esta, queda guardado.
      */
     @Transactional
     public Resultado revertir(TransaccionReversada e) {
+        if (!e.puedeSerDeUnRecargo()) {
+            return Resultado.NO_ES_DEL_FONDO;
+        }
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
+            fondos.serializarPorTransaccion(dsl, e.transaccionOriginalId());
             var anotado = fondos.recargoAnotado(dsl, e.transaccionOriginalId());
             if (anotado.isEmpty()) {
-                return Resultado.NO_ES_DEL_FONDO;
+                fondos.guardarReversoSinRecargo(
+                        dsl, e.transaccionOriginalId(), e.transaccionReversoId(), e.correlationId(), ahora());
+                return Resultado.EN_ESPERA;
             }
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR_REVERSOS)) {
                 return Resultado.DUPLICADO;
             }
-            var fondo = fondos.bloquear(dsl, anotado.get().fondoId()).orElseThrow();
-            Dinero monto = Dinero.de(anotado.get().monto(), fondo.moneda());
-            Dinero saldoDespues = fondo.saldoDisponible().menos(monto);
-            // B-02 · R-GAR-14: igual que al anotar, el movimiento primero y con la clave del reverso.
-            var movimiento = fondos.registrarMovimiento(
-                    dsl,
-                    fondo.id(),
-                    "AJUSTE_CONTABLE",
-                    monto,
-                    saldoDespues,
-                    "REVERSO_TRANSACCION",
-                    e.transaccionReversoId(),
-                    "Reverso de un recargo por mora",
-                    null,
-                    claveDelReverso(e.transaccionReversoId()),
-                    reloj.ahora().atOffset(ZoneOffset.UTC));
-            if (movimiento.isEmpty()) {
-                return Resultado.DUPLICADO;
-            }
-            if (!fondos.moverSaldo(
-                    dsl,
-                    fondo.id(),
-                    Dinero.cero(fondo.moneda()).menos(monto),
-                    Dinero.cero(fondo.moneda()),
-                    fondo.version())) {
-                throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
-            }
-            return Resultado.REVERTIDO;
+            return ajustar(dsl, anotado.get().fondoId(), anotado.get().monto(), e.transaccionReversoId())
+                    ? Resultado.REVERTIDO
+                    : Resultado.DUPLICADO;
         });
+    }
+
+    /** Descuenta del fondo un recargo revertido. {@code false} si ese reverso ya estaba descontado: no toca nada. */
+    private boolean ajustar(DSLContext dsl, UUID fondoId, BigDecimal importe, UUID transaccionReversoId) {
+        var fondo = fondos.bloquear(dsl, fondoId).orElseThrow();
+        Dinero monto = Dinero.de(importe, fondo.moneda());
+        // B-02 · R-GAR-14: igual que al anotar, el movimiento primero y con la clave del reverso.
+        var movimiento = fondos.registrarMovimiento(
+                dsl,
+                fondo.id(),
+                "AJUSTE_CONTABLE",
+                monto,
+                fondo.saldoDisponible().menos(monto),
+                "REVERSO_TRANSACCION",
+                transaccionReversoId,
+                "Reverso de un recargo por mora",
+                null,
+                claveDelReverso(transaccionReversoId),
+                ahora());
+        if (movimiento.isEmpty()) {
+            return false;
+        }
+        Dinero cero = Dinero.cero(fondo.moneda());
+        if (!fondos.moverSaldo(dsl, fondo.id(), cero.menos(monto), cero, fondo.version())) {
+            throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
+        }
+        return true;
+    }
+
+    private OffsetDateTime ahora() {
+        return reloj.ahora().atOffset(ZoneOffset.UTC);
     }
 }

@@ -115,7 +115,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     }
 
     private void evento(UUID grupo, UUID usuario, String tipo, String impacto) {
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO transparencia.evento_reputacion
                     (usuario_id, grupo_id, tipo, referencia_tipo, referencia_origen_id, impacto,

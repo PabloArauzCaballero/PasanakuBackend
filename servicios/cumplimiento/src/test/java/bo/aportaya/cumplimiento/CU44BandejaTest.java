@@ -144,7 +144,7 @@ class CU44BandejaTest extends BaseDeCumplimiento {
         UUID lector = fixtura.usuario();
         var ficha = transaccion.execute(t -> bandejas.ficha(caso.casoId(), analista(lector), "10.0.0.8"));
         // D9 (H7.S5.M2 fila 20): leer la ficha deja UNA fila de rastro sobre el titular, sin contenido del caso.
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
                         org.jooq
                                 .impl
@@ -183,7 +183,7 @@ class CU44BandejaTest extends BaseDeCumplimiento {
 
         assertThatThrownBy(() -> transaccion.execute(t -> bandejas.ficha(caso.casoId(), analista(lector), null)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
                         org.jooq.impl.DSL.field("usuario_consultor_id").eq(lector)))
                 .isZero();
