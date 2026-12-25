@@ -61,6 +61,10 @@
 **Qué cambia en los datos con este `dev`:** los textos de `auditoria.definicion_reporte` se actualizan, y se agregan filas de catálogo
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
+### Medidas sobre cuentas sin aviso
+
+`consultas/medidas-de-cuenta-sin-aviso.sql`, de E17 (d74772dbd), corrida en PostgreSQL 16 sobre el esquema de `test` con ocho cuentas sintéticas, como administrador y como `svc_identidad`: salen las tres esperadas y ninguna de las otras cinco (avisada, desestimada, firme, personal interno, cuenta de servicio revocada). La última salía de más: se agregó una línea que la excluye. Las cuatro tablas que lee son iguales en `dev`. No se corrió contra TEST.
+
 ### Subir y bajar el nivel de registro del gateway
 
 `nivel_gateway`, de la guía, con la imagen real de Kong y un doble de identidad: a `error` escribe las fallas, a `crit` no; la ficha sigue valiendo en los dos cambios, también con identidad caída; sin claves se niega y no cambia nada. El camino previsto por Kong (`/debug/node/log-level`) no sirve sin base de datos: lo rechaza. No se probó en el servidor.

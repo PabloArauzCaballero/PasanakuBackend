@@ -788,6 +788,23 @@ cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
 avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
 
+**Medidas sobre cuentas sin aviso registrado** (condición 199). Solo lee; da identificadores internos, sin nombres ni motivos:
+
+```bash
+git -C repo fetch -q origin claude/d1-pases-20261225
+( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/medidas-de-cuenta-sin-aviso.sql | sql -X | tee respaldos/medidas-sin-aviso-antes.txt )
+```
+
+Con `(0 rows)`, seguir. Si hay filas, **no frenan el pase**: van a Cumplimiento, que las resuelve por su camino normal, nunca a mano en la base.
+
+| Caso | Qué quiere decir |
+|---|---|
+| `CAUTELAR_SIN_AVISO` | La cuenta ya está frenada y falta registrar el aviso. Es lo primero que se atiende |
+| `PROPUESTA_SIN_AVISO` | La cuenta sigue andando y la medida espera el aviso |
+| `SIN_EXPEDIENTE` | La cuenta está frenada y ningún expediente abierto lo explica. No se sabe desde cuándo |
+
+`dias_para_prescribir` dice cuáles apuran. Las cuentas suspendidas del personal no salen acá: las muestra el paso 1-C.
+
 **Disoluciones, reemplazos y traspasos ya iniciados** (condiciones 185 y 187). Solo cantidades:
 
 ```bash
