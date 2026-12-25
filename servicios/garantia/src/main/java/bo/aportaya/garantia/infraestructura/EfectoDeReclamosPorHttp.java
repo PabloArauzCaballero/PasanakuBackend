@@ -3,43 +3,36 @@ package bo.aportaya.garantia.infraestructura;
 import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * El efecto de los reclamos de una persona, preguntado a {@code cumplimiento} por su contrato
- * ({@code consultarEfectoDeReclamos}). Es el adaptador real de la lectura de referencia de
- * {@code EfectoDeReclamosDeEnsayo}: PROCEDE solo con un 200 entendible, con el indicador pedido en {@code false}, la
- * lista de casos presente y NINGUN caso con el indicador en {@code true}; todo lo demas FRENA (servicio caido,
- * circuito abierto, 4xx incluido el 403 de quien no tiene {@code RECLAMO_VER}, 5xx, JSON ilegible, tipos
- * equivocados, respuesta de otra persona, respuesta lenta).
+ * {@link EfectoDeReclamos} por {@code GET /reclamos/usuarios/{id}/frena-deuda} de {@code cumplimiento}, con la identidad de
+ * SERVICIO de garantia (regla 98.6) y el permiso {@code RECLAMO_FRENO_LEER}, que solo abre esa ruta. Pacto {@code
+ * garantia-cumplimiento-reclamo-que-frena}.
  *
- * <p>El token de quien origina el pedido viaja en la llamada: hoy no hay un token de servicio con alcance acotado
- * (decision abierta de seguridad, ver el contrato). Con una sesion que no trae {@code RECLAMO_VER}, cumplimiento
- * responde 403 y por la regla de arriba FRENA: es fail-closed y por eso bloquea, no deja pasar. Tiempo maximo y
- * circuit breaker ({@link ClienteConCircuito}); sin reintento: la consulta no escribe y se repite sola en el
- * proximo pedido.
+ * <p>PROCEDE solo con un 200 que diga {@code frena: false} de la persona por la que se pregunto. Todo lo demas FRENA: sin
+ * credencial, red, timeout, circuito abierto, 4xx, 5xx, cuerpo ilegible, otra persona. Sin reintento: la consulta se repite
+ * sola en el proximo pedido.
  */
 @Component
 public class EfectoDeReclamosPorHttp implements EfectoDeReclamos {
 
     private final ClienteConCircuito cumplimiento;
+    private final CredencialDeServicio servicio;
 
-    @Autowired
     public EfectoDeReclamosPorHttp(
             RestClient.Builder constructor,
             @Value("${aportaya.servicios.cumplimiento}") String urlDeCumplimiento,
-            ConfiguracionDeCircuito circuito) {
-        this.cumplimiento = new ClienteConCircuito(constructor, urlDeCumplimiento, "cumplimiento", circuito);
-    }
-
-    /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */
-    EfectoDeReclamosPorHttp(RestClient.Builder constructor, String urlDeCumplimiento) {
-        this(constructor, urlDeCumplimiento, ConfiguracionDeCircuito.porOmision());
+            ConfiguracionDeCircuito circuito,
+            CredencialDeServicio servicio) {
+        this.cumplimiento = new ClienteConCircuito(constructor.clone(), urlDeCumplimiento, "cumplimiento", circuito);
+        this.servicio = servicio;
     }
 
     /** Para pruebas y diagnostico: el estado del circuito hacia {@code cumplimiento}. */
@@ -48,37 +41,28 @@ public class EfectoDeReclamosPorHttp implements EfectoDeReclamos {
     }
 
     @Override
-    public Decision consultar(UUID usuarioId, Que que) {
+    public Decision sobreLaDeudaDe(UUID usuarioId) {
+        var token = servicio.vigente();
+        if (token.isEmpty()) {
+            return Decision.FRENA;
+        }
         try {
-            return cumplimiento
-                    .consultar("/reclamos/usuarios/" + usuarioId + "/efecto", JsonNode.class)
-                    .map(cuerpo -> leer(cuerpo, usuarioId, que))
-                    .orElse(Decision.FRENA);
+            return leer(
+                    cumplimiento.ejecutar(rest -> rest.get()
+                            .uri("/reclamos/usuarios/{id}/frena-deuda", usuarioId)
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                            .retrieve()
+                            .body(JsonNode.class)),
+                    usuarioId);
         } catch (RuntimeException noSePudo) {
             return Decision.FRENA;
         }
     }
 
-    /** La lectura de referencia del contrato, sobre un cuerpo ya parseado. */
-    static Decision leer(JsonNode cuerpo, UUID usuarioId, Que que) {
-        String campo = que == Que.SANCION_FIRME ? "bloqueaSancionFirme" : "bloqueaDeudaEjecutable";
-        JsonNode agregado = cuerpo.path(campo);
-        JsonNode casos = cuerpo.path("casos");
-        if (!agregado.isBoolean() || !casos.isArray() || agregado.asBoolean()) {
-            return Decision.FRENA;
-        }
-        // La respuesta tiene que ser de la persona por la que se pregunto: otra cosa no es interpretable.
-        if (cuerpo.hasNonNull("usuarioId")
-                && !usuarioId.toString().equals(cuerpo.get("usuarioId").asText())) {
-            return Decision.FRENA;
-        }
-        // Defensa en profundidad: aunque el agregado diga que no, un solo caso que frena manda.
-        for (JsonNode caso : casos) {
-            JsonNode porCaso = caso.path(campo);
-            if (!porCaso.isBoolean() || porCaso.asBoolean()) {
-                return Decision.FRENA;
-            }
-        }
-        return Decision.PROCEDE;
+    private static Decision leer(JsonNode cuerpo, UUID usuarioId) {
+        boolean entendible = cuerpo != null
+                && usuarioId.toString().equals(cuerpo.path("usuarioId").asText())
+                && cuerpo.path("frena").isBoolean();
+        return entendible && !cuerpo.path("frena").asBoolean() ? Decision.PROCEDE : Decision.FRENA;
     }
 }

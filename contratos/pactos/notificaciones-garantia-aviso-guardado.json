@@ -1,0 +1,44 @@
+{
+ "productor": "notificaciones",
+ "consumidor": "garantia",
+ "version": 1,
+ "estado": "VIGENTE desde 2026-12-25 (condicion 66): lo publica AvisosDelExpediente y lo escucha garantia.",
+ "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde la fecha MAS TARDIA entre guardadoEn y la del registro de la constancia, y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos, salvo que la cuenta este restringida (ver garantias). Productor: AvisosDelExpediente. Constancia de que un aviso quedo guardado en la bandeja de la persona. garantia hace correr el plazo de descargo o de apelacion desde la mas tardia entre guardadoEn y el registro de la constancia (R-GAR-21, regla 91.4); un guardadoEn anterior al hecho o futuro se rechaza: sin esta constancia el plazo no corre y el expediente nunca queda firme. Sale aunque el correo y el push se supriman. Un tipo que no es de garantia se deja pasar.",
+ "topico": "aportaya.notificaciones.aviso_guardado",
+ "tipo": "notificaciones.aviso_guardado",
+ "agregado": "aviso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "tipo": "DESCARGO_HABILITADO | DESCARGO_POR_VENCER | DESCARGO_RESUELTO | EXPEDIENTE_FIRME | APELACION_RESUELTA; garantia solo abre plazo con DESCARGO_HABILITADO y DESCARGO_RESUELTO, y con APELACION_RESUELTA deja firme un rechazo dado con el plazo frenado (R-GAR-22)",
+  "referenciaId": "uuid del expediente (clave del mensaje)",
+  "usuarioId": "uuid",
+  "guardadoEn": "ISO-8601 UTC, microsegundos como mucho",
+  "fechaLimite": "ISO-8601 UTC: la fecha que leyo la persona; falta si el aviso no tiene plazo"
+ },
+ "consumidorExige": [
+  "tipo",
+  "referenciaId",
+  "usuarioId",
+  "guardadoEn"
+ ],
+ "ejemplo": {
+  "tipo": "DESCARGO_HABILITADO",
+  "referenciaId": "e4000000-0000-4000-8000-000000000001",
+  "usuarioId": "e4000000-0000-4000-8000-0000000000a1",
+  "guardadoEn": "2026-12-28T14:00:00.123456Z",
+  "fechaLimite": "2027-01-06T03:59:59Z"
+ },
+ "garantias": [
+  "notificaciones publica el evento en la misma transaccion que guarda el aviso (outbox)",
+  "con la cuenta bloqueada por seguridad no sale constancia de ningun aviso con plazo, por ningun canal",
+  "si garantia publica con motivoDelAviso ACCESO_RECUPERADO y accesoDesde (el desde de identidad.cuenta_restringida que lo origino), sale siempre un aviso nuevo con su fecha y su constancia",
+  "con la cuenta suspendida la persona no puede abrir su bandeja: la constancia sale recien cuando el correo o el push fue aceptado, con esa hora en guardadoEn; si nada sale, no hay constancia",
+  "si garantia vuelve a publicar el hecho: con la fecha que leyo la persona todavia vigente se repite la constancia de ese aviso; ya vencida, la persona recibe un aviso nuevo y esta es su constancia",
+  "puede llegar mas de una vez: la primera constancia de cada tipo fija la fecha y las demas no la mueven",
+  "los dos servicios cuentan dias habiles desde guardadoEn con el mismo calendario (CalendarioDelCatalogo) y el plazo vence a las 23:59:59 de La Paz",
+  "si las dos cuentas no coincidieran, vale la mas tardia para la persona"
+ ]
+}

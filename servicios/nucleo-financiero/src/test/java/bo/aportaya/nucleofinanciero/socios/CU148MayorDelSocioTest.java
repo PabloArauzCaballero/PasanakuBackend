@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.AsentarEnElMayorLoDelSocio
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AsentarEnElMayorLoDelSocio.Resultado;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -92,10 +93,12 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                         retiro,
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
-                cu.porComprobar(retiro, contextoDe(usuario())),
-                contextoDe(usuario())));
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
+                ComoElServicio.operador(contextoDe(usuario()))));
         transaccion.execute(t -> cu.autorizar(
-                solicitud.solicitudId(), cu.porComprobar(retiro, contextoDe(usuario())), contextoDe(usuario())));
+                solicitud.solicitudId(),
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
+                ComoElServicio.operador(contextoDe(usuario()))));
         var evReversa = eventoDeBandeja(AsentarEnElMayorLoDelSocio.REVERSA, "transaccionOriginalId", retiro);
         var contra = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(contra.resultado()).isEqualTo(Resultado.REVERSADO);

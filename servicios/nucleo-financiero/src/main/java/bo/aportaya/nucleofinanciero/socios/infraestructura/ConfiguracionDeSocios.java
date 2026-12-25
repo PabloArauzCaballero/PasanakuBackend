@@ -30,8 +30,17 @@ public class ConfiguracionDeSocios {
             @Value("${aportaya.socios.publicidad.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.socios.publicidad.cuenta-servicio.clave:${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}}")
                     String clave,
-            @Value("${aportaya.socios.publicidad.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.socios.publicidad.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "nucleo-financiero", "NUCLEO_FINANCIERO", identidad, timeout, tokenEmitido, telefono, clave, semilla);
+                "nucleo-financiero",
+                "NUCLEO_FINANCIERO",
+                identidad,
+                timeout,
+                tokenEmitido,
+                telefono,
+                clave,
+                semilla,
+                obligatoria);
     }
 }

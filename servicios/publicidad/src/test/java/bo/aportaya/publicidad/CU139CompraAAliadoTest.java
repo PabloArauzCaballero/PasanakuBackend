@@ -143,4 +143,29 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
         assertThatThrownBy(() -> comprar(clave, otra, "10.00"))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-08"));
     }
+
+    @Test
+    @DisplayName(
+            "Dada una sucursal inactiva o de otro negocio · Cuando alguien compra para retirar ahí · Entonces recibe AP-CU139-11 y no se reserva stock ni saldo")
+    void sucursalDeRetiro() {
+        UUID activa = sucursal(socio, "ACTIVA");
+        UUID inactiva = sucursal(socio, "INACTIVA");
+        UUID ajena = sucursal(fixtura.socio("ACTIVO"), "ACTIVA");
+        UUID conStock = publicacion(socio, fixtura.piezaAprobada(anuncianteDe(socio)), "120.00", 3, 5);
+        for (UUID mala : java.util.List.of(inactiva, ajena, UUID.randomUUID())) {
+            assertThatThrownBy(() -> comprarEn(conStock, mala))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-11"));
+        }
+        assertThat(stockReservado(conStock)).isZero();
+        assertThat(contar(
+                        "SELECT count(*) FROM publicidad.compra_a_aliado WHERE publicacion_comercial_id = ?", conStock))
+                .isZero();
+        Vista compra = comprarEn(conStock, activa);
+        assertThat(compra.estado()).isEqualTo("RETENIDA");
+        assertThat(compra.sucursal().orElseThrow().id()).isEqualTo(activa);
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.compra_a_aliado SET sucursal_socio_id = NULL WHERE id = ?",
+                        compra.compraId()))
+                .contains("R-PUB-17");
+    }
 }

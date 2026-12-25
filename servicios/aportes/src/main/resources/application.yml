@@ -31,6 +31,11 @@ aportaya:
   dinero-real:
     habilitado: ${DINERO_REAL_HABILITADO:}
   aportes:
+    trabajos:
+      # Condicion 62: paso el dia de pago y al grupo le falta completar; quien espera su entrega se entera.
+      periodos-sin-completar:
+        cron: "0 20 9-19 * * *"    # cada hora, de dia (America/La_Paz)
+        tanda: 200                  # SINTETICO: periodos por corrida; el resto va en la siguiente
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
     # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
@@ -62,6 +67,8 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     grupos: ${URL_GRUPOS:http://grupos:8080}
     tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)

@@ -4,13 +4,13 @@ import type { BilleteraDeSocio } from 'clientes/angular/nucleo-financiero'
 import type { ListaDeMisSocios } from 'clientes/angular/publicidad'
 import { GATEWAY } from './gateway'
 import type { Plano } from './plano'
-import { permite, type Vista } from './roles'
+import { permite, type Permiso, type Vista } from './roles'
 import { Sesion } from './sesion'
 
 export type MiSocio = Plano<ListaDeMisSocios>['items'][number]
 
 /**
- * El socio con el que se está trabajando y el rol de la persona en ESE socio (`listarMisSocios`, CU-145). Quien
+ * El socio con el que se está trabajando y lo que la persona puede en ESE socio (`listarMisSocios`, CU-145). Quien
  * representa a más de uno elige en el selector de la cabecera; con uno solo, queda elegido. El identificador vive en
  * memoria: no es secreto, pero tampoco hace falta guardarlo.
  */
@@ -31,7 +31,10 @@ export class SocioActivo {
     },
   })
   readonly socio = computed(() => this.lista().find((s) => s.socioId === this.elegidoId()) ?? null)
-  readonly rol = computed(() => this.socio()?.rol ?? null)
+  /** Lo que la persona puede en ESTE negocio. Sin la lista del servidor no puede nada: falla cerrado. */
+  readonly permisos = computed<ReadonlySet<Permiso>>(() => new Set(this.socio()?.permisos ?? []))
+  readonly plantilla = computed(() => this.socio()?.plantilla ?? this.socio()?.rol ?? null)
+  readonly todasLasSucursales = computed(() => this.socio()?.todasLasSucursales ?? false)
 
   /**
    * Solo para decidir si el menú ofrece «Retirar» (CU-149: oculto con `retirosHabilitados = false`). La pide quien
@@ -39,7 +42,7 @@ export class SocioActivo {
    */
   readonly billetera = httpResource<Plano<BilleteraDeSocio>>(() => {
     const id = this.elegidoId()
-    return id && permite('retirar', this.rol()) ? `${this.gateway}/billeteras-de-socio/${encodeURIComponent(id)}` : undefined
+    return id && permite('retirar', this.permisos()) ? `${this.gateway}/billeteras-de-socio/${encodeURIComponent(id)}` : undefined
   })
   readonly retirosHabilitados = computed(() => this.billetera.hasValue() && this.billetera.value().retirosHabilitados)
 
@@ -47,8 +50,12 @@ export class SocioActivo {
     this.elegidoId.set(socioId)
   }
 
+  tiene(permiso: Permiso): boolean {
+    return this.permisos().has(permiso)
+  }
+
   puede(vista: Vista): boolean {
-    if (!permite(vista, this.rol())) return false
+    if (!permite(vista, this.permisos())) return false
     return vista !== 'retirar' || this.retirosHabilitados()
   }
 }

@@ -90,4 +90,14 @@ describe('Ventas (CU-148)', () => {
     expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
     expect(verMas(el, 'Ver más ventas')).toBeUndefined()
   })
+
+  it('quien ve las ventas sin poder entregarlas no recibe el botón (el servidor lo rechaza igual)', async () => {
+    const ctrl = configurar({ providers: [socioFijo('ATENCION', true, { permisos: ['VENTAS_VER'] })] })
+    const el = TestBed.createComponent(VistaDeVentas).nativeElement as HTMLElement
+    await estabilizar()
+    pedido(ctrl, 'GET', RUTA).flush(ventas.ok)
+    await estabilizar()
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(el.textContent).not.toContain('Confirmar entrega de')
+  })
 })

@@ -30,7 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * declarado de listas (regla 65, A2-11, registros SINTETICOS) y los ayudantes de lectura de la base.
  */
 abstract class BaseDeCribados {
-    static final String REGISTROS = "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|";
+    static final String REGISTROS =
+            "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|;Persona Inventada en Lista|XZ9871";
     static final AtomicInteger TELEFONO = new AtomicInteger(31_000_000);
 
     static DSLContext dslFixtura;

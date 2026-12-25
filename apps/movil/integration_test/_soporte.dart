@@ -6,6 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 
+import '_semantica.dart';
+
+/// Declara un recorrido. Es `patrolTest` y, apenas declarado, lo de [ignorarAvisosDeSemanticaDelSistema]:
+/// tiene que quedar puesto antes de que corra la primera prueba, y declararla es lo que crea el binding.
+void recorrido(String descripcion, PatrolTesterCallback cuerpo) {
+  patrolTest(descripcion, cuerpo);
+  ignorarAvisosDeSemanticaDelSistema();
+}
+
 /// Arranca la app real (mismo árbol que `lib/main.dart`) contra el gateway simulado
 /// (`yarn dev:mock`, puerto 4010) — nunca un doble en memoria: la promesa de F12.1 es
 /// que esto ejercite la app de punta a punta, tal como la instala una persona.

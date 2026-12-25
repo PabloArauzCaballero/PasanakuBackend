@@ -1,9 +1,13 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.EstadoDelExpediente;
-import bo.aportaya.garantia.dominio.PlazoDeDescargo;
+import bo.aportaya.garantia.dominio.EvidenciasDelDescargo;
+import bo.aportaya.garantia.dominio.PlazoDelExpediente;
+import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -11,7 +15,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -28,9 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * su plazo de descargo guardado** (R-GAR-01): enterarse despues de que el plazo empezo
  * a correr es no tener plazo.
  *
- * <p>La evidencia es **inmutable** ({@code tg_evidencia_inmutable}, R-GAR-02). Una
- * prueba que se puede editar despues de presentada no es una prueba, y el descargo
- * pasaria a ser contra un blanco movil.
+ * <p>La evidencia es **inmutable** ({@code tg_evidencia_inmutable}, R-GAR-02): si se pudiera
+ * editar despues de presentada, el descargo seria contra un blanco movil.
  */
 @Service
 public class CU25DeclararIncumplimiento {
@@ -39,19 +41,28 @@ public class CU25DeclararIncumplimiento {
     private final ExpedienteRepositorio expedientes;
     private final Outbox outbox;
     private final Reloj reloj;
-    private final Duration plazoDeDescargo;
+    private final CalendarioHabil calendario;
+    private final int diasDeDescargo;
+    private final int diasDeApelacion;
+    private final RestriccionDelExpediente restriccion;
+    private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public CU25DeclararIncumplimiento(
             Datos datos,
             ExpedienteRepositorio expedientes,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.incumplimiento.plazo-de-descargo}") Duration plazoDeDescargo) {
+            CalendarioHabil calendario,
+            @Value("${aportaya.incumplimiento.dias-habiles-de-descargo}") int diasDeDescargo,
+            @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
-        this.plazoDeDescargo = plazoDeDescargo;
+        this.calendario = calendario;
+        this.diasDeDescargo = diasDeDescargo;
+        this.diasDeApelacion = diasDeApelacion;
+        this.restriccion = new RestriccionDelExpediente(outbox);
     }
 
     @Transactional
@@ -84,7 +95,8 @@ public class CU25DeclararIncumplimiento {
             // R19-02: la deteccion automatica (P-16) la declara el sistema, que no es una fila de identidad.usuario: el
             // actor queda vacio (las tres columnas lo admiten) y el historial la marca es_automatico (CU-25, paso 6).
             UUID actor = ctx.esSistema() ? null : ctx.usuarioId();
-            var plazo = new PlazoDeDescargo(ahora, plazoDeDescargo);
+            // Provisorio: el que vale se fija cuando consta el aviso a la persona (R-GAR-21).
+            OffsetDateTime limiteProvisorio = PlazoDelExpediente.limite(ahora, diasDeDescargo, calendario);
 
             UUID expedienteId = expedientes.abrir(
                     dsl,
@@ -104,7 +116,7 @@ public class CU25DeclararIncumplimiento {
                     entrada.afectoALaEntrega(),
                     actor,
                     ahora,
-                    plazo.limite(),
+                    limiteProvisorio,
                     ahora);
 
             // La evidencia queda inmutable desde el momento en que entra.
@@ -132,30 +144,17 @@ public class CU25DeclararIncumplimiento {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.incumplimiento_declarado",
-                            "registro_incumplimiento",
-                            expedienteId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "grupoId", entrada.grupoId().toString(),
-                                    "tipo", entrada.tipo(),
-                                    "severidad", entrada.severidad(),
-                                    "monto", entrada.montoInvolucrado().toString(),
-                                    "puedeDescargarHasta", plazo.limite().toString(),
-                                    "reincidencia", Integer.toString(reincidencia)),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.declarado(
+                            expedienteId, entrada, limiteProvisorio, diasDeDescargo, reincidencia, ctx));
 
             return new SalidaDeclaracion(
-                    expedienteId, entrada.codigoExpediente(), EstadoDelExpediente.NOTIFICADO, plazo.limite(), true);
+                    expedienteId, entrada.codigoExpediente(), EstadoDelExpediente.NOTIFICADO, limiteProvisorio, true);
         });
     }
 
     /** El descargo del participante, dentro de su plazo. */
     @Transactional
     public SalidaDescargo presentarDescargo(EntradaDescargo entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             // REV1-R2-04: con candado del expediente. Sin el, dos presentaciones simultaneas pasaban las dos por
             // descargoDe vacio y dejaban dos descargos del mismo expediente (reproducido con 4 hilos: 2 descargos).
@@ -167,25 +166,27 @@ public class CU25DeclararIncumplimiento {
             if (!expediente.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(25, 3), "El descargo lo presenta quien recibio la imputacion.");
             }
-            // AP-CU25-02 · R-GAR-01: el plazo se calculo al notificar y se guardo. No
-            // se recalcula ni se estira.
-            var plazo = new PlazoDeDescargo(expediente.notificadoEn(), plazoDeDescargo);
-            if (!plazo.admiteDescargoEn(ahora)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(25, 2),
-                        "El plazo para presentar descargo vencio el " + expediente.fechaLimiteSubsanacion() + ".");
-            }
             var previo = expedientes.descargoDe(dsl, expediente.id());
             if (previo.isPresent()) {
                 return new SalidaDescargo(previo.get(), "PRESENTADO", false);
             }
-
+            if (EstadoDelExpediente.esTerminal(expedientes.estadoCorriente(dsl, expediente.id()))) {
+                throw new ErrorDeNegocio(CodigoError.de(25, 6), "Ese expediente ya esta cerrado.");
+            }
+            // AP-CU25-02 · R-GAR-21: sin constancia del aviso el plazo todavia no corre: puede responder igual. La hora
+            // se lee con el candado tomado: CU-27 usa el mismo.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            var limite = constancias.limite(dsl, expediente.id(), Tipo.DESCARGO_HABILITADO);
+            if (limite.filter(ahora::isAfter).isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(25, 2), "El plazo para presentar descargo vencio el " + limite.get() + ".");
+            }
             UUID descargoId = expedientes.presentarDescargo(
                     dsl,
                     expediente.id(),
                     expediente.participanteId(),
                     entrada.argumento(),
-                    entrada.evidenciasJson(),
+                    EvidenciasDelDescargo.legibles(entrada.evidenciasJson()),
                     ahora);
 
             outbox.emitir(
@@ -230,30 +231,31 @@ public class CU25DeclararIncumplimiento {
             }
 
             String actual = expedientes.estadoCorriente(dsl, expediente.id());
-            String siguiente =
-                    entrada.aceptado() ? EstadoDelExpediente.SUBSANADO : EstadoDelExpediente.EN_GESTION_COBRANZA;
-            expedientes.registrarTransicion(
-                    dsl,
-                    expediente.id(),
-                    actual,
-                    siguiente,
-                    entrada.resolucion(),
-                    expediente.montoInvolucrado(),
-                    ctx.usuarioId(),
-                    false,
-                    ahora);
+            // Uno que se cerro mientras tanto (pago, anulacion) no se reabre porque se rechace el descargo.
+            boolean cerrado = EstadoDelExpediente.esTerminal(actual);
+            String siguiente = cerrado
+                    ? actual
+                    : entrada.aceptado() ? EstadoDelExpediente.SUBSANADO : EstadoDelExpediente.EN_GESTION_COBRANZA;
+            if (!cerrado) {
+                expedientes.registrarTransicion(
+                        dsl,
+                        expediente.id(),
+                        actual,
+                        siguiente,
+                        entrada.resolucion(),
+                        expediente.montoInvolucrado(),
+                        ctx.usuarioId(),
+                        false,
+                        ahora);
+            }
+            if (entrada.aceptado()) {
+                restriccion.levantar(dsl, expediente, "Se acepto el descargo del expediente", ctx, ahora);
+            }
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.descargo_resuelto",
-                            "descargo_participante",
-                            descargoId,
-                            Map.of(
-                                    "expedienteId", expediente.id().toString(),
-                                    "aceptado", Boolean.toString(entrada.aceptado()),
-                                    "estadoDelExpediente", siguiente),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.descargoResuelto(
+                            descargoId, expediente, entrada.aceptado(), siguiente, diasDeApelacion, ctx));
 
             return new SalidaResolucion(descargoId, entrada.aceptado() ? "ACEPTADO" : "RECHAZADO", siguiente);
         });

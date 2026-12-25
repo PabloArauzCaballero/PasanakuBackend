@@ -1,0 +1,4 @@
+# El control de CI con garantia sin el cambio
+OyentesDesdeElPrincipioContratoTest > rechaza un servicio con oyentes que no lee desde el principio FAILED
+    Expecting empty but was: ["garantia: falta spring.kafka.consumer.auto-offset-reset: earliest"]
+BUILD FAILED in 4s

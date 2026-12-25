@@ -32,16 +32,16 @@ const seoInicio: MetaDeRuta = {
   titulo: 'AportaYa · el pasanaku de siempre, sin el cuaderno',
   tituloCompleto: true,
   descripcion: 'AportaYa organiza el pasanaku de toda la vida con turnos, plazos y acuerdos claros, sin reemplazar la confianza del grupo.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [organizacion(), sitioWeb(), paginaWeb({ titulo: 'AportaYa', descripcion: 'El pasanaku de siempre, sin el cuaderno.', ruta: '/' })],
 }
 
 const seoComoFunciona: MetaDeRuta = {
   titulo: 'Cómo funciona AportaYa',
   descripcion: 'Cómo funciona el pasanaku digital de AportaYa: grupos, aportes, turnos por calificación y entrega del fondo.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Cómo funciona AportaYa', descripcion: 'El pasanaku digital, paso a paso.', ruta: '/como-funciona', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Cómo funciona AportaYa', descripcion: 'El pasanaku digital, paso a paso.', ruta: '/como-funciona', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Cómo funciona', ruta: '/como-funciona' }]),
   ],
 }
@@ -49,18 +49,18 @@ const seoComoFunciona: MetaDeRuta = {
 const seoSeguridad: MetaDeRuta = {
   titulo: 'Seguridad y custodia de tu dinero',
   descripcion: 'Cómo custodia AportaYa el dinero de los grupos: partida doble, plata separada y trazabilidad de cada movimiento.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Seguridad y custodia de tu dinero', descripcion: 'Qué pasa con tu plata desde que la aportás hasta que la recibís.', ruta: '/seguridad', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Seguridad y custodia de tu dinero', descripcion: 'Qué pasa con tu plata desde que la aportás hasta que la recibís.', ruta: '/seguridad', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Seguridad', ruta: '/seguridad' }]),
   ],
 }
 
 const seoTarifas: MetaDeRuta = {
   titulo: 'Tarifas y comisiones',
-  descripcion: 'Cotizá cuánto cobra AportaYa por una operación, con impuestos incluidos, antes de hacerla. El tarifario está sujeto a preaviso cuando sube (CU-34).',
+  descripcion: 'Dónde ves lo que cuesta cada operación en AportaYa: al cargar o retirar saldo, antes de confirmar. Todo aumento se avisa con anticipación.',
   jsonLd: [
-    paginaWeb({ titulo: 'Tarifas y comisiones', descripcion: 'Cotizador de comisiones de AportaYa.', ruta: '/tarifas' }),
+    paginaWeb({ titulo: 'Tarifas y comisiones', descripcion: 'Dónde ves lo que cuesta cada operación en AportaYa.', ruta: '/tarifas' }),
     migaDePan([INICIO, { nombre: 'Tarifas', ruta: '/tarifas' }]),
   ],
 }
@@ -68,9 +68,9 @@ const seoTarifas: MetaDeRuta = {
 const seoContratoDeAdhesion: MetaDeRuta = {
   titulo: 'Contrato de adhesión',
   descripcion: 'Contrato de adhesión de la cuenta de billetera de AportaYa: condiciones vigentes, con versión y fecha.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Contrato de adhesión', descripcion: 'Las condiciones que aceptás al abrir tu billetera.', ruta: '/contrato-de-adhesion', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Contrato de adhesión', descripcion: 'Las condiciones que aceptás al abrir tu billetera.', ruta: '/contrato-de-adhesion', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Contrato de adhesión', ruta: '/contrato-de-adhesion' }]),
   ],
 }
@@ -98,9 +98,9 @@ const seoPrivacidad: MetaDeRuta = {
 const seoTransparencia: MetaDeRuta = {
   titulo: 'Transparencia: cómo se sella y se verifica',
   descripcion: 'Cómo se decide el orden de los turnos y cómo se comprueba la historia de cada grupo: períodos sellados, encadenados por hash.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Transparencia', descripcion: 'La historia de cada grupo se puede comprobar por tu cuenta.', ruta: '/transparencia', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Transparencia', descripcion: 'La historia de cada grupo se puede comprobar por tu cuenta.', ruta: '/transparencia', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Transparencia', ruta: '/transparencia' }]),
   ],
 }
@@ -126,9 +126,9 @@ const seoPreguntas: MetaDeRuta = {
 const seoEstadoRegulatorio: MetaDeRuta = {
   titulo: 'Estado regulatorio',
   descripcion: 'Estado regulatorio de AportaYa: todavía sin autorización de la ASFI (Res. ASFI/540/2025).',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'El estado real del trámite de licencia de AportaYa ante la ASFI.', ruta: '/legal/estado-regulatorio', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'Qué autorización tiene hoy AportaYa.', ruta: '/legal/estado-regulatorio', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Legal', ruta: '/legal/estado-regulatorio' }, { nombre: 'Estado regulatorio', ruta: '/legal/estado-regulatorio' }]),
   ],
 }

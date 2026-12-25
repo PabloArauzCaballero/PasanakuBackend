@@ -11,6 +11,7 @@ import '../../dominio/cu13_consultar_saldo.dart';
 import '../../navegacion/accion_de_avisos.dart';
 import '../../navegacion/accion_de_ayuda.dart';
 import '../soporte/autolanzador_de_guia.dart';
+import 'acciones_de_saldo.dart';
 import 'cuerpo_de_saldo.dart';
 import 'resolver_cuenta.dart';
 import 'textos.dart';
@@ -18,6 +19,7 @@ import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import '../../proveedores/haptica.dart';
+import '../../proveedores/sesion.dart';
 import '../pasanaku/aporte/dominio/proxima_cuota.dart';
 
 /// El inicio de la billetera. Sin `AppBar`: la cabecera es parte de la pantalla, con
@@ -30,6 +32,11 @@ class PantallaDeSaldo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Los grupos y la próxima cuota no dependen de la cuenta ni del saldo: se piden a la vez,
+    // en vez de esperar a que se dibuje la tarjeta que los muestra.
+    if (!ref.watch(sesionProvider).requiereVerificacion) {
+      ref.listen(proximaCuotaProvider, (_, _) {});
+    }
     return AutolanzadorDeGuia(
       hijo: Scaffold(
         // Halo de pantalla raíz (H3.S1.M5): a media fuerza, sin competir con el saldo.
@@ -51,6 +58,10 @@ class PantallaDeSaldo extends ConsumerWidget {
                     child: ResolverCuenta(
                       cuentaId: cuentaId,
                       construir: (id) => _SaldoDeLaCuenta(cuentaId: id),
+                      sinCuenta: const Padding(
+                        padding: EdgeInsets.only(top: Espacio.s5),
+                        child: AccionesDeSaldo(),
+                      ),
                     ),
                   ),
                 ],
@@ -71,6 +82,8 @@ class _SaldoDeLaCuenta extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saldo = ref.watch(saldoProvider(cuentaId));
+    // Fuera de `exito`: adentro, los movimientos recién se pedían cuando llegaba el saldo.
+    final movimientos = ref.watch(movimientosBilleteraProvider(cuentaId));
     return EstadoDePantalla<SaldoBilletera>(
       valor: saldo,
       etiquetaDeCarga: TextosBilletera.cargandoSaldo,
@@ -90,7 +103,7 @@ class _SaldoDeLaCuenta extends ConsumerWidget {
       },
       exito: (s) => CuerpoDeSaldo(
         saldo: s,
-        movimientos: ref.watch(movimientosBilleteraProvider(cuentaId)),
+        movimientos: movimientos,
         reintentarMovimientos: () =>
             ref.invalidate(movimientosBilleteraProvider(cuentaId)),
         // H5.S2.M6: tirar dibuja la marca (antes `RefreshIndicator`); mismo gesto y mismo
@@ -101,7 +114,7 @@ class _SaldoDeLaCuenta extends ConsumerWidget {
           );
           ref.invalidate(saldoProvider(cuentaId));
           ref.invalidate(movimientosBilleteraProvider(cuentaId));
-          ref.invalidate(proximaCuotaProvider);
+          ref.invalidate(misCuotasAbiertasProvider);
           await ref
               .read(saldoProvider(cuentaId).future)
               .then((_) {}, onError: (Object _) {});

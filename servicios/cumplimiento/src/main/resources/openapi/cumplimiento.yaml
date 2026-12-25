@@ -116,11 +116,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.0.0
+  version: 2.3.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    2.3.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
+    pregunta de `garantia` antes de restringir (CU-27), con permiso propio. Ninguna operacion existente cambia.
 
     2.0.0 (2026-12-10) · dec6 L4 H1.S3.M2, INCOMPATIBLE: cuatro ojos reales en la diligencia (R-UIF-10). `EntradaDiligencia`
     ya no lleva `aprobadaPor` ni `segundaRevisionPor` (el aprobador es el actor del token; quien los mande recibe 400 por
@@ -521,6 +524,31 @@ paths:
               schema: { $ref: '#/components/schemas/EfectoDeReclamos' }
         '403':
           description: Sin permiso para ver los reclamos de otra persona
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reclamos/usuarios/{usuarioId}/frena-deuda:
+    get:
+      operationId: consultarSiUnReclamoFrenaLaDeuda   # CU-52 / CU-27
+      summary: Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)
+      description: >-
+        La consulta `garantia` ANTES de restringir a un deudor (debido proceso, regla 91.4). Contesta SOLO si o no: ni
+        cuantos reclamos hay, ni cuales, ni por que. La regla es la de `/efecto` (`bloqueaDeudaEjecutable`). Ante un caso
+        que no se puede interpretar, frena.
+
+        Permiso propio `RECLAMO_FRENO_LEER`, que solo tiene la credencial de `garantia`: no abre `/efecto`, la bandeja ni
+        la ficha. Cada consulta queda en el registro de acceso a datos. Una persona que no existe no se distingue de una
+        sin reclamos.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si frena o no
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeReclamo' }
+        '403':
+          description: Sin el permiso RECLAMO_FRENO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1205,7 +1233,7 @@ paths:
         Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por
         `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con
         representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma
-        las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
+        las coincidencias. Con `beneficiario` coteja solo a esa persona. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
         levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin
         respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
       parameters:
@@ -1299,6 +1327,13 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    FrenoDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, frena]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        frena:     { type: boolean, description: Verdadero si algun reclamo impide volver ejecutable la deuda }
     EfectoDeReclamos:
       type: object
       additionalProperties: false
@@ -2207,9 +2242,19 @@ components:
         referenciaId: { type: string, format: uuid, description: 'El socio comercial (publicidad), por valor' }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, pattern: '^\d{5,15}$' }
-        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
+        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'La cuenta del representante (tiene que existir en identidad). Si viene, se lo coteja tambien: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
         representanteNombre: { type: [string, 'null'], minLength: 2, maxLength: 150, description: 'Nombre completo del representante, tomado de su expediente de identidad por publicidad. Viaja en el cuerpo y no se persiste' }
         representanteDocumento: { type: [string, 'null'], pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste' }
+        beneficiario:
+          description: 'Un beneficiario final del negocio (2.1.0). Si viene, se coteja a esa persona y no a la empresa, que tiene su propio cribado. No necesita cuenta en AportaYa. No se persiste'
+          oneOf: [{ $ref: '#/components/schemas/BeneficiarioACribar' }, { type: 'null' }]
+    BeneficiarioACribar:
+      type: object
+      additionalProperties: false
+      required: [nombre, documento]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 150 }
+        documento: { type: string, pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Tal como se declaro: cedula con o sin extension, o pasaporte' }
     Cribado:
       type: object
       additionalProperties: false

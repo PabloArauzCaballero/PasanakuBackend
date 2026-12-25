@@ -11,11 +11,13 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -47,7 +49,12 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                new CargoDelReverso(new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                new CargoDelReverso(
+                        new ReversoRepositorio(),
+                        new OrdenRetiroRepositorio(),
+                        new CuentaBilleteraRepositorio(),
+                        Reloj.delSistema(),
+                        new Outbox("nucleo_financiero")),
                 new ContraAsientoDelReverso(
                         new ReversoRepositorio(),
                         new CU24RegistrarAsiento(
@@ -55,8 +62,9 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
                                 Reloj.delSistema())));
-        var quienPide = contextoDe(usuario());
-        var quienAutoriza = contextoDe(usuario());
+        // Los dos son personal del backoffice, como pide el permiso de la ruta.
+        var quienPide = ComoElServicio.operador(contextoDe(usuario()));
+        var quienAutoriza = ComoElServicio.operador(contextoDe(usuario()));
         var solicitud = transaccion.execute(t -> reversoCU.solicitar(
                 new EntradaReverso(
                         "rev-" + UUID.randomUUID(),

@@ -136,6 +136,9 @@ GoRouter crearEnrutador({
         builder: (context, state) => const PantallaVerificarIdentidad(),
       ),
       ...rutasDeInvitacion,
+      // El escáner de pagar va arriba, como el de la barra: dentro de una pestaña la cámara
+      // seguiría prendida al cambiar a otra (la rama queda montada por detrás).
+      rutaDelEscanerDePago,
       ...rutasNotificaciones,
       ...rutasConversaciones,
     ],

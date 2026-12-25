@@ -7,6 +7,8 @@ import bo.aportaya.notificaciones.dominio.EsperaDeReintento;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio.EnCola;
 import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
+import bo.aportaya.notificaciones.infraestructura.correo.CorreoPorGmail;
+import bo.aportaya.notificaciones.infraestructura.correo.CupoDeCorreo;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -22,6 +24,10 @@ import org.jooq.DSLContext;
  * respaldo de canales (R12-15). Pieza del caso de uso, no un bean: no abre transacciones propias.
  */
 final class MarcadoDelEnvio {
+
+    /** Sin lugar en el correo: el tope propio se vuelve a mirar cada hora; el de Google puede ser solo por minuto. */
+    private static final Map<String, Duration> ESPERAN_LUGAR =
+            Map.of(CupoDeCorreo.TOPE_DIARIO, Duration.ofHours(1), CorreoPorGmail.CUOTA_AGOTADA, Duration.ofMinutes(10));
 
     private final EnvioRepositorio envios;
     private final ProveedorRepositorio proveedores;
@@ -50,6 +56,12 @@ final class MarcadoDelEnvio {
             short intento,
             OffsetDateTime ahora,
             ContextoSesion ctx) {
+        Duration espera = resultado.codigoError() == null ? null : ESPERAN_LUGAR.get(resultado.codigoError());
+        if (espera != null) {
+            // No es una falla del proveedor ni del envio: no baja su salud, no gasta intentos y no se pierde.
+            envios.postergar(dsl, item.colaId(), item.envioId(), ahora.plus(espera), resultado.codigoError());
+            return new Detalle(item.envioId(), proveedor, "EN_ESPERA", item.intentos());
+        }
         proveedores.registrarResultado(dsl, proveedor, resultado.aceptado());
 
         if (resultado.aceptado()) {
