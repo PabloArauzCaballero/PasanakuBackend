@@ -1471,7 +1471,7 @@ Correrla también antes del corte, junto con el paso 3. Si falla con `row-level 
 | Situación | Qué hacer |
 |---|---|
 | `FALLIDA` | No se recupera sola. La retoman dos personas, **de a una**, en el backoffice, Operación > Entregas detenidas. Hace falta `entregas` 6.2.0; si no está en el pase, **no encender** mientras haya alguna |
-| `FALLIDA` con `orden_viva` en `t` | **No retomarla** hasta que Tesorería mire esa orden: ya hay un pago pedido |
+| `FALLIDA` con `orden_viva` en `t` | Mirar primero esa orden en Desembolsos: el pago se resuelve ahí. Retomarla no paga dos veces, porque el servidor no emite otra orden (E4); solo cierra el trámite |
 | `SIN_TITULAR` | El turno se quedó sin dueño y la plata espera en el grupo. Avisar a la orquestadora |
 | `ABIERTA_VIEJA` o `FALTA_RECAUDO` | Llevan más de un día. Mirarlas antes de encender |
 | `ATASCADA` o `ABIERTA` | Siguen solas |
