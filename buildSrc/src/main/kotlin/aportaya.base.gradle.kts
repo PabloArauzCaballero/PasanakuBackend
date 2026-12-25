@@ -104,7 +104,10 @@ val leidoPorTodas = files(
     repositorio.dir("sql").asFileTree,
     repositorio.dir("contratos").asFileTree,
     repositorio.dir("infra/seeders").asFileTree,
-    repositorio.dir("servicios").asFileTree.matching { include("*/src/main/resources/openapi/**") },
+    // Los OpenAPI y los ejemplos JSON: una prueba compara lo que llama con lo que el otro servicio dice contestar.
+    repositorio.dir("servicios").asFileTree.matching {
+        include("*/src/main/resources/openapi/**", "*/src/test/resources/fixtures/**")
+    },
     // Los barridos leen el TEXTO de su modulo: un comentario o un README no cambian la clase compilada.
     layout.projectDirectory.dir("src").asFileTree,
 )

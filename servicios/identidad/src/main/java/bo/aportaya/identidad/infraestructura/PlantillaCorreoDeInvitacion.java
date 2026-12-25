@@ -18,6 +18,7 @@ public final class PlantillaCorreoDeInvitacion {
             case ALTA -> "Tu invitacion al backoffice de AportaYa";
             case CLAVE -> "Restablece tu clave del backoffice de AportaYa";
             case FACTOR -> "Reinscribe tu autenticador del backoffice de AportaYa";
+            case ENROLAR -> throw noViajaPorCorreo();
         };
     }
 
@@ -44,8 +45,14 @@ public final class PlantillaCorreoDeInvitacion {
                     case FACTOR ->
                         "Una persona de seguridad aprobo tu pedido. Vas a necesitar tu clave actual para"
                                 + " enrolar tu aplicacion autenticadora nueva.";
+                    case ENROLAR -> throw noViajaPorCorreo();
                 };
         return cuerpo(enlace, asunto(alcance), instruccion, vigencia);
+    }
+
+    /** CU-194: ese permiso se entrega en la respuesta del ingreso; mandarlo por correo seria otro camino de entrada. */
+    private static IllegalArgumentException noViajaPorCorreo() {
+        return new IllegalArgumentException("El permiso de enrolamiento no se manda por correo");
     }
 
     private static String cuerpo(String enlace, String asunto, String instruccion, Duration vigencia) {
