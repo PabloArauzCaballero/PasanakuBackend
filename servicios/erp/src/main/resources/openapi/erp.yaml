@@ -88,6 +88,7 @@
 #   AP-CU106-04  INTEGRIDAD_DEL_DOCUMENTO     · lo guardado ya no da el hash sellado: no se entrega
 #   AP-CU106-05  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego saldos o cuentas: no se genera (H4.S5.M1)
 #   AP-CU106-06  MONEDAS_MEZCLADAS            · saldos en mas de una moneda: un estado no suma monedas
+#   AP-CU106-07  FILTRO_DE_LISTADO_INVALIDO   · listado de estados financieros: cursor a medias
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # docs/planes/informes/carril-3D-erp.md:
@@ -924,6 +925,33 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaEstadoFinanciero' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /erp/estados-financieros:
+    get:
+      operationId: listarEstadosFinancieros
+      summary: CU-106 · Los estados financieros ya generados, del mas nuevo al mas viejo
+      description: >-
+        Exige CONTABILIDAD_ERP_REPORTES. Sin importes: el contenido se descarga con descargarEstadoFinanciero. Cada uno
+        que se devuelve deja su rastro de lectura en la bitacora. Cursor (generadoEn, id) descendente.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si todavia no se genero ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEstadosFinancieros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU106-07 FILTRO_DE_LISTADO_INVALIDO
+        '400':
+          description: Parametro mal formado (fecha, uuid o limite fuera de rango)
+        '403':
+          description: Sin CONTABILIDAD_ERP_REPORTES
+        '401':
+          description: Sin sesion
+
   /erp/estados-financieros/{estadoFinancieroId}/documento:
     get:
       operationId: descargarEstadoFinanciero    # CU-106 (backoffice carril A · H7)
@@ -1197,6 +1225,28 @@ components:
         fechaInicioPeriodo: { type: string, format: date }
         montoPresupuestado: { $ref: '#/components/schemas/Dinero' }
         montoEjecutado: { $ref: '#/components/schemas/Dinero' }
+    PaginaDeEstadosFinancieros:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/EstadoFinancieroEnLista' } }
+        proximoAntesDe: { type: [string, 'null'], format: date-time }
+        proximoAntesDeId: { type: [string, 'null'], format: uuid }
+    EstadoFinancieroEnLista:
+      type: object
+      additionalProperties: false
+      required: [estadoFinancieroId, tipo, anio, mes, generadoEn, hashContenido, provisorio]
+      properties:
+        estadoFinancieroId: { type: string, format: uuid }
+        tipo: { type: string, enum: [BALANCE_GENERAL, ESTADO_RESULTADOS] }
+        anio: { type: integer }
+        mes: { type: integer, minimum: 1, maximum: 12 }
+        generadoEn: { type: string, format: date-time }
+        hashContenido: { type: string }
+        provisorio:
+          type: boolean
+          description: Cierto si se genero con el mes todavia sin cerrar. No reemplaza al posterior al cierre.
     PaginaDeProveedores:
       type: object
       additionalProperties: false

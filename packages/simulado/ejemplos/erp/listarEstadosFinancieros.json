@@ -1,0 +1,61 @@
+{
+  "servicio": "erp",
+  "operacion": "listarEstadosFinancieros",
+  "metodo": "get",
+  "ruta": "/erp/estados-financieros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "estadoFinancieroId": "55cd1327-2c8e-452d-8943-660a825b8854",
+            "tipo": "BALANCE_GENERAL",
+            "anio": 1,
+            "mes": 1,
+            "generadoEn": "2026-01-15T10:30:00Z",
+            "hashContenido": "hashContenido",
+            "provisorio": true
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "0e404461-0b68-4d6b-8528-d90a19a8e1cc"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "0e404461-0b68-4d6b-8528-d90a19a8e1cc"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "estadoFinancieroId": "55cd1327-2c8e-452d-8943-660a825b8854",
+            "tipo": "BALANCE_GENERAL",
+            "anio": 1,
+            "mes": 1,
+            "generadoEn": "2026-01-15T10:30:00Z",
+            "hashContenido": "hashContenido",
+            "provisorio": true
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "0e404461-0b68-4d6b-8528-d90a19a8e1cc"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU106-07",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarEstadosFinancieros-rechazo"
+      }
+    }
+  }
+}

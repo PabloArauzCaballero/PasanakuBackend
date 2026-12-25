@@ -60,5 +60,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
+
+    @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
 }

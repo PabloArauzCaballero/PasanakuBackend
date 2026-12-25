@@ -183,5 +183,14 @@ export const textosContabilidad = {
     definitivo: 'Definitivo: el período está cerrado.',
     hashDiscrepante: 'El documento descargado no corresponde al estado financiero generado: el hash del archivo no coincide con el que devolvió el backend. No se entrega el archivo.',
     tipos: { BALANCE_GENERAL: 'Balance general', ESTADO_RESULTADOS: 'Estado de resultados' } as const,
+    generados: {
+      titulo: 'Estados financieros generados',
+      proposito: 'Los balances y estados de resultados ya sellados, para leerlos sin volver a generarlos. Queda registrado quién los ve y quién los descarga.',
+      enCero: 'No hay estados financieros con estos filtros.',
+      vacio: 'Todavía no se generó ninguno. Contabilidad los genera desde el período; cuando exista el primero aparece acá.',
+      situacion: { PROVISORIO: 'Provisorio', DEFINITIVO: 'Definitivo' } as const,
+      noSePudo: 'No se pudo traer el documento. Volvé a intentar.',
+      noSeGuardo: 'Este navegador no permitió guardar el archivo. Probá con otro.',
+    },
   },
 } as const

@@ -1,17 +1,21 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
+import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros;
+import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros.Accion;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -33,13 +37,19 @@ public class CU106DescargarEstadoFinanciero {
 
     private final Datos datos;
     private final EstadosFinancierosRepositorio estados;
+    private final BitacoraDeEstadosFinancieros bitacora;
+    private final Reloj reloj;
 
-    public CU106DescargarEstadoFinanciero(Datos datos, EstadosFinancierosRepositorio estados) {
+    public CU106DescargarEstadoFinanciero(
+            Datos datos, EstadosFinancierosRepositorio estados, BitacoraDeEstadosFinancieros bitacora, Reloj reloj) {
         this.datos = datos;
         this.estados = estados;
+        this.bitacora = bitacora;
+        this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
+    /** Entregarlo deja su rastro (regla 90.2.7), en la misma transaccion. El que no se entrega no deja ninguno. */
+    @Transactional
     public Documento descargar(UUID estadoFinancieroId, ContextoSesion ctx) {
         var guardado = datos.conContexto(ctx, dsl -> estados.guardado(dsl, estadoFinancieroId))
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(106, 3), "Ese estado financiero no existe."));
@@ -49,6 +59,11 @@ public class CU106DescargarEstadoFinanciero {
                     CodigoError.de(106, 4),
                     "El documento guardado ya no corresponde a su hash sellado: no se entrega.");
         }
+        datos.conContexto(ctx, dsl -> {
+            bitacora.registrar(
+                    dsl, guardado.id(), Accion.EXPORTACION, ctx, reloj.ahora().atOffset(ZoneOffset.UTC));
+            return null;
+        });
         return new Documento(
                 guardado.id(),
                 guardado.tipo(),

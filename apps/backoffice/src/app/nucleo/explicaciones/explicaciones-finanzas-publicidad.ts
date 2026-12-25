@@ -48,6 +48,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'El registro del patrimonio material de la empresa. Cuida los equipos y herramientas que el equipo utiliza a diario, registrando su desgaste en el tiempo conforme a las normas contables.',
     },
+    '/contabilidad/estados': {
+      sistemas:
+        'Los estados financieros ya generados (CU-106), por cursor. Solo lectura: cada uno mostrado y cada descarga dejan una fila en la bitácora de auditoría. El documento se entrega si su contenido todavía da el hash sellado.',
+      negocio:
+        'Los balances y resultados de cada mes, tal como quedaron sellados. Sirven para auditar sin volver a generarlos.',
+    },
     '/contabilidad/estados/[periodoId]': {
       sistemas:
         'Generación de Estados Financieros oficiales (CU-106): Balance General, Estado de Resultados (Pérdidas y Ganancias) y Flujo de Efectivo. Permite exportar libros oficiales en PDF y Excel con hash de integridad para la auditoría externa.',

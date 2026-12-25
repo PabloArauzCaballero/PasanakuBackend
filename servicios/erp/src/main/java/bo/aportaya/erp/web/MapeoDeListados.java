@@ -1,11 +1,14 @@
 package bo.aportaya.erp.web;
 
+import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
 import bo.aportaya.erp.web.generado.modelo.ActivoEnLista;
 import bo.aportaya.erp.web.generado.modelo.CuentaPorCobrarEnLista;
 import bo.aportaya.erp.web.generado.modelo.Dinero;
+import bo.aportaya.erp.web.generado.modelo.EstadoFinancieroEnLista;
 import bo.aportaya.erp.web.generado.modelo.FacturaEnLista;
 import bo.aportaya.erp.web.generado.modelo.OrdenEnLista;
+import bo.aportaya.erp.web.generado.modelo.PaginaDeEstadosFinancieros;
 import bo.aportaya.erp.web.generado.modelo.PartidaEnLista;
 import bo.aportaya.erp.web.generado.modelo.ProveedorEnLista;
 
@@ -99,6 +102,22 @@ final class MapeoDeListados {
                 .sinAsentar(c.sinAsentar())
                 .anulacionSinAsentar(c.anulacionSinAsentar())
                 .saldoPendiente(dinero(c.saldoPendiente()));
+    }
+
+    static PaginaDeEstadosFinancieros estados(CU106ListarEstadosFinancieros.Pagina pagina) {
+        return new PaginaDeEstadosFinancieros()
+                .items(pagina.items().stream()
+                        .map(e -> new EstadoFinancieroEnLista()
+                                .estadoFinancieroId(e.id())
+                                .tipo(EstadoFinancieroEnLista.TipoEnum.fromValue(e.tipo()))
+                                .anio(e.anio())
+                                .mes(e.mes())
+                                .generadoEn(e.generadoEn())
+                                .hashContenido(e.hashContenido())
+                                .provisorio(e.provisorio()))
+                        .toList())
+                .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
+                .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null));
     }
 
     static ActivoEnLista activo(FilasDeErp.Activo a) {
