@@ -135,7 +135,7 @@ export function pagoExcedeElSaldo(factura: FacturaDeProveedor, monto: string): b
  * de La Paz: en UTC cambia a las 20:00 y la marcaba cuatro horas antes.
  */
 export function vencida(factura: FacturaDeProveedor, hoyIso: string): boolean {
-  return factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
+  return factura.estado !== 'ANULADA' && factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
 }
 
 /** Las facturas de proveedor, para la tabla: `GET /erp/facturas-de-proveedor` por cursor, de la emisión más reciente. */
