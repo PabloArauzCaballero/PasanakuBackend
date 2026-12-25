@@ -47,6 +47,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';

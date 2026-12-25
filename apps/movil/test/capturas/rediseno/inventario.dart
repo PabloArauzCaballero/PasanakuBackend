@@ -285,6 +285,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/identidad/verificacion-profunda',
   ),
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
+  PantallaDeCaptura('perfil', 'avisos', '/identidad/avisos'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
   PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
@@ -352,6 +353,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
 
 /// Rutas registradas que NO se fotografían, con su motivo.
 const rutasExcluidas = <String, String>{
+  '/pasanaku/expedientes':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId/${tipo.name}':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
   '/identidad':
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
   '/pasanaku':

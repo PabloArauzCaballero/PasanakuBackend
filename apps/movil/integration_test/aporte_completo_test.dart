@@ -1,11 +1,10 @@
 // F12.1 — Entrar al grupo → Mi aporte → pagar con saldo → ver el movimiento.
 // Estado de ejecución y límites: integration_test/LEEME.md.
-import 'package:patrol/patrol.dart';
 
 import '_soporte.dart';
 
 void main() {
-  patrolTest('pagar mi aporte con saldo de billetera', ($) async {
+  recorrido('pagar mi aporte con saldo de billetera', ($) async {
     await arrancarApp($);
 
     await $(

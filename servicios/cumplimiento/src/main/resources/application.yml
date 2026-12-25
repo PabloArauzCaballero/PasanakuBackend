@@ -25,6 +25,8 @@ spring:
 aportaya:
   esquema: cumplimiento
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).

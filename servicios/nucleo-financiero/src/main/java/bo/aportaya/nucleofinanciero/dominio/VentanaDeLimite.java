@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.dominio;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 
 /**
@@ -47,7 +48,11 @@ public final class VentanaDeLimite {
         return dia.atStartOfDay().atOffset(referencia.getOffset());
     }
 
+    /**
+     * El ultimo microsegundo, que es lo que la base distingue: un nanosegundo antes de la medianoche se guarda como la medianoche, y
+     * lo pedido a las 00:00:00 contaba en los dos dias.
+     */
     private static OffsetDateTime finDe(LocalDate dia, OffsetDateTime referencia) {
-        return dia.plusDays(1).atStartOfDay().minusNanos(1).atOffset(referencia.getOffset());
+        return dia.plusDays(1).atStartOfDay().minus(1, ChronoUnit.MICROS).atOffset(referencia.getOffset());
     }
 }

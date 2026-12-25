@@ -1,0 +1,18 @@
+Esta rama sobre la union de #1065 (48d9ff831).
+Chocaron solo cifras: 235 restricciones, 342 entidades, 387 tablas; recalculadas.
+Dos ajustes: una prueba de E12 usa el constructor nuevo, y los campos opcionales de tres pactos pasan a `camposOpcionales`.
+garantia 551 pruebas, notificaciones 490, 0 fallas. Backoffice 1854, a11y 107, E2E 1 contra doble.
+Esquema sobre la base con #1065, dos veces: rc=0. Humo en base nueva: 161 OK, 0 FALLA.
+
+Union unica con #1097 (b0d230f7c): garantia 553, notificaciones 530, identidad 1035, 0 fallas; testBarrido PASS; app 2122; backoffice 1854.
+Esquema sobre bases existentes, con semillas y datos de prueba: dev (50f9183e2) y test (e74ddb1b6), la union dos veces, rc=0 en todas.
+Las dos terminan identicas a una base nueva (pg_dump sin comentarios: 0 diferencias). La base de TEST real no se toco.
+Con el commit de E12 (faae39415): el recordatorio y el aviso de firme salen una vez por cada plazo. Vuelto a correr: garantia 553,
+notificaciones 535, 0 fallas; testBarrido PASS; generados sin diferencias. No cambia el esquema, la app ni el backoffice.
+Inventario de capturas (P3 de R2): las tres rutas de «Tus casos» quedan declaradas; inventario_test PASS.
+
+Punta final de #1065: 7a59f0c80 + c28aa4612 (E17) + 55e786b227 (ultimo dia para pagar) + #1102 en cda3139372, que ya trae dev.
+   Sin conflictos de git; un solo bloque de consumidor por servicio. testClasses de todo el repo rc=0; testBarrido PASS.
+   garantia 558, identidad 1041, notificaciones 535: una falla, CU25AvisoViejoTest, que buscaba el texto anterior de la evidencia
+   («6 dia(s)»). Los dias estaban bien (6/6). Se ajusto al texto nuevo («Pasaron 6 días») y CU-25 completo vuelve a pasar.
+   Verificadores sin fallas, despues de escribir en CU-25 el criterio que faltaba para la prueba del ultimo dia.

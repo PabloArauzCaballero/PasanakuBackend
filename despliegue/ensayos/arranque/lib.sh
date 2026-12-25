@@ -62,12 +62,17 @@ ENV
   log "entorno sintetico generado en $ENVF (fuera del repo)"
 }
 
-# Variables de cuenta de servicio agregadas a entornos viejos. El usuario completa telefono, clave y semilla TOTP
-# en despliegue/ensayos/integracion; nunca se genera ni se siembra un factor fijo.
+# Las cuentas de servicio: desplegado, un servicio no arranca sin la suya. Aca solo son valores sinteticos para arrancar; la
+# cuenta que de verdad ingresa la siembra despliegue/ensayos/integracion. Completa entornos viejos y no pisa lo que ya este.
+CON_CUENTA_DE_SERVICIO=(aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia)
 completar_entorno() {
-  local f="$1"
-  grep -q '^ENTREGAS_SERVICIO_TELEFONO=' "$f" || echo "ENTREGAS_SERVICIO_TELEFONO=+59172100001" >> "$f"
-  grep -q '^ENTREGAS_SERVICIO_CLAVE=' "$f" || echo "ENTREGAS_SERVICIO_CLAVE=$(openssl rand -hex 24)" >> "$f"
+  local f="$1" s p n=0
+  for s in "${CON_CUENTA_DE_SERVICIO[@]}"; do
+    n=$((n+1)); p=$(echo "$s" | tr 'a-z-' 'A-Z_')_SERVICIO
+    grep -q "^${p}_TELEFONO=" "$f" || printf '%s_TELEFONO=+591721000%02d\n' "$p" "$n" >> "$f"
+    grep -q "^${p}_CLAVE=" "$f" || echo "${p}_CLAVE=$(openssl rand -hex 24)" >> "$f"
+    grep -q "^${p}_TOTP_SEMILLA=" "$f" || echo "${p}_TOTP_SEMILLA=$(openssl rand 20 | base32)" >> "$f"
+  done
 }
 
 # Variante del entorno para un escenario: quita variables (quedan en blanco, que es lo que hace
@@ -88,7 +93,7 @@ entorno_de_escenario() {
 enmascarar() { # lee stdin, tapa cualquier valor secreto del entorno
   local f="$ENVF" sed_args=() k v
   while IFS='=' read -r k v; do
-    case "$k" in BD_CLAVE*|ARCHIVOS_CLAVE|SEGURIDAD_PIMIENTA|WEBHOOK_SECRETO|CERTIFICADOS_CLAVE_FIRMA|INVITACIONES_CLAVE|QR_INTERNO_CLAVE|JWT_CLAVE_FIRMA|ENTREGAS_SERVICIO_CLAVE)
+    case "$k" in BD_CLAVE*|ARCHIVOS_CLAVE|SEGURIDAD_PIMIENTA|WEBHOOK_SECRETO|CERTIFICADOS_CLAVE_FIRMA|INVITACIONES_CLAVE|QR_INTERNO_CLAVE|JWT_CLAVE_FIRMA|*_SERVICIO_CLAVE|*_SERVICIO_TOTP_SEMILLA)
       [ -n "$v" ] && sed_args+=(-e "s/$v/<$k>/g") ;; esac
   done < "$f"
   sed "${sed_args[@]}"

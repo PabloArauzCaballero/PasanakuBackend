@@ -214,6 +214,16 @@ ALTER TABLE publicidad.impresion_anuncio
   ADD CONSTRAINT fk_impresion_anuncio_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.linea_factura_publicidad DROP CONSTRAINT IF EXISTS fk_linea_factura_publicidad_campana_publicitaria_id;
+ALTER TABLE publicidad.linea_factura_publicidad
+  ADD CONSTRAINT fk_linea_factura_publicidad_campana_publicitaria_id
+  FOREIGN KEY (campana_publicitaria_id) REFERENCES publicidad.campana_publicitaria (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.linea_factura_publicidad DROP CONSTRAINT IF EXISTS fk_linea_factura_publicidad_factura_publicidad_id;
+ALTER TABLE publicidad.linea_factura_publicidad
+  ADD CONSTRAINT fk_linea_factura_publicidad_factura_publicidad_id
+  FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.paquete_asignado_socio DROP CONSTRAINT IF EXISTS fk_paquete_asignado_socio_asignado_por;
 ALTER TABLE publicidad.paquete_asignado_socio
   ADD CONSTRAINT fk_paquete_asignado_socio_asignado_por

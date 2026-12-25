@@ -81,6 +81,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
+    ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
     # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
     ("retencion_saldo", "ejecucion_pendiente"),
@@ -94,6 +96,12 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
+    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
+    ("cuenta_publicitaria", "mes_consumido"),
+    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
+    ("clic_anuncio", "vista_cobrada"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -354,6 +362,7 @@ VALORES = {
     # --- organismos y envíos regulatorios ---
     ("envio_regulatorio", "organismo"): ORGANISMO,
     ("observacion_regulatoria", "organismo"): ORGANISMO,
+    ("consentimiento", "canal"): ["CORREO", "IN_APP", "LLAMADA_VOZ", "PUSH", "SMS", "WHATSAPP"],
     ("envio_regulatorio", "canal"):
         ["PORTAL_WEB", "SERVICIO_WEB", "CORREO", "MEDIO_FISICO"],
     ("envio_regulatorio", "estado"):
@@ -610,6 +619,10 @@ def valores_enum(tabla, col, mods, modulo=None):
     return None
 
 
+# (tabla, columna) -> texto constante. Solo para una obligatoria que se agrega sobre filas que ya existen.
+DEF_TEXTO = {("constancia_aviso_expediente", "origen"): "'AVISO'"}
+
+
 def defecto(col, tipo):
     if col["generated"] or col["pk"]:
         return None
@@ -681,7 +694,7 @@ def generar():
                 if col["generated"] and (tabla, n) in GENERADAS:
                     partes.append(f"GENERATED ALWAYS AS ({GENERADAS[(tabla, n)]}) STORED")
                 else:
-                    dflt = defecto(col, tipo)
+                    dflt = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
                     if dflt:
                         partes.append(f"DEFAULT {dflt}")
                     elif col["pk"] and tipo.upper() == "UUID":
@@ -695,8 +708,8 @@ def generar():
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
                 if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
-                    dflt_cte = defecto(col, tipo)
-                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                    dflt_cte = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0", *DEF_TEXTO.values()):
                         raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 
@@ -955,6 +968,7 @@ def generar():
     escribir_convergencia(opcionales)
     escribir_correccion_gu17()
     escribir_correccion_r1014()
+    escribir_correccion_topes_de_publicidad()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1572,6 +1586,76 @@ def escribir_correccion_gu17():
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "correccion_gu17_fecha_ficticia.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def escribir_correccion_topes_de_publicidad():
+    """R-PUB-02 y R-PUB-03 en una base que ya existe: 4 decimales y lo gastado contado de verdad."""
+    sql = """-- R-PUB-02 / R-PUB-03 · lo gastado por quien anuncia, con 4 decimales y contado desde los cargos.
+-- Generado por scripts/generar_ddl.py — no editar a mano.
+--
+-- Una vista cuesta 4 decimales y se guardaba con 2; y nada escribia lo gastado del mes, asi que el limite mensual no regia.
+-- Se corrige UNA vez: la marca es que la columna todavia tenga 2 decimales. En una base nueva no hace nada.
+--
+-- Quien ya paso un tope queda EN el tope (LEAST): no gasta mas, y no se le perdona ni se le agrega nada. Los cargos
+-- (impresion_anuncio, clic_anuncio) no se tocan: de ahi sale la factura. Los que estaban pasados salen por NOTICE, contados.
+-- REVERSA: volver a NUMERIC(14,2) pierde decimales; se recalcula igual desde los cargos.
+
+DO $topes$
+DECLARE
+  v_mes TEXT := to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM');
+  v_campanas INT;
+  v_cuentas INT;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'publicidad' AND table_name = 'campana_publicitaria'
+                    AND column_name = 'presupuesto_consumido' AND numeric_scale < 4) THEN
+    RETURN;
+  END IF;
+  -- Los cargos llevan politica de fila. Si quien aplica el esquema no los ve todos, esto da ERROR: sin el, la suma daria
+  -- de menos y se borraria lo gastado.
+  PERFORM set_config('row_security', 'off', true);
+  LOCK TABLE publicidad.cuenta_publicitaria, publicidad.campana_publicitaria IN ACCESS EXCLUSIVE MODE;
+  ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN presupuesto_consumido TYPE NUMERIC(16,4);
+  ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN saldo_consumido_mes TYPE NUMERIC(16,4);
+
+  CREATE TEMP TABLE cargo_de_publicidad ON COMMIT DROP AS
+    SELECT cj.campana_publicitaria_id AS campana_id, x.costo, x.cuando
+      FROM (SELECT anuncio_id, costo, mostrada_en AS cuando FROM publicidad.impresion_anuncio WHERE costo > 0
+            UNION ALL
+            SELECT i.anuncio_id, cl.costo, cl.clic_en
+              FROM publicidad.clic_anuncio cl
+              JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+             WHERE cl.costo > 0) x
+      JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+      JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id;
+
+  SELECT count(*) INTO v_campanas
+    FROM publicidad.campana_publicitaria c
+   WHERE c.presupuesto_total < (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id);
+  UPDATE publicidad.campana_publicitaria c
+     SET presupuesto_consumido = LEAST(c.presupuesto_total,
+           (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id));
+
+  WITH gastado AS (
+    SELECT c.cuenta_publicitaria_id AS cuenta_id, SUM(g.costo) AS monto
+      FROM cargo_de_publicidad g
+      JOIN publicidad.campana_publicitaria c ON c.id = g.campana_id
+     WHERE to_char(g.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') = v_mes
+     GROUP BY 1
+  ), corregidas AS (
+    UPDATE publicidad.cuenta_publicitaria cta
+       SET mes_consumido = v_mes, saldo_consumido_mes = LEAST(g.monto, cta.limite_gasto_mensual)
+      FROM gastado g
+     WHERE g.cuenta_id = cta.id
+    RETURNING g.monto > cta.limite_gasto_mensual AS pasada
+  )
+  SELECT count(*) FILTER (WHERE pasada) INTO v_cuentas FROM corregidas;
+
+  RAISE NOTICE 'R-PUB-02/03: % campanas habian pasado su presupuesto y % cuentas su limite de este mes; quedan en el tope',
+    v_campanas, v_cuentas;
+END $topes$;
+"""
+    (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2593,6 +2677,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_gu17_fecha_ficticia.sql"]
     L += ["", "-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).",
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
+    L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
+          "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

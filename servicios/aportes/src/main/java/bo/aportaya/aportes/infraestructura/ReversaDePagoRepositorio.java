@@ -49,7 +49,7 @@ public class ReversaDePagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) = 'ACREDITADO'
-                         ORDER BY pago.fecha_hora_acreditacion DESC, pago.id DESC
+                         ORDER BY COALESCE(pago.fecha_hora_acreditacion, pago.fecha_hora_pago) DESC, pago.id DESC
                          LIMIT 1
                         """,
                         obligacionId,

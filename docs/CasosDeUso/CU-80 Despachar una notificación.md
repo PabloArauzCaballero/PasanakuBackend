@@ -234,31 +234,19 @@ Dadas dos versiones de plantilla
 Cuando Auditoría recorre las plantillas de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
 
-# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
-# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
-Dado un grupo iniciado cuyo evento solo trae a los participantes
-Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
-Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+# Grupo completo y entrega acreditada (condición 96, 2026-12-25). Reemplaza a D-16: el evento trae a quién avisar y no se le
+# pregunta nada al dueño, porque esas consultas nunca se construyeron. El sorteo ya no se publica: el turno sale con turnos_asignados.
+Dado un grupo que arranca y una persona con dos cupos
+Cuando llega grupos.grupo_iniciado
+Entonces cada persona recibe un solo aviso GRUPO_COMPLETO con el nombre del grupo, los cupos y la fecha en que arranca
 
-Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Dado un desembolso que el proveedor confirmó
+Cuando llega entregas.desembolso_acreditado con quien cobró
+Entonces esa persona recibe ENTREGA_ACREDITADA una sola vez, con el importe solo dentro de la app
+
+Dado un evento anterior que no dice de quién es
 Cuando notificaciones lo consume
 Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un sorteo revelado
-Cuando grupos da los turnos
-Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
-
-Dado un desembolso acreditado
-Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
-Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
-
-Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
-Cuando notificaciones lo consume
-Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un desembolso acreditado de neto cero con saldo cero
-Cuando notificaciones lo consume
-Entonces el aviso sale con los importes en cero y su moneda
 
 # Avisos de movimientos (E12, 2026-12-25): recarga, transferencia recibida, retiro pedido, enviado y fallido, cuenta de retiro
 # nueva (de la persona o del negocio), aporte que no quedó o se revirtió, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.
@@ -276,6 +264,8 @@ Dado una venta por entregar que llega después de que esa compra se canceló, ve
 Cuando notificaciones la consume
 Entonces no avisa al negocio que tiene que entregarla
 
+# Avisos del expediente (E12, 2026-12-25; regla 91.4): expediente abierto, plazo por vencer, respuesta al descargo, firmeza y respuesta a
+# la apelación. El plazo corre desde que el aviso quedó guardado y `garantia` recibe la constancia (`notificaciones.aviso_guardado`).
 # Alta del token del dispositivo (push): el emisor lee el canal PUSH de canal_vinculado, y este es el único camino que lo escribe
 Dado un participante autenticado con un token de dispositivo nuevo
 Cuando registra su canal push

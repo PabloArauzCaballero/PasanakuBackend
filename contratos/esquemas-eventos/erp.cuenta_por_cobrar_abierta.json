@@ -4,6 +4,7 @@
   "description": "Carga de aportaya.erp.cuenta_por_cobrar_abierta. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU104CobrarCuenta.java",
   "type": "object",
   "properties": {
+    "moneda": {},
     "monto": {},
     "origenTipo": {},
     "vencimiento": {
@@ -11,6 +12,7 @@
     }
   },
   "required": [
+    "moneda",
     "monto",
     "origenTipo",
     "vencimiento"
