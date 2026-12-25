@@ -12,9 +12,11 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionResca
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDestinoDeTransferencia;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLiberacionInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaEjecucionDeRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaTransferencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -74,6 +76,11 @@ class MovimientosDeLaBilletera {
                         Optional.ofNullable(cuerpo.getTitularId())),
                 ctx);
         return ResponseEntity.ok(MapeoDeBilletera.ejecucion(salida));
+    }
+
+    /** La orden no se concreto: lo apartado vuelve a su dueño. */
+    ResponseEntity<SalidaCierreRetencion> liberarInversion(EntradaLiberacionInversion cuerpo, ContextoSesion ctx) {
+        return ResponseEntity.ok(MapeoDeBilletera.cierre(ejecuciones.liberarInversion(cuerpo.getRetencionId(), ctx)));
     }
 
     /** El rescate vuelve de la custodia a la billetera del titular. */

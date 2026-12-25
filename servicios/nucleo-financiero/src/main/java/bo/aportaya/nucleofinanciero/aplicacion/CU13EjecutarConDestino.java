@@ -134,6 +134,28 @@ public class CU13EjecutarConDestino {
         });
     }
 
+    /**
+     * R-BIL-54 · la orden no se concreto: lo apartado vuelve a su dueño, entero. Solo {@code inversiones} sabe si el aliado la
+     * recibio. Repetirlo responde lo mismo: si se perdio la primera respuesta, no tiene que quedar pendiente para siempre.
+     */
+    @Transactional
+    public CU13RetenerSaldo.SalidaCierre liberarInversion(UUID retencionId, ContextoSesion llamador) {
+        exigirServicio(llamador, SERVICIO_INVERSIONES, CodigoError.de(13, 9));
+        ContextoSesion ctx = comoOperacion(llamador);
+        return datos.conContexto(ctx, dsl -> {
+            Retencion retencion = retencionExistente(dsl, retencionId);
+            if (!Motivo.INVERSION_VOLUNTARIA.name().equals(retencion.motivo())) {
+                throw new ErrorDeNegocio(CodigoError.de(13, 5), "Esa retencion no es de una inversion.");
+            }
+            cuentas.bloquear(dsl, retencion.cuentaId());
+            if ("LIBERADA".equals(retencionExistente(dsl, retencionId).estado())) {
+                Cuenta duena = cuentas.ver(dsl, retencion.cuentaId()).orElseThrow();
+                return new CU13RetenerSaldo.SalidaCierre(retencionId, "LIBERADA", duena.disponible(), duena.retenido());
+            }
+            return cu13.liberarDentroDe(dsl, retencionId, ctx);
+        });
+    }
+
     // ------------------------------------------------------------------ compartido
 
     private Retencion retencionExistente(DSLContext dsl, UUID retencionId) {

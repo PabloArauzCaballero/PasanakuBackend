@@ -43,7 +43,8 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Saldo insuficiente | No se crea la retención; el hecho que la requería no puede avanzar |
-| 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. Ninguna retención queda viva indefinidamente |
+| 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. No vencen la de un retiro (`R-BIL-38`) ni la de una inversión (`R-BIL-54`): las cierra su orden |
+| — | El titular quiere soltar lo apartado para una inversión | `AP-CU13-05`: el aliado pudo recibir la orden. Lo libera `inversiones` cuando sabe qué pasó, con su identidad de servicio |
 | — | La retención se **ejecuta con destino** (inversión voluntaria → custodia de inversión) | Una operación **de servicio a servicio** (`SERVICIO_INVERSIONES`; un usuario final recibe 403 aunque opere su billetera) cierra la retención `EJECUTADA` y escribe el movimiento en la **misma transacción**. El pago de una compra del mercado de turnos se **retiró** con la cesión (D-L2-1): `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto |
 | — | Retención por orden de autoridad | No expira: solo se levanta con [[CU-17 Bloquear saldo por orden de autoridad]] |
 | — | El titular reclama por saldo retenido | Se responde con la fila: motivo, monto, referencia y vencimiento ([[CU-52 Atender un reclamo en plazo]]) |
@@ -124,7 +125,7 @@ export const ErroresCU13 = {
 
 ## Restricciones aplicables
 
-`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-AUD-04`
+`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-BIL-54` · `R-AUD-04`
 
 ## Evidencia que deja
 
@@ -153,6 +154,14 @@ Dada una retención INVERSION_VOLUNTARIA de Bs 300 sobre una cuenta con Bs 1.000
 Cuando el servicio de inversiones la debita
 Entonces el titular queda con Bs 700 disponibles y Bs 0 retenidos
 Y la custodia de inversión recibe Bs 300 en una transacción que cuadra
+
+Dado un importe apartado para una inversión hace 29, 30 y 31 días
+Cuando corre el vencimiento
+Entonces sigue apartado, y se puede cobrar o liberar una sola vez
+
+Dado un importe apartado para una inversión
+Cuando su titular quiere soltarlo
+Entonces AP-CU13-05 y sigue apartado, e `inversiones` sí lo libera
 
 Dado una persona con una billetera BOB activa
 Cuando pregunta por su billetera propia

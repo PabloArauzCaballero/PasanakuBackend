@@ -1,0 +1,69 @@
+# Plan — Lo apartado para invertir no vuelve solo mientras el aliado no responda (E11, condición 150)
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: R-BIL-39 (el rescate devuelve capital propio)
+- Rama: `claude/e11-libro-asientos-20261225-h16`, desde `dev`. Para PRODUCCIÓN: es requisito para reabrir inversiones, hoy cerradas.
+- Resultado observable: una orden enviada al aliado termina de una sola forma, confirmada y cobrada o rechazada y liberada. Mientras no se
+  sepa, la persona ve «estamos confirmando tu inversión» y Tesorería la ve con su antigüedad.
+- Kill-test: hoy, una retención de inversión con más de 30 días vuelve sola al saldo con la orden todavía abierta.
+
+## Hallazgos
+- `RetencionRepositorio.vencerLasCaducadasDevolviendo` exceptúa el retiro y no la inversión.
+- El titular puede cerrar su propia retención de inversión por el endpoint genérico: `cerrar` solo excluye las compras a un aliado.
+- `CU122ConfirmarPosicion.avanzar` corre al ordenar o cuando la persona lo pide. Ningún trabajo vuelve a consultar una orden sin respuesta.
+- Al confirmar el aliado nace la posición y el débito queda como instrucción aparte: puede haber una inversión confirmada sin cobrar.
+
+## Alcance
+- IN: `nucleo-financiero` (la retención), `inversiones` (consulta, cobro antes de confirmar, revisión de Tesorería, alarma), backoffice.
+- OUT: reabrir inversiones; la app (hoy no tiene pantallas de inversión: el mensaje viaja en el contrato); cuentas contables que faltan;
+  adjuntar el archivo del comprobante (se guarda su número o referencia).
+- Ambigüedades: la salida de una orden que el aliado nunca contesta es una decisión provisoria de la orquestadora; la confirma el usuario
+  antes de reabrir. Quién la resuelve: dos personas distintas con `INVERSION_OPERAR`, hasta que se decida otro cargo.
+
+## H1 — La plata apartada espera a la orden
+**CA:** Dada una orden sin respuesta, cuando pasan 29, 30, 31 días o más, entonces el importe sigue apartado y nadie salvo `inversiones`
+lo suelta. **DoD:** pruebas con PostgreSQL y rol real. **Estado:** TODO
+### H1.S1 — nucleo-financiero
+**CA:** el del hito. **DoD:** las filas. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | La retención de una orden de inversión no vence, tampoco las que ya existen | Días 29, 30 y 31: sigue vigente y se puede cobrar | `*CU13RetencionDeInversion*` | TODO |
+| H1.S1.M2 | El titular no la cierra; `inversiones` sí | Rechazo al titular, en el servicio y en la base | la misma | TODO |
+
+## H2 — No hay inversión confirmada sin cobro
+**CA:** Dado un aliado que confirma, cuando el libro no cobra, entonces no nace la posición y no hay rendimiento.
+**DoD:** pruebas. **Estado:** TODO
+### H2.S1 — inversiones
+**CA:** el del hito. **DoD:** las filas. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Confirmada por el aliado, primero se cobra y después nace la posición | Libro caído: sin posición; al volver, una posición y un débito | `*CU122*` | TODO |
+| H2.S1.M2 | Un trabajo consulta las órdenes abiertas con espera creciente y tope | No consulta antes de tiempo; dos réplicas, una consulta | `*CU122OrdenesSinRespuesta*` | TODO |
+| H2.S1.M3 | La persona ve «estamos confirmando tu inversión» | Mensaje en los estados sin respuesta | la misma | TODO |
+
+## H3 — Lo que no se resuelve lo ve y lo cierra Tesorería
+**CA:** Dada una orden con más de 24 h sin respuesta, cuando dos personas la resuelven con el comprobante del aliado, entonces se cobra y
+confirma, o se libera completa, una sola vez. **DoD:** pruebas. **Estado:** TODO
+### H3.S1 — inversiones y backoffice
+**CA:** el del hito. **DoD:** las filas. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Lista por antigüedad, con permiso y bitácora | 401 y 403; sin datos de la persona más que su identificador | web e integración | TODO |
+| H3.S1.M2 | Pedir y autorizar son dos personas, con comprobante | La misma persona, rechazo en servicio y base | `*CU122ResolverSinRespuesta*` | TODO |
+| H3.S1.M3 | Si el aliado contesta mientras tanto, gana su respuesta | La resolución pendiente se cierra sin efecto | la misma | TODO |
+| H3.S1.M4 | Una confirmación que llega después de liberar queda como diferencia | No se debita ni se confirma | la misma | TODO |
+| H3.S1.M5 | Función para la alarma de 24 h | Cuántas y desde cuándo, sin importes | prueba y E6 | TODO |
+| H3.S1.M6 | Pantalla de Tesorería | Cuatro estados, sin permiso no entra, capturas miradas | suites del backoffice | TODO |
+
+## H4 — Cierre
+**CA:** 0 fallos y reportado. **DoD:** suites, esquema desde test y dev, REPORTE. **Estado:** TODO
+### H4.S1 — Regresión
+**CA:** el del hito. **DoD:** la fila. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Regresión de los dos servicios y del backoffice | 0 fallos | suites | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| El aliado de hoy es un simulador | El comportamiento real puede ser otro | El contrato del puerto dice qué significa cada respuesta; se declara |
+| `inversiones` cambia también en #1105 | Conflictos | Se une cuando entre |

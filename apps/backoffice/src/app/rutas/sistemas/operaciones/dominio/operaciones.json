@@ -54884,6 +54884,151 @@
     }
   },
   {
+    "id": "nucleo-financiero-liberarInversion",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/inversiones/liberaciones",
+    "operationId": "liberarInversion",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Devuelve a su dueño lo apartado para una inversion que no se concreto",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` con identidad de servicio `SERVICIO_INVERSIONES`; una sesion de usuario final recibe 403. La plata de una orden enviada al aliado no vence ni la suelta su titular (R-BIL-54). Repetirlo responde lo mismo.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `liberarInversion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `liberarInversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `liberarInversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `liberarInversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionInversion",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCierreRetencion",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "saldoDisponible",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoDisponible de la operación"
+        },
+        {
+          "nombre": "saldoRetenido",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoRetenido de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "saldoDisponible": {
+        "monto": {},
+        "moneda": {}
+      },
+      "saldoRetenido": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Liberada, con el saldo resultante",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-acreditarRescate",
     "servicio": "nucleo-financiero",
     "metodo": "POST",

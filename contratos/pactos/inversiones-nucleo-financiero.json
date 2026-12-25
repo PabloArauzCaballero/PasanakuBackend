@@ -1,7 +1,7 @@
 {
   "consumidor": "inversiones",
   "productor": "nucleo-financiero",
-  "version": 1,
+  "version": 2,
   "descripcion": "Pacto dirigido por el consumidor: lo que el cliente real de inversiones (LibroPorHttp) le pide al libro y lo que el libro real (nucleo-financiero) responde. Las dos pruebas leen ESTE archivo: LibroPorHttpPactoTest (inversiones) verifica que el cliente manda exactamente esto; PactoConInversionesTest (nucleo-financiero) manda exactamente esto contra el servidor real, en HTTP, sobre PostgreSQL. Si una de las dos cambia sin tocar el pacto, la otra no se entera: el pacto es el contrato.",
   "marcadores": "{cuenta} {orden} {orden2} {rescate} {retencion} {retencion2}: identificadores de la prueba; el productor los crea (estado previo) y el consumidor usa UUID fijos. Las capturas ('captura') guardan un campo de la respuesta para los marcadores siguientes.",
   "identidades": {
@@ -148,14 +148,26 @@
       }
     },
     {
-      "id": "liberar",
-      "puerto": "liberar",
+      "id": "cerrar-como-persona",
+      "soloProductor": "lo apartado para una inversion no lo suelta su titular (R-BIL-54): el aliado pudo recibir la orden",
       "peticion": {
         "metodo": "POST",
         "ruta": "/billetera/retenciones/{retencion2}/cierre",
         "identidad": "PERSONA",
-        "clave": "{clave6}",
+        "clave": "{clave8}",
         "cuerpo": { "desenlace": "LIBERADA" }
+      },
+      "respuesta": { "estado": 422, "codigo": "AP-CU13-05" }
+    },
+    {
+      "id": "liberar",
+      "puerto": "liberar",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/inversiones/liberaciones",
+        "identidad": "SERVICIO",
+        "clave": "{clave6}",
+        "cuerpo": { "retencionId": "{retencion2}" }
       },
       "respuesta": {
         "estado": 200,

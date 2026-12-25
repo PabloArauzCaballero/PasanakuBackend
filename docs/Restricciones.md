@@ -487,6 +487,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
+| R-BIL-54 | Lo apartado para una inversión no vence ni lo suelta su titular: lo libera o lo cobra `inversiones` | El aliado pudo recibir la orden: si la plata volviera sola, la persona tendría las dos cosas (CU-13, CU-122) | [[CU-13 Retener y liberar saldo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -986,10 +987,11 @@ ALTER TABLE retencion_saldo
 
 -- R-BIL-08 · toda retención expira salvo orden de autoridad
 -- F1.L4.M21 · la retención de un retiro (referencia_tipo = 'ORDEN_RETIRO') no vence por política: la cierra su orden
--- (R-BIL-38). Es la única excepción además de la orden de autoridad.
+-- (R-BIL-38). La de una inversión ('ORDEN_INVERSION') tampoco (R-BIL-54).
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_expira CHECK (
-      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE)
+      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL
+      OR COALESCE(referencia_tipo IN ('ORDEN_RETIRO', 'ORDEN_INVERSION'), FALSE)
   );
 
 -- R-BIL-09 · condiciones duras del retiro
@@ -1403,6 +1405,32 @@ DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
 CREATE TRIGGER tg_retencion_de_retiro
   BEFORE UPDATE OF estado ON retencion_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
+
+-- R-BIL-54 · lo apartado para invertir no vuelve solo ni lo suelta su titular
+--
+-- Con la orden ya enviada, el aliado pudo recibirla: si la plata volviera al saldo, la persona tendría la inversión y la plata.
+-- No tiene fecha de vencimiento, y solo la libera el sistema (`inversiones`, cuando sabe qué pasó): un autor humano se rechaza.
+DO $$ BEGIN
+  UPDATE nucleo_financiero.retencion_saldo SET expira_en = NULL
+   WHERE referencia_tipo = 'ORDEN_INVERSION' AND estado = 'VIGENTE' AND expira_en IS NOT NULL;
+END $$;
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_inversion_sin_vencimiento CHECK (
+      referencia_tipo IS DISTINCT FROM 'ORDEN_INVERSION' OR estado <> 'VIGENTE' OR expira_en IS NULL
+  );
+CREATE OR REPLACE FUNCTION fn_bil_retencion_de_inversion() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'VENCIDA' OR (NEW.estado = 'LIBERADA' AND NEW.liberada_por IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-BIL-54: lo apartado para una inversion lo suelta el sistema, no una persona ni el vencimiento';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_retencion_de_inversion ON retencion_saldo;
+CREATE TRIGGER tg_retencion_de_inversion
+  BEFORE UPDATE OF estado ON retencion_saldo
+  FOR EACH ROW WHEN (NEW.referencia_tipo = 'ORDEN_INVERSION' AND OLD.estado = 'VIGENTE' AND NEW.estado <> 'VIGENTE')
+  EXECUTE FUNCTION fn_bil_retencion_de_inversion();
 ```
 
 ---

@@ -147,7 +147,7 @@ class CU13PactoInversionesTest extends BaseDeInversiones {
         for (String n : List.of("orden", "orden2", "orden3", "rescate")) {
             v.put(n, UUID.randomUUID().toString());
         }
-        for (int i = 1; i <= 7; i++) {
+        for (int i = 1; i <= 8; i++) {
             v.put("clave" + i, UUID.randomUUID().toString());
         }
 

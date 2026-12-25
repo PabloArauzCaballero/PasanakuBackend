@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLecturaQr;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLiberacionInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaPagoQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRecarga;
@@ -199,6 +200,15 @@ public class BilleteraController extends RutasDeRetirosPropios {
         Traza.marcarCasoDeUso("CU-13", cuerpo.getRetencionId().toString());
         return movimientos.debitarInversion(
                 idempotencyKey, cuerpo, IdentidadDeServicio.como(sesion, "SERVICIO_INVERSIONES"));
+    }
+
+    // La orden no se concreto: quien lo sabe es el servicio, no el titular (R-BIL-54).
+    @Override
+    @Permiso("SERVICIO_INVERSIONES")
+    public ResponseEntity<SalidaCierreRetencion> liberarInversion(
+            UUID idempotencyKey, EntradaLiberacionInversion cuerpo) {
+        Traza.marcarCasoDeUso("CU-13", cuerpo.getRetencionId().toString());
+        return movimientos.liberarInversion(cuerpo, IdentidadDeServicio.como(sesion, "SERVICIO_INVERSIONES"));
     }
 
     // Acreditar es confirmar que la plata volvio: no lo hace quien la espera (91.3). Lo confirma el servicio.

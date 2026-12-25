@@ -749,6 +749,35 @@ paths:
         '403':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/inversiones/liberaciones:
+    post:
+      operationId: liberarInversion            # CU-13
+      summary: Devuelve a su dueño lo apartado para una inversion que no se concreto
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `inversiones` con identidad de servicio `SERVICIO_INVERSIONES`; una sesion de usuario
+        final recibe 403. La plata de una orden enviada al aliado no vence ni la suelta su titular (R-BIL-54). Repetirlo
+        responde lo mismo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionInversion' }
+      responses:
+        '200':
+          description: Liberada, con el saldo resultante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCierreRetencion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 (ya se cobro) · AP-CU13-05 (no es de una inversion) · AP-CU13-09 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billetera/inversiones/acreditaciones:
     post:
       operationId: acreditarRescate            # CU-12
@@ -2644,6 +2673,12 @@ components:
         estado:          { type: string, maxLength: 20 }
         saldoDisponible: { $ref: '#/components/schemas/Dinero' }
         saldoRetenido:   { $ref: '#/components/schemas/Dinero' }
+    EntradaLiberacionInversion:
+      type: object
+      additionalProperties: false
+      required: [retencionId]
+      properties:
+        retencionId: { type: string, format: uuid }
     EntradaDebitoInversion:
       type: object
       additionalProperties: false
