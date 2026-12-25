@@ -6,4 +6,4 @@ Primera corrida: 1 en rojo en cada parte.
 - Una prueba cerraba el año 8900 por el servicio. Con el reloj de la base eso ya no se puede: el estado se arma en la fixtura.
 Las pruebas que cierran meses pasaron de años futuros a años pasados.
 SQL aplicado dos veces sobre la misma base: rc=0. Prueba de humo sobre base nueva: ver abajo.
-168 OK, 0 fallas (el único ERROR es el rechazo por R-BIL-01 que la prueba espera)
+167 OK, 0 fallas (el único ERROR es el rechazo por R-BIL-01 que la prueba espera)

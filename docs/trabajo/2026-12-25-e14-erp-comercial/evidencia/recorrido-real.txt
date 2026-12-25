@@ -1,0 +1,23 @@
+ERP real: jar de la rama -h5, PostgreSQL 16 con el rol svc_erp, Kafka 3.9.1. Personas y documentos sintéticos.
+De ensayo: quien emite el token. El ERP valida su firma.
+
+$ npx playwright test -c playwright.erp-real.config.ts --trace off anulaciones
+Primera corrida: 2 de 4 en rojo, defectos de la pantalla que el simulador tapaba.
+- Quien cargó la factura y pide anularla no veía que su pedido estaba en curso: la fila mostraba otro motivo.
+- Quien llega segundo a confirmar recibía el aviso, pero la fila ya resuelta seguía ofreciendo «Confirmar».
+Después de corregir:
+Ana confirma la suya → 422 AP-CU210-04
+pagar con la anulación pendiente → 422 AP-CU210-07
+  ✓ pedir y confirmar: quien la pidió no la puede confirmar, otra persona sí
+  ✓ descartar: la factura vuelve a estar vigente y se puede pagar
+Caro, que pagó, confirma → «La tiene que confirmar otra persona: no quien la pidió, hizo el pago o cargó la factura.»
+  ✓ un pago: al confirmarse la anulación, la factura recupera su saldo una vez
+dos a la vez → [ 204, 422 ]
+  ✓ dos confirmaciones a la vez: vale una sola y a la otra persona se le dice
+  4 passed
+
+Avisos en la base y en la cola: erp.hecho_contable 24 y 24; erp.hecho_contable_anulado 8 y 8. El libro no los escuchó: no estaba levantado.
+
+$ APORTAYA_ERP_DINERO_HABILITADO=false, y ERP_REAL_DINERO=no npx playwright test -c playwright.erp-real.config.ts --trace off dinero
+  ✓ sin pagos ni cobros habilitados, se dice qué se puede hacer y no hay botón
+  1 passed
