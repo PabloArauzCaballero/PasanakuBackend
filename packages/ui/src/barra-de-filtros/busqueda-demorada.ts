@@ -1,6 +1,7 @@
 import { Location } from '@angular/common'
 import { DestroyRef, inject } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { RecuerdoDeBusqueda } from './recuerdo-de-busqueda'
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router'
 
 const ESPERA_DE_BUSQUEDA_MS = 350
@@ -10,12 +11,14 @@ const CLAVE = 'busquedaPendiente'
  * Espera a que se deje de escribir antes de avisar, y nunca avisa mientras se está saliendo de la pantalla: quien aloja la barra
  * suele responder con otra navegación, que cancelaría la que está en curso y el clic en una fila se perdería (condición 176).
  *
- * Lo escrito no se pierde. Si la salida no ocurre, se avisa entonces. Si ocurre, queda en la entrada del historial de la lista, y se
- * avisa al volver atrás. Se crea en el constructor o en un campo de la barra.
+ * Si la salida no ocurre, se avisa entonces. Si ocurre, lo que faltaba avisar se descarta con la pantalla: puede ser el nombre, el
+ * teléfono o el documento de una persona. Solo donde se pide recordar queda en memoria ({@link RecuerdoDeBusqueda}) y se avisa al
+ * volver atrás. Se crea en el constructor o en un campo de la barra.
  */
 export class BusquedaDemorada {
   private readonly router = inject(Router)
   private readonly location = inject(Location)
+  private readonly recuerdo = inject(RecuerdoDeBusqueda)
   private temporizador: ReturnType<typeof setTimeout> | undefined
   private pendiente: string | undefined
   /** Si se está saliendo, y si la entrada actual del historial todavía es la de esta pantalla. */
@@ -23,10 +26,14 @@ export class BusquedaDemorada {
   /** Lo pendiente vino de volver atrás: ya se había dejado de escribir. */
   private recuperada = false
 
-  /** @param nombre cuál buscador es, por si la pantalla tiene más de uno */
+  /**
+   * @param nombre cuál buscador es, por si la pantalla tiene más de uno
+   * @param recordar si lo pendiente se recupera al volver atrás; nunca en un buscador de personas
+   */
   constructor(
     private readonly avisar: (texto: string) => void,
     private readonly nombre: () => string,
+    private readonly recordar: () => boolean,
   ) {
     this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
       if (e instanceof NavigationStart) this.alSalir(e)
@@ -46,9 +53,11 @@ export class BusquedaDemorada {
 
   /** Al crearse la barra: si se volvió atrás a una lista que quedó con algo escrito, se avisa cuando la pantalla terminó de abrir. */
   recuperar(): void {
-    const texto = this.guardados()[this.nombre()]
+    const clave = this.guardados()[this.nombre()]
+    if (clave === undefined) return
+    const texto = this.recuerdo.tomar(clave)
+    this.anotar(undefined)
     if (texto === undefined) return
-    this.guardar(undefined)
     this.pendiente = texto
     if (this.router.currentNavigation()) this.recuperada = true
     else this.emitir()
@@ -86,8 +95,15 @@ export class BusquedaDemorada {
   }
 
   private guardar(texto: string | undefined): void {
-    if (this.saliendo && !this.saliendo.guardable) return
-    const todos = con(this.guardados(), this.nombre(), texto)
+    if (!this.recordar() || !this.saliendo?.guardable) return
+    const anterior = this.guardados()[this.nombre()]
+    if (anterior !== undefined) this.recuerdo.tomar(anterior)
+    this.anotar(texto === undefined ? undefined : this.recuerdo.guardar(texto))
+  }
+
+  /** En la entrada actual del historial, con qué clave está guardado. */
+  private anotar(clave: string | undefined): void {
+    const todos = con(this.guardados(), this.nombre(), clave)
     const estado = (this.location.getState() as Record<string, unknown> | null) ?? {}
     this.location.replaceState(this.location.path(true), '', con(estado, CLAVE, Object.keys(todos).length ? todos : undefined))
   }

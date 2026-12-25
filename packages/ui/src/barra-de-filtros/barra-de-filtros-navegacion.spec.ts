@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BarraDeFiltros } from './barra-de-filtros'
+import { RecuerdoDeBusqueda } from './recuerdo-de-busqueda'
 
 const avisos: string[] = []
 
@@ -13,7 +14,7 @@ const avisos: string[] = []
   selector: 'ap-lista-de-prueba',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BarraDeFiltros],
-  template: `<ap-barra-de-filtros [busqueda]="q()" (busquedaChange)="buscar($event)" />`,
+  template: `<ap-barra-de-filtros [recordarAlVolver]="true" [busqueda]="q()" (busquedaChange)="buscar($event)" />`,
 })
 class Lista {
   private readonly router = inject(Router)
@@ -22,6 +23,21 @@ class Lista {
     avisos.push(q)
     this.q.set(q)
     void this.router.navigate([], { queryParams: { q: q || null }, queryParamsHandling: 'merge' })
+  }
+}
+
+/** Como la cola de expedientes: busca a personas, y la búsqueda no sale de la memoria de la pantalla. */
+@Component({
+  selector: 'ap-personas-de-prueba',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BarraDeFiltros],
+  template: `<ap-barra-de-filtros [busqueda]="q()" (busquedaChange)="buscar($event)" />`,
+})
+class Personas {
+  readonly q = signal('')
+  buscar(q: string): void {
+    avisos.push(q)
+    this.q.set(q)
   }
 }
 
@@ -43,6 +59,7 @@ describe('BarraDeFiltros mientras se navega', () => {
         provideZonelessChangeDetection(),
         provideRouter([
           { path: 'lista', component: Lista },
+          { path: 'personas', component: Personas },
           { path: 'ficha', canActivate: [() => permitida], loadComponent: () => descarga.then(() => Ficha) },
         ]),
       ],
@@ -55,8 +72,8 @@ describe('BarraDeFiltros mientras se navega', () => {
     input.value = texto
     input.dispatchEvent(new Event('input'))
   }
-  const abrir = async () => {
-    const arnes = await RouterTestingHarness.create('/lista')
+  const abrir = async (ruta = '/lista') => {
+    const arnes = await RouterTestingHarness.create(ruta)
     // El arnés no escucha el «atrás» del navegador; la aplicación sí.
     TestBed.inject(Router).setUpLocationChangeListener()
     return { arnes, router: TestBed.inject(Router), location: TestBed.inject(Location) }
@@ -139,5 +156,52 @@ describe('BarraDeFiltros mientras se navega', () => {
     await vi.advanceTimersByTimeAsync(500)
     expect(avisos).toEqual([])
     expect(router.url).toBe('/lista')
+  })
+
+  it('correcto: al salir hacia una ficha, el historial no lleva el texto; queda en memoria', async () => {
+    const { arnes, router, location } = await abrir()
+    escribir(arnes.routeNativeElement!, 'p1@ejemplo.invalid')
+    void router.navigateByUrl('/ficha')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(JSON.stringify(location.getState())).toContain('busquedaPendiente')
+    expect(JSON.stringify(location.getState())).not.toContain('p1@ejemplo.invalid')
+    expect(TestBed.inject(RecuerdoDeBusqueda).cuantos()).toBe(1)
+    bajada()
+    await vi.advanceTimersByTimeAsync(0)
+  })
+
+  it('correcto: donde se busca a personas, salir descarta lo escrito y volver abre la lista limpia', async () => {
+    const { arnes, router, location } = await abrir('/personas')
+    escribir(arnes.routeNativeElement!, 'p1@ejemplo.invalid')
+    void router.navigateByUrl('/ficha')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(JSON.stringify(location.getState())).not.toContain('busquedaPendiente')
+    expect(TestBed.inject(RecuerdoDeBusqueda).cuantos()).toBe(0)
+    bajada()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(router.url).toBe('/ficha')
+    location.back()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(router.url).toBe('/personas')
+    expect(avisos).toEqual([])
+  })
+
+  it('límite: cerrar la sesión lo borra, y lo escrito mientras se sale tampoco queda', async () => {
+    const { arnes, router, location } = await abrir()
+    const recuerdo = TestBed.inject(RecuerdoDeBusqueda)
+    escribir(arnes.routeNativeElement!, 'pago')
+    void router.navigateByUrl('/ficha')
+    await vi.advanceTimersByTimeAsync(0)
+    recuerdo.olvidar()
+    escribir(arnes.routeNativeElement!, 'pagos')
+    expect(recuerdo.cuantos()).toBe(0)
+    bajada()
+    await vi.advanceTimersByTimeAsync(0)
+    location.back()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(avisos).toEqual([])
+    recuerdo.permitir()
+    recuerdo.guardar('pago')
+    expect(recuerdo.cuantos()).toBe(1)
   })
 })

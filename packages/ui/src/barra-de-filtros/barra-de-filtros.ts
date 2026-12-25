@@ -60,11 +60,13 @@ export class BarraDeFiltros implements OnInit {
   readonly busqueda = input('')
   readonly selectores = input<readonly Selector[]>([])
   readonly textoLimpiar = input('Limpiar')
+  /** Al volver atrás, aplicar lo que se estaba escribiendo al salir. Nunca donde se busca a personas: ahí se descarta. */
+  readonly recordarAlVolver = input(false)
   readonly busquedaChange = output<string>()
   readonly selectorChange = output<{ nombre: string; valor: string }>()
   readonly limpiar = output<void>()
   readonly hayFiltros = computed(() => this.busqueda() !== '' || this.selectores().some((s) => s.valor !== ''))
-  private readonly demorada = new BusquedaDemorada((texto) => this.busquedaChange.emit(texto), () => `${this.etiqueta()} · ${this.etiquetaDeBusqueda()}`)
+  private readonly demorada = new BusquedaDemorada((texto) => this.busquedaChange.emit(texto), () => `${this.etiqueta()} · ${this.etiquetaDeBusqueda()}`, () => this.recordarAlVolver())
 
   ngOnInit(): void {
     this.demorada.recuperar()
