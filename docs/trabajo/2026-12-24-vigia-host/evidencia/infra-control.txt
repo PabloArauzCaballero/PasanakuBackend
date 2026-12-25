@@ -1,0 +1,7 @@
+$ python3 -I scripts/test_generar_compose.py
+----------------------------------------------------------------------
+Ran 15 tests in 0.305s
+
+OK
+$ python3 despliegue/host/verificar_infra.py
+0 fallo(s)
