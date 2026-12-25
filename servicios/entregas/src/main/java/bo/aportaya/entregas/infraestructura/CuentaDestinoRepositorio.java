@@ -74,7 +74,8 @@ public class CuentaDestinoRepositorio {
             String titularNombre,
             String titularDocumento,
             String moneda,
-            boolean esPrincipal) {
+            boolean esPrincipal,
+            OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
@@ -91,6 +92,7 @@ public class CuentaDestinoRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("es_principal", Boolean.class), esPrincipal)
                 .set(DSL.field("estado_verificacion", String.class), "PENDIENTE")
+                .set(DSL.field("en_espera_desde", OffsetDateTime.class), ahora)
                 .execute();
         return id;
     }
@@ -114,11 +116,12 @@ public class CuentaDestinoRepositorio {
 
     /**
      * P-25b · RECHAZADA → EN_REVISION: el titular re-registro la misma cuenta y pide que otro operador la revise. Solo
-     * cambia el estado: la decision RECHAZADA queda en {@code verificacion_ref} y en su fila append-only.
+     * cambia el estado y desde cuando espera: la decision RECHAZADA queda en {@code verificacion_ref} y en su fila append-only.
      */
-    public boolean pedirRevision(DSLContext dsl, UUID cuentaId) {
+    public boolean pedirRevision(DSLContext dsl, UUID cuentaId, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
                         .set(DSL.field("estado_verificacion", String.class), "EN_REVISION")
+                        .set(DSL.field("en_espera_desde", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class).eq(cuentaId))
                         .and(DSL.field("estado_verificacion", String.class).eq("RECHAZADA"))
                         .execute()

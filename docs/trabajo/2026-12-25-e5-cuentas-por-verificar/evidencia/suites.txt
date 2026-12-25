@@ -1,0 +1,18 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:integrationTest :servicios:entregas:webTest --continue
+entregas: 477 pruebas, 0 fallas, 0 saltadas (sumadas de build/test-results)
+BUILD SUCCESSFUL
+La primera corrida dio 6 rojos: a SeguridadWebTest le faltaba el doble del caso de uso nuevo. Corregido y vuelto a correr entero.
+
+$ yarn workspace backoffice ng test --watch=false
+      Tests  1945 passed (1945)
+
+$ yarn workspace backoffice playwright test --trace off
+  667 passed (30.5m)
+
+$ aplicar.sql sobre base vacia, dos veces -> 0 errores; humo: 160 OK, 0 fallas
+$ base de test y base de dev, llevadas a esta version, contra una base nueva (pg_dump -s) -> 0 lineas de diferencia
+
+Despues de unir #978 (9dba9bd29):
+entregas (test, integrationTest, webTest, contractTest, testBarrido): BUILD SUCCESSFUL · pruebas y fallas: 493 0
+backoffice: 1949 unitarias en verde. Los E2E no se repitieron en esta union: los corre el CI.
+esquema desde test y desde dev: igual al nuevo; solo cambia el orden fisico de orden_inversion_id, que viene de #978

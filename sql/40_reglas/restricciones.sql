@@ -5519,6 +5519,9 @@ CREATE INDEX IF NOT EXISTS ix_revision_kyc_vencidas ON revision_periodica_kyc (f
   WHERE estado <> 'EJECUTADA';
 CREATE INDEX IF NOT EXISTS ix_ddd_por_vencer ON debida_diligencia (vence_en)
   WHERE estado = 'COMPLETA';
+-- CU-18 · la cola del operador: la cuenta destino que mas espera, primero (sin fecha = anterior a guardarla)
+CREATE INDEX IF NOT EXISTS ix_cuenta_benef_por_verificar ON cuenta_bancaria_beneficiario (en_espera_desde NULLS FIRST, id)
+  WHERE estado_verificacion IN ('PENDIENTE','EN_REVISION');
 
 -- Extracto y auditoría de dinero
 CREATE INDEX IF NOT EXISTS ix_movimiento_cuenta_fecha

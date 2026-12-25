@@ -145,7 +145,8 @@ public class CU18RegistrarCuentaDestino {
                     entrada.titularNombre(),
                     entrada.titularDocumento(),
                     entrada.moneda(),
-                    primera);
+                    primera,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(
                     dsl,
@@ -173,15 +174,10 @@ public class CU18RegistrarCuentaDestino {
      */
     private SalidaRegistro pedirRevision(
             org.jooq.DSLContext dsl, CuentaDestinoRepositorio.Cuenta previa, ContextoSesion ctx) {
-        if (cuentas.pedirRevision(dsl, previa.id())) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        if (cuentas.pedirRevision(dsl, previa.id(), ahora)) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
-            cuentas.bitacoraRevisionPedida(
-                    dsl,
-                    previa.id(),
-                    ctx.usuarioId(),
-                    ctx.rol(),
-                    correlacion,
-                    reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+            cuentas.bitacoraRevisionPedida(dsl, previa.id(), ctx.usuarioId(), ctx.rol(), correlacion, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(

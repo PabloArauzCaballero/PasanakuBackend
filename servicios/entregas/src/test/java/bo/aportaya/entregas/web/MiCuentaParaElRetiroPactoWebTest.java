@@ -51,6 +51,9 @@ class MiCuentaParaElRetiroPactoWebTest {
     private ObjectMapper json;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
     private ConsultarMiCuentaDeCobro miCuenta;
 
     private JsonNode respuesta() throws Exception {

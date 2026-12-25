@@ -18295,6 +18295,131 @@
     }
   },
   {
+    "id": "entregas-listarCuentasPorVerificar",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/cuentas-bancarias/por-verificar",
+    "operationId": "listarCuentasPorVerificar",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Las cuentas destino que esperan que un operador las verifique",
+    "explicacionNegocio": "PENDIENTE y EN_REVISION, la que mas espera primero. Las registradas antes de guardar esa fecha no la tienen y salen antes que todas. Cursor (enEsperaDesde, cuentaId): `proximoId` ausente es que no hay mas, y `proximoFecha` puede venir ausente con `proximoId` presente (se pide solo con `despuesDeId`). Respuesta minima (90.1.8): numero enmascarado y titular, sin documento. Incluye las que ESTA sesion no puede decidir, con el motivo; la regla la aplica `verificarCuentaPorOperador`. Cada titular mostrado deja su rastro (90.2.7). Exige VERIFICACION_RESOLVER en una sesion de operador.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `listarCuentasPorVerificar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `entrega_fondo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCuentasPorVerificar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCuentasPorVerificar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada por verificar)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · `limite` fuera de rango, o `despuesDeFecha` sin `despuesDeId`",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-verificarCuentaDePrueba",
     "servicio": "entregas",
     "metodo": "POST",

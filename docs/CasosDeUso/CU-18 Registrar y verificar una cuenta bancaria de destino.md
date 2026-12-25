@@ -170,6 +170,11 @@ export const ErroresCU18 = {
   evento `entregas.cuenta_destino_revision_pedida`). La decide un SEGUNDO operador, distinto del que rechazó (403
   AP-CU18-15, también en la base por `R-DES-08`) y del titular, por la misma operación y con el mismo acto step-up. La
   decisión nueva es otra fila con `revisa_a_id` = la rechazada, que queda intacta; dos revisiones a la vez dejan una.
+- **La cola del operador (condición 78, 2026-12-25; `entregas` 5.4.0).** `GET /cuentas-bancarias/por-verificar` lista las
+  cuentas PENDIENTE y EN_REVISION, primero la que más espera (`en_espera_desde`: el registro o el pedido de revisión; las
+  anteriores a guardar esa fecha no la tienen y salen primero). Trae el titular y el número enmascarado, nunca el documento
+  ni el número completo. Las que esa persona no puede decidir también se ven, con el motivo. Cada titular mostrado deja su
+  fila en [[registro_acceso_datos]].
 
 ## Restricciones aplicables
 
@@ -235,6 +240,10 @@ Entonces la nueva queda como única principal y espera su propio enfriamiento
 Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble
 Cuando su titular la valida de forma simulada
 Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal
+
+Dada una cuenta por verificar
+Cuando un operador abre la cola
+Entonces queda una fila de lectura por titular mostrado, sin el número ni el nombre
 
 Dado un usuario con una cuenta destino registrada
 Cuando consulta su cuenta de cobro desde el perfil

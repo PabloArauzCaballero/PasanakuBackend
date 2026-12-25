@@ -1,17 +1,20 @@
 package bo.aportaya.entregas.web;
 
+import bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.entregas.web.generado.CuentasBancariasApi;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.DesignarCuentaPrincipal200Response;
 import bo.aportaya.entregas.web.generado.modelo.Disponibilidad;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.EntradaVerificacionOperador;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobro;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobroCuenta;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeCuentasPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.SalidaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionDePrueba;
@@ -23,6 +26,7 @@ import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +52,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     private final SesionDeLaPeticion sesion;
     private final ConsultarMiCuentaDeCobro miCuenta;
     private final VerificacionDeCuentaDePrueba verificacionDePrueba;
+    private final CU18ListarCuentasPorVerificar porVerificar;
 
     public CuentasBancariasController(
             CU18RegistrarCuentaDestino cu18,
@@ -55,13 +60,15 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             TitularDeLaBilletera titular,
             SesionDeLaPeticion sesion,
             ConsultarMiCuentaDeCobro miCuenta,
-            VerificacionDeCuentaDePrueba verificacionDePrueba) {
+            VerificacionDeCuentaDePrueba verificacionDePrueba,
+            CU18ListarCuentasPorVerificar porVerificar) {
         this.cu18 = cu18;
         this.verificacionPorOperador = verificacionPorOperador;
         this.titular = titular;
         this.sesion = sesion;
         this.miCuenta = miCuenta;
         this.verificacionDePrueba = verificacionDePrueba;
+        this.porVerificar = porVerificar;
     }
 
     /**
@@ -115,6 +122,39 @@ public class CuentasBancariasController implements CuentasBancariasApi {
                         org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
                 .getRequest()
                 .getRemoteAddr();
+    }
+
+    /** Condicion 78 · la cola del operador. El motivo solo ayuda a la pantalla: al decidir, la regla se aplica de nuevo. */
+    @Override
+    @Permiso("VERIFICACION_RESOLVER")
+    public ResponseEntity<PaginaDeCuentasPorVerificar> listarCuentasPorVerificar(
+            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-18", "por-verificar");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if (despuesDeFecha != null && despuesDeId == null) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
+        var pagina = porVerificar.pagina(limite, despuesDeFecha, despuesDeId, ip(), sesion.actual());
+        var respuesta = new PaginaDeCuentasPorVerificar();
+        for (var f : pagina.filas()) {
+            var cuenta = new CuentaPorVerificar();
+            cuenta.setCuentaId(f.cuentaId());
+            cuenta.setEstado(CuentaPorVerificar.EstadoEnum.fromValue(f.estado()));
+            cuenta.setEntidadFinanciera(f.entidadFinanciera());
+            cuenta.setTipoCuenta(CuentaPorVerificar.TipoCuentaEnum.fromValue(f.tipoCuenta()));
+            cuenta.setMoneda(f.moneda());
+            cuenta.setNumeroEnmascarado(f.numeroEnmascarado());
+            cuenta.setTitularNombre(f.titularNombre());
+            cuenta.setEnEsperaDesde(f.enEsperaDesde());
+            cuenta.setMotivoNoPuedeDecidir(
+                    f.motivoNoPuedeDecidir() == null
+                            ? null
+                            : CuentaPorVerificar.MotivoNoPuedeDecidirEnum.fromValue(f.motivoNoPuedeDecidir()));
+            respuesta.addItemsItem(cuenta);
+        }
+        respuesta.setProximoFecha(pagina.proximoFecha());
+        respuesta.setProximoId(pagina.proximoId());
+        return ResponseEntity.ok(respuesta);
     }
 
     /**

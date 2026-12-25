@@ -26,6 +26,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar cu18ListarCuentasPorVerificar;
+
+    @MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas consultarEstadoDeLasFirmas;
 
     @MockitoBean

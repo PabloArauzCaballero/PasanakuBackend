@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-18: desde cuando la cuenta espera que alguien la verifique (registro o pedido de revision). Ordena la
+    # cola del operador. NULL en las de antes: no se guardaba y no se inventa una fecha; salen primero (regla 97.4.1).
+    ("cuenta_bancaria_beneficiario", "en_espera_desde"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),

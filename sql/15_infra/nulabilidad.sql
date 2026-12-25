@@ -323,6 +323,7 @@ ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN ip_confirmacion DROP NO
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN monto_confirmado DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN token_confirmacion_id DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN bloqueada_hasta DROP NOT NULL;
+ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN en_espera_desde DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN metodo_verificacion DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN verificacion_ref DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN verificada_en DROP NOT NULL;
