@@ -27,7 +27,10 @@ abstract class BaseDeComisionPorHttp {
     static final UUID PERIODO = UUID.fromString("c8300000-0000-4000-8000-0000000000a1");
     static final UUID GRUPO = UUID.fromString("c8300000-0000-4000-8000-0000000000a2");
 
-    /** Un `tarifas` de ensayo: guarda lo que recibe y responde lo que se le diga, a veces tarde. */
+    /**
+     * Un `tarifas` de ensayo: guarda lo que recibe y responde lo que se le diga, a veces tarde. Como la real, contesta 400
+     * a una clave que no es UUID: un doble que la aceptaba tapo que no se podia emitir ninguna orden (2026-12-25).
+     */
     static final class TarifasDeEnsayo implements AutoCloseable {
         private final HttpServer servidor;
         final List<String> cuerpos = new CopyOnWriteArrayList<>();
@@ -57,9 +60,12 @@ abstract class BaseDeComisionPorHttp {
                         Thread.currentThread().interrupt();
                     }
                 }
-                byte[] cuerpo = respuesta.getBytes(StandardCharsets.UTF_8);
+                boolean claveValida =
+                        claves.get(claves.size() - 1).matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+                byte[] cuerpo =
+                        (claveValida ? respuesta : "{\"codigo\":\"AP-VAL-02\"}").getBytes(StandardCharsets.UTF_8);
                 intercambio.getResponseHeaders().add("Content-Type", "application/json");
-                intercambio.sendResponseHeaders(estado, cuerpo.length);
+                intercambio.sendResponseHeaders(claveValida ? estado : 400, cuerpo.length);
                 try (var salida = intercambio.getResponseBody()) {
                     salida.write(cuerpo);
                 }

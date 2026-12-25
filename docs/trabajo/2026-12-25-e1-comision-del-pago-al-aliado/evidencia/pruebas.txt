@@ -1,0 +1,52 @@
+# Antes del arreglo · aportes contra la tarifas real
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21ContraTarifasReal*'
+CU21ContraTarifasRealTest > rechaza · si tarifas no autoriza no se emite nada (AP-CU21-12), y el mismo pedido sale cuando autoriza FAILED
+CU21ContraTarifasRealTest > reintento · la orden se emite con la comision de tarifas real, y repetirla no vuelve a cotizar FAILED
+2 tests completed, 2 failed
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 1m
+ErrorDeNegocio (AP-CU21-12): No pudimos calcular la comision de Pasanaku: intentalo de nuevo.
+
+# Despues
+$ ./gradlew :servicios:{tarifas,nucleo-financiero,aportes}:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
+BUILD SUCCESSFUL in 8m 36s
+tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
+  CotizarComisionDeNucleoPactoWebTest: 13 pruebas, 0 fallas
+  CotizarComisionPactoWebTest: 5 pruebas, 0 fallas
+tarifas/build/test-results/webTest -> 107 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+  CU30CompraAAliadoRolRealTest: 4 pruebas, 0 fallas
+tarifas/build/test-results/integrationTest -> 219 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 161 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 166 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU13ContraTarifasRealTest: 2 pruebas, 0 fallas
+  CU13PactoTarifasTest: 3 pruebas, 0 fallas
+  CU13PagoAlAliadoCarreraTest: 4 pruebas, 0 fallas
+  CU13PagoAlAliadoTest: 9 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 752 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/test -> 123 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 153 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU21ContraTarifasRealTest: 3 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 349 pruebas, 0 fallas, 0 omitidas
+
+# Dinero (regla 91.6), con la tarifas real
+CUADRE | debe=120.00 haber=120.00
+CUADRE | tarifas real · debe=120.00 haber=120.00
+EVIDENCIA tarifas real · cuota=500.00 comision=12.50 QR=512.50 · repetida=true
+IDEMPOTENCIA | trabada, 8 reintentos juntos con claves distintas -> 1 asiento
+
+# Verificadores
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/verificar_seguridad.py
+TODO OK · 19 aviso(s)
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_matriz_negativa.py
+TOTAL con=321 huecos=0
+$ python3 scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
+$ python3 scripts/verificar_carriles.py
+TODO OK (con avisos)
