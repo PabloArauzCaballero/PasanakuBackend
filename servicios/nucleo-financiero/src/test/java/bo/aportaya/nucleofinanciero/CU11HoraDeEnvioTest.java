@@ -60,7 +60,8 @@ class CU11HoraDeEnvioTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("cuadre · la hora ya esta guardada cuando el banco recibe el pedido, y si se vuelve a mandar queda la ultima")
+    @DisplayName(
+            "cuadre · la hora ya esta guardada cuando el banco recibe el pedido, y si se vuelve a mandar queda la ultima")
     void cadaEnvio() {
         var flujo = FlujosDePrueba.retiros(new BancoContratado(banco));
         UUID orden = e.solicitar("hora-" + UUID.randomUUID(), "400.00", "5.00").ordenRetiroId();
@@ -78,7 +79,9 @@ class CU11HoraDeEnvioTest extends BaseDeBilletera {
         assertThat(enviada(orden)).isEqualTo(alLlegar.get(1));
 
         flujo.despachar(orden, e.ctx());
-        assertThat(alLlegar).as("el banco ya la conoce: no se manda ni cambia la hora").hasSize(2);
+        assertThat(alLlegar)
+                .as("el banco ya la conoce: no se manda ni cambia la hora")
+                .hasSize(2);
         assertThat(enviada(orden)).isEqualTo(alLlegar.get(1));
     }
 }

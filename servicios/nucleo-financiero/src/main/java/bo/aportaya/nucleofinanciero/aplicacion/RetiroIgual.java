@@ -20,8 +20,7 @@ final class RetiroIgual {
 
     private final RetiroIgualRepositorio iguales = new RetiroIgualRepositorio();
 
-    void exigirQueNoHaya(
-            DSLContext dsl, UUID cuenta, CU11RetirarSaldo.EntradaRetiro entrada, OffsetDateTime ahora) {
+    void exigirQueNoHaya(DSLContext dsl, UUID cuenta, CU11RetirarSaldo.EntradaRetiro entrada, OffsetDateTime ahora) {
         iguales.buscar(dsl, cuenta, entrada.instrumentoDestinoId(), entrada.monto(), ahora.minus(VENTANA))
                 .ifPresent(igual -> {
                     throw new ErrorDeNegocio(

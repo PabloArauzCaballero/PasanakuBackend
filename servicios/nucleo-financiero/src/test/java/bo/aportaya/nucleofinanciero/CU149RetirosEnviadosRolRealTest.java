@@ -29,7 +29,8 @@ class CU149RetirosEnviadosRolRealTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("rls · quien decide casos ve lo que salio y queda anotado que miro; con otro permiso, 403 y sin rastro; sin la hora, 400")
+    @DisplayName(
+            "rls · quien decide casos ve lo que salio y queda anotado que miro; con otro permiso, 403 y sin rastro; sin la hora, 400")
     void leer() throws Exception {
         UUID orden = retiroPedido("10.00");
         UUID socio = UUID.randomUUID();
@@ -42,7 +43,8 @@ class CU149RetirosEnviadosRolRealTest extends BaseConRolReal {
                 "UPDATE nucleo_financiero.orden_retiro SET estado = 'EN_PROCESO', enviada_en = '2026-12-20T12:00:00Z' WHERE id = ?",
                 orden);
         String desde = "?desde=2026-12-20T12:00:00Z";
-        String rastros = "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad_id = ? AND accion = 'ACCESO_DATOS'";
+        String rastros =
+                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad_id = ? AND accion = 'ACCESO_DATOS'";
 
         for (String otro : new String[] {"CUMPLIMIENTO_CASOS", "AUDITORIA_LEER", "PORTAL_SOCIO"}) {
             assertThat(enviados(oficial, socio, desde, otro).estado()).as(otro).isEqualTo(403);

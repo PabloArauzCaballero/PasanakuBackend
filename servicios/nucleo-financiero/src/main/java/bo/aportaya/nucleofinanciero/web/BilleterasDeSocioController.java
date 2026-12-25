@@ -1,12 +1,10 @@
 package bo.aportaya.nucleofinanciero.web;
 
-import java.time.OffsetDateTime;
-import bo.aportaya.plataforma.web.traza.Traza;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarRetirosEnviados;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarRetirosEnviados;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.web.ErroresDeSocios;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
@@ -23,7 +21,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;

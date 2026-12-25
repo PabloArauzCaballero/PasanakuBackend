@@ -93,7 +93,8 @@ class CU149RetirosEnviadosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("cuadre · de a paginas estan todos una vez, y cada mirada deja su rastro con cuantos vio, sin nombrar a nadie del negocio")
+    @DisplayName(
+            "cuadre · de a paginas estan todos una vez, y cada mirada deja su rastro con cuantos vio, sin nombrar a nadie del negocio")
     void paginas() {
         var todos = new ArrayList<UUID>();
         for (int i = 0; i < 5; i++) {
@@ -116,7 +117,8 @@ class CU149RetirosEnviadosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("rls · otro negocio, o uno sin billetera, es una lista vacia y tambien deja rastro; un cursor roto se rechaza")
+    @DisplayName(
+            "rls · otro negocio, o uno sin billetera, es una lista vacia y tambien deja rastro; un cursor roto se rechaza")
     void otroNegocio() {
         orden("EN_PROCESO", 1, null);
         UUID sinBilletera = UUID.randomUUID();
