@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 40 / 45 — 88,9 %.** Hoy no se puede fusionar: 68 de las 79 condiciones siguen abiertas.
+> **AVANCE: 41 / 46 — 89,1 %.** Hoy no se puede fusionar: 68 de las 79 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -24,6 +24,7 @@
 | H3.S2.M24 | Un interruptor mal escrito no deja arrancar (#1054) | `ensayo/interruptores.py` | PASS: 136 corridas de los 17 servicios, 0 mal; sin revisar |
 | H3.S2.M25 | #1034 sobre 5.000 cotizaciones viejas | `ensayo/cotizaciones-viejas.sh` | PASS: ninguna fila cambia, índice válido |
 | H3.S2.M26 | Consulta de expedientes de mora para la guía | siete casos sintéticos en una transacción deshecha | PASS: 2 firmes, 3 abiertos, 2 cerrados |
+| H3.S2.M27 | Orden de #1034, #1035 y #1036, y retiros a medias | 18 pruebas de retiro sobre `dev` e49132030; consulta en el banco | PASS: con `entregas` o el proveedor caídos se rechaza sin retener |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -63,6 +64,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- El orden de #1034, #1035 y #1036 se verificó por partes. El pase entero con ese `dev` se ensaya junto con el `dev` final.
 - Interruptores: los servicios arrancaron hasta el final solo en dos casos (`tarifas` y `nucleo-financiero`); en el resto se miró el control de arranque. Las suites completas las corre el CI.
 - #1034: volver atrás **solo el código** funciona, pero correr el esquema viejo sobre la base nueva falla si dos cuentas ya usaron la misma clave. La guía vuelve las dos cosas, así que no aplica.
 - La comprobación de cuentas de #1051 no se corrió contra un Coolify de verdad.

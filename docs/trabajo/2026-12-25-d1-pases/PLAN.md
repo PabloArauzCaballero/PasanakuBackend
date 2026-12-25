@@ -83,6 +83,7 @@
 | H3.S2.M24 | Un interruptor mal escrito no deja arrancar (condición 72) | ocho valores en los 17 servicios | `ensayo/interruptores.py`: 136 corridas, 0 mal | HECHO |
 | H3.S2.M25 | #1034 no viola datos viejos | filas iguales e índice válido | `ensayo/cotizaciones-viejas.sh` termina sin FAIL en el esquema nuevo | HECHO |
 | H3.S2.M26 | La guía cuenta los expedientes abiertos y firmes | siete casos bien clasificados | `ensayo/expedientes-de-mora.sql` | HECHO |
+| H3.S2.M27 | Orden de #1034 a #1036 sin retiros a medias | rechaza sin retener si falta alguien | `CU11RetiroRechazadoTest` y `CU11DespachoDeRetirosTest`: 18 de 18 | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

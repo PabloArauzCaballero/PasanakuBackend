@@ -207,6 +207,21 @@ sql -tAc "SELECT count(*) FROM aportes.preferencia_pago_automatico WHERE activo"
 Si no da `0`, avisar cuántas. Hoy figura encendido y no cobra nada. Con #1040 se apaga solo a las 00:30; ese día hay que correr la segunda consulta de
 `docs/operacion/pago-automatico-apagado.md`, que muestra si alguna quedó debiendo. **A esas personas hay que avisarles por otro medio.**
 
+**Retiros sin terminar.** Hasta ahora nadie los mandaba a pagar y el saldo quedaba retenido:
+
+```bash
+sql -X <<'Q' | tee respaldos/retiros-antes-del-pase.txt
+SELECT o.estado, c.tipo AS billetera, o.moneda, count(*) AS cuantos, min(o.solicitada_en)::date AS desde,
+       count(*) FILTER (WHERE o.retencion_id IS NULL) AS sin_retencion
+  FROM nucleo_financiero.orden_retiro o JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+ WHERE o.estado IN ('AUTORIZADA', 'EN_PROCESO') GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+Q
+```
+
+- Con `RETIRO_DESEMBOLSO_MODO=prueba`, a los 30 segundos de arrancar los de billetera `USUARIO` pasan solos a `EN_PROCESO` y esperan que alguien
+  marque el pago simulado. No sale plata de verdad. Si hay alguno, avisar a quién pertenece **antes** del pase.
+- `sin_retencion` tiene que ser `0`. Si no, **parar** y avisar.
+
 **Expedientes de mora.** Hoy el plazo corre aunque no conste que la persona recibió el aviso. Antes del pase no existe ninguna constancia, así que
 todos los firmes quedaron firmes sin ella:
 
@@ -356,7 +371,9 @@ Tiene que salir: seis líneas `igual`. Después, construir:
 ```
 
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
-ya lo pone el despliegue, no hay que hacer nada.
+ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
+servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
+(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `tarifas` después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 
@@ -449,6 +466,13 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir la consulta del paso 3: asientos descuadrados en `0`.
+
+## Paso 7-B · Cargar la espera de la cuenta destino
+
+El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar.
+En el backoffice, en Parámetros financieros: `ENFRIAMIENTO_DE_CUENTA_DESTINO`, valor `1` (son días). Una persona lo propone y **otra distinta** lo aprueba.
+
+- [ ] Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
 
 ## Paso 8 · Volver a prender lo automático
 

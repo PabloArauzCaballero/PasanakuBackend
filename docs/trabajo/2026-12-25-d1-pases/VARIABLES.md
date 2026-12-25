@@ -14,7 +14,9 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | `true` para el primer ingreso; `false` después (guía, paso 9) | Queda en `false`: quien no tenga autenticador no entra |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | no | Nada, o `gmail_api` para que salgan avisos por correo | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | no | Nada | Queda en `true`. **Empieza a despachar la cola acumulada**: ver la guía, paso 3 |
-| `APORTES_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Nada por ahora | Vacías: sin cuenta de servicio propia |
+| Las once cuentas de servicio: `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Las 33, con `aprovisionar_cuentas_servicio_test.sh` (guía, paso 3) | Con #1038 ese servicio **no arranca**; con #1051 el despliegue ni empieza |
+| `RETIRO_DESEMBOLSO_MODO` | no | `prueba`, para ensayar retiros en TEST. **Nunca en producción**: ahí no arranca | Queda en `proveedor`: todo retiro se rechaza antes de retener |
+| `QR_NEGOCIO_DE_PRUEBA_SOCIO` | no | El id de un negocio **activo y sintético** de TEST | Sin QR de prueba; lo demás anda |
 | `METRICAS_OTLP_HABILITADAS` | no | Mirar: si quedó `false`, borrarla | Pasa a `true`; con `false` no hay métricas |
 | `PROMETHEUS_URL` | no | Mirar: si quedó vacía, borrarla | Pasa a `http://prometheus:9090` |
 
@@ -27,8 +29,6 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | rama E12 `-h3`, sin PR | `1:<llave>` y `1`. **No reemplazarla después**: agregar una versión | No salen avisos por correo |
-| `RETIRO_DESEMBOLSO_MODO` | no | #976 | `prueba` para ensayar retiros en TEST. **Nunca en producción** | Queda en `proveedor`: sin proveedor, todo retiro se rechaza antes de retener |
-| `QR_NEGOCIO_DE_PRUEBA_SOCIO` | no | #976 | El id del negocio sintético, solo para ensayar | Sin QR de prueba |
 | `CRIBADO_LISTAS_SIMULADAS` | no | #977 (E7) | `true`, solo en TEST | Queda en `false`: el control responde 503 y ningún alta de proveedor termina |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada** | Queda en `false`, que es lo decidido |
 | `GRAFANA_ADMIN_PASSWORD` | 🔒 | #979 | 16 caracteres o más. Obligatoria para Coolify | Grafana no arranca; el resto sigue |
