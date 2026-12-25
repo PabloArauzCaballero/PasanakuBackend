@@ -1,0 +1,57 @@
+$ ./gradlew {comun-datos,comun-web}:{check,integrationTest} {nucleo-financiero,aportes}:{check,webTest,integrationTest,contractTest} :plataforma:comun-pruebas:testBarrido --continue
+(corrida completa; el codigo del 503 era AP-CU00-02, y la lista de eventos sin oyente, la de la punta anterior de la corrida 4)
+BUILD SUCCESSFUL in 22m 33s
+comun-datos: test 2, integrationTest 19 -> 0 fallas
+comun-web: test 98, webTest 74, integrationTest 19 -> 0 fallas
+nucleo-financiero: test 175, webTest 196, integrationTest 1068, contractTest 19 -> 0 fallas
+aportes: test 132, webTest 154, integrationTest 416, contractTest 6 -> 0 fallas
+total 2.378 pruebas, 0 fallas, 0 omitidas
+
+$ ./gradlew comun-web:{check,integrationTest} nucleo-financiero:{spotlessCheck,integrationTest --tests '*TopeDeDuracion*'} :plataforma:comun-pruebas:testBarrido
+(con AP-CU00-04 y sobre e49283b0)
+BUILD SUCCESSFUL in 1m 23s
+comun-web test: 98 pruebas, 0 fallas · 2026-12-25T19:34:26.290Z
+comun-web webTest: 74 pruebas, 0 fallas · 2026-12-25T19:34:43.749Z
+comun-web integrationTest: 19 pruebas, 0 fallas · 2026-12-25T19:33:59.128Z
+nucleo-financiero (*TopeDeDuracion*) integrationTest: 2 pruebas, 0 fallas · 2026-12-25T19:34:28.476Z
+
+verificar_eventos_sin_oyente rc=0
+verificar_boveda rc=0
+verificar_seguridad rc=0
+verificar_criterios rc=0
+verificar_matriz_negativa rc=0
+verificar_contratos_limites rc=0
+verificar_narrativas rc=0
+verificar_rol_real rc=0
+validar_flujos rc=0
+
+$ git grep -l "AP-CU00-04|CodigoError.de(0, 4)" -- plataforma servicios/*/src/main docs/Arquitectura
+docs/Arquitectura/ADR-046 Alcance de la idempotencia.md
+plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/plazo/FiltroDePlazo.java
+plataforma/comun-web/src/test/java/bo/aportaya/plataforma/web/plazo/FiltroDePlazoTest.java
+
+$ ./gradlew comun-datos:{check,integrationTest} nucleo-financiero:{spotlessCheck,integrationTest --tests '*TopeDeDuracion*'} :plataforma:comun-pruebas:testBarrido
+(con la separacion de los rechazos al confirmar)
+BUILD SUCCESSFUL in 55s
+GestorConPlazoRepositorioTest 8, CU11TopeDeDuracionTest 1, CU12TopeDeDuracionTest 1 -> 0 fallas
+
+$ ./gradlew :servicios:{todos}:{test,webTest,contractTest} --continue
+BUILD SUCCESSFUL in 14m 41s
+aportes: test 132, webTest 154, contractTest 6
+auditoria: test 93, webTest 101, contractTest 0
+conversaciones: test 10, webTest 122, contractTest 0
+cumplimiento: test 49, webTest 142, contractTest 4
+entregas: test 97, webTest 121, contractTest 8
+erp: test 16, webTest 52, contractTest 0
+garantia: test 168, webTest 98, contractTest 8
+grupos: test 154, webTest 244, contractTest 10
+identidad: test 285, webTest 248, contractTest 22
+inversiones: test 36, webTest 38, contractTest 23
+kyc: test 25, webTest 99, contractTest 13
+notificaciones: test 208, webTest 93, contractTest 0
+nucleo-financiero: test 175, webTest 196, contractTest 19
+organizador: test 20, webTest 67, contractTest 0
+publicidad: test 133, webTest 202, contractTest 17
+tarifas: test 83, webTest 114, contractTest 0
+transparencia: test 61, webTest 76, contractTest 4
+total 4046 pruebas, 0 fallas, 0 omitidas
