@@ -198,18 +198,33 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 52 | TEST | A quien se retira se le anulan las cuotas futuras | E11 |
 | 53 | TEST | El reverso del pago de una compra se ve en el negocio | E3 |
 | 54 | TEST | La cotización de comisión interrumpida se retoma | E3 |
-| 55 | TEST | El cierre de mes sella el mismo total que el libro | E14 |
+| 55 | TEST | El cierre de mes sella el mismo total que el libro; ningún mes se cierra, ni en TEST, hasta que la regla de asientos sin período (E15) esté en la misma versión, y el sistema rechaza ese cierre | E14, E15 |
 | 56 | TEST | Quien aprueba un permiso de un rol ve quiénes lo reciben; si la lista cambia, la aprobación se invalida | E13 |
 | 57 | TEST | Los servicios que usan cuenta de servicio no arrancan sin ella fuera de desarrollo, con error claro | D1 |
 | 58 | TEST | Una dependencia caída no saca de servicio a todo el servicio en Kong | E10 |
 | 59 | TEST | El segundo factor está encendido para compra y transferencia, y se comprueba que sin código se rechaza | D1 |
 | 60 | PRODUCCIÓN | La baja de cuenta pedida por la persona se completa | E17 |
-| 61 | PRODUCCIÓN | Ningún texto público promete cobertura del fondo mientras esté apagado | D1 |
+| 61 | PRODUCCIÓN | Toda afirmación pública sobre dinero, orden de cobro, plazos, costos, garantías o autorizaciones tiene respaldo; la valida el área legal | D1 |
 | 62 | TEST | Quien espera cobrar recibe aviso cuando falta un aporte del grupo | E12 |
 | 63 | TEST | La persona puede leer sus avisos dentro de la app | E8 |
-| 64 | TEST | Un grupo con alguien que no paga nunca tiene salida operable y con el libro cuadrado | E7, A1 |
+| 64-A | TEST | Reemplazo y disolución apagados con error claro, expediente firme, personas distintas y lista de lectura de grupos trabados | E7 |
+| 64-B | PRODUCCIÓN | El reemplazo cambia al titular del cupo y la disolución le paga a cada integrante, de punta a punta | E7, E11, E1 |
 | 65 | TEST | Registrar o cambiar la cuenta destino de una persona pide código | E1 |
+| 66-A | TEST | El aviso de un expediente de mora queda guardado y el plazo de descargo corre desde ahí, en días hábiles (provisorio); vale también para los ya abiertos | E12, E4 |
+| 66-B | PRODUCCIÓN | La persona ve su expediente, responde y apela desde la app | E4 |
+| 67 | TEST | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | E15 |
+| 68 | PRODUCCIÓN | El saldo del libro no se recalcula entero en cada asiento; medido con un millón de líneas y con control diario | E15, E6 |
+| 69 | PRODUCCIÓN | Una entrega devuelta por el banco vuelve atrás con contra-asiento, aviso y turno corregido | E6, E11 |
+| 70 | TEST | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder | E4, E17 |
+| 71 | PRODUCCIÓN | Responder el requerimiento de una autoridad exige dos personas | E13 |
+| 72 | TEST | Un interruptor de dinero o seguridad con valor no reconocido impide arrancar | D1, E6 |
+| 73 | TEST | La plata del turno de quien se retiró queda retenida: completa las bolsas cortas y después devuelve lo suyo | E11 |
+| 74 | PRODUCCIÓN | Todo pago confirmado por la pasarela se registra con su asiento, aunque llegue tarde | E6, E12 |
+| 75 | PRODUCCIÓN | Los avisos obligatorios se envían y dejan constancia | E12 |
+| 76 | PRODUCCIÓN | La sanción a quien organiza pasa por descargo antes de regir | E4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
-Códigos de restricción repartidos: R-CTB-12 a 17 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11; R-PUB-17 a 34 E3 y E7, 40 a 49 E8; R-NOT-05 a 09 E6, 10 a 19 E8.
+Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11; R-PUB-17 a 34 E3 y E7, 40 a 49 E8; R-NOT-05 a 09 E6, 10 a 19 E8.
+
+La condición 42 (pago de la devolución a quien se retira) pasa de PRODUCCIÓN a TEST.
