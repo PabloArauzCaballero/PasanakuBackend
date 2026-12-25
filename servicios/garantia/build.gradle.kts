@@ -37,6 +37,9 @@ dependencies {
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.spring.boot.jdbc)
+    // Kafka real en las pruebas: commons-compress 1.26.0 (fijado en buildSrc) usa commons-codec sin traerlo. Igual que en
+    // notificaciones.
+    testRuntimeOnly("commons-codec:commons-codec")
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
 }
 

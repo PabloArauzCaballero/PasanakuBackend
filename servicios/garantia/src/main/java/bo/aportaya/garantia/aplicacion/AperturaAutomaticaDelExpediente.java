@@ -34,7 +34,9 @@ public class AperturaAutomaticaDelExpediente {
     public enum Resultado {
         ABIERTO,
         YA_EXISTIA,
-        DUPLICADO
+        DUPLICADO,
+        /** El aviso llego cuando la cuota ya no se debia: no hay de que acusar a nadie. */
+        YA_NO_SE_DEBE
     }
 
     /** Lo que {@code aportes.cuota_en_mora} trae, ya con tipos: el borde con Kafka valida y convierte. */
@@ -47,7 +49,21 @@ public class AperturaAutomaticaDelExpediente {
             UUID cupoId,
             UUID participanteId,
             Dinero montoPendiente,
-            int diasMora) {}
+            int diasMora) {
+
+        CuotaEnMora con(Dinero loQueSeDebeHoy) {
+            return new CuotaEnMora(
+                    eventoId,
+                    correlationId,
+                    obligacionId,
+                    grupoId,
+                    periodoId,
+                    cupoId,
+                    participanteId,
+                    loQueSeDebeHoy,
+                    diasMora);
+        }
+    }
 
     private final Datos datos;
     private final CU25DeclararIncumplimiento cu25;

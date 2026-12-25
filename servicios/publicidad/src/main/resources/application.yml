@@ -16,6 +16,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # Un grupo de consumo nuevo lee desde el principio: con el `latest` de Kafka se saltea lo publicado antes de su primer
+      # arranque. Releer no duplica (evento_consumido). Lo exige OyentesDesdeElPrincipioContratoTest.
+      auto-offset-reset: earliest
   servlet:
     multipart:
       # MKT Ola 2 L1: el mayor archivo del contrato es el ZIP de imagenes del catalogo (50 MB, CU-144); cada caso de uso

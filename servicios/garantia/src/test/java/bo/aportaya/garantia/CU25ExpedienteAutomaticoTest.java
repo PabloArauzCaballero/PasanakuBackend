@@ -63,12 +63,12 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
                 1);
     }
 
-    /** Como lo corre el consumidor, con el rol real y el titular que diga el doble. */
+    /** Como lo corre el consumidor, con el rol real, el titular que diga el doble y aportes confirmando la deuda. */
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipante titular) {
         var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titular, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(titular, CU25AvisoViejoTest.seDebe(cuota), apertura).procesar(cuota);
         });
     }
 
