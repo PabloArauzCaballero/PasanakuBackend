@@ -34129,6 +34129,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU04-16 SIN_TURNO_DE_CALCULO. Hay mas ingresos a la vez de los que el servicio puede calcular. No se miro la clave: no cuenta como intento fallido ni bloquea. `Retry-After` dice en cuantos segundos conviene probar.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
