@@ -50,7 +50,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.2.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -217,12 +217,19 @@ paths:
       description: >-
         El saldo NO se guarda: se deriva del libro. Esta operacion existe en el
         borrador porque los trece servicios necesitan saber que la forma del saldo
-        es Dinero, no un number.
+        es Dinero, no un number. Con `soloLibro=true` contesta solo lo que dice el libro y OMITE
+        `comprometidoEnPozos` y `gastable`: es lo que pregunta quien va a cobrar (3.2.0).
       parameters:
         - name: cuentaId
           in: path
           required: true
           schema: { type: string, format: uuid }
+        - name: soloLibro
+          in: query
+          required: false
+          description: >-
+            No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Saldo disponible y retenido
