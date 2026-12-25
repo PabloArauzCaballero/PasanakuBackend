@@ -1,3 +1,56 @@
+/// Lo que cambia en el paso del código según qué se confirma: un retiro o un pago.
+class TextosDeLoQueSeConfirma {
+  const TextosDeLoQueSeConfirma({
+    required this.titulo,
+    required this.explicacionMensaje,
+    required this.explicacionGenerica,
+    required this.confirmar,
+    required this.cambiar,
+    required this.codigoVencido,
+    required this.codigoAgotado,
+    required this.sinFactor,
+    required this.factorEnEspera,
+  });
+
+  final String titulo;
+  final String explicacionMensaje;
+  final String explicacionGenerica;
+  final String confirmar;
+  final String cambiar;
+  final String codigoVencido;
+  final String codigoAgotado;
+  final String sinFactor;
+  final String factorEnEspera;
+
+  static const retiro = TextosDeLoQueSeConfirma(
+    titulo: TextosSegundoFactorDeRetiro.tituloSegundoFactor,
+    explicacionMensaje: TextosSegundoFactorDeRetiro.explicacionCodigoMensaje,
+    explicacionGenerica: TextosSegundoFactorDeRetiro.explicacionCodigoGenerica,
+    confirmar: TextosSegundoFactorDeRetiro.confirmarYRetirar,
+    cambiar: TextosSegundoFactorDeRetiro.cambiarMontoOCuenta,
+    codigoVencido: TextosSegundoFactorDeRetiro.codigoVencido,
+    codigoAgotado: TextosSegundoFactorDeRetiro.detalleCodigoAgotado,
+    sinFactor: TextosSegundoFactorDeRetiro.detalleSinFactor,
+    factorEnEspera: TextosSegundoFactorDeRetiro.detalleFactorEnEspera,
+  );
+
+  static const pago = TextosDeLoQueSeConfirma(
+    titulo: 'Confirmá este pago',
+    explicacionMensaje:
+        'Te mandamos un código de 6 números. Escribilo para confirmar este pago.',
+    explicacionGenerica:
+        'Escribí el código de 6 números de tu segundo factor para confirmar este pago.',
+    confirmar: 'Confirmar y pagar',
+    cambiar: 'Volver sin pagar',
+    codigoVencido: 'El código venció. Pedí uno nuevo para seguir con el pago.',
+    codigoAgotado: 'Ya se usó o venció. Pedí uno nuevo; todavía no pagaste.',
+    sinFactor:
+        'Para pagar necesitamos confirmar que sos vos. Activalo y volvé a escanear el QR.',
+    factorEnEspera:
+        'Por seguridad, los pagos se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
+  );
+}
+
 /// Los textos del segundo factor de un retiro (CU-11).
 abstract final class TextosSegundoFactorDeRetiro {
   // Segundo factor del retiro (dec11 lote8): el código se pide DESPUÉS de abrir el desafío ligado a este retiro.

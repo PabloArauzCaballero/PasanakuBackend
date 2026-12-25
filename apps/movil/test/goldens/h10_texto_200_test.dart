@@ -126,13 +126,17 @@ void main() {
       }),
     );
     await tester.pumpWidget(
-      conApp(const PantallaDeSaldo(cuentaId: _cuenta), dio: dio),
+      conApp(
+        const PantallaDeSaldo(cuentaId: _cuenta),
+        dio: dio,
+        pagosDePrueba: false,
+      ),
     );
     await asentar(tester);
 
     comprobarEscala200(tester);
     expect(find.text('Aportar'), findsOneWidget);
-    expect(find.text('Recargar'), findsOneWidget);
+    expect(find.text('Cargar'), findsOneWidget);
     expect(find.text('Retirar'), findsOneWidget);
     await expectLater(
       find.byType(PantallaDeSaldo),
