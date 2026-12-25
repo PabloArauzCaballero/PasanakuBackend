@@ -1,5 +1,7 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -122,17 +124,21 @@ public class CU145UsuariosDelSocio {
             roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
             List<VinculoDelSocio> todos = usuarios.delSocio(dsl, socioId);
             if (operador) {
-                todos.stream()
-                        .map(VinculoDelSocio::usuarioId)
-                        .distinct()
-                        .forEach(persona -> bo.aportaya.plataforma.datos.RastroDeLectura.registrar(
-                                dsl,
-                                ctx.usuarioId(),
-                                persona,
-                                "FICHA_PARTICIPANTE",
-                                "CU-145: usuarios del socio (PUBLICIDAD_ANUNCIANTES)",
-                                ipOrigen,
-                                apoyo.ahora()));
+                // Como sistema: la politica de fila no deja que una persona escriba el rastro de otra (E7, C13).
+                Datos.comoSistema(dsl, () -> {
+                    todos.stream()
+                            .map(VinculoDelSocio::usuarioId)
+                            .distinct()
+                            .forEach(persona -> RastroDeLectura.registrar(
+                                    dsl,
+                                    ctx.usuarioId(),
+                                    persona,
+                                    "FICHA_PARTICIPANTE",
+                                    "CU-145: usuarios del socio (PUBLICIDAD_ANUNCIANTES)",
+                                    ipOrigen,
+                                    apoyo.ahora()));
+                    return null;
+                });
             }
             return todos;
         });

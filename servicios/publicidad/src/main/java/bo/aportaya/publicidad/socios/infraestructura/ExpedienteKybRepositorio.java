@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
@@ -209,8 +210,10 @@ public class ExpedienteKybRepositorio {
      * el representante legal del socio ni tiene un vinculo ACTIVO con el (cuatro ojos completo, R0-641 #5).
      */
     public int resolver(DSLContext dsl, UUID socioId, String estado, String motivo, UUID quien, OffsetDateTime ahora) {
-        return dsl.execute(
-                """
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
                 UPDATE publicidad.expediente_kyb_socio
                    SET estado = ?, motivo_decision = ?, resuelto_por = ?::uuid, resuelto_en = ?::timestamptz,
                        actualizado_en = ?::timestamptz, version = COALESCE(version, 0) + 1
@@ -223,15 +226,15 @@ public class ExpedienteKybRepositorio {
                                     WHERE r.socio_comercial_id = expediente_kyb_socio.socio_comercial_id
                                       AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO')
                 """,
-                estado,
-                motivo,
-                quien,
-                ahora,
-                ahora,
-                socioId,
-                quien,
-                quien,
-                quien);
+                        estado,
+                        motivo,
+                        quien,
+                        ahora,
+                        ahora,
+                        socioId,
+                        quien,
+                        quien,
+                        quien));
     }
 
     /** Activa al socio POSTULADO (el trigger de R-PUB-12 exige el expediente APROBADO en la misma transaccion). */

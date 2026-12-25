@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
@@ -89,14 +90,18 @@ public class ExpedientesDeSocio {
         tx.en(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
-                RastroDeLectura.registrar(
-                        dsl,
-                        ctx.usuarioId(),
-                        f.representanteLegalId(),
-                        "FICHA_PARTICIPANTE",
-                        "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
-                        ipOrigen,
-                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+                // Como sistema: la politica de fila no deja que una persona escriba el rastro de otra (E7, C13).
+                Datos.comoSistema(dsl, () -> {
+                    RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            f.representanteLegalId(),
+                            "FICHA_PARTICIPANTE",
+                            "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
+                            ipOrigen,
+                            java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+                    return null;
+                });
             }
             return null;
         });

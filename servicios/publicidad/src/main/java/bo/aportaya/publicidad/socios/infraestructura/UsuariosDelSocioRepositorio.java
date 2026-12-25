@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio;
@@ -18,6 +19,10 @@ import org.springframework.stereotype.Component;
  * LA ESCRITURA: antes de bajar o revocar a un ADMIN se bloquean (FOR UPDATE) los ADMIN activos del socio, y el UPDATE
  * solo toca la fila si queda otro: dos ADMIN que se bajan a la vez se serializan y uno recibe 0 filas (409 AP-CU145-04).
  * El id del vinculo se DERIVA de la clave de idempotencia (brecha L1-B4): la PK es la unicidad de la operacion.
+ *
+ * <p>La politica de fila de {@code representante_socio_comercial} niega por omision, tambien a su titular: cada consulta corre
+ * como sistema, DESPUES de que el caso de uso autorizo al actor (que sigue constando). Sin esto, con el rol real del servicio
+ * el portal no veia ningun negocio (E7, C13); lo prueba la suite de socios, que corre con {@code svc_publicidad}.
  */
 @Component
 public class UsuariosDelSocioRepositorio {
@@ -59,28 +64,29 @@ public class UsuariosDelSocioRepositorio {
             """;
 
     public Optional<VinculoDelSocio> porId(DSLContext dsl, UUID id) {
-        return dsl.fetchOptional(COLUMNAS + " WHERE id = ?::uuid", id).map(f -> vinculo(dsl, f));
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(COLUMNAS + " WHERE id = ?::uuid", id)
+                .map(f -> vinculo(dsl, f)));
     }
 
     public Optional<VinculoDelSocio> deSocio(DSLContext dsl, UUID socioId, UUID representanteId) {
-        return dsl.fetchOptional(
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         COLUMNAS + " WHERE id = ?::uuid AND socio_comercial_id = ?::uuid", representanteId, socioId)
-                .map(f -> vinculo(dsl, f));
+                .map(f -> vinculo(dsl, f)));
     }
 
     public Optional<VinculoDelSocio> deUsuario(DSLContext dsl, UUID socioId, UUID usuarioId) {
-        return dsl.fetchOptional(
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         COLUMNAS + " WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid", socioId, usuarioId)
-                .map(f -> vinculo(dsl, f));
+                .map(f -> vinculo(dsl, f)));
     }
 
     /** Los vinculos CON rol del socio, por fecha de alta e id (tope 100: la lista es corta por contrato). */
     public List<VinculoDelSocio> delSocio(DSLContext dsl, UUID socioId) {
-        return dsl.fetch(
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
                         COLUMNAS
                                 + " WHERE socio_comercial_id = ?::uuid AND rol IS NOT NULL ORDER BY creado_en, id LIMIT 100",
                         socioId)
-                .map(f -> vinculo(dsl, f));
+                .map(f -> vinculo(dsl, f)));
     }
 
     /** Precondicion del primer ADMIN por el operador (E7): negocio aprobado y con su paquete habilitado. */
@@ -95,46 +101,50 @@ public class UsuariosDelSocioRepositorio {
 
     /** Cuantos usuarios activos con acceso al portal tiene el negocio (contra el tope del paquete). */
     public int activos(DSLContext dsl, UUID socioId) {
-        return dsl.fetchOne(
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
                         """
                         SELECT count(*)::int FROM publicidad.representante_socio_comercial
                          WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NOT NULL
                         """,
                         socioId)
-                .get(0, Integer.class);
+                .get(0, Integer.class));
     }
 
     /** Inserta el vinculo ACTIVO con su rol; 0 si la clave ya lo habia creado (ON CONFLICT por la PK). */
     public int vincular(
             DSLContext dsl, UUID id, UUID socioId, UUID usuarioId, AccesoDelSocio a, UUID quien, OffsetDateTime ahora) {
-        return dsl.execute(
-                """
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
                 INSERT INTO publicidad.representante_socio_comercial
                     (id, socio_comercial_id, usuario_id, estado, rol, alcance_sucursales, registrado_por, creado_en, version)
                 VALUES (?::uuid, ?::uuid, ?::uuid, 'ACTIVO', ?, ?, ?::uuid, ?::timestamptz, 0)
                 ON CONFLICT (id) DO NOTHING
                 """,
-                id,
-                socioId,
-                usuarioId,
-                a.rol().name(),
-                a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
-                quien,
-                ahora);
+                        id,
+                        socioId,
+                        usuarioId,
+                        a.rol().name(),
+                        a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
+                        quien,
+                        ahora));
     }
 
     /** Un vinculo REVOCADO (o sin rol, de CU-139) vuelve ACTIVO con el rol nuevo. */
     public int reactivar(DSLContext dsl, UUID socioId, UUID usuarioId, AccesoDelSocio a) {
-        return dsl.execute(
-                """
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
                 UPDATE publicidad.representante_socio_comercial
                    SET estado = 'ACTIVO', rol = ?, alcance_sucursales = ?, version = COALESCE(version, 0) + 1
                  WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid AND (estado = 'REVOCADO' OR rol IS NULL)
                 """,
-                a.rol().name(),
-                a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
-                socioId,
-                usuarioId);
+                        a.rol().name(),
+                        a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
+                        socioId,
+                        usuarioId));
     }
 
     /**
@@ -142,13 +152,13 @@ public class UsuariosDelSocioRepositorio {
      * el UPDATE).
      */
     public List<UUID> bloquearAdmins(DSLContext dsl, UUID socioId) {
-        return dsl.fetch(
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
                         """
                         SELECT usuario_id FROM publicidad.representante_socio_comercial
                          WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol = 'ADMIN' ORDER BY id FOR UPDATE
                         """,
                         socioId)
-                .map(f -> f.get(0, UUID.class));
+                .map(f -> f.get(0, UUID.class)));
     }
 
     /**
@@ -164,8 +174,10 @@ public class UsuariosDelSocioRepositorio {
             String estado,
             Collection<UUID> conAcceso,
             boolean exigirOtroAdmin) {
-        return dsl.execute(
-                """
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
                 UPDATE publicidad.representante_socio_comercial r
                    SET rol = ?, alcance_sucursales = ?, estado = ?, version = COALESCE(r.version, 0) + 1
                  WHERE r.id = ?::uuid AND r.socio_comercial_id = ?::uuid AND r.estado = 'ACTIVO'
@@ -176,16 +188,16 @@ public class UsuariosDelSocioRepositorio {
                                       AND o.estado = 'ACTIVO' AND o.rol = 'ADMIN'
                                       AND o.usuario_id::text = ANY (string_to_array(?, ','))))
                 """,
-                rol,
-                todas ? "TODAS" : "ELEGIDAS",
-                estado,
-                v.id(),
-                socioId,
-                v.version(),
-                exigirOtroAdmin,
-                rol,
-                estado,
-                conAcceso.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",")));
+                        rol,
+                        todas ? "TODAS" : "ELEGIDAS",
+                        estado,
+                        v.id(),
+                        socioId,
+                        v.version(),
+                        exigirOtroAdmin,
+                        rol,
+                        estado,
+                        conAcceso.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","))));
     }
 
     /** Deja vigentes exactamente esos permisos y sucursales; lo que sale queda revocado con su autor (R-PUB-33). */
@@ -207,13 +219,15 @@ public class UsuariosDelSocioRepositorio {
     }
 
     public boolean otrosVinculosActivos(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchExists(dsl.selectOne()
-                .from("publicidad.representante_socio_comercial")
-                .where("usuario_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NOT NULL", usuarioId));
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchExists(dsl.selectOne()
+                        .from("publicidad.representante_socio_comercial")
+                        .where("usuario_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NOT NULL", usuarioId)));
     }
 
     public List<MiSocio> misSocios(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetch(
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
                         """
                         SELECT r.id, r.rol, r.alcance_sucursales, s.id AS socio_id, s.razon_social, s.logo_url, s.estado
                           FROM publicidad.representante_socio_comercial r
@@ -227,7 +241,7 @@ public class UsuariosDelSocioRepositorio {
                         r.get("razon_social", String.class),
                         r.get("logo_url", String.class),
                         r.get("estado", String.class),
-                        VinculosDelSocioRepositorio.accesoDe(dsl, r).orElseThrow()));
+                        VinculosDelSocioRepositorio.accesoDe(dsl, r).orElseThrow())));
     }
 
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {

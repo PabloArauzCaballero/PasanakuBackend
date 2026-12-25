@@ -94,13 +94,31 @@ abstract class BaseDeSocios {
     CU150AnaliticaDelSocio cu150;
     DoblesDeSocios.Accesos accesos;
 
+    /**
+     * El producto corre con el rol REAL del servicio (permisos y politicas de fila incluidos) y solo la fixtura con el
+     * superusuario. Con todo como superusuario, la ficha con representante pasaba aca y era un 500 en el stack (E7, C13).
+     */
+    private static DataSource comoElServicio(String url, String usuario, String clave) {
+        return new DriverManagerDataSource(url, usuario, clave) {
+            @Override
+            public java.sql.Connection getConnection() throws java.sql.SQLException {
+                var conexion = super.getConnection();
+                try (var s = conexion.createStatement()) {
+                    s.execute("SET ROLE svc_publicidad");
+                }
+                return conexion;
+            }
+        };
+    }
+
     @BeforeAll
     static void armarBase() {
         var c = BaseDePrueba.contenedor();
         DataSource fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
-        transacciones = new DataSourceTransactionManager(fuente);
+        DataSource delServicio = comoElServicio(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+        dsl = DSL.using(new TransactionAwareDataSourceProxy(delServicio), SQLDialect.POSTGRES);
+        transacciones = new DataSourceTransactionManager(delServicio);
         datos = new Datos(dsl);
         tx = new TransaccionDeSocios(datos, transacciones);
         config = new ConfiguracionDeSocios(
