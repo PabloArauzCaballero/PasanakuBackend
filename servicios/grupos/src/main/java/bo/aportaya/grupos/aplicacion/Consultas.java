@@ -6,6 +6,7 @@ import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -27,6 +28,7 @@ public class Consultas {
 
     private final Datos datos;
     private final ConsultasRepositorio consultas;
+    private final TurnoRepositorio turnos = new TurnoRepositorio();
     private final CalendarioDeAportesRepositorio calendarios;
 
     public Consultas(Datos datos, ConsultasRepositorio consultas, CalendarioDeAportesRepositorio calendarios) {
@@ -89,6 +91,14 @@ public class Consultas {
         return datos.conContexto(interno, dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
     }
 
+    /** Quien es hoy el dueño de un turno; lo pregunta {@code entregas} antes de pagar. Con rol de sistema, como el anterior. */
+    @Transactional(readOnly = true)
+    public Optional<Optional<UUID>> titularDelTurno(UUID turnoId, ContextoSesion ctx) {
+        ContextoSesion interno =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        return datos.conContexto(interno, dsl -> turnos.titularDelTurno(dsl, turnoId));
+    }
+
     @Transactional(readOnly = true)
     public Optional<PoliticaDelGrupo> politicaDelGrupo(UUID grupoId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.politicaDelGrupo(dsl, grupoId));
@@ -145,11 +155,6 @@ public class Consultas {
                 g.get("cupos_totales", Integer.class),
                 g.get("monto_aporte", java.math.BigDecimal.class),
                 g.get("moneda", String.class).trim());
-    }
-
-    @Transactional(readOnly = true)
-    public boolean yaCobroSuTurno(UUID participanteId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> consultas.yaCobroSuTurno(dsl, participanteId));
     }
 
     @Transactional(readOnly = true)

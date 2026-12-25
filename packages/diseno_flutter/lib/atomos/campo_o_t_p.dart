@@ -5,7 +5,8 @@ import '../tokens/tokens.dart';
 import 'borde_con_halo.dart';
 
 /// Seis celdas para códigos de verificación y PIN (CU-01, CU-04). Se anuncia como un
-/// solo campo; el foco avanza solo y borrar retrocede.
+/// grupo con el nombre del código y cada celda dice cuál es («Dígito 2 de 6»); el foco avanza
+/// solo y borrar retrocede.
 class CampoOTP extends StatefulWidget {
   const CampoOTP({
     super.key,
@@ -81,7 +82,8 @@ class _CampoOTPState extends State<CampoOTP> {
     final texto = Theme.of(context).textTheme;
     return Semantics(
       label: widget.etiqueta,
-      textField: true,
+      container: true,
+      explicitChildNodes: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -97,46 +99,51 @@ class _CampoOTPState extends State<CampoOTP> {
                   return SizedBox(
                     width: Tactil.minimo,
                     height: Tactil.minimo + Espacio.s2,
-                    child: TextField(
-                      enabled: widget.habilitado,
-                      controller: _c[i],
-                      focusNode: _f[i],
-                      obscureText: widget.oculto,
-                      textAlign: TextAlign.center,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: texto.headlineSmall?.copyWith(
-                        fontFamily: Fuente.display,
-                        color: t.text,
-                      ),
-                      decoration: InputDecoration(
-                        counterText: '',
-                        filled: true,
-                        fillColor: lleno ? t.brandBg : t.surface2,
-                        contentPadding: EdgeInsets.zero,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(Radios.md),
-                          borderSide: BorderSide(
-                            color: widget.error != null
-                                ? t.err
-                                : lleno
-                                ? t.brand
-                                : t.fieldBorder,
-                            width: lleno ? Borde.fino * 2 : Borde.fino,
+                    child: Semantics(
+                      label: 'Dígito ${i + 1} de ${widget.largo}',
+                      child: TextField(
+                        enabled: widget.habilitado,
+                        controller: _c[i],
+                        focusNode: _f[i],
+                        obscureText: widget.oculto,
+                        textAlign: TextAlign.center,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        style: texto.headlineSmall?.copyWith(
+                          fontFamily: Fuente.display,
+                          color: t.text,
+                        ),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          filled: true,
+                          fillColor: lleno ? t.brandBg : t.surface2,
+                          contentPadding: EdgeInsets.zero,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(Radios.md),
+                            borderSide: BorderSide(
+                              color: widget.error != null
+                                  ? t.err
+                                  : lleno
+                                  ? t.brand
+                                  : t.fieldBorder,
+                              width: lleno ? Borde.fino * 2 : Borde.fino,
+                            ),
+                          ),
+                          // El mismo foco que `Campo`: línea de marca y anillo suave.
+                          focusedBorder: BordeConHalo(
+                            borderRadius: BorderRadius.circular(Radios.md),
+                            borderSide: BorderSide(
+                              color: widget.error != null ? t.err : t.brand,
+                              width: Borde.desfase,
+                            ),
+                            halo: widget.error != null ? t.errBg : t.halo,
+                            anchoDeHalo: Borde.foco,
                           ),
                         ),
-                        // El mismo foco que `Campo`: línea de marca y anillo suave.
-                        focusedBorder: BordeConHalo(
-                          borderRadius: BorderRadius.circular(Radios.md),
-                          borderSide: BorderSide(
-                            color: widget.error != null ? t.err : t.brand,
-                            width: Borde.desfase,
-                          ),
-                          halo: widget.error != null ? t.errBg : t.halo,
-                          anchoDeHalo: Borde.foco,
-                        ),
+                        onChanged: (v) => _cambio(i, v),
                       ),
-                      onChanged: (v) => _cambio(i, v),
                     ),
                   );
                 },
@@ -152,9 +159,12 @@ class _CampoOTPState extends State<CampoOTP> {
           ],
           if (widget.error != null) ...[
             const SizedBox(height: Espacio.s2),
-            Text(
-              widget.error!,
-              style: texto.bodySmall?.copyWith(color: t.errTexto),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.error!,
+                style: texto.bodySmall?.copyWith(color: t.errTexto),
+              ),
             ),
           ],
         ],

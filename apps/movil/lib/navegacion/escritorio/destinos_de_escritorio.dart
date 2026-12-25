@@ -1,6 +1,8 @@
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/widgets.dart';
 
+import '../acceso_a_rutas.dart';
+
 typedef DestinoDeEscritorio = ({String texto, IconData icono, String ruta});
 
 typedef SeccionDelMenu = ({String titulo, List<DestinoDeEscritorio> destinos});
@@ -10,7 +12,7 @@ typedef SeccionDelMenu = ({String titulo, List<DestinoDeEscritorio> destinos});
 ///
 /// **Sin «Inicio».** Al principio se vuelve con el logo; la pantalla de arranque es la
 /// billetera y figura como tal (AD1 del plan). Son los destinos de la barra del celular
-/// más las acciones de la billetera que en el celular viven en la pantalla (Recargar,
+/// más las acciones de la billetera que en el celular viven en la pantalla (Cargar, Pagar,
 /// Retirar): en escritorio sobra lugar para tenerlas a un clic. Crear o unirse a un grupo
 /// NO van acá: dependen de los topes (`AccionesDeGrupo`) y la pantalla de grupos ya los
 /// ofrece apagados con su motivo.
@@ -35,9 +37,14 @@ const seccionesDelMenu = <SeccionDelMenu>[
         ruta: '/billetera/extracto',
       ),
       (
-        texto: 'Recargar',
+        texto: 'Cargar saldo',
         icono: IconosDeMarca.recargar,
         ruta: '/billetera/recargar',
+      ),
+      (
+        texto: 'Pagar con QR',
+        icono: IconosDeMarca.escanearQr,
+        ruta: rutaDePagarConQr,
       ),
       (
         texto: 'Retirar',

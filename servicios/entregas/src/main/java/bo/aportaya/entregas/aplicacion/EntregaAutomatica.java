@@ -48,6 +48,8 @@ public class EntregaAutomatica {
     /** aportes no respondio (22-06) u otro pedido movio el fondeo primero (22-09): se reintenta. */
     private static final Set<CodigoError> REINTENTABLES = Set.of(CodigoError.de(22, 6), CodigoError.de(22, 9));
 
+    private static final CodigoError SIN_TITULAR = CodigoError.de(22, 26);
+
     public enum Resultado {
         /** Fondeada, autorizada y con la orden de desembolso enviada (o ya enviada antes). */
         ORDENADA,
@@ -56,6 +58,8 @@ public class EntregaAutomatica {
         ESPERA_DESTINO,
         /** Fondeada, pero aportes informa que el recaudo ya no esta completo: no se ordena el pago. */
         SIN_RECAUDO,
+        /** El turno ya no tiene dueño (se retiro): no se entrega a nadie y la plata queda en el grupo. */
+        RETENIDA_SIN_TITULAR,
         ESPERA_TURNO,
         ESPERA_APORTES,
         ESPERA_METODO,
@@ -149,6 +153,9 @@ public class EntregaAutomatica {
                 BITACORA.warn("entrega automatica del periodo {}: se reintenta ({})", periodoId, e.codigo());
                 return Resultado.ESPERA_APORTES;
             }
+            if (SIN_TITULAR.equals(e.codigo())) {
+                return retener(periodoId, correlacion);
+            }
             return rechazar(periodoId, correlacion, e.codigo().toString());
         }
     }
@@ -171,6 +178,11 @@ public class EntregaAutomatica {
         return avanzadas;
     }
 
+    /** Cuantos periodos ya recaudados esperan porque su turno no tiene dueño: la plata esta en el grupo. */
+    public int retenidas() {
+        return pasos.retenidas();
+    }
+
     /** Lo que sigue al fondeo completo: autorizar y ordenar el pago por sistema (H3.S2.M1). */
     private Resultado desembolsar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
         return switch (desembolso.avanzar(entregaId, periodoId, metodo, correlacion)) {
@@ -191,8 +203,16 @@ public class EntregaAutomatica {
                 pasos.postergar(periodoId, correlacion);
                 yield Resultado.ESPERA_DESTINO;
             }
+            case SIN_TITULAR -> retener(periodoId, correlacion);
             case RECHAZADO -> rechazar(periodoId, correlacion, "el desembolso automatico no cumple las condiciones");
         };
+    }
+
+    /** Queda anotada y abierta: si otra persona toma el cupo, el barrido la entrega; si no, la resuelve el fin del ciclo. */
+    private Resultado retener(UUID periodoId, String correlacion) {
+        pasos.retener(periodoId, correlacion);
+        BITACORA.warn("entrega automatica del periodo {}: RETENIDA, el turno ya no tiene dueño", periodoId);
+        return Resultado.RETENIDA_SIN_TITULAR;
     }
 
     private Resultado rechazar(UUID periodoId, String correlacion, String motivo) {

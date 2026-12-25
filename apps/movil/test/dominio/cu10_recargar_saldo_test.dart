@@ -66,7 +66,7 @@ void main() {
     );
     await asentar(tester);
     if (estadoDeCotizacion == 200) {
-      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Generar QR'));
       await asentar(tester);
     }
     return (solicitudes: solicitudes, pasos: pasos);

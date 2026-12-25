@@ -133,6 +133,8 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
+      // Como la pantalla: mientras alguien lo mira, el retiro no se libera.
+      c.listen(retirarSaldoProvider, (_, _) {});
 
       final factor = c.read(segundoFactorDeRetiroProvider.notifier);
       await factor.abrir(
@@ -157,6 +159,7 @@ void main() {
             monto: '10',
             instrumentoDestinoId: _destino,
             evidenciaMfa: estado.evidencia!,
+            cotizacionId: '99999999-9999-4999-8999-999999999999',
           );
 
       final fallo = c.read(retirarSaldoProvider);
