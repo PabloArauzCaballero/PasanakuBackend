@@ -1,0 +1,58 @@
+{
+ "productor": "grupos",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "El mismo evento de grupos-entregas-turnos-asignados.json (v2). notificaciones avisa TURNO_ASIGNADO a cada titular con todos sus turnos. Un evento con un solo turno es un cambio de titular y no avisa. Productor: PublicacionDeTurnos.",
+ "topico": "aportaya.grupos.turnos_asignados",
+ "tipo": "grupos.turnos_asignados",
+ "agregado": "grupo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "turnos[].numero": "entero 1..N",
+  "turnos[].titularUsuarioId": "uuid del usuario titular; sin el (v1) ese turno no se avisa"
+ },
+ "consumidorExige": [
+  "turnos[].numero",
+  "turnos[].titularUsuarioId"
+ ],
+ "ejemplo": {
+  "grupoId": "ea000000-0000-4000-8000-000000000091",
+  "turnos": [
+   {
+    "turnoId": "ea000000-0000-4000-8000-000000000101",
+    "numero": 1,
+    "periodoId": "ea000000-0000-4000-8000-000000000111",
+    "cupoId": "ea000000-0000-4000-8000-000000000121",
+    "titularParticipanteId": "ea000000-0000-4000-8000-000000000131",
+    "version": 1,
+    "titularUsuarioId": "ea000000-0000-4000-8000-000000000092"
+   },
+   {
+    "turnoId": "ea000000-0000-4000-8000-000000000102",
+    "numero": 2,
+    "periodoId": "ea000000-0000-4000-8000-000000000112",
+    "cupoId": "ea000000-0000-4000-8000-000000000122",
+    "titularParticipanteId": "ea000000-0000-4000-8000-000000000132",
+    "version": 1,
+    "titularUsuarioId": "ea000000-0000-4000-8000-000000000093"
+   },
+   {
+    "turnoId": "ea000000-0000-4000-8000-000000000103",
+    "numero": 3,
+    "periodoId": "ea000000-0000-4000-8000-000000000113",
+    "cupoId": "ea000000-0000-4000-8000-000000000123",
+    "titularParticipanteId": "ea000000-0000-4000-8000-000000000133",
+    "version": 1,
+    "titularUsuarioId": "ea000000-0000-4000-8000-000000000092"
+   }
+  ]
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima queda en la app y no sale al telefono ni al correo"
+ ]
+}

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:nucleo-financiero:{check,webTest,integrationTest,contractTest} :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 9m 10s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+  CU12TocarVariasVecesTest: 2 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 924 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas

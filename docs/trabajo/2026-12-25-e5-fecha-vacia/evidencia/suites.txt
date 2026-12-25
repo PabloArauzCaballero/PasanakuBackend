@@ -1,0 +1,11 @@
+$ yarn ng test --watch=false
+packages/ui: 266 en verde · apps/backoffice: 1940 en verde · apps/portal-socios: 131 en verde
+Sobre dev ebbd719f3: packages/ui 266, apps/backoffice 1949 y apps/portal-socios 134, en verde
+$ yarn typecheck · yarn lint
+sin errores
+
+$ yarn playwright test --trace off   (E2E completos del backoffice)
+663 passed (27.9m) · 1 flaky
+La inestable es accesibilidad.e2e.ts:15 (tablero): fallo la primera vez y paso al reintento. La salida muestra la causa: axe
+encontro el buscador y la campana sin aria-expanded ni aria-label, que Angular les pone en el primer ciclo. El analisis corrio
+antes de que la pantalla terminara de pintarse (TEST_BUG). Ninguna de esas piezas se toca aca.

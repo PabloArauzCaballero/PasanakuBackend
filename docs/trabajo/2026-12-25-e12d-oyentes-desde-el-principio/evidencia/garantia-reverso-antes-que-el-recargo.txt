@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests *CUIngresoAlFondoTest   # antes del arreglo
+CUIngresoAlFondoTest > concurrencia: el recargo y su reverso leidos a la vez dejan el fondo como estaba, gane quien gane FAILED
+    expected: 200.00
+     but was: 825.00
+CUIngresoAlFondoTest > fuera de orden: si el reverso se lee ANTES que su recargo, el fondo no se queda con la plata devuelta FAILED
+    expected: REVERTIDO_ANTES
+     but was: ANOTADO
+13 tests completed, 2 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 25s
