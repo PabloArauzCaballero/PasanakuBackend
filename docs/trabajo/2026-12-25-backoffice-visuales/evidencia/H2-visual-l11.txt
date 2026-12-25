@@ -1,0 +1,14 @@
+$ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CAPTURAS_DIR=<scratch> npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0
+  ✓  1 [chromium] › e2e/visual-mensajeria-l11.e2e.ts:113:7 › L11 · Mensajería y alta de proveedor (doble declarado de notificaciones) › mensajería: estado por canal, plantillas con revisión y envíos (3.3s)
+  ✓  2 [chromium] › e2e/visual-mensajeria-l11.e2e.ts:133:7 › L11 · Mensajería y alta de proveedor (doble declarado de notificaciones) › revisar: texto de la versión pendiente con aprobar y rechazar; foco atrapado y devuelto (1.8s)
+  ✓  3 [chromium] › e2e/visual-mensajeria-l11.e2e.ts:150:7 › L11 · Mensajería y alta de proveedor (doble declarado de notificaciones) › nueva plantilla: formulario con etiquetas y ayudas (1.7s)
+  ✓  4 [chromium] › e2e/visual-mensajeria-l11.e2e.ts:162:7 › L11 · Mensajería y alta de proveedor (doble declarado de notificaciones) › alta de proveedor: diálogo desde Sistemas → Proveedores (1.7s)
+  4 passed (47.8s)
+EXIT=0
+
+$ npx playwright test e2e/visual-mensajeria-l11.e2e.ts e2e/sistemas-l6-plataforma.e2e.ts e2e/visual-roles-y-cuentas-de-servicio.e2e.ts e2e/visual-fecha-operador.e2e.ts --retries=0  (corrida previa al reordenamiento final de L11)
+  1 failed
+  54 passed (1.8m)
+(el único fallo fue la comprobación de «Activa» a 768 px, ver REPORTE; las 54 restantes incluyen las 3 pantallas de H1)
+
+Medición a 1280 px con el orden anterior (dev): client=974 scroll=1398; Código 186 · Evento 167 · Canal 74 · Revisión 218 · Aprobación 126 · Activa 80 → «Activa» terminaba a 851 px dentro de la tabla, con «Acciones» fija desde 814 px: cortada.
