@@ -28,7 +28,7 @@ FILAS = '''
 111 | E9 | sin asignar | última | Subir la rama de fotos
 127 | E9 | sin asignar | última | Subir la rama
 217 | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar
-225 | E11, E2, E16 | sin asignar | última | No encontré rama
+225 | E11, E2, E16 | sin asignar | última, si llega | No encontré rama; no frena el pase (orquestadora)
 197 | E12 | sin asignar | ninguna | Está en a615e5528; puede pasar a después
 202 | V1, V2, V3 | R1, R2 y R6 | última | Solo encontré la rama de V1 (dfc28e5fe)
 7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta

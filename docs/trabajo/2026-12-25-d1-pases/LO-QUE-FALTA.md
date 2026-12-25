@@ -30,7 +30,7 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 111 | Las fotos se guardan sin metadatos | E9 | sin asignar | última | Subir la rama de fotos |
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | sin asignar | última | Subir la rama |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar |
-| 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 | sin asignar | última | No encontré rama |
+| 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 | sin asignar | última, si llega | No encontré rama; no frena el pase (orquestadora) |
 | 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | E12 | sin asignar | ninguna | Está en a615e5528; puede pasar a después |
 | 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1, V2, V3 | R1, R2 y R6 | última | Solo encontré la rama de V1 (dfc28e5fe) |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta |

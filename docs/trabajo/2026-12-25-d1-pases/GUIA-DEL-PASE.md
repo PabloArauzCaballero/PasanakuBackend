@@ -1731,6 +1731,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   - **8**, el libro de asientos en el backoffice (#1076): solo si esa pantalla no entra en el pase.
   - **198 y 214**, responder y apelar una medida: solo si se mantiene la regla de no aplicar medidas en TEST.
   - **161 y 174**, controles del CI: sin requisito.
+  - **225**, el cartel «En curso» de un grupo iniciado: sin requisito.
   - **197**, el aviso de un reembolso cerrado por reversa: sin requisito.
 - **Reversar una cuota pagada por QR** (condiciones 38 y 201): apagado en TEST y en producción. Decidido el 25/12: esa plata vuelve al **saldo** de la persona; el código entra después de TEST. Si el pase trae #1174, probarlo una vez: el servidor lo rechaza con `AP-CU14-13`. Si no lo trae, en TEST **nadie reversa cuotas pagadas por QR**, y se les avisa antes de abrir a quienes pueden pedir o autorizar un reverso.
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
