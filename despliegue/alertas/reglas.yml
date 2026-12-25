@@ -388,6 +388,23 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_compras_a_medio_pedir(:compra_minutos)
 
+  - id: ALR-19
+    nombre: restituciones_pendientes
+    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que verlos."
+    enlace: /operacion/reversos
+    descripcion: >-
+      Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).
+      No se cobra solo ni afecta a la persona.
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_RESTITUCION_PENDIENTE
+    runbook: docs/operacion/alarmas/ALR-19-restituciones-pendientes.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

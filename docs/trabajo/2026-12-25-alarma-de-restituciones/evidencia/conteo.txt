@@ -1,0 +1,12 @@
+-- pendiente de 2 h, ejecutado de verdad de 30 h, rechazado de 30 h (esperado: 0)
+ nuevos 
+--------
+      0
+(1 row)
+
+-- mas un pendiente de 25 h (esperado: 1)
+ nuevos 
+--------
+      1
+(1 row)
+

@@ -4575,6 +4575,16 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
+-- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
+CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(r.ejecutada_en)
+    FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+     AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
 -- que el proveedor lo acepto, no que llego.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
@@ -4606,6 +4616,8 @@ REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
 
 -- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
 CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
