@@ -4445,7 +4445,7 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
 
--- R-CTB-12 · una factura de publicidad, una cuenta por cobrar
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
 -- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
 -- quedan afuera: su dueño decide si admiten más de una cuenta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
@@ -4830,7 +4830,7 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
--- R-PUB-17 · las líneas de la factura suman su total, en su moneda
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
 -- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
 -- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
 CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
@@ -4852,7 +4852,7 @@ BEGIN
     INTO v_lineas, v_otras
     FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
   IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
-    RAISE EXCEPTION 'R-PUB-17: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
                     v_factura, v_lineas, v_total, v_otras;
   END IF;
   RETURN NULL;

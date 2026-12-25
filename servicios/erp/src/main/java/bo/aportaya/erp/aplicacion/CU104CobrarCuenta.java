@@ -45,7 +45,7 @@ public class CU104CobrarCuenta {
 
     @Transactional
     public UUID abrir(EntradaCuenta entrada, ContextoSesion ctx) {
-        // AP-CU104-05 · R-CTB-12: una factura de publicidad no se cobra dos veces.
+        // AP-CU104-05 · R-CTB-30: una factura de publicidad no se cobra dos veces.
         return abrirSiFalta(entrada, ctx)
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(104, 5), "Esa factura ya tiene su cuenta por cobrar."));

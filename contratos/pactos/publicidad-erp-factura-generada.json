@@ -2,7 +2,7 @@
  "productor": "publicidad",
  "consumidor": "erp",
  "version": 1,
- "descripcion": "CU-114 → CU-104. Al generar la factura mensual, publicidad publica el hecho por su outbox y erp abre la cuenta por cobrar, una sola por factura. El importe viaja con su moneda, como texto. Si alguien ya la abrio a mano, erp no abre otra (R-CTB-12).",
+ "descripcion": "CU-114 → CU-104. Al generar la factura mensual, publicidad publica el hecho por su outbox y erp abre la cuenta por cobrar, una sola por factura. El importe viaja con su moneda, como texto. Si alguien ya la abrio a mano, erp no abre otra (R-CTB-30).",
  "topico": "aportaya.publicidad.factura_publicidad_generada",
  "tipo": "publicidad.factura_publicidad_generada",
  "agregado": "factura_publicidad",

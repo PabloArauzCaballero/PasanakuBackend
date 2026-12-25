@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Una cuenta por factura</b>: ademas del id del mensaje, la factura misma se marca en {@code evento_consumido}, cuya
  * clave es unica. La misma factura en otro mensaje, o en dos a la vez, no abre una segunda. Y si alguien la abrio a mano
- * (CU-104), el indice unico de la base (R-CTB-12) es el que decide: gana la primera, venga por donde venga.
+ * (CU-104), el indice unico de la base (R-CTB-30) es el que decide: gana la primera, venga por donde venga.
  *
  * <p>El asiento del ingreso NO nace aca: nace al cobrar (CU-104). El plazo de vencimiento no tiene valor por omision: lo
  * decide Contabilidad y, sin el, el consumidor no arranca.

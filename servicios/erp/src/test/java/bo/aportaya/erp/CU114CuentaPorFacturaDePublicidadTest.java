@@ -103,7 +103,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "rechaza · R-CTB-12 · una cuenta por factura, la abra quien la abra: a mano y despues el evento, o al reves")
+            "rechaza · R-CTB-30 · una cuenta por factura, la abra quien la abra: a mano y despues el evento, o al reves")
     void aManoYPorEvento() {
         UUID primeroAMano = UUID.randomUUID();
         aMano(primeroAMano);
@@ -118,7 +118,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "concurrencia · R-CTB-12 · una cuenta por factura: a mano y por evento a la vez, veinte veces, siempre queda una")
+            "concurrencia · R-CTB-30 · una cuenta por factura: a mano y por evento a la vez, veinte veces, siempre queda una")
     void aManoYPorEventoALaVez() throws Exception {
         for (int i = 0; i < 20; i++) {
             UUID factura = UUID.randomUUID();

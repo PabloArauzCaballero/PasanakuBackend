@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
-    /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-12), no una lectura previa. */
+    /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-30), no una lectura previa. */
     public Optional<UUID> abrir(
             DSLContext dsl,
             String origenTipo,

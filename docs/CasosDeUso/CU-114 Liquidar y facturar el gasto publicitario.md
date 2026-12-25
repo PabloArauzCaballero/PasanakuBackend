@@ -126,7 +126,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06` · `R-PUB-17`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40`
 
 ## Evidencia que deja
 

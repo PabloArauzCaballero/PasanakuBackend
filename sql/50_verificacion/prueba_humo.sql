@@ -490,14 +490,14 @@ SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE')
 $q$);
 
--- R-CTB-12 · una factura de publicidad, una cuenta por cobrar
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
 SELECT pg_temp.debe_pasar('alta de la cuenta por cobrar de una factura de publicidad', $q$
   INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
       monto_cobrado, fecha_vencimiento, estado)
   VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
 $q$);
 
-SELECT pg_temp.debe_fallar('R-CTB-12 segunda cuenta por cobrar de la misma factura', $q$
+SELECT pg_temp.debe_fallar('R-CTB-30 segunda cuenta por cobrar de la misma factura', $q$
   INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
       monto_cobrado, fecha_vencimiento, estado)
   VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
@@ -634,8 +634,8 @@ SELECT pg_temp.debe_fallar('R-PUB-05 revisión que rechaza sin motivo', $q$
           'cc000000-0000-0000-0000-00000000000a', 'RECHAZADA', now())
 $q$);
 
--- R-PUB-17 · las líneas de una factura suman su total (control diferido: se adelanta para verlo acá)
-SELECT pg_temp.debe_fallar('R-PUB-17 factura de publicidad sin líneas que la expliquen', $q$
+-- R-PUB-40 · las líneas de una factura suman su total (control diferido: se adelanta para verlo acá)
+SELECT pg_temp.debe_fallar('R-PUB-40 factura de publicidad sin líneas que la expliquen', $q$
   INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
   VALUES ('bb000000-0000-0000-0000-000000000020', '2999-02', 100, 'BOB',

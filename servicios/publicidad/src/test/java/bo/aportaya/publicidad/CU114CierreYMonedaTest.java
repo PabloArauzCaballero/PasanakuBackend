@@ -106,7 +106,7 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("rechaza · R-PUB-17 · a una factura emitida no se le agrega una linea que no cierra con su total")
+    @DisplayName("rechaza · R-PUB-40 · a una factura emitida no se le agrega una linea que no cierra con su total")
     void lineaDeMas() {
         var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPM");
         unaVista();
@@ -121,7 +121,7 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
                         """,
                         factura.facturaPublicidadId(),
                         otra.campanaId()))
-                .hasStackTraceContaining("R-PUB-17");
+                .hasStackTraceContaining("R-PUB-40");
         assertThat(enAire.campanaId()).isNotEqualTo(otra.campanaId());
     }
 }

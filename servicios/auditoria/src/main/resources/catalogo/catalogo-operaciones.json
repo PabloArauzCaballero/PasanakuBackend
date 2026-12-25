@@ -23695,7 +23695,7 @@
       {
         "codigo": "AP-CU104-05",
         "http": null,
-        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-12)",
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23860,7 +23860,7 @@
       {
         "codigo": "AP-CU104-05",
         "http": null,
-        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-12)",
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

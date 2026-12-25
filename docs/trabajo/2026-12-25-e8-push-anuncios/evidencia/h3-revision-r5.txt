@@ -8,5 +8,5 @@ liquidar el mes en curso, o a las 00:00 del siguiente           facturaba       
 consumo entrado antes del cierre                                quedaba sin cobrar          entra en la unica factura
 pedido con cuentaPorCobrarId ajeno o inventado                  se guardaba y erp no abria  AP-CU114-07, sin factura
 mes 2026-13                                                     error interno               AP-CU114-05
-cuenta abierta a mano y por el evento, 20 veces a la vez        dos cuentas                 una (R-CTB-12)
-linea agregada a una factura emitida                            se aceptaba                 R-PUB-17
+cuenta abierta a mano y por el evento, 20 veces a la vez        dos cuentas                 una (R-CTB-30)
+linea agregada a una factura emitida                            se aceptaba                 R-PUB-40

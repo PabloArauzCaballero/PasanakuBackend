@@ -127,8 +127,8 @@ class CU104RechazosTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("rechaza por R-CTB-12")
-    void rechazaRCTB12() {
+    @DisplayName("rechaza por R-CTB-30")
+    void rechazaRCTB30() {
         String cuenta =
                 """
                 INSERT INTO erp.cuenta_por_cobrar
