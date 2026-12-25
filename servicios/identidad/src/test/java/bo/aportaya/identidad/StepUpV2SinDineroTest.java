@@ -146,7 +146,11 @@ class StepUpV2SinDineroTest {
                 bo.aportaya.plataforma.dominio.Moneda.BOB));
         invalidaCon(() -> new AtaduraDeEvidencia(ENTREGAS, "VERIFICAR_CUENTA_DESTINO", null, null, null));
         assertThat(AtaduraDeEvidencia.actosSinDinero())
-                .containsExactlyEntriesOf(java.util.Map.of("VERIFICAR_CUENTA_DESTINO", ENTREGAS));
+                .containsExactlyInAnyOrderEntriesOf(java.util.Map.of(
+                        "VERIFICAR_CUENTA_DESTINO",
+                        ENTREGAS,
+                        "CAMBIAR_PROVEEDOR_DE_MENSAJERIA",
+                        "aportaya-notificaciones"));
     }
 
     @Test

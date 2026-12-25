@@ -34,7 +34,7 @@ async function abrir(o: { operacion?: () => Promise<OperacionDeProveedores>; cam
     providers: [
       provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(),
       { provide: GATEWAY, useValue: GW }, { provide: PUERTO_PROVEEDORES, useValue: puerto },
-      ...(o.habilitado === undefined ? [{ provide: CAMBIOS_DE_PROVEEDOR_HABILITADOS, useValue: true }] : []),
+      ...(o.habilitado === undefined ? [] : [{ provide: CAMBIOS_DE_PROVEEDOR_HABILITADOS, useValue: o.habilitado }]),
       { provide: Sesion, useValue: { permisos: signal(o.permisos ?? ['ADMIN_PLATAFORMA']) } },
     ],
   })
@@ -130,7 +130,7 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     http.expectNone(`${GW}/sesiones/desafios`)
   })
 
-  it('límite: mientras identidad no firme el acto, tal como sale a producción, no se ofrece nada que vaya a fallar y se explica', async () => {
+  it('límite: con el interruptor apagado no se ofrece nada que vaya a fallar y se explica', async () => {
     const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], habilitado: false })
     expect(raiz.querySelector('ap-panel-de-cambios button')).toBeNull()
     boton(raiz, 'Ver la ficha de SMS local').click()
