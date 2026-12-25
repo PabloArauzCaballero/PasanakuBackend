@@ -103,10 +103,8 @@ public class ExpedienteRepositorio {
                 .set(DSL.field("afecto_a_la_entrega", Boolean.class), afectoALaEntrega)
                 .set(DSL.field("detectado_en", OffsetDateTime.class), ahora)
                 .set(DSL.field("reportado_por", UUID.class), reportadoPor)
-                // La notificacion y su plazo entran AL ABRIR: la tabla es append-only y
-                // despues no se pueden escribir. Declarar el incumplimiento y
-                // comunicarselo a la persona es un solo acto — enterarse despues de que
-                // el plazo empezo a correr es no tener plazo. Ver H-1 del informe.
+                // La notificacion y su plazo entran AL ABRIR: la tabla es append-only. Declarar y comunicarselo a la
+                // persona es un solo acto; enterarse con el plazo corriendo es no tener plazo. Ver H-1 del informe.
                 .set(DSL.field("notificado_en", OffsetDateTime.class), notificadoEn)
                 .set(DSL.field("fecha_limite_subsanacion", OffsetDateTime.class), fechaLimiteSubsanacion)
                 .set(DSL.field("version", Integer.class), 0)
@@ -231,11 +229,13 @@ public class ExpedienteRepositorio {
                 == 1;
     }
 
-    /** Cuantos expedientes previos tiene el usuario: define la reincidencia. */
+    /** Cuantos expedientes previos tiene el usuario, sin los anulados por error nuestro: define la reincidencia. */
     public int expedientesPreviosDe(DSLContext dsl, UUID usuarioId) {
+        String propios =
+                "usuario_id = ? AND id NOT IN (SELECT registro_id FROM garantia.historial_estado_incumplimiento"
+                        + " WHERE estado_nuevo = 'ANULADO_POR_ERROR')";
         return dsl.fetchCount(
-                DSL.table(DSL.name("garantia", "registro_incumplimiento")),
-                DSL.field("usuario_id", UUID.class).eq(usuarioId));
+                DSL.table(DSL.name("garantia", "registro_incumplimiento")), DSL.condition(propios, usuarioId));
     }
 
     List<org.jooq.Field<?>> campos() {

@@ -131,15 +131,21 @@ public class RecaudoDiarioRepositorio {
                         f.get("aportado", BigDecimal.class)));
     }
 
-    /** La obligacion tal como la afirma aportes para declarar un incumplimiento (dec9 lote5, H3.S1.M1). */
+    /**
+     * La obligacion tal como la afirma aportes para declarar un incumplimiento (dec9 lote5, H3.S1.M1). Los dias de mora se
+     * cuentan a {@code hoy}: solo tiene dias la que esta en mora y con saldo.
+     */
     public java.util.Optional<bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion.Obligacion>
-            obligacionParaDeclaracion(DSLContext dsl, java.util.UUID obligacionId) {
+            obligacionParaDeclaracion(DSLContext dsl, java.util.UUID obligacionId, java.time.LocalDate hoy) {
         return dsl
                 .fetch(
                         """
-                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, dias_mora, estado
+                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, estado,
+                       CASE WHEN estado IN ('EN_MORA', 'VENCIDO') AND saldo_pendiente > 0
+                            THEN GREATEST(CAST(? AS date) - fecha_fin_gracia, 0) ELSE 0 END AS dias
                   FROM aportes.obligacion_aporte WHERE id = ?
                 """,
+                        hoy,
                         obligacionId)
                 .stream()
                 .findFirst()
@@ -151,7 +157,7 @@ public class RecaudoDiarioRepositorio {
                         f.get("participante_id", java.util.UUID.class),
                         f.get("saldo_pendiente", BigDecimal.class),
                         f.get("moneda", String.class).trim(),
-                        f.get("dias_mora", Integer.class),
+                        f.get("dias", Integer.class),
                         f.get("estado", String.class)));
     }
 }

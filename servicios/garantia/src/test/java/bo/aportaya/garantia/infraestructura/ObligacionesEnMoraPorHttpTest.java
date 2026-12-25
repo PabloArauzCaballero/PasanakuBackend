@@ -133,6 +133,19 @@ class ObligacionesEnMoraPorHttpTest {
                 .isFalse();
         apagar();
 
+        // En mora, con saldo y cero dias: se contradice. Leerlo como «ya no esta en mora» callaria el expediente.
+        var contradice = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
+        contradice.put("diasMora", 0);
+        Resultado r =
+                contra(200, JSON.writeValueAsString(contradice), 0, SERVICIO).de(id);
+        assertThat(r.lectura().isPresent()).isFalse();
+        assertThat(r.inexistente()).isFalse();
+        apagar();
+        contradice.put("estado", "REPROGRAMADO");
+        r = contra(200, JSON.writeValueAsString(contradice), 0, SERVICIO).de(id);
+        assertThat(r.lectura().get().diasMora()).isZero();
+        apagar();
+
         var negativo = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
         negativo.put("saldoPendiente", "-1.00");
         assertThat(contra(200, JSON.writeValueAsString(negativo), 0, SERVICIO)

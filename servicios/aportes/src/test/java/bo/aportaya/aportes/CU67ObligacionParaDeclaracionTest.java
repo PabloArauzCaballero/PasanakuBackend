@@ -8,6 +8,7 @@ import bo.aportaya.aportes.infraestructura.RecaudoDiarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -17,7 +18,8 @@ import org.junit.jupiter.api.Test;
 /**
  * dec9 lote5 (H3.S1.M1) · el saldo y los dias de mora de una obligacion, como los afirma aportes, contra PostgreSQL real y
  * con la identidad {@code SERVICIO_GARANTIA}: lo que lee garantia para declarar un incumplimiento sin que el cliente
- * afirme esos numeros. Datos sinteticos. Correcto (saldo generado y dias guardados), limite (obligacion inexistente es
+ * afirme esos numeros. Datos sinteticos. Correcto (saldo generado y dias
+ * contados desde el fin de la gracia), limite (obligacion inexistente es
  * vacio; obligacion pagada tiene saldo cero) e invalido (otra identidad de servicio).
  */
 class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
@@ -28,7 +30,8 @@ class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
     }
 
     private static ConsultarObligacionParaDeclaracion consulta() {
-        return new ConsultarObligacionParaDeclaracion(new Datos(dsl), new RecaudoDiarioRepositorio());
+        return new ConsultarObligacionParaDeclaracion(
+                new Datos(dsl), new RecaudoDiarioRepositorio(), Reloj.delSistema());
     }
 
     private static ContextoSesion como(String rol) {
@@ -38,11 +41,11 @@ class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "cuadre (correcto) · el saldo es esperado + recargo - pagado - condonado - cubierto y los dias son los guardados")
+            "cuadre (correcto) · el saldo es esperado + recargo - pagado - condonado - cubierto y los dias corren desde el fin de la gracia")
     void saldoYDias() {
         var o = fixtura.obligacion(fixtura.usuario(), "1000.00", -5);
         dslFixtura.execute(
-                "UPDATE aportes.obligacion_aporte SET monto_pagado = 250.00, monto_recargo = 40.00, dias_mora = 7, estado = 'EN_MORA' WHERE id = ?",
+                "UPDATE aportes.obligacion_aporte SET monto_pagado = 250.00, monto_recargo = 40.00, estado = 'EN_MORA' WHERE id = ?",
                 o.id());
 
         var salida = transaccion.execute(t -> consulta().de(o.id(), como("SERVICIO_GARANTIA")));
@@ -50,7 +53,7 @@ class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
         assertThat(salida).isPresent();
         assertThat(salida.get().saldoPendiente()).isEqualByComparingTo("790.00");
         assertThat(salida.get().moneda()).isEqualTo("BOB");
-        assertThat(salida.get().diasMora()).isEqualTo(7);
+        assertThat(salida.get().diasMora()).isEqualTo(5);
         assertThat(salida.get().grupoId()).isEqualTo(o.grupoId());
         assertThat(salida.get().participanteId()).isEqualTo(o.participanteId());
     }
