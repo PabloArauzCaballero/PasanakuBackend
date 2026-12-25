@@ -102,6 +102,39 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
 
     @Test
     @DisplayName(
+            "rechaza mostrar documentos, cuentas, telefonos o correos: se tapan al leer y la fila guardada no cambia")
+    void taparAlLeerSinTocarLaFila() {
+        UUID entidad = UUID.randomUUID();
+        String nuevo =
+                "{\"resultado\": \"DESCARTADA\", \"fundamento\": \"El CI 1234567 es de otra persona, a@b.example.test\","
+                        + " \"titular\": {\"telefono\": 71234567}, \"montoPendiente\": \"15000\"}";
+        dslFixtura.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, origen, correlation_id, valor_nuevo, motivo, fecha_hora)
+                VALUES (gen_random_uuid(), 'usuario_interno', ?, 'CAMBIO_ESTADO', 'PANEL_ADMIN', gen_random_uuid(),
+                        ?::jsonb, 'Llamo del +591 71234567', now())
+                """,
+                entidad,
+                nuevo);
+        UUID id = (UUID) dslFixtura.fetchValue("SELECT id FROM comun.bitacora_evento WHERE entidad_id = ?", entidad);
+
+        var leido = transaccion.execute(
+                t -> new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper())
+                        .buscarPorId(id, contexto(), "10.0.0.8")
+                        .orElseThrow());
+
+        assertThat(leido.getMotivo()).isEqualTo("Llamo del •••");
+        assertThat(leido.getValorNuevo().toString())
+                .contains("DESCARTADA", "El CI ••• es de otra persona, •••", "telefono=•••", "15000")
+                .doesNotContain("1234567", "b.example.test");
+        assertThat((String) dslFixtura.fetchValue(
+                        "SELECT valor_nuevo ->> 'fundamento' FROM comun.bitacora_evento WHERE id = ?", id))
+                .contains("1234567");
+    }
+
+    @Test
+    @DisplayName(
             "rechaza · D9 fila 27: listar la bitacora deja 1 fila de rastro por actor listado; sin origen no se lee")
     void listarDejaRastroPorActor() {
         UUID usuario = UUID.randomUUID();

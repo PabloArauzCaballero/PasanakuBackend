@@ -735,7 +735,7 @@
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 120",
+          "validacion": "@NotNull / Requerido; Máx: 80",
           "descripcion": "Campo nombre de la operación"
         },
         {
@@ -749,29 +749,29 @@
           "nombre": "urlBase",
           "tipo": "string (uri)",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 2048",
+          "validacion": "@NotNull / Requerido; Máx: 200",
           "descripcion": "Campo urlBase de la operación"
         },
         {
           "nombre": "referenciaCredenciales",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 255",
+          "validacion": "@NotNull / Requerido; Máx: 120",
           "descripcion": "REFERENCIA al almacen de secretos (vault://...). Enviar la credencial en claro se rechaza con AP-CU99-05 antes de tocar la base."
         },
         {
           "nombre": "comisionFija",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{1,8}\\.\\d{2}$",
           "descripcion": "Campo comisionFija de la operación"
         },
         {
           "nombre": "comisionPorcentual",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{4}$",
-          "descripcion": "Campo comisionPorcentual de la operación"
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{1,2}\\.\\d{3}0?$",
+          "descripcion": "Hasta tres decimales, los que se guardan. Un cuarto distinto de cero se rechaza en vez de redondearse."
         },
         {
           "nombre": "soportaWebhook",
@@ -842,8 +842,8 @@
       "tipo": "BANCO",
       "urlBase": "Ejemplo de texto",
       "referenciaCredenciales": "Ejemplo de texto",
-      "comisionFija": "150.00",
-      "comisionPorcentual": "150.00",
+      "comisionFija": "Ejemplo de texto",
+      "comisionPorcentual": "Ejemplo de texto",
       "soportaWebhook": true,
       "soportaConsultaEstado": true,
       "prioridad": 1,
@@ -3976,7 +3976,7 @@
     "modulo": "bitacora",
     "cu": null,
     "proposito": "Consulta el registro inmutable del sistema (bitacora de auditoria)",
-    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarBitacora`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -22445,6 +22445,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22465,7 +22471,7 @@
     "modulo": "erp",
     "cu": "CU-101",
     "proposito": "CU-101 · Aprueba el presupuesto y lo deja vigente",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PRESUPUESTO.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PRESUPUESTO. Lo aprueba otra persona que quien lo creo o le agrego partidas; uno de antes, sin autor, primero se reconfirma (reconfirmarAutor). Si no, 422 AP-CU101-05.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarPresupuesto`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -22478,6 +22484,14 @@
         "tabla": "presupuesto",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `presupuesto` al invocar `aprobarPresupuesto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarPresupuesto`.",
         "principal": true,
         "auditoria": false
       },
@@ -22578,6 +22592,12 @@
         "codigo": "AP-CU101-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -22750,6 +22770,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de partidas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU101-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22893,6 +22919,1596 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarProveedores",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/proveedores",
+    "operationId": "listarProveedores",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · A quienes se les compra, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR o CONTABILIDAD_ERP_REPORTES. Busca por razon social, sin acentos ni mayusculas. No se busca por documento ni se lo devuelve entero: solo sus ultimos tres caracteres, para distinguir dos nombres iguales. Cursor (creadoEn, id) descendente.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarProveedores`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarProveedores",
+      "campos": [
+        {
+          "nombre": "buscar",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro buscar"
+        },
+        {
+          "nombre": "estados",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estados"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeProveedores",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "buscar": "1",
+      "estados": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado (busqueda de menos de dos letras, fecha, uuid o limite fuera de rango)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR ni CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-pedirAnulacionDeFactura",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/anulacion",
+    "operationId": "pedirAnulacionDeFactura",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Pide anular una factura de proveedor, con su motivo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la anula todavia: la confirma otra persona. Con pagos sin anular, 422 AP-CU210-03. El documento no se borra (R-CTB-18).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `pedirAnulacionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `pedirAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `pedirAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `pedirAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacion",
+      "campos": [
+        {
+          "nombre": "anulacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulacionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "anulacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Anulacion pedida, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverAnulacionDeFactura",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/anulacion/resolucion",
+    "operationId": "resolverAnulacionDeFactura",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Confirma o descarta la anulacion pedida",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverAnulacionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `resolverAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `resolverAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `resolverAnulacionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-pedirAnulacionDePago",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/pagos-a-proveedores/{pagoId}/anulacion",
+    "operationId": "pedirAnulacionDePago",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Pide anular un pago a proveedor, con su motivo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PAGAR. No la anula todavia: la confirma otra persona. Mientras espera, el pago sigue contando como pagado. El documento no se borra (R-CTB-18).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `pedirAnulacionDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `pedirAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `pedirAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `pedirAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacionDePago",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "caso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DINERO_VOLVIO, NUNCA_SALIO",
+          "descripcion": "DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite."
+        },
+        {
+          "nombre": "numeroDevolucion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo numeroDevolucion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacion",
+      "campos": [
+        {
+          "nombre": "anulacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulacionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "caso": "DINERO_VOLVIO",
+      "numeroDevolucion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "anulacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Anulacion pedida, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverAnulacionDePago",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/pagos-a-proveedores/{pagoId}/anulacion/resolucion",
+    "operationId": "resolverAnulacionDePago",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Confirma o descarta la anulacion pedida",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PAGAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverAnulacionDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `resolverAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverAnulacionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-pedirAnulacionDeCuentaPorCobrar",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/cuentas-por-cobrar/{cuentaPorCobrarId}/anulacion",
+    "operationId": "pedirAnulacionDeCuentaPorCobrar",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Pide anular una cuenta por cobrar mal abierta, con su motivo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros, 422 AP-CU210-03. El documento no se borra (R-CTB-18).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `pedirAnulacionDeCuentaPorCobrar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "cuenta_por_cobrar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_por_cobrar` al invocar `pedirAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "cobro_cuenta_por_cobrar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cobro_cuenta_por_cobrar` al invocar `pedirAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `pedirAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacion",
+      "campos": [
+        {
+          "nombre": "anulacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulacionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "anulacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Anulacion pedida, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverAnulacionDeCuentaPorCobrar",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/cuentas-por-cobrar/{cuentaPorCobrarId}/anulacion/resolucion",
+    "operationId": "resolverAnulacionDeCuentaPorCobrar",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Confirma o descarta la anulacion pedida",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverAnulacionDeCuentaPorCobrar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "cuenta_por_cobrar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_por_cobrar` al invocar `resolverAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "cobro_cuenta_por_cobrar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cobro_cuenta_por_cobrar` al invocar `resolverAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDeCuentaPorCobrar`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarAnulacionesPendientes",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/anulaciones-pendientes",
+    "operationId": "listarAnulacionesPendientes",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Las anulaciones que esperan a otra persona, de la mas vieja a la mas nueva",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_COBRAR o CONTABILIDAD_ERP_REPORTES. Cursor (solicitadaEn, anulacionId); a medias, 422 AP-CU210-09.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarAnulacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAnulaciones",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayMas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarDocumentosSinAutor",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/documentos-sin-autor",
+    "operationId": "listarDocumentosSinAutor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Proveedores, ordenes y facturas de antes que no dicen quien los cargo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR o CONTABILIDAD_ERP_REPORTES. Mientras esten en esta lista, sus facturas no se aprueban ni se pagan (R-CTB-15). Cursor (documentoTipo, documentoId).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarDocumentosSinAutor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarDocumentosSinAutor",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeDocumentosSinAutor",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayMas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-reconfirmarAutor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion",
+    "operationId": "reconfirmarAutor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Una persona revisa el documento y responde por el",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Quien reconfirma es el sujeto del token y queda como autor: ya no puede aprobar ni pagar con ese documento. 422 AP-CU102-07 si ya tiene autor, no existe o esa persona ya lo aprobo o lo pago.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `reconfirmarAutor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `reconfirmarAutor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReconfirmacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Que se reviso para responder por el documento."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Reconfirmado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22926,6 +24542,22 @@
         "tabla": "orden_compra",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `orden_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anulacion_de_documento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -23070,6 +24702,22 @@
       },
       {
         "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `crearOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `crearOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -23199,6 +24847,24 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23232,6 +24898,22 @@
         "tabla": "orden_compra",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `orden_compra` al invocar `aprobarOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -23333,6 +25015,24 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23374,6 +25074,14 @@
         "tabla": "pago_a_proveedor",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `pago_a_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -23500,7 +25208,7 @@
     "modulo": "erp",
     "cu": "CU-103",
     "proposito": "CU-103 · Registra la factura del proveedor",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La aprobacion es un dato del alta: `factura_proveedor` es append-only y no admite aprobarse despues. El aprobador es el sujeto autenticado (token), no un dato del cuerpo: si el cuerpo trae `aprobadaPor`, se rechaza con 400.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La factura nace REGISTRADA y la aprueba despues otra persona (aprobarFacturaDeProveedor, R-CTB-15). Por ahora, solo en BOB. Si el mes de la emision ya cerro, conserva su fecha y cuenta en el primer mes abierto; si no hay ninguno, 422 AP-CU103-12.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `registrarFacturaDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23521,6 +25229,14 @@
         "tabla": "pago_a_proveedor",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `registrarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `registrarFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -23604,7 +25320,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Si quien registra tambien aprueba la factura, en el alta (la tabla es append-only: no hay aprobacion posterior). El aprobador es siempre el sujeto autenticado (token): el cuerpo NO lleva `aprobadaPor` y, si lo trae, se rechaza con 400. Quien aprueba no puede autorizar su pago (R-CTB-05)."
+          "descripcion": "EN DESUSO. Ya no se admite: quien carga una factura no la aprueba (R-CTB-15). Con `true` responde 422 AP-CU103-08. Se conserva para no romper a quien manda `false`."
         }
       ]
     },
@@ -23691,7 +25407,7 @@
       {
         "codigo": "AP-CU103-01",
         "http": null,
-        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23722,6 +25438,427 @@
         "codigo": "AP-CU103-06",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-aprobarFacturaDeProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/aprobacion",
+    "operationId": "aprobarFacturaDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-103",
+    "proposito": "CU-103 · Aprueba una factura que cargo otra persona",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Quien aprueba es el sujeto autenticado (token). No puede ser quien cargo la factura, pidio su orden ni dio de alta al proveedor (R-CTB-15): 422 AP-CU103-08. Una factura se aprueba una sola vez.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarFacturaDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarFacturaDeProveedor",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaFactura",
+      "campos": [
+        {
+          "nombre": "facturaProveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo facturaProveedorId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: REGISTRADA, APROBADA, PAGADA_PARCIAL, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "montoPagado",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "saldoPendiente",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "asientoContableId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo escribe nucleo-financiero (invariante 12). Viaja nulo hasta que responde el evento."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "REGISTRADA",
+      "monto": "150.00",
+      "montoPagado": "150.00",
+      "saldoPendiente": "150.00",
+      "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Factura aprobada, lista para pagarse",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-01",
+        "http": null,
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-02",
+        "http": null,
+        "condicion": "MISMO_APROBADOR_Y_PAGADOR · R-CTB-05: cuatro ojos sobre el egreso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-03",
+        "http": null,
+        "condicion": "FACTURA_DUPLICADA · ese proveedor ya tiene ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-04",
+        "http": null,
+        "condicion": "MONTO_PAGO_MAYOR_AL_SALDO · el pago excede el saldo pendiente",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-05",
+        "http": null,
+        "condicion": "CLAVE_DE_IDEMPOTENCIA_REUTILIZADA · R-CTB-11: esa clave ya es de otro pago de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-06",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarPagosDeFactura",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/pagos",
+    "operationId": "listarPagosDeFactura",
+    "modulo": "erp",
+    "cu": "CU-103",
+    "proposito": "CU-103 · Los pagos de una factura, con su anulacion si la tienen",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarPagosDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago_a_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPagosDeFactura",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagosDeFactura",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los pagos, del mas reciente al mas antiguo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU103-01",
+        "http": null,
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-02",
+        "http": null,
+        "condicion": "MISMO_APROBADOR_Y_PAGADOR · R-CTB-05: cuatro ojos sobre el egreso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-03",
+        "http": null,
+        "condicion": "FACTURA_DUPLICADA · ese proveedor ya tiene ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-04",
+        "http": null,
+        "condicion": "MONTO_PAGO_MAYOR_AL_SALDO · el pago excede el saldo pendiente",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-05",
+        "http": null,
+        "condicion": "CLAVE_DE_IDEMPOTENCIA_REUTILIZADA · R-CTB-11: esa clave ya es de otro pago de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-06",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23769,6 +25906,14 @@
       },
       {
         "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `pagarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -23798,7 +25943,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: TRANSFERENCIA, CHEQUE, EFECTIVO",
-          "descripcion": "Las tres formas que admite `pago_a_proveedor` (ck_pago_a_proveedor_forma_pago, docs/entidades/13_contabilidad_erp.puml). QR no esta: no hay decision que lo admita, y el cobro por QR es de `cuenta_por_cobrar`, no del pago a proveedor."
+          "descripcion": "EFECTIVO ya no se admite: 422 AP-CU103-09. Las tres formas que admite `pago_a_proveedor` (ck_pago_a_proveedor_forma_pago, docs/entidades/13_contabilidad_erp.puml). QR no esta: no hay decision que lo admita, y el cobro por QR es de `cuenta_por_cobrar`, no del pago a proveedor."
+        },
+        {
+          "nombre": "numeroComprobante",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "El numero de la transferencia o del cheque. Obligatorio y sin repetir (R-CTB-16): si falta o ya respalda otro pago, 422 AP-CU103-09."
         }
       ]
     },
@@ -23852,7 +26004,8 @@
     "payloadEjemplo": {
       "monto": "150.00",
       "moneda": "BOB",
-      "formaPago": "TRANSFERENCIA"
+      "formaPago": "TRANSFERENCIA",
+      "numeroComprobante": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -23878,7 +26031,7 @@
       {
         "codigo": "AP-CU103-01",
         "http": null,
-        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23909,6 +26062,42 @@
         "codigo": "AP-CU103-06",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24865,7 +27054,7 @@
     "modulo": "erp",
     "cu": "CU-106",
     "proposito": "CU-106 · Genera el balance o el estado de resultados del mes",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_ESTADOS_GENERAR; descargar uno ya generado exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `generarEstadoFinanciero`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -25000,6 +27189,12 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -25009,6 +27204,179 @@
       "paso": "generar-estado",
       "precondicion": "Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.",
       "exito": "descargar-estado"
+    }
+  },
+  {
+    "id": "erp-listarEstadosFinancieros",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/estados-financieros",
+    "operationId": "listarEstadosFinancieros",
+    "modulo": "erp",
+    "cu": "CU-106",
+    "proposito": "CU-106 · Los estados financieros ya generados, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES. Sin importes: el contenido se descarga con descargarEstadoFinanciero. Cada uno que se devuelve deja su rastro de lectura en la bitacora. Cursor (generadoEn, id) descendente.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarEstadosFinancieros`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEstadosFinancieros",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEstadosFinancieros",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si todavia no se genero ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado (fecha, uuid o limite fuera de rango)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-01",
+        "http": null,
+        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-02",
+        "http": null,
+        "condicion": "CUENTA_PLANTILLA_INVALIDA · la plantilla apunta a una sumarizadora",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-03",
+        "http": null,
+        "condicion": "ESTADO_FINANCIERO_INEXISTENTE · AP-CU106-04 INTEGRIDAD_DEL_DOCUMENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-04",
+        "http": null,
+        "condicion": "INTEGRIDAD_DEL_DOCUMENTO · lo guardado ya no da el hash sellado: no se entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-05",
+        "http": null,
+        "condicion": "LIBRO_NO_DISPONIBLE · nucleo-financiero no entrego saldos o cuentas: no se genera (H4.S5.M1)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-06",
+        "http": null,
+        "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -25030,9 +27398,17 @@
     "tablasImpactadas": [
       {
         "esquema": "erp",
-        "tabla": "ejercicio_fiscal",
+        "tabla": "anulacion_de_documento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `anulacion_de_documento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "enlace_asiento_documento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `enlace_asiento_documento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -25122,6 +27498,14 @@
         "tabla": "linea_plantilla_asiento",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_plantilla_asiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -25227,6 +27611,12 @@
         "codigo": "AP-CU106-06",
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -36645,7 +39035,9 @@
         "nombres": "Ejemplo de texto",
         "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto"
+        "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1
       }
     ],
     "decisiones": [
@@ -37924,7 +40316,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         }
       ]
     },
@@ -38015,7 +40407,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "Parámetro busqueda"
+          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         },
         {
           "nombre": "limite",
@@ -38258,17 +40650,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -38494,17 +40886,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -38764,17 +41156,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -39309,17 +41701,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -39584,17 +41976,17 @@
         },
         {
           "nombre": "correo",
-          "tipo": "string (email)",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo correo de la operación"
+          "descripcion": "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)."
         },
         {
           "nombre": "telefono",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo telefono de la operación"
+          "descripcion": "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)."
         },
         {
           "nombre": "departamento",
@@ -39923,6 +42315,12 @@
         "codigo": "EXITO",
         "http": 201,
         "condicion": "Asignacion creada",
+        "siguiente": "FIN"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud",
         "siguiente": "FIN"
       },
       {
@@ -40837,6 +43235,8 @@
       {
         "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "tipo": "CREAR",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "vigenteHasta": "2026-10-20T14:30:00Z",
         "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "codigo": "Ejemplo de texto",
         "nombre": "Ejemplo de texto",
@@ -42910,7 +45310,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Directorio de participantes, paginado, con rastro de la busqueda (CU-134)",
-    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
+    "explicacionNegocio": "Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarParticipantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -43046,6 +45446,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -49931,7 +52337,7 @@
     "modulo": "kyc",
     "cu": null,
     "proposito": "La cola de expedientes esperando una decision humana",
-    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.",
+    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal. Sin DOCUMENTO_IDENTIDAD_VER el nombre, el telefono y el correo llegan ofuscados.",
     "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `listarVerificaciones`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49974,6 +52380,8 @@
         "nombreCompleto": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
         "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1,
         "documento": "Ejemplo de texto",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -50045,6 +52453,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cara"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -50069,7 +52484,8 @@
     },
     "payloadEjemplo": {
       "verificacionId": "ejemplo-uuid",
-      "cara": "1"
+      "cara": "1",
+      "null": "1"
     },
     "payloadRespuesta": {
       "url": "Ejemplo de texto",
@@ -50081,6 +52497,12 @@
         "http": 200,
         "condicion": "El enlace",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DOCUMENTO_IDENTIDAD_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -50140,6 +52562,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cara"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -50149,7 +52578,8 @@
     },
     "payloadEjemplo": {
       "verificacionId": "ejemplo-uuid",
-      "cara": "1"
+      "cara": "1",
+      "null": "1"
     },
     "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
@@ -50158,6 +52588,12 @@
         "http": 200,
         "condicion": "La foto",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DOCUMENTO_IDENTIDAD_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -50267,6 +52703,20 @@
           "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
         },
         {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La que declaro la persona, para compararla con el documento. Ausente si no consta."
+        },
+        {
+          "nombre": "edad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura."
+        },
+        {
           "nombre": "documento",
           "tipo": "string",
           "requerido": false,
@@ -50334,6 +52784,8 @@
       "nombreCompleto": "Ejemplo de texto",
       "telefono": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "edad": 1,
       "documento": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -58822,7 +61274,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Fuerza la consulta al banco de una orden de recarga (tesoreria)",
-    "explicacionNegocio": "[CONTRATO] Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
+    "explicacionNegocio": "[CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRecarga`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63721,8 +66173,8 @@
     "operationId": "conciliarCustodia",
     "modulo": "nucleo-financiero",
     "cu": "CU-50",
-    "proposito": "Tesoreria concilia la custodia de un dia contra el dinero electronico emitido",
-    "explicacionNegocio": "El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO, GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo manda. Tesoreria informa el saldo segun el extracto bancario y el transito. Exige el rol TESORERIA (mismo patron que acreditarRecarga). Reintentar con los mismos saldos devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.",
+    "proposito": "Contabilidad concilia la custodia de un dia contra el dinero electronico emitido",
+    "explicacionNegocio": "El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO, GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo manda. Contabilidad informa el saldo segun el extracto bancario y el transito. Exige el permiso CUSTODIA_CONCILIAR, incompatible con acreditar recargas, pagar y desembolsar (R-SEG-21). Reintentar con los mismos saldos devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `conciliarCustodia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63879,7 +66331,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol TESORERIA",
+        "condicion": "Sin el permiso CUSTODIA_CONCILIAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64044,7 +66496,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-50",
     "proposito": "Cerrar un dia operativo con el recaudo que informa aportes",
-    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el permiso CIERRE_DIARIO_EJECUTAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `ejecutarCierreDiario`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -64161,7 +66613,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin el permiso CIERRE_DIARIO_EJECUTAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64201,7 +66653,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Los asientos del mayor con sus lineas, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.",
+    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarAsientos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -64322,7 +66774,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64519,7 +66971,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -4,7 +4,7 @@ tags:
   - modulo/10-billetera-custodia-y-dinero-electronico
 codigo: CU-50
 criticidad: alta
-actores: [Sistema, Tesorería]
+actores: [Sistema, Contabilidad]
 normas: [Respaldo de fondos de clientes, ASFI riesgo operativo]
 ---
 
@@ -17,7 +17,7 @@ normas: [Respaldo de fondos de clientes, ASFI riesgo operativo]
 ## Actores y disparador
 
 - **Actor principal:** proceso programado diario.
-- **Actor secundario:** tesorería, que resuelve diferencias.
+- **Actor secundario:** contabilidad, que concilia y resuelve diferencias. Quien concilia no acredita recargas, no paga ni desembolsa (ADR-095).
 - **Disparador:** cierre del día operativo.
 
 ## Precondiciones
@@ -88,11 +88,11 @@ export const ErroresCU50 = {
 | `SIN_EXTRACTO_BANCARIO` | No se cargó el movimiento de custodia |
 | `CONCILIACION_DUPLICADA` | Ya existe para esa cuenta y fecha (R-BIL-11), con otros saldos o de otro operador |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió `antesDe` sin `antesDeId`, o al revés |
-| `MONEDA_DISTINTA_DE_LA_CUSTODIA` | Tesorería informa saldos en otra moneda que la de la cuenta de custodia |
+| `MONEDA_DISTINTA_DE_LA_CUSTODIA` | Contabilidad informa saldos en otra moneda que la de la cuenta de custodia |
 | `CUSTODIA_INEXISTENTE` | La cuenta de custodia informada no existe |
 
 **Conciliación y listado desde el backoffice (carril A · H8).** `POST /custodia/conciliaciones`
-(`conciliarCustodia`, rol `TESORERIA`, `Idempotency-Key`) recibe el saldo del extracto bancario y el
+(`conciliarCustodia`, permiso `CUSTODIA_CONCILIAR`, `Idempotency-Key`) recibe el saldo del extracto bancario y el
 tránsito; el **saldo de dinero electrónico lo calcula el servidor** en la misma transacción (suma de
 `saldo_total` de las billeteras USUARIO, GRUPO y FONDO_GARANTIA en la moneda de la custodia), nunca lo
 manda el cliente. Repetir con los mismos saldos y el mismo operador devuelve la conciliación ya
@@ -153,7 +153,7 @@ Y una recarga del mismo usuario sí se acepta
 
 # Conciliación y listado desde el backoffice (carril A)
 Dada una custodia en BOB con cierres del día
-Cuando Tesorería concilia desde el backoffice con el saldo del extracto y el tránsito
+Cuando Contabilidad concilia desde el backoffice con el saldo del extracto y el tránsito
 Entonces el saldo de dinero electrónico registrado es el que calcula el servidor, no uno enviado por el cliente
 
 Dadas dos conciliaciones en días distintos

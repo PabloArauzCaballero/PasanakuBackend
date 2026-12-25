@@ -1082,7 +1082,7 @@ entity "rol" as rol {
 entity "solicitud_cambio_rol" as solcamrol {
   * id : UUID <<PK>>
   --
-  tipo : VARCHAR(10) <<CK: CREAR|EDITAR|RETIRAR>>
+  tipo : VARCHAR(10) <<CK: CREAR|EDITAR|RETIRAR|ASIGNAR>>
   # rol_id : UUID <<NULL, FK, IDX>>
   propuesta : JSONB
   motivo : VARCHAR(160)

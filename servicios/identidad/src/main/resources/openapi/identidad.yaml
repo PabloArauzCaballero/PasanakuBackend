@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.20.0   # 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.26.0   # 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-15..17) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -166,6 +166,8 @@ paths:
           #            la pausa de altas. Parametro `aportaya.piloto.max-personas`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU01-06 CLAVE_RECHAZADA: corta, o derivada del telefono o del documento
           # AP-CU01-07 DOCUMENTO_VENCIDO: la fecha de vencimiento ya paso
+          # AP-CU01-15 FECHA_DE_NACIMIENTO_INVALIDA · AP-CU01-16 MENOR_DE_EDAD (`detalle.edadMinima`) · AP-CU01-17
+          #            NOMBRE_INVALIDO. Los tres traen `detalle.campo` y salen antes de mirar ninguna cuenta.
           # AP-CU01-12 VERIFICACION_YA_INICIADA (solo en POST /usuarios/{id}/verificacion)
           # (F1.L4.M13: el detalle.campo de AP-CU01-03 ya no se emite en el alta; era el oraculo de enumeracion.)
           # Si dos altas con el mismo dato se cruzan, la segunda rebota en el indice
@@ -1059,6 +1061,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
       responses:
         '200':
@@ -1091,6 +1094,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
@@ -1301,6 +1305,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAsignacionDeRol' }
+        '202':
+          description: >-
+            El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con
+            `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AsignacionPendienteDeAprobacion' }
         '200':
           description: Ya existia una asignacion viva igual; se devuelve sin cambios
           content:
@@ -1551,6 +1562,8 @@ paths:
   # AP-CU135-07 ROL_INEXISTENTE · AP-CU135-08 MOTIVO_REQUERIDO · AP-CU135-09 STEP_UP_REQUERIDO
   # AP-CU135-10 CON_ASIGNACIONES_VIGENTES · AP-CU135-11 SOLICITUD_INEXISTENTE · AP-CU135-12 APROBADOR_ES_EL_PROPONENTE
   # AP-CU135-13 ASIGNADO_QUEDARIA_EN_CONFLICTO · AP-CU135-14 SOLICITUD_YA_RESUELTA
+  # AP-CU135-15 SOLICITUD_DESACTUALIZADA · AP-CU135-16 YA_HAY_OTRA_SOLICITUD · AP-CU135-17 TITULAR_DEL_ROL
+  # AP-CU135-18 APROBADOR_SIN_CONFIRMAR
 
   /roles/solicitudes:
     get:
@@ -2062,7 +2075,7 @@ paths:
       description: >-
         Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de
         registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la
-        justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
+        justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
         siguiente se pide con el cursor de la ultima fila.
       requestBody:
         required: true
@@ -2077,6 +2090,7 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeParticipantes' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '429': { description: Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
@@ -2555,6 +2569,8 @@ components:
         apellidos: { type: string }
         telefono:  { type: string }
         correo:    { type: string }
+        fechaNacimiento: { type: string, format: date, description: 'Para compararla con el documento.' }
+        edad:            { type: integer, description: 'Anos cumplidos hoy en La Paz. Negativa si la fecha es futura.' }
     CorreoAComprobar:
       type: object
       additionalProperties: false
@@ -3305,8 +3321,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }
@@ -3343,8 +3359,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }
@@ -3505,6 +3521,14 @@ components:
           description: true = rol GLOBAL y el destinatario sin TOTP confirmado (SIN_MFA_CONFIGURADO, AP-CU08-05)
         yaExistia: { type: boolean }
 
+    AsignacionPendienteDeAprobacion:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, rolCodigo]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+
     EntradaRevocacionDeRol:
       type: object
       additionalProperties: false
@@ -3644,7 +3668,9 @@ components:
       required: [id, tipo, codigo, nombre, permisos, motivo, propuestaPor, propuestaEn]
       properties:
         id: { type: string, format: uuid }
-        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR] }
+        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR, ASIGNAR] }
+        usuarioId: { type: string, format: uuid, nullable: true, description: En ASIGNAR, quien recibiria el rol }
+        vigenteHasta: { type: string, format: date-time, nullable: true, description: En ASIGNAR, hasta cuando }
         rolId: { type: string, format: uuid, nullable: true }
         codigo: { type: string }
         nombre: { type: string }

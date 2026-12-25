@@ -200,7 +200,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
      * perder justo lo que la norma pide conservar.
      */
     @Override
-    @Permiso("RESPONSABLE_RIESGOS")
+    @Permiso("RIESGO_OPERATIVO_REGISTRAR")
     public ResponseEntity<SalidaRiesgoOperativo> registrarRiesgoOperativo(
             UUID idempotencyKey, EntradaRiesgoOperativo cuerpo) {
 

@@ -70,7 +70,7 @@ normas: [ASFI Res. 540/2025, UIF EBR, ASFI Consumidor Financiero]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 4 | El documento está vencido (`documento_identidad.fecha_expiracion` anterior a hoy en La Paz) | No se abre cuenta: `AP-CU01-07`. La persona escribe el vencimiento en el alta; el servidor lo compara con su propio reloj |
-| 4b | Revisión manual del expediente (sin proveedor de KYC contratado) | Una persona del portal de riesgo mira las cinco capturas y decide: `verificacion_kyc.estado` pasa a `APROBADA` o `RECHAZADA` con `revisada_por` y, si rechaza, `motivo_rechazo`. **El servidor** no aprueba un expediente ya resuelto (`AP-CU01-08`), sin las cinco fotos (`AP-CU01-09`), sin vencimiento del documento (`AP-CU01-10`) ni con el documento vencido (`AP-CU01-11`); rechazar sí se puede, con motivo. La fila se bloquea (`FOR UPDATE`) para que dos revisores no decidan el mismo expediente |
+| 4b | Revisión manual del expediente (sin proveedor de KYC contratado) | Una persona del portal de riesgo mira las cinco capturas y decide: `verificacion_kyc.estado` pasa a `APROBADA` o `RECHAZADA` con `revisada_por` y, si rechaza, `motivo_rechazo`. **El servidor** no aprueba un expediente ya resuelto (`AP-CU01-08`), sin las cinco fotos (`AP-CU01-09`), sin vencimiento del documento (`AP-CU01-10`) ni con el documento vencido (`AP-CU01-11`); rechazar sí se puede, con motivo. La fila se bloquea (`FOR UPDATE`) para que dos revisores no decidan el mismo expediente. Abrir una foto pide `DOCUMENTO_IDENTIDAD_VER` (solo Cumplimiento) y un motivo de lista cerrada, que queda en [[registro_acceso_datos]]; «revisión del alta» no vale sobre un expediente ya resuelto (`AP-CU01-14`, en `kyc.yaml`). Sin ese permiso la cola llega con el titular ofuscado |
 | 4a | El proveedor de KYC rechaza el documento | `verificacion_kyc.estado='RECHAZADA'`; la cuenta no se crea; el usuario puede reintentar con límite de intentos ([[intento_validacion_token]]) |
 | 5a | Coincidencia en lista restrictiva confirmada | No se abre cuenta. Se abre [[caso_investigacion_lft]] con `origen='REVISION_PERIODICA'` y se evalúa reporte |
 | 6a | El usuario declara ser PEP | La apertura exige debida diligencia reforzada y aprobación de nivel superior antes de activar la cuenta |
@@ -121,6 +121,11 @@ export const ErroresCU01 = {
   VERIFICACION_YA_INICIADA: 'AP-CU01-12',
   // H4.S3.M4 · el alta cruza identidad y kyc: si el otro no responde, 422 controlado y no un 500
   DEPENDIENTE_NO_DISPONIBLE: 'AP-CU01-13',
+  LIMITE_DEL_PILOTO_DE_PERSONAS: 'AP-CU01-14',
+  // Antes de mirar ninguna cuenta; los tres traen `detalle.campo` (R-SEG-31)
+  FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-15',
+  MENOR_DE_EDAD: 'AP-CU01-16',
+  NOMBRE_INVALIDO: 'AP-CU01-17',
 } as const
 ```
 
@@ -139,6 +144,10 @@ export const ErroresCU01 = {
 | `DOCUMENTO_VENCIDO_AL_APROBAR` | Se intentó aprobar con el documento vencido a la fecha de la decisión |
 | `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
 | `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
+| `LIMITE_DEL_PILOTO_DE_PERSONAS` | Ya no quedan plazas del piloto, o las altas están en pausa |
+| `FECHA_DE_NACIMIENTO_INVALIDA` | La fecha falta, es futura o de hace más de 120 años |
+| `MENOR_DE_EDAD` | No tiene los años que pide `aportaya.identidad.edad-minima` (18, y nunca menos) |
+| `NOMBRE_INVALIDO` | Nombre o apellido vacío, o sin ninguna letra |
 
 ## Contrato · `openapi/kyc.yaml`
 

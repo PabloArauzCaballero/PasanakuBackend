@@ -5,6 +5,9 @@ import static bo.aportaya.identidad.generado.Tables.PERMISO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.ROL_PERMISO;
 
+import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
+import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.HashMap;
@@ -126,10 +129,24 @@ public class RolesPersonalizadosRepositorio {
                 == 1;
     }
 
+    /** El conflicto que solo ve la base (a alguien le acaban de dar el rol) sale como el que ve el servicio. */
     public void agregarPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         if (codigos.isEmpty()) {
             return;
         }
+        try {
+            escribirPermisos(dsl, rolId, codigos);
+        } catch (RuntimeException rechazo) {
+            if (SegregacionDeFunciones.laFrenoLaBase(rechazo)) {
+                throw new ErrorDeNegocio(
+                        ReglasDeRolPersonalizado.ASIGNADO_QUEDARIA_EN_CONFLICTO,
+                        "Alguien que ya tiene este rol reuniria funciones incompatibles.");
+            }
+            throw rechazo;
+        }
+    }
+
+    private static void escribirPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         dsl.insertInto(ROL_PERMISO, ROL_PERMISO.ROL_ID, ROL_PERMISO.PERMISO_ID)
                 .select(dsl.select(DSL.val(rolId), PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos)))
                 // D3: volver a dar un permiso que se habia quitado REABRE su vigencia (la fila nunca se borro).
@@ -185,6 +202,44 @@ public class RolesPersonalizadosRepositorio {
                 .returning(S_ID)
                 .fetchOne()
                 .get(S_ID);
+    }
+
+    /**
+     * Si todos los accesos de riesgo alto vigentes de una persona se los dio {@code otorgante} por si solo. Un acceso que
+     * paso por una solicitud aprobada lo confirmo otra persona: con uno asi alcanza.
+     */
+    public boolean debeSuAccesoSoloA(DSLContext dsl, UUID persona, UUID otorgante, OffsetDateTime ahora) {
+        return dsl.fetchSingle(
+                        """
+                        SELECT count(*) > 0 AND bool_and(a.otorgada_por = ? AND NOT EXISTS (
+                                 SELECT 1 FROM identidad.solicitud_cambio_rol s
+                                  WHERE s.tipo = 'ASIGNAR' AND s.estado = 'APROBADA' AND s.rol_id = a.rol_id
+                                    AND s.propuesta ->> 'usuarioId' = a.usuario_id::text))
+                          FROM identidad.asignacion_rol a
+                         WHERE a.usuario_id = ? AND a.revocada_en IS NULL
+                           AND (a.vigente_hasta IS NULL OR a.vigente_hasta > ?::timestamptz)
+                           AND EXISTS (SELECT 1 FROM identidad.rol_permiso rp
+                                         JOIN identidad.permiso p ON p.id = rp.permiso_id
+                                        WHERE rp.rol_id = a.rol_id AND p.nivel_riesgo IN ('ALTO', 'CRITICO')
+                                          AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > ?::timestamptz))
+                        """,
+                        otorgante,
+                        persona,
+                        ahora,
+                        ahora)
+                .get(0, Boolean.class);
+    }
+
+    /** La solicitud que ya espera por el mismo rol para la misma persona. */
+    public Optional<UUID> asignacionPendiente(DSLContext dsl, UUID rolId, UUID usuarioId) {
+        return dsl.select(S_ID)
+                .from(SOLICITUD)
+                .where(S_TIPO.eq("ASIGNAR"))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .and(S_ROL.eq(rolId))
+                .and(DSL.condition("propuesta ->> 'usuarioId' = ?", usuarioId.toString()))
+                .limit(1)
+                .fetchOptional(S_ID);
     }
 
     public Optional<FilaDeSolicitud> solicitud(DSLContext dsl, UUID id) {

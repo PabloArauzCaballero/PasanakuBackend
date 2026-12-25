@@ -41,10 +41,15 @@ class CU103ListadoTest extends EscenarioDeFactura {
     @DisplayName("Dada una factura aprobada y pagada en parte · Cuando Tesoreria lista las cuentas por pagar ·"
             + " Entonces la ve PAGADA_PARCIAL con lo pagado y el saldo derivados de sus pagos, y no aprobada por ella")
     void pagadaEnParte() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("1000.00", enPeriodo(2)), aprobador));
+        var factura = aprobada(factura("1000.00", enPeriodo(2)));
         transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        factura.facturaId(), new BigDecimal("400.25"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        factura.facturaId(),
+                        new BigDecimal("400.25"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         var filas = listarComo(tesoreria, List.of());
@@ -63,7 +68,7 @@ class CU103ListadoTest extends EscenarioDeFactura {
     @DisplayName("Dada una factura aprobada por quien consulta · Cuando lista las cuentas por pagar · Entonces la fila"
             + " dice que la aprobo la sesion, para que no se le ofrezca pagarla")
     void aprobadaPorLaSesion() {
-        transaccion.execute(t -> facturaCU.registrar(factura("80.00", enPeriodo(3)), aprobador));
+        aprobada(factura("80.00", enPeriodo(3)));
 
         assertThat(listarComo(aprobador, List.of())).singleElement().satisfies(f -> assertThat(f.aprobadaPorLaSesion())
                 .isTrue());
@@ -76,10 +81,16 @@ class CU103ListadoTest extends EscenarioDeFactura {
             + " una o filtra por PAGADA · Entonces no se repiten y la pagada figura PAGADA con saldo cero")
     void pagadaEnteraYEmpate() {
         LocalDate dia = enPeriodo(4);
-        var pagada = transaccion.execute(t -> facturaCU.registrar(factura("10.00", dia), aprobador));
-        transaccion.execute(t -> facturaCU.registrar(factura("20.00", dia), aprobador));
+        var pagada = aprobada(factura("10.00", dia));
+        aprobada(factura("20.00", dia));
         transaccion.execute(t -> facturaCU.pagar(
-                new EntradaPago(pagada.facturaId(), new BigDecimal("10.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                new EntradaPago(
+                        pagada.facturaId(),
+                        new BigDecimal("10.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         var soloPagadas = listarComo(tesoreria, List.of("PAGADA"));

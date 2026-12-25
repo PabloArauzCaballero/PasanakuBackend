@@ -73,6 +73,23 @@ class ParticipantesWebTest {
     }
 
     @Test
+    @DisplayName("buscar: 429 con Retry-After al pasar el tope, y la busqueda frenada deja su rastro")
+    void buscarFrenada() throws Exception {
+        when(consulta.buscar(any(), anyString(), any()))
+                .thenThrow(new bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido(java.time.Duration.ofMinutes(5)));
+
+        mvc.perform(post("/identidad/participantes/busquedas")
+                        .with(Sesiones.como("SOPORTE", "PARTICIPANTES_LEER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"Ticket 1234 de cobro duplicado\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .exists("Retry-After"));
+
+        org.mockito.Mockito.verify(consulta).registrarFrenada(any(), anyString(), any());
+    }
+
+    @Test
     @DisplayName("buscar: 400 si falta la justificacion, sin llegar al caso de uso")
     void buscarSinJustificacion() throws Exception {
         mvc.perform(post("/identidad/participantes/busquedas")

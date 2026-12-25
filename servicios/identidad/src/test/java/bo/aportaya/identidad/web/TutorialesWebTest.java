@@ -154,6 +154,23 @@ class TutorialesWebTest {
     }
 
     @Test
+    @DisplayName(
+            "los cargos del personal sin datos personales (rol de sesion OPERADOR) tambien guardan su propio avance")
+    void elPersonalSinDatosPersonales() throws Exception {
+        when(progreso.guardar(any(), any())).thenReturn(fila());
+
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
+        mvc.perform(put(BASE + "/" + tutorial())
+                        .with(Sesiones.como("OPERADOR"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isOk());
+        mvc.perform(delete(BASE + "/" + tutorial()).with(Sesiones.como("OPERADOR")))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     @DisplayName("reiniciar · 204 con sesion, y el tutorial sale de la ruta")
     void reiniciaElPropio() throws Exception {
         mvc.perform(delete(BASE + "/" + tutorial()).with(Sesiones.como("PARTICIPANTE")))

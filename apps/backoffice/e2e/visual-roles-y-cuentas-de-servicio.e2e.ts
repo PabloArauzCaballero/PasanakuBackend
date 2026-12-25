@@ -22,6 +22,7 @@ const rol = (n: number, extra: Record<string, unknown> = {}) => ({
 const ROLES = [rol(1), rol(2), rol(3, { permisos: ['TABLERO_VER', 'REVERSO_AUTORIZAR'] })]
 const SOLICITUDES = [
   { id: '0b10c0e0-0000-4000-8000-00000000b001', tipo: 'CREAR', codigo: 'ROL_PENDIENTE', nombre: 'Rol pendiente de aprobación', permisos: ['REVERSO_AUTORIZAR'], motivo: 'Nuevo puesto aprobado', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-11-25T10:00:00Z' },
+  { id: '0b10c0e0-0000-4000-8000-00000000b002', tipo: 'ASIGNAR', rolId: ROLES[2]!.id, codigo: 'ROL_SINTETICO_3', nombre: 'Rol sintético 3', permisos: ['TABLERO_VER', 'REVERSO_AUTORIZAR'], motivo: 'Cobertura de licencia', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-12-25T10:00:00Z', usuarioId: '0b10c0e0-0000-4000-8000-000000000777', vigenteHasta: '2027-01-15T23:59:59-04:00' },
 ]
 const permiso = (codigo: string, riesgo: string) => ({ id: `p-${codigo}`, codigo, descripcion: 'Permiso de prueba', recurso: 'x', accion: 'y', nivelRiesgo: riesgo, exigeMotivo: false, requiereMfa: false })
 const PERMISOS_CATALOGO = [permiso('TABLERO_VER', 'BAJO'), permiso('REVERSO_AUTORIZAR', 'ALTO'), permiso('ENTREGA_AUTORIZAR', 'CRITICO')]

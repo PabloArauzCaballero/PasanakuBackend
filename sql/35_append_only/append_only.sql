@@ -38,6 +38,16 @@ CREATE TRIGGER tg_alta_grupo_append_only
   BEFORE UPDATE OR DELETE ON grupos.alta_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_anulacion_de_documento_append_only ON erp.anulacion_de_documento;
+CREATE TRIGGER tg_anulacion_de_documento_append_only
+  BEFORE UPDATE OR DELETE ON erp.anulacion_de_documento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_aprobacion_factura_proveedor_append_only ON erp.aprobacion_factura_proveedor;
+CREATE TRIGGER tg_aprobacion_factura_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON erp.aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_asiento_contable_append_only ON nucleo_financiero.asiento_contable;
 CREATE TRIGGER tg_asiento_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.asiento_contable
@@ -141,6 +151,16 @@ CREATE TRIGGER tg_discrepancia_proveedor_append_only
 DROP TRIGGER IF EXISTS tg_distribucion_interes_append_only ON inversiones.distribucion_interes;
 CREATE TRIGGER tg_distribucion_interes_append_only
   BEFORE UPDATE OR DELETE ON inversiones.distribucion_interes
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_ejecucion_presupuestaria_append_only ON erp.ejecucion_presupuestaria;
+CREATE TRIGGER tg_ejecucion_presupuestaria_append_only
+  BEFORE UPDATE OR DELETE ON erp.ejecucion_presupuestaria
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_enlace_asiento_documento_append_only ON erp.enlace_asiento_documento;
+CREATE TRIGGER tg_enlace_asiento_documento_append_only
+  BEFORE UPDATE OR DELETE ON erp.enlace_asiento_documento
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_envio_regulatorio_append_only ON cumplimiento.envio_regulatorio;
@@ -303,6 +323,11 @@ CREATE TRIGGER tg_politica_marketing_append_only
   BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_reconfirmacion_de_autor_append_only ON erp.reconfirmacion_de_autor;
+CREATE TRIGGER tg_reconfirmacion_de_autor_append_only
+  BEFORE UPDATE OR DELETE ON erp.reconfirmacion_de_autor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;
 CREATE TRIGGER tg_reembolso_append_only
   BEFORE UPDATE OR DELETE ON aportes.reembolso
@@ -326,6 +351,11 @@ CREATE TRIGGER tg_registro_operacion_relevante_append_only
 DROP TRIGGER IF EXISTS tg_registro_sellado_append_only ON transparencia.registro_sellado;
 CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_resolucion_de_anulacion_append_only ON erp.resolucion_de_anulacion;
+CREATE TRIGGER tg_resolucion_de_anulacion_append_only
+  BEFORE UPDATE OR DELETE ON erp.resolucion_de_anulacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;

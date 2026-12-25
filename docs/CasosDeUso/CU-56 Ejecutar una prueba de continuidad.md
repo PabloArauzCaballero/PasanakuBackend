@@ -86,7 +86,7 @@ export const ErroresCU56 = {
 alternativa) pagina por cursor de la más reciente a la más antigua y devuelve tipo, RTO y RPO obtenidos y resultado; sin hallazgos ni evidencia.
 
 **Registro desde el backoffice (carril A · H9).** `POST /cumplimiento/continuidad/pruebas`
-(`registrarPruebaDeContinuidad`, rol `RESPONSABLE_RIESGOS`, `Idempotency-Key`). `ejecutadaPor` es el dato
+(`registrarPruebaDeContinuidad`, `RIESGO_OPERATIVO_REGISTRAR`, `Idempotency-Key`). `ejecutadaPor` es el dato
 que se registra (quién de TI ejecutó), no el actor de la petición. La misma prueba (plan, fecha, tipo,
 ejecutor) dos veces es una sola: el reintento devuelve la registrada (200) sin abrir otro plan de acción.
 

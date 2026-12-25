@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, linkedSignal, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { ListaDeOpciones, type Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { mensajeDeError } from '../compartido/carga'
 import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
-import { rolesAsignables } from '../dominio/gobierno-de-accesos'
+import { ROL_SIN_PERMISOS, rolesAsignables } from '../dominio/gobierno-de-accesos'
 import { DEPARTAMENTOS_INTERNOS, creadorUsuarioInterno, type EntradaDeAlta } from '../dominio/usuarios-internos'
 import { errorDeFechaDeNacimiento } from '../dominio/fecha-de-nacimiento'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
@@ -18,9 +19,9 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 @Component({
   selector: 'ap-modal-alta-usuario-interno',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Campo, DialogoDeActo, ListaDeOpciones],
+  imports: [Alerta, Campo, DialogoDeActo, ListaDeOpciones],
   template: `
-    <ap-dialogo-de-acto [atadura]="{ acto: 'CREAR_USUARIO_INTERNO' }" titulo="Dar de alta un usuario interno" textoDeConfirmar="Crear usuario" etiquetaDeMotivo="Por qué se da de alta" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="guardado.emit()">
+    <ap-dialogo-de-acto [atadura]="{ acto: 'CREAR_USUARIO_INTERNO' }" titulo="Dar de alta un usuario interno" textoDeConfirmar="Crear usuario" etiquetaDeMotivo="Por qué se da de alta" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="alCompletar($event)">
       <div class="campos">
         <ap-campo etiqueta="Nombres" [(valor)]="nombres" autocompletar="given-name" [error]="errorDe('nombres')" />
         <ap-campo etiqueta="Apellidos" [(valor)]="apellidos" autocompletar="family-name" [error]="errorDe('apellidos')" />
@@ -31,6 +32,7 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         <ap-campo etiqueta="Cargo" [(valor)]="cargo" [error]="errorDe('cargo')" />
       </div>
       <ap-lista-de-opciones etiqueta="Rol inicial" [opciones]="opcionesDeRol()" [(valor)]="rolCodigo" [deshabilitado]="opcionesDeRol().length === 0" [error]="errorDeRoles() ?? errorDeRol()" ayuda="Solo se ofrecen roles de personal interno." />
+      @if (sinPermisos()) { <ap-alerta tono="aviso">{{ avisoSinPermisos }}</ap-alerta> }
       <p class="nota">No se crea ninguna contraseña: la persona recibe por correo una invitación de un solo uso para elegir su clave y activar su autenticador.</p>
     </ap-dialogo-de-acto>
   `,
@@ -41,7 +43,8 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 })
 export class ModalAltaUsuarioInterno {
   readonly cerrar = output<void>()
-  readonly guardado = output<void>()
+  /** Los roles con los que nació la cuenta: vacío si el pedido espera a una segunda persona (ADR-095). */
+  readonly guardado = output<readonly string[]>()
 
   private readonly ejecutarCreacion = creadorUsuarioInterno()
   protected readonly roles = rolesAsignables()
@@ -55,6 +58,8 @@ export class ModalAltaUsuarioInterno {
   protected readonly departamento = signal<string>(DEPARTAMENTOS_INTERNOS[0])
   protected readonly cargo = signal('')
   protected readonly rolCodigo = linkedSignal(() => this.opcionesDeRol()[0]?.valor ?? '')
+  protected readonly avisoSinPermisos = ROL_SIN_PERMISOS
+  protected readonly sinPermisos = computed(() => (this.roles.hasValue() ? (this.roles.value() ?? []) : []).some((r) => r.codigo === this.rolCodigo() && r.permisos.length === 0))
   protected readonly error = signal<ErrorDeGobierno | null>(null)
   protected readonly errorDeFecha = computed(() => {
     if (this.error()?.campo === 'fechaNacimiento') return this.error()!.mensaje
@@ -92,5 +97,9 @@ export class ModalAltaUsuarioInterno {
       evidenciaMfa,
     }
     return this.ejecutarCreacion(payload)
+  }
+
+  protected alCompletar(salida: unknown): void {
+    this.guardado.emit((salida as { roles?: readonly string[] } | null)?.roles ?? [])
   }
 }

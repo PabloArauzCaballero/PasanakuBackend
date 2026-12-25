@@ -164,7 +164,8 @@ class AutorizacionNegativaWebTest {
     }
 
     @Test
-    @DisplayName("rechaza: emitir un aviso exige SOPORTE; ni un participante ni un token de servicio lo emiten")
+    @DisplayName(
+            "rechaza: emitir un aviso exige NOTIFICACION_EMITIR; ni un participante ni un token de servicio lo emiten")
     void emitirExigeSoporte() throws Exception {
         String cuerpo =
                 "{\"destinatarioId\":\"" + UUID.randomUUID() + "\",\"evento\":\"grupo.invitacion\",\"datos\":{}}";

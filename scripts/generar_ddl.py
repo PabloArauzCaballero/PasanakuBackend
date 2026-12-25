@@ -94,6 +94,18 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
+    # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
+    ("orden_compra", "creada_por"),
+    ("presupuesto", "creado_por"),
+    ("partida_presupuestaria", "agregada_por"),
+    # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.
+    # NULL en las filas de antes: esas facturas, si no estaban aprobadas, no se aprueban; se cargan de nuevo.
+    ("tercero_comercial", "creado_por"),
+    ("factura_proveedor", "registrada_por"),
+    # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
+    ("factura_proveedor", "correccion_de"),
+    ("pago_a_proveedor", "numero_comprobante"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
@@ -1191,6 +1203,23 @@ BORRABLES = {
 }
 
 
+# Catálogos que el servicio lee y solo cambia la siembra: quien tiene que cumplir la regla no puede apagarla.
+SOLO_LECTURA = {
+    "par_incompatible": "ADR-095: el servicio no puede apagar la segregación de funciones que lo controla (R-SEG-21)",
+}
+
+
+def _revocaciones_de_escritura():
+    """REVOKE INSERT, UPDATE de SOLO_LECTURA. Aborta si la tabla no está en el modelo."""
+    L = ["-- ADR-095 · SOLO_LECTURA: el servicio los lee; los cambia la siembra."]
+    for tabla, motivo in sorted(SOLO_LECTURA.items()):
+        if tabla not in TABLA_ESQUEMA:
+            raise SystemExit(f"SOLO_LECTURA: {tabla} no existe en el modelo")
+        e = TABLA_ESQUEMA[tabla]
+        L.append(f"REVOKE INSERT, UPDATE ON {e}.{tabla} FROM {rol_de(e)};  -- {motivo}")
+    return L
+
+
 def _grants_de_borrado():
     """GRANT DELETE de BORRABLES. Aborta si una tabla es append-only o no está en el modelo."""
     L = ["-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:",
@@ -1262,6 +1291,7 @@ def escribir_permisos_finales():
             L.append(f"REVOKE UPDATE, DELETE ON {e}.{tabla} FROM {rol_de(e)};")
     L.append("")
     L += _grants_de_borrado()
+    L += _revocaciones_de_escritura()
     L.append("-- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero")
     L.append("--   la escritura en caliente la tiene solo el servicio dueño del ciclo")
     L.append("--   administrativo. El resto de svc_* no puede cambiar un parametro.")

@@ -73,7 +73,6 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'Registrar y aprobar facturas de proveedor', 'factura_proveedor', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_PAGAR', 'Autorizar el pago de una factura de proveedor', 'pago_a_proveedor', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_PRESUPUESTO', 'Crear y aprobar presupuestos por centro de costo', 'presupuesto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
-  ('CONTABILIDAD_ERP_REPORTES', 'Generar y consultar estados financieros', 'estado_financiero_generado', 'LEER', FALSE, 'BAJO', FALSE),
   ('CUMPLIMIENTO_ALERTAS', 'Ver y tratar alertas de monitoreo', 'alerta_monitoreo_lft', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CUMPLIMIENTO_CASOS', 'Abrir y consultar casos de investigación; el analista es el operador autenticado', 'caso_investigacion_lft', 'GESTIONAR', FALSE, 'ALTO', TRUE),
   ('CUMPLIMIENTO_CASOS_DECIDIR', 'Decidir un caso LFT como revisor distinto del analista', 'caso_investigacion_lft', 'DECIDIR', FALSE, 'ALTO', TRUE),
@@ -145,7 +144,27 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE),
-  ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE)
+  ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros', 'estado_financiero_generado', 'LEER', FALSE, 'BAJO', FALSE),
+  ('DOCUMENTO_IDENTIDAD_VER', 'Abrir las fotos del documento y de la cara de una persona, con motivo y registro de la lectura (CU-01)', 'documento_identidad', 'VER', TRUE, 'ALTO', TRUE),
+  ('CUSTODIA_CONCILIAR', 'Conciliar la custodia bancaria (CU-50); quien concilia no paga ni acredita (ADR-095)', 'conciliacion_custodia', 'CONCILIAR', TRUE, 'CRITICO', TRUE),
+  ('RECARGA_ACREDITAR', 'Acreditar a mano una recarga de saldo (CU-10); quien acredita no concilia (ADR-095)', 'recarga', 'ACREDITAR', TRUE, 'CRITICO', TRUE),
+  ('RECUPERACION_PERSONA_VERIFICAR', 'Verificar la identidad de quien perdió el acceso a su cuenta; otra persona aprueba', 'recuperacion_persona', 'VERIFICAR', TRUE, 'CRITICO', TRUE),
+  ('RECUPERACION_PERSONA_APROBAR', 'Aprobar la recuperación de acceso de una persona que otra ya verificó', 'recuperacion_persona', 'APROBAR', TRUE, 'CRITICO', TRUE),
+  ('TABLERO_CONTABILIDAD_VER', 'Ver el tablero de contabilidad: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_CONTABILIDAD', FALSE, 'BAJO', FALSE),
+  ('TABLERO_RIESGOS_VER', 'Ver el tablero de riesgos y mora: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_RIESGOS', FALSE, 'BAJO', FALSE),
+  ('TABLERO_CUMPLIMIENTO_VER', 'Ver el tablero de cumplimiento, sin los reportes reservados: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_CUMPLIMIENTO', FALSE, 'BAJO', FALSE),
+  ('TABLERO_OPERACIONES_VER', 'Ver el tablero de operaciones: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_OPERACIONES', FALSE, 'BAJO', FALSE),
+  ('TABLERO_SOPORTE_VER', 'Ver el tablero de soporte y reclamos: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_SOPORTE', FALSE, 'BAJO', FALSE),
+  ('TABLERO_MARKETING_VER', 'Ver el tablero de marketing, sin datos de personas: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_MARKETING', FALSE, 'BAJO', FALSE),
+  ('TABLERO_COMPARTIR', 'Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)', 'tablero', 'COMPARTIR', FALSE, 'BAJO', FALSE),
+  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
+  ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE),
+  ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
+  ('RIESGO_ALERTA_RESOLVER', 'Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)', 'alerta_riesgo', 'RESOLVER', FALSE, 'MEDIO', TRUE),
+  ('REPUTACION_CORREGIR', 'Compensar un evento de reputación mal registrado y revocar una insignia', 'evento_reputacion', 'CORREGIR', FALSE, 'MEDIO', TRUE),
+  ('NOTIFICACION_EMITIR', 'Emitir una notificación a una persona (CU-80)', 'notificacion', 'EMITIR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_ESTADOS_GENERAR', 'Generar un estado financiero sellado; leerlos es otro permiso (CU-106)', 'estado_financiero_generado', 'GENERAR', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -435,8 +454,57 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'DISPUTA_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PUNTO_OPERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DOCUMENTO_IDENTIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DOCUMENTO_IDENTIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'DOCUMENTO_IDENTIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DOCUMENTO_IDENTIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CUSTODIA_CONCILIAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_ACREDITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_ACREDITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'RECUPERACION_PERSONA_VERIFICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'RECUPERACION_PERSONA_VERIFICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'RECUPERACION_PERSONA_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_CONTABILIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_RIESGOS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_RIESGOS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_RIESGOS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_RIESGOS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_CUMPLIMIENTO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_CUMPLIMIENTO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_CUMPLIMIENTO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_OPERACIONES_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SOPORTE_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SOPORTE_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SOPORTE_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_MARKETING_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'EXECUTIVE_READONLY'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CIERRE_DIARIO_EJECUTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_OPERATIVO_REGISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_OPERATIVO_REGISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_ALERTA_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_ALERTA_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_ESTADOS_GENERAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
+
+-- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
+UPDATE permiso p SET descripcion = v.descripcion
+  FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)
+ WHERE p.codigo = v.codigo
+   AND p.descripcion IS DISTINCT FROM v.descripcion;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso
@@ -454,19 +522,24 @@ DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
 
--- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING.
+-- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.
 INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)
 SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   FROM (VALUES
   ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),
   ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),
+  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),
   ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),
   ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),
-  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),
   ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),
   ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),
-  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')
+  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),
+  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),
+  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),
+  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),
+  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),
+  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b

@@ -15,8 +15,8 @@ import { configurar, GW, montar, responder } from './bandeja.apoyo'
 
 /** Accesibilidad (axe) de las pantallas nuevas del lote L1, con la página del ejemplo generado del contrato cargada. */
 const CASOS: [string, Type<unknown>, string[], string, string, string][] = [
-  ['custodia (Tesorería)', PantallaDeConciliaciones, ['AUDITORIA_LEER', 'TESORERIA'], '/custodia/conciliaciones', 'nucleo-financiero', 'listarConciliaciones'],
-  ['cierres (Contabilidad)', PantallaDeCierres, ['AUDITORIA_LEER', 'CONTABILIDAD'], '/contabilidad/cierres-diarios', 'nucleo-financiero', 'listarCierresDiarios'],
+  ['custodia (Contabilidad)', PantallaDeConciliaciones, ['AUDITORIA_LEER', 'CUSTODIA_CONCILIAR'], '/custodia/conciliaciones', 'nucleo-financiero', 'listarConciliaciones'],
+  ['cierres (Contabilidad)', PantallaDeCierres, ['AUDITORIA_LEER', 'CIERRE_DIARIO_EJECUTAR'], '/contabilidad/cierres-diarios', 'nucleo-financiero', 'listarCierresDiarios'],
   ['reversos', ListadoDeReversos, ['AUDITORIA_LEER'], '/contabilidad/reversos', 'nucleo-financiero', 'listarReversos'],
   ['retiros pendientes', RetirosPendientes, ['AUDITORIA_LEER'], '/contabilidad/retiros-pendientes', 'nucleo-financiero', 'listarRetirosPendientes'],
   ['desembolsos', BandejaDeDesembolsos, ['ENTREGA_EJECUTAR'], '/desembolsos', 'entregas', 'listarDesembolsos'],

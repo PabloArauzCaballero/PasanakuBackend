@@ -1,7 +1,7 @@
 /** Los textos del cierre diario (CU-51), en voz de marca. */
 export const textosCierres = {
   titulo: 'Cierres diarios',
-  proposito: 'Cerrar cada día operativo con lo que recaudó aportes y lo que concilió Tesorería. Un día cerrado no se vuelve a cerrar.',
+  proposito: 'Cerrar cada día operativo con lo que recaudó aportes y la custodia conciliada. Un día cerrado no se vuelve a cerrar.',
   vacio: 'Todavía no hay días cerrados.',
   explicacionVacio: 'Contabilidad cierra el primero eligiendo un día ya terminado.',
   denegado: 'Los cierres los consulta quien tiene el permiso de auditoría.',

@@ -17,7 +17,6 @@ import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /** Las piezas REALES del acceso del operador, armadas a mano para las pruebas que no levantan Spring. */
@@ -74,6 +73,6 @@ public final class PiezasDeOperador {
     }
 
     static BitacoraDeCuenta bitacora() {
-        return new BitacoraDeCuenta(new Outbox("identidad"));
+        return new BitacoraDeCuenta(Avisos.deIdentidad());
     }
 }

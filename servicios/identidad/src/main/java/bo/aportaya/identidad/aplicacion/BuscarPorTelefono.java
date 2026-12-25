@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.infraestructura.TopeDeConsultas;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
@@ -66,26 +67,7 @@ public class BuscarPorTelefono {
     public Optional<UUID> ejecutar(String telefonoE164, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            // El tope vive en la base y se cuenta con una sola sentencia atomica: dos busquedas simultaneas del mismo
-            // actor
-            // (o de dos replicas) nunca lo superan. Sin fila devuelta = tope alcanzado; no se consulta nada.
-            // La tabla de topes es de control del sistema, no dato de la persona: se escribe con el rol de sistema solo
-            // lo que dura la sentencia (la politica de fila no deja escribirla al actor).
-            var contada = Datos.comoSistema(
-                    dsl,
-                    () -> dsl.fetchOne(
-                            """
-                    INSERT INTO identidad.tope_de_consulta (usuario_id, operacion, ventana_desde, cantidad)
-                    VALUES (?, 'BUSQUEDA_TELEFONO', date_trunc('hour', ?::timestamptz), 1)
-                    ON CONFLICT (usuario_id, operacion, ventana_desde)
-                    DO UPDATE SET cantidad = identidad.tope_de_consulta.cantidad + 1
-                    WHERE identidad.tope_de_consulta.cantidad < ?
-                    RETURNING cantidad
-                    """,
-                            ctx.usuarioId(),
-                            ahora,
-                            topePorVentana));
-            if (contada == null) {
+            if (!TopeDeConsultas.contar(dsl, ctx.usuarioId(), "BUSQUEDA_TELEFONO", topePorVentana, ahora)) {
                 // El rechazo no consulta el telefono ni deja otro rastro: solo el hecho, sin el numero (regla 90.2.1).
                 throw new ErrorDeNegocio(
                         CodigoError.de(69, 8), "Alcanzaste el limite de busquedas por hora. Proba mas tarde.");

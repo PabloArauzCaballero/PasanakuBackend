@@ -13,13 +13,12 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +47,8 @@ public class CU135GobernarRoles {
     private final EventosDeRoles eventos;
     private final ReglasDeGobiernoDeRoles reglas;
     private final CambiosDeRoles cambios;
+    private final AsignacionesPedidas asignaciones;
+    private final ReglasDeSegundaPersona segunda;
     private final Reloj reloj;
 
     public CU135GobernarRoles(
@@ -55,15 +56,17 @@ public class CU135GobernarRoles {
             RolesPersonalizadosRepositorio roles,
             AccesosRepositorio accesos,
             EvidenciaDeStepUp evidencias,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.roles = roles;
         this.accesos = accesos;
         this.evidencias = evidencias;
-        this.eventos = new EventosDeRoles(outbox, reloj);
+        this.eventos = new EventosDeRoles(aviso, reloj);
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
         this.cambios = new CambiosDeRoles(roles);
+        this.segunda = new ReglasDeSegundaPersona(roles);
+        this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
 
@@ -86,7 +89,8 @@ public class CU135GobernarRoles {
             Set<String> permisos,
             String motivo,
             UUID propuestaPor,
-            OffsetDateTime propuestaEn) {}
+            OffsetDateTime propuestaEn,
+            Optional<AsignacionPedida> asignacion) {}
 
     // ---------------------------------------------------------------- crear
 
@@ -142,8 +146,9 @@ public class CU135GobernarRoles {
             FilaDeRol rol = reglas.editable(dsl, rolId);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, p.permisos());
             Set<String> actuales = accesos.permisosDelRol(dsl, rolId);
-            Set<String> agregados = diferencia(p.permisos(), actuales);
-            Set<String> quitados = diferencia(actuales, p.permisos());
+            Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(p.permisos(), actuales);
+            Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, p.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, rolId, agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, rolId, p.permisos(), ahora);
 
             if (exigeCuatroOjos(agregados, riesgo)) {
@@ -217,10 +222,14 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
+            segunda.exigirQuePuedaAprobar(dsl, fila, ctx, ahora);
             Solicitud s = PropuestaDeRol.leer(fila);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, s.permisos());
             if (!roles.resolver(dsl, solicitudId, "APROBADA", ctx.usuarioId(), motivo, ahora)) {
                 throw new ErrorDeNegocio(SOLICITUD_YA_RESUELTA, "Otra persona ya resolvio esta solicitud.");
+            }
+            if (s.asignacion().isPresent()) {
+                return asignaciones.aplicar(dsl, s, motivo, ctx, ahora);
             }
             if ("CREAR".equals(s.tipo())) {
                 if (roles.existeCodigo(dsl, s.codigo())) {
@@ -240,8 +249,9 @@ public class CU135GobernarRoles {
             }
             FilaDeRol rol = reglas.editable(dsl, s.rolId());
             Set<String> actuales = accesos.permisosDelRol(dsl, s.rolId());
-            Set<String> agregados = diferencia(s.permisos(), actuales);
-            Set<String> quitados = diferencia(actuales, s.permisos());
+            Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(s.permisos(), actuales);
+            Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, s.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, s.rolId(), agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, s.rolId(), s.permisos(), ahora);
             cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados);
             eventos.emitir(
@@ -283,11 +293,5 @@ public class CU135GobernarRoles {
 
     private OffsetDateTime ahora() {
         return reloj.ahora().atOffset(ZoneOffset.UTC);
-    }
-
-    private static Set<String> diferencia(Set<String> a, Set<String> b) {
-        Set<String> d = new TreeSet<>(a);
-        d.removeAll(b);
-        return d;
     }
 }

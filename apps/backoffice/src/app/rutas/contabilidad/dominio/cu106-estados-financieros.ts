@@ -1,9 +1,10 @@
 import { HttpClient, HttpResponse } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { map, type Observable } from 'rxjs'
-import type { SalidaEstadoFinanciero } from 'clientes/angular/erp'
+import type { EstadoFinancieroEnLista, SalidaEstadoFinanciero } from 'clientes/angular/erp'
 import { GATEWAY } from '../../../nucleo/gateway'
-import { contextoConClave } from './contrato-erp'
+import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
+import { cargadorErpPorCursor, contextoConClave } from './contrato-erp'
 
 /**
  * CU-106 · Generar el estado financiero del período.
@@ -19,18 +20,14 @@ import { contextoConClave } from './contrato-erp'
  * transporta el hash del backend y lo **compara** con el que acompaña al documento
  * descargado. No hay ninguna llamada a `crypto.subtle`, ni a ninguna otra función de
  * hash, en todo el carril.
- *
- * **Hueco declarado — pedido pendiente al carril `5A` (backend `erp`).** `erp.yaml` no
- * publica la descarga del documento: solo la generación. Se pide
- * `GET /erp/estados-financieros/{id}/documento`, que devuelva el archivo sellado y
- * repita su hash en la cabecera `X-Hash-Contenido`. Hasta que exista, esta función
- * llama a esa ruta y, si la cabecera no viene, la descarga queda marcada
- * `verificado: false` y la pantalla lo dice — nunca se finge una verificación.
  */
 export type TipoDeEstadoFinanciero = SalidaEstadoFinanciero['tipo']
 
 /** La salida de la generación es el tipo GENERADO de `clientes/angular/erp`: trae `hashContenido`. */
 export type EstadoFinancieroGenerado = SalidaEstadoFinanciero
+
+/** Lo que hace falta para pedir un documento y comprobarlo. */
+export type DocumentoSellado = Pick<EstadoFinancieroGenerado, 'estadoFinancieroId' | 'tipo' | 'hashContenido'>
 
 export type DocumentoDescargado = {
   estadoFinancieroId: string
@@ -52,11 +49,11 @@ export class DocumentoDiscrepante extends Error {
   }
 }
 
-/** «balance-general-2026-03-a1b2c3d4.pdf»: el hash del backend queda en el nombre del archivo. */
-export function nombreDeArchivo(generado: EstadoFinancieroGenerado, periodoNombre: string): string {
+/** «balance-general-2026-03-a1b2c3d4.json»: el documento sellado es JSON, y el hash del backend queda en su nombre. */
+export function nombreDeArchivo(generado: DocumentoSellado, periodoNombre: string): string {
   const tipo = generado.tipo.toLowerCase().replace(/_/g, '-')
   const periodo = periodoNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  return `${tipo}-${periodo}-${generado.hashContenido.slice(0, 8)}.pdf`
+  return `${tipo}-${periodo}-${generado.hashContenido.slice(0, 8)}.json`
 }
 
 /**
@@ -65,7 +62,7 @@ export function nombreDeArchivo(generado: EstadoFinancieroGenerado, periodoNombr
  * Si difieren, no se entrega el archivo: se levanta `DocumentoDiscrepante`.
  */
 export function armarDescarga(
-  generado: EstadoFinancieroGenerado,
+  generado: DocumentoSellado,
   respuesta: HttpResponse<Blob>,
   periodoNombre: string,
 ): DocumentoDescargado {
@@ -82,6 +79,11 @@ export function armarDescarga(
   }
 }
 
+/** Los ya generados, para la tabla: `GET /erp/estados-financieros` por cursor, del más nuevo al más viejo. */
+export function cargadorDeEstadosFinancieros(): CargadorDePagina<EstadoFinancieroEnLista> {
+  return cargadorErpPorCursor<EstadoFinancieroEnLista>(inject(HttpClient), `${inject(GATEWAY)}/erp/estados-financieros`)
+}
+
 /** Un período abierto solo da un estado provisorio; el definitivo es posterior al cierre (2a). */
 export function esProvisorio(periodoCerrado: boolean): boolean {
   return !periodoCerrado
@@ -95,8 +97,8 @@ export function crearGeneracion(): (periodoId: string, tipo: TipoDeEstadoFinanci
     http.post<EstadoFinancieroGenerado>(`${gateway}/erp/periodos/${periodoId}/estados-financieros`, { tipo }, { context: contextoConClave() })
 }
 
-/** `GET /erp/estados-financieros/{id}/documento` (pedido pendiente al backend). */
-export function crearDescarga(): (generado: EstadoFinancieroGenerado, periodoNombre: string) => Observable<DocumentoDescargado> {
+/** `GET /erp/estados-financieros/{id}/documento`: deja rastro de quién lo descargó. */
+export function crearDescarga(): (generado: DocumentoSellado, periodoNombre: string) => Observable<DocumentoDescargado> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return (generado, periodoNombre) =>

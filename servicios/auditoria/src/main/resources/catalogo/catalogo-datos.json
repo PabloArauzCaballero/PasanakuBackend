@@ -99,12 +99,12 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 22,
-   "tablasDeNegocio": 18,
-   "columnas": 181,
-   "relaciones": 39,
-   "appendOnly": 7,
-   "conDatosPersonales": 1,
+   "tablas": 28,
+   "tablasDeNegocio": 24,
+   "columnas": 224,
+   "relaciones": 53,
+   "appendOnly": 13,
+   "conDatosPersonales": 4,
    "servicio": "erp"
   },
   {
@@ -11959,6 +11959,36 @@
      ]
     },
     {
+     "casoDeUso": "CU-106",
+     "titulo": "Generar el estado financiero del período",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/estados-financieros/{estadoFinancieroId}/documento",
+       "operationId": "descargarEstadoFinanciero"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/periodos/{periodoId}/estados-financieros",
+       "operationId": "generarEstadoFinanciero"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/plantillas-de-asiento/{plantillaId}/validacion",
+       "operationId": "validarPlantillaDeAsiento"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/cuentas-contables",
+       "operationId": "consultarCuentasContables"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-130",
      "titulo": "Gobernar la ficha de cada tabla del catálogo de datos",
      "endpoints": [
@@ -12264,6 +12294,78 @@
     "derivados": 0
    },
    "operaciones": [
+    {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/comprobacion",
+       "operationId": "comprobarVerificacionDeCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/altas/{usuarioId}/documento",
+       "operationId": "registrarDocumentoDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/consulta",
+       "operationId": "consultarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/eliminacion",
+       "operationId": "eliminarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/documentos/disponibilidad",
+       "operationId": "consultarDisponibilidadDeDocumento"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
     {
      "casoDeUso": "CU-07",
      "titulo": "Ejercer derechos sobre datos personales",
@@ -31294,6 +31396,265 @@
    ]
   },
   {
+   "tabla": "anulacion_de_documento",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Quién pidió anular una factura, un pago o una cuenta por cobrar, y por qué. El documento no se toca.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "documento_tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa documento tipo en el modelo de anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "documento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de documento en anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "caso",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa caso en el modelo de anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "numero_devolucion",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Numeración secuencial o identificador numérico de devolucion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "solicitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de solicitada en anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "solicitada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_anulacion_de_documento_solicitada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "anulacion_de_documento_id",
+      "tabla": "resolucion_de_anulacion",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_de_anulacion_anulacion_de_documento_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario. La referencian resolucion_de_anulacion.",
+   "clasificacion": {
+    "personales": 2,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "aprobacion_factura_proveedor",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Quién aprobó la factura y cuándo. Una sola por factura.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_proveedor",
+     "negocio": "Referencia por clave foránea a la entidad factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_proveedor, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "aprobada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "aprobada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de aprobada en aprobacion_factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_aprobacion_factura_proveedor_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "aprobada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_aprobacion_factura_proveedor_aprobada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-103",
+     "titulo": "Registrar y pagar una factura de proveedor",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "listarFacturasDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "registrarFacturaDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor/{facturaId}/pagos",
+       "operationId": "pagarFacturaDeProveedor"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "tabla": "asiento_plantilla",
    "esquema": "erp",
    "tipo": "NEGOCIO",
@@ -32375,6 +32736,11 @@
        "operationId": "liquidarPeriodo"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
     }
    ]
   },
@@ -32539,6 +32905,136 @@
        "operationId": "correrDepreciacionDelPeriodo"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "ejecucion_presupuestaria",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_proveedor",
+     "negocio": "Referencia por clave foránea a la entidad factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_proveedor, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "partida_presupuestaria_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "partida_presupuestaria",
+     "negocio": "Referencia por clave foránea a la entidad partida_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a partida_presupuestaria, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "movimiento",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa movimiento en el modelo de ejecucion_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de registrada en ejecucion_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "partida_presupuestaria_id",
+      "tabla": "partida_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_partida_presupuestaria_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, partida_presupuestaria.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
     }
    ]
   },
@@ -32772,6 +33268,135 @@
        "metodo": "POST",
        "ruta": "/erp/presupuestos/{presupuestoId}/aprobacion",
        "operationId": "aprobarPresupuesto"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "enlace_asiento_documento",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Qué asiento del libro corresponde a cada hecho de un documento del ERP.",
+    "negocio": "abrir una factura y ver el asiento que generó, o saber que todavía no lo tiene.",
+    "porQue": "el asiento lo escribe nucleo-financiero un momento después, y la factura y el pago son append-only: su columna asiento_contable_id no se puede completar. El enlace es una fila nueva."
+   },
+   "notaDeSistema": "enlace_asiento_documento se escribe al consumir nucleo_financiero.asiento_registrado y asiento_reversado. Hay un solo enlace por documento y hecho (origen_tipo, origen_id, hecho), y un asiento pertenece a un solo hecho.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen tipo en el modelo de enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hecho",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa hecho en el modelo de enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "asiento_contable_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "asiento_contable",
+     "negocio": "Referencia al asiento de partida doble que respalda el movimiento financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a asiento_contable, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "enlazado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enlazado en enlace_asiento_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "asiento_contable_id",
+      "tabla": "asiento_contable",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_enlace_asiento_documento_asiento_contable_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de nucleo_financiero.asiento_contable.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-103",
+     "titulo": "Registrar y pagar una factura de proveedor",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "listarFacturasDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor",
+       "operationId": "registrarFacturaDeProveedor"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/facturas-de-proveedor/{facturaId}/pagos",
+       "operationId": "pagarFacturaDeProveedor"
       }
      ]
     }
@@ -33164,12 +33789,12 @@
     "queEs": "La cuenta por pagar: una factura recibida.",
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
-   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación, nunca se borra ni se edita el monto.",
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
    "reglas": [
-    "uq_factura_proveedor_numero",
     "ck_factura_proveedor_pagado",
     "ck_factura_proveedor_vencimiento",
-    "ck_factura_proveedor_aprobacion"
+    "ck_factura_proveedor_aprobacion",
+    "uq_factura_proveedor_numero"
    ],
    "columnas": [
     {
@@ -33299,6 +33924,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "registrada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "aprobada_por",
      "tipo": "UUID",
      "nulable": true,
@@ -33321,6 +33958,16 @@
      "sistema": "UUID, opcional, referencia a asiento_contable.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "correccion_de",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa correccion de en el modelo de factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -33351,6 +33998,16 @@
       "esquema": "erp",
       "columnaDestino": "id",
       "restriccion": "fk_factura_proveedor_centro_costo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "registrada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_factura_proveedor_registrada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -33396,10 +34053,30 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "aprobacion_factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_aprobacion_factura_proveedor_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "ejecucion_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, orden_compra, tercero_comercial. La referencian activo_fijo, pago_a_proveedor. Reglas nombradas: uq_factura_proveedor_numero, ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, orden_compra, tercero_comercial. La referencian activo_fijo, aprobacion_factura_proveedor, ejecucion_presupuestaria, pago_a_proveedor. Reglas nombradas: ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion, uq_factura_proveedor_numero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -33508,6 +34185,11 @@
        "operationId": "correrDepreciacionDelPeriodo"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
     }
    ]
   },
@@ -33670,7 +34352,7 @@
     "queEs": "Una compra autorizada, previa a recibir la factura.",
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
-   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación, nunca se borra ni se edita el monto.",
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
    "reglas": [
     "ck_orden_compra_aprobacion"
    ],
@@ -33761,6 +34443,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "creada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "aprobada_por",
      "tipo": "UUID",
      "nulable": true,
@@ -33801,6 +34495,16 @@
       "esquema": "erp",
       "columnaDestino": "id",
       "restriccion": "fk_orden_compra_centro_costo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "creada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_orden_compra_creada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -33902,12 +34606,13 @@
    "servicio": "erp",
    "appendOnly": true,
    "negocio": {
-    "queEs": "El egreso que la cancela, total o parcial.",
+    "queEs": "El egreso que la cancela, total o parcial, con el número de su comprobante.",
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
-   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación, nunca se borra ni se edita el monto.",
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
    "reglas": [
-    "uq_pago_a_proveedor_clave"
+    "uq_pago_a_proveedor_clave",
+    "uq_pago_a_proveedor_comprobante"
    ],
    "columnas": [
     {
@@ -33970,6 +34675,16 @@
      "negocio": "Atributo que representa forma pago en el modelo de pago_a_proveedor.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "numero_comprobante",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Numeración secuencial o identificador numérico de comprobante.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -34042,7 +34757,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave, uq_pago_a_proveedor_comprobante.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -34097,6 +34812,11 @@
        "operationId": "pagarFacturaDeProveedor"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
     }
    ]
   },
@@ -34193,6 +34913,18 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "agregada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
     }
    ],
    "relaciones": {
@@ -34226,11 +34958,32 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "agregada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_partida_presupuestaria_agregada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "partida_presupuestaria_id",
+      "tabla": "ejecucion_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_partida_presupuestaria_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de nucleo_financiero.cuenta_contable, periodo_contable, presupuesto. Reglas nombradas: uq_partida_presupuesto_cuenta_periodo.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.cuenta_contable, periodo_contable, presupuesto. La referencian ejecucion_presupuestaria. Reglas nombradas: uq_partida_presupuesto_cuenta_periodo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -34680,6 +35433,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "creado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Identificador del usuario u operador que dio de alta el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "aprobado_por",
      "tipo": "UUID",
      "nulable": true,
@@ -34723,6 +35488,16 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "creado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_presupuesto_creado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "aprobado_por",
@@ -34779,6 +35554,274 @@
        "operationId": "aprobarPresupuesto"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "reconfirmacion_de_autor",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "documento_tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa documento tipo en el modelo de reconfirmacion_de_autor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, restricción única, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "documento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de documento en reconfirmacion_de_autor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "reconfirmada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "reconfirmada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reconfirmada en reconfirmacion_de_autor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "reconfirmada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reconfirmacion_de_autor_reconfirmada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario.",
+   "clasificacion": {
+    "personales": 2,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-101",
+     "titulo": "Presupuestar por centro de costo",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/partidas-presupuestarias",
+       "operationId": "listarPartidasPresupuestarias"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/presupuestos",
+       "operationId": "crearPresupuesto"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/presupuestos/{presupuestoId}/aprobacion",
+       "operationId": "aprobarPresupuesto"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-102",
+     "titulo": "Dar de alta un tercero comercial y su orden de compra",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/ordenes-de-compra",
+       "operationId": "listarOrdenesDeCompra"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/ordenes-de-compra",
+       "operationId": "crearOrdenDeCompra"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/ordenes-de-compra/{ordenId}/aprobacion",
+       "operationId": "aprobarOrdenDeCompra"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/terceros",
+       "operationId": "darDeAltaTercero"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "resolucion_de_anulacion",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "anulacion_de_documento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "anulacion_de_documento",
+     "negocio": "Referencia por clave foránea a la entidad anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a anulacion_de_documento, restricción única, sensibilidad personal.",
+     "sensibilidad": "PERSONAL",
+     "unica": true,
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "resultado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en resolucion_de_anulacion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "anulacion_de_documento_id",
+      "tabla": "anulacion_de_documento",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_de_anulacion_anulacion_de_documento_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelta_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_de_anulacion_resuelta_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de anulacion_de_documento, identidad.usuario.",
+   "clasificacion": {
+    "personales": 1,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
     }
    ]
   },
@@ -34958,8 +36001,10 @@
     "queEs": "Un proveedor o cliente comercial: a quién la empresa le compra o le vende fuera del circuito del pasanaku.",
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
-   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación, nunca se borra ni se edita el monto.",
-   "reglas": [],
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [
+    "ix_tercero_comercial_busqueda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -35045,6 +36090,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "creado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Identificador del usuario u operador que dio de alta el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "creado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -35063,6 +36120,16 @@
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
       "restriccion": "fk_tercero_comercial_cuenta_contable_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "creado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_tercero_comercial_creado_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -35101,7 +36168,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de nucleo_financiero.cuenta_contable. La referencian cuenta_por_cobrar, factura_proveedor, orden_compra.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.cuenta_contable. La referencian cuenta_por_cobrar, factura_proveedor, orden_compra. Reglas nombradas: ix_tercero_comercial_busqueda.",
    "clasificacion": {
     "personales": 3,
     "financieros": 0,
@@ -58025,7 +59092,8 @@
    "reglas": [
     "ck_solicitud_cambio_rol_cuatro_ojos",
     "ck_solicitud_cambio_rol_resolucion",
-    "ck_solicitud_cambio_rol_rol_requerido"
+    "ck_solicitud_cambio_rol_rol_requerido",
+    "uq_solicitud_asignacion_pendiente"
    ],
    "columnas": [
     {
@@ -58180,7 +59248,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido, uq_solicitud_asignacion_pendiente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -61849,6 +62917,16 @@
       "obligatoria": true
      },
      {
+      "columna": "creado_por",
+      "tabla": "presupuesto",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_presupuesto_creado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "aprobado_por",
       "tabla": "presupuesto",
       "esquema": "erp",
@@ -61859,11 +62937,51 @@
       "obligatoria": false
      },
      {
+      "columna": "agregada_por",
+      "tabla": "partida_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_partida_presupuestaria_agregada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "creado_por",
+      "tabla": "tercero_comercial",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_tercero_comercial_creado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "creada_por",
+      "tabla": "orden_compra",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_orden_compra_creada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "aprobada_por",
       "tabla": "orden_compra",
       "esquema": "erp",
       "columnaDestino": "id",
       "restriccion": "fk_orden_compra_aprobada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "registrada_por",
+      "tabla": "factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_factura_proveedor_registrada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -61904,6 +63022,46 @@
       "esquema": "erp",
       "columnaDestino": "id",
       "restriccion": "fk_estado_financiero_generado_generado_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "aprobada_por",
+      "tabla": "aprobacion_factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_aprobacion_factura_proveedor_aprobada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "reconfirmada_por",
+      "tabla": "reconfirmacion_de_autor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_reconfirmacion_de_autor_reconfirmada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "solicitada_por",
+      "tabla": "anulacion_de_documento",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_anulacion_de_documento_solicitada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelta_por",
+      "tabla": "resolucion_de_anulacion",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_de_anulacion_resuelta_por",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
@@ -62330,7 +63488,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.tercero_comercial, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -72157,10 +73315,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "asiento_contable_id",
+      "tabla": "enlace_asiento_documento",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_enlace_asiento_documento_asiento_contable_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica, ix_asiento_contable_sin_periodo.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.enlace_asiento_documento, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica, ix_asiento_contable_sin_periodo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

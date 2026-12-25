@@ -15,7 +15,7 @@ describe('FormularioDeCierre · [UI contra HTTP simulado] CU-51', () => {
   let http: HttpTestingController
   beforeEach(() => (http = configurar()))
   async function abrir(): Promise<ComponentFixture<FormularioDeCierre>> {
-    const f = await montar(FormularioDeCierre, ['CONTABILIDAD'])
+    const f = await montar(FormularioDeCierre, ['CIERRE_DIARIO_EJECUTAR'])
     f.componentInstance.hoy = () => '2026-10-16'
     return f
   }

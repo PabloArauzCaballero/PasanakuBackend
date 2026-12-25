@@ -1,0 +1,50 @@
+{
+  "servicio": "erp",
+  "operacion": "pedirAnulacionDeCuentaPorCobrar",
+  "metodo": "post",
+  "ruta": "/erp/cuentas-por-cobrar/{cuentaPorCobrarId}/anulacion",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "anulacionId": "e1d9f6b4-3363-4a00-82ba-bcb4153d40b4"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "anulacionId": "e1d9f6b4-3363-4a00-82ba-bcb4153d40b4"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "anulacionId": "e1d9f6b4-3363-4a00-82ba-bcb4153d40b4"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "anulacionId": "e1d9f6b4-3363-4a00-82ba-bcb4153d40b4"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU210-03",
+        "mensaje": "Documento con movimientos",
+        "detalle": {},
+        "trazaId": "traza-pedirAnulacionDeCuentaPorCobrar-rechazo"
+      }
+    }
+  }
+}

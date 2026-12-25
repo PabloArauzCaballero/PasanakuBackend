@@ -425,7 +425,7 @@ paths:
       operationId: acreditarRecarga           # CU-10
       summary: Fuerza la consulta al banco de una orden de recarga (tesoreria)
       description: >-
-        [CONTRATO] Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
+        [CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
         consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe
         exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra
         encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco
@@ -1380,12 +1380,12 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: conciliarCustodia            # CU-50 (backoffice carril A · H8)
-      summary: Tesoreria concilia la custodia de un dia contra el dinero electronico emitido
+      summary: Contabilidad concilia la custodia de un dia contra el dinero electronico emitido
       description: >-
         El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO,
         GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo
-        manda. Tesoreria informa el saldo segun el extracto bancario y el transito. Exige el
-        rol TESORERIA (mismo patron que acreditarRecarga). Reintentar con los mismos saldos
+        manda. Contabilidad informa el saldo segun el extracto bancario y el transito. Exige el
+        permiso CUSTODIA_CONCILIAR, incompatible con acreditar recargas, pagar y desembolsar (R-SEG-21). Reintentar con los mismos saldos
         devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1404,7 +1404,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU50-01 · AP-CU50-03 · AP-CU50-05 · AP-CU50-06
         '403':
-          description: Sin el rol TESORERIA
+          description: Sin el permiso CUSTODIA_CONCILIAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1438,8 +1438,8 @@ paths:
         Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las
         excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la
         transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no
-        cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el rol
-        CONTABILIDAD.
+        cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el permiso
+        CIERRE_DIARIO_EJECUTAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1462,7 +1462,7 @@ paths:
           # AP-CU51-03 · AP-CU51-06 · AP-CU51-07 · AP-CU51-08
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin el permiso CIERRE_DIARIO_EJECUTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /contabilidad/asientos:
@@ -1472,7 +1472,7 @@ paths:
       description: >-
         Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el
         cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca.
-        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.
+        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER.
       parameters:
         - name: origenTipo
           in: query
@@ -1495,7 +1495,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1517,7 +1517,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

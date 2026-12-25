@@ -577,6 +577,8 @@ APPEND_ONLY = {
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
+    "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
+    "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
@@ -638,6 +640,10 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
+    "solicitud_cambio_rol": ["tipo"],
+    # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
+    "reconfirmacion_de_autor": ["documento_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],

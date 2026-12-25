@@ -1,6 +1,9 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -39,6 +42,7 @@ public class CU103FacturaDeProveedor {
 
     private final Datos datos;
     private final ComprasRepositorio compras;
+    private final OrdenesDeCompraRepositorio ordenes;
     private final PeriodoRepositorio periodos;
     private final PresupuestoRepositorio presupuestos;
     private final Outbox outbox;
@@ -47,12 +51,14 @@ public class CU103FacturaDeProveedor {
     public CU103FacturaDeProveedor(
             Datos datos,
             ComprasRepositorio compras,
+            OrdenesDeCompraRepositorio ordenes,
             PeriodoRepositorio periodos,
             PresupuestoRepositorio presupuestos,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.compras = compras;
+        this.ordenes = ordenes;
         this.periodos = periodos;
         this.presupuestos = presupuestos;
         this.outbox = outbox;
@@ -61,6 +67,15 @@ public class CU103FacturaDeProveedor {
 
     @Transactional
     public SalidaFactura registrar(EntradaFactura entrada, ContextoSesion ctx) {
+        // R-CTB-15: la aprueba otra persona, con aprobarFacturaDeProveedor.
+        if (entrada.aprobar()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 8),
+                    "Quien carga una factura no la aprueba: la tiene que aprobar otra persona.");
+        }
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
+        });
         if (entrada.vencimiento().isBefore(entrada.emision())) {
             throw new ErrorDeNegocio(CodigoError.de(103, 3), "Una factura no puede vencer antes de emitirse.");
         }
@@ -74,38 +89,12 @@ public class CU103FacturaDeProveedor {
                         "El proveedor esta " + tercero.estado() + ": no se le registran facturas.");
             }
 
-            // Si la factura cita una orden, el monto no puede excederla: aprobar una
-            // orden por X y recibir una factura por 3X vacia el sentido de aprobarla.
             if (entrada.ordenCompraId() != null) {
-                var orden = compras.orden(dsl, entrada.ordenCompraId())
-                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(103, 3), "Esa orden no existe."));
-                if (orden.aprobadaPor() == null) {
-                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "La orden de compra citada no esta aprobada.");
-                }
-                if (entrada.monto().compareTo(orden.montoTotal()) > 0) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(103, 4),
-                            "La factura (%s) excede la orden aprobada (%s)."
-                                    .formatted(
-                                            entrada.monto().toPlainString(),
-                                            orden.montoTotal().toPlainString()));
-                }
+                TopeDeLaOrden.comprobar(ordenes, dsl, entrada);
             }
 
-            // AP-CU103-01 · R-CTB-01. Una factura con fecha dentro de un periodo cerrado
-            // cambiaria un resultado ya publicado. Se rechaza antes de escribir nada.
-            var periodo = periodos.periodoDeLaFecha(dsl, entrada.emision());
-            if (periodo.isPresent() && !"ABIERTO".equals(periodo.get().estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 1),
-                        "El periodo %d de la fecha de emision esta cerrado."
-                                .formatted(periodo.get().mes()));
-            }
-
-            // Quien aprueba lo dicta el token, no el cuerpo: si el cliente nombrara al
-            // aprobador, cualquiera podria registrar una factura «aprobada por» otra
-            // persona y vaciar de sentido la segregacion de R-CTB-05.
-            UUID aprobadaPor = entrada.aprobar() ? ctx.usuarioId() : null;
+            // R-CTB-01: la de un mes cerrado se carga igual, con su fecha, y cuenta en el mes abierto que le sigue.
+            var periodo = MesDondeAsentar.de(periodos, dsl, entrada.emision());
 
             UUID id;
             try {
@@ -119,7 +108,9 @@ public class CU103FacturaDeProveedor {
                         entrada.vencimiento(),
                         entrada.monto(),
                         entrada.moneda(),
-                        aprobadaPor);
+                        ctx.usuarioId(),
+                        compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
+                                .orElse(null));
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
                 // uq_factura_proveedor_numero: la misma factura cargada dos veces se
@@ -134,8 +125,8 @@ public class CU103FacturaDeProveedor {
             // no puede parar una compra ya hecha.
             boolean imputada = periodo.isPresent()
                     && entrada.cuentaGastoId() != null
-                    && presupuestos.ejecutar(
-                            dsl, entrada.cuentaGastoId(), periodo.get().id(), entrada.monto());
+                    && presupuestos.imputar(
+                            dsl, id, entrada.cuentaGastoId(), periodo.get().id(), entrada.monto(), entrada.moneda());
 
             outbox.emitir(
                     dsl,
@@ -149,27 +140,12 @@ public class CU103FacturaDeProveedor {
                                     "vencimiento", entrada.vencimiento().toString(),
                                     "imputadaAPresupuesto", Boolean.toString(imputada)),
                             UUID.fromString(ctx.traza().id())));
-            return new SalidaFactura(
-                    id,
-                    aprobadaPor == null ? "REGISTRADA" : "APROBADA",
-                    entrada.monto(),
-                    BigDecimal.ZERO,
-                    entrada.monto());
+            return new SalidaFactura(id, "REGISTRADA", entrada.monto(), BigDecimal.ZERO, entrada.monto());
         });
     }
 
     /**
-     * **No hay aprobacion posterior, y no es un olvido.**
-     *
-     * <p>{@code factura_proveedor} es append-only (R-AUD-01), asi que
-     * {@code aprobada_por} no se puede completar despues del alta, y
-     * {@code ck_factura_proveedor_aprobacion} tampoco admite una fila APROBADA sin
-     * aprobador. La aprobacion es un dato del alta: quien registra la factura la deja ya
-     * aprobada (por si mismo, segun su token), o la factura queda REGISTRADA y no se paga.
-     *
-     * <p>Lo que **no** se relaja es la segregacion: quien figura como aprobador no puede
-     * ser quien autoriza el pago. Queda declarado como hueco en
-     * {@code docs/planes/informes/carril-3D-erp.md}.
+     * El pago de una factura aprobada ({@link CU103AprobarFactura}).
      *
      * <p>**Quien autoriza el pago lo dicta el token, no el cuerpo.** El autorizante es
      * {@code ctx.usuarioId()}, el sujeto autenticado de la peticion: si lo mandara el
@@ -198,30 +174,9 @@ public class CU103FacturaDeProveedor {
                 return ReintentoDePago.responder(compras, dsl, previo.get(), entrada, factura, ctx);
             }
 
-            // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
-            // frena igual con fn_ctb_segregacion_pago.
-            if (factura.aprobadaPor() == null) {
-                throw new ErrorDeNegocio(CodigoError.de(103, 2), "La factura no esta aprobada: no se puede pagar.");
-            }
             UUID autorizadoPor = ctx.usuarioId();
-            if (factura.aprobadaPor().equals(autorizadoPor)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 2),
-                        "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
-            }
-
+            ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
-            // AP-CU103-08 · R-CTB-04: el saldo nunca queda negativo.
-            if (pagadoNuevo.compareTo(factura.monto()) > 0) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 4),
-                        "El pago (%s) excede el saldo pendiente (%s)."
-                                .formatted(
-                                        entrada.monto().toPlainString(),
-                                        factura.monto()
-                                                .subtract(factura.montoPagado())
-                                                .toPlainString()));
-            }
 
             UUID pagoId = compras.pagar(
                     dsl,
@@ -229,6 +184,7 @@ public class CU103FacturaDeProveedor {
                     entrada.monto(),
                     entrada.moneda(),
                     entrada.formaPago(),
+                    entrada.numeroComprobante(),
                     autorizadoPor,
                     entrada.claveIdempotencia(),
                     ahora);
@@ -248,6 +204,16 @@ public class CU103FacturaDeProveedor {
                                                     .toPlainString(),
                                     "autorizadoPor", autorizadoPor.toString()),
                             UUID.fromString(ctx.traza().id())));
+
+            InformarAlLibro.informar(
+                    outbox,
+                    dsl,
+                    HechoContable.pagoRegistrado(
+                            pagoId,
+                            ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate(),
+                            entrada.moneda(),
+                            entrada.monto()),
+                    ctx);
 
             return new SalidaFactura(
                     entrada.facturaId(),
@@ -275,7 +241,12 @@ public class CU103FacturaDeProveedor {
      * opcional: un pago de dinero reintentable sin clave se duplica (regla 91.1.4).
      */
     public record EntradaPago(
-            UUID facturaId, BigDecimal monto, String moneda, String formaPago, UUID claveIdempotencia) {
+            UUID facturaId,
+            BigDecimal monto,
+            String moneda,
+            String formaPago,
+            String numeroComprobante,
+            UUID claveIdempotencia) {
 
         public EntradaPago {
             Objects.requireNonNull(claveIdempotencia, "el pago exige su clave de idempotencia");

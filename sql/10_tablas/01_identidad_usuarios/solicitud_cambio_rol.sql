@@ -14,13 +14,17 @@ CREATE TABLE IF NOT EXISTS identidad.solicitud_cambio_rol (
   resuelta_en                        TIMESTAMPTZ,
   motivo_resolucion                  VARCHAR(160),
   CONSTRAINT pk_solicitud_cambio_rol PRIMARY KEY (id),
-  CONSTRAINT ck_solicitud_cambio_rol_tipo CHECK (tipo IN ('CREAR', 'EDITAR', 'RETIRAR')),
+  CONSTRAINT ck_solicitud_cambio_rol_tipo CHECK (tipo IN ('CREAR', 'EDITAR', 'RETIRAR', 'ASIGNAR')),
   CONSTRAINT ck_solicitud_cambio_rol_estado CHECK (estado IN ('PENDIENTE', 'APROBADA', 'RECHAZADA'))
 );
 
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE identidad.solicitud_cambio_rol DROP CONSTRAINT IF EXISTS ck_solicitud_cambio_rol_tipo;
+ALTER TABLE identidad.solicitud_cambio_rol ADD CONSTRAINT ck_solicitud_cambio_rol_tipo CHECK (tipo IN ('CREAR', 'EDITAR', 'RETIRAR', 'ASIGNAR'));
+
 COMMENT ON TABLE identidad.solicitud_cambio_rol IS 'Módulo 01 — Identidad, Usuarios y Seguridad. La propuesta de crear, editar o retirar un rol personalizado cuando el rol toca permisos de riesgo ALTO o CRITICO del catálogo: queda pendiente hasta que otra persona la aprueba o la rechaza (cuatro ojos).';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN identidad.solicitud_cambio_rol.tipo IS 'CK: CREAR|EDITAR|RETIRAR';
+COMMENT ON COLUMN identidad.solicitud_cambio_rol.tipo IS 'CK: CREAR|EDITAR|RETIRAR|ASIGNAR';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.rol_id IS 'NULL, FK, IDX';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.estado IS 'CK: PENDIENTE|APROBADA|RECHAZADA';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.propuesta_por IS 'FK, IDX';

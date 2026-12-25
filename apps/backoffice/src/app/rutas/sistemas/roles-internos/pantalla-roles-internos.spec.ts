@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { RolCatalogo } from 'clientes/angular/identidad'
 import { GATEWAY } from '../../../nucleo/gateway'
@@ -90,5 +91,19 @@ describe('PantallaRolesInternos · listado del kit en los tres niveles', () => {
     pulsar(el.querySelector('tbody tr')!, 'Ver permisos')
     await estabilizar(f)
     expect(texto(el.querySelector('ap-cajon-lateral'))).toContain(ROLES_EJEMPLO[0]!.permisos[0]!)
+  })
+
+  it('una asignación pendiente dice qué rol es, lleva a la ficha de quien lo recibiría y avisa que no vence', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: GW_DE_PRUEBA }] })
+    const http = TestBed.inject(HttpTestingController)
+    const f = TestBed.createComponent(PantallaRolesInternos)
+    f.detectChanges()
+    http.expectOne(`${GW_DE_PRUEBA}/roles?asignablesAPersonalInterno=true`).flush(ROLES_EJEMPLO)
+    http.expectOne(`${GW_DE_PRUEBA}/roles/solicitudes`).flush([{ id: 'sol-1', tipo: 'ASIGNAR', rolId: 'r-1', codigo: 'TESORERIA', nombre: 'Tesorería y conciliación', permisos: ['ENTREGA_EJECUTAR'], motivo: 'Cobertura de licencia', propuestaPor: 'usr-9', propuestaEn: '2026-12-25T10:00:00Z', usuarioId: 'usr-1', vigenteHasta: null }])
+    const el = await estabilizar(f)
+    const panel = el.querySelector('ap-panel-de-solicitudes-de-rol')!
+    expect(texto(panel)).toContain('Dar el rol · Tesorería y conciliación')
+    expect(texto(panel)).toContain('sin fecha de fin')
+    expect(panel.querySelector('a')!.getAttribute('href')).toBe('/sistemas/usuarios-internos/usr-1')
   })
 })

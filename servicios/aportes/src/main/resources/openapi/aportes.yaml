@@ -1433,17 +1433,20 @@ components:
                  comisionPorcentual, prioridad, tieneContratoVigente, pruebasCompletas]
       properties:
         codigo:  { type: string, maxLength: 30 }
-        nombre:  { type: string, maxLength: 120 }
+        nombre:  { type: string, maxLength: 80 }
         tipo:    { type: string, enum: [BANCO, BILLETERA, PASARELA] }
-        urlBase: { type: string, format: uri, maxLength: 2048 }
+        urlBase: { type: string, format: uri, maxLength: 200 }
         referenciaCredenciales:
           type: string
-          maxLength: 255
+          maxLength: 120
           description: >-
             REFERENCIA al almacen de secretos (vault://...). Enviar la credencial en
             claro se rechaza con AP-CU99-05 antes de tocar la base.
-        comisionFija:       { type: string, pattern: '^\d+\.\d{2}$' }
-        comisionPorcentual: { type: string, pattern: '^\d+\.\d{4}$' }
+        comisionFija:       { type: string, pattern: '^\d{1,8}\.\d{2}$' }
+        comisionPorcentual:
+          type: string
+          pattern: '^\d{1,2}\.\d{3}0?$'
+          description: Hasta tres decimales, los que se guardan. Un cuarto distinto de cero se rechaza en vez de redondearse.
         soportaWebhook:      { type: boolean, default: false }
         soportaConsultaEstado: { type: boolean, default: false }
         prioridad:           { type: integer, minimum: 1, maximum: 999 }
