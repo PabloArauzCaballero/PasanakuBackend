@@ -629,7 +629,7 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
-    # 2026-12-25 · E14 (R-CTB-22): un presupuesto de antes, sin autor, tambien se reconfirma.
+    # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
     "reconfirmacion_de_autor": ["documento_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-101 · R-CTB-22: quien crea un presupuesto o lo modifica no lo aprueba. Con el rol real del servicio. */
+/** CU-101 · R-CTB-50: quien crea un presupuesto o lo modifica no lo aprueba. Con el rol real del servicio. */
 class CU101SegregacionTest extends BaseDeErp {
 
     private static final AtomicInteger ANIO = new AtomicInteger(2240);
@@ -88,7 +88,7 @@ class CU101SegregacionTest extends BaseDeErp {
 
         for (var autor : List.of(ana, beto)) {
             rechaza("AP-CU101-05", () -> aprobar(id, autor));
-            assertThat(rechazaLaBase(APROBAR, autor.usuarioId(), id)).contains("R-CTB-22");
+            assertThat(rechazaLaBase(APROBAR, autor.usuarioId(), id)).contains("R-CTB-50");
         }
         assertThat(aprobar(id, caro)).isEqualTo("APROBADO");
         rechaza(
@@ -103,7 +103,7 @@ class CU101SegregacionTest extends BaseDeErp {
     void deAntes() {
         UUID id = deAntesSinAutor();
         rechaza("AP-CU101-05", () -> aprobar(id, ana));
-        assertThat(rechazaLaBase(APROBAR, ana.usuarioId(), id)).contains("R-CTB-22");
+        assertThat(rechazaLaBase(APROBAR, ana.usuarioId(), id)).contains("R-CTB-50");
         assertThat(pendiente(id)).isTrue();
 
         transaccion.executeWithoutResult(t -> autores.reconfirmar(Tipo.PRESUPUESTO, id, "Revisado", ana));
@@ -150,16 +150,16 @@ class CU101SegregacionTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("rechaza por R-CTB-22 lo que lo esquivaria desde la base")
+    @DisplayName("rechaza por R-CTB-50 lo que lo esquivaria desde la base")
     void atajos() {
         UUID id = creado(ana);
         assertThat(rechazaLaBase("UPDATE erp.presupuesto SET creado_por = ? WHERE id = ?", beto.usuarioId(), id))
-                .contains("R-CTB-22");
+                .contains("R-CTB-50");
         assertThat(rechazaLaBase("UPDATE erp.presupuesto SET estado = 'CERRADO' WHERE id = ?", id))
-                .contains("R-CTB-22");
+                .contains("R-CTB-50");
         assertThat(rechazaLaBase(
                         "UPDATE erp.partida_presupuestaria SET monto_presupuestado = 9 WHERE presupuesto_id = ?", id))
-                .contains("R-CTB-22");
+                .contains("R-CTB-50");
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.presupuesto (centro_costo_id, ejercicio_fiscal_id, nombre, estado)
@@ -167,11 +167,11 @@ class CU101SegregacionTest extends BaseDeErp {
                         """,
                         centro,
                         ejercicioId))
-                .contains("R-CTB-22");
+                .contains("R-CTB-50");
         aprobar(id, beto);
-        assertThat(rechazaLaBase(APROBAR, caro.usuarioId(), id)).contains("R-CTB-22");
+        assertThat(rechazaLaBase(APROBAR, caro.usuarioId(), id)).contains("R-CTB-50");
         assertThat(rechazaLaBase("UPDATE erp.presupuesto SET estado = 'BORRADOR' WHERE id = ?", id))
-                .contains("R-CTB-22");
+                .contains("R-CTB-50");
     }
 
     @Test

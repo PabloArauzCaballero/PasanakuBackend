@@ -85,7 +85,7 @@ export const ErroresCU101 = {
 | `PRESUPUESTO_DUPLICADO` | Ya existe un presupuesto para ese centro de costo y ejercicio (`UQ`) |
 | `PARTIDA_SOBRE_PRESUPUESTO_CERRADO` | Se intenta agregar una partida a un presupuesto que ya no está en `BORRADOR` |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
-| `MISMO_CREADOR_Y_APROBADOR` | Aprueba quien lo creó o le agregó partidas (`R-CTB-22`), o es de antes, no dice quién lo creó y nadie lo reconfirmó |
+| `MISMO_CREADOR_Y_APROBADOR` | Aprueba quien lo creó o le agregó partidas (`R-CTB-50`), o es de antes, no dice quién lo creó y nadie lo reconfirmó |
 
 **Listado del backoffice (carril A).** `GET /erp/partidas-presupuestarias` (`listarPartidasPresupuestarias`) devuelve las partidas con lo presupuestado y lo ejecutado (cadena decimal con su moneda), opcionalmente de un ejercicio y por estado del presupuesto, con cursor `(inicio del período, id)` descendente. La cuenta contable viaja como id: su nombre es de `nucleo-financiero` y `erp` no cruza esquemas. La desviación la calcula quien muestra (CU-101 mide, no bloquea). Exige `CONTABILIDAD_ERP_PRESUPUESTO` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU101-04` y no una lista vacía.
 
@@ -115,7 +115,7 @@ export const ErroresCU101 = {
 
 ## Restricciones aplicables
 
-`R-CTB-03` · `R-CTB-22`
+`R-CTB-03` · `R-CTB-50`
 
 El presupuesto es un control administrativo interno, no un tope legal: la base
 garantiza unicidad y coherencia, no impide gastar de más.

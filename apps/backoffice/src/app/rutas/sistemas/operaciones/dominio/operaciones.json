@@ -21972,7 +21972,7 @@
       {
         "codigo": "AP-CU101-05",
         "http": null,
-        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -22120,7 +22120,7 @@
       {
         "codigo": "AP-CU101-05",
         "http": null,
-        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -22297,7 +22297,7 @@
       {
         "codigo": "AP-CU101-05",
         "http": null,
-        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-22: lo aprueba otra persona que quien lo creo o le agrego partidas",
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-50: lo aprueba otra persona que quien lo creo o le agrego partidas",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

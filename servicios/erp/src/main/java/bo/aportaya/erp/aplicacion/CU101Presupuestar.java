@@ -97,7 +97,7 @@ public class CU101Presupuestar {
     /**
      * Agrega una partida a un presupuesto que todavia se puede editar.
      *
-     * <p>Uno APROBADO tampoco: la partida nueva no la habria aprobado nadie (R-CTB-22).
+     * <p>Uno APROBADO tampoco: la partida nueva no la habria aprobado nadie (R-CTB-50).
      *
      * <p>Un presupuesto CERRADO no recibe partidas nuevas: agregar despues del cierre
      * cambiaria la base contra la que ya se midio la ejecucion, y el area cuyo desvio se
@@ -132,7 +132,7 @@ public class CU101Presupuestar {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
-            // AP-CU101-05 · R-CTB-22. Se comprueba aca para explicarlo; la base lo frena igual.
+            // AP-CU101-05 · R-CTB-50. Se comprueba aca para explicarlo; la base lo frena igual.
             presupuestos.autoriaBloqueada(dsl, presupuestoId, ctx.usuarioId()).ifPresent(a -> {
                 if (a.autor() == null) {
                     throw new ErrorDeNegocio(

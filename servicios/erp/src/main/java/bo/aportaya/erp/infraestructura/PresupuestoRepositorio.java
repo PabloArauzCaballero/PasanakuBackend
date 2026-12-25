@@ -82,7 +82,7 @@ public class PresupuestoRepositorio {
     }
 
     /**
-     * Si esa persona puede aprobarlo (R-CTB-22): ni lo creo, ni lo reconfirmo, ni le agrego partidas. Sin autor conocido no
+     * Si esa persona puede aprobarlo (R-CTB-50): ni lo creo, ni lo reconfirmo, ni le agrego partidas. Sin autor conocido no
      * se puede probar que sean dos personas. La fila queda tomada, y las partidas nuevas esperan.
      */
     public Optional<Autoria> autoriaBloqueada(DSLContext dsl, UUID presupuestoId, UUID persona) {
