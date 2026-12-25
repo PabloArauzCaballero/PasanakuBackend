@@ -55,7 +55,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Aporte / cobro de turno cruzando el umbral | TODO | Reusan `grupo_umbral.py` (grupo ya montado); aporte exige el grupo INICIADO con periodos, y cobro de turno la saga de entrega (sorteo→turno→entrega, ~5-6 min). Transferencia ya VERIFIED (M9). Nota previa: el destino de transferencia solo se resuelve por `grupos.participante.alias` (ACTIVO) vía grupos; un usuario de `alta()` no es destino válido (422 AP-CU12-02) hasta ser participante de un grupo. Exigen montar el flujo de grupo (crear→enlace→solicitud→aceptar→firmar reglamento). Umbral transferencia: `TRANSFERENCIA_BILLETERA ROG-03 g` (ventana aparte). Decisión de orden consultada a la orquestadora |
+| Aporte / cobro de turno cruzando el umbral | TODO | **Hallazgo (DISCOVERED):** `APORTE_A_GRUPO` mapea a `TRANSFERENCIA_BILLETERA` en `ConceptoRog.de` → el aporte se mide en la MISMA ventana ROG-03 g que la transferencia (M9) y suma con ella; el cruce es idéntico al ya verificado. Runtime dedicado de aporte + cobro de turno exige el grupo INICIADO (≥75% cupos + inicio + sorteo + periodos) y la saga de entrega (~5-6 min, barrido cada minuto; se espera, no se falsea). Reusa `grupo_umbral.py`/`montar_grupo`. Próxima unidad |
 | Topes de retiro #1095: cantidad/día | TODO | Lo toma T2 (4º de SIMPLIFICADA→AP-CU40-03). El borde 00:00:00 La Paz ya está cubierto por `CU40HoraDeLaPazTest` de #1095 (reloj inyectado). El cupo (idem/rechazo/reversa) verificado en M8 |
 | Ejecución de P2 y P3 | TODO | Las sesiones probadoras que la orquestadora asigne |
 | Segunda vuelta tras corregir los hallazgos | TODO | Que las dueñas corrijan (E17, E6+E15, E10+E6, E1, aportes) |
