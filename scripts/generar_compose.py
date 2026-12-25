@@ -181,6 +181,8 @@ DE_DESARROLLO = {
     # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
     # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
+    # Completar entregas y coberturas viejas en la billetera: lo enciende una persona, despues de mirar el diagnostico.
+    "COMPLETAR_BILLETERAS_HABILITADO": "false",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
     # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
     "CONSUMO_DE_SOCIOS_HABILITADO": "true",
@@ -289,6 +291,9 @@ DE_DESARROLLO = {
     # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
     # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "false",
+    # identidad · CU-197: lista «ROL=correo» de operadores a invitar al arrancar. En desarrollo no se siembra.
+    "IDENTIDAD_SIEMBRA_OPERADORES": "",
+    "IDENTIDAD_SIEMBRA_ARCHIVO": "",
     "IDENTIDAD_PISO_RESPUESTA_MS": "800",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
@@ -516,6 +521,9 @@ DE_ENTORNO = {
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
+    # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
+    # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
+    "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
     # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
     # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo
@@ -559,6 +567,9 @@ DE_ENTORNO = {
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
+    # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.
+    "IDENTIDAD_SIEMBRA_OPERADORES": "${IDENTIDAD_SIEMBRA_OPERADORES:-}",
+    "IDENTIDAD_SIEMBRA_ARCHIVO": "${IDENTIDAD_SIEMBRA_ARCHIVO:-}",
     "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",

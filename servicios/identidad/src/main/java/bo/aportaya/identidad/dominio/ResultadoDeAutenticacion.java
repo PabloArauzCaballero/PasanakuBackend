@@ -32,7 +32,61 @@ public record ResultadoDeAutenticacion(
          */
         boolean esOperador,
         Optional<CodigoError> codigo,
-        String mensaje) {
+        String mensaje,
+        /** CU-194: presente solo cuando lo unico que se puede hacer es enrolar el primer autenticador. */
+        Optional<PermisoDeEnrolamiento> enrolamiento) {
+
+    public ResultadoDeAutenticacion(
+            boolean exitoso,
+            Optional<UUID> usuarioId,
+            Optional<UUID> sesionId,
+            Optional<OffsetDateTime> expiraEn,
+            boolean requiereFactorAdicional,
+            boolean dispositivoConfiable,
+            boolean esOperador,
+            Optional<CodigoError> codigo,
+            String mensaje) {
+        this(
+                exitoso,
+                usuarioId,
+                sesionId,
+                expiraEn,
+                requiereFactorAdicional,
+                dispositivoConfiable,
+                esOperador,
+                codigo,
+                mensaje,
+                Optional.empty());
+    }
+
+    /** AP-CU04-14: el operador todavia no tiene autenticador y el codigo para activarlo ya salio a su correo. */
+    public static ResultadoDeAutenticacion enrolamientoPendiente() {
+        return new ResultadoDeAutenticacion(
+                false,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                true,
+                false,
+                false,
+                Optional.of(CodigoError.de(4, 14)),
+                "Te enviamos un codigo a tu correo. Escribilo para activar tu autenticador.");
+    }
+
+    /** CU-194: sin sesion y sin titular a la vista: de aca no puede salir un token de acceso. */
+    public static ResultadoDeAutenticacion puedeEnrolar(PermisoDeEnrolamiento permiso) {
+        return new ResultadoDeAutenticacion(
+                true,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                true,
+                false,
+                false,
+                Optional.empty(),
+                "",
+                Optional.of(permiso));
+    }
 
     /**
      * De quien es la sesion, ademas de cual.
