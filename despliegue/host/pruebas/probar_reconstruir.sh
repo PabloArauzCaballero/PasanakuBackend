@@ -122,6 +122,10 @@ exigir "con todas, la corrida siguiente despliega sola" igual "$(cat "$H/ultimo-
 UNO=$CON_CUENTAS
 : >"$REG"; cuentas EXIGENCIA_APAGADA CUENTAS_LEIDAS
 commit servicios/identidad/version identidad-apagada; correr
+exigir "apagada, pero con un perfil que no es de prueba: frena igual" en_log "SIN DESPLEGAR.*faltan en Coolify"
+sin_tocar "apagada fuera de prueba"
+: >"$REG"; cuentas EXIGENCIA_APAGADA PERFIL_DE_PRUEBA CUENTAS_LEIDAS
+correr
 exigir "con la exigencia apagada despliega y avisa" en_log "AVISO: EXIGIR_CUENTA_DE_SERVICIO=false"
 exigir "y quedo desplegado" igual "$(cat "$H/ultimo-construido")" "$SHA"
 UNO=$SHA
