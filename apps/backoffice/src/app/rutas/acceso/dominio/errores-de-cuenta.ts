@@ -29,6 +29,7 @@ const POR_CODIGO: Readonly<Record<string, Omit<ErrorDeCuenta, 'mensaje'> & { men
   'AP-CU09-04': { tokenInvalido: true, mensaje: MENSAJE_TOKEN_INVALIDO },
   'AP-CU09-09': { mensaje: 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.' },
   'AP-CU09-11': { mensaje: 'Esa solicitud ya no existe. Actualizá la bandeja.' },
+  'AP-CU09-13': { mensaje: 'Esta persona tiene otra recuperación en curso o reciente. Por seguridad la clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.' },
   'AP-CU09-12': { mensaje: 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.' },
   'AP-CU09-17': { mensaje: 'Vos verificaste la identidad: la aprobación la da otra persona.' },
   'AP-CU09-20': { mensaje: 'Este pedido se frenó dos veces: antes de firmar tenés que ver a la persona en vivo. Volvé a la bandeja y abrilo de nuevo.' },

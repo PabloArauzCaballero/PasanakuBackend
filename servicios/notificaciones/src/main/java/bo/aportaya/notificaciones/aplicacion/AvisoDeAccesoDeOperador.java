@@ -57,8 +57,12 @@ public class AvisoDeAccesoDeOperador {
     static final String CANAL_DE_LA_CLAVE = "IN_APP";
     /** CU-09 §4b: el equipo aprobo devolverle la cuenta a quien la pidio con otro correo; la duena puede frenarlo. */
     static final String EVENTO_ESPERA = "RECUPERACION_ASISTIDA_EN_ESPERA";
+    /** CU-09 §4b: a quien supervisa, un caso en vivo que el equipo no resolvio en plazo. */
+    static final String EVENTO_SIN_RESOLVER = "RECUPERACION_ASISTIDA_SIN_RESOLVER";
 
-    private static final java.util.Set<String> POR_TODOS_LOS_CANALES = java.util.Set.of(EVENTO_CLAVE, EVENTO_ESPERA);
+    private static final java.util.Set<String> POR_TODOS_LOS_CANALES =
+            java.util.Set.of(EVENTO_CLAVE, EVENTO_ESPERA, EVENTO_SIN_RESOLVER);
+    private static final java.util.Set<String> CON_FECHA = java.util.Set.of(EVENTO_ESPERA, EVENTO_SIN_RESOLVER);
     private static final List<String> CANALES_DE_LA_CLAVE = List.of("IN_APP", "PUSH", "CORREO");
     private static final Map<String, String> DESDE_DONDE = Map.of(
             "CLAVE_RECUPERADA", "la app, con un código enviado a tu correo",
@@ -101,7 +105,7 @@ public class AvisoDeAccesoDeOperador {
                     && !POR_TODOS_LOS_CANALES.contains(eventoNotificable)) {
                 throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
             }
-            if (EVENTO_ESPERA.equals(eventoNotificable) && habilitadaDesde == null) {
+            if (CON_FECHA.contains(eventoNotificable) && habilitadaDesde == null) {
                 throw new IllegalArgumentException("el aviso de recuperacion no dice desde cuando");
             }
             if (accion == null || !accion.matches("[A-Z][A-Z_]{0,59}")) {
@@ -212,7 +216,7 @@ public class AvisoDeAccesoDeOperador {
     }
 
     private void avisarPorTodosLosCanales(UUID eventoId, UUID evento, Aviso aviso, ContextoSesion ctx) {
-        Map<String, String> variables = EVENTO_ESPERA.equals(aviso.eventoNotificable())
+        Map<String, String> variables = CON_FECHA.contains(aviso.eventoNotificable())
                 ? Map.of("fecha_hora", FECHA.format(aviso.habilitadaDesde().atZoneSameInstant(Reloj.ZONA)))
                 : Map.of(
                         "fecha_hora",

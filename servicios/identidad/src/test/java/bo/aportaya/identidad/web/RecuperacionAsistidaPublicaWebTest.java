@@ -121,7 +121,7 @@ class RecuperacionAsistidaPublicaWebTest {
     @DisplayName("correcto: con la credencial propia se manda la foto y se ve el estado")
     void conLaPropia() throws Exception {
         when(ayuda.subirFoto(any(), eq(MIA), eq("SELFIE"), any(), any()))
-                .thenReturn(new CU09RecuperarConAyuda.Estado("FOTOS_PENDIENTES", Set.of("SELFIE"), null));
+                .thenReturn(new CU09RecuperarConAyuda.Estado("FOTOS_PENDIENTES", Set.of("SELFIE"), null, null, null));
         mvc.perform(multipart("/cuenta/recuperacion-asistida/{id}/fotos", ID)
                         .file(new MockMultipartFile("archivo", "f.jpg", "image/jpeg", new byte[] {1}))
                         .param("cara", "SELFIE")
@@ -139,12 +139,14 @@ class RecuperacionAsistidaPublicaWebTest {
                 .andExpect(status().isForbidden());
         verifyNoInteractions(freno);
         when(freno.frenar(any()))
-                .thenReturn(new bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida.Freno(1, true));
+                .thenReturn(new bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida.Freno(
+                        1, true, java.time.OffsetDateTime.parse("2027-01-01T10:00:00Z")));
         when(freno.enEspera(any())).thenReturn(Optional.empty());
         mvc.perform(post("/cuenta/recuperacion-asistida/freno").with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.frenadas").value(1))
-                .andExpect(jsonPath("$.pasoAlEquipo").value(true));
+                .andExpect(jsonPath("$.pasoAlEquipo").value(true))
+                .andExpect(jsonPath("$.resuelvenAntesDe").exists());
         mvc.perform(get("/cuenta/recuperacion-asistida/en-espera").with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk());
     }

@@ -123,6 +123,34 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName(
+            "cuadre: un caso en vivo sin resolver le llega a cada persona que supervisa, con la fecha en que vencio")
+    void recuperacionSinResolver() {
+        enTransaccionQueSeDeshace(() -> {
+            var supervisan = List.of(fixtura.usuario(), fixtura.usuario());
+            comoServicio(() -> avisos.registrar(
+                    UUID.randomUUID(),
+                    Aviso.deV1(
+                            "1",
+                            "RECUPERACION_ASISTIDA_SIN_RESOLVER",
+                            "IN_APP",
+                            "RECUPERACION_SIN_RESOLVER",
+                            UUID.randomUUID(),
+                            supervisan,
+                            UUID.randomUUID(),
+                            java.time.OffsetDateTime.parse("2026-12-26T14:00:00Z"))));
+            for (UUID quien : supervisan) {
+                assertThat(dsl.fetch("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", quien)
+                                .getValues("resumen", String.class))
+                        .singleElement()
+                        .asString()
+                        .contains("26/12/2026 10:00")
+                        .doesNotContain("{{");
+            }
+        });
+    }
+
+    @Test
     @DisplayName("rechaza · el aviso de una recuperacion que no dice desde cuando se rechaza sin consumir")
     void sinFecha() {
         assertThatThrownBy(() -> enEspera(UUID.randomUUID(), null)).isInstanceOf(IllegalArgumentException.class);

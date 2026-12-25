@@ -117,10 +117,13 @@ class PasoSeguimientoDeAsistida extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = estado.seguimiento;
-    final desde = s?.habilitadaDesde;
+    String? fecha(DateTime? d) =>
+        d == null ? null : Fecha.formatear(d.toIso8601String());
     final (titulo, detalle) = TextosDeAsistida.seguimiento(
       s?.estado ?? 'EN_REVISION',
-      desde == null ? null : Fecha.formatear(desde.toIso8601String()),
+      fecha(s?.habilitadaDesde),
+      equipoHasta: fecha(s?.resuelvenAntesDe),
+      faltanVerla: s?.faltanVerla,
     );
     final (icono, tono) = switch (s?.estado) {
       'LISTA' || 'COMPLETADA' => (IconosDeMarca.listo, Tono.ok),

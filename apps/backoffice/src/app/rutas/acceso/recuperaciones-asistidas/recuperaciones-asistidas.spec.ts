@@ -94,8 +94,8 @@ describe('RevisionDeAsistida', () => {
   })
 
   it('límite: frenado dos veces, pide verla en vivo, dice a dónde escribirle y la firma lo declara', () => {
-    const { el } = crear({ vecesFrenada: 1, enVivoDesde: '2026-12-25T10:00:00Z', correoDeContacto: 'persona@ejemplo.test' }, [VERIFICAR])
-    for (const t of ['hay que verla en vivo', 'persona@ejemplo.test', 'no sale plata']) expect(el.textContent).toContain(t)
+    const { el } = crear({ vecesFrenada: 1, enVivoDesde: '2026-12-25T10:00:00Z', fueraDePlazo: true, correoDeContacto: 'persona@ejemplo.test' }, [VERIFICAR])
+    for (const t of ['Pasó el plazo de siete días', 'hay que verla en vivo', 'persona@ejemplo.test', 'no sale plata']) expect(el.textContent).toContain(t)
     expect(el.textContent).not.toContain('Ya se frenó un pedido por esta cuenta')
   })
 

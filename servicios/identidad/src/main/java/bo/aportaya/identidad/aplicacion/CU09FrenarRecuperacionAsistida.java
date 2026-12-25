@@ -25,6 +25,7 @@ public class CU09FrenarRecuperacionAsistida {
     private final RastroDeRecuperacionAsistida rastro;
     private final Reloj reloj;
     private final Duration memoria;
+    private final Duration vigencia;
 
     public CU09FrenarRecuperacionAsistida(
             Datos datos,
@@ -32,13 +33,15 @@ public class CU09FrenarRecuperacionAsistida {
             AccesoRepositorio accesos,
             RastroDeRecuperacionAsistida rastro,
             Reloj reloj,
-            @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoria) {
+            @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoria,
+            @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigencia) {
         this.datos = datos;
         this.pedidos = pedidos;
         this.accesos = accesos;
         this.rastro = rastro;
         this.reloj = reloj;
         this.memoria = memoria;
+        this.vigencia = vigencia;
     }
 
     // Como sistema: la fila no es legible para la persona (dice quien la reviso); de aca sale solo la fecha.
@@ -48,7 +51,7 @@ public class CU09FrenarRecuperacionAsistida {
     }
 
     /** Que paso al frenar: cuantos pedidos se alcanzaron, y si quedaron en manos del equipo en vez de cancelarse. */
-    public record Freno(int frenadas, boolean pasoAlEquipo) {}
+    public record Freno(int frenadas, boolean pasoAlEquipo, OffsetDateTime resuelvenAntesDe) {}
 
     /**
      * Quien tiene una sesion de la cuenta puede cancelar una vez. No se sabe si es la duena o quien se llevo su telefono, asi
@@ -79,7 +82,8 @@ public class CU09FrenarRecuperacionAsistida {
                                     : "La frenaron desde una sesion abierta de la cuenta",
                             ctx,
                             ahora));
-                    return new Freno(alcanzadas.size(), otraVez && !alcanzadas.isEmpty());
+                    boolean alEquipo = otraVez && !alcanzadas.isEmpty();
+                    return new Freno(alcanzadas.size(), alEquipo, alEquipo ? ahora.plus(vigencia) : null);
                 }));
     }
 

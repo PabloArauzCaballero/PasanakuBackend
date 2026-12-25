@@ -90,7 +90,11 @@ class _Servidor extends Interceptor {
         'retirosDesde': '2026-12-27T14:30:00Z',
       },
       'en-espera' => {'habilitadaDesde': desde},
-      'freno' => {'frenadas': 1, 'pasoAlEquipo': segundoFreno},
+      'freno' => {
+        'frenadas': 1,
+        'pasoAlEquipo': segundoFreno,
+        if (segundoFreno) 'resuelvenAntesDe': '2027-01-01T14:30:00Z',
+      },
       _ => {
         'estado': estado,
         'fotos': fotos.toList(),
@@ -310,6 +314,8 @@ void main() {
       await montar(tester, inicial: rutaDeFrenarRecuperacion);
       await tocar(tester, find.text('No fui yo: frenarla'));
       expect(find.text('Lo va a resolver el equipo'), findsOneWidget);
+      expect(find.textContaining('hasta el'), findsOneWidget);
+      expect(find.textContaining('pagar tu cuota'), findsOneWidget);
       expect(find.text('Listo, la frenamos'), findsNothing);
     },
   );
@@ -321,6 +327,10 @@ void main() {
     servidor.estado = 'EN_VIVO';
     await montar(tester);
     expect(find.text('Tenemos que verte'), findsOneWidget);
+    expect(
+      find.textContaining('Falta que te vean dos personas'),
+      findsOneWidget,
+    );
     expect(find.text('Ver si hay novedades'), findsOneWidget);
   });
 

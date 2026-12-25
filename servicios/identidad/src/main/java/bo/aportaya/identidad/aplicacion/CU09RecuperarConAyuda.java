@@ -56,6 +56,7 @@ public class CU09RecuperarConAyuda {
     private final int pedidosPorDia;
     private final int pedidosPorOrigen;
     private final Duration memoriaDelFreno;
+    private final Duration vigenciaDelPedido;
     private final PisoDeRespuesta piso;
     private final SecureRandom azar = new SecureRandom();
 
@@ -74,6 +75,7 @@ public class CU09RecuperarConAyuda {
             @Value("${aportaya.acceso.recuperacion.asistidas-por-correo-y-dia:3}") int pedidosPorDia,
             @Value("${aportaya.acceso.recuperacion.asistidas-por-origen-y-dia:200}") int pedidosPorOrigen,
             @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoriaDelFreno,
+            @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigenciaDelPedido,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
         this.datos = datos;
         this.transaccion = transaccion;
@@ -89,6 +91,7 @@ public class CU09RecuperarConAyuda {
         this.pedidosPorDia = pedidosPorDia;
         this.pedidosPorOrigen = pedidosPorOrigen;
         this.memoriaDelFreno = memoriaDelFreno;
+        this.vigenciaDelPedido = vigenciaDelPedido;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
@@ -100,7 +103,12 @@ public class CU09RecuperarConAyuda {
     }
 
     /** En que esta el pedido, para quien lo hizo. */
-    public record Estado(String estado, java.util.Set<String> fotos, OffsetDateTime habilitadaDesde) {}
+    public record Estado(
+            String estado,
+            java.util.Set<String> fotos,
+            OffsetDateTime habilitadaDesde,
+            OffsetDateTime resuelvenAntesDe,
+            Integer comprobacionesQueFaltan) {}
 
     public CU09PedirClaveOlvidada.Recibido solicitar(Solicitud s, InvitacionesDeCuenta.Origen origen) {
         long inicio = piso.iniciar();
@@ -204,11 +212,17 @@ public class CU09RecuperarConAyuda {
         boolean cumplida = p.esperaHasta() != null && !p.esperaHasta().isAfter(ahora());
         String visible =
                 switch (p.estado()) {
-                    case "EN_REVISION", "VERIFICADA" -> p.enVivo() ? "EN_VIVO" : "EN_REVISION";
+                    case "EN_REVISION", "VERIFICADA" -> p.enVivoDesde() != null ? "EN_VIVO" : "EN_REVISION";
                     case "APROBADA", "EMITIDA" -> cumplida ? "LISTA" : "EN_ESPERA";
                     default -> p.estado();
                 };
-        return new Estado(visible, p.fotos(), p.esperaHasta());
+        boolean enVivo = "EN_VIVO".equals(visible);
+        return new Estado(
+                visible,
+                p.fotos(),
+                p.esperaHasta(),
+                enVivo ? p.enVivoDesde().plus(vigenciaDelPedido) : null,
+                enVivo ? ("VERIFICADA".equals(p.estado()) ? 1 : 2) : null);
     }
 
     private Pedido suyo(Optional<Pedido> pedido, String credencial) {

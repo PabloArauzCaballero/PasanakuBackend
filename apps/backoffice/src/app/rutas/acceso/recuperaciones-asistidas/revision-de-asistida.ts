@@ -38,6 +38,7 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
         <a class="enlace" [routerLink]="['/cumplimiento/participantes', pedido().usuarioId]">Abrir su ficha para comparar</a>
       </header>
       @if (pedido().correoNuevoDeOtraCuenta) { <ap-alerta tono="error" titulo="El correo nuevo es de otra cuenta">Así no se puede verificar ni aprobar. Rechazalo para que la persona pida con otro correo.</ap-alerta> }
+      @if (pedido().fueraDePlazo) { <ap-alerta tono="error" titulo="Pasó el plazo de siete días">Ya se avisó a quien supervisa. No se libera solo: hay que aprobarlo o rechazarlo.</ap-alerta> }
       @if (pedido().enVivoDesde) {
         <ap-alerta tono="error" titulo="Se frenó dos veces: hay que verla en vivo">No sabemos si la frena la dueña o quien tiene su teléfono. Citala por videollamada o en una oficina, y firmá recién después de verla con su carnet. La otra persona del equipo hace lo mismo. Mientras tanto, de esa cuenta no sale plata.</ap-alerta>
       } @else if (pedido().vecesFrenada) {

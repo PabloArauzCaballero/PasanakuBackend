@@ -32,8 +32,7 @@ class PantallaDeFrenarRecuperacion extends ConsumerStatefulWidget {
 class _PantallaDeFrenarRecuperacionState
     extends ConsumerState<PantallaDeFrenarRecuperacion> {
   var _frenando = false;
-  var _frenada = false;
-  var _alEquipo = false;
+  FrenoHecho? _hechoAsi;
   Object? _fallo;
 
   Future<void> _frenar() async {
@@ -43,13 +42,8 @@ class _PantallaDeFrenarRecuperacionState
       _fallo = null;
     });
     try {
-      final alEquipo = await ref.read(recuperacionConAyudaProvider).frenar();
-      if (mounted) {
-        setState(() {
-          _frenada = true;
-          _alEquipo = alEquipo;
-        });
-      }
+      final hecho = await ref.read(recuperacionConAyudaProvider).frenar();
+      if (mounted) setState(() => _hechoAsi = hecho);
     } on Object catch (e) {
       if (mounted) setState(() => _fallo = e);
     } finally {
@@ -70,8 +64,8 @@ class _PantallaDeFrenarRecuperacionState
         cuerpo: ListView(
           padding: const EdgeInsets.all(Espacio.s4),
           children: [
-            if (_frenada)
-              ..._hecho()
+            if (_hechoAsi case final hecho?)
+              ..._hecho(hecho)
             else
               ...espera.when(
                 loading: () => const [
@@ -121,15 +115,17 @@ class _PantallaDeFrenarRecuperacionState
     ),
   ];
 
-  List<Widget> _hecho() => [
+  List<Widget> _hecho(FrenoHecho hecho) => [
     Semantics(
       liveRegion: true,
-      child: _alEquipo
-          ? const EstadoDeTramite(
+      child: hecho.alEquipo
+          ? EstadoDeTramite(
               icono: IconosDeMarca.estadoAviso,
               tono: Tono.aviso,
               titulo: TextosDeAsistida.enManosDelEquipo,
-              detalle: TextosDeAsistida.enManosDelEquipoDetalle,
+              detalle: TextosDeAsistida.enManosDelEquipoDetalle(
+                _fecha(hecho.resuelvenAntesDe),
+              ),
             )
           : const EstadoDeTramite(
               icono: IconosDeMarca.listo,
@@ -147,6 +143,9 @@ class _PantallaDeFrenarRecuperacionState
       onPressed: () => context.push('/identidad/contrasena'),
     ),
   ];
+
+  String? _fecha(DateTime? d) =>
+      d == null ? null : Fecha.formatear(d.toIso8601String());
 
   List<Widget> _nada() => const [
     EstadoDeTramite(

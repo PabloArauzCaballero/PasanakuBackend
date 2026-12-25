@@ -53,16 +53,16 @@ public class CierreDeRecuperacionesRepositorio {
                 .getValues("id", UUID.class);
     }
 
-    /** Hasta cuando puede durar la revision en vivo de esta cuenta, si hay una: mientras tanto no sale plata. */
-    public Optional<OffsetDateTime> revisionEnVivoHasta(DSLContext dsl, UUID usuarioId) {
+    /** Desde cuando esta cuenta espera una revision en vivo, si hay una: mientras tanto no sale plata. */
+    public Optional<OffsetDateTime> revisionEnVivoDesde(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional(
                         """
-                        SELECT max(GREATEST(enviada_en, en_vivo_desde, espera_hasta)) + interval '7 days' AS hasta
+                        SELECT max(GREATEST(enviada_en, en_vivo_desde, espera_hasta)) AS desde
                         FROM identidad.recuperacion_asistida WHERE usuario_id = ? AND en_vivo_desde IS NOT NULL
                           AND estado IN ('EN_REVISION','VERIFICADA','APROBADA','EMITIDA')
                         """,
                         usuarioId)
-                .map(fila -> fila.get("hasta", OffsetDateTime.class));
+                .map(fila -> fila.get("desde", OffsetDateTime.class));
     }
 
     /** Primer freno: se cancela todo pedido vivo y muere el codigo que hubiera salido. */
@@ -80,6 +80,45 @@ public class CierreDeRecuperacionesRepositorio {
                 .getValues("id", UUID.class);
     }
 
+    /** Los de revision en vivo que pasaron el plazo sin que el equipo los resuelva, si hoy no se aviso todavia. */
+    public List<SinResolver> escalar(DSLContext dsl, OffsetDateTime antesDe, OffsetDateTime ahora) {
+        return dsl.fetch(
+                        """
+                        UPDATE identidad.recuperacion_asistida SET escalada_en = ?::timestamptz
+                        WHERE en_vivo_desde IS NOT NULL AND estado IN ('EN_REVISION','VERIFICADA')
+                          AND GREATEST(enviada_en, en_vivo_desde) < ?::timestamptz
+                          AND (escalada_en IS NULL OR escalada_en <= ?::timestamptz - interval '1 day')
+                        RETURNING id, usuario_id, GREATEST(enviada_en, en_vivo_desde) AS desde
+                        """,
+                        ahora,
+                        antesDe,
+                        ahora)
+                .map(f -> new SinResolver(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("desde", OffsetDateTime.class)));
+    }
+
+    public record SinResolver(UUID pedidoId, UUID usuarioId, OffsetDateTime desde) {}
+
+    /** Quien supervisa: el personal vigente que puede aprobar, y el oficial de cumplimiento. */
+    public List<UUID> supervisores(DSLContext dsl, OffsetDateTime ahora) {
+        return dsl.fetch(
+                        """
+                        SELECT DISTINCT a.usuario_id FROM identidad.asignacion_rol a
+                        JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id
+                        WHERE a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > ?::timestamptz)
+                          AND u.estado = 'ACTIVO' AND (r.codigo = 'OFICIAL_CUMPLIMIENTO' OR EXISTS (
+                              SELECT 1 FROM identidad.rol_permiso rp JOIN identidad.permiso p ON p.id = rp.permiso_id
+                              WHERE rp.rol_id = r.id AND p.codigo = 'RECUPERACION_PERSONA_APROBAR'
+                                AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > ?::timestamptz)))
+                        ORDER BY 1 LIMIT 50
+                        """,
+                        ahora,
+                        ahora)
+                .getValues(0, UUID.class);
+    }
+
     private static void invalidarCodigos(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
         dsl.execute(
                 """
@@ -92,13 +131,13 @@ public class CierreDeRecuperacionesRepositorio {
                 usuarioId);
     }
 
-    /** Los que nadie siguio quedan vencidos. */
+    /** Los que nadie siguio quedan vencidos. Los de revision en vivo no: soltarlos solos seria decidir a favor de alguien. */
     public int vencer(DSLContext dsl, OffsetDateTime antesDe) {
         return dsl.execute(
                 """
                 UPDATE identidad.recuperacion_asistida SET estado = 'VENCIDA'
                 WHERE (estado IN ('CORREO_POR_CONFIRMAR','FOTOS_PENDIENTES') AND solicitada_en < ?::timestamptz)
-                   OR (estado IN ('EN_REVISION','VERIFICADA') AND GREATEST(enviada_en, en_vivo_desde) < ?::timestamptz)
+                   OR (estado IN ('EN_REVISION','VERIFICADA') AND en_vivo_desde IS NULL AND enviada_en < ?::timestamptz)
                    OR (estado IN ('APROBADA','EMITIDA') AND espera_hasta < ?::timestamptz)
                 """,
                 antesDe,

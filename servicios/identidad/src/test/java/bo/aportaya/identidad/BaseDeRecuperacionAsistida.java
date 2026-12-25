@@ -84,6 +84,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 3,
                 1000,
                 Duration.ofDays(90),
+                Duration.ofDays(7),
                 0);
         equipo = new CU09DecidirRecuperacionAsistida(
                 datos,
@@ -101,11 +102,13 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
                 rastro,
                 reloj,
-                Duration.ofDays(90));
+                Duration.ofDays(90),
+                Duration.ofDays(7));
         vencimiento = new bo.aportaya.identidad.aplicacion.VencerRecuperacionesAsistidas(
                 datos,
                 servicio,
                 new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                rastro,
                 almacen,
                 reloj,
                 Duration.ofDays(7),

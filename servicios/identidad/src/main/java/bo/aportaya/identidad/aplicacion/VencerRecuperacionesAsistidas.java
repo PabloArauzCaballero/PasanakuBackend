@@ -32,6 +32,7 @@ public class VencerRecuperacionesAsistidas {
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final CierreDeRecuperacionesRepositorio pedidos;
+    private final RastroDeRecuperacionAsistida rastro;
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
     private final Duration vigencia;
@@ -41,6 +42,7 @@ public class VencerRecuperacionesAsistidas {
             Datos datos,
             TransactionTemplate transaccion,
             CierreDeRecuperacionesRepositorio pedidos,
+            RastroDeRecuperacionAsistida rastro,
             AlmacenDeArchivos almacen,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigencia,
@@ -49,6 +51,7 @@ public class VencerRecuperacionesAsistidas {
         this.datos = datos;
         this.transaccion = transaccion;
         this.pedidos = pedidos;
+        this.rastro = rastro;
         this.almacen = almacen;
         this.reloj = reloj;
         this.vigencia = vigencia;
@@ -60,6 +63,7 @@ public class VencerRecuperacionesAsistidas {
         ContextoSesion ctx = ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, traza);
         var terminados = enTransaccion(ctx, dsl -> {
             pedidos.vencer(dsl, ahora().minus(vigencia));
+            escalar(dsl, ctx);
             return pedidos.fotosParaDarDeBaja(dsl, ahora().minus(conservacion));
         });
         int listos = 0;
@@ -73,6 +77,25 @@ public class VencerRecuperacionesAsistidas {
             }
         }
         return listos;
+    }
+
+    /** Un caso en vivo no se resuelve solo, ni a favor ni en contra: pasado el plazo se avisa, cada dia, a quien supervisa. */
+    private void escalar(DSLContext dsl, ContextoSesion ctx) {
+        var atrasados = pedidos.escalar(dsl, ahora().minus(vigencia), ahora());
+        if (atrasados.isEmpty()) {
+            return;
+        }
+        var supervisores = pedidos.supervisores(dsl, ahora());
+        for (var caso : atrasados) {
+            LOG.error(
+                    "recuperacion asistida {}: en revision en vivo fuera de plazo, avisado a {} personas",
+                    caso.pedidoId(),
+                    supervisores.size());
+            if (!supervisores.isEmpty()) {
+                rastro.avisarSinResolver(
+                        dsl, caso.usuarioId(), supervisores, caso.desde().plus(vigencia), ctx);
+            }
+        }
     }
 
     private boolean confirmadas(CierreDeRecuperacionesRepositorio.Fotos fotos) {

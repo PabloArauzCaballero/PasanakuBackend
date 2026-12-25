@@ -28,6 +28,8 @@ SeguimientoAsistido _seg(String estado, {DateTime? desde}) =>
       estado: estado,
       fotos: const {FotoDeRecuperacion.anverso},
       habilitadaDesde: desde,
+      resuelvenAntesDe: desde,
+      faltanVerla: 1,
     );
 
 final _desde = DateTime.utc(2026, 12, 26, 14, 30);
@@ -97,7 +99,11 @@ void main() {
           final (:dio, :adaptador) = dioSimulado();
           adaptador.onPost(
             '/cuenta/recuperacion-asistida/freno',
-            (r) => r.reply(200, {'frenadas': 1, 'pasoAlEquipo': true}),
+            (r) => r.reply(200, {
+              'frenadas': 1,
+              'pasoAlEquipo': true,
+              'resuelvenAntesDe': '2027-01-01T14:30:00Z',
+            }),
           );
           await montarParaCaptura(
             t,

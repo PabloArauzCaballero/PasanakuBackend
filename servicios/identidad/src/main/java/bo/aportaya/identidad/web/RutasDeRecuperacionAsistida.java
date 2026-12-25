@@ -138,7 +138,9 @@ abstract class RutasDeRecuperacionAsistida extends RutasDeClaveOlvidada {
     public ResponseEntity<SalidaFrenoDeRecuperacion> frenarRecuperacionAsistida() {
         Traza.marcarCasoDeUso("CU-09", "asistida-frenar");
         var hecho = freno.frenar(sesionDeLaDuena.actual());
-        return ResponseEntity.ok(new SalidaFrenoDeRecuperacion(hecho.frenadas()).pasoAlEquipo(hecho.pasoAlEquipo()));
+        return ResponseEntity.ok(new SalidaFrenoDeRecuperacion(hecho.frenadas())
+                .pasoAlEquipo(hecho.pasoAlEquipo())
+                .resuelvenAntesDe(hecho.resuelvenAntesDe()));
     }
 
     private static ResponseEntity<EstadoDeRecuperacionAsistida> estado(CU09RecuperarConAyuda.Estado e) {
@@ -149,6 +151,8 @@ abstract class RutasDeRecuperacionAsistida extends RutasDeClaveOlvidada {
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(new EstadoDeRecuperacionAsistida(
                                 EstadoDeRecuperacionAsistida.EstadoEnum.fromValue(e.estado()), fotos)
-                        .habilitadaDesde(e.habilitadaDesde()));
+                        .habilitadaDesde(e.habilitadaDesde())
+                        .resuelvenAntesDe(e.resuelvenAntesDe())
+                        .comprobacionesQueFaltan(e.comprobacionesQueFaltan()));
     }
 }

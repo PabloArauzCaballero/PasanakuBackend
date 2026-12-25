@@ -21,6 +21,7 @@ public class RastroDeRecuperacionAsistida {
     private static final String VERSION = "1";
     private static final String CANAL = "IN_APP";
     static final String EVENTO_NOTIFICABLE = "RECUPERACION_ASISTIDA_EN_ESPERA";
+    static final String SIN_RESOLVER = "RECUPERACION_ASISTIDA_SIN_RESOLVER";
 
     enum Paso {
         VERIFICADA("identidad.persona_clave_asistida_verificada"),
@@ -74,6 +75,24 @@ public class RastroDeRecuperacionAsistida {
     }
 
     void avisarEspera(DSLContext dsl, UUID duenia, OffsetDateTime hasta, ContextoSesion ctx) {
+        avisar(dsl, EVENTO_NOTIFICABLE, "RECUPERACION_EN_ESPERA", Paso.APROBADA, duenia, List.of(duenia), hasta, ctx);
+    }
+
+    /** A quien supervisa: un caso en vivo paso su plazo y nadie lo resolvio. */
+    void avisarSinResolver(
+            DSLContext dsl, UUID duenia, List<UUID> supervisores, OffsetDateTime vencioEn, ContextoSesion ctx) {
+        avisar(dsl, SIN_RESOLVER, "RECUPERACION_SIN_RESOLVER", Paso.EN_VIVO, duenia, supervisores, vencioEn, ctx);
+    }
+
+    private void avisar(
+            DSLContext dsl,
+            String eventoNotificable,
+            String accion,
+            Paso origen,
+            UUID duenia,
+            List<UUID> destinatarios,
+            OffsetDateTime fecha,
+            ContextoSesion ctx) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -84,19 +103,19 @@ public class RastroDeRecuperacionAsistida {
                                 "version",
                                 VERSION,
                                 "eventoNotificable",
-                                EVENTO_NOTIFICABLE,
+                                eventoNotificable,
                                 "eventoOrigen",
-                                Paso.APROBADA.tipoDeEvento(),
+                                origen.tipoDeEvento(),
                                 "accion",
-                                "RECUPERACION_EN_ESPERA",
+                                accion,
                                 "afectadoId",
                                 duenia.toString(),
                                 "canal",
                                 CANAL,
                                 "destinatarios",
-                                List.of(duenia.toString()),
+                                destinatarios.stream().map(UUID::toString).toList(),
                                 "habilitadaDesde",
-                                hasta.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
+                                fecha.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
                         traza(ctx)));
     }
 

@@ -77,7 +77,8 @@ El único canal que hoy se confirma con un código es el **correo** del alta. SM
   de las dos es. Decidido por la orquestación el 2026-12-25: se cancela una sola vez; el segundo freno pasa el caso a dos
   personas con comprobación en vivo, el teléfono viejo deja de alcanzarlo, y la salida de plata queda en espera mientras
   tanto. El costo: una dueña que frena dos veces a un impostor también depende del equipo, y no puede sacar plata hasta que
-  lo resuelvan (como mucho siete días, que es cuando el pedido vence).
+  lo resuelvan. El caso no se libera solo a favor de nadie: a los siete días se avisa a quien supervisa, y se repite cada
+  día hasta que lo cierren.
 - **El tope por origen** cuenta por dirección de red, que en una red móvil comparten muchas personas. Es de 200 al día y
   configurable; llegado al tope, la respuesta es la misma y el correo no sale.
 - **Dar de baja una foto** es marcarla en el almacén. Borrar los bytes le toca al barrido de retención, que hoy no existe:

@@ -54,8 +54,10 @@ abstract final class TextosDeAsistida {
 
   static (String, String) seguimiento(
     String estado,
-    String? cuando,
-  ) => switch (estado) {
+    String? cuando, {
+    String? equipoHasta,
+    int? faltanVerla,
+  }) => switch (estado) {
     'EN_REVISION' => (
       'Estamos revisando tu pedido',
       'Dos personas del equipo miran tus fotos. Volvé a esta pantalla para ver '
@@ -63,9 +65,10 @@ abstract final class TextosDeAsistida {
     ),
     'EN_VIVO' => (
       'Tenemos que verte',
-      'Alguien con acceso a la cuenta frenó tu pedido más de una vez. El equipo te va a '
-          'escribir a tu correo de ahora para verte por videollamada o en una oficina. '
-          'Tené tu carnet a mano.',
+      'Alguien con acceso a la cuenta frenó tu pedido más de una vez. '
+          '${faltanVerla == 1 ? 'Falta que te vea una persona más' : 'Falta que te vean dos personas'} '
+          'del equipo, por videollamada o en una oficina: te escriben a tu correo de ahora. '
+          'Tienen ${equipoHasta == null ? 'siete días' : 'hasta el $equipoHasta'}. Tené tu carnet a mano.',
     ),
     'EN_ESPERA' => (
       'Tu pedido está aprobado',
@@ -104,10 +107,11 @@ abstract final class TextosDeAsistida {
   static const frenadaDetalle =
       'Nadie va a entrar con ese pedido. Cambiá tu contraseña si creés que alguien la sabe.';
   static const enManosDelEquipo = 'Lo va a resolver el equipo';
-  static const enManosDelEquipoDetalle =
-      'Es la segunda vez que se frena. Dos personas van a comprobar en vivo quién es antes de '
-      'que alguien entre. Mientras tanto no se puede sacar plata de la cuenta. Si sos vos, '
-      'escribinos por soporte.';
+  static String enManosDelEquipoDetalle(String? cuando) =>
+      'Es la segunda vez que se frena. Falta que dos personas comprueben en vivo quién es: '
+      'tienen ${cuando == null ? 'siete días' : 'hasta el $cuando'}. Mientras tanto podés ver tu '
+      'cuenta, cargar saldo y pagar tu cuota, pero no sacar plata. Si sos vos, escribinos por '
+      'soporte.';
   static const cambiarClave = 'Cambiar mi contraseña';
   static const nadaTitulo = 'Tu cuenta está tranquila';
   static const nadaDetalle = 'Nadie está pidiendo recuperarla con otro correo.';

@@ -64,6 +64,19 @@
           "activo": true
         },
         {
+          "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER",
+          "descripcion": "Una recuperación de cuenta en revisión en vivo pasó su plazo sin resolverse — se avisa a quien supervisa",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "TELEFONO_CAMBIADO",
           "descripcion": "El teléfono de la cuenta fue modificado — se avisa al número anterior",
           "categoria": "SEGURIDAD",
@@ -902,6 +915,19 @@
           "activa": true
         },
         {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Recuperación de cuenta sin resolver",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "CONTRASENA_CAMBIADA_PUSH",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -928,6 +954,19 @@
           "activa": true
         },
         {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recuperación de cuenta sin resolver",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "CONTRASENA_CAMBIADA_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -948,6 +987,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "CORREO",
+          "descripcion": "Recuperación de cuenta sin resolver",
           "categoria_proveedor": "AUTHENTICATION",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -2832,6 +2884,23 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y de esa cuenta no sale plata hasta que dos personas la vean en vivo. Asignala hoy.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "CONTRASENA_CAMBIADA_PUSH"
           },
           "version": 1,
@@ -2879,6 +2948,23 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y de esa cuenta no sale plata hasta que dos personas la vean en vivo. Asignala hoy.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "CONTRASENA_CAMBIADA_CORREO"
           },
           "version": 1,
@@ -2903,6 +2989,23 @@
           "idioma": "es-BO",
           "asunto": "Pidieron recuperar tu cuenta",
           "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y de esa cuenta no sale plata hasta que dos personas la vean en vivo. Asignala hoy.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha_hora": "datetime"
           },

@@ -185,6 +185,7 @@ public class FirmasDeRecuperacionRepositorio {
                 .motivoRechazo(f.get("motivo_rechazo", String.class))
                 .esperaHasta(f.get("espera_hasta", OffsetDateTime.class))
                 .enVivoDesde(f.get("en_vivo_desde", OffsetDateTime.class))
+                .fueraDePlazo(f.get("escalada_en") != null)
                 // Solo entonces hace falta: hay que poder escribirle para verla en vivo.
                 .correoDeContacto(f.get("en_vivo_desde") == null ? null : f.get("correo_nuevo", String.class));
     }

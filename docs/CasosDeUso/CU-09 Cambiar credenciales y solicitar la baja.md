@@ -69,7 +69,9 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    rechazar uno aunque ya esté aprobado. Un freno solo dice que salió de una sesión de la cuenta: puede ser la
    dueña o quien tenga su teléfono. Por eso el primero cancela y el segundo no: el pedido pierde las firmas que tenía y
    pasa a dos personas que comprueban la identidad **en vivo** (lo exige la base). Desde ahí esa sesión no lo alcanza ni
-   ve cómo sigue, quien pidió ve que lo van a citar, y no sale plata de la cuenta hasta que se resuelva. Hay topes
+   ve cómo sigue, quien pidió ve que lo van a citar, y no sale plata de la cuenta hasta que se resuelva: ver, cargar y
+   pagar la cuota propia siguen disponibles. Ese caso no vence solo: a los siete días se avisa, cada día, a quien
+   supervisa. Hay topes
    de pedidos por origen y por correo, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
    fotos se dan de baja a los 90 días de terminado el pedido (plazo a confirmar con Cumplimiento).
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
@@ -256,6 +258,7 @@ export const ErroresCU09 = {
   FACTOR_EN_ENFRIAMIENTO:          'AP-CU09-10',
   SOLICITUD_NO_ENCONTRADA:         'AP-CU09-11',
   SOLICITUD_NO_DECIDIBLE:          'AP-CU09-12',
+  RECUPERACIONES_ENCADENADAS:      'AP-CU09-13',
   CUENTA_EN_ESPERA:                'AP-CU09-14',
   PEDIDO_DE_RECUPERACION_INVALIDO: 'AP-CU09-15',
   FOTOS_INCOMPLETAS:               'AP-CU09-16',
@@ -279,6 +282,7 @@ export const ErroresCU09 = {
 | `APROBACION_REQUERIDA` | Falta la aprobación de otra identidad con `SEGURIDAD_ACCESO_RESTABLECER`, o la intentó el titular |
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
+| `RECUPERACIONES_ENCADENADAS` | Se pide restablecer clave y autenticador con menos de 72 horas de diferencia (CU-196) |
 | `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible; `detalle.habilitadoDesde` dice desde cuándo |
 | `PEDIDO_DE_RECUPERACION_INVALIDO` | La credencial no es de ese pedido, el pedido no existe, o el paso no corresponde (falta una firma, no terminó la espera o la dueña lo frenó). Un solo texto para todo |
 | `FOTOS_INCOMPLETAS` | Se manda a revisión sin el documento por los dos lados y la cara |
@@ -472,4 +476,4 @@ Y ella pide el suyo y le sirve
 
 ## Ver también
 
-[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-07 Ejercer derechos sobre datos personales]] · [[CU-08 Asignar y revocar roles de operador]] · [[CU-16 Cerrar billetera y devolver saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · `solicitud_recuperacion_acceso` · [[Seguridad]]
+[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-07 Ejercer derechos sobre datos personales]] · [[CU-08 Asignar y revocar roles de operador]] · [[CU-16 Cerrar billetera y devolver saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · `solicitud_recuperacion_acceso` · [[Seguridad]] · [[CU-194 Activar el primer autenticador desde el ingreso]] · [[CU-195 Usar y regenerar códigos de respaldo]] · [[CU-196 Recuperar el autenticador sin abrir un atajo]]

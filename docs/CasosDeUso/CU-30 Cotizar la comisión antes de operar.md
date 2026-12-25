@@ -67,6 +67,7 @@ export const EntradaCU30 = z.object({
 
 export const SalidaCU30 = z.object({
   cotizacionId: z.string().uuid(),
+  montoBase: MontoSchema,
   montoComision: MontoSchema,
   montoImpuesto: MontoSchema,
   montoTotal: MontoSchema,
@@ -112,7 +113,7 @@ export const ErroresCU30 = {
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-CON-07`
+`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-TAR-23` · `R-CON-07`
 
 ## Evidencia que deja
 
@@ -155,6 +156,10 @@ decimal simple, **no se inventa nada**: la tarea alerta (`ALERTA D29` en el log 
 (`aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias`, valor propuesto, a confirmar). Sin cotización vigente la
 conversión responde `AP-CU30-05`. Solo se carga el par que el BCB publica, USD → BOB: el inverso no es oficial y no
 se deriva.
+
+**De quién es la cotización (R-TAR-23, 2026-12-25).** Es de la cuenta que la pide. Con la misma referencia y la misma
+clave, otra cuenta obtiene la suya: no recibe la ajena ni la traba. La misma cuenta que repite la clave con otro importe,
+hecho o tarifario recibe 409 `AP-CU30-07`.
 
 ## Ver también
 

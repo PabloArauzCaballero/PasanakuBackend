@@ -589,6 +589,7 @@ ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN completada_en DROP NOT 
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN emitida_en DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN en_vivo_desde DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN enviada_en DROP NOT NULL;
+ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN escalada_en DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN espera_hasta DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN fotos_de_baja_en DROP NOT NULL;
 ALTER TABLE identidad.recuperacion_asistida ALTER COLUMN frenada_en DROP NOT NULL;
@@ -920,6 +921,8 @@ ALTER TABLE tarifas.concepto_tarifa ALTER COLUMN valor_porcentual DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN liquidacion_ingresos_id DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN aceptada_en DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN cotizada_por DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN huella_pedido DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN mostrada_al_usuario_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN castigada_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN gestion_cobranza_id DROP NOT NULL;

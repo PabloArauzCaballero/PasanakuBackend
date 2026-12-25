@@ -45,7 +45,7 @@ public class RecuperacionAsistidaRepositorio {
             Set<String> fotos,
             OffsetDateTime esperaHasta,
             boolean perdioAutenticador,
-            boolean enVivo) {
+            OffsetDateTime enVivoDesde) {
         @Override
         public String toString() {
             return "Pedido[id=" + id + ", estado=" + estado + "]";
@@ -56,7 +56,8 @@ public class RecuperacionAsistidaRepositorio {
             """
             SELECT id, usuario_id, estado, correo_nuevo, hash_codigo, codigo_expira_en, codigo_intentos::int AS intentos,
                    hash_credencial, clave_anverso, clave_reverso, clave_selfie, espera_hasta,
-                   perdio_autenticador, en_vivo_desde IS NOT NULL AS en_vivo
+                   perdio_autenticador,
+                   CASE WHEN en_vivo_desde IS NOT NULL THEN GREATEST(enviada_en, en_vivo_desde) END AS en_vivo
               FROM identidad.recuperacion_asistida WHERE id = ?
             """;
 
@@ -226,6 +227,6 @@ public class RecuperacionAsistidaRepositorio {
                 fotos,
                 f.get("espera_hasta", OffsetDateTime.class),
                 f.get("perdio_autenticador", Boolean.class),
-                f.get("en_vivo", Boolean.class));
+                f.get("en_vivo", OffsetDateTime.class));
     }
 }

@@ -9,39 +9,9 @@ import '../../../dominio/cliente.dart';
 import '../../../dominio/errores.dart' show ErrorDeRed;
 import '../../../proveedores/sesion.dart';
 import 'cu09_clave_olvidada.dart' show PedidoDeClave;
+import 'modelos_de_recuperacion_asistida.dart';
 
-enum FotoDeRecuperacion {
-  anverso('ANVERSO'),
-  reverso('REVERSO'),
-  selfie('SELFIE');
-
-  const FotoDeRecuperacion(this.valorApi);
-  final String valorApi;
-}
-
-/// El pedido abierto en este teléfono; solo con la credencial se lo puede seguir.
-class PedidoAsistido {
-  const PedidoAsistido({required this.id, required this.credencial});
-  final String id;
-  final String credencial;
-}
-
-class SeguimientoAsistido {
-  const SeguimientoAsistido({
-    required this.estado,
-    required this.fotos,
-    this.habilitadaDesde,
-  });
-  final String estado;
-  final Set<FotoDeRecuperacion> fotos;
-  final DateTime? habilitadaDesde;
-}
-
-class CodigoDeAsistida {
-  const CodigoDeAsistida({required this.pedidoId, required this.pedido});
-  final String pedidoId;
-  final PedidoDeClave pedido;
-}
+export 'modelos_de_recuperacion_asistida.dart';
 
 /// CU-09 §4b · quien perdió el teléfono o el correo recupera su cuenta con revisión de identidad.
 class RecuperacionConAyuda {
@@ -168,10 +138,12 @@ class RecuperacionConAyuda {
         (await _api.consultarRecuperacionEnEspera()).data?.habilitadaDesde,
   );
 
-  /// `true` si no se canceló: era la segunda vez y lo resuelve el equipo.
-  Future<bool> frenar() => _conErrores(() async {
-    final r = await _api.frenarRecuperacionAsistida();
-    return _dato(r.data).pasoAlEquipo ?? false;
+  Future<FrenoHecho> frenar() => _conErrores(() async {
+    final r = _dato((await _api.frenarRecuperacionAsistida()).data);
+    return FrenoHecho(
+      alEquipo: r.pasoAlEquipo ?? false,
+      resuelvenAntesDe: r.resuelvenAntesDe,
+    );
   });
 
   static SeguimientoAsistido _seguimiento(EstadoDeRecuperacionAsistida e) =>
@@ -182,6 +154,8 @@ class RecuperacionConAyuda {
             if (e.fotos.any((x) => x.value == f.valorApi)) f,
         },
         habilitadaDesde: e.habilitadaDesde,
+        resuelvenAntesDe: e.resuelvenAntesDe,
+        faltanVerla: e.comprobacionesQueFaltan,
       );
 
   static T _dato<T>(T? valor) => valor ?? (throw ErrorDeRed());

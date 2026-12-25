@@ -30,9 +30,13 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
     /** Uno cancelado y el siguiente, ya aprobado, frenado por segunda vez. */
     private Pedido frenadoDosVeces(Persona duenia) {
         enRevision(duenia);
-        assertThat(frena(duenia)).isEqualTo(new Freno(1, false));
+        assertThat(frena(duenia))
+                .extracting(Freno::frenadas, Freno::pasoAlEquipo)
+                .containsExactly(1, false);
         Pedido p = aprobado(duenia);
-        assertThat(frena(duenia)).isEqualTo(new Freno(1, true));
+        assertThat(frena(duenia))
+                .extracting(Freno::frenadas, Freno::pasoAlEquipo)
+                .containsExactly(1, true);
         return p;
     }
 
@@ -80,7 +84,9 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
         enVivo = true;
         verificar(p.id(), ana);
         aprobar(p.id(), beto);
-        assertThat(frena(duenia)).isEqualTo(new Freno(0, false));
+        assertThat(frena(duenia))
+                .extracting(Freno::frenadas, Freno::pasoAlEquipo)
+                .containsExactly(0, false);
         assertThat(enEspera(duenia)).isEmpty();
         assertThat(cuantos(avisos, duenia.id())).isEqualTo((int) antes);
         assertThat(estadoPara(p)).isEqualTo("EN_ESPERA");
@@ -88,24 +94,86 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
 
     @Test
     @DisplayName(
-            "rechaza · mientras el equipo lo resuelve no sale plata; si lo rechaza o vence, vuelve a la normalidad")
-    void noSalePlata() {
-        for (boolean vence : new boolean[] {false, true}) {
-            Persona duenia = persona();
-            fixtura.factor(duenia.id(), "TOTP", true, true);
-            assertThat(abre(duenia)).isEqualTo("OK");
-            Pedido p = frenadoDosVeces(duenia);
-            assertThat(abre(duenia)).isEqualTo("AP-CU09-14");
-            if (vence) {
-                avanzar(Duration.ofDays(7).plusSeconds(1));
-                vencimiento.ejecutar(new bo.aportaya.plataforma.dominio.Traza(
-                        UUID.randomUUID().toString()));
-                assertThat(estadoPara(p)).isEqualTo("VENCIDA");
-            } else {
-                servicio.execute(t -> equipo.rechazar(p.id(), "No es la misma persona", operador(ana)));
-            }
-            assertThat(abre(duenia)).isEqualTo("OK");
-        }
+            "rechaza · mientras el equipo lo resuelve no sale plata, y pasado el plazo tampoco: avisa a quien supervisa")
+    void noSeLiberaSolo() {
+        Persona duenia = persona();
+        fixtura.factor(duenia.id(), "TOTP", true, true);
+        assertThat(abre(duenia)).isEqualTo("OK");
+        Pedido p = frenadoDosVeces(duenia);
+        assertThat(abre(duenia)).isEqualTo("AP-CU09-14");
+        UUID supervisor = quienSupervisa();
+
+        avanzar(Duration.ofDays(6));
+        trabajoDiario();
+        assertThat(alarmas(duenia)).isZero();
+        avanzar(Duration.ofDays(1).plusSeconds(1));
+        trabajoDiario();
+        trabajoDiario();
+        assertThat(alarmas(duenia)).as("una por dia, no una por corrida").isEqualTo(1);
+        assertThat(cuantos(
+                        """
+                        SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ?
+                        AND payload::text LIKE '%RECUPERACION_ASISTIDA_SIN_RESOLVER%' AND payload::text LIKE '%' || ? || '%'
+                        """,
+                        duenia.id(), supervisor.toString()))
+                .isEqualTo(1);
+        avanzar(Duration.ofDays(1));
+        trabajoDiario();
+        assertThat(alarmas(duenia)).isEqualTo(2);
+        assertThat(estadoPara(p)).isEqualTo("EN_VIVO");
+        assertThat(abre(duenia)).isEqualTo("AP-CU09-14");
+
+        servicio.execute(t -> equipo.rechazar(p.id(), "No es la misma persona", operador(ana)));
+        assertThat(abre(duenia)).as("resuelto, vuelve a la normalidad").isEqualTo("OK");
+    }
+
+    @Test
+    @DisplayName("cuadre: quien pidio y quien freno saben hasta cuando tiene el equipo y cuantas personas faltan verla")
+    void sabenHastaCuando() {
+        Persona duenia = persona();
+        enRevision(duenia);
+        assertThat(frena(duenia).resuelvenAntesDe()).isNull();
+        Pedido p = aprobado(duenia);
+        var plazo = ahora().plusDays(7);
+        assertThat(frena(duenia).resuelvenAntesDe()).isEqualTo(plazo);
+        var visto = ayuda.consultar(p.id(), p.credencial(), origen());
+        assertThat(visto.resuelvenAntesDe().toInstant()).isEqualTo(plazo.toInstant());
+        assertThat(visto.comprobacionesQueFaltan()).isEqualTo(2);
+        enVivo = true;
+        verificar(p.id(), ana);
+        assertThat(ayuda.consultar(p.id(), p.credencial(), origen()).comprobacionesQueFaltan())
+                .isEqualTo(1);
+    }
+
+    private void trabajoDiario() {
+        vencimiento.ejecutar(
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+    }
+
+    private int alarmas(Persona duenia) {
+        return cuantos(
+                """
+                SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ?
+                AND payload::text LIKE '%RECUPERACION_ASISTIDA_SIN_RESOLVER%'
+                """,
+                duenia.id());
+    }
+
+    private UUID quienSupervisa() {
+        UUID supervisor = persona().id();
+        dsl.execute(
+                """
+                INSERT INTO identidad.rol (codigo, nombre, ambito) SELECT 'OFICIAL_CUMPLIMIENTO', 'Oficial', 'GLOBAL'
+                WHERE NOT EXISTS (SELECT 1 FROM identidad.rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO')
+                """);
+        dsl.execute(
+                """
+                INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
+                SELECT ?, id, 'GLOBAL', ?, now() FROM identidad.rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'
+                """,
+                supervisor,
+                ana);
+        return supervisor;
     }
 
     private String abre(Persona quien) {
@@ -146,7 +214,9 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
         avanzar(Duration.ofDays(91));
         Pedido lejano = enRevision(duenia);
         assertThat(estadoPara(lejano)).isEqualTo("EN_REVISION");
-        assertThat(frena(duenia)).isEqualTo(new Freno(1, false));
+        assertThat(frena(duenia))
+                .extracting(Freno::frenadas, Freno::pasoAlEquipo)
+                .containsExactly(1, false);
     }
 
     @Test
@@ -162,7 +232,7 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
         try (var hilos = Executors.newFixedThreadPool(2)) {
             var r = hilos.invokeAll(java.util.List.of(toque, toque));
             assertThat(java.util.List.of(r.get(0).get(), r.get(1).get()))
-                    .containsExactlyInAnyOrder(new Freno(1, false), new Freno(0, false));
+                    .containsExactlyInAnyOrder(new Freno(1, false, null), new Freno(0, false, null));
         }
         assertThat(estadoPara(p)).isEqualTo("FRENADA");
     }

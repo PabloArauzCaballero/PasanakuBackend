@@ -72,9 +72,13 @@ public class EsperaTrasRecuperarClave {
     private static void exigirCumplida(
             DSLContext dsl, AccesoRepositorio accesos, UUID persona, Duration plazo, Instant ahora) {
         // Con la recuperacion en revision en vivo no se sabe quien tiene la cuenta: no sale plata hasta que termine.
-        EN_REVISION.revisionEnVivoHasta(dsl, persona).ifPresent(hasta -> {
-            throw enEspera("Por seguridad, esto se habilita mas adelante.", hasta);
-        });
+        // Sin fecha: termina cuando dos personas lo resuelven, no cuando pasa un plazo.
+        if (EN_REVISION.revisionEnVivoDesde(dsl, persona).isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(9, 14),
+                    "Por seguridad, esto queda en pausa hasta que el equipo termine de revisar tu cuenta.",
+                    Map.of("motivo", "REVISION_EN_VIVO"));
+        }
         var recuperada = accesos.ultimaRecuperacionDeClaveDesde(
                 dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo));
         if (recuperada.isEmpty()) {

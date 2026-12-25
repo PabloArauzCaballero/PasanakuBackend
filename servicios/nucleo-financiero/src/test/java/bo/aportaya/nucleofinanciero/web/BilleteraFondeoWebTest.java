@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -112,6 +111,11 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
         verifyNoInteractions(recargas);
     }
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.RetiroConfirmado retiros;
+
+    private final ArgumentCaptor<String> evidencia = ArgumentCaptor.forClass(String.class);
+
     private static String retiro(String monto, String mfa) {
         return """
                 {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"instrumentoDestinoId":"%s"%s}"""
@@ -121,24 +125,22 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     private ArgumentCaptor<CU11RetirarSaldo.EntradaRetiro> retirar(String cuerpo) throws Exception {
         when(cotizaciones.confirmar(any(), any(), any(), anyString(), any(), anyBoolean()))
                 .thenReturn(new CotizarOperacion.CostoConfirmado(bob("5.00"), Optional.empty()));
-        when(cu11.solicitar(any(), any()))
+        when(retiros.solicitar(any(), any(), any()))
                 .thenReturn(new CU11RetirarSaldo.SalidaRetiro(
                         UUID.randomUUID(), "AUTORIZADA", bob("5.00"), bob("95.00"), UUID.randomUUID()));
         mvc.perform(operar(post("/billetera/retiros"), cuerpo, "BILLETERA_OPERAR"))
                 .andExpect(status().isCreated());
         var entrada = ArgumentCaptor.forClass(CU11RetirarSaldo.EntradaRetiro.class);
-        verify(cu11).solicitar(entrada.capture(), any());
+        verify(retiros).solicitar(entrada.capture(), evidencia.capture(), any());
         return entrada;
     }
 
     @Test
     @DisplayName("retiro · la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
-        when(segundoFactor.verificadoPara(any(), eq(EVIDENCIA), any())).thenReturn(true);
+        retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
 
-        var entrada = retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
-
-        assertThat(entrada.getValue().mfaVerificado()).isTrue();
+        assertThat(evidencia.getValue()).isEqualTo(EVIDENCIA);
     }
 
     @Test
@@ -158,6 +160,6 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
                                 .formatted(CUENTA),
                         "BILLETERA_OPERAR"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(cu11);
+        verifyNoInteractions(retiros);
     }
 }
