@@ -807,6 +807,12 @@ cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
 avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
 
+**Fondos de garantía.** Tiene que decir `SEGUIR`; con `PARAR`, no empezar y avisar a F1 y a R7:
+
+```bash
+[ "$(sql -tAc 'SELECT count(*) FROM garantia.fondo_garantia')" = 0 ] && echo SEGUIR || echo PARAR
+```
+
 **Eventos que no salieron.** Cantidades por servicio, dos veces, con cinco minutos en el medio:
 
 ```bash

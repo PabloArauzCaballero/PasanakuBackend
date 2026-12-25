@@ -215,3 +215,10 @@ Antes de desplegar, mirar `catalogo.impuesto`. Si quedaron dos versiones **disti
 ## 18. Confirmaciones con código
 
 `CUOTA_EXIGIR_SEGUNDO_FACTOR` y `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` van en `true`. En producción, con `false` el servicio no arranca.
+
+## 19. Dos consultas antes de desplegar
+
+Solo leen, y las dos tienen que dar `0`. Si no:
+
+- `SELECT count(*) FROM garantia.fondo_garantia` (también antes de TEST): no empezar y avisar a F1 y a R7.
+- `SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_PROCESO' AND referencia_proveedor IS DISTINCT FROM id::text`, para #1181: no encender el despacho de retiros y avisar a E1.
