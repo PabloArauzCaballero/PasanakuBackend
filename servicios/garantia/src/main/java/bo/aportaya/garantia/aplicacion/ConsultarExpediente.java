@@ -170,7 +170,10 @@ public class ConsultarExpediente {
                                     x.avisoQueFalta(),
                                     x.desde(),
                                     x.vencia(),
-                                    x.restringida()))
+                                    x.restringida(),
+                                    x.frenadoDesde(),
+                                    x.frenadoPor(),
+                                    x.vecesFrenado()))
                             .toList(),
                     sinConstancia.contarParaRevisar(dsl, diasDeApelacion, ahora, abiertosAntesDe));
         });
@@ -185,7 +188,10 @@ public class ConsultarExpediente {
             String avisoQueFalta,
             OffsetDateTime desde,
             OffsetDateTime vencia,
-            boolean restringida) {}
+            boolean restringida,
+            Optional<OffsetDateTime> frenadoDesde,
+            Optional<String> frenadoPor,
+            int vecesFrenado) {}
 
     /** El estado es el CORRIENTE (del historial). No trae al imputado ni al participante. */
     public record Vista(

@@ -250,6 +250,19 @@ la fecha más tardía: es la última que se le mostró a la persona.
 
 ---
 
+### `AccesoDePersona` / `acceso_de_persona` — **append-only**
+
+**Qué es.** Lo que `identidad` avisa sobre la cuenta de una persona: desde cuándo entra completa, entra solo a
+defenderse y pagar, o no puede entrar. Una fila por cambio.
+
+**Para qué sirve (negocio).** Quien no puede entrar a su cuenta no puede responder. Si el plazo le corría durante un
+bloqueo de seguridad, esa constancia deja de valer y, al recuperar el acceso, el plazo empieza entero con un aviso nuevo.
+
+**Por qué debe existir.** `garantia` no lee la base de `identidad`, y tiene que poder demostrar que nadie quedó firme
+mientras no podía defenderse. Vale el cambio más nuevo por su fecha, aunque los mensajes lleguen desordenados.
+
+---
+
 ### `DescargoParticipante` / `descargo_participante`
 
 **Qué es.** La versión del participante: su argumento y sus pruebas.

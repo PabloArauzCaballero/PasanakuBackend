@@ -26,7 +26,7 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
 /**
  * R-GAR-21 · los expedientes abiertos sin constancia del aviso (`listarExpedientesSinAviso`) y «Avisar de nuevo»
  * (`avisarDeNuevo`, `INCUMPLIMIENTO_RESOLVER`). Pide confirmación porque abre un plazo nuevo; el botón se bloquea mientras
- * viaja. No trae a la persona: el código alcanza para abrir el expediente.
+ * viaja. Con el plazo frenado (R-GAR-22) dice por qué, desde cuándo y cuántas veces, y no ofrece avisar. No trae a la persona: el código alcanza para abrir el expediente.
  */
 @Component({
   selector: 'ap-expedientes-sin-aviso',
@@ -34,6 +34,8 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
   imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, Icono, ListadoDeBandeja, MarcoDeCumplimiento],
   styles: `
     .resultado:empty { display: none; }
+    .freno { margin: var(--s1) 0 0; }
+    .espera { color: var(--text-2); }
     .resultado:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); border-radius: var(--r-md); }
   `,
   template: `
@@ -45,7 +47,10 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
       <ap-listado-de-bandeja [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" nombreDeRegistros="expedientes" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" ayudaDeBusqueda="Busca por expediente o por el aviso que falta en la página cargada: el servidor no admite búsqueda.">
         <ng-template #celda let-x let-columna="columna">
           @switch (columna.clave) {
-            @case ('avisoQueFalta') { {{ nombreDelAviso(x.avisoQueFalta) }} }
+            @case ('avisoQueFalta') {
+              {{ nombreDelAviso(x.avisoQueFalta) }}
+              @if (x.frenadoDesde) { <p class="freno"><ap-chip-estado tono="aviso">{{ t.frenado }}</ap-chip-estado> {{ porQueFrenado(x) }}</p> }
+            }
             @case ('desde') { {{ fecha(x.desde) }} · {{ antiguedad(x) }} }
             @case ('habriaVencidoEl') { {{ fecha(x.habriaVencidoEl) }} }
             @case ('restringida') {
@@ -55,9 +60,11 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
           }
         </ng-template>
         <ng-template #acciones let-x>
+          @if (x.frenadoDesde) { <span class="espera">{{ t.seAvisaAlVolver }}</span> } @else {
           <ap-acciones-de-fila [fila]="'expediente ' + x.codigoExpediente">
             <button apAccionDeFila type="button" [attr.aria-label]="t.avisar + ', expediente ' + x.codigoExpediente" (click)="preguntar(x)"><ap-icono nombre="campana" tamano="s4" /><span>{{ t.avisar }}</span></button>
           </ap-acciones-de-fila>
+          }
         </ng-template>
       </ap-listado-de-bandeja>
       <ap-dialogo-de-confirmacion [titulo]="t.pregunta" [descripcion]="consecuencia()" [textoDeConfirmar]="enviando() ? t.avisando : t.avisar" [textoDeCancelar]="t.cancelar" [cargando]="enviando()" [abierto]="elegido() !== null" (abiertoChange)="$event || cerrar()" (confirmar)="avisar()" />
@@ -76,6 +83,8 @@ export class ExpedientesSinAviso {
   protected readonly identidad = (x: ExpedienteSinAviso) => x.expedienteId
   protected readonly fecha = (iso: string) => formatearFecha(iso, false)
   protected readonly antiguedad = (x: ExpedienteSinAviso) => T.antiguedad(diasSinAviso(x.desde, Date.now()))
+  protected readonly porQueFrenado = (x: ExpedienteSinAviso) =>
+    x.frenadoDesde ? T.porQueFrenado(x.frenadoPor, formatearFecha(x.frenadoDesde, false), x.vecesFrenado) : ''
   private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
   private readonly inyector = inject(Injector)
   protected readonly elegido = signal<ExpedienteSinAviso | null>(null)
@@ -108,7 +117,7 @@ export class ExpedientesSinAviso {
         this.terminar()
         const mensaje = rechazoDelAviso(traducirError(e))
         this.aviso.set(mensaje)
-        if (mensaje !== T.errores.yaNoFalta) return
+        if (mensaje !== T.errores.yaNoFalta && mensaje !== T.errores.frenado) return
         // La fila se va: el foco no puede volver a su botón, pasa a lo que se dijo (regla 95.4.2).
         this.bandeja.recargar()
         afterNextRender(() => this.resultado().nativeElement.focus(), { injector: this.inyector })

@@ -58,6 +58,19 @@ public class ApelacionRepositorio {
                         f.get(4, OffsetDateTime.class)));
     }
 
+    /** Se rechazo con el plazo frenado y la persona todavia no pudo enterarse: aun no rige (R-GAR-22). */
+    public boolean rechazoSinEnterarse(DSLContext dsl, UUID apelacionId, UUID registroId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM garantia.apelacion_sancion a, garantia.fn_gar_frenos(?) f
+                                        WHERE a.id = ? AND a.estado = 'RECHAZADA' AND f.hasta = 'infinity'
+                                          AND f.desde <= a.resuelta_en)
+                        """,
+                        registroId,
+                        apelacionId)
+                .get(0, Boolean.class);
+    }
+
     public UUID abrirSancion(
             DSLContext dsl,
             UUID registroId,

@@ -9,14 +9,15 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 const ID = 'e4000000-0000-4000-8000-000000000001'
 const CAPTURAS = '../../docs/trabajo/2026-12-25-e4-descargo-por-mora/evidencia/capturas/backoffice'
 const filas = [
-  { expedienteId: ID, codigoExpediente: 'EXP-SINT-0001', avisoQueFalta: 'DESCARGO_HABILITADO', desde: '2026-12-01T10:00:00Z', habriaVencidoEl: '2026-12-06T10:00:00Z', restringida: true },
-  { expedienteId: ID.replace(/1$/, '2'), codigoExpediente: 'EXP-SINT-0002', avisoQueFalta: 'DESCARGO_RESUELTO', desde: '2026-12-03T10:00:00Z', habriaVencidoEl: '2026-12-08T10:00:00Z', restringida: false },
+  { expedienteId: ID, codigoExpediente: 'EXP-SINT-0001', avisoQueFalta: 'DESCARGO_HABILITADO', desde: '2026-12-01T10:00:00Z', habriaVencidoEl: '2026-12-06T10:00:00Z', restringida: true, frenadoDesde: null, frenadoPor: null, vecesFrenado: 0 },
+  { expedienteId: ID.replace(/1$/, '2'), codigoExpediente: 'EXP-SINT-0002', avisoQueFalta: 'DESCARGO_RESUELTO', desde: '2026-12-03T10:00:00Z', habriaVencidoEl: '2026-12-08T10:00:00Z', restringida: false, frenadoDesde: null, frenadoPor: null, vecesFrenado: 0 },
+  { expedienteId: ID.replace(/1$/, '3'), codigoExpediente: 'EXP-SINT-0003', avisoQueFalta: 'DESCARGO_HABILITADO', desde: '2026-12-04T10:00:00Z', habriaVencidoEl: '2026-12-09T10:00:00Z', restringida: false, frenadoDesde: '2026-12-10T15:00:00Z', frenadoPor: 'SIN_ACCESO', vecesFrenado: 2 },
 ]
 
 test('Riesgos pide avisar de nuevo: confirma, sale un solo pedido y queda dicho', async ({ page }) => {
   const red = vigilarRed(page)
   let pedidos = 0
-  await page.route(/\/incumplimientos\/sin-aviso(\?.*)?$/, (r) => r.fulfill({ json: { items: filas, pagina: 1, limite: 25, total: 2 } }))
+  await page.route(/\/incumplimientos\/sin-aviso(\?.*)?$/, (r) => r.fulfill({ json: { items: filas, pagina: 1, limite: 25, total: 3 } }))
   await page.route(new RegExp(`/incumplimientos/${ID}/aviso$`), (r) => {
     pedidos++
     return r.fulfill({ json: { expedienteId: ID, pedido: true } })
@@ -28,6 +29,8 @@ test('Riesgos pide avisar de nuevo: confirma, sale un solo pedido y queda dicho'
   })
   await expect(page.getByRole('heading', { level: 1, name: 'Expedientes sin aviso' })).toBeVisible()
   await expect(page.getByText('EXP-SINT-0002')).toBeVisible()
+  await expect(page.getByText('Plazo frenado')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Avisar de nuevo, expediente EXP-SINT-0003' })).toHaveCount(0)
   for (const v of [{ n: '390', w: 390, h: 844 }, { n: '768', w: 768, h: 1024 }, { n: '1440', w: 1440, h: 900 }]) {
     for (const tema of ['light', 'dark'] as const) {
       await page.setViewportSize({ width: v.w, height: v.h })

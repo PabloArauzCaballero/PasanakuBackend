@@ -11,6 +11,10 @@ export const textosSinAviso = {
   antiguedad: (dias: number) => (dias === 0 ? 'hoy' : dias === 1 ? 'hace 1 día' : `hace ${dias} días`),
   restringida: 'Restringida',
   sinRestriccion: 'Sin restricción',
+  frenado: 'Plazo frenado',
+  porQueFrenado: (porque: string | null, desde: string, veces: number) =>
+    `${porque === 'SIN_PODER_PAGAR' ? 'La cuota venció con la cuenta suspendida' : 'No puede entrar a su cuenta'}. Desde el ${desde}.${veces > 1 ? ` Es la vez ${veces} desde que se abrió el expediente.` : ''}`,
+  seAvisaAlVolver: 'Se avisa al volver',
   avisar: 'Avisar de nuevo',
   avisando: 'Pidiendo…',
   pregunta: '¿Avisar de nuevo a la persona?',
@@ -21,6 +25,7 @@ export const textosSinAviso = {
   yaPedido: (codigo: string) => `Hoy ya se había pedido avisar por el expediente ${codigo}. Se puede pedir una vez por día.`,
   errores: {
     yaNoFalta: 'A ese expediente ya no le falta ningún aviso. Actualizamos la lista.',
+    frenado: 'El plazo de ese expediente está frenado. A la persona se le avisa cuando recupere su cuenta. Actualizamos la lista.',
     imputado: 'Quien lo pide no puede ser la persona del expediente. Lo tiene que pedir otra persona de Cumplimiento.',
     sinPermiso: 'Tu rol no puede pedir avisos. Pedí el permiso a quien administra los accesos.',
     sinConfirmar: 'No sabemos si el aviso se pidió. Podés volver a pedirlo: no se envía dos veces el mismo día.',

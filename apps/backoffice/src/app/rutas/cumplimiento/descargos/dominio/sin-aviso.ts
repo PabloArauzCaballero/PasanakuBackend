@@ -38,6 +38,7 @@ const E = textosSinAviso.errores
 /** El rechazo en palabras de la pantalla, nunca el texto crudo del servidor. */
 export function rechazoDelAviso(e: ErrorTraducido): string {
   if (e.codigo === 'AP-CU25-14' || e.estado === 404) return E.yaNoFalta
+  if (e.codigo === 'AP-CU25-15') return E.frenado
   if (e.codigo === 'AP-CU25-05') return E.imputado
   if (e.estado === 403) return E.sinPermiso
   return e.sinConexion || e.tiempoAgotado ? E.sinConfirmar : E.generico

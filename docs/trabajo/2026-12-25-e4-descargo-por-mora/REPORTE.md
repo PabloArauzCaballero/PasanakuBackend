@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 25 — 88,0 %.**
+> **AVANCE: 28 / 31 — 90,3 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -18,6 +18,7 @@
 | H2.S2.M3 | «Expedientes sin aviso» en el backoffice, con «Avisar de nuevo» y confirmación | `yarn workspace @aportaya/backoffice test:front`, `test:a11y`, E2E contra doble | PASS, 1828 y 107; E2E 1. Mirada en 390, 768 y 1440 px, en los dos temas |
 | H2.S2.M5 | Abrir el caso en la app prueba que la persona se enteró: desde ahí corre su plazo entero | `CU25MisExpedientesTest` | PASS |
 | H2.S2.M6 y M7 | La lista muestra el caso desde el primer día hábil; con dos constancias vale la fecha más tardía | suites de garantia, 518; backoffice 1832; E2E 1 | PASS |
+| H2.S4.M1 a M6 | Con la cuenta bloqueada por seguridad, o si la cuota venció estando suspendida, el plazo se frena y al volver empieza entero; Cumplimiento lo ve | `check integrationTest contractTest`, 533; humo 161 OK; backoffice 1835, a11y 107, E2E 1 | PASS, contra un doble del evento de identidad |
 | H2.S3.M1 | Tocar el aviso abre «Tus casos», probado contra un doble de la unión con #978 | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test` | PASS, 43 y suite completa; `evidencia/destino-del-aviso.txt` |
 
 ## A medias
@@ -40,6 +41,8 @@ Ninguna.
 | Leer o responder el caso de otra persona | Filtro por la persona de la sesión y política de fila; mismo «no existe» | `CU25MisExpedientesTest`, `MisExpedientesWebTest`, recorrido §3 |
 | Castigar a quien nunca se enteró | R-GAR-21 en `Firmeza` y en `tg_restriccion_exige_firmeza` | `CU25ConstanciaDelAvisoTest` |
 | Un mensaje con fecha falsa que vence el plazo en el acto | `InicioDelPlazo` y `tg_constancia_con_fecha_posible` | `CU25FechaDelAvisoTest` |
+| Castigar a quien no puede entrar a su cuenta o no podía pagar | R-GAR-22: `fn_gar_frenos`, la misma en el servicio y en los triggers | `CU25CuentaBloqueadaTest`, `CU25PlazoFrenadoTest`, cruce determinista |
+| Bloquearse a propósito para no ser sancionado | El bloqueo solo nace de una medida del personal; el freno se lista con motivo y cantidad, y el plazo vuelve a correr al recuperar la cuenta | `CU25PlazoFrenadoTest` |
 | Restringir mientras entra un descargo a tiempo | Mismo candado, en la aplicación y en la base | `CU25DarleLaRazonTest`, cruce determinista |
 
 ### Entre servicios (regla 98.8)
@@ -49,6 +52,9 @@ Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y
 No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
 
 ## No cubierto
+- El freno con identidad y notificaciones reales: se probó contra el contrato acordado con E12, no contra su servicio.
+- Si identidad tarda en avisar un bloqueo, en ese lapso una restricción puede entrar; al llegar el mensaje se levanta sola.
+- Mientras la cuenta está suspendida, notificaciones todavía muestra una fecha límite que no corre: siempre a favor de la persona.
 - La pantalla del backoffice contra el servidor real se probó hasta pedir el aviso; falta ver que el caso salga de la lista.
 - `aportes` real: su mensaje se publicó a mano, con la forma del pacto.
 - El aviso en la bandeja de la app: hoy no se lee del servidor. Lo hizo E8 y todavía no está en ninguna rama.

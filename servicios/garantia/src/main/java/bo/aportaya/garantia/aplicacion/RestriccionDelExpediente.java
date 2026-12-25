@@ -24,20 +24,37 @@ final class RestriccionDelExpediente {
     }
 
     void levantar(DSLContext dsl, Expediente expediente, String porQue, ContextoSesion ctx, OffsetDateTime ahora) {
-        String motivo = porQue + " (" + expediente.codigoExpediente() + ")";
-        gestion.restriccionesNacidasDe(dsl, expediente.id()).stream()
-                .filter(id -> gestion.levantar(dsl, id, ctx.usuarioId(), motivo, ahora))
-                .forEach(id -> outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "garantia.restriccion_levantada",
-                                "lista_restriccion_interna",
-                                id,
-                                Map.of(
-                                        "motivo",
-                                        motivo,
-                                        "levantadaPor",
-                                        ctx.usuarioId().toString()),
-                                UUID.fromString(ctx.traza().id()))));
+        gestion.restriccionesNacidasDe(dsl, expediente.id())
+                .forEach(id -> levantar(dsl, id, ctx.usuarioId(), motivo(porQue, expediente), ctx, ahora));
+    }
+
+    /**
+     * R-GAR-22 · se puso con el plazo frenado, antes de que se supiera aca. La levanta el sistema, sin nombre de nadie, y
+     * solo las puestas desde el freno: las anteriores tuvieron su propio plazo.
+     */
+    void levantarPorFreno(
+            DSLContext dsl, Expediente expediente, OffsetDateTime desde, ContextoSesion ctx, OffsetDateTime ahora) {
+        String motivo = motivo("R-GAR-22: el plazo de la persona estaba frenado", expediente);
+        gestion.restriccionesNacidasDe(dsl, expediente.id(), desde)
+                .forEach(id -> levantar(dsl, id, null, motivo, ctx, ahora));
+    }
+
+    private static String motivo(String porQue, Expediente expediente) {
+        return porQue + " (" + expediente.codigoExpediente() + ")";
+    }
+
+    private void levantar(
+            DSLContext dsl, UUID id, UUID quien, String motivo, ContextoSesion ctx, OffsetDateTime ahora) {
+        if (!gestion.levantar(dsl, id, quien, motivo, ahora)) {
+            return;
+        }
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "garantia.restriccion_levantada",
+                        "lista_restriccion_interna",
+                        id,
+                        Map.of("motivo", motivo, "levantadaPor", quien == null ? "SISTEMA" : quien.toString()),
+                        UUID.fromString(ctx.traza().id())));
     }
 }

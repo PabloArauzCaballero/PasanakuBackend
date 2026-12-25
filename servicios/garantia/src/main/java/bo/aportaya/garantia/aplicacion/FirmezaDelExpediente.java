@@ -51,7 +51,11 @@ public class FirmezaDelExpediente {
                 limiteDeDescargo(dsl, expediente.id()).orElse(null),
                 descargo.map(ApelacionRepositorio.VistaDelDescargo::estado).orElse(null),
                 limiteDeApelacion(dsl, expediente.id()).orElse(null),
-                apelacion.map(ApelacionRepositorio.VistaDeLaApelacion::estado).orElse(null));
+                apelacion
+                        .map(a -> apelaciones.rechazoSinEnterarse(dsl, a.id(), expediente.id())
+                                ? "EN_REVISION" // mientras siga frenado cuenta como sin resolver: no deja firme
+                                : a.estado())
+                        .orElse(null));
     }
 
     public Situacion de(DSLContext dsl, UUID expedienteId, OffsetDateTime ahora) {

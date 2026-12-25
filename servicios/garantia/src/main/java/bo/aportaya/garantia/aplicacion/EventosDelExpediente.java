@@ -4,6 +4,7 @@ import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -121,6 +122,17 @@ final class EventosDelExpediente {
                         "codigoExpediente", e.codigoExpediente(),
                         "usuarioId", e.usuarioId().toString()),
                 correlacion(ctx));
+    }
+
+    /**
+     * El mismo hecho, porque la persona recupero el acceso a su cuenta (R-GAR-22). {@code notificaciones} tiene que avisar
+     * siempre, con fecha nueva: la que mostro antes ya no vale. {@code accesoDesde} es el instante del cambio de identidad que lo devolvio.
+     */
+    static EventoDominio porAccesoRecuperado(EventoDominio e, OffsetDateTime recuperadoEn) {
+        Map<String, Object> carga = new HashMap<>(e.carga());
+        carga.put("motivoDelAviso", "ACCESO_RECUPERADO");
+        carga.put("accesoDesde", recuperadoEn.toInstant().toString());
+        return new EventoDominio(e.tipo(), e.agregado(), e.agregadoId(), carga, e.correlationId());
     }
 
     private static UUID correlacion(ContextoSesion ctx) {

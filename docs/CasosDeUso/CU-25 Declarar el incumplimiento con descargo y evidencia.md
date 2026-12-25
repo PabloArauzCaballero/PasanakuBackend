@@ -87,7 +87,9 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con
 > `GET /incumplimientos/mios` y `GET /incumplimientos/mios/{id}`; uno ajeno o inexistente es 404 `AP-CU25-02`. El plazo de
 > descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
-> ([[constancia_aviso_expediente]], `R-GAR-21`): sin esa constancia el plazo no corre y el expediente nunca queda firme. Leer,
+> ([[constancia_aviso_expediente]], `R-GAR-21`): sin esa constancia el plazo no corre y el expediente nunca queda firme. Si
+> mientras corre la persona no puede entrar a su cuenta, el plazo se frena y al volver empieza entero ([[acceso_de_persona]], `R-GAR-22`). Lo mismo, provisoriamente,
+> si la cuota venció con la cuenta suspendida, que hoy no puede verla ni pagarla. Leer,
 > presentar el descargo y apelar admiten la sesión restringida de una cuenta suspendida (CU-134).
 
 > **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
@@ -168,7 +170,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -340,6 +342,38 @@ Entonces ya aparece en la lista para que lo revise una persona, y el que tiene c
 Dada una persona que abrio su caso en la app y recibio el aviso tres dias despues, con una fecha posterior
 Cuando presenta su descargo dentro de la fecha que le dijo el aviso
 Entonces el descargo entra, antes no se la puede restringir y un aviso repetido no estira el plazo
+
+Dada una persona con el plazo corriendo
+Cuando su cuenta se bloquea por seguridad y pasa la fecha limite
+Entonces el expediente no queda firme ni se la puede restringir, tampoco escribiendo directo en la base
+
+Dado un plazo que ya habia vencido
+Cuando despues se bloquea la cuenta
+Entonces el expediente sigue firme y no se vuelve a avisar
+
+Dada una cuenta bloqueada con el plazo frenado
+Cuando la persona recupera el acceso
+Entonces se le avisa de nuevo una sola vez y el plazo corre entero desde ese aviso
+
+Dado un descargo rechazado con el plazo de apelacion corriendo
+Cuando la cuenta se bloquea y se recupera
+Entonces se avisa de nuevo el rechazo y el plazo para apelar empieza entero
+
+Dados los cambios de acceso de una cuenta
+Cuando llegan repetidos o desordenados
+Entonces cada uno se anota una vez y vale el mas nuevo por su fecha
+
+Dada una restriccion que se escribe a la vez que llega el bloqueo de la cuenta
+Cuando el plazo corria durante el bloqueo
+Entonces la restriccion se levanta con su motivo
+
+Dada una cuenta bloqueada con el plazo frenado
+Cuando Cumplimiento mira los expedientes sin aviso
+Entonces lo ve con desde cuando y cuantas veces, no se avisa solo y pedirlo a mano explica que hay que esperar
+
+Dada una cuota que vencio con la cuenta suspendida
+Cuando pasa la fecha limite o se rechaza su apelacion
+Entonces queda retenida y a la vista de Cumplimiento, y corre entera cuando la cuenta vuelve
 ```
 
 ## Ver también

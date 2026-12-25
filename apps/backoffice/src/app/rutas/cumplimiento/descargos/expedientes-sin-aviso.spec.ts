@@ -8,7 +8,7 @@ import { textosSinAviso as T } from './textos-sin-aviso'
 const URL = `${GW}/incumplimientos/sin-aviso`
 const ID = 'e4000000-0000-4000-8000-000000000001'
 const AVISO = `${GW}/incumplimientos/${ID}/aviso`
-const FILA = { expedienteId: ID, codigoExpediente: 'EXP-SINT-0001', avisoQueFalta: 'DESCARGO_HABILITADO', desde: '2026-12-01T10:00:00Z', habriaVencidoEl: '2026-12-06T10:00:00Z', restringida: true }
+const FILA = { expedienteId: ID, codigoExpediente: 'EXP-SINT-0001', avisoQueFalta: 'DESCARGO_HABILITADO', desde: '2026-12-01T10:00:00Z', habriaVencidoEl: '2026-12-06T10:00:00Z', restringida: true, frenadoDesde: null as string | null, frenadoPor: null as string | null, vecesFrenado: 0 }
 
 async function conUna() {
   const m = montar(ExpedientesSinAviso, ['INCUMPLIMIENTO_RESOLVER'])
@@ -73,6 +73,33 @@ describe('ExpedientesSinAviso · listarExpedientesSinAviso y avisarDeNuevo', () 
     await asentar(fixture)
     expect(textoDe(fixture)).toContain(T.errores.yaNoFalta)
     expect(textoDe(fixture)).toContain(T.vacio)
+  })
+
+  it.each([
+    [1, 'SIN_ACCESO', 'No puede entrar a su cuenta', false],
+    [3, 'SIN_PODER_PAGAR', 'venció con la cuenta suspendida', true],
+  ])('límite: frenado %i vez por %s, dice por qué y no ofrece avisar', async (veces, frenadoPor, dice, loCuenta) => {
+    const { fixture, http } = montar(ExpedientesSinAviso, ['INCUMPLIMIENTO_RESOLVER'])
+    http.expectOne((r) => r.url === URL).flush({ items: [{ ...FILA, frenadoDesde: '2026-12-10T15:00:00Z', frenadoPor, vecesFrenado: veces }], pagina: 1, limite: 25, total: 1 })
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.frenado)
+    expect(textoDe(fixture)).toContain(T.seAvisaAlVolver)
+    expect(textoDe(fixture).includes(`Es la vez ${veces}`)).toBe(loCuenta)
+    expect(textoDe(fixture)).toContain(dice)
+    expect((fixture.nativeElement as HTMLElement).querySelector(`button[aria-label^="${T.avisar}"]`)).toBeNull()
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('inválido: si la cuenta se bloqueó mientras tanto, lo explica y vuelve a leer la lista', async () => {
+    const { fixture, http } = await conUna()
+    boton(fixture, T.avisar)!.click()
+    fixture.detectChanges()
+    botonConfirmar(fixture).click()
+    rechazar(http.expectOne(AVISO), 422, 'AP-CU25-15')
+    await asentar(fixture)
+    http.expectOne((r) => r.url === URL).flush({ items: [{ ...FILA, frenadoDesde: '2026-12-10T15:00:00Z', frenadoPor: 'SIN_ACCESO', vecesFrenado: 1 }], pagina: 1, limite: 25, total: 1 })
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.errores.frenado)
   })
 
   it('estados: cargando, vacío que orienta, error con reintento y sin permiso', async () => {

@@ -18,6 +18,8 @@
 - Autorizado por la orquestadora: lectura propia, apertura a cuentas suspendidas, constancia del aviso y plazos hábiles en `servicios/garantia`.
 - Ambigüedades:
   - ¿Quién programa la lectura en garantia? Supuesto: lo decide la orquestadora; mientras, doble del contrato propuesto (regla 65).
+  - ¿Puede ver y pagar su cuota una cuenta suspendida? Supuesto provisorio de la orquestadora: no, y lo que venció así no la castiga. Lo decide el usuario; si puede, se quita `retenida` de `fn_gar_frenos`.
+  - ¿Qué pasa con lo que ya estaba firme antes del bloqueo? Supuesto: sigue firme, porque tuvo su plazo entero. A confirmar con R5.
   - El contrato no pone tope al texto del descargo. Supuesto: 2000, el mismo de la apelación. A confirmar con quien lleve garantia.
 
 ## Contrato propuesto (el vigente es `garantia.yaml` 5.1.0: `abiertoEn` y las dos fechas pueden faltar)
@@ -92,6 +94,20 @@ MiExpediente:
 | H2.S2.M6 | «Expedientes sin aviso» desde el primer día hábil, con antigüedad y foco | Abierto el lunes, aparece al terminar el martes | `PrimerDiaSinAvisoTest`, `CU25AvisarDeNuevoTest`, E2E del backoffice | HECHO |
 | H2.S2.M7 | Si constan el aviso y la app, vale la fecha más tardía (R5) | El descargo dentro de la fecha del aviso entra | `CU25MisExpedientesTest` | HECHO |
 | H2.S2.M8 | Repetir el recorrido hasta que el caso salga de la lista | Con el aviso guardado, no aparece más | recorrido con servicios reales | TODO |
+
+### H2.S4 — Con la cuenta bloqueada por seguridad el plazo se frena (R-GAR-22, P1 de R3)
+**CA:** Dada una persona que no puede entrar a su cuenta, cuando vence el plazo que le corría, entonces su expediente no queda firme ni se la restringe, y al recuperar el acceso el plazo empieza entero con un aviso nuevo.
+**DoD:** las cuatro microtareas en verde, base incluida; revisa R5. El evento de identidad es un doble hasta que E12 lo publique (tres niveles).
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S4.M1 | Guardar cada cambio de acceso | Vale el más nuevo aunque lleguen desordenados; repetido no suma | `CU25CuentaBloqueadaTest` | HECHO |
+| H2.S4.M2 | La constancia cuyo plazo corría durante el bloqueo deja de valer | No firme ni restringible, tampoco escribiendo directo en la base; lo ya vencido antes sigue vencido | ídem | HECHO |
+| H2.S4.M3 | Al recuperar el acceso se avisa de nuevo | Un solo aviso por recuperación, plazo entero | ídem | HECHO |
+| H2.S4.M4 | Leer `identidad.cuenta_restringida` con `acceso` | Correcto, límite e inválido contra el pacto | `ConsumidorDeAccesosKafkaTest` | HECHO |
+| H2.S4.M5 | Una cuota que venció con la cuenta suspendida queda retenida (provisorio, orquestadora) | Ni vencido el plazo ni rechazada la apelación queda firme; corre entera al volver | `CU25PlazoFrenadoTest` | HECHO |
+| H2.S4.M6 | El freno, a la vista de Cumplimiento | La lista dice por qué, desde cuándo y cuántas veces, y no ofrece avisar | `expedientes-sin-aviso.spec.ts` y E2E | HECHO |
 
 ### H2.S3 — El aviso lleva al caso
 **CA:** tocar el aviso abre «Tus casos». **DoD:** pruebas de destinos en app y servidor

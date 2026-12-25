@@ -5,17 +5,14 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.Table;
-import org.jooq.impl.DSL;
 
 /**
- * {@code constancia_aviso_expediente} (R-GAR-21): desde cuando corre cada plazo del expediente. Solo altas, una por tipo y
- * origen: repetirla no mueve su fecha (unico en la base). Con las dos vale el limite mas tardio, porque el aviso pudo
+ * {@code constancia_aviso_expediente} (R-GAR-21): desde cuando corre cada plazo del expediente. Solo altas, y una que valga
+ * por tipo y origen: repetirla no mueve su fecha (lo exige la base). La que corria mientras la persona no podia entrar a su
+ * cuenta deja de valer y se puede reemplazar ({@code fn_gar_constancia_vale}, R-GAR-22). Con las dos vale el limite mas tardio, porque el aviso pudo
  * decirle a la persona una fecha posterior a la que vio al abrir su caso.
  */
 public class ConstanciasDeAviso {
-
-    private static final Table<?> TABLA = DSL.table(DSL.name("garantia", "constancia_aviso_expediente"));
 
     /** Como se entero la persona. */
     public enum Origen {
@@ -23,7 +20,7 @@ public class ConstanciasDeAviso {
         APP
     }
 
-    /** {@code false} si ya habia una de ese tipo y origen. */
+    /** {@code false} si ya habia una que vale de ese tipo y origen. Se llama con el expediente bloqueado. */
     public boolean registrar(
             DSLContext dsl,
             UUID expedienteId,
@@ -33,25 +30,41 @@ public class ConstanciasDeAviso {
             OffsetDateTime limite,
             UUID eventoId,
             OffsetDateTime ahora) {
-        return dsl.insertInto(TABLA)
-                        .set(DSL.field("registro_id", UUID.class), expedienteId)
-                        .set(DSL.field("tipo", String.class), tipo.name())
-                        .set(DSL.field("origen", String.class), origen.name())
-                        .set(DSL.field("guardado_en", OffsetDateTime.class), guardadoEn)
-                        .set(DSL.field("limite", OffsetDateTime.class), limite)
-                        .set(DSL.field("evento_id", UUID.class), eventoId)
-                        .set(DSL.field("registrada_en", OffsetDateTime.class), ahora)
-                        .onConflictDoNothing()
-                        .execute()
+        return dsl.execute(
+                        """
+                        INSERT INTO garantia.constancia_aviso_expediente
+                            (registro_id, tipo, origen, guardado_en, limite, evento_id, registrada_en)
+                        SELECT r.id, ?, ?, ?::timestamptz, ?::timestamptz, ?::uuid, ?::timestamptz
+                          FROM garantia.registro_incumplimiento r
+                         WHERE r.id = ?
+                           AND NOT EXISTS (
+                                 SELECT 1 FROM garantia.constancia_aviso_expediente c
+                                  WHERE c.registro_id = r.id AND c.tipo = ? AND c.origen = ?
+                                    AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite))
+                        ON CONFLICT DO NOTHING
+                        """,
+                        tipo.name(),
+                        origen.name(),
+                        guardadoEn,
+                        limite,
+                        eventoId,
+                        ahora,
+                        expedienteId,
+                        tipo.name(),
+                        origen.name())
                 == 1;
     }
 
     /** Hasta cuando puede responder. Vacio: no consta el aviso, asi que el plazo todavia no corre. */
     public Optional<OffsetDateTime> limite(DSLContext dsl, UUID expedienteId, Tipo tipo) {
-        return dsl.select(DSL.max(DSL.field("limite", OffsetDateTime.class)))
-                .from(TABLA)
-                .where(DSL.field("registro_id", UUID.class).eq(expedienteId))
-                .and(DSL.field("tipo", String.class).eq(tipo.name()))
-                .fetchOptional(0, OffsetDateTime.class);
+        return dsl.fetchOptional(
+                        """
+                        SELECT max(c.limite) FROM garantia.constancia_aviso_expediente c
+                         WHERE c.registro_id = ? AND c.tipo = ?
+                           AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite)
+                        """,
+                        expedienteId,
+                        tipo.name())
+                .map(f -> f.get(0, OffsetDateTime.class));
     }
 }

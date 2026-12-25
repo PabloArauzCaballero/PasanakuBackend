@@ -145,6 +145,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 -- Append-only: ni el rol dueño puede editar. La base rechaza; el
 -- analisis estatico solo adelanta el fallo (invariante 5).
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
+REVOKE UPDATE, DELETE ON garantia.acceso_de_persona FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;

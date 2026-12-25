@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PrimerDiaSinAviso;
+import bo.aportaya.garantia.infraestructura.AccesosDePersonas;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
@@ -57,6 +58,7 @@ public class AvisarDeNuevo {
     private final int diasDeApelacion;
     private final Duration espera;
     private final int tanda;
+    private final AccesosDePersonas accesos = new AccesosDePersonas();
     private final Consumidos marcas = new Consumidos("garantia");
 
     public AvisarDeNuevo(
@@ -134,6 +136,16 @@ public class AvisarDeNuevo {
         return true;
     }
 
+    /** Una vez por vuelta de la persona a su cuenta. {@code false}: a ese expediente no le falta ningun aviso. */
+    boolean alRecuperarElAcceso(DSLContext dsl, Expediente e, OffsetDateTime recuperadoEn, ContextoSesion ctx) {
+        Pendiente p = pendiente(dsl, e, ctx).orElse(null);
+        if (p == null || !marcas.registrar(dsl, e.id(), "garantia.acceso-recuperado." + recuperadoEn.toInstant())) {
+            return false;
+        }
+        outbox.emitir(dsl, EventosDelExpediente.porAccesoRecuperado(p.evento(), recuperadoEn));
+        return true;
+    }
+
     private record Pendiente(String marca, EventoDominio evento) {}
 
     /** El aviso que le falta a ese expediente, si le falta alguno. */
@@ -172,6 +184,11 @@ public class AvisarDeNuevo {
             // Quien pide el aviso no es el imputado: no se fija a si mismo un plazo nuevo.
             if (e.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(25, 5), "No lo puede pedir la persona del expediente.");
+            }
+            if (accesos.frenado(dsl, expedienteId).isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(25, 15),
+                        "El plazo de ese expediente esta frenado: a la persona se le avisa cuando recupere su cuenta.");
             }
             Pendiente p = pendiente(dsl, e, ctx)
                     .orElseThrow(() ->

@@ -2,6 +2,7 @@ package bo.aportaya.garantia.infraestructura;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -13,7 +14,8 @@ import org.springframework.stereotype.Component;
  * o el del rechazo si el descargo se rechazo y no se apelo. Sin ella el plazo no corre y no quedan firmes.
  *
  * <p>Se vuelve a avisar solo a los que estaban en plazo con la cuenta anterior. A una persona se le muestran todos los que
- * ya cumplieron un dia habil sin aviso.
+ * ya cumplieron un dia habil sin aviso. A quien tiene el plazo frenado (R-GAR-22) no se le vuelve a
+ * avisar todavia, pero si se lista, con desde cuando, por que y cuantas veces: nadie frena su plazo sin que se vea.
  */
 @Component
 public class ExpedientesSinConstancia {
@@ -35,7 +37,8 @@ public class ExpedientesSinConstancia {
                 WITH faltantes AS (
                   SELECT r.id, r.usuario_id, r.codigo_expediente,
                          CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END AS tipo,
-                         COALESCE(d.resuelto_en, r.notificado_en, r.detectado_en) AS desde,
+                         fr.frenado_desde, fr.frenado_por, fr.frenos,
+                         GREATEST(COALESCE(d.resuelto_en, r.notificado_en, r.detectado_en), fr.volvio) AS desde,
                          CASE WHEN d.id IS NULL THEN COALESCE(r.fecha_limite_subsanacion, r.detectado_en)
                               ELSE COALESCE(d.resuelto_en, d.presentado_en) + make_interval(days => ?) END AS vencia
                     FROM garantia.registro_incumplimiento r
@@ -43,6 +46,12 @@ public class ExpedientesSinConstancia {
                     LEFT JOIN LATERAL (
                       SELECT h.estado_nuevo FROM garantia.historial_estado_incumplimiento h
                        WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
+                    LEFT JOIN LATERAL (
+                      SELECT max(f.desde) FILTER (WHERE f.hasta = 'infinity') AS frenado_desde,
+                             max(f.porque) FILTER (WHERE f.hasta = 'infinity') AS frenado_por,
+                             max(f.hasta) FILTER (WHERE f.hasta < 'infinity') AS volvio,
+                             count(*) FILTER (WHERE f.hasta > r.detectado_en) AS frenos
+                        FROM garantia.fn_gar_frenos(r.id) f) fr ON true
                    WHERE COALESCE(h.estado_nuevo, r.estado)
                            NOT IN ('SUBSANADO', 'CASTIGADO_INCOBRABLE', 'ANULADO_POR_ERROR', 'PRESCRITO')
                      AND (d.id IS NULL OR d.estado = 'RECHAZADO')
@@ -52,13 +61,14 @@ public class ExpedientesSinConstancia {
                      AND NOT EXISTS (
                            SELECT 1 FROM garantia.constancia_aviso_expediente c
                             WHERE c.registro_id = r.id
-                              AND c.tipo = CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END))
+                              AND c.tipo = CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END
+                              AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite)))
                 SELECT f.*, count(*) OVER () AS total,
                        EXISTS (SELECT 1 FROM garantia.lista_restriccion_interna l
                                 WHERE l.registro_origen_id = f.id AND l.retirado_en IS NULL
                                   AND (l.vigente_hasta IS NULL OR l.vigente_hasta > ?::timestamptz)) AS restringida
                   FROM faltantes f
-                 WHERE (?::boolean OR f.vencia >= ?::timestamptz)
+                 WHERE (?::boolean OR (f.vencia >= ?::timestamptz AND f.frenado_desde IS NULL))
                    AND f.desde < ?::timestamptz
                    AND f.id > ?::uuid
                  ORDER BY CASE WHEN ?::boolean THEN f.desde END, f.id
@@ -103,7 +113,10 @@ public class ExpedientesSinConstancia {
                         f.get("tipo", String.class),
                         f.get("desde", OffsetDateTime.class),
                         f.get("vencia", OffsetDateTime.class),
-                        f.get("restringida", Boolean.class)));
+                        f.get("restringida", Boolean.class),
+                        Optional.ofNullable(f.get("frenado_desde", OffsetDateTime.class)),
+                        Optional.ofNullable(f.get("frenado_por", String.class)),
+                        f.get("frenos", Integer.class)));
     }
 
     public long contarParaRevisar(
@@ -122,5 +135,8 @@ public class ExpedientesSinConstancia {
             String avisoQueFalta,
             OffsetDateTime desde,
             OffsetDateTime vencia,
-            boolean restringida) {}
+            boolean restringida,
+            Optional<OffsetDateTime> frenadoDesde,
+            Optional<String> frenadoPor,
+            int vecesFrenado) {}
 }

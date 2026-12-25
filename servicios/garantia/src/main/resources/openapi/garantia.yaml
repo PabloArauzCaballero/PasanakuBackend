@@ -30,6 +30,7 @@
 #   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
 #   AP-CU25-13  EVIDENCIA_ILEGIBLE    · descargo: evidenciasJson no es un arreglo JSON (422)
 #   AP-CU25-14  AVISO_NO_PENDIENTE    · avisar de nuevo: a ese expediente no le falta ningun aviso (422)
+#   AP-CU25-15  PLAZO_FRENADO         · avisar de nuevo: su plazo esta frenado y se le avisa cuando recupere su cuenta (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -290,7 +291,7 @@ paths:
       summary: Expedientes abiertos a los que no les consta el aviso
       description: >-
         Expedientes abiertos que ya cumplieron un dia habil sin que conste que la persona recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa
-        que ya hay una restriccion vigente nacida de ese expediente. Del mas antiguo al mas nuevo. Exige
+        que ya hay una restriccion vigente nacida de ese expediente; `frenadoDesde`, que su plazo esta frenado, y `frenadoPor` dice por que. Del mas antiguo al mas nuevo. Exige
         `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.
       parameters:
         - name: pagina
@@ -947,7 +948,7 @@ components:
     ExpedienteSinAviso:
       type: object
       additionalProperties: false
-      required: [expedienteId, codigoExpediente, avisoQueFalta, desde, habriaVencidoEl, restringida]
+      required: [expedienteId, codigoExpediente, avisoQueFalta, desde, habriaVencidoEl, restringida, frenadoDesde, frenadoPor, vecesFrenado]
       properties:
         expedienteId:     { type: string, format: uuid }
         codigoExpediente: { type: string }
@@ -955,6 +956,12 @@ components:
         desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo.' }
         habriaVencidoEl:  { type: string, format: date-time, description: 'La fecha limite si el aviso hubiera constado al abrirse. Puede no haber llegado.' }
         restringida:      { type: boolean }
+        frenadoDesde:     { type: [string, 'null'], format: date-time, description: 'Desde cuando esta frenado su plazo (R-GAR-22). Nulo si corre o si solo falta el aviso.' }
+        frenadoPor:
+          type: [string, 'null']
+          enum: [SIN_ACCESO, SIN_PODER_PAGAR, null]
+          description: 'SIN_ACCESO: no puede entrar a su cuenta. SIN_PODER_PAGAR: la cuota vencio con la cuenta suspendida.'
+        vecesFrenado:     { type: integer, minimum: 0, description: 'Cuantas veces se freno desde que se abrio el expediente.' }
     VistaDeDescargo:
       type: object
       additionalProperties: false

@@ -22,7 +22,9 @@
   "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)",
   "puedeDescargarHasta": "provisoria: NO mostrarla",
   "diasHabilesDeDescargo": "entero (aditivo)",
-  "reincidencia": "no se le muestra"
+  "reincidencia": "no se le muestra",
+  "motivoDelAviso": "solo si la persona recupero el acceso a su cuenta: ACCESO_RECUPERADO; avisar SIEMPRE, con fecha nueva (R-GAR-22) (aditivo)",
+  "accesoDesde": "ISO-8601 UTC, solo junto con motivoDelAviso: el mismo instante que el desde de identidad.cuenta_restringida que devolvio el acceso (aditivo)"
  },
  "consumidorExige": [
   "expedienteId",
