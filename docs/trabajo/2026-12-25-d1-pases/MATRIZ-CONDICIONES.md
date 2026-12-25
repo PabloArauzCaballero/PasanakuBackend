@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 87 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 88 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 89: 1 cerrada, 10 preparadas, 78 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 90: 1 cerrada, 10 preparadas, 79 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -95,9 +95,10 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 | 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. La guía ya lista las transferencias viejas, para Tesorería | E1 | TEST |
 | 84 | Un negocio frenado por Cumplimiento no puede sacar plata: queda retenida y se libera con el negocio | Abierta | No lo reproduje. Pide al menos dos personas de Cumplimiento cargadas | E1, E7 | Producción |
-| 85 | Los formularios de umbral de la UIF (CU-41 y CU-42) se generan solos con las operaciones reales, y una alarma avisa si falta uno | Abierta | No lo reproduje | E18 | Producción |
+| 85 | Los formularios de umbral de la UIF (CU-41 y CU-42) se generan solos con las operaciones reales, y una alarma avisa si falta uno. La persona declara origen y destino con un texto validado por Cumplimiento, y hay alertas de operación inusual | Abierta | No lo reproduje | E18 | Producción |
 | 86 | Todo evento con datos sensibles tiene un destinatario definido, y nada de UIF llega a la persona | Abierta | No lo reproduje | E18, E12 | Producción |
 | 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
+| 88 | Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar | Abierta | No lo reproduje | E18 | TEST |
 
 ## Fuera de la lista, y también frena
 

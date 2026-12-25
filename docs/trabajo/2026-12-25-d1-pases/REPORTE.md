@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 45 / 52 — 86,5 %.** Hoy no se puede fusionar: 78 de las 89 condiciones siguen abiertas.
+> **AVANCE: 45 / 52 — 86,5 %.** Hoy no se puede fusionar: 79 de las 90 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -109,6 +109,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 | ¿Sancionar a quien administra un grupo obliga a buscarle reemplazo? | Sin decidir (evento `grupos.sustitucion_requerida`) | El usuario |
 | Plata de un negocio frenado: quién la libera | Una persona distinta de la que confirmó | Cumplimiento |
 | Antes de contratar un proveedor de identidad: qué ve Cumplimiento si marca a una persona expuesta | Motivo, equipo dueño y plazo, una sola vez | Cumplimiento |
+| Norma de umbrales de la UIF | Sin supuesto: desde cuándo rige y qué plazo de adecuación hay, si nos aplica tal cual, cómo se trata a los negocios, y si una carga bancaria cuenta como operación electrónica | Cumplimiento |
 | Qué corre hoy en TEST | 5b391ffd8 o e74ddb1b6 (#1001): no se puede saber desde acá. La guía lo averigua al empezar y sirve para las dos | Quien opera |
 
 La guía reusa las de #1001 y #1003 (`docs/trabajo/2026-12-24-pase-test/`), que no se tocaron.
