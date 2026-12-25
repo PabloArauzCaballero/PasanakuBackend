@@ -3635,6 +3635,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
+| R-NOT-05 | Un cambio de proveedor lo propone una persona y lo resuelve otra, de a uno por proveedor | Doble autorización (NIST SP 800-53 r5, AC-3(2)) · E6 | [[CU-83 Enrutar el envío por proveedor de mensajería]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3648,6 +3649,42 @@ CREATE UNIQUE INDEX uq_evento_entrega_idempotencia
 CREATE UNIQUE INDEX uq_aviso_interno_clave
   ON aviso_interno (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+
+-- R-NOT-05 · cuatro ojos sobre los proveedores de mensajería: quien propone no resuelve; resolver deja quién y cuándo.
+ALTER TABLE cambio_proveedor
+  ADD CONSTRAINT ck_cambio_proveedor_cuatro_ojos CHECK (revisado_por IS NULL OR revisado_por <> propuesto_por),
+  ADD CONSTRAINT ck_cambio_proveedor_resolucion CHECK (
+        (estado = 'PENDIENTE' AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cambio_proveedor_rechazo_motivado CHECK (estado <> 'RECHAZADO' OR motivo_rechazo IS NOT NULL),
+  ADD CONSTRAINT ck_cambio_proveedor_prioridad CHECK (
+        (accion = 'PRIORIDAD' AND prioridad_nueva BETWEEN 1 AND 100 AND prioridad_anterior IS NOT NULL)
+     OR (accion <> 'PRIORIDAD' AND prioridad_nueva IS NULL));
+CREATE UNIQUE INDEX uq_cambio_proveedor_pendiente
+  ON cambio_proveedor (proveedor_id)
+  WHERE estado = 'PENDIENTE';
+-- El registro es la prueba de quién pidió qué: nace pendiente, de él solo se escribe la resolución, una vez, y no se borra.
+-- Sin esto, cambiar propuesto_por esquivaría el CHECK de cuatro ojos.
+CREATE OR REPLACE FUNCTION fn_not_sellar_cambio_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor resuelto esta sellado';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-NOT-05: de un cambio de proveedor solo se escribe su resolucion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+CREATE TRIGGER tg_cambio_proveedor_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON notificaciones.cambio_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_not_sellar_cambio_proveedor();
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
@@ -3716,6 +3753,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
+| R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3829,6 +3867,19 @@ ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
 CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
   FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
+-- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_sin_saldo_hecho
+  ON devolucion_sin_saldo (camino, transaccion_devolucion_id);
+ALTER TABLE devolucion_sin_saldo
+  ADD CONSTRAINT ck_devolucion_sin_saldo_falta CHECK (monto > 0 AND saldo_del_fondo < monto);
+ALTER TABLE devolucion_sin_saldo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_sin_saldo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+CREATE POLICY pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
@@ -4600,6 +4651,128 @@ ALTER TABLE estado_cuenta_billetera
 ```
 
 ---
+
+### Lo que miran las alarmas (E6)
+
+`rol_alarmas` no puede leer el contenido de los eventos: ahí hay importes de personas. Estas funciones le contestan
+solo **cuántos** y **desde cuándo**. Corren con los privilegios del dueño y nadie más las ejecuta. Llevan `row_security = off`:
+si el dueño no pudiera ver todas las filas, fallan en vez de contestar un cero falso.
+
+```sql
+-- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
+-- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
+-- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin
+-- partidas (devengo exonerado) no pide nada, y del consumo de socios cuentan solo las transacciones donde interviene un socio. Los
+-- pares los compara con los oyentes de nucleo AlarmasDeDineroContratoTest.
+CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
+RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH pedidos AS (
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM garantia.evento_dominio e
+     WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devuelta'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
+      FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
+      FROM nucleo_financiero.evento_dominio e
+     WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',
+                      'nucleo_financiero.transaccion_reversada')
+       AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                     JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                    WHERE b.tipo = 'SOCIO_COMERCIAL'
+                      AND m.transaccion_id = COALESCE(e.payload ->> 'transaccionOriginalId', e.payload ->> 'transaccionId')::uuid)
+  )
+  SELECT p.tipo::text, p.consumidor, count(*), min(p.ocurrido_en)
+    FROM pedidos p
+   WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
+                      WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
+   GROUP BY p.tipo, p.consumidor
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_sin_resolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(d.detectado_en)
+    FROM garantia.devolucion_sin_saldo d
+   WHERE d.detectado_en < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                      WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                        AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
+-- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
+CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(r.ejecutada_en)
+    FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+     AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
+-- que el proveedor lo acepto, no que llego.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
+RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT n.estado::text, count(*), min(n.creada_en)
+    FROM notificaciones.notificacion n
+    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+     AND n.creada_en > now() - interval '24 hours'
+     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
+          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
+   GROUP BY n.estado
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen
+-- intentos, asi que la medida de compras trabadas (ALR-09) no las cuenta: aca se cuentan por antiguedad.
+CREATE OR REPLACE FUNCTION fn_ops_compras_a_medio_pedir(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(c.creada_en)
+    FROM publicidad.compra_a_aliado c
+   WHERE c.estado = 'PENDIENTE_RETENCION' AND c.creada_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
+
+-- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('aportes.aporte_cobrado', 'aportes.reembolso_ejecutado');
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
+```
 
 ## R-PUB — Publicidad y campañas
 

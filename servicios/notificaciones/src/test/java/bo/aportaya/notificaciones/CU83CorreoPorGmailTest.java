@@ -108,7 +108,8 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
                 Duration.ofSeconds(2),
                 enrutador,
                 gestor,
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()),
+                MedicionDePrueba.nueva());
     }
 
     /** An envio ready to go, with its queue row; the catalog row is seeded INACTIVE, as in the real catalog. */

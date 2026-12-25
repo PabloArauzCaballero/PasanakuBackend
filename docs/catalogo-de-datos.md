@@ -4791,6 +4791,28 @@ Esa es la diferencia entre el pasanaku digital y el de cuaderno. En el tradicion
 | `motivo_retencion` | VARCHAR(200) | Atributo que representa motivo retencion en el modelo de `devolucion_fondo`. | VARCHAR(200), opcional. | NINGUNA |
 | `fecha` | TIMESTAMPTZ | Fecha calendario correspondiente al devengo o ejecución de la operación. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `devolucion_sin_saldo`
+
+**Qué es.** Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo había gastado.
+
+**Para qué sirve.** Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir quién cubre la diferencia del fondo.
+
+**Por qué existe.** Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y nadie sabía que el fondo contaba con plata que no tiene.
+
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `fondo_garantia`. Reglas nombradas: `uq_devolucion_sin_saldo_hecho`, `ck_devolucion_sin_saldo_falta`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `fondo_id` | UUID | Referencia por clave foránea a la entidad `fondo_garantia`. | UUID, obligatoria, referencia a `fondo_garantia`, índice b-tree. | NINGUNA |
+| `camino` | VARCHAR(30) | Atributo que representa camino en el modelo de `devolucion_sin_saldo`. | VARCHAR(30), obligatoria. | NINGUNA |
+| `transaccion_devolucion_id` | UUID | Identificador de referencia para el concepto de transaccion devolucion en `devolucion_sin_saldo`. | UUID, obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+| `saldo_del_fondo` | DECIMAL(16,2) | Atributo que representa saldo del fondo en el modelo de `devolucion_sin_saldo`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `devolucion_sin_saldo`. | UUID, obligatoria. | NINGUNA |
+| `detectado_en` | TIMESTAMPTZ | Marca temporal o fecha de detectado en `devolucion_sin_saldo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `disolucion_anticipada`
 
 **Qué es.** El cierre del grupo antes de completar el ciclo, con la liquidación de todos.
@@ -4963,7 +4985,7 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 **Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`, `nucleo_financiero.cuenta_contable`. La referencian `cobertura_incumplimiento`, `devolucion_fondo`, `movimiento_fondo`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`, `nucleo_financiero.cuenta_contable`. La referencian `cobertura_incumplimiento`, `devolucion_fondo`, `devolucion_sin_saldo`, `movimiento_fondo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -7989,6 +8011,32 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `leida_en` | TIMESTAMPTZ | Marca temporal o fecha de leida en `bandeja_entrada`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `archivada` | BOOLEAN | Atributo que representa archivada en el modelo de `bandeja_entrada`. | BOOLEAN, obligatoria. | NINGUNA |
 
+### `cambio_proveedor`
+
+**Qué es.** La propuesta de encender, apagar o cambiar la prioridad de un proveedor de mensajería, con su motivo y con quién la propuso y quién la resolvió.
+
+**Para qué sirve.** Apagar por error el proveedor que lleva los avisos de cobro deja a la gente sin enterarse de que le vence el aporte. Pedir dos personas evita que un descuido, o una sola cuenta robada, corte los avisos.
+
+**Por qué existe.** Cambiar la fila del proveedor a mano no deja rastro de quién lo hizo, cuándo ni por qué.
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `proveedor_mensajeria`. La referencian `evidencia_step_up_mensajeria`. Reglas nombradas: `ck_cambio_proveedor_cuatro_ojos`, `ck_cambio_proveedor_resolucion`, `ck_cambio_proveedor_rechazo_motivado`, `ck_cambio_proveedor_prioridad`, `uq_cambio_proveedor_pendiente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `proveedor_id` | UUID | Referencia por clave foránea a la entidad `proveedor_mensajeria`. | UUID, obligatoria, referencia a `proveedor_mensajeria`, índice b-tree. | NINGUNA |
+| `accion` | VARCHAR(10) | Atributo que representa accion en el modelo de `cambio_proveedor`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `prioridad_anterior` | SMALLINT | Atributo que representa prioridad anterior en el modelo de `cambio_proveedor`. | SMALLINT, opcional. | NINGUNA |
+| `prioridad_nueva` | SMALLINT | Atributo que representa prioridad nueva en el modelo de `cambio_proveedor`. | SMALLINT, opcional. | NINGUNA |
+| `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `propuesto_por` | UUID | Atributo que representa propuesto por en el modelo de `cambio_proveedor`. | UUID, obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesto en `cambio_proveedor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisado_por` | UUID | Identificador del usuario u operador que realizó la revisión técnica o de gobierno. | UUID, opcional. | NINGUNA |
+| `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `cambio_proveedor`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `cambio_proveedor`. | VARCHAR(300), opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
+
 ### `canal_vinculado`
 
 **Qué es.** Un canal concreto de un usuario —su WhatsApp, su SMS, su correo, su token push— con su estado de verificación y consentimiento.
@@ -8230,6 +8278,26 @@ El estado `leído` tiene un uso adicional en cobranza: **alguien que lee los rec
 | `cadena_respaldo` | VARCHAR(120) | el orden de canales a intentar. WhatsApp → SMS → correo. | VARCHAR(120), obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 
+### `evidencia_step_up_mensajeria`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up que emite `identidad`) ya se usó para proponer o para aprobar un cambio de proveedor.
+
+**Para qué sirve.** Que cada firma la confirme la persona con su segundo factor, una vez por acto: una sesión robada no alcanza para tocar los avisos.
+
+**Por qué existe.** La evidencia vale minutos. Sin guardar su consumo, la misma serviría de nuevo en otra réplica o tras un reinicio.
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cambio_proveedor`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `jti` | UUID | Atributo que representa jti en el modelo de `evidencia_step_up_mensajeria`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `operador_id` | UUID | Identificador de referencia para el concepto de operador en `evidencia_step_up_mensajeria`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `cambio_id` | UUID | Referencia por clave foránea a la entidad `cambio_proveedor`. | UUID, obligatoria, referencia a `cambio_proveedor`, índice b-tree. | NINGUNA |
+| `acto` | VARCHAR(10) | Atributo que representa acto en el modelo de `evidencia_step_up_mensajeria`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `consumida_en` | TIMESTAMPTZ | Marca temporal o fecha de consumida en `evidencia_step_up_mensajeria`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `vence_en` | TIMESTAMPTZ | Marca temporal o fecha de vence en `evidencia_step_up_mensajeria`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `lista_supresion`
 
 **Qué es.** La lista negra de identificadores a los que no se les vuelve a escribir, por canal.
@@ -8361,7 +8429,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Casos de uso que la nombran.** CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`)
 
-**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `envio_notificacion`.
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `cambio_proveedor`, `envio_notificacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

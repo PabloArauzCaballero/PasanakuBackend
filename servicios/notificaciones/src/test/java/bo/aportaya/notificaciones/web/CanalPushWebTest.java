@@ -53,6 +53,12 @@ class CanalPushWebTest {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
     private GestionarCanalPush canalPush;
 
     @MockitoBean

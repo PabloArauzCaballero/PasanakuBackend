@@ -17,6 +17,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -44,6 +45,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       (indice unico {@code uq_tx_idem}) van en la misma transaccion.
  *   <li><b>Sin dinero inventado</b>: si la cuenta del grupo no tiene saldo para devolver, NO se escribe nada y el evento
  *       NO se marca (AP-CU12-01): el reproceso lo aplica cuando haya fondos; no se deja un grupo en negativo.
+ *   <li><b>Se avisa lo que se devolvio</b> ({@code reembolso_aplicado}, misma transaccion): si lo cobrado fue un recargo por
+ *       mora, el dinero sale de la billetera del FONDO y garantia tiene que descontarlo del suyo.
  *   <li><b>Alcance</b>: solo el canal {@code BILLETERA_MOVIL} paso por una billetera. En los demas canales el reembolso
  *       sale por el proveedor y aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si el canal
  *       dice billetera y el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
@@ -81,6 +84,7 @@ public class ConsumoDeReembolsos {
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
+    private final Outbox outbox;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
@@ -92,6 +96,7 @@ public class ConsumoDeReembolsos {
             CU24RegistrarAsiento cu24,
             AsientoRepositorio asientos,
             CuentaContableRepositorio plan,
+            Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.cuentas = cuentas;
@@ -100,6 +105,7 @@ public class ConsumoDeReembolsos {
         this.cu24 = cu24;
         this.asientos = asientos;
         this.plan = plan;
+        this.outbox = outbox;
         this.reloj = reloj;
     }
 
@@ -204,6 +210,7 @@ public class ConsumoDeReembolsos {
                             Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
+            outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, delDestino.haber(), transaccionId));
             return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
         });
     }

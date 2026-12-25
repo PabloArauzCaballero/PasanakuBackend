@@ -357,6 +357,8 @@ DE_DESARROLLO = {
     # FCM solo se exigen con el interruptor encendido y proveedor fcm; vacias en el repo, la clave privada se carga en
     # Coolify (o en el entorno del operador), nunca aqui.
     "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "false",
+    # notificaciones · E6: a donde lleva «Abrir tableros»; en desarrollo, el Grafana de observabilidad/compose.yml.
+    "TABLEROS_URL": "http://localhost:3000",
     "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "simulado",
     "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "",
     "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "",
@@ -448,6 +450,8 @@ DE_ENTORNO = {
     "GMAIL_CLIENT_SECRET": "${GMAIL_CLIENT_SECRET}",
     "GMAIL_REFRESH_TOKEN": "${GMAIL_REFRESH_TOKEN}",
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
+    # notificaciones · E6: direccion de Grafana que ve la persona. Vacia: la pantalla explica como pedir acceso.
+    "TABLEROS_URL": "${TABLEROS_URL:-}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
@@ -793,6 +797,11 @@ volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
   datos_prometheus:
     name: aportaya-datos-prometheus
+  # E6: usuarios y preferencias de Grafana (los tableros NO: salen del repositorio) y que alarmas ya se avisaron.
+  datos_grafana:
+    name: aportaya-datos-grafana
+  datos_alarmas:
+    name: aportaya-datos-alarmas
 
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
@@ -818,6 +827,8 @@ services:
       # los servicios se conectan con ${BD_CLAVE}, asi que es la misma clave. Un servicio nuevo
       # trae su rol NOLOGIN y no arranca sin esto.
       ROLES_CLAVE: ${BD_CLAVE}
+      # E6: clave de rol_alarmas (solo lectura). Vacia: el rol no puede entrar y las alarmas quedan apagadas.
+      ALARMAS_BD_CLAVE: ${ALARMAS_BD_CLAVE:-}
     networks: [interna]
 
   # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
@@ -887,6 +898,9 @@ services:
     restart: unless-stopped
     command: ["--config=/etc/otelcol/config.yml"]
     read_only: true
+    # E6: medido en 216 MiB de 256 con cinco servicios. Con esto Go libera antes de llegar al tope del contenedor.
+    environment:
+      GOMEMLIMIT: 160MiB
     volumes:
       - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
     deploy:
@@ -906,6 +920,8 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # E6: tope de disco ademas del de dias; manda el que se cumpla primero.
+      - --storage.tsdb.retention.size=2GB
     volumes:
       - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - datos_prometheus:/prometheus
@@ -922,6 +938,118 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    networks: [interna]
+
+  # E6 (2026-12-25) · Grafana: los tableros de despliegue/observabilidad/grafana, de solo lectura, sobre el Prometheus de
+  # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
+  # maquina (tunel SSH); publicarlo con dominio es una decision pendiente (despliegue/TEST.md). Sin una clave de al menos 16
+  # caracteres no arranca: con la variable vacia Grafana usaria admin/admin.
+  grafana:
+    image: grafana/grafana:13.3.1
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$${#GF_SECURITY_ADMIN_PASSWORD}" -lt 16 ]; then
+          echo "GRAFANA_ADMIN_PASSWORD falta o tiene menos de 16 caracteres: Grafana no arranca" >&2; sleep 30; exit 1
+        fi
+        exec /run.sh
+    ports:
+      - "127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3310}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: ${TABLEROS_URL:-http://localhost:3310}
+      # `true` cuando se publique por https; por el tunel (http en la propia maquina) impediria entrar.
+      GF_SECURITY_COOKIE_SECURE: ${GRAFANA_COOKIE_SEGURA:-false}
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+      GF_PUBLIC_DASHBOARDS_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # Grafana levanta un proceso por cada fuente de datos de fabrica (~25 MB cada uno) aunque no se use. Aca solo hay Prometheus.
+      GF_PLUGINS_DISABLE_PLUGINS: >-
+        cloudwatch,elasticsearch,grafana-postgresql-datasource,grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,stackdriver,tempo,zipkin
+      # Las alarmas son del servicio `alarmas` (despliegue/alertas): un solo lugar donde se definen.
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/tableros/servicios.json
+      GF_LOG_LEVEL: warn
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - ./despliegue/observabilidad/grafana/desplegado/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./despliegue/observabilidad/grafana/tableros:/etc/grafana/tableros:ro
+      - datos_grafana:/var/lib/grafana
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks: [interna]
+
+  # E6 · el evaluador de alarmas (despliegue/alertas): cada minuto revisa las reglas y deja un aviso en la campana del
+  # backoffice. Reusa la imagen del esquema (trae psql y python3). Entra a la base como rol_alarmas, que solo lee las columnas
+  # que usan las reglas. Sin sus variables no tumba el despliegue: queda NO SANO y el log dice cual falta.
+  alarmas:
+    image: aportaya/esquema:test
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./despliegue/alertas:/alertas:ro
+      - datos_alarmas:/estado
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: pasanaku
+      PGUSER: rol_alarmas
+      PGPASSWORD: ${ALARMAS_BD_CLAVE:-}
+      PGCONNECT_TIMEOUT: "10"
+      PROMETHEUS_URL: http://prometheus:9090
+      IDENTIDAD_URL: http://identidad:8080
+      NOTIFICACIONES_URL: http://notificaciones:8080
+      ALARMAS_SERVICIO_TELEFONO: ${ALARMAS_SERVICIO_TELEFONO:-}
+      ALARMAS_SERVICIO_CLAVE: ${ALARMAS_SERVICIO_CLAVE:-}
+      ALARMAS_SERVICIO_TOTP_SEMILLA: ${ALARMAS_SERVICIO_TOTP_SEMILLA:-}
+      # Correo de las CRITICA a los superusuarios. Apagado hasta que identidad tenga la operacion (E13).
+      ALARMAS_CORREO_HABILITADO: ${ALARMAS_CORREO_HABILITADO:-false}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 96m
+    cpus: "0.1"
+    mem_limit: 96m
+    healthcheck:
+      # Sano = la ultima vuelta evaluo todo y entrego todo, hace menos de cinco minutos.
+      test: ["CMD-SHELL", "find /estado/latido -mmin -5 2>/dev/null | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
     networks: [interna]
 
 """

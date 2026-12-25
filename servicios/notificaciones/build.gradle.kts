@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.validation)
+    implementation(libs.spring.boot.oauth2)     // E6: valida la evidencia de segundo factor (ya venia en runtime por comun-web)
     implementation(libs.jooq)
     implementation(libs.kafka)
     implementation(libs.shedlock)

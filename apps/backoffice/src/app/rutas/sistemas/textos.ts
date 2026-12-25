@@ -86,7 +86,7 @@ export const textosSistemas = {
     restauracionVencida: 'Restauración vencida: hace más de 30 días que no se prueba.',
   },
   proveedores: {
-    proposito: 'Ver los proveedores externos activos, con su costo real del último período.',
+    proposito: 'Quiénes llevan nuestros mensajes y nuestros cobros, cómo están respondiendo y cuánto cuestan.',
     titulo: 'Proveedores',
     cargando: 'Cargando los proveedores',
     vacio: 'No hay proveedores registrados.',
