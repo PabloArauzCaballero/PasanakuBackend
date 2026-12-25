@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 7 — 100 %. El correo entra apagado hasta que esté en dev la operación de E13.**
+> **AVANCE: 9 / 9 — 100 %. El correo entra apagado hasta que esté en dev la operación de E13.**
 
 # Reporte — Que alguien se entere si las alarmas dejan de andar (condición 173)
 
@@ -15,12 +15,15 @@
 | H1.S1.M5 | Alarma de prueba a pedido (ALR-43), que se apaga sola a los 5 minutos | mismo comando | PASS |
 | H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo, de a 20: al dispararse, a las 24 horas y al resolverse. La prueba va marcada como prueba | mismo comando | PASS |
 | H1.S1.M7 | Recorrido con procesos reales | [recorrido-real.txt](./evidencia/recorrido-real.txt) | PASS |
+| H1.S1.M8 | Una alarma `reservada` llega entera solo a Cumplimiento. Si a las 4 horas sigue sonando, a ADMIN_PLATAFORMA y al correo les llega un único «hay una alarma reservada de Cumplimiento sin atender», sin código ni cantidad; el log tampoco los dice. Toda regla declara `reservada`; si falta, se la trata como reservada | `python3 -B despliegue/alertas/test_avisos.py`; `AlarmasContratoTest` | PASS, 53; contrato en verde |
+| H1.S1.M9 | El primer aviso de un episodio siempre sale por correo, aunque `notificaciones` también haya estado caído, y se avisa que volvió. Que falle el correo no calla los recordatorios de la campana ni hace sonar ALR-44, y el primer correo se reintenta. Al arrancar se esperan 10 minutos antes de acusar al evaluador | `test_avisos.py`; `:servicios:notificaciones:integrationTest` | PASS, 53 / 237 |
 
 ## A medias
 Ninguna.
 
 ## Pendiente
 - Encender el correo (`ALARMAS_CORREO_HABILITADO=true`) cuando la operación de E13 (`0816491d8`) esté en dev.
+- Texto propio en el correo para `ALR-00` (el código con que viaja el aviso genérico): lo escribió E13 (`0475ccc80`), en revisión. Hasta que esté desplegado ninguna alarma reservada se enciende. Hoy no hay ninguna en esta rama: ALR-40 y 42 (E18) y ALR-50 (E7) llegan con sus ramas y tienen que sumar `reservada: true`.
 
 ## Evidencia
 [recorrido-real.txt](./evidencia/recorrido-real.txt): la prueba llega y una operadora la marca como vista; se apaga el contenedor `alarmas` y a los 10 minutos

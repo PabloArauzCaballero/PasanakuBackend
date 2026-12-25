@@ -37,6 +37,7 @@ class AlarmasContratoTest {
 
     private static final List<String> SECCIONES =
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
+    private static final Set<Object> CUMPLIMIENTO = Set.of("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
             "brecha_de_caja",
@@ -135,6 +136,10 @@ class AlarmasContratoTest {
             }
             if (r.get("responsable_rol").equals(r.get("escalamiento_rol"))) {
                 faltas.add(id + ": escalar al mismo rol no escala");
+            }
+            // Una alarma que atiende Cumplimiento es reservada, y toda regla lo dice: sin la marca el evaluador la calla.
+            if (!Boolean.valueOf(CUMPLIMIENTO.contains(r.get("responsable_rol"))).equals(r.get("reservada"))) {
+                faltas.add(id + ": `reservada` tiene que ser true si la atiende Cumplimiento y false si no");
             }
             if (!String.valueOf(r.get("evento_notificable")).matches("[A-Z][A-Z_]{4,39}")) {
                 faltas.add(id + ": evento_notificable con forma invalida (tipo de evento_notificable: 40 maximo)");

@@ -21,9 +21,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import avisos  # noqa: E402
 import evaluar_alarmas as ev  # noqa: E402
 
-REGLA = {"id": "ALR-99", "nombre": "cola_de_prueba", "severidad": "ALTA", "aviso": "Algo se detuvo.", "enlace": "/sistemas/outbox",
+REGLA = {"id": "ALR-99", "nombre": "cola_de_prueba", "severidad": "ALTA", "reservada": False, "aviso": "Algo se detuvo.", "enlace": "/sistemas/outbox",
          "responsable_rol": "SYSTEMS_ADMIN", "escalamiento_rol": "ADMIN_PLATAFORMA"}
 CONFIG = {"apto_produccion": False, "reglas": [REGLA], "avisos": yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["avisos"]}
+
+
+RESERVADA = REGLA | {"id": "ALR-98", "nombre": "control_secreto", "aviso": "Falta aclarar algo.", "severidad": "CRITICA", "reservada": True,
+                     "cuenta_casos": True, "responsable_rol": "OFICIAL_CUMPLIMIENTO", "escalamiento_rol": "ADMIN_PLATAFORMA"}
+GENERICO = "Hay una alarma reservada de Cumplimiento sin atender"
 
 
 class CampanaFalsa:
@@ -115,6 +120,29 @@ class VueltaTest(unittest.TestCase):
             reglas = [REGLA | {"id": f"ALR-{n}", "severidad": "CRITICA"} for n in range(100, 100 + cuantas)]
             self.vuelta(1, 5, CONFIG | {"reglas": reglas}, True)
             self.assertEqual([len(c[0]) for c in self.campana.correos], tandas)
+
+    def test_invalido_con_el_correo_caido_la_campana_sigue_recordando_y_el_primer_correo_no_se_pierde(self):
+        correo, intentos = self.campana.correo, []
+
+        def caido(alarmas, clave):
+            intentos.append((alarmas, clave))
+            raise avisos.NoEntregado("sin cupo")
+        self.campana.correo = caido
+        self.vuelta(2, 60 * 9, self.CRITICA, True)
+        self.assertEqual(self.titulos(), ["Alarma", "Sigue sin resolverse", "Sigue sin resolverse"])
+        self.assertEqual({(a[0]["situacion"], str(c)) for a, c in intentos}, {("DISPARADA", str(intentos[0][1]))})
+        self.campana.correo = correo
+        self.vuelta(2, 5, self.CRITICA, True)
+        self.assertEqual([c[0][0]["situacion"] for c in self.campana.correos], ["DISPARADA"])
+        self.vuelta(0, 80, self.CRITICA, True)
+        self.assertEqual([c[0][0]["situacion"] for c in self.campana.correos], ["DISPARADA", "RESUELTA"])
+
+    def test_invalido_con_el_correo_caido_los_casos_nuevos_se_avisan_igual(self):
+        self.campana.correo = unittest.mock.Mock(side_effect=avisos.NoEntregado("sin cupo"))
+        cuenta = CONFIG | {"reglas": [REGLA | {"severidad": "CRITICA", "cuenta_casos": True}]}
+        self.vuelta(1, 70, cuenta, True)
+        self.vuelta(2, 3, cuenta, True)
+        self.assertEqual(self.titulos(), ["Alarma", "Hay casos nuevos"])
 
     def test_limite_por_correo_no_van_los_recordatorios_de_entre_medio(self):
         config = self.CRITICA | {"reglas": [REGLA | {"severidad": "CRITICA", "cuenta_casos": True}]}
@@ -257,6 +285,84 @@ class VueltaTest(unittest.TestCase):
         self.campana.caida = False
         self.vuelta(0, 5)
         self.assertEqual(self.campana.recibidos, [])
+
+
+class ReservadaTest(unittest.TestCase):
+    """Fuera de Cumplimiento solo se sabe que hay alguna sin atender: ni cual, ni cuantas, ni por el log."""
+
+    setUp, vuelta = VueltaTest.setUp, VueltaTest.vuelta
+
+    def reservadas(self, *reglas):
+        return CONFIG | {"reglas": list(reglas) or [RESERVADA]}
+
+    def de(self, rol):
+        return [(a[1], a[2]) for a in self.campana.recibidos if a[0] == rol]
+
+    def vuelta_con_log(self, *args, **kwargs):
+        with unittest.mock.patch("builtins.print") as imprimir:
+            problemas = self.vuelta(*args, **kwargs)
+        return problemas, "\n".join(str(c.args[0]) for c in imprimir.call_args_list)
+
+    def test_correcto_cumplimiento_la_recibe_entera_y_nadie_mas_se_entera_antes_de_plazo(self):
+        _, log = self.vuelta_con_log(7, 200, self.reservadas(), True)
+        self.assertEqual(self.de("OFICIAL_CUMPLIMIENTO")[0][0], "Alarma: control secreto")
+        self.assertEqual(self.de("ADMIN_PLATAFORMA"), [])
+        self.assertEqual(self.campana.correos, [])
+        for secreto in ("ALR-98", "control", "7"):
+            self.assertNotIn(secreto, log)
+
+    def test_limite_pasado_el_plazo_a_los_demas_les_llega_solo_que_hay_una(self):
+        self.vuelta(7, 260, self.reservadas(), True)
+        (titulo, mensaje), = self.de("ADMIN_PLATAFORMA")
+        self.assertEqual(titulo, GENERICO)
+        for secreto in ("ALR", "secreto", "7", "aclarar", "ritica"):
+            self.assertNotIn(secreto, titulo + mensaje)
+        self.assertEqual([c[0] for c in self.campana.correos], [[{"codigo": "ALR-00", "situacion": "DISPARADA"}]])
+
+    def test_limite_dos_reservadas_sin_atender_son_un_solo_aviso_y_no_se_sabe_cuantas(self):
+        self.vuelta(1, 260, self.reservadas(RESERVADA, RESERVADA | {"id": "ALR-97"}), True)
+        self.assertEqual([t for t, _ in self.de("ADMIN_PLATAFORMA")], [GENERICO])
+        self.assertEqual(len(self.campana.correos), 1)
+
+    def test_correcto_al_resolverse_se_avisa_sin_decir_cual_era(self):
+        self.vuelta(1, 260, self.reservadas(), True)
+        self.vuelta(0, 30, self.reservadas(), True)
+        self.assertEqual(self.de("ADMIN_PLATAFORMA")[-1][0], "Ya no hay alarmas reservadas de Cumplimiento sin atender")
+        self.assertEqual(self.campana.correos[-1][0], [{"codigo": "ALR-00", "situacion": "RESUELTA"}])
+
+    def test_invalido_la_que_no_declara_si_es_reservada_se_calla(self):
+        for marca in ({}, {"reservada": None}, {"reservada": "false"}):
+            sin_marca = {k: v for k, v in RESERVADA.items() if k != "reservada"} | marca
+            self.setUp()
+            _, log = self.vuelta_con_log(3, 5, self.reservadas(sin_marca), True)
+            self.assertEqual({a[0] for a in self.campana.recibidos}, {"OFICIAL_CUMPLIMIENTO"})
+            self.assertEqual(self.campana.correos, [])
+            self.assertNotIn("ALR-98", log)
+
+    def test_invalido_si_no_se_puede_evaluar_o_entregar_el_problema_no_dice_cual(self):
+        problemas = self.vuelta(ev.ErrorDeEjecucion("permission denied for function fn_secreta"), 1, self.reservadas())
+        self.assertEqual(problemas, ["[reservada]: no se pudo evaluar"])
+        self.campana.caida = True
+        for p in self.vuelta(1, 3, self.reservadas()):
+            self.assertNotIn("ALR-98", p)
+
+    def test_limite_si_el_aviso_a_cumplimiento_no_sale_los_demas_igual_saben_que_hay_una(self):
+        avisar = self.campana.avisar
+
+        def solo_admin(rol, *resto):
+            if rol != "ADMIN_PLATAFORMA":
+                raise avisos.NoEntregado("caida")
+            avisar(rol, *resto)
+        self.campana.avisar = solo_admin
+        self.vuelta(1, 260, self.reservadas())
+        self.assertEqual([t for t, _ in self.de("ADMIN_PLATAFORMA")], [GENERICO])
+
+    def test_invalido_un_estado_de_antes_de_marcarla_no_le_avisa_a_otros(self):
+        self.vuelta(1, 3, self.reservadas(RESERVADA | {"reservada": False}))
+        self.campana.recibidos.clear()
+        self.vuelta(1, 60, self.reservadas())
+        self.vuelta(0, 80, self.reservadas())
+        self.assertEqual(self.de("ADMIN_PLATAFORMA"), [])
 
 
 class EstadoGuardadoTest(unittest.TestCase):
@@ -402,6 +508,46 @@ class CampanaHttpTest(unittest.TestCase):
         for self.aviso, self.codigo, dice in ((422, "AP-CU08-19", "ningun superusuario"), (422, "AP-CU08-20", "422 AP-CU08-20"), (429, "AP-LIM-01", "429")):
             with self.assertRaisesRegex(avisos.NoEntregado, dice):
                 self.campana.correo(alarmas, "clave")
+
+
+class Corte(Exception):
+    pass
+
+
+class SenalDeVidaTest(unittest.TestCase):
+    """`correr` de verdad, una sola vuelta, con la base y la campana dobladas."""
+
+    def una_vuelta(self, conteo, correo=None, campana=None):
+        falsa = unittest.mock.Mock()
+        falsa.correo.side_effect, falsa.avisar.side_effect = correo, campana
+        config = {"apto_produccion": False, "parametros": {}, "reglas": [REGLA | {"severidad": "CRITICA"}],
+                  "avisos": CONFIG["avisos"] | {"vueltas_positivas": 1}}
+        entorno = dict.fromkeys(avisos.VARIABLES, "x") | {"ALARMAS_CORREO_HABILITADO": "true"}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, entorno), \
+                unittest.mock.patch.object(avisos, "Campana", return_value=falsa), \
+                unittest.mock.patch.object(avisos.yaml, "safe_load", return_value=config), \
+                unittest.mock.patch.object(ev, "contar", side_effect=conteo), \
+                unittest.mock.patch.object(avisos.time, "sleep", side_effect=Corte):
+            with self.assertRaises(Corte):
+                avisos.correr("psql", "http://prometheus", 60, pathlib.Path(d))
+            return falsa, (pathlib.Path(d) / "latido").exists()
+
+    def test_correcto_con_todo_entregado_hay_senal_y_latido(self):
+        campana, latido = self.una_vuelta([1])
+        campana.correo.assert_called_once()
+        campana.senal.assert_called_once()
+        self.assertTrue(latido)
+
+    def test_limite_si_solo_falla_el_correo_la_senal_sale_igual_y_el_contenedor_no_figura_sano(self):
+        campana, latido = self.una_vuelta([1], correo=avisos.NoEntregado("cupo del dia"))
+        campana.senal.assert_called_once()
+        self.assertFalse(latido)
+
+    def test_invalido_sin_leer_las_reglas_o_sin_campana_no_hay_senal(self):
+        campana, _ = self.una_vuelta([ev.ErrorDeEjecucion("sin base")])
+        campana.senal.assert_not_called()
+        campana, _ = self.una_vuelta([1], campana=avisos.NoEntregado("caida"))
+        campana.senal.assert_not_called()
 
 
 class PruebaAPedidoTest(unittest.TestCase):

@@ -49,6 +49,11 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
     void preparar() {
         limpiar();
         hora = Instant.parse("2031-01-01T00:00:00Z");
+        arrancar();
+    }
+
+    /** Un proceso nuevo, que no recuerda nada del anterior. */
+    private void arrancar() {
         Reloj reloj = () -> hora;
         vigia = new VigilarAlarmas(
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(SERVICIO), SQLDialect.POSTGRES)),
@@ -160,6 +165,46 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
         mirar();
         assertThat(avisos()).hasSize(4);
         assertThat(porCorreo()).containsExactly("ALR-44 DISPARADA", "ALR-44 RESUELTA");
+    }
+
+    @Test
+    @DisplayName(
+            "compensa: si este servicio también estuvo caído, el primer aviso sale por correo aunque sea tarde, y avisa que volvió")
+    void elPrimerAvisoSaleTarde() {
+        senal();
+        pasan(Duration.ofHours(5));
+        arrancar();
+        mirar();
+        assertThat(avisos())
+                .as("recién arrancado, el evaluador todavía no pudo dejar su señal")
+                .isEmpty();
+        pasan(Duration.ofMinutes(10));
+        mirar();
+        pasan(Duration.ofHours(4));
+        mirar();
+        assertThat(avisos())
+                .filteredOn(a -> a.startsWith("SYSTEMS_ADMIN"))
+                .containsExactly(
+                        "SYSTEMS_ADMIN · Las alarmas dejaron de revisarse",
+                        "SYSTEMS_ADMIN · Las alarmas siguen sin revisarse");
+        assertThat(porCorreo()).containsExactly("ALR-44 DISPARADA");
+        senal();
+        assertThat(avisos()).filteredOn(a -> a.contains("volvieron")).hasSize(2);
+        assertThat(porCorreo()).containsExactly("ALR-44 DISPARADA", "ALR-44 RESUELTA");
+    }
+
+    @Test
+    @DisplayName("límite: si solo estuvo caído este servicio, al volver no acusa al evaluador")
+    void soloEstuvoCaidoEsteServicio() {
+        senal();
+        pasan(Duration.ofMinutes(40));
+        arrancar();
+        mirar();
+        pasan(Duration.ofMinutes(1));
+        senal();
+        mirar();
+        assertThat(avisos()).isEmpty();
+        assertThat(porCorreo()).isEmpty();
     }
 
     @Test

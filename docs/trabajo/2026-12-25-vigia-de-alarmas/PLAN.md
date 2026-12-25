@@ -30,6 +30,8 @@ SIMULACION-65: la operación de correo de E13 se probó primero con un doble y d
 | H1.S1.M5 | Alarma de prueba a pedido (ALR-43) | suena enseguida y se apaga sola | mismo comando → OK | HECHO |
 | H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo | ocho críticas, un pedido | mismo comando → OK | HECHO |
 | H1.S1.M7 | Recorrido con procesos reales | evaluador apagado → aviso → vuelve → prueba vista por una persona | recorrido → salida pegada | HECHO |
+| H1.S1.M8 | Las alarmas de Cumplimiento van reservadas | fuera de Cumplimiento no se ve código, detalle ni cantidad, tampoco en el log | `python3 -B test_avisos.py` y `:plataforma:comun-pruebas:test --tests '*AlarmasContratoTest'` → verde | HECHO |
+| H1.S1.M9 | Lo que pidieron R3 y R4 | primer aviso tarde, correo caído y arranque, con su prueba | `test_avisos.py` e `integrationTest --tests '*Vigia*'` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

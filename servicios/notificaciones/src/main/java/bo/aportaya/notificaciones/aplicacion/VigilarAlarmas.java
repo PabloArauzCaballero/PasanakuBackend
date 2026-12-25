@@ -13,6 +13,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,7 @@ public class VigilarAlarmas {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration silencioMaximo;
+    private final OffsetDateTime arranque;
 
     public VigilarAlarmas(
             Datos datos,
@@ -56,6 +58,7 @@ public class VigilarAlarmas {
         this.outbox = outbox;
         this.reloj = reloj;
         this.silencioMaximo = silencioMaximo;
+        this.arranque = ahora();
     }
 
     /**
@@ -67,7 +70,7 @@ public class VigilarAlarmas {
         datos.conContexto(ContextoSesion.deSistema(quien.usuarioId(), quien.traza()), dsl -> {
             OffsetDateTime ahora = ahora();
             senales.ultima(dsl, EMISOR)
-                    .filter(ultima -> avisos.existe(dsl, clave(ultima, "callado 0", A_QUIENES.getFirst())))
+                    .filter(ultima -> yaSeAviso(dsl, ultima))
                     .ifPresent(ultima -> avisar(
                             dsl,
                             ultima,
@@ -92,23 +95,33 @@ public class VigilarAlarmas {
             } else if (callado(ultima.get(), ahora)) {
                 Duration silencio = Duration.between(ultima.get(), ahora).minus(silencioMaximo);
                 long vez = Math.min(silencio.dividedBy(RECORDATORIO), RECORDATORIOS_MAXIMO);
+                // Este servicio también pudo estar caído: el primer aviso del episodio puede salir en cualquier vez.
+                boolean primero = !yaSeAviso(dsl, ultima.get());
                 avisar(
                         dsl,
                         ultima.get(),
                         "callado " + vez,
-                        vez == 0 ? "Las alarmas dejaron de revisarse" : "Las alarmas siguen sin revisarse",
+                        primero ? "Las alarmas dejaron de revisarse" : "Las alarmas siguen sin revisarse",
                         "Hace más de " + silencioMaximo.toMinutes()
                                 + " minutos que el evaluador de alarmas no termina bien una vuelta: puede pasar algo sin que avise."
                                 + " Severidad: critica. Procedimiento: ALR-44.",
-                        vez == 0 ? "DISPARADA" : vez == RECORDATORIOS_MAXIMO ? "SIGUE" : null,
+                        primero ? "DISPARADA" : vez == RECORDATORIOS_MAXIMO ? "SIGUE" : null,
                         ahora);
             }
             return null;
         });
     }
 
+    /** Si en este silencio ya salió algún aviso, sea cual sea la vez. */
+    private boolean yaSeAviso(DSLContext dsl, OffsetDateTime ultima) {
+        return IntStream.rangeClosed(0, RECORDATORIOS_MAXIMO)
+                .anyMatch(vez -> avisos.existe(dsl, clave(ultima, "callado " + vez, A_QUIENES.getFirst())));
+    }
+
+    /** Mientras este servicio estuvo apagado nadie podía dejarle la señal: el silencio se cuenta recién desde que arrancó. */
     private boolean callado(OffsetDateTime ultima, OffsetDateTime ahora) {
-        return Duration.between(ultima, ahora).compareTo(silencioMaximo) >= 0;
+        OffsetDateTime desde = ultima.isAfter(arranque) ? ultima : arranque;
+        return Duration.between(desde, ahora).compareTo(silencioMaximo) >= 0;
     }
 
     /** Una sola vez por {@code que}: la fila de la señal está bloqueada, así que nadie más está preguntando lo mismo. */

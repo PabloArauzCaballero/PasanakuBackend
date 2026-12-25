@@ -45,6 +45,7 @@ import yaml
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
 REGLAS = pathlib.Path(__file__).resolve().parent / "reglas.yml"
+CUMPLIMIENTO = {"OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER"}  # los unicos que reciben entera una alarma reservada
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -206,7 +207,8 @@ def evaluar(psql, ruta_registro, prometheus=None):
 
         evidencia = consultar(psql, sql_de(regla, "evidencia", config), parametros) if "evidencia" in regla else []
         nivel, quienes = "responsable", destinatarios(psql, regla["responsable_rol"])
-        if not quienes:
+        # Una reservada no sale de Cumplimiento aunque nadie tenga el primer rol: queda sin destinatario, y eso se informa.
+        if not quienes and (regla.get("reservada") is False or regla["escalamiento_rol"] in CUMPLIMIENTO):
             nivel, quienes = "escalamiento", destinatarios(psql, regla["escalamiento_rol"])
         if not quienes:
             nivel = "ninguno"

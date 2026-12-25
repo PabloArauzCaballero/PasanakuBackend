@@ -47,6 +47,10 @@ avisos:
 # `cuenta_casos: true` en una regla: su detector cuenta cosas que alguien tiene que resolver una por una, y cada caso nuevo se avisa
 # aunque haya otros abiertos. No la llevan las que miden algo que sube y baja solo (errores, cola): alli mas no es otro caso.
 
+# `reservada` es obligatoria en toda regla. `true` en las de Cumplimiento: el codigo, el detalle y la cantidad solo los reciben sus roles;
+# a ADMIN_PLATAFORMA y al correo de superusuarios les llega «hay una alarma reservada de Cumplimiento sin atender». Si falta, el
+# evaluador la trata como reservada. Que Cumplimiento sea solo quien recibe el escalamiento (ALR-01, ALR-04) no la hace reservada.
+
 reglas:
   - id: ALR-01
     nombre: brecha_de_caja
@@ -58,6 +62,7 @@ reglas:
       mas de lo que tiene.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
     evento_notificable: OPERACION_BRECHA_DE_CAJA
@@ -83,6 +88,7 @@ reglas:
       :atraso_dias dias y siguen abiertas: nadie las esta cobrando ni encaminando a debido proceso.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: SOPORTE
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_ATRASO_DE_APORTES
@@ -109,6 +115,7 @@ reglas:
       :cola_minutos minutos, o eventos FALLIDO. La operacion quedo registrada y el efecto
       derivado (notificaciones, proyecciones, contabilidad) no esta llegando.
     severidad: ALTA
+    reservada: false
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
@@ -125,6 +132,7 @@ reglas:
       :conciliacion_horas horas. Sin conciliacion no se sabe si hay brecha de caja.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
     evento_notificable: OPERACION_CONCILIACION_VENCIDA
@@ -153,6 +161,7 @@ reglas:
       Mas de :errores_porcentaje % de las respuestas de un servicio fueron 5xx en los ultimos 10 minutos, con al menos
       :errores_minimo pedidos.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_SERVICIO_CON_ERRORES
@@ -174,6 +183,7 @@ reglas:
       Mas de :proveedor_porcentaje % de las llamadas a un proveedor de mensajeria no fueron aceptadas en 30 minutos, con al
       menos :proveedor_minimo llamadas.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_PROVEEDOR_FALLANDO
@@ -194,6 +204,7 @@ reglas:
       no responde. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_SERVICIO_SIN_SENAL
@@ -211,6 +222,7 @@ reglas:
       Hay mas de :cola_muerta_maximo envios que agotaron sus intentos y nadie reproceso.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_COLA_MUERTA
@@ -229,6 +241,7 @@ reglas:
       Hay mas de :compras_trabadas_maximo compras del marketplace en PAGO_FALLIDO, o que agotaron los reintentos que avisan (8).
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_COMPRAS_TRABADAS
@@ -249,6 +262,7 @@ reglas:
       (`grupos_nuevos`) o porque llego a su tope total (`total`). La lista de errores esta incompleta. Un solo cliente en bucle
       (`sesion`) no cuenta: no le quita lugar a nadie.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_ERRORES_DESCARTADOS
@@ -268,6 +282,7 @@ reglas:
       :dinero_minutos minutos sin que nucleo lo procese. El libro y las billeteras no reflejan esa plata.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_DINERO_SIN_ASENTAR
@@ -286,6 +301,7 @@ reglas:
       ninguno puede estarlo.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: TESORERIA
     evento_notificable: OPERACION_LIBRO_APAGADO
@@ -305,6 +321,7 @@ reglas:
       (R-GAR-20). Mientras siga asi, el fondo de ese grupo no se reparte.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_DEVOLUCION_PENDIENTE
@@ -322,6 +339,7 @@ reglas:
       El control diario del sello encontro asientos del libro que ningun sello cubre.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_ASIENTOS_SIN_SELLAR
@@ -341,6 +359,7 @@ reglas:
       Pasaron mas de 26 horas sin una corrida buena del control del sello, que corre una vez por dia. La alarma existe desde que
       transparencia informa esa medida: antes no hay nada que esperar.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_CONTROL_DEL_SELLO_DETENIDO
@@ -361,6 +380,7 @@ reglas:
       :aviso_minutos minutos sin salir.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_AVISO_DE_SEGURIDAD
@@ -380,6 +400,7 @@ reglas:
       En las ultimas 24 horas identidad tuvo que mandar un aviso obligatorio a los superusuarios de Sistemas y no encontro a
       ninguno.
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_SIN_SUPERUSUARIO
@@ -398,6 +419,7 @@ reglas:
       apartar el dinero y anotarlo. No tiene intentos, asi que ALR-09 no la cuenta.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_COMPRA_A_MEDIO_PEDIR
@@ -416,6 +438,7 @@ reglas:
       No se cobra solo ni afecta a la persona.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_RESTITUCION_PENDIENTE
@@ -433,6 +456,7 @@ reglas:
       Un control recalculo una cadena de transparencia o un sorteo y no dio lo publicado. Hay un incidente abierto sin resolver.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_HISTORIA_ALTERADA
@@ -452,6 +476,7 @@ reglas:
       Un extracto no dio el saldo guardado, o la liquidacion de un mes no dio el saldo del mayor. Hay un incidente abierto sin resolver.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: SYSTEMS_ADMIN
     evento_notificable: OPERACION_CUENTAS_NO_CUADRAN
@@ -471,6 +496,7 @@ reglas:
       Una respuesta del proveedor no coincide con la carga o el retiro. No se movio dinero. Hay un incidente abierto sin resolver.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: SYSTEMS_ADMIN
     evento_notificable: OPERACION_PROVEEDOR_CONTRADICE
@@ -490,6 +516,7 @@ reglas:
       En las ultimas 24 horas publicidad cargo o cambio la cuenta de cobro de un negocio y no encontro a quien avisarle. Si el cambio no lo pidio el negocio, sus
       ventas se le pagan a otro.
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: SYSTEMS_ADMIN
     evento_notificable: OPERACION_NEGOCIO_SIN_AVISAR
@@ -507,6 +534,7 @@ reglas:
       La ultima cotizacion oficial cargada tiene mas de :cotizacion_dias dias, o nunca se cargo ninguna. Tarifas la acepta hasta 5
       dias (`TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS`) y despues rechaza la conversion.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: TESORERIA
     evento_notificable: OPERACION_COTIZACION_POR_VENCER
@@ -524,6 +552,7 @@ reglas:
       Pasaron mas de 26 horas sin una corrida completa del control que recalcula las cadenas, que corre una vez por dia. Una corrida
       en la que algun grupo no se pudo revisar no cuenta.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_CONTROL_DE_CADENAS
@@ -544,6 +573,7 @@ reglas:
       ese saldo estan mal.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: SYSTEMS_ADMIN
     evento_notificable: OPERACION_SALDOS_DISTINTOS
@@ -560,6 +590,7 @@ reglas:
     descripcion: >-
       Pasaron mas de 26 horas desde el ultimo control de saldos, que corre una vez por dia a las 04:10 de La Paz, o nunca corrio.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: TESORERIA
     evento_notificable: OPERACION_CONTROL_DE_SALDOS
@@ -579,6 +610,7 @@ reglas:
       entregas le pregunta a kyc si la cuenta es de la persona y no recibe respuesta. Avisa enseguida si es por la credencial entre
       servicios, que no se arregla sola; por cualquier otra causa, si sigue pasando en dos tramos seguidos de 5 minutos.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_CUENTAS_SIN_COMPROBAR
@@ -605,6 +637,7 @@ reglas:
       comisiones e impuestos ya cobrados, desde hace 15 minutos. Sale del libro contable, no del extracto del banco (eso es ALR-01).
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: CONTABILIDAD
     evento_notificable: OPERACION_FALTA_EN_CUSTODIA
@@ -624,6 +657,7 @@ reglas:
       Lo que hay en la cuenta de custodia supera lo que se debe mas lo cobrado por comisiones e impuestos, desde hace 15 minutos.
     cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: CONTABILIDAD
     evento_notificable: OPERACION_SOBRA_EN_CUSTODIA
@@ -643,6 +677,7 @@ reglas:
     descripcion: >-
       Alguien la pidio para comprobar que las alarmas llegan. Se apaga sola a los 5 minutos.
     severidad: CRITICA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_PRUEBA_DE_ALARMAS
