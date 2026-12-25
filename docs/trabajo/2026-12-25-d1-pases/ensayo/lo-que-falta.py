@@ -14,7 +14,7 @@ FILAS = '''
 58 | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y T1 | R4 | #1182, pedido para la 9; el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R5 y R7 | última; **frena** | Que se rechace con error claro, con su prueba, y T2 en ejecución. La función completa va después de TEST
-238 | E15 | R7 y E4 | última; **frena** | Sumarle un segundo arreglo (E15), los vistos, y el detalle para cerrar los días atrasados
+238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
 214 | E16 | R6 y R4 | última | Los vistos sobre 17fee4237
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63

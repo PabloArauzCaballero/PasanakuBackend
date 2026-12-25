@@ -249,7 +249,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 235 | La cuenta bancaria de un negocio la verifica una persona sin vínculo con ese negocio; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E5, R4 | Producción |
 | 236 | La bitácora general respeta la reserva de Cumplimiento | Abierta | Control a comprobar antes de producción | E16, R4 | Producción |
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
-| 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, E4 | TEST |
+| 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, R1, E4 | TEST |
 
 ## Fuera de la lista, y también frena
 

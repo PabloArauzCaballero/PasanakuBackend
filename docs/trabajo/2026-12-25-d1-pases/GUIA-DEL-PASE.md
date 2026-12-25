@@ -524,7 +524,7 @@ archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa desp
 n=$(sql -tAc "SELECT (SELECT count(*) FROM nucleo_financiero.cierre_diario) + (SELECT count(*) FROM nucleo_financiero.saldo_diario_billetera)"); echo "cierres guardados: $n"; [ "$n" = 0 ] && echo SEGUIR || echo PARAR
 ```
 
-Tiene que dar `0`. Si no, **parar** y avisar a E15 cuántos son, antes de tocar el esquema. No borrarlos.
+Tiene que dar `0`. Si no, **parar** y avisar a la orquestadora y a E15 cuántos son, antes de tocar el esquema. No borrarlos.
 
 **Reembolsos que figuran pagados y no volvieron a ninguna billetera:**
 
@@ -1692,7 +1692,7 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 
 ## Paso 8-C-bis · Cerrar los días atrasados (condición 238)
 
-Recién con el pase desplegado y el paso 8 terminado. Los días se cierran **en orden, del más viejo al más nuevo**, sin saltear ninguno. **El detalle lo escribe E15 y todavía falta: sin él, no cerrar ninguno.**
+Recién con el pase desplegado y el paso 8 terminado. Los días se cierran **en orden, del más viejo al más nuevo**, sin saltear ninguno, y **cada uno tiene que cuadrar antes de pasar al siguiente**; si uno no cuadra, parar ahí. **El detalle lo escribe E15 y todavía falta: sin él, no cerrar ninguno.**
 
 ## Paso 8-D · Encender la entrega automática del turno (otro día, solo TEST)
 

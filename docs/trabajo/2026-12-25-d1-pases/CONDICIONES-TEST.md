@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:29 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:30 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -138,7 +138,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184, de Pablo, hacia `dev`)
 - **228** · La pantalla de saldo no hace una llamada por grupo (depende de lo que mida E1)
-- **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y E4)
+- **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
