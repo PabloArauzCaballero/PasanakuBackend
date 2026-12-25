@@ -131,6 +131,15 @@ class CU192OperacionTest extends BaseDelLibro {
         assertThat(items.get(0).path("asiento").path("asientoId").asText()).isEqualTo(asiento.toString());
         assertThat(items.get(1).path("situacion").asText()).isEqualTo("SIN_MOVIMIENTO");
         assertThat(items.get(1).hasNonNull("asiento")).isFalse();
+        // El libro no conoce a la persona de una entrega: el rastro lo dice, no finge que el operador se leyo a si
+        // mismo.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM comun.registro_acceso_datos
+                         WHERE usuario_consultor_id = ? AND justificacion LIKE '%persona afectada no identificada%'
+                        """,
+                        operador))
+                .isEqualTo(1);
         assertThat(libro("asientos/" + asiento)
                         .json()
                         .path("operacion")

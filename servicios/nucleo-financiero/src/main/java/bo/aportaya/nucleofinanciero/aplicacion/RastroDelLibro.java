@@ -22,6 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 class RastroDelLibro {
 
+    static final String SIN_PERSONA = " - persona afectada no identificada por el libro";
+
     private final LibroDeAsientosRepositorio libro;
     private final Reloj reloj;
 
@@ -35,11 +37,15 @@ class RastroDelLibro {
             DSLContext dsl, Collection<UUID> movimientos, Rastro rastro, int cantidad, String ip, ContextoSesion ctx) {
         Datos.comoSistema(dsl, () -> {
             var personas = libro.personasDe(dsl, movimientos);
+            // La tabla exige un afectado. Si se mostro algo cuya persona este servicio no conoce (una entrega), va
+            // quien
+            // consulto y el motivo lo aclara: sin eso pareceria que se leyo a si mismo.
+            boolean sinPersona = personas.isEmpty() && cantidad > 0;
             libro.registrarLectura(
                     dsl,
                     ctx.usuarioId(),
                     personas.isEmpty() ? List.of(ctx.usuarioId()) : personas,
-                    rastro,
+                    sinPersona ? new Rastro(rastro.motivo() + SIN_PERSONA, rastro.exportacion()) : rastro,
                     cantidad,
                     ip,
                     reloj.ahora().atOffset(ZoneOffset.UTC));

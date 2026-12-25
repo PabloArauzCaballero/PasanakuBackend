@@ -8,7 +8,7 @@ import type { OperacionContable } from 'clientes/angular/nucleo-financiero/model
 import type { OperacionCruzada } from 'clientes/angular/nucleo-financiero/model/operacionCruzada'
 import type { OperacionesCruzadas } from 'clientes/angular/nucleo-financiero/model/operacionesCruzadas'
 import type { PaginaDeAsientos } from 'clientes/angular/nucleo-financiero/model/paginaDeAsientos'
-import type { PaginaDeMovimientosSinAsiento } from 'clientes/angular/nucleo-financiero/model/paginaDeMovimientosSinAsiento'
+import type { PaginaDeMovimientosPorRevisar } from 'clientes/angular/nucleo-financiero/model/paginaDeMovimientosPorRevisar'
 import type { DesembolsoEnLista } from 'clientes/angular/entregas/model/desembolsoEnLista'
 import type { PaginaDeDesembolsos } from 'clientes/angular/entregas/model/paginaDeDesembolsos'
 import { GATEWAY } from '../../../nucleo/gateway'
@@ -51,8 +51,8 @@ export function libroContable() {
   return {
     asientos: asientosDe('asientos', parametrosDelLibro),
     queNoCuadran: asientosDe('control/asientos-que-no-cuadran', (f) => ({ ...f })),
-    sinAsiento: (async ({ limite, cursor, filtros }) => {
-      const p = await pedir<PaginaDeMovimientosSinAsiento>(`${contabilidad}/control/movimientos-sin-asiento`, { ...filtros, ...conCursor('antesDeSecuencia', cursor, limite) })
+    porRevisar: (async ({ limite, cursor, filtros }) => {
+      const p = await pedir<PaginaDeMovimientosPorRevisar>(`${contabilidad}/control/movimientos-por-revisar`, { ...filtros, ...conCursor('antesDeSecuencia', cursor, limite) })
       return { items: p.items, siguiente: p.proximoAntesDeSecuencia ?? null }
     }) as PedirPorCursor<MovimientoContable, number>,
     asiento: (id: string) => pedir<AsientoDelMayor>(`${contabilidad}/asientos/${encodeURIComponent(id)}`),

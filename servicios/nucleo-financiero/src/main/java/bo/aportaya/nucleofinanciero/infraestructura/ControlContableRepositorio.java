@@ -35,9 +35,29 @@ import org.springframework.stereotype.Component;
 @Component
 public class ControlContableRepositorio {
 
+    /**
+     * {@code coincide}: el asiento es en la moneda del movimiento y su debe y su haber son su importe. El de una devolucion del
+     * fondo cubre a varias personas, asi que se compara con la suma de los movimientos que nacieron de ese mismo fondo.
+     */
+    private static final String CON_COINCIDENCIA =
+            """
+            SELECT x.*, CASE WHEN x.asiento_id IS NULL THEN NULL ELSE
+                     (SELECT count(*) > 0 AND bool_and(mc.moneda = x.moneda)
+                             AND sum(mc.debe) = x.esperado AND sum(mc.haber) = x.esperado
+                        FROM nucleo_financiero.movimiento_contable mc WHERE mc.asiento_id = x.asiento_id) END AS coincide
+              FROM (SELECT y.*,
+                           CASE WHEN y.tipo = 'DEVOLUCION' AND y.enlazado IS NULL AND y.asiento_id IS NOT NULL THEN
+                             (SELECT sum(d.monto_total) FROM nucleo_financiero.transaccion_billetera d
+                               WHERE d.origen_id = y.origen_id AND d.tipo = 'DEVOLUCION' AND d.moneda = y.moneda
+                                 AND d.asiento_contable_id IS NULL AND d.estado IN ('APLICADA', 'REVERSADA'))
+                           ELSE y.monto_total END AS esperado
+                      FROM (%s) y) x
+            """;
+
     private static final String MOVIMIENTOS =
             """
             SELECT t.id, t.secuencia, t.tipo, t.moneda, t.monto_total, t.ocurrida_en, t.origen_id,
+                   t.asiento_contable_id AS enlazado,
                    COALESCE(o.tipo, t.tipo) AS tipo_que_manda,
                    COALESCE(
                      t.asiento_contable_id,
@@ -76,11 +96,11 @@ public class ControlContableRepositorio {
                   SELECT r.id, x.pedida FROM pedidas x
                     JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = x.id AND r.tipo = 'REVERSO')
                 SELECT m.*, w.pedida, n.numero FROM todas w
-                  JOIN LATERAL (%s AND t.id = w.id) m ON TRUE
+                  JOIN LATERAL (%s) m ON TRUE
                   LEFT JOIN nucleo_financiero.asiento_contable n ON n.id = m.asiento_id
                  ORDER BY m.secuencia
                 """
-                        .formatted(pedida, propios, MOVIMIENTOS);
+                        .formatted(pedida, propios, CON_COINCIDENCIA.formatted(MOVIMIENTOS + " AND t.id = w.id"));
         var filas = origen.isPresent() ? dsl.fetch(sql, origen.get(), ids) : dsl.fetch(sql, (Object) ids);
         return filas.intoGroups(f -> f.get("pedida", UUID.class), ControlContableRepositorio::movimiento);
     }
@@ -102,48 +122,54 @@ public class ControlContableRepositorio {
         return salida;
     }
 
-    /** @param conRegla {@code true} solo los que deberian tener asiento, {@code false} solo los de tipo sin definir */
-    public List<MovimientoDelLibro> sinAsiento(
+    /** Los que no tienen asiento o tienen uno que no coincide; con {@code situacion}, solo esos. */
+    public List<MovimientoDelLibro> porRevisar(
             DSLContext dsl,
             PeriodoDeControl periodo,
-            Optional<Boolean> conRegla,
+            Optional<SituacionContable> situacion,
             Optional<Long> antesDeSecuencia,
             int limite) {
-        String sql = "SELECT m.*, NULL::bigint AS numero FROM (" + MOVIMIENTOS
-                + """
-                   AND t.ocurrida_en >= ?::timestamptz AND t.ocurrida_en < ?::timestamptz AND t.secuencia < ?::bigint) m
-                 WHERE m.asiento_id IS NULL
-                   AND (?::boolean IS NULL OR ?::boolean = (m.tipo_que_manda <> ALL (?::text[])))
-                 ORDER BY m.secuencia DESC LIMIT ?::int
-                """;
-        return dsl.fetch(
-                        sql,
-                        periodo.inicio(),
-                        periodo.fin(),
-                        antesDeSecuencia.orElse(Long.MAX_VALUE),
-                        conRegla.orElse(null),
-                        conRegla.orElse(null),
-                        SituacionContable.TIPOS_SIN_REGLA.toArray(String[]::new),
-                        limite)
+        String sql = "SELECT m.*, n.numero FROM (" + delPeriodo(" AND t.secuencia < ?::bigint")
+                + ") m LEFT JOIN nucleo_financiero.asiento_contable n ON n.id = m.asiento_id WHERE "
+                + situacion.map(ControlContableRepositorio::solo).orElse("m.coincide IS NOT TRUE")
+                + " ORDER BY m.secuencia DESC LIMIT ?::int";
+        return dsl.fetch(sql, periodo.inicio(), periodo.fin(), antesDeSecuencia.orElse(Long.MAX_VALUE), limite)
                 .map(ControlContableRepositorio::movimiento);
     }
 
-    /** Lo que falta, agrupado por tipo, situacion y moneda. */
-    public List<Grupo> resumenSinAsiento(DSLContext dsl, PeriodoDeControl periodo) {
-        String sql =
-                "SELECT m.tipo, m.tipo_que_manda, m.moneda, count(*) AS cantidad, sum(m.monto_total) AS importe FROM ("
-                        + MOVIMIENTOS
-                        + """
-                   AND t.ocurrida_en >= ?::timestamptz AND t.ocurrida_en < ?::timestamptz) m
-                 WHERE m.asiento_id IS NULL
-                 GROUP BY m.tipo, m.tipo_que_manda, m.moneda ORDER BY m.tipo, m.tipo_que_manda, m.moneda
-                """;
+    private static String delPeriodo(String ademas) {
+        return CON_COINCIDENCIA.formatted(
+                MOVIMIENTOS + " AND t.ocurrida_en >= ?::timestamptz AND t.ocurrida_en < ?::timestamptz" + ademas);
+    }
+
+    /** Sin entrada de quien consulta: los tipos salen de la lista cerrada del dominio. */
+    private static String solo(SituacionContable situacion) {
+        String sinRegla = "m.tipo_que_manda IN ('" + String.join("', '", SituacionContable.TIPOS_SIN_REGLA) + "')";
+        return switch (situacion) {
+            case SIN_ASIENTO -> "m.asiento_id IS NULL AND NOT " + sinRegla;
+            case SIN_REGLA_CONTABLE -> "m.asiento_id IS NULL AND " + sinRegla;
+            case ASIENTO_NO_COINCIDE -> "m.coincide IS FALSE";
+            case ASENTADA, SIN_MOVIMIENTO -> throw new IllegalArgumentException("No es algo por revisar: " + situacion);
+        };
+    }
+
+    /** Lo que hay que revisar, agrupado por tipo, situacion y moneda. */
+    public List<Grupo> resumenPorRevisar(DSLContext dsl, PeriodoDeControl periodo) {
+        String sql = "SELECT m.tipo, m.tipo_que_manda, m.moneda, m.coincide, count(*) AS cantidad,"
+                + " sum(m.monto_total) AS importe FROM (" + delPeriodo("")
+                + ") m WHERE m.coincide IS NOT TRUE GROUP BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide"
+                + " ORDER BY m.tipo, m.tipo_que_manda, m.moneda, m.coincide";
         return dsl.fetch(sql, periodo.inicio(), periodo.fin())
                 .map(f -> new Grupo(
                         f.get("tipo", String.class),
-                        SituacionContable.de(false, f.get("tipo_que_manda", String.class)),
+                        situacion(f),
                         f.get("cantidad", Long.class),
                         dinero(f, "importe")));
+    }
+
+    private static SituacionContable situacion(Record f) {
+        return SituacionContable.de(
+                Optional.ofNullable(f.get("coincide", Boolean.class)), f.get("tipo_que_manda", String.class));
     }
 
     public long movimientosDe(DSLContext dsl, PeriodoDeControl periodo) {
@@ -186,7 +212,7 @@ public class ControlContableRepositorio {
                 tipo,
                 dinero(f, "monto_total"),
                 f.get("ocurrida_en", OffsetDateTime.class),
-                SituacionContable.de(asiento.isPresent(), f.get("tipo_que_manda", String.class)),
+                situacion(f),
                 clase,
                 clase == ClaseDeOperacion.MOVIMIENTO ? id : f.get("origen_id", UUID.class),
                 asiento);

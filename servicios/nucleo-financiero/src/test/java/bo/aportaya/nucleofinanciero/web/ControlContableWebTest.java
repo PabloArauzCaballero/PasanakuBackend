@@ -48,7 +48,7 @@ class ControlContableWebTest {
                 "/contabilidad/operaciones/RECARGA/" + ID,
                 "/contabilidad/operaciones/ENTREGA?ids=" + ID,
                 "/contabilidad/control",
-                "/contabilidad/control/movimientos-sin-asiento",
+                "/contabilidad/control/movimientos-por-revisar",
                 "/contabilidad/control/asientos-que-no-cuadran",
                 "/contabilidad/asientos",
                 "/contabilidad/asientos/exportacion"
@@ -64,6 +64,20 @@ class ControlContableWebTest {
     }
 
     @Test
+    @DisplayName("operaciones · pedir la de otra persona sin el permiso del libro es 403, tenga o no asiento")
+    void operacionAjena() throws Exception {
+        var persona = Sesiones.como("PARTICIPANTE", "BILLETERA_VER");
+        mvc.perform(get("/contabilidad/operaciones/{clase}/{operacionId}", "RETIRO", ID)
+                        .with(persona))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/contabilidad/operaciones/{clase}", "RETIRO")
+                        .param("ids", ID)
+                        .with(persona))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(control);
+    }
+
+    @Test
     @DisplayName("operaciones · una clase que no existe, ninguna o mas de cien: 400 sin leer")
     void entradaInvalida() throws Exception {
         var auditor = Sesiones.como("BACKOFFICE", "AUDITORIA_LEER");
@@ -76,7 +90,7 @@ class ControlContableWebTest {
                         .param("ids", muchas)
                         .with(auditor))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/contabilidad/control/movimientos-sin-asiento")
+        mvc.perform(get("/contabilidad/control/movimientos-por-revisar")
                         .param("limite", "101")
                         .with(auditor))
                 .andExpect(status().isBadRequest());

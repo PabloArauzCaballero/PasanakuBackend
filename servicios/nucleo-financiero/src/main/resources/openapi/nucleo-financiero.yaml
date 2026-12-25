@@ -59,7 +59,7 @@ info:
     `listarAsientos` suma los filtros `moneda`, `situacion` y `tipoDeMovimiento`; `AsientoDelMayor` suma `situacion`,
     `cuadra`, `totales` y `operacion`, y deja `moneda`, `totalDebe` y `totalHaber` nulos en un asiento roto (sin lineas o
     con dos monedas) en vez de fallar la pagina entera. Nuevas `verOperacionContable`, `cruzarOperacionesConElLibro`,
-    `resumirControlContable`, `listarMovimientosSinAsiento`, `listarAsientosQueNoCuadran` y `exportarAsientos`.
+    `resumirControlContable`, `listarMovimientosPorRevisar`, `listarAsientosQueNoCuadran` y `exportarAsientos`.
 
 
     3.0.0 (2026-12-25) · EL PAGO POR QR PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
@@ -1558,7 +1558,7 @@ paths:
   /contabilidad/control:
     get:
       operationId: resumirControlContable       # CU-192 (3.1.0)
-      summary: Cuantos movimientos con plata no tienen asiento y cuantos asientos no cuadran
+      summary: Cuantos movimientos no tienen asiento o no coinciden con el suyo y cuantos asientos no cuadran
       description: >-
         Parte de los movimientos de billetera, no de los asientos: un asiento que falta no aparece en ningun listado de
         asientos. No ve las operaciones de otros servicios cuyo evento no llego (entregas): ver
@@ -1580,15 +1580,15 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
-  /contabilidad/control/movimientos-sin-asiento:
+  /contabilidad/control/movimientos-por-revisar:
     get:
-      operationId: listarMovimientosSinAsiento  # CU-192 (3.1.0)
-      summary: Los movimientos con plata que no tienen asiento, del mas nuevo al mas viejo
+      operationId: listarMovimientosPorRevisar  # CU-192 (3.1.0)
+      summary: Los movimientos sin asiento o con uno que no coincide, del mas nuevo al mas viejo
       description: Cursor por `secuencia`, que es unica. Exige AUDITORIA_LEER o CONTABILIDAD; deja rastro de lectura.
       parameters:
         - { name: desde, in: query, required: false, description: Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`, schema: { type: string, format: date } }
         - { name: hasta, in: query, required: false, description: Ultimo dia (America/La_Paz) inclusive; por omision hoy, schema: { type: string, format: date } }
-        - { name: situacion, in: query, required: false, schema: { type: string, enum: [SIN_ASIENTO, SIN_REGLA_CONTABLE] } }
+        - { name: situacion, in: query, required: false, schema: { type: string, enum: [SIN_ASIENTO, ASIENTO_NO_COINCIDE, SIN_REGLA_CONTABLE] } }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: antesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 1 } }
       responses:
@@ -1596,7 +1596,7 @@ paths:
           description: Pagina (vacia si no falta ninguno)
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/PaginaDeMovimientosSinAsiento' }
+              schema: { $ref: '#/components/schemas/PaginaDeMovimientosPorRevisar' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU192-01 PERIODO_NO_VALIDO
@@ -2850,9 +2850,10 @@ components:
     SituacionContable:
       type: string
       description: >-
-        ASENTADA tiene su asiento. SIN_ASIENTO deberia tenerlo y no lo tiene. SIN_REGLA_CONTABLE ese tipo todavia no genera
+        ASENTADA tiene su asiento. SIN_ASIENTO deberia tenerlo y no lo tiene. ASIENTO_NO_COINCIDE lo tiene por otro
+        importe o en otra moneda. SIN_REGLA_CONTABLE ese tipo todavia no genera
         asiento (falta la definicion de Contabilidad). SIN_MOVIMIENTO el libro no conoce plata movida por esa operacion.
-      enum: [ASENTADA, SIN_ASIENTO, SIN_REGLA_CONTABLE, SIN_MOVIMIENTO]
+      enum: [ASENTADA, SIN_ASIENTO, ASIENTO_NO_COINCIDE, SIN_REGLA_CONTABLE, SIN_MOVIMIENTO]
     TotalDeAsiento:
       type: object
       additionalProperties: false
@@ -2915,7 +2916,7 @@ components:
         operacionId: { type: string, format: uuid }
         situacion: { $ref: '#/components/schemas/SituacionContable' }
         asiento: { $ref: '#/components/schemas/AsientoEnlazado' }
-    PaginaDeMovimientosSinAsiento:
+    PaginaDeMovimientosPorRevisar:
       type: object
       additionalProperties: false
       required: [items]
@@ -2925,15 +2926,15 @@ components:
     ControlContable:
       type: object
       additionalProperties: false
-      required: [desde, hasta, movimientosRevisados, sinAsiento, asientosRevisados, asientosQueNoCuadran]
+      required: [desde, hasta, movimientosRevisados, porRevisar, asientosRevisados, asientosQueNoCuadran]
       properties:
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
         movimientosRevisados: { type: integer, format: int64 }
-        sinAsiento: { type: array, items: { $ref: '#/components/schemas/GrupoSinAsiento' } }
+        porRevisar: { type: array, items: { $ref: '#/components/schemas/GrupoPorRevisar' } }
         asientosRevisados: { type: integer, format: int64 }
         asientosQueNoCuadran: { type: integer, format: int64 }
-    GrupoSinAsiento:
+    GrupoPorRevisar:
       type: object
       additionalProperties: false
       required: [tipo, situacion, cantidad, importe]

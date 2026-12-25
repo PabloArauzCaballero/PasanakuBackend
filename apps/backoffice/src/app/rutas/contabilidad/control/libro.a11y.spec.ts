@@ -21,7 +21,7 @@ describe('Libro de asientos · accesibilidad', () => {
     const { http, el, asentar } = await abrir('/contabilidad/control')
     http.match(() => true).forEach((p) =>
       p.flush(p.request.url.endsWith('/control')
-        ? { desde: '2026-12-01', hasta: '2026-12-10', movimientosRevisados: 1, asientosRevisados: 1, asientosQueNoCuadran: 1, sinAsiento: [{ tipo: 'RETIRO', situacion: 'SIN_ASIENTO', cantidad: 1, importe: { monto: '35.00', moneda: 'BOB' } }] }
+        ? { desde: '2026-12-01', hasta: '2026-12-10', movimientosRevisados: 1, asientosRevisados: 1, asientosQueNoCuadran: 1, porRevisar: [{ tipo: 'RETIRO', situacion: 'SIN_ASIENTO', cantidad: 1, importe: { monto: '35.00', moneda: 'BOB' } }] }
         : { items: p.request.url.includes('movimientos') ? [movimiento(1)] : [] }),
     )
     await asentar()

@@ -1,0 +1,74 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarMovimientosSinAsiento",
+  "metodo": "get",
+  "ruta": "/contabilidad/control/movimientos-sin-asiento",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "transaccionId": "91b699c5-c199-453b-802f-dcfe534fdf00",
+            "secuencia": 1,
+            "tipo": "RECARGA",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "situacion": "ASENTADA",
+            "clase": "RECARGA",
+            "operacionId": "d905a050-6e45-4062-8740-c032474b00b2",
+            "asiento": {
+              "asientoId": "c3a74df4-c63f-4d9a-8598-106e89e6ab8e",
+              "numero": 1
+            }
+          }
+        ],
+        "proximoAntesDeSecuencia": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDeSecuencia": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "transaccionId": "91b699c5-c199-453b-802f-dcfe534fdf00",
+            "secuencia": 1,
+            "tipo": "RECARGA",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "situacion": "ASENTADA",
+            "clase": "RECARGA",
+            "operacionId": "d905a050-6e45-4062-8740-c032474b00b2",
+            "asiento": {
+              "asientoId": "c3a74df4-c63f-4d9a-8598-106e89e6ab8e",
+              "numero": 1
+            }
+          }
+        ],
+        "proximoAntesDeSecuencia": 1
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU192-01",
+        "mensaje": "Periodo no valido",
+        "detalle": {},
+        "trazaId": "traza-listarMovimientosSinAsiento-rechazo"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core'
 import { RouterLink } from '@angular/router'
+import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
@@ -9,21 +10,22 @@ import { libroContable, type Filtros, type MovimientoContable } from '../dominio
 import { EstadosDePaginas } from '../listado/estados-de-paginas'
 import { opcionesDe } from '../listado/listado-por-cursor'
 import { crearPaginasPorNumero } from '../listado/paginas-por-numero'
-import { nombreDelTipo, textosDelLibro } from '../textos-del-libro'
+import { nombreDelTipo, SITUACION_CONTABLE, textosDelLibro } from '../textos-del-libro'
 
-const T = textosDelLibro.control.sinAsiento
+const T = textosDelLibro.control.porRevisar
 const COLUMNAS: Columna<MovimientoContable>[] = [
   { clave: 'tipo', titulo: T.columnas.tipo },
   { clave: 'ocurridoEn', titulo: T.columnas.ocurridoEn },
   { clave: 'importe', titulo: T.columnas.importe, numerica: true },
+  { clave: 'situacion', titulo: textosDelLibro.control.resumen.situacion },
   { clave: 'operacionId', titulo: T.columnas.operacionId },
 ]
 
-/** CU-192 · los movimientos del período que no dejaron asiento. Arranca en los que deberían tenerlo: son los que hay que resolver. */
+/** CU-192 · los movimientos del período sin asiento o con uno que no coincide. */
 @Component({
-  selector: 'ap-movimientos-sin-asiento',
+  selector: 'ap-movimientos-por-revisar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EstadosDePaginas, EstadoVacio, Fecha, ListaDeOpciones, Monto, RouterLink, TablaDeDatos],
+  imports: [ChipEstado, EstadosDePaginas, EstadoVacio, Fecha, ListaDeOpciones, Monto, RouterLink, TablaDeDatos],
   template: `
     <h2>{{ t.titulo }}</h2>
     <ap-lista-de-opciones [etiqueta]="t.situacion" [opciones]="opciones" textoVacio="Todos" [(valor)]="situacion" />
@@ -33,6 +35,7 @@ const COLUMNAS: Columna<MovimientoContable>[] = [
           @switch (columna.clave) {
             @case ('tipo') { {{ nombre(m.tipo) }} }
             @case ('ocurridoEn') { <ap-fecha [iso]="m.ocurridoEn" /> }
+            @case ('situacion') { <ap-chip-estado [tono]="situaciones[m.situacion]!.tono">{{ situaciones[m.situacion]!.texto }}</ap-chip-estado> }
             @case ('importe') { <ap-monto [monto]="m.importe.monto" [moneda]="m.importe.moneda" [etiqueta]="columna.titulo" /> }
             @default { <a class="enlace" [routerLink]="['/contabilidad/operaciones', m.clase, m.operacionId]" [attr.title]="m.operacionId">{{ t.ver }}</a> }
           }
@@ -48,14 +51,15 @@ const COLUMNAS: Columna<MovimientoContable>[] = [
     ap-lista-de-opciones { max-width: 20rem; }
   `,
 })
-export class MovimientosSinAsiento {
+export class MovimientosPorRevisar {
   readonly periodo = input.required<Filtros>()
   protected readonly t = T
   protected readonly columnas = COLUMNAS
   protected readonly nombre = nombreDelTipo
+  protected readonly situaciones = SITUACION_CONTABLE
   protected readonly identidad = (m: MovimientoContable) => m.transaccionId
   protected readonly opciones = opcionesDe(T.opciones)
-  protected readonly situacion = signal('SIN_ASIENTO')
+  protected readonly situacion = signal('')
   private readonly filtros = computed<Filtros>(() => ({ ...this.periodo(), ...(this.situacion() ? { situacion: this.situacion() } : {}) }))
-  protected readonly paginas = crearPaginasPorNumero(libroContable().sinAsiento, this.filtros, 10)
+  protected readonly paginas = crearPaginasPorNumero(libroContable().porRevisar, this.filtros, 10)
 }

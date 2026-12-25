@@ -8,7 +8,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionesCruzadas;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosSinAsiento;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosPorRevisar;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -80,12 +80,12 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({"CONTABILIDAD"})
-    public ResponseEntity<PaginaDeMovimientosSinAsiento> listarMovimientosSinAsiento(
+    public ResponseEntity<PaginaDeMovimientosPorRevisar> listarMovimientosPorRevisar(
             LocalDate desde, LocalDate hasta, String situacion, Integer limite, Long antesDeSecuencia) {
-        Traza.marcarCasoDeUso("CU-192", "sin-asiento");
+        Traza.marcarCasoDeUso("CU-192", "por-revisar");
         var caso = control.getObject();
         var periodo = caso.periodo(Optional.ofNullable(desde), Optional.ofNullable(hasta));
-        return ResponseEntity.ok(MapeoDelLibro.sinAsiento(caso.sinAsiento(
+        return ResponseEntity.ok(MapeoDelLibro.porRevisar(caso.porRevisar(
                 periodo,
                 Optional.ofNullable(situacion).map(SituacionContable::valueOf),
                 Optional.ofNullable(antesDeSecuencia),

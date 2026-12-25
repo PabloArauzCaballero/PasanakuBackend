@@ -57,6 +57,7 @@ export const SITUACIONES: Readonly<Record<string, { texto: string; tono: Tono }>
 export const SITUACION_CONTABLE: Readonly<Record<string, { texto: string; tono: Tono }>> = {
   ASENTADA: { texto: 'Con asiento', tono: 'ok' },
   SIN_ASIENTO: { texto: 'Falta el asiento', tono: 'error' },
+  ASIENTO_NO_COINCIDE: { texto: 'El asiento no coincide', tono: 'error' },
   SIN_REGLA_CONTABLE: { texto: 'Todavía no genera asiento', tono: 'aviso' },
   SIN_MOVIMIENTO: { texto: 'Sin movimiento en el libro', tono: 'neutro' },
 }
@@ -141,6 +142,7 @@ export const textosDelLibro = {
     explicacion: {
       ASENTADA: 'Todos los movimientos de esta operación tienen su asiento.',
       SIN_ASIENTO: 'Esta operación movió plata y debería tener asiento, pero no lo tiene. Si es de hace unos minutos puede estar por registrarse; si no, avisá a Sistemas.',
+      ASIENTO_NO_COINCIDE: 'Esta operación tiene asiento, pero por otro importe o en otra moneda que lo que se movió. Avisá a Sistemas y a Auditoría antes de cerrar el período.',
       SIN_REGLA_CONTABLE: 'Este tipo de operación todavía no genera asiento: falta que Contabilidad defina con qué cuentas se registra. No es un error de esta operación.',
       SIN_MOVIMIENTO: 'El libro no tiene ningún movimiento de esta operación. Puede que todavía no haya movido plata, que se haya rechazado o que el identificador no sea correcto.',
     } as Readonly<Record<string, string>>,
@@ -154,7 +156,7 @@ export const textosDelLibro = {
   },
   control: {
     titulo: 'Control de asientos',
-    proposito: 'Lo que se movió sin dejar asiento y los asientos que no cuadran, para resolverlo antes de cerrar el período.',
+    proposito: 'Lo que se movió sin asiento o con uno que no coincide, y los asientos que no cuadran, para resolverlo antes de cerrar el período.',
     cargando: 'Revisando el período',
     error: 'No se pudo hacer el control.',
     denegado: 'El control es de quien trabaja en Contabilidad, Tesorería o Auditoría.',
@@ -162,15 +164,15 @@ export const textosDelLibro = {
     revisar: 'Revisar',
     periodo: (desde: string, hasta: string) => `Del ${desde} al ${hasta}`,
     demasiadosDias: 'Se revisan hasta 366 días por vez.',
-    todoEnOrden: 'En este período todo movimiento que debe tener asiento lo tiene, y todos los asientos cuadran.',
-    kpi: { faltan: 'Falta el asiento', sinRegla: 'Todavía no generan', noCuadran: 'No cuadran', de: (n: number, que: string) => `de ${n} ${que}` },
-    resumen: { titulo: 'Qué falta, por tipo', tipo: 'Operación', situacion: 'Situación', cantidad: 'Movimientos', importe: 'Importe' },
-    sinAsiento: {
-      titulo: 'Movimientos sin asiento',
+    todoEnOrden: 'En este período todo movimiento que debe tener asiento lo tiene y coincide, y todos los asientos cuadran.',
+    kpi: { faltan: 'Falta el asiento', noCoinciden: 'No coinciden', sinRegla: 'Todavía no generan', noCuadran: 'No cuadran', de: (n: number, que: string) => `de ${n} ${que}` },
+    resumen: { titulo: 'Qué hay que revisar, por tipo', tipo: 'Operación', situacion: 'Situación', cantidad: 'Movimientos', importe: 'Importe' },
+    porRevisar: {
+      titulo: 'Movimientos por revisar',
       cargando: 'Cargando los movimientos',
       vacio: 'Ningún movimiento de este período está en esta situación.',
       situacion: 'Mostrar',
-      opciones: { SIN_ASIENTO: 'Los que deberían tenerlo', SIN_REGLA_CONTABLE: 'Los que todavía no lo generan' },
+      opciones: { SIN_ASIENTO: 'Falta el asiento', ASIENTO_NO_COINCIDE: 'El asiento no coincide', SIN_REGLA_CONTABLE: 'Todavía no generan asiento' },
       error: 'No se pudieron cargar los movimientos.',
       ver: 'Ver la operación',
       columnas: { tipo: 'Operación', ocurridoEn: 'Fecha', importe: 'Importe', operacionId: 'Identificador' },
@@ -184,7 +186,7 @@ export const textosDelLibro = {
       denegado: 'Para comparar las entregas hace falta el permiso de desembolsos.',
       ninguna: 'Todavía no hay desembolsos acreditados.',
       completas: (n: number) => `Los ${n} desembolsos revisados tienen su asiento.`,
-      revisados: (faltan: number, n: number) => `Faltan ${faltan} de ${n} desembolsos revisados.`,
+      revisados: (faltan: number, n: number) => `Falta el asiento en ${faltan} de ${n} desembolsos revisados.`,
       mas: 'Revisar 50 más',
       fin: 'Ya se revisaron todos.',
       columnas: { creadaEn: 'Fecha', monto: 'Importe', entregaId: 'Entrega' },

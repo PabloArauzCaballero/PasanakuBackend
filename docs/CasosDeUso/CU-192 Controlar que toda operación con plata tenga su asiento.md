@@ -36,7 +36,8 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
    movimientos de varias personas (devolución del fondo).
 4. El control parte de los **movimientos** ([[transaccion_billetera]]), no de los asientos: un
    asiento que falta no aparece en ningún listado de asientos.
-5. Toda lectura deja su fila en [[registro_acceso_datos]] en la misma transacción.
+5. Toda lectura deja su fila en [[registro_acceso_datos]] en la misma transacción. Si el libro no conoce a la
+   persona (una entrega), el motivo lo dice.
 
 ## Flujos alternativos
 
@@ -44,6 +45,7 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 | :-: | --- | --- |
 | 3a | Ese tipo de operación todavía no genera asiento | `SIN_REGLA_CONTABLE`: falta la definición de Contabilidad, no es una falla puntual |
 | 3b | Debería tenerlo y no lo tiene | `SIN_ASIENTO` |
+| 3d | Lo tiene, por otro importe o en otra moneda | `ASIENTO_NO_COINCIDE`. Un asiento que cubre a varias personas se compara con la suma de sus movimientos |
 | 3c | El libro no conoce plata movida por esa operación | `SIN_MOVIMIENTO`, sin afirmar que falte |
 | 4a | La operación es de otro servicio y su evento no llegó (entrega) | El libro no puede saberlo: se cruza con los desembolsos acreditados de `entregas` |
 | 2a | El asiento está roto (sin líneas, con dos monedas o descuadrado) | Se muestra igual, marcado: los totales van por moneda y nunca se suman |
@@ -57,7 +59,7 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 
 `GET /contabilidad/asientos` y `GET /contabilidad/asientos/{asientoId}` (de CU-24, con filtros nuevos),
 `GET /contabilidad/operaciones/{clase}/{operacionId}`, `GET /contabilidad/operaciones/{clase}?ids=`,
-`GET /contabilidad/control`, `GET /contabilidad/control/movimientos-sin-asiento` y
+`GET /contabilidad/control`, `GET /contabilidad/control/movimientos-por-revisar` y
 `GET /contabilidad/control/asientos-que-no-cuadran`.
 
 ```ts
@@ -130,6 +132,11 @@ Dada una recarga aplicada sin asiento
 Cuando se controla el período
 Entonces aparece como faltante con su importe y su moneda
 Y las que tienen asiento no aparecen
+
+Dado un movimiento cuyo asiento es por otro importe o en otra moneda
+Cuando se controla el período
+Entonces aparece como asiento que no coincide
+Y el que coincide no aparece
 
 Dados más movimientos sin asiento que los que entran en una página
 Cuando se recorren las páginas

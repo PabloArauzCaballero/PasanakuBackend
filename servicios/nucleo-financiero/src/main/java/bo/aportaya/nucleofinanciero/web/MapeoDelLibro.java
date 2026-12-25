@@ -10,7 +10,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.AsientoEnlazado;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ClaseDeOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.GrupoSinAsiento;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.GrupoPorRevisar;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.LineaDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionContable;
@@ -19,7 +19,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionDelAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionesCruzadas;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OrigenDeAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosSinAsiento;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosPorRevisar;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SituacionContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SituacionDeAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TipoDeMovimiento;
@@ -124,9 +124,9 @@ final class MapeoDelLibro {
         salida.setDesde(r.periodo().desde());
         salida.setHasta(r.periodo().hasta());
         salida.setMovimientosRevisados(r.movimientosRevisados());
-        salida.setSinAsiento(r.sinAsiento().stream()
+        salida.setPorRevisar(r.porRevisar().stream()
                 .map(g -> {
-                    var grupo = new GrupoSinAsiento();
+                    var grupo = new GrupoPorRevisar();
                     grupo.setTipo(TipoDeMovimiento.fromValue(g.tipo()));
                     grupo.setSituacion(SituacionContable.fromValue(g.situacion().name()));
                     grupo.setCantidad(g.cantidad());
@@ -139,8 +139,8 @@ final class MapeoDelLibro {
         return salida;
     }
 
-    static PaginaDeMovimientosSinAsiento sinAsiento(CU192ControlarElLibro.Pagina pagina) {
-        var salida = new PaginaDeMovimientosSinAsiento();
+    static PaginaDeMovimientosPorRevisar porRevisar(CU192ControlarElLibro.Pagina pagina) {
+        var salida = new PaginaDeMovimientosPorRevisar();
         salida.setItems(pagina.items().stream().map(MapeoDelLibro::movimiento).toList());
         pagina.proximoAntesDeSecuencia().ifPresent(salida::setProximoAntesDeSecuencia);
         return salida;

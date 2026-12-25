@@ -7,7 +7,7 @@ import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import type { ControlContable } from '../dominio/cu192-libro'
 import { nombreDelTipo, SITUACION_CONTABLE, textosDelLibro } from '../textos-del-libro'
 
-type Grupo = ControlContable['sinAsiento'][number]
+type Grupo = ControlContable['porRevisar'][number]
 const T = textosDelLibro.control
 const COLUMNAS: Columna<Grupo>[] = [
   { clave: 'tipo', titulo: T.resumen.tipo },
@@ -24,13 +24,14 @@ const COLUMNAS: Columna<Grupo>[] = [
   template: `
     <div class="kpis">
       <ap-tarjeta-kpi [etiqueta]="t.kpi.faltan" [valor]="faltan() + ''" [tono]="faltan() > 0 ? 'error' : 'ok'" [pista]="t.kpi.de(control().movimientosRevisados, 'movimientos')" />
+      <ap-tarjeta-kpi [etiqueta]="t.kpi.noCoinciden" [valor]="noCoinciden() + ''" [tono]="noCoinciden() > 0 ? 'error' : 'ok'" [pista]="t.kpi.de(control().movimientosRevisados, 'movimientos')" />
       <ap-tarjeta-kpi [etiqueta]="t.kpi.sinRegla" [valor]="sinRegla() + ''" [tono]="sinRegla() > 0 ? 'aviso' : 'neutro'" [pista]="t.kpi.de(control().movimientosRevisados, 'movimientos')" />
       <ap-tarjeta-kpi [etiqueta]="t.kpi.noCuadran" [valor]="control().asientosQueNoCuadran + ''" [tono]="control().asientosQueNoCuadran > 0 ? 'error' : 'ok'" [pista]="t.kpi.de(control().asientosRevisados, 'asientos')" />
     </div>
-    @if (faltan() === 0 && control().asientosQueNoCuadran === 0) { <ap-alerta tono="ok">{{ t.todoEnOrden }}</ap-alerta> }
-    @if (control().sinAsiento.length > 0) {
+    @if (faltan() === 0 && noCoinciden() === 0 && control().asientosQueNoCuadran === 0) { <ap-alerta tono="ok">{{ t.todoEnOrden }}</ap-alerta> }
+    @if (control().porRevisar.length > 0) {
       <h2>{{ t.resumen.titulo }}</h2>
-      <ap-tabla-de-datos [titulo]="t.resumen.titulo" [tituloVisible]="false" [columnas]="columnas" [filas]="control().sinAsiento" [identidad]="identidad">
+      <ap-tabla-de-datos [titulo]="t.resumen.titulo" [tituloVisible]="false" [columnas]="columnas" [filas]="control().porRevisar" [identidad]="identidad">
         <ng-template #celda let-g let-columna="columna">
           @switch (columna.clave) {
             @case ('tipo') { {{ nombre(g.tipo) }} }
@@ -56,9 +57,10 @@ export class ResumenDelControl {
   protected readonly situaciones = SITUACION_CONTABLE
   protected readonly identidad = (g: Grupo) => `${g.tipo}|${g.situacion}|${g.importe.moneda}`
   protected readonly faltan = computed(() => this.cantidad('SIN_ASIENTO'))
+  protected readonly noCoinciden = computed(() => this.cantidad('ASIENTO_NO_COINCIDE'))
   protected readonly sinRegla = computed(() => this.cantidad('SIN_REGLA_CONTABLE'))
 
   private cantidad(situacion: string): number {
-    return this.control().sinAsiento.reduce((n, g) => (g.situacion === situacion ? n + g.cantidad : n), 0)
+    return this.control().porRevisar.reduce((n, g) => (g.situacion === situacion ? n + g.cantidad : n), 0)
   }
 }

@@ -14,7 +14,7 @@ import { EstadosDePaginas } from '../listado/estados-de-paginas'
 import { crearPaginasPorNumero } from '../listado/paginas-por-numero'
 import { textosDelLibro } from '../textos-del-libro'
 import { EntregasSinAsiento } from './entregas-sin-asiento'
-import { MovimientosSinAsiento } from './movimientos-sin-asiento'
+import { MovimientosPorRevisar } from './movimientos-por-revisar'
 import { ResumenDelControl } from './resumen-del-control'
 
 const DIAS_MAXIMOS = 366
@@ -27,7 +27,7 @@ const diaLegible = (iso: string) => iso.split('-').map(Number).reverse().join('/
 @Component({
   selector: 'ap-pantalla-de-control-contable',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, Campo, EntregasSinAsiento, Esqueleto, EstadoDeError, EstadosDePaginas, EstadoVacio, MovimientosSinAsiento, ResumenDelControl, TablaDeAsientos],
+  imports: [Boton, CabeceraDePagina, Campo, EntregasSinAsiento, Esqueleto, EstadoDeError, EstadosDePaginas, EstadoVacio, MovimientosPorRevisar, ResumenDelControl, TablaDeAsientos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [eyebrow]="seccion" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -48,7 +48,7 @@ const diaLegible = (iso: string) => iso.split('-').map(Number).reverse().join('/
         @default { <ap-estado-de-error [titulo]="t.error" [mensaje]="resumen.error()?.mensaje" [trazaId]="resumen.error()?.trazaId" (reintentar)="cargar()" /> }
       }
       @if (resumen.estado() !== 'sinAcceso') {
-        <ap-movimientos-sin-asiento [periodo]="periodo.vigentes()" />
+        <ap-movimientos-por-revisar [periodo]="periodo.vigentes()" />
         <h2>{{ t.rotos.titulo }}</h2>
         <ap-estados-de-paginas [titulo]="t.rotos.titulo" [paginas]="rotos" [textoCargando]="t.rotos.cargando" [textoError]="t.rotos.error">
           <ap-tabla-de-asientos [titulo]="t.rotos.titulo" [filas]="rotos.filas()" />

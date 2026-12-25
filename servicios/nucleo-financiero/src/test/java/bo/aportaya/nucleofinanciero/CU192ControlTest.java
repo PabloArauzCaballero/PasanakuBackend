@@ -49,7 +49,7 @@ class CU192ControlTest extends BaseDelLibro {
         assertThat(r.path("asientosRevisados").asLong()).isEqualTo(1);
         assertThat(r.path("asientosQueNoCuadran").asLong()).isZero();
         var renglones = new ArrayList<String>();
-        r.path("sinAsiento")
+        r.path("porRevisar")
                 .forEach(g -> renglones.add(
                         g.path("tipo").asText() + " " + g.path("situacion").asText() + " "
                                 + g.path("cantidad").asLong() + " "
@@ -62,7 +62,7 @@ class CU192ControlTest extends BaseDelLibro {
                         "RECARGA SIN_ASIENTO 2 0.30 BOB",
                         "RECARGA SIN_ASIENTO 1 7.00 USD");
 
-        var faltan = libro("control/movimientos-sin-asiento" + PERIODO + "&situacion=SIN_ASIENTO")
+        var faltan = libro("control/movimientos-por-revisar" + PERIODO + "&situacion=SIN_ASIENTO")
                 .json()
                 .path("items");
         assertThat(faltan).hasSize(3);
@@ -70,7 +70,7 @@ class CU192ControlTest extends BaseDelLibro {
         assertThat(campo(faltan, "situacion")).containsOnly("SIN_ASIENTO");
         assertThat(rastros(persona, "LECTURA")).isEqualTo(1);
         assertThat(campo(
-                        libro("control/movimientos-sin-asiento" + PERIODO + "&situacion=SIN_REGLA_CONTABLE")
+                        libro("control/movimientos-por-revisar" + PERIODO + "&situacion=SIN_REGLA_CONTABLE")
                                 .json()
                                 .path("items"),
                         "tipo"))
@@ -91,12 +91,74 @@ class CU192ControlTest extends BaseDelLibro {
         UUID otra = fixtura.billetera(fixtura.usuario(), "ESTANDAR", BigDecimal.ZERO);
         movimiento("DEVOLUCION", "AJUSTE", fondo, "30.00", "BOB", null);
         movimientoDe(otra, "DEVOLUCION", "AJUSTE", fondo, "20.00", "BOB", null);
-        assertThat(control().path("sinAsiento").get(0).path("cantidad").asLong())
+        assertThat(control().path("porRevisar").get(0).path("cantidad").asLong())
                 .isEqualTo(2);
 
         asientoCuadrado("AJUSTE", fondo, "50.00");
 
-        assertThat(control().path("sinAsiento")).isEmpty();
+        assertThat(control().path("porRevisar")).isEmpty();
+
+        // Un asiento cubre a los dos: si a una persona se le acredito de mas, ninguno de los dos coincide.
+        movimientoDe(otra, "DEVOLUCION", "AJUSTE", fondo, "0.01", "BOB", null);
+        assertThat(campo(control().path("porRevisar"), "situacion")).containsExactly("ASIENTO_NO_COINCIDE");
+        assertThat(control().path("porRevisar").get(0).path("cantidad").asLong())
+                .isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un movimiento cuyo asiento es por otro importe o en otra moneda · Cuando se controla el período · Entonces aparece como asiento que no coincide · Y el que coincide no aparece")
+    void noCoincide() {
+        movimiento(
+                "RETIRO",
+                "ORDEN_RETIRO",
+                UUID.randomUUID(),
+                "100.00",
+                "BOB",
+                asientoCuadrado("BILLETERA", UUID.randomUUID(), "100.00"));
+        UUID menos = movimiento(
+                "RETIRO",
+                "ORDEN_RETIRO",
+                UUID.randomUUID(),
+                "100.00",
+                "BOB",
+                asientoCuadrado("BILLETERA", UUID.randomUUID(), "50.00"));
+        UUID otraMoneda = movimiento(
+                "RETIRO",
+                "ORDEN_RETIRO",
+                UUID.randomUUID(),
+                "100.00",
+                "USD",
+                asientoCuadrado("BILLETERA", UUID.randomUUID(), "100.00"));
+        UUID sinLineas = movimiento(
+                "RETIRO",
+                "ORDEN_RETIRO",
+                UUID.randomUUID(),
+                "100.00",
+                "BOB",
+                asiento("BILLETERA", UUID.randomUUID(), null, ""));
+
+        var lista = libro("control/movimientos-por-revisar" + PERIODO + "&situacion=ASIENTO_NO_COINCIDE")
+                .json()
+                .path("items");
+
+        assertThat(campo(lista, "transaccionId"))
+                .containsExactlyInAnyOrder(menos.toString(), otraMoneda.toString(), sinLineas.toString());
+        assertThat(campo(lista, "situacion")).containsOnly("ASIENTO_NO_COINCIDE");
+        assertThat(lista.get(0).path("asiento").path("numero").isNumber()).isTrue();
+        assertThat(campo(control().path("porRevisar"), "situacion")).containsOnly("ASIENTO_NO_COINCIDE");
+        assertThat(campo(control().path("porRevisar"), "cantidad")).containsExactly("2", "1");
+        assertThat(libro("operaciones/MOVIMIENTO/" + menos)
+                        .json()
+                        .path("situacion")
+                        .asText())
+                .isEqualTo("ASIENTO_NO_COINCIDE");
+        assertThat(libro("control/movimientos-por-revisar" + PERIODO).json().path("items"))
+                .hasSize(3);
+        assertThat(libro("control/movimientos-por-revisar" + PERIODO + "&situacion=SIN_ASIENTO")
+                        .json()
+                        .path("items"))
+                .isEmpty();
     }
 
     @Test
@@ -112,7 +174,7 @@ class CU192ControlTest extends BaseDelLibro {
         var secuencias = new ArrayList<Long>();
         String siguiente = "";
         for (int i = 0; siguiente != null && i < 10; i++) {
-            var pagina = libro("control/movimientos-sin-asiento" + PERIODO + "&limite=2" + siguiente)
+            var pagina = libro("control/movimientos-por-revisar" + PERIODO + "&limite=2" + siguiente)
                     .json();
             vistos.addAll(campo(pagina.path("items"), "transaccionId"));
             pagina.path("items").forEach(m -> secuencias.add(m.path("secuencia").asLong()));
@@ -207,7 +269,7 @@ class CU192ControlTest extends BaseDelLibro {
     @DisplayName("rechaza · un período al revés o de más de 366 días: AP-CU192-01 en las tres consultas del control")
     void periodoNoValido() {
         for (String ruta :
-                new String[] {"control", "control/movimientos-sin-asiento", "control/asientos-que-no-cuadran"}) {
+                new String[] {"control", "control/movimientos-por-revisar", "control/asientos-que-no-cuadran"}) {
             assertThat(libro(ruta + "?desde=2026-02-10&hasta=2026-02-09").codigo())
                     .isEqualTo("AP-CU192-01");
             assertThat(libro(ruta + "?desde=2025-01-01&hasta=2026-01-02").codigo())

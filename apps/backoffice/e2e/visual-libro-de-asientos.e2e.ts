@@ -26,7 +26,8 @@ const LIBRO = { items: [asiento(1042, 'REVERSO', 'MOVIMIENTO', `Reversa: CU-14 E
 const mov = (n: number, tipo: string, clase: string, monto: string, situacion = 'SIN_ASIENTO', moneda = 'BOB') => ({ transaccionId: id(n), secuencia: n, tipo, importe: { monto, moneda }, ocurridoEn: '2026-12-09T14:00:00Z', situacion, clase, operacionId: id(500 + n), asiento: null })
 const CONTROL = {
   desde: '2026-11-25', hasta: '2026-12-25', movimientosRevisados: 1284, asientosRevisados: 1190, asientosQueNoCuadran: 1,
-  sinAsiento: [
+  porRevisar: [
+    { tipo: 'RETIRO', situacion: 'ASIENTO_NO_COINCIDE', cantidad: 1, importe: { monto: '100.00', moneda: 'BOB' } },
     { tipo: 'COMPRA_A_ALIADO', situacion: 'SIN_ASIENTO', cantidad: 2, importe: { monto: '310.00', moneda: 'BOB' } },
     { tipo: 'TRANSFERENCIA_P2P', situacion: 'SIN_REGLA_CONTABLE', cantidad: 87, importe: { monto: '15420.75', moneda: 'BOB' } },
   ],
@@ -42,10 +43,10 @@ const PANTALLAS: { nombre: string; url: string; titulo: RegExp; espera: RegExp; 
   { nombre: 'asiento-roto', url: `/contabilidad/asientos/${id(1039)}`, titulo: /Asiento 1039/, espera: /Este asiento no cuadra/, rutas: [[/contabilidad\/asientos\//, ROTO]] },
   { nombre: 'operacion', url: `/contabilidad/operaciones/TRANSFERENCIA/${id(1)}`, titulo: /Transferencia entre personas/, espera: /Todavía no genera asiento/, rutas: [[/contabilidad\/operaciones\//, { clase: 'TRANSFERENCIA', operacionId: id(1), situacion: 'SIN_REGLA_CONTABLE', movimientos: [mov(1, 'TRANSFERENCIA_P2P', 'TRANSFERENCIA', '35.00', 'SIN_REGLA_CONTABLE')] }]] },
   {
-    nombre: 'control', url: '/contabilidad/control', titulo: /Control de asientos/, espera: /Faltan 1 de 2/,
+    nombre: 'control', url: '/contabilidad/control', titulo: /Control de asientos/, espera: /Falta el asiento en 1 de 2/,
     rutas: [
       [/contabilidad\/control(\?|$)/, CONTROL],
-      [/movimientos-sin-asiento/, { items: [mov(12, 'COMPRA_A_ALIADO', 'COMPRA', '210.00'), mov(11, 'COMPRA_A_ALIADO', 'COMPRA', '100.00')] }],
+      [/movimientos-por-revisar/, { items: [mov(12, 'COMPRA_A_ALIADO', 'COMPRA', '210.00'), mov(11, 'COMPRA_A_ALIADO', 'COMPRA', '100.00')] }],
       [/asientos-que-no-cuadran/, { items: [ROTO] }],
       [/\/desembolsos/, { items: [desembolso(1), desembolso(2)] }],
       [/operaciones\/ENTREGA/, { items: [{ operacionId: id(101), situacion: 'ASENTADA', asiento: { asientoId: id(9), numero: 9 } }, { operacionId: id(102), situacion: 'SIN_MOVIMIENTO' }] }],

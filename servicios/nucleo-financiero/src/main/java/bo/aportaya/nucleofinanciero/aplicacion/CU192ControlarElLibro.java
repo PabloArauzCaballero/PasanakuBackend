@@ -105,14 +105,14 @@ public class CU192ControlarElLibro {
             return new Resumen(
                     periodo,
                     control.movimientosDe(dsl, periodo),
-                    control.resumenSinAsiento(dsl, periodo),
+                    control.resumenPorRevisar(dsl, periodo),
                     asientos.revisados(),
                     asientos.noCuadran());
         });
     }
 
     @Transactional
-    public Pagina sinAsiento(
+    public Pagina porRevisar(
             PeriodoDeControl periodo,
             Optional<SituacionContable> situacion,
             Optional<Long> antesDeSecuencia,
@@ -120,11 +120,10 @@ public class CU192ControlarElLibro {
             String ip,
             ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var filas = control.sinAsiento(
-                    dsl, periodo, situacion.map(SituacionContable.SIN_ASIENTO::equals), antesDeSecuencia, limite + 1);
+            var filas = control.porRevisar(dsl, periodo, situacion, antesDeSecuencia, limite + 1);
             boolean hayMas = filas.size() > limite;
             var pagina = hayMas ? filas.subList(0, limite) : filas;
-            dejarRastro(dsl, pagina, "Control contable: movimientos sin asiento (CU-192)", pagina.size(), ip, ctx);
+            dejarRastro(dsl, pagina, "Control contable: movimientos por revisar (CU-192)", pagina.size(), ip, ctx);
             return new Pagina(
                     List.copyOf(pagina),
                     hayMas ? Optional.of(pagina.get(limite - 1).secuencia()) : Optional.empty());
@@ -157,7 +156,7 @@ public class CU192ControlarElLibro {
     public record Resumen(
             PeriodoDeControl periodo,
             long movimientosRevisados,
-            List<Grupo> sinAsiento,
+            List<Grupo> porRevisar,
             long asientosRevisados,
             long asientosQueNoCuadran) {}
 

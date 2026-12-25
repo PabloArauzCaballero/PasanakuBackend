@@ -47,7 +47,7 @@ const COLUMNAS: Columna<AsientoDelMayor>[] = [
   styles: `
     :host { display: block; min-width: 0; }
     .chips { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
-    .detalle { overflow-wrap: anywhere; }
+    .detalle { display: block; min-width: 14rem; overflow-wrap: break-word; }
   `,
 })
 export class TablaDeAsientos {

@@ -26,7 +26,7 @@ import { SITUACIONES, textosDelLibro, TIPOS_DE_OPERACION } from '../textos-del-l
     </form>
   `,
   styles: `
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s3); align-items: start; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s3); align-items: end; }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); grid-column: 1 / -1; }
   `,
 })
