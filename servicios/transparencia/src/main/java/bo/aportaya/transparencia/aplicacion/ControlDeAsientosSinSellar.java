@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.transparencia.dominio.puertos.ConteoDeHechos;
+import bo.aportaya.transparencia.dominio.puertos.CuotasPorCobrar;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -20,8 +21,10 @@ import org.springframework.stereotype.Service;
  * CU-72 · Encuentra asientos que no estan en ningun bloque, de cualquier grupo: abierto, cerrado o que nunca se sello. El
  * sello solo corre cuando llega un aviso; un asiento posterior al ultimo aviso de un grupo no lo ve nadie mas.
  *
- * <p>Compara cantidades, no asientos: el mayor dice cuantos tiene cada grupo y transparencia cuantos sello. Solo mira lo
- * anterior a {@code margen}, porque lo reciente espera a su periodo. No sella nada: avisa.
+ * <p>Compara cuantos asientos tiene cada grupo en el mayor con cuantos DISTINTOS sello transparencia: uno sellado dos
+ * veces cuenta una. Lo reciente espera a su periodo, y cuanto depende del grupo: si le quedan cuotas por cobrar va a
+ * llegar otro aviso y se espera {@code margen}; si no le queda ninguna no hay que esperar, y alcanza con
+ * {@code margenSinCuotas}. No sella nada: avisa.
  */
 @Service
 public class ControlDeAsientosSinSellar {
@@ -32,27 +35,55 @@ public class ControlDeAsientosSinSellar {
     private final TransaccionAparte transaccion;
     private final CadenaRepositorio cadenas;
     private final ConteoDeHechos mayor;
+    private final CuotasPorCobrar cuotas;
     private final Reloj reloj;
     private final Duration margen;
+    private final Duration margenSinCuotas;
 
     public ControlDeAsientosSinSellar(
             Datos datos,
             TransaccionAparte transaccion,
             CadenaRepositorio cadenas,
             ConteoDeHechos mayor,
+            CuotasPorCobrar cuotas,
             Reloj reloj,
-            @Value("${aportaya.sello-por-periodo.control.margen}") Duration margen) {
+            @Value("${aportaya.sello-por-periodo.control.margen}") Duration margen,
+            @Value("${aportaya.sello-por-periodo.control.margen-sin-cuotas}") Duration margenSinCuotas) {
         this.datos = datos;
         this.transaccion = transaccion;
         this.cadenas = cadenas;
         this.mayor = mayor;
+        this.cuotas = cuotas;
         this.reloj = reloj;
         this.margen = margen;
+        this.margenSinCuotas = margenSinCuotas;
     }
 
-    /** Cuantos asientos sin sellar tiene cada grupo que los tenga. Vacio si el mayor no contesto alguna pagina. */
+    /** Cuantos asientos sin sellar tiene cada grupo que los tenga. Vacio si algun dueno no contesto: no se sabe. */
     public Optional<Map<UUID, Integer>> revisar(ContextoSesion ctx) {
-        OffsetDateTime antesDe = reloj.ahora().atOffset(ZoneOffset.UTC).minus(margen);
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var viejos = faltantes(ctx, ahora.minus(margen));
+        var recientes = faltantes(ctx, ahora.minus(margenSinCuotas));
+        if (viejos.isEmpty() || recientes.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<UUID, Integer> faltan = new TreeMap<>(viejos.get());
+        for (var g : recientes.get().entrySet()) {
+            if (g.getValue().equals(faltan.get(g.getKey()))) {
+                continue;
+            }
+            var quedan = cuotas.quedan(g.getKey());
+            if (quedan.isEmpty()) {
+                return Optional.empty();
+            }
+            if (!quedan.get()) {
+                faltan.put(g.getKey(), g.getValue());
+            }
+        }
+        return Optional.of(faltan);
+    }
+
+    private Optional<Map<UUID, Integer>> faltantes(ContextoSesion ctx, OffsetDateTime antesDe) {
         Map<UUID, Integer> faltan = new TreeMap<>();
         Optional<UUID> cursor = Optional.empty();
         while (true) {

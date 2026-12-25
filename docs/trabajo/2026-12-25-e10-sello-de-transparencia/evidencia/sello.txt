@@ -18,3 +18,10 @@ DESPUÉS (integrada la rama de #989, 3dd4a8694):
   nucleo-financiero, antes de integrar #989: test 161/0 · webTest 168/0 · integrationTest 748/0
   nucleo-financiero, después: test y HechosDelGrupoRepositorioTest con svc_nucleo_financiero   BUILD SUCCESSFUL
   verificar_rol_real 0 · verificar_boveda 0 · verificar_matriz_negativa 0 · verificar_criterios 0
+
+Con #989 ya en dev (b95f22c96) y el control que separa grupos sin cuotas por cobrar:
+  transparencia test 66/0 · transparencia webTest 77/0 · transparencia integrationTest 228/0
+  nucleo-financiero test 161/0 · nucleo-financiero webTest 169/0 · nucleo-financiero integrationTest 749/0
+  auditoria test 109/0 · auditoria webTest 115/0 · auditoria integrationTest 138/0
+  BUILD SUCCESSFUL · los nueve verificadores en 0
+  Conteo por grupo con 10.000 grupos y 500.000 asientos: 36 ms por página de 500 (EXPLAIN ANALYZE como svc_nucleo_financiero)

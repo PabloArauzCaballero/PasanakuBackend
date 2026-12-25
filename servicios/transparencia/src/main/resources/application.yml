@@ -34,6 +34,8 @@ aportaya:
       cron: "0 25 4 * * *"
       # Lo mas nuevo que esto espera a su periodo. El mas largo es BIMENSUAL (62 dias) mas los dias de gracia. Supuesto.
       margen: P75D
+      # Un grupo sin cuotas por cobrar no espera otro aviso de periodo. Supuesto: una semana para que se acredite la entrega.
+      margen-sin-cuotas: P7D
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

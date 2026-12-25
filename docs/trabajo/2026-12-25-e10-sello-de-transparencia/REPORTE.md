@@ -16,7 +16,7 @@
 | H1.S2.M1 | Un pedido rechazado sale como 422 `AP-CU72-04`, con el código del dueño, y no se reintenta | Kafka real | PASS |
 | H1.S2.M2 | Los avisos que cayeron se recuperan, con [procedimiento](../../operacion/reproceso-cola-muerta.md) | Kafka real | PASS |
 | H1.S2.M3 | Lo que llega tarde entra en el bloque siguiente; un aviso del futuro no tapa lo que venga; un sello a mano no hace repetir ni saltear | `SelloTardioResilienciaTest`, 6/0 con el núcleo real | PASS |
-| H1.S2.M4 | Un control diario encuentra asientos sin sellar en cualquier grupo y los publica en una métrica y un WARN | núcleo real | PASS |
+| H1.S2.M4 | Un control diario encuentra asientos sin sellar en cualquier grupo y los publica en una métrica y un WARN | núcleo y aportes reales, `ControlDeAsientosSinSellarResilienciaTest` 6/0 | PASS |
 | H1.S2.M5 | Dos avisos a la vez terminan bien los dos; ninguno va a la cola muerta | Kafka real | PASS |
 | H1.S2.M6 | A mano se exige `asientoId`; un bloque sellado con el orden anterior verifica | web y PostgreSQL | PASS |
 
@@ -32,6 +32,7 @@ ninguna
 ## Datos y dinero (reglas 91.6 y 98.8)
 - No se escribe ningún asiento: el mayor solo se lee. Sin cambio de esquema.
 - Saltos: transparencia → núcleo (primer hecho y hechos) y transparencia → aportes (excepciones). Ninguno encadenado.
+  El control diario pregunta a los dos: conteo al núcleo y cuotas por cobrar a aportes. Si uno no contesta, no publica nada.
 - Si algo falla en el medio no queda bloque ni marca, y el aviso se reintenta o va a la cola muerta.
 - Dueño apagado: 503, sin bloque; al volver, el mismo aviso sella (`SelloAlRecaudarseElPeriodoResilienciaTest`).
 
@@ -52,11 +53,13 @@ ninguna
 - **Orden de despliegue:** primero el núcleo. Al revés, el 404 se toma como «no contestó» y los avisos esperan en la cola muerta.
 - Un aviso sin asientos nuevos en su ventana (`AP-CU72-06`) sigue yendo a la cola muerta, como antes.
 - **Un asiento posterior al último aviso de un grupo cerrado se detecta, pero no se sella solo**: lo sella una persona.
-  Hacerlo automático queda para otro PR. La detección espera 75 días (supuesto: período bimensual más gracia).
+  Hacerlo automático queda para otro PR. Se detecta a los 7 días si al grupo no le quedan cuotas por cobrar, y a los
+  75 si le quedan (los dos plazos son supuestos). Un grupo disuelto con cuotas impagas que nadie anuló espera los 75.
 - La métrica necesita una alarma; es de E6.
 - Si el asiento de un aviso tarda más de 45 s en llegar al mayor, el aviso termina bien sin él. Lo recoge el sello siguiente
   o el control diario.
-- El control compara cantidades: un asiento inventado en un sello a mano podría tapar otro que falta.
+- El control cuenta asientos distintos: uno sellado dos veces no tapa a otro que falta. Uno inventado en un sello a mano sí
+  podría. Un sello viejo sin número de asiento cuenta como faltante: avisa de más, no de menos.
 - Cada sello relee la historia del grupo. Son cientos de asientos; no se midió con miles.
 - Los bloques viejos no se tocan y la verificación no cambió: el que verificaba, verifica. Uno con asientos del mismo
   instante ya figuraba roto y sigue así.
@@ -64,4 +67,4 @@ ninguna
 - `integrationTest` de transparencia ahora arma los jar del núcleo y de aportes: tarda más.
 
 ## Decisiones y ambigüedades
-- El inicio sale del mayor y no de la creación del grupo. A confirmar por E1, dueña del núcleo: se agrega una lectura.
+- El inicio sale del mayor y no de la creación del grupo. A confirmar por E1, dueña del núcleo: se agregan dos lecturas (contrato 2.2.0).

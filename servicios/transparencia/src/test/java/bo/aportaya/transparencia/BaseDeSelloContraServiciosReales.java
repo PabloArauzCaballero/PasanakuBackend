@@ -10,6 +10,7 @@ import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
 import bo.aportaya.transparencia.infraestructura.clientes.ConteoDeHechosPorHttp;
+import bo.aportaya.transparencia.infraestructura.clientes.CuotasPorCobrarPorHttp;
 import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -50,6 +51,7 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
     protected static CU72SellarAlRecaudarseElPeriodo sellar;
     protected static HechosDelMayorPorHttp duenos;
     protected static ConteoDeHechosPorHttp conteo;
+    protected static CuotasPorCobrarPorHttp cuotas;
     private static UUID caja;
     private static UUID pasivo;
 
@@ -93,6 +95,11 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
         conteo = new ConteoDeHechosPorHttp(
                 RestClient.builder().requestFactory(fabrica),
                 nucleo.url(),
+                ConfiguracionDeCircuito.porOmision(),
+                CredencialDeServicio.fija(token(clave)));
+        cuotas = new CuotasPorCobrarPorHttp(
+                RestClient.builder().requestFactory(fabrica),
+                aportes.url(),
                 ConfiguracionDeCircuito.porOmision(),
                 CredencialDeServicio.fija(token(clave)));
 

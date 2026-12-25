@@ -46,11 +46,14 @@ class ControlDiarioDelSelloTest {
     }
 
     @Test
-    @DisplayName("si el mayor no contesta o algo falla: cuenta un error, no baja la cantidad ni mueve el ultimo exito")
+    @DisplayName("si un dueno no contesta o algo falla: cuenta un error, no dice cero ni mueve el ultimo exito")
     void noSeSabe() {
         when(control.revisar(any())).thenReturn(Optional.empty());
         trabajo.correr();
-        assertThat(medida(".ultimo_exito_epoch_segundos")).isZero();
+        assertThat(medida(".ultimo_exito_epoch_segundos")).isNaN();
+        assertThat(medida(".asientos_sin_sellar"))
+                .as("sin haber mirado no se dice cero")
+                .isNaN();
         when(control.revisar(any())).thenThrow(new IllegalStateException("base caida"));
         trabajo.correr();
         assertThat(vueltas("error")).isEqualTo(2);

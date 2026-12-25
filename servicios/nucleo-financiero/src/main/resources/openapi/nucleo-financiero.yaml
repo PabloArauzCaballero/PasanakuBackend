@@ -36,7 +36,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.

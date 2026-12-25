@@ -8,7 +8,6 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +17,8 @@ import org.springframework.stereotype.Component;
 /**
  * CU-72 · Una vez por dia busca asientos sin sellar y lo dice: WARN con los grupos y dos medidas. Si no pudo preguntar
  * cuenta un error y NO mueve el ultimo exito: que el control deje de correr tambien se tiene que notar. Nunca importes ni
- * personas (regla 90.2).
+ * personas (regla 90.2). Las dos medidas no existen hasta la primera vuelta buena: tras un reinicio, un cero diria «todo
+ * sellado» sin haber mirado.
  */
 @Component
 public class ControlDiarioDelSello {
@@ -32,17 +32,17 @@ public class ControlDiarioDelSello {
     private final ControlDeAsientosSinSellar control;
     private final Reloj reloj;
     private final MeterRegistry metricas;
-    private final AtomicLong sinSellar = new AtomicLong();
-    private final AtomicLong ultimoExito = new AtomicLong();
+    private volatile double sinSellar = Double.NaN;
+    private volatile double ultimoExito = Double.NaN;
 
     public ControlDiarioDelSello(ControlDeAsientosSinSellar control, Reloj reloj, MeterRegistry metricas) {
         this.control = control;
         this.reloj = reloj;
         this.metricas = metricas;
-        Gauge.builder(METRICA + ".asientos_sin_sellar", sinSellar, AtomicLong::get)
+        Gauge.builder(METRICA + ".asientos_sin_sellar", this, c -> c.sinSellar)
                 .strongReference(true)
                 .register(metricas);
-        Gauge.builder(METRICA + ".ultimo_exito_epoch_segundos", ultimoExito, AtomicLong::get)
+        Gauge.builder(METRICA + ".ultimo_exito_epoch_segundos", this, c -> c.ultimoExito)
                 .strongReference(true)
                 .register(metricas);
     }
@@ -55,7 +55,8 @@ public class ControlDiarioDelSello {
                     PROCESO, new Traza(UUID.randomUUID().toString())));
             if (faltan.isEmpty()) {
                 vuelta("error");
-                BITACORA.warn("CU-72 · control del sello: el mayor no contesto, no se sabe si falta sellar algo");
+                BITACORA.warn(
+                        "CU-72 · control del sello: nucleo-financiero o aportes no contesto, no se sabe si falta sellar algo");
                 return;
             }
             anotar(faltan.get());
@@ -68,8 +69,8 @@ public class ControlDiarioDelSello {
 
     private void anotar(Map<UUID, Integer> faltan) {
         long total = faltan.values().stream().mapToLong(Integer::longValue).sum();
-        sinSellar.set(total);
-        ultimoExito.set(reloj.ahora().getEpochSecond());
+        sinSellar = total;
+        ultimoExito = reloj.ahora().getEpochSecond();
         vuelta("ok");
         if (total > 0) {
             BITACORA.warn(
