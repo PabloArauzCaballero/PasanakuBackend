@@ -27,7 +27,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * H1.S4 / H12 (D-16, decisión TÉCNICA de la orquestadora): los hechos del ciclo cuyo evento NO trae al destinatario se
  * avisan preguntándole al dueño. {@code grupos.grupo_iniciado} → {@code GRUPO_COMPLETO}; {@code grupos.sorteo_revelado}
- * → {@code SORTEO_REALIZADO}; {@code entregas.desembolso_acreditado} → {@code ENTREGA_ACREDITADA}.
+ * → {@code SORTEO_REALIZADO}; {@code entregas.desembolso_acreditado} → {@code ENTREGA_ACREDITADA};
+ * {@code entregas.desembolso_devuelto} → {@code ENTREGA_DEVUELTA}.
  *
  * <p><b>Orden:</b> (1) si el evento ya se consumió, nada (no se molesta al dueño); (2) la consulta al dueño va FUERA
  * de la transacción (una llamada de red adentro deja la transacción esperando a un tercero); (3) en UNA transacción, la
@@ -45,9 +46,11 @@ public class AvisosConsultados {
     public static final String GRUPO_COMPLETO = "GRUPO_COMPLETO";
     public static final String SORTEO_REALIZADO = "SORTEO_REALIZADO";
     public static final String ENTREGA_ACREDITADA = "ENTREGA_ACREDITADA";
+    public static final String ENTREGA_DEVUELTA = "ENTREGA_DEVUELTA";
     static final String CONSUMIDOR_GRUPO_INICIADO = "notificaciones.grupo_iniciado";
     static final String CONSUMIDOR_SORTEO = "notificaciones.sorteo_revelado";
     static final String CONSUMIDOR_DESEMBOLSO = "notificaciones.desembolso_acreditado";
+    static final String CONSUMIDOR_DEVOLUCION = "notificaciones.desembolso_devuelto";
 
     private static final Logger BITACORA = LoggerFactory.getLogger(AvisosConsultados.class);
     private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()
@@ -138,7 +141,8 @@ public class AvisosConsultados {
 
     /**
      * {@code entregas.desembolso_acreditado}: un aviso al beneficiario. El neto que dice entregas TIENE que ser el monto
-     * del evento, en la misma moneda (regla 91: dos fuentes que no coinciden no se avisan); el saldo, del mayor.
+     * del evento, en la misma moneda (regla 91: dos fuentes que no coinciden no se avisan); el saldo, del mayor. Un aviso por
+     * PAGO y no por entrega: si el banco devolvio el primero, el segundo tambien se avisa.
      */
     public Resultado alAcreditarDesembolso(DesembolsoAcreditado hecho, ContextoSesion ctx) {
         if (yaConsumido(hecho.eventoId(), CONSUMIDOR_DESEMBOLSO, ctx)) {
@@ -162,10 +166,40 @@ public class AvisosConsultados {
         }
         var destino = new Destino(
                 entrega.usuarioId(),
-                ENTREGA_ACREDITADA + ":" + entrega.entregaId() + ":",
+                ENTREGA_ACREDITADA + ":" + entrega.entregaId() + ":" + hecho.pago() + ":",
                 VariablesDelAviso.entregaAcreditada(
                         entrega.neto(), entrega.moneda(), grupo.nombre(), entrega.turno(), saldo.monto()));
         return avisar(hecho.eventoId(), CONSUMIDOR_DESEMBOLSO, ENTREGA_ACREDITADA, List.of(destino), ctx);
+    }
+
+    /**
+     * {@code entregas.desembolso_devuelto}: el banco devolvio la plata. El beneficiario recibe que dato corregir y que su plata
+     * sigue reservada. Un aviso por orden devuelta.
+     */
+    public Resultado alDevolverDesembolso(DesembolsoDevuelto hecho, ContextoSesion ctx) {
+        if (yaConsumido(hecho.eventoId(), CONSUMIDOR_DEVOLUCION, ctx)) {
+            return Resultado.YA_PROCESADO;
+        }
+        UUID correlacion = correlacion(ctx);
+        var entrega = entregas.entrega(hecho.entregaId(), correlacion).orElse(null);
+        if (entrega == null) {
+            BITACORA.info("entrega {}: entregas no la tiene; no se avisa la devolucion", hecho.entregaId());
+            return sinAviso(hecho.eventoId(), CONSUMIDOR_DEVOLUCION, ctx);
+        }
+        if (!entrega.moneda().equals(hecho.moneda()) || entrega.neto().compareTo(hecho.monto()) != 0) {
+            throw new RespuestaFueraDeContrato("entregas", "el neto no coincide con el monto devuelto");
+        }
+        var grupo = grupos.grupo(entrega.grupoId(), correlacion).orElse(null);
+        if (grupo == null) {
+            BITACORA.info("entrega {}: sin grupo; no se avisa la devolucion", hecho.entregaId());
+            return sinAviso(hecho.eventoId(), CONSUMIDOR_DEVOLUCION, ctx);
+        }
+        var destino = new Destino(
+                entrega.usuarioId(),
+                ENTREGA_DEVUELTA + ":" + hecho.ordenId() + ":",
+                VariablesDelAviso.entregaDevuelta(
+                        entrega.neto(), entrega.moneda(), grupo.nombre(), entrega.turno(), hecho.motivo()));
+        return avisar(hecho.eventoId(), CONSUMIDOR_DEVOLUCION, ENTREGA_DEVUELTA, List.of(destino), ctx);
     }
 
     private boolean yaConsumido(UUID eventoId, String consumidor, ContextoSesion ctx) {
@@ -251,5 +285,10 @@ public class AvisosConsultados {
 
     public record SorteoRevelado(UUID eventoId, UUID grupoId) {}
 
-    public record DesembolsoAcreditado(UUID eventoId, UUID entregaId, BigDecimal monto, String moneda) {}
+    /** {@code pago}: identifica el pago (sale de la referencia del proveedor, que no se guarda ni se muestra). */
+    public record DesembolsoAcreditado(UUID eventoId, UUID entregaId, UUID pago, BigDecimal monto, String moneda) {}
+
+    /** {@code motivo}: el codigo de entregas, nunca el texto del banco. */
+    public record DesembolsoDevuelto(
+            UUID eventoId, UUID entregaId, UUID ordenId, BigDecimal monto, String moneda, String motivo) {}
 }

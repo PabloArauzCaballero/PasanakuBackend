@@ -3853,6 +3853,7 @@ END $r_gar_18$;
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula quien la emitió (R10-18); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
+| R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -3871,10 +3872,20 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+        (estado = 'DEVUELTA_POR_BANCO'
+         AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+     OR (estado <> 'DEVUELTA_POR_BANCO'
+         AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL));
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso
@@ -3944,6 +3955,9 @@ DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

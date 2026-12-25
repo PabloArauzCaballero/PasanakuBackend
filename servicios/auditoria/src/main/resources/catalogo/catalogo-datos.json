@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 20,
    "tablasDeNegocio": 15,
-   "columnas": 211,
+   "columnas": 214,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -29883,7 +29883,8 @@
     "uq_orden_desembolso_clave",
     "ck_orden_desembolso_monto",
     "ck_orden_desembolso_acreditada",
-    "uq_orden_desembolso_viva_por_entrega",
+    "uq_orden_desembolso_viva_de_entrega",
+    "ck_orden_desembolso_devuelta",
     "ck_orden_desembolso_anulada"
    ],
    "columnas": [
@@ -30053,6 +30054,37 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(80), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de devuelta en orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devolucion_ref",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa devolucion ref en el modelo de orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "motivo_devolucion",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo devolucion en el modelo de orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -30101,7 +30133,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_por_entrega, ck_orden_desembolso_anulada.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_de_entrega, ck_orden_desembolso_devuelta, ck_orden_desembolso_anulada.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.consumo;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.DesembolsoAcreditado;
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.DesembolsoDevuelto;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.GrupoIniciado;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.SorteoRevelado;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -9,6 +10,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +23,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * H1.S4 / D-16 · el borde con Kafka de {@link AvisosConsultados}: {@code grupos.grupo_iniciado},
- * {@code grupos.sorteo_revelado} y {@code entregas.desembolso_acreditado}. Lee SOLO los campos que usa del evento tal
+ * {@code grupos.sorteo_revelado}, {@code entregas.desembolso_acreditado} y {@code entregas.desembolso_devuelto}. Lee SOLO los campos que usa del evento tal
  * como lo emite el productor hoy (sin pedirle campos nuevos: decisión de la orquestadora) y deja el resto a la consulta
  * al dueño. Mal formado ⇒ {@link IllegalArgumentException} (cola muerta sin reintento, B-13).
  *
@@ -66,6 +68,15 @@ public class ConsumidorDeHechosConsultadosKafka {
         BITACORA.info("desembolso acreditado {} (entrega {}) -> {}", hecho.eventoId(), hecho.entregaId(), resultado);
     }
 
+    @KafkaListener(
+            topics = "aportaya.entregas.desembolso_devuelto",
+            groupId = "${spring.application.name}-avisos-devolucion")
+    public void alDevolverDesembolso(ConsumerRecord<String, String> registro) {
+        DesembolsoDevuelto hecho = leerDevolucion(registro);
+        var resultado = avisos.alDevolverDesembolso(hecho, ConsumidorDeAvisosDelCicloKafka.contexto(registro));
+        BITACORA.info("desembolso devuelto {} (entrega {}) -> {}", hecho.eventoId(), hecho.entregaId(), resultado);
+    }
+
     static GrupoIniciado leerGrupoIniciado(ConsumerRecord<String, String> registro) {
         JsonNode cuerpo = cuerpo(registro);
         JsonNode cupos = cuerpo.get("cupos");
@@ -87,16 +98,32 @@ public class ConsumidorDeHechosConsultadosKafka {
 
     static DesembolsoAcreditado leerDesembolso(ConsumerRecord<String, String> registro) {
         JsonNode cuerpo = cuerpo(registro);
+        return new DesembolsoAcreditado(
+                eventoId(registro),
+                uuid(cuerpo, "entregaId"),
+                UUID.nameUUIDFromBytes(texto(cuerpo, "referenciaProveedor").getBytes(StandardCharsets.UTF_8)),
+                monto(cuerpo),
+                Moneda.valueOf(texto(cuerpo, "moneda")).name());
+    }
+
+    static DesembolsoDevuelto leerDevolucion(ConsumerRecord<String, String> registro) {
+        JsonNode cuerpo = cuerpo(registro);
+        return new DesembolsoDevuelto(
+                eventoId(registro),
+                uuid(cuerpo, "entregaId"),
+                uuid(cuerpo, "ordenId"),
+                monto(cuerpo),
+                Moneda.valueOf(texto(cuerpo, "moneda")).name(),
+                texto(cuerpo, "motivo"));
+    }
+
+    private static BigDecimal monto(JsonNode cuerpo) {
         try {
             BigDecimal monto = new BigDecimal(texto(cuerpo, "monto"));
             if (monto.signum() < 0 || monto.scale() > 2) {
                 throw new IllegalArgumentException("El importe del desembolso no es un monto valido");
             }
-            return new DesembolsoAcreditado(
-                    eventoId(registro),
-                    uuid(cuerpo, "entregaId"),
-                    monto,
-                    Moneda.valueOf(texto(cuerpo, "moneda")).name());
+            return monto;
         } catch (ArithmeticException ilegible) {
             throw new IllegalArgumentException("El importe del desembolso no se puede leer", ilegible);
         }

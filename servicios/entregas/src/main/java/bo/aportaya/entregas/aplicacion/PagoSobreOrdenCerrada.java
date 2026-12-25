@@ -54,6 +54,43 @@ final class PagoSobreOrdenCerrada {
     }
 
     /**
+     * El proveedor informa el pago de una orden que el banco YA devolvio. Si es la primera noticia de ese pago, es la confirmacion
+     * que venia atras de la devolucion: se anota y nada se mueve. Si trae otra referencia u otro importe, puede ser un segundo
+     * pago: incidencia CRITICA, y mientras siga abierta no se emite otra orden (R10-43).
+     */
+    SalidaIntento sobreDevuelta(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        var nada = new SalidaIntento(null, orden.estado(), 0, null, false);
+        String referencia = entrada.referenciaProveedor();
+        if (!entrada.exitoso() || referencia == null) {
+            return nada;
+        }
+        var conocida = retenciones.pagoInformado(dsl, orden.id());
+        boolean otroImporte =
+                entrada.montoAcreditado() != null && !entrada.montoAcreditado().equals(orden.monto());
+        retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
+        if (!otroImporte && (conocida.isEmpty() || conocida.get().equals(referencia))) {
+            return nada;
+        }
+        if (!retenciones.hayIncidenciaDeReferencia(
+                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+            retenciones.abrirIncidencia(
+                    dsl,
+                    orden.entregaId(),
+                    orden.id(),
+                    referencia,
+                    RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
+                    "CRITICA",
+                    "El proveedor informo otro pago de la orden de desembolso " + orden.id()
+                            + ", que el banco ya habia devuelto: posible doble pago. Conciliar con el proveedor antes de"
+                            + " pagar de nuevo.",
+                    slaHoras,
+                    ahora);
+            BITACORA.warn("CU-28 · otro pago sobre orden devuelta: orden={}", orden.id());
+        }
+        return nada;
+    }
+
+    /**
      * H19 (barrido) · el proveedor informa que pago una orden RECHAZADA (le habia contestado un fallo definitivo). Antes
      * se ignoraba en silencio: la entrega ya se habia liberado y la noticia de esa plata se perdia. No se acredita (puede
      * haber otra orden para la misma entrega): queda la referencia anotada y una incidencia CRITICA de posible doble pago,

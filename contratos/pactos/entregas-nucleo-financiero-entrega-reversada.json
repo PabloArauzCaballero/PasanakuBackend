@@ -1,0 +1,55 @@
+{
+  "productor": "entregas",
+  "consumidor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "El banco devolvio la plata de una entrega ya asentada: el mayor escribe el contra-asiento. El sufijo «_reversada» es el que ConsumoDeAsientos reconoce; las partidas son el inverso exacto de las que viajaron en entregas.desembolso_acreditado, con el mismo origen (ENTREGA, id de la entrega).",
+  "topico": "aportaya.entregas.entrega_reversada",
+  "tipo": "entregas.entrega_reversada",
+  "agregado": "orden_desembolso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "claveIdempotencia": "«devolucion:<orden>»: una orden se devuelve una sola vez",
+    "ordenId": "uuid de la orden de desembolso que volvio",
+    "entregaId": "uuid de la entrega",
+    "grupoId": "uuid del grupo",
+    "asiento": "el asiento inverso: origenTipo, origenId y partidas (cuenta logica, debe, haber, moneda)"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "asiento"
+  ],
+  "ejemplo": {
+    "claveIdempotencia": "devolucion:e2000000-0000-4000-8000-000000000005",
+    "ordenId": "e2000000-0000-4000-8000-000000000005",
+    "entregaId": "e2000000-0000-4000-8000-000000000001",
+    "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "asiento": {
+      "origenTipo": "ENTREGA",
+      "origenId": "e2000000-0000-4000-8000-000000000001",
+      "partidas": [
+        {
+          "cuenta": "POZO_GRUPO",
+          "debe": "0.00",
+          "haber": "1500.00",
+          "moneda": "BOB"
+        },
+        {
+          "cuenta": "DESEMBOLSO_CONFIRMADO",
+          "debe": "1500.00",
+          "haber": "0.00",
+          "moneda": "BOB"
+        }
+      ]
+    }
+  },
+  "garantias": [
+    "entregas publica el aviso en la misma transaccion que marca la orden DEVUELTA_POR_BANCO (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "si llega antes que el asiento que reversa, el mayor lo reintenta (AP-CU24-06)",
+    "despues puede llegar otro desembolso_acreditado con el mismo origen: es el pago nuevo y se asienta"
+  ]
+}

@@ -96,6 +96,12 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   vuelve a `RETENIDA` con incidencia CRITICA (AP-CU28-21). La base no deja pasar a `CANCELADA` una orden con intento
   abierto sin esa referencia.
 
+- **El banco devuelve la plata (`R-DES-10`).** Llega por el mismo aviso firmado, con tipo `DEVOLUCION`. La orden queda
+  `DEVUELTA_POR_BANCO`, que es final; la entrega vuelve a `AUTORIZADA` y una persona emite otra orden, a otra cuenta si el motivo es de la cuenta (`AP-CU28-25`). Salen el
+  contra-asiento (`entregas.entrega_reversada`), el aviso para el turno (`entregas.turno_devuelto`) y el de la persona (`entregas.desembolso_devuelto`).
+  Si llega antes que la confirmación, nunca se dio por entregada: sale solo el aviso de la persona. Una devolución repetida no hace nada. Una parcial, con otra referencia o sobre una orden
+  anulada o rechazada no mueve nada: abre una incidencia CRITICA.
+
 ## Postcondiciones
 
 - Por cada entrega autorizada existe exactamente una orden, con su historia de
@@ -147,6 +153,7 @@ export const ErroresCU28 = {
   PAGO_SIN_CONCILIAR: 'AP-CU28-22',
   PERIODO_NO_RECAUDADO:   'AP-CU28-23',
   RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
+  CUENTA_DEVUELTA_POR_EL_BANCO: 'AP-CU28-25',
 } as const
 ```
 
@@ -176,6 +183,7 @@ export const ErroresCU28 = {
 | `PAGO_SIN_CONCILIAR` | 409: una orden anterior CANCELADA o RECHAZADA tiene un pago informado sin conciliar (R10-43) |
 | `PERIODO_NO_RECAUDADO` | `aportes` informa HOY un faltante del período mayor que el pendiente del fondeo (una reversa, un reembolso o una compensación devolvió cuotas a pendiente después del fondeo): no sale la plata (R20-01) |
 | `RECAUDO_NO_CONFIRMADO` | `aportes` no respondió, o respondió el recaudo de otro período: denegar por omisión; reintentar con la misma clave |
+| `CUENTA_DEVUELTA_POR_EL_BANCO` | El banco ya devolvió esta entrega porque esa cuenta no la puede recibir (cerrada, inexistente, de otro titular, de otra moneda o inactiva): hace falta otra cuenta del beneficiario |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -439,6 +447,34 @@ Entonces se rechaza sin efecto
 Dado un aviso firmado con monto o moneda distintos de los de la orden
 Cuando el receptor lo recibe
 Entonces no se acredita lo que vino y la orden no queda ACREDITADA
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve la plata
+Entonces la orden queda DEVUELTA_POR_BANCO, la entrega vuelve a estar por pagar y sale el contra-asiento exacto
+
+Dada una entrega devuelta porque la cuenta está cerrada
+Cuando se paga de nuevo
+Entonces no se puede a la misma cuenta (AP-CU28-25), sí a otra, y se confirma una segunda vez
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve un importe distinto del pagado
+Entonces no se mueve nada y queda una sola incidencia crítica
+
+Dada una entrega ya confirmada
+Cuando el banco la devuelve por un motivo que no conocemos
+Entonces se guarda como OTRO y se puede pagar de nuevo a la misma cuenta
+
+Dada una orden devuelta por el banco
+Cuando el proveedor informa otro pago de esa orden
+Entonces queda una incidencia crítica y no se emite otra orden hasta conciliarla
+
+Dada una orden con más de un intento sin desenlace conocido
+Cuando el banco devuelve la plata de uno
+Entonces la entrega no se libera y la orden queda RETENIDA para conciliar
+
+Dada una orden que el banco había rechazado
+Cuando llega una devolución de esa orden
+Entonces la orden no cambia y queda una incidencia crítica
 ```
 
 ## Ver también

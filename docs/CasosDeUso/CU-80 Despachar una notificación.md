@@ -304,6 +304,14 @@ Entonces la nueva rige y la anterior queda cerrada
 Dado una versión nueva PENDIENTE
 Cuando otro operador la rechaza con motivo
 Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
+
+Dado un cobro que el banco devolvió porque la cuenta está cerrada
+Cuando notificaciones lo consume
+Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue reservada
+
+Dado un cobro devuelto y vuelto a pagar
+Cuando se acredita el segundo pago
+Entonces el beneficiario también recibe ese aviso
 ```
 
 ## Ver también

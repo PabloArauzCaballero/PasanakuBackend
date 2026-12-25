@@ -1,0 +1,46 @@
+{
+  "productor": "entregas",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "El banco devolvio la plata de una orden: la persona recibe que dato corregir. Sale siempre, tambien si la devolucion llego antes que la confirmacion. El motivo es un codigo de entregas; el texto del banco no viaja.",
+  "topico": "aportaya.entregas.desembolso_devuelto",
+  "tipo": "entregas.desembolso_devuelto",
+  "agregado": "orden_desembolso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "claveIdempotencia": "«devolucion:<orden>»: una orden se devuelve una sola vez",
+    "ordenId": "uuid de la orden de desembolso que volvio",
+    "entregaId": "uuid de la entrega",
+    "grupoId": "uuid del grupo",
+    "monto": "importe exacto en texto, el neto de la entrega",
+    "moneda": "ISO-4217",
+    "motivo": "CUENTA_INEXISTENTE, CUENTA_CERRADA, TITULAR_NO_COINCIDE, MONEDA_INCOMPATIBLE, CUENTA_INACTIVA u OTRO",
+    "devueltoEn": "ISO-8601 con zona"
+  },
+  "consumidorExige": [
+    "entregaId",
+    "ordenId",
+    "monto",
+    "moneda",
+    "motivo"
+  ],
+  "ejemplo": {
+    "claveIdempotencia": "devolucion:e2000000-0000-4000-8000-000000000005",
+    "ordenId": "e2000000-0000-4000-8000-000000000005",
+    "entregaId": "e2000000-0000-4000-8000-000000000001",
+    "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "monto": "1500.00",
+    "moneda": "BOB",
+    "motivo": "CUENTA_CERRADA",
+    "devueltoEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "entregas publica el aviso en la misma transaccion que marca la orden DEVUELTA_POR_BANCO (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "un motivo que notificaciones no conoce se avisa como OTRO"
+  ]
+}

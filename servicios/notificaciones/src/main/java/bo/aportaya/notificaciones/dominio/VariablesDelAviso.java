@@ -77,6 +77,32 @@ public final class VariablesDelAviso {
                 importe(saldo, moneda));
     }
 
+    /** {@code ENTREGA_DEVUELTA_*}: {@code monto, grupo, turno, que_corregir}. */
+    public static Map<String, String> entregaDevuelta(
+            BigDecimal neto, String moneda, String grupo, int turno, String motivo) {
+        return Map.of(
+                "monto",
+                importe(neto, moneda),
+                "grupo",
+                grupo,
+                "turno",
+                Integer.toString(turno),
+                "que_corregir",
+                queCorregir(motivo));
+    }
+
+    /** Lo que la persona puede hacer, segun el motivo que informo entregas. Uno que no conocemos pide revisar los datos. */
+    static String queCorregir(String motivo) {
+        return switch (motivo) {
+            case "CUENTA_INEXISTENTE" -> "El número de cuenta no existe: registrá la cuenta con el número correcto.";
+            case "CUENTA_CERRADA" -> "La cuenta está cerrada: registrá otra cuenta a tu nombre.";
+            case "TITULAR_NO_COINCIDE" -> "El nombre del titular no coincide: registrá una cuenta a tu nombre.";
+            case "MONEDA_INCOMPATIBLE" -> "La cuenta es de otra moneda: registrá una en la moneda del grupo.";
+            case "CUENTA_INACTIVA" -> "La cuenta no puede recibir depósitos: registrá otra cuenta a tu nombre.";
+            default -> "Revisá los datos de tu cuenta de cobro.";
+        };
+    }
+
     /** {@code APORTE_POR_VENCER_*} / {@code APORTE_VENCIDO_*}: {@code monto, grupo, fecha_limite}. */
     public static Map<String, String> recordatorioDeAporte(
             BigDecimal saldoPendiente, String moneda, String grupo, java.time.LocalDate fechaLimite) {

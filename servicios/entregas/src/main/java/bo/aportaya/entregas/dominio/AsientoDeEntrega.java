@@ -88,13 +88,24 @@ public record AsientoDeEntrega(UUID entregaId, Dinero monto, List<Deduccion> ded
 
     /** La forma que viaja en el evento: cadenas decimales, nunca numeros. */
     public Map<String, Object> comoCarga() {
+        return comoCarga(partidas());
+    }
+
+    /** El contra-asiento: las mismas cuentas con el debe y el haber cambiados. El original no se toca (regla 91.1.3). */
+    public Map<String, Object> inverso() {
+        return comoCarga(partidas().stream()
+                .map(p -> new Partida(p.cuenta(), p.haber(), p.debe()))
+                .toList());
+    }
+
+    private Map<String, Object> comoCarga(List<Partida> partidas) {
         return Map.of(
                 "origenTipo",
                 ORIGEN_TIPO,
                 "origenId",
                 entregaId.toString(),
                 "partidas",
-                partidas().stream()
+                partidas.stream()
                         .map(p -> Map.<String, Object>of(
                                 "cuenta",
                                 p.cuenta(),

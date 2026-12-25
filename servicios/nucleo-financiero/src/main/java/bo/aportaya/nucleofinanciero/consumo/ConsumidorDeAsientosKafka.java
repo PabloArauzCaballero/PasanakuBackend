@@ -51,6 +51,8 @@ public class ConsumidorDeAsientosKafka {
             topics = {
                 // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
                 "aportaya.entregas.desembolso_acreditado",
+                // El banco devolvio esa plata: el contra-asiento (sufijo _reversada).
+                "aportaya.entregas.entrega_reversada",
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
                 "aportaya.tarifas.comision_devengada",
                 // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).

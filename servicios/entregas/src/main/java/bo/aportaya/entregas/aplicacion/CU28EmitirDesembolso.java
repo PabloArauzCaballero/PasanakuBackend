@@ -160,6 +160,9 @@ public class CU28EmitirDesembolso {
             if ("RECHAZADA".equals(orden.estado())) {
                 return cerrada.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
             }
+            if (DesembolsoRepositorio.DEVUELTA.equals(orden.estado())) {
+                return cerrada.sobreDevuelta(dsl, orden, entrada, ahora);
+            }
             // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
             if (retencion.montoDistinto(orden, entrada)) {
                 return retencion.pagoDiscrepante(dsl, orden, entrada, ahora);

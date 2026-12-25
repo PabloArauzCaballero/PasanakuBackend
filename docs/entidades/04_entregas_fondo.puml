@@ -518,6 +518,9 @@ entity "orden_desembolso" as ordendes {
   anulada_en : TIMESTAMPTZ <<NULL>>
   motivo_anulacion : VARCHAR(300) <<NULL>>
   cancelacion_proveedor_ref : VARCHAR(80) <<NULL>>
+  devuelta_en : TIMESTAMPTZ <<NULL>>
+  devolucion_ref : VARCHAR(80) <<UQ, NULL>>
+  motivo_devolucion : VARCHAR(40) <<NULL>>
 }
 
 entity "intento_desembolso" as intdes {

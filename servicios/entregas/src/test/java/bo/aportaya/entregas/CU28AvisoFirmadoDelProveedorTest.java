@@ -31,8 +31,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
 
     @BeforeEach
     void armarReceptor() {
-        receptor =
-                new CU28RecibirAvisoDelProveedor(new ProveedorDeDesembolsoSimulado(SECRETO), desembolsoCU, () -> AHORA);
+        receptor = new CU28RecibirAvisoDelProveedor(
+                new ProveedorDeDesembolsoSimulado(SECRETO), desembolsoCU, devolucionCU, () -> AHORA);
     }
 
     /** En produccion el proxy de Spring abre la transaccion de anotarRespuesta; aca la abre la prueba. */

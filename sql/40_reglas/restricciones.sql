@@ -3875,10 +3875,21 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_devuelta;
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+        (estado = 'DEVUELTA_POR_BANCO'
+         AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+     OR (estado <> 'DEVUELTA_POR_BANCO'
+         AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL));
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
@@ -3951,6 +3962,9 @@ DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

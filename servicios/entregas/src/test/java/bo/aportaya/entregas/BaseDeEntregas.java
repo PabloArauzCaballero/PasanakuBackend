@@ -61,6 +61,7 @@ abstract class BaseDeEntregas {
     protected static DoblesDelPozo.Aportes aportesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
+    protected static bo.aportaya.entregas.aplicacion.DevolucionDelBanco devolucionCU;
     protected static ExigenciaDeStepUp stepUpEnConvivencia;
 
     @BeforeAll
@@ -140,6 +141,14 @@ abstract class BaseDeEntregas {
                 };
         aportesDoble = new DoblesDelPozo.Aportes();
         pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo);
+        devolucionCU = new bo.aportaya.entregas.aplicacion.DevolucionDelBanco(
+                datos,
+                new DesembolsoRepositorio(),
+                entregas,
+                new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
+                outbox,
+                Reloj.delSistema(),
+                Duration.ofHours(24));
         desembolsoCU = new CU28EmitirDesembolso(
                 datos,
                 new DesembolsoRepositorio(),

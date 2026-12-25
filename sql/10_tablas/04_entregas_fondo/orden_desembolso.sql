@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS entregas.orden_desembolso (
   anulada_en                         TIMESTAMPTZ,
   motivo_anulacion                   VARCHAR(300),
   cancelacion_proveedor_ref          VARCHAR(80),
+  devuelta_en                        TIMESTAMPTZ,
+  devolucion_ref                     VARCHAR(80),
+  motivo_devolucion                  VARCHAR(40),
   CONSTRAINT pk_orden_desembolso PRIMARY KEY (id),
   CONSTRAINT ck_orden_desembolso_estado CHECK (estado IN ('ACREDITADA', 'ANULACION_PENDIENTE', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'))
 );
