@@ -205,6 +205,8 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_HABILITADOS": "false",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
+    # Hasta que el portal pida el codigo con `ligadura`; con eso en dev, a true.
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "false",
     # nucleo-financiero · desarrollo: «simular desembolso» encendido (perfil local). El QR de negocio de prueba necesita un socio
     # ACTIVO: el de 61_dev/28-socios-demo.sql.
     "RETIRO_DESEMBOLSO_MODO": "prueba",
@@ -606,6 +608,9 @@ DE_ENTORNO = {
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
+    # CONVIVENCIA TRANSITORIA (condicion 108): el portal todavia pide el codigo del retiro sin importe ni destino. Con el portal
+    # nuevo se pone en true. En produccion hay que ponerlo en true: con false no arranca (GuardiaDeSimulaciones).
+    "SOCIOS_RETIRO_EXIGIR_LIGADO": "${SOCIOS_RETIRO_EXIGIR_LIGADO:-false}",
     # nucleo-financiero · simulaciones de dinero (E1): APAGADAS por omision, este archivo lo comparten TEST y produccion. TEST
     # las enciende en Coolify con RETIRO_DESEMBOLSO_MODO=prueba y el id de un socio ACTIVO en QR_NEGOCIO_DE_PRUEBA_SOCIO.
     # Fuera de los perfiles local/test, con cualquiera de las dos el servicio no arranca (GuardiaDeSimulaciones).
