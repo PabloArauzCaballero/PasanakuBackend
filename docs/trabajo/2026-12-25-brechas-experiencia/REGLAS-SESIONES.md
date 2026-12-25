@@ -333,6 +333,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 185 | TEST | Interruptores propios en el servidor para disolución y reemplazo, y para traspaso de cupo, apagados por defecto | E12 |
 | 186 | PRODUCCIÓN | Versión mínima de la app y aviso claro de actualizar | E2 |
 | 187 | PRODUCCIÓN | Traspaso de cupo completo antes de prenderse: aceptación, votación, controles y titular confirmado al pagar | E12, E4 |
+| 188 | PRODUCCIÓN | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
