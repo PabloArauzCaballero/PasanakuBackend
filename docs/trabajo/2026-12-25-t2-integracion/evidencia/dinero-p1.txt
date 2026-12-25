@@ -1,0 +1,58 @@
+Dinero P1 · seis operaciones de T2 · 2026-12-25
+
+Arbol A (cargar, transferir, QR): origin/dev e8fe6912c + #1007 (6243b993f), que ya contiene #993 y #1053; se unen sin conflictos; humo 159 OK, 0 FALLA.
+Arbol B (retirar, pagar a negocio): todas las ramas de la tanda sobre dev; humo 174 OK, 0 FALLA.
+Stack desde cero, 17 servicios reales, asientos encendidos, comision sintetica 2 %, saldo maximo 3000.00. Datos sinteticos.
+Guion: recorrido/dinero_p1.py. Precondicion por SQL: x1 y x2 en el grupo de demostracion, con alias.
+
+== CARGAR
+[cargar-feliz] PASA (1s) pedir no acredita (250.00); pagada 250.00 -> 500.00, y es lo que dice la respuesta · CUADRA: billeteras = movimientos, 3 transacciones con un asiento cada una
+
+[cargar-peor] PASA (147s) muere al pedir: ve 502 AP-BOR-01, reintento 201 PENDIENTE, ordenes +1; muere al acreditar: ve 502 AP-BOR-01, saldo 0.00 -> 0.00; el aviso se repite: 200, y otro con clave distinta 200: saldo 100.00 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+
+[cargar-limite] PASA (2s) 0.00: 422 AP-CU10-08 · 1000.01 (tope 1000): 422 AP-CU40-02 · 0.01: acreditado · seis avisos a la vez de una orden de 10: ['200', '200', '200', '200', '200', '200'] saldo +10.00 · cuatro pedidos a la vez de lo ultimo que entra (989.99): ['422 AP-CU10-02', '422 AP-CU10-02', '201 PENDIENTE', '422 AP-CU10-02'] · saldo 3000.00 · lleno, pedir 0.01: 422 AP-CU10-02 · CUADRA: billeteras = movimientos, 7 transacciones con un asiento cada una
+
+== TRANSFERIR
+[transferir-feliz] PASA (26s) sin confirmar 422 AP-CU12-15; origen 300.00 -> 179.50; destino 0.00 -> 120.50 · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una, 2 entre personas sin asiento (misma cuenta 2.1.01)
+
+[transferir-peor] PASA (113s) nucleo muere a mitad: ve 502 AP-BOR-01, saldos (200.00, 3005.00) -> (200.00, 3005.00); reintento 201, otra vez 201: (160.00, 3045.00); la base se cuelga 8 s: ve 422 AP-CU12-02, reintento 201: (145.00, 3060.00) · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una, 2 entre personas sin asiento (misma cuenta 2.1.01)
+
+[transferir-limite] PASA (210s) seis toques: ['201'] · misma clave con otro importe: 422 AP-CU12-06 · un centavo de mas (169.51): 422 AP-CU12-01 · dos a la vez por TODO el saldo (169.50): ['422 AP-CU12-01', '201'] 169.50 -> 0.00, 130.50 -> 300.00 · cruzadas a la vez: ['201', '201'] · 0.01: 201 baja 0.01 · a si misma: 200 · a quien quedaria sobre el saldo maximo (2995.00 + 10): 201, saldos 39.99 y 3005.00 · CUADRA: billeteras = movimientos, 7 transacciones con un asiento cada una, 7 entre personas sin asiento (misma cuenta 2.1.01)
+
+== PAGAR QR
+[qr-feliz] PASA (56s) QR de una persona: 300.00 -> 266.70, cobra 323.70 -> 357.00; QR de un negocio: 266.70 -> 245.70 · CUADRA: billeteras = movimientos, 3 transacciones con un asiento cada una, 3 en
+
+[qr-peor] PASA (58s) nucleo muere a mitad: ve 502 AP-BOR-01, saldo 200.00 -> 200.00; reintento 201, otra vez 201: 175.00; publicidad apagada: ve 422 AP-CU12-12, saldo 175.00; al volver, el mismo pedido 201: 158.00 · CUADRA: billeteras = movimientos, 3 transacciones con un asiento cada una
+
+[qr-limite] PASA (150s) dos personas pagan el mismo QR a la vez: ['422 AP-CU12-09', '201'] cobrado 30.00 · leer el QR ya usado: 422 AP-CU12-09 · QR alterado: 422 AP-CU12-07 · otro importe que el de
+
+== KAFKA APAGADO
+[kafka] PASA (22s) con Kafka apagado: ['201', '201', '201 PENDIENTE', '200'], 0 sin asiento; 0 s despues de volver quedan 0 · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una, 1 entre personas sin asiento (misma cuenta 2.1.01)","is_error":false}]},"uuid":"05f2fa50-07c1-4c8e-b0eb-4265889b0fdb","timestamp":"2026-12-25T09:12:13.327Z","toolUseResult":{"stdout":"0.01
+
+== A SI MISMA
+[a-si-misma] PASA (55s) transferirse: 201, 138.00 -> 138.00; pagar su propio QR: 422 AP-CU12-02, 138.00 -> 138.00 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una, 1 entre personas sin asiento (misma cuenta 2.1.01)
+
+== RETIRAR
+[retirar-feliz] PASA (81s) costo 2.00; saldo (disponible, apartado) ('600.00', '0.00') -> pedido ('500.00', '100.00') -> pagado ('500.00', '0.00'); otro que el banco rechaza: ('500.00', '0.00') · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+
+[retirar-peor] PASA (69s) muere al pedir: ve 502 AP-BOR-01, saldo ('500.00', '0.00') -> ('500.00', '0.00'); mismo pedido 201 AUTORIZADA; otra vez 201 AUTORIZADA; ordenes +1; ('440.00', '60.00'); muere al avisar el banco: ve 502 AP-BOR-01, el aviso repetido 200 PAGADA y 200 PAGADA: ('440.00', '0.00') · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una","is_error":false}]},"uuid":"9ab59214-5f30-4fdc-918a-9337728b8880","timestamp":"2026-12-25T09:43:39.432Z","toolUseResult":{"stdout":"SELECT 1
+
+[retirar-limite] PASA (173s) un centavo de mas (300.01): 422 AP-CU11-01 · 1000.01 (tope 1000): 422 AP-CU11-01 · el codigo de 10.00 usado para 11.00: 422 AP-CU11-07 · seis toques: ['201 AUTORIZADA'] ordenes +1 · dos a la vez por todo (290.00): ['422 AP-CU11-01', '201 AUTORIZADA'] queda ('0.00', '300.00') · cuarto del dia (tope 3): 201 AUTORIZADA · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una
+
+== PAGAR A NEGOCIO
+[compra-feliz] PASA (60s) compra de 80: ('400.00', '160.00') -> apartado ('320.00', '240.00'); codigo equivocado 400 AP-VAL-01; entregada: ('320.00', '160.00'), el negocio +78.40, comision 1.60 · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una
+
+[compra-limite] PASA (149s) otro precio que el publicado: 422 AP-CU139-01 · dos compras a la vez con saldo para una (80.00): ['422 AP-CU139-04', '201 RETENIDA'] ('80.00', '160.00') -> ('0.00', '240.00') · sin saldo: 422 AP-CU139-04 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+
+Pagar a negocio, peor: recorridos r5 a r8 (publicidad y nucleo muertos a mitad, respuesta perdida, nucleo caido al entregar), en recorridos-vuelta-6.txt.
+
+Mayor al terminar el arbol A: 2.1.01 = 17168.71 = suma de billeteras de personas; debe 28002.21 = haber 28002.21.
+
+Segunda corrida de los peores en el arbol A (para repetir): cargar-peor y kafka PASAN; transferir-peor y qr-peor FALLAN con 503 AP-BOR-02 al
+leer el saldo y el QR despues de colgar la base. Es el borde, no el dinero: Kong saca del balanceo al servicio entero tras tres 503 (E10, #995,
+que no esta en ese arbol). En esa corrida las billeteras y los asientos tambien cuadraron. Queda por repetir sobre el arbol B.
+Primera corrida de retirar-feliz y compra-feliz en el arbol B: TimeoutError del guion, con la maquina ocupada compilando las webs; repetidas solas, PASAN.
+[cargar-peor] PASA (100s) muere al pedir: ve 502 AP-BOR-01, reintento 201 PENDIENTE, ordenes +1; muere al acreditar: ve 502 AP-BOR-01, saldo 100.00 -> 100.00; el aviso se repite: 200, y otro con clave distinta 200: saldo 200.00 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[transferir-peor] FALLA (60s) saldo: HTTP 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "7437e0a5-2b74-43cf-be08-0e5eb7935087"} (X-Request-Id 7437e0a5-2b74-43cf-be08-0e5eb7935087)
+[qr-peor] FALLA (1s) leer QR: HTTP 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "7b28b944-45e5-4d0c-9177-23c5d174828c"} (X-Request-Id 7b28b944-45e5-4d0c-9177-23c5d174828c)
+[kafka] PASA (28s) con Kafka apagado: ['201', '503 AP-BOR-02', '201 PENDIENTE', '200'], 0 sin asiento; 0 s despues de volver quedan 0 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una, 1 entre personas sin asiento (misma cuenta 2.1.01)

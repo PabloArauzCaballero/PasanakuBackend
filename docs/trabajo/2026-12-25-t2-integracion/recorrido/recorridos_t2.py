@@ -128,11 +128,20 @@ def enfriamiento_sintetico():
     p = ok(http("POST", "/tarifas/parametros/ENFRIAMIENTO_DE_CUENTA_DESTINO/versiones", op("admin1"), {"valor": "0.00001", "vigenteDesde": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"), "procedencia": {"fuente": "SINTETICO: ensayo local de T2", "referencia": "recorridos_t2.py", "fecha": dt.date.today().isoformat()}}, idem=True), "proponer enfriamiento")
     ok(http("POST", f"/tarifas/parametros/versiones/{p.get('versionId') or p.get('id')}/aprobacion", op("admin2"), idem=True), "aprobar enfriamiento")
 
+def guardar_cuenta(n, cu):
+    """entregas 6.0.0: decir donde cobro pide mi segundo factor, atado a esa cuenta. Antes de 6.0.0 no hay /confirmacion (404)."""
+    t = tok(n); p = http("POST", "/cuentas-bancarias/confirmacion", t, cu)
+    if p.estado == 200 and p["hayQueConfirmar"]:
+        sin = http("POST", "/cuentas-bancarias", t, cu, idem=True)
+        if sin.get("codigo") != "AP-CU18-17": raise Corte(f"guardar la cuenta sin confirmar: {sin.estado} {sin.get('codigo')}")
+        d = ok(http("POST", "/sesiones/desafios", t, {"proposito": p["proposito"], "ligadura": p["ligadura"]}, idem=True), "desafio de la cuenta")
+        cu = {**cu, "evidenciaMfa": ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", t, {"factor": {"tipo": "TOTP", "valor": paso_libre(persona(n)["sem"])}}), "verificar desafio")["evidencia"]}
+    return ok(http("POST", "/cuentas-bancarias", t, cu, idem=True), "guardar cuenta de retiro")
 def cc_():
     ana = persona("ana")
     if float(saldo("ana")[0]) < 120: recargar("ana", "300.00")
     if "destino" not in ana:
-        r = ok(http("POST", "/cuentas-bancarias", tok("ana"), {"tipoCuenta": "AHORRO", "entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + secrets.randbelow(10**8)), "titularNombre": ana["nombre"], "titularDocumento": ana["doc"], "moneda": "BOB"}, idem=True), "guardar cuenta de retiro")
+        cu = {"tipoCuenta": "AHORRO", "entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + secrets.randbelow(10**8)), "titularNombre": ana["nombre"], "titularDocumento": ana["doc"], "moneda": "BOB"}; r = guardar_cuenta("ana", cu)
         ana["destino"] = r["cuentaId"]; guardar()
     if "destino_ok" not in ana:
         enfriamiento_sintetico()
@@ -615,6 +624,16 @@ def rn():
     d = " · ".join(q)
     if filas() - f0 != 1 or y.estado not in (200, 201): raise Corte(d)
     return d
+def rp():
+    """Repetir un retiro cuya orden ya avanzo: EN_PROCESO, y despues PAGADA. Misma orden, sin tocar el saldo."""
+    ana = persona("ana"); k = str(uuid.uuid4()); q = http("POST", "/billetera/cotizaciones", tok("ana"), {"operacion": "RETIRO", "cuentaBilleteraId": ana["cta"], "monto": bob("20.00")}, idem=k)
+    cu = {"cuentaBilleteraId": ana["cta"], "monto": bob("20.00"), "instrumentoDestinoId": ana["destino"], "evidenciaMfa": evidencia("ana", ana["destino"], "20.00", k)}
+    if q.get("cotizacionId"): cu["cotizacionId"] = q["cotizacionId"]
+    o = ok(http("POST", "/billetera/retiros", tok("ana"), cu, idem=k), "retirar"); a = saldo("ana"); est = c.esperar(f"SELECT estado FROM nucleo_financiero.orden_retiro WHERE id='{o['ordenRetiroId']}'", lambda v: v == "EN_PROCESO", 70)
+    r = http("POST", "/billetera/retiros", tok("ana"), cu, idem=k); b = saldo("ana"); p = http("POST", f"/pagos-de-prueba/retiros/{o['ordenRetiroId']}/desembolso", tok("ana"), {"resultado": "PAGADO"}, idem=True); e = http("POST", "/billetera/retiros", tok("ana"), cu, idem=k)
+    d = f"costo {q.get('costoTotal')}; orden {est}: repetir {r.estado} {r.get('codigo') or r.get('estado')} misma={r.get('ordenRetiroId') == o['ordenRetiroId']}, saldo {a} -> {b}; desembolso {p.estado}; repetir despues {e.estado} {e.get('codigo') or e.get('estado')}"
+    if r.estado != 201 or e.estado != 201 or a != b: raise Corte(d)
+    return d
 def rn2():
     """Retiro del negocio: repetir identico tras el exito (respuesta perdida), seis toques a la vez, y el codigo pedido para un monto usado con otro."""
     s = E["socio"]["id"]; td = tok("dueno"); R = f"/billeteras-de-socio/{s}/retiros"; q = []; filas = lambda: int(c.uno(f"SELECT count(*) FROM nucleo_financiero.orden_retiro o JOIN nucleo_financiero.cuenta_billetera b ON b.id=o.cuenta_billetera_id WHERE b.socio_comercial_id='{s}'"))
@@ -627,7 +646,7 @@ def rn2():
         ev = ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", td, {"factor": {"tipo": "TOTP", "valor": paso_libre(persona("dueno")["sem"])}}), "verificar")["evidencia"]; z = http("POST", R, td, {"monto": bob("7.00"), "evidenciaMfa": ev}, idem=True); q.append(f"codigo atado a 1.00 usado para 7.00: {z.estado} {z.get('codigo') or z.get('estado')}")
     q.append(f"disponible {b}"); return " · ".join(q)
 
-F = {"rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

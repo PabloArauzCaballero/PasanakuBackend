@@ -1,0 +1,7 @@
+#!/bin/bash
+# shim SOLO para el healthcheck del compose: `wget -q -O /dev/null http://host:puerto/ruta`
+url="${*: -1}"; resto="${url#http://}"; hp="${resto%%/*}"; ruta="/${resto#*/}"
+host="${hp%%:*}"; puerto="${hp##*:}"; [ "$puerto" = "$hp" ] && puerto=80
+exec 3<>"/dev/tcp/$host/$puerto" || exit 1
+printf 'GET %s HTTP/1.0\r\nHost: %s\r\n\r\n' "$ruta" "$host" >&3
+read -r _ codigo _ <&3; [ "$codigo" = 200 ]

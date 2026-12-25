@@ -1,0 +1,2 @@
+import java.util.*;import java.nio.file.*;import org.apache.kafka.clients.admin.*;
+public class Topicos{public static void main(String[] a)throws Exception{try(var c=Admin.create(Map.of("bootstrap.servers","kafka:9092"))){var y=c.listTopics().names().get();var n=Files.readAllLines(Path.of("/t/lista")).stream().filter(x->!x.isBlank()&&!y.contains(x)).map(x->new NewTopic(x,1,(short)1)).toList();c.createTopics(n).all().get();System.out.println("creados "+n.size()+" total "+c.listTopics().names().get().size());}}}

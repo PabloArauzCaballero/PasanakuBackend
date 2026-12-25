@@ -1,0 +1,18 @@
+FROM eclipse-temurin:21-jdk AS capas
+COPY app.jar /app.jar
+RUN mkdir -p /capas /nativo /tmp/n && cd /capas && java -Djarmode=tools -jar /app.jar extract --layers --launcher --destination /capas \
+ && cd /tmp/n && for j in /capas/dependencies/BOOT-INF/lib/jna-[0-9]*.jar; do [ -f "$j" ] && jar xf "$j" com/sun/jna/linux-x86-64/libjnidispatch.so && cp com/sun/jna/linux-x86-64/libjnidispatch.so /nativo/; done \
+ ; for j in /capas/dependencies/BOOT-INF/lib/argon2-jvm-[0-9]*.jar; do [ -f "$j" ] && jar xf "$j" linux-x86-64/libargon2.so && cp linux-x86-64/libargon2.so /nativo/; done; true
+FROM eclipse-temurin:21-jre
+RUN groupadd --system app && useradd --system --gid app app
+COPY --chmod=755 wget /usr/local/bin/wget
+WORKDIR /app
+COPY --from=capas --chown=app:app /capas/dependencies/ ./
+COPY --from=capas --chown=app:app /capas/spring-boot-loader/ ./
+COPY --from=capas --chown=app:app /capas/snapshot-dependencies/ ./
+COPY --from=capas --chown=app:app /capas/application/ ./
+COPY --from=capas /nativo/ /app/nativo/
+USER app
+EXPOSE 8080
+ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k -XX:MaxMetaspaceSize=200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-Djna.boot.library.path=/app/nativo","-Djna.library.path=/app/nativo","-Djna.nounpack=true","org.springframework.boot.loader.launch.JarLauncher"]

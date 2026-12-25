@@ -1,0 +1,49 @@
+Recorridos de la vuelta 6 · todas las ramas de la tanda unidas · salidas literales
+
+== primera union (dev f280b4499 + 50 ramas)
+[r1] ANDA (160s) caido: comprar 503 AP-CU139-09, entregar 503 AP-CU139-09; al volver: misma clave 201 RETENIDA, entrega PAGADA; bajo 160.0 por 2 compra(s)
+[r2] ANDA (23s) stock 4/20 -> compra 5/20 -> cancelada 4/20 -> duplicado 4/20; saldo ('964.50', '240.00') -> ('1044.50', '160.00') -> ('1044.50', '160.00'); fin del topico ['aportaya.nucleo_financiero.retencion_liberada:0:2']
+[r3] ANDA (10s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 201] -> 1 cobro
+[r4] ANDA (30s) token vencido 401; sesion cerrada 401; saldo intacto
+[r5] ANDA (106s) publicidad muere: primero 502 AP-BOR-01 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 5/20 -> 6/20
+[r6] ANDA (28s) nucleo muere: primero 503 AP-CU139-09 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 0, 'vigentes': 0}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 6/20 -> 7/20
+[r7] ANDA (13s) respuesta perdida: primero 503 AP-CU139-09 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 7/20 -> 8/20
+[r8] ANDA (78s) cotizaciones antes de morir 1; primero 503 AP-CU139-09, compra ENTREGA_CONFIRMADA; al volver PAGADA en 1 s; transacciones 1; negocio 160.0 -> 240.0; n.º 34 debe 80.00 = haber 80.00
+[r9] ANDA (381s) original 201, con otra evidencia 201 misma=True; saldo ('634.50', '480.00') -> ('554.50', '560.00'); vencida (duraba 300 s) 422 AP-CU13-13, saldo ('554.50', '560.00'), {'compras': 1, 'estado': 'RECHAZADA', 'retenciones': 0, 'vigentes': 0}
+asientos descuadrados: [['0']]
+gateway: ['publicidad: ultimo 503 a los 50 s de estar sano', 'nucleo-financiero: ultimo 503 a los 2 s de estar sano', 'nucleo-financiero: ultimo 503 a los 42 s de estar sano']
+== r10 en adelante (la FALLA de r10 es del guion: esperaba 2 % de comision y la base no la tenia; repetida con comision, ANDA)
+[rn] FALLA (17s) retiro del negocio: HTTP 422 {"codigo": "AP-CU11-03", "mensaje": "Esa cuenta se agrego hace poco: se habilita el 2026-12-28.", "detalle": {}, "trazaId": "7ddf9b0d-ef95-4690-b701-98c77676992b"} (X-Request-Id 7ddf9b0d-ef95-4690-b701-98c77676992b)
+[r10] FALLA (37s) misma persona 422 AP-CU14-02; otra 201 None; otra vez 422 AP-CU14-05; ana 474.50 -> 554.50; negocio 320.00 -> 240.00; original [['USUARIO', 'DEBITO', '80.00'], ['SOCIO_COMERCIAL', 'CREDITO', '80.00']] mayor [['2.1.01', '80.00', '0.00'], ['2.3.02', '80.00', '0.00'], ['2.1.01', '0.00', '80.00'], ['2.3.02', '0.00', '80.00']]; reverso [['USUARIO', 'CREDITO', '80.00'], ['SOCIO_COMERCIAL', 'DEBITO', '80.00']] mayor []; compra queda PAGADA
+[r11] ANDA (44s) saldo 0.00 · recargo y reverso: saldo 0.00, movimientos +2 · reverso y recargo: saldo 0.00, movimientos +2 · reverso y recargo, todo dos veces: saldo 0.00, movimientos +2
+[r13] ANDA (75s) al morir 502 AP-BOR-01; reintento 409 AP-CU00-02; compra LIBERADA a los 71 s; saldo ('554.50', '560.00') -> ('554.50', '560.00'); stock 11/20 -> 11/20
+asientos descuadrados: [['0']]
+[r10] ANDA (23s) misma persona 422 AP-CU14-02; otra 201 None; otra vez 422 AP-CU14-05; ana 474.50 -> 554.50; negocio 272.40 -> 194.00; original [['USUARIO', 'DEBITO', '80.00'], ['SOCIO_COMERCIAL', 'CREDITO', '78.40'], ['PLATAFORMA_INGRESOS', 'CREDITO', '1.60']] mayor [['2.1.01', '80.00', '0.00'], ['2.3.02', '78.40', '0.00'], ['4.1.01', '1.60', '0.00'], ['2.1.01', '0.00', '80.00'], ['2.3.02', '0.00', '78.40'], ['4.1.01', '0.00', '1.60']]; reverso [['USUARIO', 'CREDITO', '80.00'], ['SOCIO_COMERCIAL', 'DEBITO', '78.40'], ['PLATAFORMA_INGRESOS', 'DEBITO', '1.60']] mayor []; compra queda PAGADA
+[mt] ANDA (75s) cotizar un retiro / tarifas: TRABADA · al morir 200 None (esperando el candado: 0, filas 0); reintento 200 ; otra vez 200 ; saldo ('554.50', '560.00') -> ('554.50', '560.00'); con clave nueva 200 
+[mte] FALLA (313s) entrega primero 503 AP-CU139-09; 241 s despues de volver tarifas: ENTREGA_CONFIRMADA, intentos [['3', '']]
+    pagar cuota: sin una cuota pendiente
+[m2] FALLA (1s) factura de proveedor: HTTP 422 {"codigo": "AP-CU103-08", "mensaje": "Quien carga una factura no la aprueba: la tiene que aprobar otra persona.", "detalle": {}, "trazaId": "1bd6c72a-7fc8-4e03-9ad6-658ca5a3493f"} (X-Request-Id 1bd6c72a-7fc8-4e03-9ad6-658ca5a3493f)
+    autorizar un reverso / nucleo: UNA SOLA VEZ · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 201 ; otra vez 422 AP-CU14-05; saldo ('394.50', '640.00') -> ('474.50', '640.00')
+    aceptar la cotizacion de un retiro / tarifas: UNA SOLA VEZ · al morir 201 AUTORIZADA (esperando el candado: 0, filas 1); reintento 500 AP-INT-01; otra vez 500 AP-INT-01; saldo ('474.50', '640.00') -> ('454.50', '660.00')
+[m3] ANDA (154s) 2 resultados
+asientos descuadrados: [['0']]
+[rn] ANDA (188s) antes ('240.00', '0.00'), cuenta None · dentro de la espera 201 None · codigo inventado 422 AP-CU11-07 · feliz AUTORIZADA ('220.00', '20.00') filas +1 · al morir 502 AP-BOR-01 (en el candado 1, filas 0); repetir igual 422 AP-CU11-07 · misma clave y codigo nuevo 201 AUTORIZADA; otra vez 201 misma=True; filas +1; saldo ('220.00', '20.00') -> ('205.00', '35.00')
+[rn2] ANDA (100s) cuenta en la billetera: None; por su ruta VERIFICADO · primero 201, identico 201 None misma=True filas +1 · seis a la vez ['201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA'] filas +1 · codigo atado a 1.00 usado para 7.00: 422 AP-CU11-07 · disponible 194.00
+
+== segunda union (dev e8fe6912c + puntas de las 09:15 UTC)
+[a] ANDA (8s) saldo 0.00 -> 500.00; repetida no duplica; n.º 26 BILLETERA debe 500.00 = haber 500.00
+[b] ANDA (10s) sin confirmar -> 422 AP-CU12-15; saldo 500.00 -> 464.50; n.º 27 BILLETERA debe 35.50 = haber 35.50; destino True
+[c] FALLA (1s) guardar cuenta de retiro: HTTP 422 {"codigo": "AP-CU18-17", "mensaje": "Confirma con tu segundo factor la cuenta donde cobras. Si tu aplicacion no te lo pide, actualizala. No se cambio nada.", "detalle": {}, "trazaId": "82d04b70-640e-4681-819a-88418258e317"} (X-Request-Id 82d04b70-640e-4681-819a-88418258e317)
+[d] ANDA (60s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[e] ANDA (3s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('464.50', '0.00') -> ('384.50', '0.00'); negocio disponible 78.40 · asiento: n.º 28 debe 80.00 = haber 80.00
+[f] ANDA (0s) CERRADO; ticket ajeno 404; la nota interna no se filtra
+[g] ANDA (0s) sin codigo 422 AP-CU04-03; codigo malo 422 AP-CU04-04; con codigo entra
+[conf] ANDA (25s) sin evidencia 422 AP-CU13-12; de otra compra 422 AP-CU13-13; buena 201 RETENIDA; repetida 201; saldo ('384.50', '0.00') -> ('384.50', '0.00') -> ('304.50', '80.00')
+[inv] ANDA (35s) custodia 0.00 · invierten 1000 cada una: custodia 2000.00 · rescata ana: POR_ACREDITAR neto 1005.63 saldo 304.50 -> 1304.50, custodia 1000.00 · rescata dueno: POR_ACREDITAR neto 1005.63 saldo 0.00 -> 1000.00, custodia 0.00 · [['BILLETERA', 'Recarga de saldo, orden 2eedab50-be6e-465b-adaa-bd157445d82d', '30'], ['BILLETERA', 'Recarga de saldo, orden 2196359a-e8c1-41d1-b19a-9851d7733223', '29'], ['BILLETERA', 'Pago al socio, transaccion 4c931eb7-526f-4030-8aa6-c3ab2df21', '28'], ['BILLETERA', 'Pago en un negocio por QR, cobro dbaca4ea-a8c2-4b10-90d1-e80', '27']]
+[k] ANDA (0s) operador 200 con la imagen por el servicio; otra persona 403
+[rn2] ANDA (55s) cuenta en la billetera: {'instrumentoId': '68ced233-a525-42e6-8568-64c6a4ed6fa9', 'e; por su ruta VERIFICADO · primero 201, identico 201 None misma=True filas +1 · seis a la vez ['201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA', '201 AUTORIZADA'] filas +1 · codigo atado a 1.00 usado para 7.00: 422 AP-CU11-07 · disponible 67.40
+asientos descuadrados: [['0']]
+(c fallo ahi porque el guion no conocia la confirmacion nueva de la cuenta; abajo, con ella)
+[c] ANDA (32s) sin confirmar -> 422 AP-CU11-02; PAGADA; saldo ('1304.50', '80.00') -> ('1204.50', '80.00'); n.º 31 BILLETERA debe 100.00 = haber 100.00
+[rp] ANDA (60s) costo {'monto': '0.00', 'moneda': 'BOB'}; orden EN_PROCESO: repetir 201 EN_PROCESO misma=True, saldo ('1184.50', '100.00') -> ('1184.50', '100.00'); desembolso 200; repetir despues 201 PAGADA
+asientos descuadrados: [['0']]

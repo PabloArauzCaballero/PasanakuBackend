@@ -54,7 +54,7 @@ def insistir(fn):
         time.sleep(4); z = intento(fn)
     return z
 
-def personas(): return ", ".join(n for n in ("c1", "c2", "c3", "x1", "x2", "q1", "q2") if persona(n))
+def personas(): return ", ".join(n for n in ("c1", "c2", "c3", "x1", "x2", "q1", "q2", "r1", "r2") if persona(n))
 def cargar_feliz():
     a = S("c1"); o = ok(pedir_carga("c1", "250.00"), "pedir"); m = S("c1"); p = ok(pagar_carga("c1", o["ordenRecargaId"]), "pagar"); b = S("c1")
     exigir(m == a and b - a == 250 and D(p["saldoDespues"]["monto"]) == b, f"{a} -> {m} -> {b}, dice {p['saldoDespues']}"); return f"pedir no acredita ({a}); pagada {a} -> {b}, y es lo que dice la respuesta"
@@ -105,9 +105,45 @@ def kafka():
     fondear("x1", "60.00"); fondear("q1", "60.00"); t = armar_transferencia("x1", "x2", "7.00"); q = armar_qr("q1", qr_negocio("q1", "8.00"), "8.00"); t0 = time.time(); docker("stop", "-t", "5", "aportaya-kafka"); r = [intento(lambda: transferir("x1", *t)), intento(lambda: pagar_qr("q1", *q))]; o = pedir_carga("q2", "9.00"); r.append(o); r.append(pagar_carga("q2", o["ordenRecargaId"]))
     sin = c.uno(f"SELECT count(*) FROM {TX} t WHERE registrada_en > to_timestamp({t0}) AND tipo<>'TRANSFERENCIA_P2P' AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_id=t.id)"); docker("start", "aportaya-kafka"); sano("aportaya-kafka"); t1 = time.time()
     fin = c.esperar(f"SELECT count(*) FROM {TX} t WHERE registrada_en > to_timestamp({t0}) AND tipo<>'TRANSFERENCIA_P2P' AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_id=t.id)", lambda v: v == "0", 180); d = f"con Kafka apagado: {[ver(x) for x in r]}, {sin} sin asiento; {time.time() - t1:.0f} s despues de volver quedan {fin}"; exigir(fin == "0", d); return d
+def armar_retiro(n, m, k=None):
+    """Cotiza, confirma el costo y pide el segundo factor atado a la cuenta, el importe y la clave."""
+    p = persona(n); k = k or nueva()
+    if "destino" not in p:
+        cu = {"tipoCuenta": "AHORRO", "entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + secrets.randbelow(10**8)), "titularNombre": p["nombre"], "titularDocumento": p["doc"], "moneda": "BOB"}
+        p["destino"] = guardar_cuenta(n, cu)["cuentaId"]; ok(http("POST", f"/cuentas-bancarias/{p['destino']}/verificacion-de-prueba", tok(n), idem=True), "verificar la cuenta"); time.sleep(3); guardar()
+    q = http("POST", "/billetera/cotizaciones", tok(n), {"operacion": "RETIRO", "cuentaBilleteraId": p["cta"], "monto": bob(m)}, idem=k); cu = {"cuentaBilleteraId": p["cta"], "monto": bob(m), "instrumentoDestinoId": p["destino"]}
+    if q.get("cotizacionId"): cu["cotizacionId"] = q["cotizacionId"]
+    return {**cu, "evidenciaMfa": evidencia(n, p["destino"], m, k)}, k, (q.get("costoTotal") or {}).get("monto", ver(q))
+def retirar(n, cu, k): return http("POST", "/billetera/retiros", tok(n), cu, idem=k)
+def desembolsar(n, o, como="PAGADO"): return http("POST", f"/pagos-de-prueba/retiros/{o}/desembolso", tok(n), {"resultado": como}, idem=True)
+def retiros_de(n): return int(c.uno(f"SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id='{CTA(n)}'"))
+def retirar_feliz():
+    fondear("r1", "600.00"); a = saldo("r1"); cu, k, costo = armar_retiro("r1", "100.00"); o = ok(retirar("r1", cu, k), "retirar"); m = saldo("r1"); ok(desembolsar("r1", o["ordenRetiroId"]), "desembolso"); b = saldo("r1"); cu, k, _ = armar_retiro("r1", "50.00"); o = ok(retirar("r1", cu, k), "otro"); ok(desembolsar("r1", o["ordenRetiroId"], "RECHAZADO"), "banco rechaza"); e = saldo("r1")
+    d = f"costo {costo}; saldo (disponible, apartado) {a} -> pedido {m} -> pagado {b}; otro que el banco rechaza: {e}"; exigir(D(a[0]) - D(b[0]) == 100 and b[1] == a[1] and e == b, d); return d
+def retirar_peor():
+    fondear("r1", "400.00"); a = saldo("r1"); n0 = retiros_de("r1"); cu, k, _ = armar_retiro("r1", "60.00"); v = con_muerte(lambda: retirar("r1", cu, k), "nucleo_financiero.orden_retiro", quien="r1"); m = saldo("r1"); z = insistir(lambda: retirar("r1", cu, k)); extra = ""
+    if z.estado >= 400: cu, _, _ = armar_retiro("r1", "60.00", k); extra = f", con otro codigo y la misma clave {{}}"; z2 = insistir(lambda: retirar("r1", cu, k)); extra = extra.format(ver(z2)); primero = ver(z); z = z2
+    else: primero = ver(z)
+    o = ok(z, "reintento")["ordenRetiroId"]; y = retirar("r1", cu, k); s1 = saldo("r1"); w = con_muerte(lambda: desembolsar("r1", o), quien="r1"); x = insistir(lambda: desembolsar("r1", o)); dos = desembolsar("r1", o); f = saldo("r1"); d = f"muere al pedir: ve {v}, saldo {a} -> {m}; mismo pedido {primero}{extra}; otra vez {ver(y)}; ordenes +{retiros_de('r1') - n0}; {s1}; muere al avisar el banco: ve {w}, el aviso repetido {ver(x)} y {ver(dos)}: {f}"
+    exigir(retiros_de("r1") - n0 == 1 and D(a[0]) - D(f[0]) == 60 and f[1] == a[1], d); return d
+def retirar_limite():
+    q = []; fondear("r2", "300.00"); t = str(S("r2")); mas = str(S("r2") + D("0.01")); cu, k, _ = armar_retiro("r2", mas); q.append(f"un centavo de mas ({mas}): {ver(retirar('r2', cu, k))}"); cu, k, _ = armar_retiro("r2", "1000.01"); q.append(f"1000.01 (tope 1000): {ver(retirar('r2', cu, k))}")
+    cu, k, _ = armar_retiro("r2", "10.00"); q.append(f"el codigo de 10.00 usado para 11.00: {ver(retirar('r2', {**cu, 'monto': bob('11.00')}, k))}"); n0 = retiros_de("r2"); r = juntos(*[lambda: retirar("r2", cu, k) for _ in range(6)]); q.append(f"seis toques: {sorted(set(ver(x) for x in r))} ordenes +{retiros_de('r2') - n0}"); exigir(retiros_de("r2") - n0 == 1, " · ".join(q))
+    t = str(S("r2")); p1, p2 = armar_retiro("r2", t), armar_retiro("r2", t); n0 = retiros_de("r2"); r = juntos(lambda: retirar("r2", *p1[:2]), lambda: retirar("r2", *p2[:2])); q.append(f"dos a la vez por todo ({t}): {[ver(x) for x in r]} queda {saldo('r2')}"); exigir(retiros_de("r2") - n0 == 1 and S("r2") == 0, " · ".join(q))
+    fondear("r2", "100.00"); cu, k, _ = armar_retiro("r2", "5.00"); q.append(f"tercero del dia: {ver(retirar('r2', cu, k))}"); cu, k, _ = armar_retiro("r2", "5.00"); z = retirar("r2", cu, k); q.append(f"cuarto (tope 3 por dia): {ver(z)}"); exigir(z.estado == 422, " · ".join(q)); return " · ".join(q)
+def compra_feliz():
+    suc = E["socio"]["suc"][0]; fondear("ana", "400.00"); s = E["socio"]["id"]; a = saldo("ana"); neg = lambda: D(c.uno(f"SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE socio_comercial_id='{s}'")); n0 = neg(); i = ok(comprar(suc), "comprar")["compraId"]; m = saldo("ana"); cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]
+    malo = http("POST", f"/socios/{s}/ventas/{i}/entrega", tok("dueno"), {"codigo": "000000" if cod != "000000" else "111111"}, idem=True); ok(http("POST", f"/socios/{s}/ventas/{i}/entrega", tok("dueno"), {"codigo": cod}, idem=True), "entregar"); c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: v == "PAGADA", 40); b = saldo("ana"); n1 = neg()
+    d = f"compra de 80: {a} -> apartado {m}; codigo equivocado {ver(malo)}; entregada: {b}, el negocio +{n1 - n0}, comision {80 - (n1 - n0)}"; exigir(malo.estado >= 400 and D(a[0]) - D(b[0]) == 80 and a[1] == b[1] and n1 - n0 == D("78.40"), d); return d
+def compra_limite():
+    q = []; suc = E["socio"]["suc"][0]; fondear("ana", "100.00"); q.append(f"otro precio que el publicado: {ver(comprar(suc, monto='79.99'))}"); st = int(c.uno(f"SELECT count(*) FROM publicidad.compra_a_aliado"))
+    exceso = S("ana") - 80
+    while exceso > 0:  # deja a ana con exactamente 80.00
+        x = min(exceso, D("1000.00")); cu, k = armar_qr("ana", qr_negocio("ana", str(x)), str(x)); ok(pagar_qr("ana", cu, k), "bajar saldo"); exceso = S("ana") - 80
+    k1, e1 = pedido_de_compra(suc); k2, e2 = pedido_de_compra(suc); a = saldo("ana"); r = juntos(lambda: comprar(suc, clave=k1, ev=e1), lambda: comprar(suc, clave=k2, ev=e2)); b = saldo("ana"); q.append(f"dos compras a la vez con saldo para una (80.00): {[ver(x) for x in r]} {a} -> {b}"); exigir(D(b[0]) == 0 and D(b[1]) - D(a[1]) == 80, " · ".join(q)); q.append(f"sin saldo: {ver(comprar(suc))}"); return " · ".join(q)
 def a_si_misma():
     fondear("x1", "10.00"); cu, k = armar_transferencia("x1", "x1", "1.00"); a = S("x1"); r = transferir("x1", cu, k); q = f"transferirse: {ver(r)}, {a} -> {S('x1')}"; p = qr_persona("x1", "5.00"); cu, k = armar_qr("x1", p, "5.00"); a = S("x1"); r = pagar_qr("x1", cu, k); q += f"; pagar su propio QR: {ver(r)}, {a} -> {S('x1')}"; return q
-C = {k.replace("_", "-"): v for k, v in {f.__name__: f for f in (personas, cargar_feliz, cargar_peor, cargar_limite, transferir_feliz, transferir_peor, transferir_limite, qr_feliz, qr_peor, qr_limite, kafka, a_si_misma)}.items()}
+C = {k.replace("_", "-"): v for k, v in {f.__name__: f for f in (personas, cargar_feliz, cargar_peor, cargar_limite, transferir_feliz, transferir_peor, transferir_limite, qr_feliz, qr_peor, qr_limite, kafka, a_si_misma, retirar_feliz, retirar_peor, retirar_limite, compra_feliz, compra_limite)}.items()}
 for n in PEDIDAS:
     t0 = time.time(); desde = c.uno("SELECT extract(epoch FROM now())")
     try: d = C[n](); print(f"[{n}] PASA ({time.time() - t0:.0f}s) {d} · {cuadre(desde)}", flush=True)
