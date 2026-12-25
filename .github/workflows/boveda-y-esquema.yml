@@ -30,6 +30,7 @@ jobs:
   boveda:
     name: Bóveda, seguridad, carriles y despliegue coherentes
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -91,6 +92,7 @@ jobs:
   esquema:
     name: Esquema, semillas y prueba de humo sobre PostgreSQL real
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:16

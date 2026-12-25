@@ -45,10 +45,13 @@ env:
   BD_USUARIO_ADMIN: pasanaku
   BD_CLAVE_ADMIN: pasanaku
 
+# Los `timeout-minutes` son cerca del doble de la corrida mas larga medida el 2026-12-25 (180 corridas), con un piso de 10:
+# cortan un runner colgado, no un trabajo lento. `e2e` no tiene corridas para medir.
 jobs:
   detectar-cambios:
     name: Detectar impacto del cambio
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       backend: ${{ steps.impacto.outputs.backend }}
       frontend: ${{ steps.impacto.outputs.frontend }}
@@ -94,6 +97,7 @@ jobs:
   codigo:
     name: Formato, reglas propias y compilacion
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.backend == 'true' }}
     # Con base: `check` y `compileJava` generan las clases de jOOQ introspeccionando la
@@ -152,6 +156,7 @@ jobs:
   boveda:
     name: La boveda y el esquema no divergen
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.backend == 'true' }}
     steps:
@@ -269,6 +274,7 @@ jobs:
   base:
     name: Base efimera, semillas y permisos
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.base == 'true' }}
     services:
@@ -328,6 +334,7 @@ jobs:
   contratos:
     name: Contratos y clientes generados
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.contracts == 'true' || needs.detectar-cambios.outputs.frontend == 'true' }}
     steps:
@@ -398,6 +405,7 @@ jobs:
   frontend:
     name: Frontend — Flutter y Angular (ADR-044)
     runs-on: ubuntu-latest
+    timeout-minutes: 110
     needs: [detectar-cambios, contratos]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.frontend == 'true' && needs.contratos.result == 'success' }}
     steps:
@@ -565,6 +573,7 @@ jobs:
   portal-socios:
     name: Portal del socio — lint, test, build, E2E y capturas
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: [detectar-cambios]
     steps:
       - uses: actions/checkout@v4
@@ -640,6 +649,7 @@ jobs:
   app-goldens:
     name: App — goldens (Linux)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: [detectar-cambios, frontend]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
     steps:
@@ -671,6 +681,14 @@ jobs:
       - name: goldens · la app
         run: yarn workspace @aportaya/movil test:goldens
 
+      # Las unicas que necesitan un navegador de verdad (camara y captura): `flutter test` a secas las saltea sin avisar.
+      # Van aca porque este trabajo ya corre solo cuando cambia la app y ya tiene los clientes Dart armados.
+      - name: goldens · la app en el navegador (Chrome)
+        run: |
+          CHROME_EXECUTABLE=$(command -v google-chrome) || { echo "::error::el runner no trae google-chrome"; exit 1; }
+          export CHROME_EXECUTABLE
+          yarn workspace @aportaya/movil test:navegador
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -695,6 +713,7 @@ jobs:
     # GitHub quedaban en fila y se cancelaban sin arrancar. Verificado en esa Mac con Xcode 26.6 y el
     # runtime iOS 26.5: patrol arranque_y_registro_test 1/1 en 30 s.
     runs-on: [self-hosted, ios-sim-mac]
+    timeout-minutes: 55
     needs: [detectar-cambios, frontend]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
     env:
@@ -798,6 +817,7 @@ jobs:
   release-ios:
     name: Release iOS (macOS)
     runs-on: macos-15
+    timeout-minutes: 110
     needs: [detectar-cambios, frontend]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
     env:
@@ -1011,6 +1031,7 @@ jobs:
   pruebas:
     name: Los cinco corredores
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     needs: [detectar-cambios, codigo]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.backend == 'true' && needs.codigo.result == 'success' }}
     # jOOQ se genera introspeccionando la base VIVA: sin PostgreSQL, `bootJar` y `test`
@@ -1081,6 +1102,7 @@ jobs:
   imagenes:
     name: bootJar y docker build, multietapa y sin root
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [detectar-cambios, codigo]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.images == 'true' && needs.codigo.result == 'success' }}
     # jOOQ se genera introspeccionando la base VIVA: sin PostgreSQL, `bootJar` y `test`
@@ -1179,6 +1201,7 @@ jobs:
   e2e-financiero:
     name: Punta a punta financiero — nucleo-financiero y outbox
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [detectar-cambios, codigo]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.backend == 'true' && needs.codigo.result == 'success' && (github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch') }}
     services:
@@ -1233,6 +1256,7 @@ jobs:
   e2e:
     name: Punta a punta — solo en main
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     needs: [detectar-cambios, pruebas, base]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.backend == 'true' && needs.pruebas.result == 'success' && needs.base.result == 'success' && github.ref == 'refs/heads/main' }}
     steps:
@@ -1250,6 +1274,7 @@ jobs:
   seguridad:
     name: Dependencias, secretos e imagen
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.security == 'true' }}
     steps:
