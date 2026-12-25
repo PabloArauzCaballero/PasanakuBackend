@@ -16,17 +16,17 @@
 - Ambigüedades: ninguna. Que la venta en la tienda sea gratuita es lo que pasa hoy (decisión de Pablo citada en `CU13PagarAlAliado`).
 
 ## H1 — Lo gratuito se escribe, y lo que falta se rechaza
-**CA:** Dada una operación sin tarifa, cuando se cotiza, entonces se rechaza con un motivo claro y no se mueve plata. **DoD:** pruebas con la base real y regresión. **Estado:** EN CURSO
+**CA:** Dada una operación sin tarifa, cuando se cotiza, entonces se rechaza con un motivo claro y no se mueve plata. **DoD:** pruebas con la base real y regresión. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** nada de lo que hoy es gratis deja de funcionar. **DoD:** las de abajo. **Estado:** EN CURSO
+**CA:** nada de lo que hoy es gratis deja de funcionar. **DoD:** las de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Sembrar `COM_COMPRA` gratuito para `COMPRA_A_ALIADO` | La segunda siembra no inserta nada | `sembrar.sql` dos veces | TODO |
-| H1.S1.M2 | `tarifas` no dice «gratuita» cuando falta el concepto | 422 AP-CU30-01, sin `gratuita`, y no guarda nada | `*CU30*` | TODO |
-| H1.S1.M3 | `nucleo-financiero` no lee ese rechazo como cero | Cotizar, cargar, retirar y pagarle al negocio se rechazan sin mover plata; queda en el registro qué hecho falta | `*Cotizador*`, `*PactoTarifas*` | TODO |
-| H1.S1.M4 | Control de CI: cada hecho que un servicio cotiza tiene su concepto sembrado | Falla si falta; con `--self-test` | `python3 scripts/verificar_tarifas.py` | TODO |
-| H1.S1.M5 | Regresión de los dos servicios | 0 fallas | los cinco corredores | TODO |
+| H1.S1.M1 | Sembrar `COM_COMPRA` gratuito para `COMPRA_A_ALIADO` | La segunda siembra no inserta nada | `sembrar.sql` dos veces | HECHO |
+| H1.S1.M2 | `tarifas` no dice «gratuita» cuando falta el concepto | 422 AP-CU30-01, sin `gratuita`, y no guarda nada | `*CU30*` | HECHO |
+| H1.S1.M3 | `nucleo-financiero` no lee ese rechazo como cero | Cotizar, cargar, retirar y pagarle al negocio se rechazan sin mover plata; queda en el registro qué hecho falta | `*Cotizador*`, `*PactoTarifas*` | HECHO |
+| H1.S1.M4 | Control de CI: cada hecho que un servicio cotiza tiene su concepto sembrado | Falla si falta; con `--self-test` | `python3 scripts/verificar_tarifas.py` | HECHO |
+| H1.S1.M5 | Regresión de los dos servicios | 0 fallas | los cinco corredores | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
