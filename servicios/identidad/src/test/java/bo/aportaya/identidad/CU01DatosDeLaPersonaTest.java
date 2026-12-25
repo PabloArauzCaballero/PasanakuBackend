@@ -138,7 +138,8 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("rechaza · nada: una cuenta vieja menor, con fecha futura, sin fecha o sin nombre admite cualquier otro cambio")
+    @DisplayName(
+            "rechaza · nada: una cuenta vieja menor, con fecha futura, sin fecha o sin nombre admite cualquier otro cambio")
     void laCuentaViejaNoSeTraba() {
         transaccion.executeWithoutResult(e -> {
             // Datos que ya estaban antes de las dos reglas (R-SEG-18 y R-SEG-31).
@@ -154,11 +155,12 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
 
             for (UUID vieja : viejas) {
-                // Correo, telefono, bloqueo, conocimiento del cliente, ingreso y baja: todo lo que no es el dato mal cargado.
+                // Correo, telefono, bloqueo, conocimiento del cliente, ingreso y baja: todo lo que no es el dato mal
+                // cargado.
                 assertThat(dsl.execute(
                                 """
                                 UPDATE identidad.usuario
-                                   SET correo = ?, correo_verificado_en = now(), telefono_e164 = ?, estado = 'BLOQUEADO',
+                                   SET correo = ?, correo_verificado_en = now(), telefono_e164 = ?, estado = 'SUSPENDIDO',
                                        nivel_kyc = 'NINGUNO', ultimo_acceso_en = now(), version = version + 1
                                  WHERE id = ?
                                 """,
@@ -167,7 +169,13 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
                                 vieja))
                         .isEqualTo(1);
                 // La clave vive en otra tabla: se crea y se cambia igual.
-                fixtura.credencial(vieja, "hash-sintetico");
+                dsl.execute(
+                        """
+                        INSERT INTO identidad.credencial_acceso
+                            (id, usuario_id, hash_contrasena, algoritmo, parametros_kdf, requiere_cambio, cambiada_en)
+                        VALUES (gen_random_uuid(), ?, 'hash-sintetico', 'ARGON2ID', '{}'::jsonb, false, now())
+                        """,
+                        vieja);
                 assertThat(dsl.execute(
                                 "UPDATE identidad.credencial_acceso SET hash_contrasena = 'otro', cambiada_en = now() WHERE usuario_id = ?",
                                 vieja))

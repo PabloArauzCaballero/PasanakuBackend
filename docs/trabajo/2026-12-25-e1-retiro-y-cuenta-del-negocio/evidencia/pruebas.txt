@@ -1,0 +1,39 @@
+# ANTES del arreglo: *CU11ReintentoSegunEstado* sobre dev
+CU11ReintentoSegunEstadoTest > reintento · la misma clave devuelve la misma orden, en el estado en que esté > EN_PROCESO FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"50717e2b-bd81-4926-a961-e26fd6641c72"}] 
+    expected: 201
+CU11ReintentoSegunEstadoTest > reintento · la misma clave devuelve la misma orden, en el estado en que esté > REVERSADA FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-INT-01","mensaje":"No pudimos completar la operacion. Volve a intentar.","trazaId":"0638fc20-b9ea-4f2c-98aa-2ff553944f1c"}] 
+    expected: 201
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 1m 36s
+
+# DESPUES: ./gradlew :servicios:{nucleo-financiero,auditoria}:{check,webTest,integrationTest,contractTest,sagaTest}
+BUILD SUCCESSFUL in 7m 41s
+  CU11ReintentoSegunEstadoTest: 6 pruebas, 0 fallas
+  CU148CuentaParaRetirarTest: 2 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 910 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+
+# Que deja el 500: el mismo caso con el defecto puesto a proposito (disponible/retenido antes -> despues)
+MEDIDO AUTORIZADA http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=AUTORIZADA retenciones=1 movimientos=1
+MEDIDO EN_PROCESO http=500 saldos 900.00/100.00 -> 900.00/100.00 estado=EN_PROCESO retenciones=1 movimientos=1
+MEDIDO PAGADA http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=PAGADA retenciones=1 movimientos=1
+MEDIDO PENDIENTE http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=PENDIENTE retenciones=1 movimientos=1
+MEDIDO RECHAZADA http=201 saldos 900.00/100.00 -> 900.00/100.00 estado=RECHAZADA retenciones=1 movimientos=1
+MEDIDO REVERSADA http=500 saldos 900.00/100.00 -> 900.00/100.00 estado=REVERSADA retenciones=1 movimientos=1
+
+# UNION con #1007 (6243b993f), contrato 3.1.1: nucleo-financiero check webTest integrationTest contractTest sagaTest --rerun, y auditoria check
+BUILD SUCCESSFUL in 7m 35s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 922 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
