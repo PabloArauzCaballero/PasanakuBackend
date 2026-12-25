@@ -20,3 +20,13 @@ Control de rol real de #989 (aaa6a2f2a), corrido en una copia con las dos ramas 
   después de CU192RolRealTest: con_rol_real= 17; los cinco que siguen fallando son de #976
 $ integrationTest --tests '*CU192RolReal*' → pruebas 1 fallos 0
 La unión con #989 choca en docs/Arquitectura/_Arquitectura.md y docs/planes/00 Plan maestro.md: se resuelve al integrar.
+
+# 2026-12-25 19:35 UTC · unido con la cuarta corrida (#1162, e49283b03)
+nucleo-financiero   contractTest 19 · integrationTest 1093 · test 197 · testBarrido 4 · webTest 205  = 1518, 0 fallos, 0 salteadas
+auditoria           integrationTest 122 · test 93 · testBarrido 2 · webTest 101                      = 318, 0 fallos
+identidad           contractTest 22 · integrationTest 552 · test 285 · testBarrido 3 · webTest 248   = 1110, 0 fallos
+testClasses y testBarrido de todos los servicios: OK. Esquema: aplica dos veces. Humo: 173 OK, 0 FALLA.
+yarn lint: OK. yarn test:front: 17 de 17 tareas, con la app. flutter analyze: sin observaciones.
+verificar_{boveda,seguridad,matriz_negativa,rol_real,identidad_local,eventos_sin_oyente,porcentajes,carriles,maqueta,criterios,narrativas}: OK
+En la primera pasada fallaron dos pruebas propias (la persona ya no libera una retencion: es 403) y tres ejemplos viejos del simulado,
+que se generaron de nuevo. Todo se repitio despues.
