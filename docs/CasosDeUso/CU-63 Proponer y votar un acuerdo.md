@@ -53,6 +53,7 @@ normas: [Gobernanza del grupo, debido proceso]
 | 3a | El participante que sale en un reemplazo vota | Su voto pondera por sus cupos como el de cualquiera (ya no hay tipos con parte interesada) |
 | 5a | Vence el plazo sin quórum | `RECHAZADO_POR_QUORUM`. El acto no se ejecuta y se puede volver a proponer una sola vez |
 | 5b | El efecto falla al ejecutarse | La transacción revierte: el acuerdo no queda aprobado sin su efecto |
+| 1b | Quien la propuso se arrepiente | La cancela solo si todavía nadie votó. Quien administra el grupo no puede cancelar una ajena |
 | 1a | Ya hay un acuerdo abierto del mismo tipo sobre el mismo objeto | Rechazo: no se vota dos veces lo mismo en paralelo |
 
 ## Postcondiciones
@@ -94,6 +95,7 @@ export const ErroresCU63 = {
   DISOLUCION_NO_DISPONIBLE: 'AP-CU63-07',  // interruptor apagado: no se propone ni se vota
   VOTACION_YA_TERMINADA:    'AP-CU63-08',  // no se puede cancelar
   TRASPASO_NO_DISPONIBLE:   'AP-CU63-09',  // interruptor apagado: no se propone ni se vota
+  VOTACION_CON_VOTOS:       'AP-CU63-10',  // con un voto ya no se cancela
 } as const
 ```
 
@@ -108,6 +110,7 @@ export const ErroresCU63 = {
 | `DISOLUCION_NO_DISPONIBLE` | El interruptor `REEMPLAZO_Y_DISOLUCION_HABILITADO` está apagado (así viene): la disolución no se propone ni se vota |
 | `VOTACION_YA_TERMINADA` | Se quiso cancelar una votación que ya no está abierta |
 | `TRASPASO_NO_DISPONIBLE` | El interruptor `TRASPASO_DE_CUPO_HABILITADO` está apagado (así viene): el traspaso no se propone ni se vota |
+| `VOTACION_CON_VOTOS` | Quien la propuso la quiso cancelar cuando ya había un voto: sigue hasta terminar o vencer |
 
 ## Descomposición atómica
 

@@ -60,6 +60,22 @@ public class AcuerdoRepositorio {
                 .fetchOne(ACUERDO.ID);
     }
 
+    /**
+     * Toma la fila del acuerdo hasta el fin de la transaccion. Votar y cancelar la piden ANTES de mirar nada: sin esto,
+     * un voto que todavia no se confirmo no lo ve quien cancela, y se pierde (condicion 195).
+     */
+    public void tomar(DSLContext dsl, UUID acuerdoId) {
+        dsl.select(ACUERDO.ID)
+                .from(ACUERDO)
+                .where(ACUERDO.ID.eq(acuerdoId))
+                .forUpdate()
+                .fetch();
+    }
+
+    public boolean tieneVotos(DSLContext dsl, UUID acuerdoId) {
+        return dsl.fetchExists(dsl.selectFrom(VOTO_PARTICIPANTE).where(VOTO_PARTICIPANTE.ACUERDO_ID.eq(acuerdoId)));
+    }
+
     public Optional<Acuerdo> porId(DSLContext dsl, UUID acuerdoId) {
         Record fila = dsl.select(
                         ACUERDO.GRUPO_ID,
