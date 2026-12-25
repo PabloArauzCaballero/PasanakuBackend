@@ -31,7 +31,7 @@
 **CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La marca en la base | Una por clave; no se edita ni se borra; una operación con la clave cerrada no entra ni escribiendo directo | `*ClaveCerradaRepositorio*` | TODO |
+| H1.S1.M1 | La marca en la base | Una por clave; no se edita ni se borra; una operación con la clave cerrada no entra ni escribiendo directo | `*CU11CerrarClave*` | TODO |
 | H1.S1.M2 | Cerrar la de una persona | Hecha, cerrada, en curso y ajena; el envío tardío da AP-CU00-05 y no mueve nada | `*CU11CerrarClave*` | TODO |
 | H1.S1.M3 | La carrera | Cerrar y operar a la vez, muchas veces: nunca «cerrada» y hecha | `*CU11CerrarClave*` | TODO |
 | H1.S1.M4 | El retiro de un negocio | Ídem, con su permiso | `*CU149CerrarClave*` | TODO |
