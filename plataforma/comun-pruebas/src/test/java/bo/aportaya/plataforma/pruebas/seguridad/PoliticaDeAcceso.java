@@ -139,6 +139,19 @@ final class PoliticaDeAcceso {
                             "ON CONFLICT DO NOTHING",
                             "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")),
             Map.entry(
+                    "pedirClaveOlvidada",
+                    new ControlCompensatorio(
+                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09PedirClaveOlvidada.java",
+                            "codigos\\.hayCupo\\(",
+                            "CU-09 §4: quien olvido su clave no tiene sesion; el codigo va al correo ya confirmado, con cupo por "
+                                    + "persona y dispositivo, y la respuesta es la misma exista o no la cuenta")),
+            Map.entry(
+                    "confirmarClaveOlvidada",
+                    new ControlCompensatorio(
+                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09ConfirmarClaveOlvidada.java",
+                            "codigos\\.contarFallo\\(",
+                            "CU-09 §4: la credencial es el codigo de un solo uso del correo; cada error cuenta contra su tope")),
+            Map.entry(
                     "registrarDespliegue",
                     new ControlCompensatorio(
                             "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",

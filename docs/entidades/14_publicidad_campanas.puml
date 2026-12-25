@@ -731,9 +731,10 @@ entity "cuenta_publicitaria" as cuentapub {
   # anunciante_id : UUID <<FK>>
   limite_gasto_mensual : DECIMAL(14,2) <<NULL>>
   moneda : CHAR(3)
-  saldo_consumido_mes : DECIMAL(14,2)
+  saldo_consumido_mes : DECIMAL(16,4)
   estado : VARCHAR(15) <<CK, IDX>>
   creada_en : TIMESTAMPTZ
+  mes_consumido : CHAR(7) <<NULL>>
 }
 
 entity "campana_publicitaria" as campub {
@@ -743,7 +744,7 @@ entity "campana_publicitaria" as campub {
   nombre : VARCHAR(120)
   objetivo : VARCHAR(25) <<CK>>
   presupuesto_total : DECIMAL(14,2) <<CK: > 0>>
-  presupuesto_consumido : DECIMAL(14,2)
+  presupuesto_consumido : DECIMAL(16,4)
   moneda : CHAR(3)
   fecha_inicio : TIMESTAMPTZ
   fecha_fin : TIMESTAMPTZ <<NULL>>
@@ -1171,6 +1172,7 @@ entity "clic_anuncio" as clicanun {
   costo : DECIMAL(10,4)
   moneda : CHAR(3)
   clave_idempotencia : VARCHAR(100) <<NULL>>
+  vista_cobrada : UUID <<NULL>>
 }
 
 entity "conversion_anuncio" as convanun {
@@ -1196,6 +1198,17 @@ entity "factura_publicidad" as facpub {
   generada_en : TIMESTAMPTZ
 }
 
+entity "linea_factura_publicidad" as linfacpub {
+  * id : UUID <<PK>>
+  --
+  # factura_publicidad_id : UUID <<FK, UQ+campana_publicitaria_id+periodo_consumo>>
+  # campana_publicitaria_id : UUID <<FK, IDX>>
+  periodo_consumo : VARCHAR(7) <<NULL>>
+  consumo : DECIMAL(14,4) <<CK: >= 0>>
+  monto : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+}
+
 anunc ||--o| cuentapub : "opera"
 cuentapub ||--o{ campub : "financia"
 campub ||--|{ conjanun : "reparte en"
@@ -1209,6 +1222,8 @@ anunci ||--o{ impanun : "se muestra en"
 impanun ||--o| clicanun : "puede derivar en"
 clicanun ||--o| convanun : "puede derivar en"
 cuentapub ||--o{ facpub : "liquida"
+facpub ||--|{ linfacpub : "detalla"
+campub ||--o{ linfacpub : "se cobra en"
 
 sociocom ||--o{ pubcom : "ofrece"
 piezacre ||--o{ pubcom : "la presenta"

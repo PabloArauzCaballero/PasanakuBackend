@@ -16,6 +16,7 @@ import 'hoja_de_calificar.dart';
 import 'hoja_de_cancelar.dart';
 import 'hoja_del_codigo.dart';
 import 'pasos_de_la_compra.dart';
+import 'retomar_la_compra.dart';
 import 'rutas_de_la_tienda.dart';
 import 'sucursales_de_retiro.dart';
 import 'textos_de_la_tienda.dart';
@@ -60,6 +61,8 @@ class SeguimientoDeLaCompra extends StatelessWidget {
           ),
           _ => PasosDeLaCompra(compra: c),
         },
+        if (c.estado == MiCompraEstadoEnum.PENDIENTE_RETENCION)
+          RetomarLaCompra(publicacionId: b.publicacionId),
         if (c.puedeRetirar && c.cancelable) ...[
           Boton(
             key: const ValueKey('compra-codigo'),

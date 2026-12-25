@@ -119,9 +119,7 @@ public class ListadosDeTercerosRepositorio {
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_espera_segunda(f.id) AS espera) w
                   LEFT JOIN erp.enlace_asiento_documento l ON l.origen_id = f.id
                        AND l.origen_tipo = 'FACTURA_PROVEEDOR' AND l.hecho = 'FACTURA_APROBADA'
-                 CROSS JOIN LATERAL (SELECT COALESCE(sum(p.monto), 0) AS pagado FROM erp.pago_a_proveedor p
-                                      WHERE p.factura_proveedor_id = f.id
-                                        AND NOT erp.fn_ctb_anulado('PAGO', p.id)) x
+                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_saldado('FACTURA', f.id) AS pagado) x
                  CROSS JOIN LATERAL (SELECT CASE WHEN f.estado = 'ANULADA' OR erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA'
                                                  WHEN x.pagado >= f.monto THEN 'PAGADA'
                                                  WHEN x.pagado > 0 THEN 'PAGADA_PARCIAL'
@@ -179,9 +177,7 @@ public class ListadosDeTercerosRepositorio {
                   FROM erp.cuenta_por_cobrar c
                   LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
-                 CROSS JOIN LATERAL (SELECT COALESCE(sum(k.monto), 0) AS cobrado FROM erp.cobro_cuenta_por_cobrar k
-                                      WHERE k.cuenta_por_cobrar_id = c.id
-                                        AND NOT erp.fn_ctb_anulado('COBRO', k.id)) x
+                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', c.id) AS cobrado) x
                  CROSS JOIN LATERAL (SELECT count(*)::int AS faltan
                                        FROM (SELECT 'CUENTA_POR_COBRAR' AS origen, c.id AS id, 'CUENTA_ABIERTA' AS hecho
                                              UNION ALL

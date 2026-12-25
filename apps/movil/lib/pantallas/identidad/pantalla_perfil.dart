@@ -14,6 +14,7 @@ import 'dominio/estado_cuenta.dart';
 import 'dominio/estado_sesion.dart';
 import 'textos.dart';
 import 'textos_del_perfil.dart';
+import 'textos_del_permiso_de_avisos.dart';
 import 'fila_de_accion_de_perfil.dart';
 import 'foto_de_perfil_editable.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
@@ -93,6 +94,13 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                       texto: TextosIdentidad.tituloContrasenaNueva,
                       pista: TextosPerfil.pistaContrasena,
                       onPressed: () => context.push('/identidad/contrasena'),
+                    ),
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-avisos'),
+                      icono: IconosDeMarca.avisos,
+                      texto: TextosDelPermisoDeAvisos.titulo,
+                      pista: TextosDelPermisoDeAvisos.pistaDelPerfil,
+                      onPressed: () => context.push('/identidad/avisos'),
                     ),
                     FilaDeAccionDePerfil(
                       claveSemantica: const ValueKey('perfil-fila-guia'),

@@ -29,10 +29,18 @@ const _codigoPermisoDenegado = 'AP-SEG-01';
 /// Los estados: cargando, billetera todavía no activa (no es una falla: se dice y se puede volver a
 /// revisar), y error accionable con reintento y código de seguimiento.
 class ResolverCuenta extends ConsumerWidget {
-  const ResolverCuenta({super.key, this.cuentaId, required this.construir});
+  const ResolverCuenta({
+    super.key,
+    this.cuentaId,
+    required this.construir,
+    this.sinCuenta,
+  });
 
   final String? cuentaId;
   final Widget Function(String cuentaId) construir;
+
+  /// Lo que va encima del estado si la billetera todavía no está activa (no si falló la red).
+  final Widget? sinCuenta;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,13 +63,20 @@ class ResolverCuenta extends ConsumerWidget {
 
     Widget recargable(Widget hijo) =>
         Recargable(alRecargar: recargar, hijo: hijo);
+    Widget inactiva(Widget estado) => recargable(switch (sinCuenta) {
+      null => estado,
+      final arriba => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [arriba, estado],
+      ),
+    });
     final error = valor.hasError ? valor.error : null;
     if (error is ErrorDeApi &&
         error.estado == 403 &&
         error.codigo == _codigoPermisoDenegado) {
       if (usuarioId != null) {
         final verificacion = ref.watch(kycDelTitularProvider(usuarioId));
-        return recargable(
+        return inactiva(
           verificacion.when(
             loading: () => const Center(
               child: CircularProgressIndicator(
@@ -85,7 +100,7 @@ class ResolverCuenta extends ConsumerWidget {
       }
     }
     if (valor.hasValue && valor.value == null) {
-      return recargable(
+      return inactiva(
         EstadoVacio(
           mensaje: TextosBilletera.billeteraInactiva,
           accion: Boton(

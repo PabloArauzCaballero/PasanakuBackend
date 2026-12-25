@@ -48,6 +48,9 @@ class VerificacionPorOperadorWebTest {
     private CU18VerificarPorOperador verificacion;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
@@ -178,7 +181,7 @@ class VerificacionPorOperadorWebTest {
     @Test
     @DisplayName("P-25b (2.9.0) · re-registrar la misma cuenta RECHAZADA responde 200 con estado EN_REVISION (no 500)")
     void reRegistroEnRevision() throws Exception {
-        when(cu18.registrar(any(), any()))
+        when(confirmadas.registrar(any(), any(), any()))
                 .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****6677", "EN_REVISION", false));
         when(titular.esElMismo(any(), any(), any())).thenReturn(true);
         mvc.perform(post("/cuentas-bancarias")

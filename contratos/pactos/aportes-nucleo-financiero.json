@@ -13,8 +13,8 @@
     "grupoId": "uuid",
     "monto": "cadena decimal con dos decimales",
     "moneda": "ISO-4217",
-    "motivo": "SALDO_INSUFICIENTE (unico motivo definitivo hoy)",
-    "codigo": "AP-CU12-01"
+    "motivo": "SALDO_INSUFICIENTE | CUENTA_NO_OPERATIVA (la billetera de quien paga esta cerrada, bloqueada o congelada; no se dice cual)",
+    "codigo": "AP-CU12-01 | AP-CU12-03"
   },
   "consumidorExige": ["pagoId", "obligacionId", "motivo"],
   "ejemplo": {

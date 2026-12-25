@@ -39,7 +39,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
           @for (u of activos(); track u.representanteId) {
             <li>
               <div class="quien"><strong>{{ u.nombre }}</strong><span class="nota">{{ textos.plantillas[u.plantilla ?? u.rol] }} · {{ u.correoEnmascarado }}</span></div>
-              <div class="estado"><ap-chip-estado [tono]="tono[acceso(u)]">{{ textos.accesos[acceso(u)] }}</ap-chip-estado>@if (u.acceso?.invitacionVenceEn; as v) { <span class="nota">vence <ap-fecha [iso]="v" /></span> }</div>
+              <div class="estado"><ap-chip-estado [tono]="tono[acceso(u)]">{{ textos.accesos[acceso(u)] }}</ap-chip-estado>@if (u.acceso?.invitacionVenceEn; as v) { <span class="nota">{{ acceso(u) === 'INVITACION_VENCIDA' ? 'venció' : 'vence' }} <ap-fecha [iso]="v" /></span> }</div>
               <div class="acciones">
                 @if (pendiente(u)) { <ap-boton tamano="sm" icono="enviar" [cargando]="ocupado() === u.representanteId" [deshabilitado]="!!ocupado()" (pulsado)="reenviar(u)">{{ t.reenviar }}</ap-boton> }
                 <ap-boton tamano="sm" variante="fantasma" icono="prohibido" [deshabilitado]="!!ocupado()" (pulsado)="aRevocar.set(u); confirmando.set(true)">{{ t.revocar }}</ap-boton>
@@ -54,7 +54,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); overflow-wrap: anywhere; }
     ul { list-style: none; margin: 0; padding: 0; }

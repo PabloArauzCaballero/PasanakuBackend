@@ -68,6 +68,7 @@ APPEND_ONLY = {
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    "linea_factura_publicidad",
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

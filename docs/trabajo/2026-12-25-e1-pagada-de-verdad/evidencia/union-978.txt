@@ -1,0 +1,23 @@
+Union de #1052 (con #1040) sobre #978 (9dba9bd29) y dev 9046448f5, mas el arreglo de P5 y P7 de E11.
+$ ./gradlew {check,webTest,integrationTest,contractTest,sagaTest} de aportes, nucleo-financiero, entregas y auditoria --continue
+BUILD SUCCESSFUL in 11m 45s
+aportes/build/test-results/test -> 128 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 154 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/integrationTest -> 374 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 189 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 923 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/test -> 89 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 117 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 269 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/contractTest -> 8 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+
+$ sql/aplicar.sql dos veces, partiendo de una base de dev 9046448f5 y de una de test e74ddb1b6
+desde dev:  aplicar 1 rc=0 · aplicar 2 rc=0
+desde test: aplicar 1 rc=0 · aplicar 2 rc=0

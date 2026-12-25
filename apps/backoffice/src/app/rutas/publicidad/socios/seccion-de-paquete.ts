@@ -54,7 +54,7 @@ const t = textosSocios.paquete
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
     .vigente { display: grid; gap: var(--s2); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); }

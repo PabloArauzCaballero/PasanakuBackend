@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
 
     private static final String PACTO = "contratos/pactos/grupos-transparencia-ciclo-cerrado.json";
+    private static final String PACTO_AVISO = "contratos/pactos/grupos-notificaciones-ciclo-cerrado.json";
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private CierreDelCicloDelGrupo cierre;
@@ -62,11 +63,11 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         assertThat(estado(grupo)).isEqualTo("FINALIZADO");
         assertThat(eventos(grupo)).isEqualTo(1);
         JsonNode carga = carga(grupo);
-        assertThat(claves(carga)).isEqualTo(claves(pacto().get("campos")));
+        assertThat(claves(carga)).isEqualTo(claves(pacto(PACTO).get("campos")));
         assertThat(carga.get("grupoId").asText()).isEqualTo(grupo.toString());
         assertThat(carga.get("ciclo").asText()).isEqualTo("1");
         assertThat(OffsetDateTime.parse(carga.get("cerradoEn").asText())).isNotNull();
-        for (JsonNode exigido : pacto().get("consumidorExige")) {
+        for (JsonNode exigido : pacto(PACTO).get("consumidorExige")) {
             assertThat(carga.get(exigido.asText())).as(exigido.asText()).isNotNull();
         }
         assertThat(contar(
@@ -74,6 +75,44 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
                         grupo,
                         "grupos.ciclo_cerrado"))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "correcto · el aviso nombra una vez a cada usuario que sigue en el grupo, tambien al que esta en mora, "
+                    + "y cumple el pacto con notificaciones; quien se retiro no aparece")
+    void elAvisoNombraSoloAQuienesSiguen() throws IOException {
+        UUID grupo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
+        UUID enMora = usuarioDelCupo(grupo, 2);
+        UUID retirado = usuarioDelCupo(grupo, 3);
+        ponerEstado(grupo, enMora, "EN_MORA");
+        ponerEstado(grupo, retirado, "RETIRADO");
+
+        cerrarConRolReal();
+
+        JsonNode carga = carga(grupo);
+        assertThat(carga.get("usuarioIds"))
+                .extracting(JsonNode::asText)
+                .containsExactlyInAnyOrder(organizador.toString(), enMora.toString());
+        JsonNode pacto = pacto(PACTO_AVISO);
+        assertThat(claves(carga)).isEqualTo(claves(pacto.get("campos")));
+        for (JsonNode exigido : pacto.get("consumidorExige")) {
+            assertThat(carga.get(exigido.asText())).as(exigido.asText()).isNotNull();
+        }
+    }
+
+    @Test
+    @DisplayName("limite · si ya nadie sigue en el grupo, el evento sale igual con la lista vacia")
+    void sinNadieVinculadoLaListaVaVacia() throws IOException {
+        UUID grupo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
+        for (int cupo = 1; cupo <= 3; cupo++) {
+            ponerEstado(grupo, usuarioDelCupo(grupo, cupo), cupo == 1 ? "EXPULSADO" : "RETIRADO");
+        }
+
+        cerrarConRolReal();
+
+        assertThat(carga(grupo).get("usuarioIds").isArray()).isTrue();
+        assertThat(carga(grupo).get("usuarioIds")).isEmpty();
     }
 
     @Test
@@ -140,6 +179,26 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         return grupo;
     }
 
+    private UUID usuarioDelCupo(UUID grupo, int numero) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
+                         WHERE c.grupo_id = ? AND c.numero = ?
+                        """,
+                        grupo,
+                        (short) numero)
+                .get(0, UUID.class);
+    }
+
+    private void ponerEstado(UUID grupo, UUID usuario, String estado) {
+        dslFixtura.execute(
+                "UPDATE grupos.participante SET estado = ? WHERE grupo_id = ? AND usuario_id = ?",
+                estado,
+                grupo,
+                usuario);
+    }
+
     private List<UUID> cerrarConRolReal() {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
@@ -176,12 +235,12 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         return s;
     }
 
-    private static JsonNode pacto() throws IOException {
+    private static JsonNode pacto(String ruta) throws IOException {
         Path p = Path.of("").toAbsolutePath();
-        while (p != null && !Files.isRegularFile(p.resolve(PACTO))) {
+        while (p != null && !Files.isRegularFile(p.resolve(ruta))) {
             p = p.getParent();
         }
         assertThat(p).as("el pacto existe").isNotNull();
-        return JSON.readTree(Files.readString(p.resolve(PACTO), StandardCharsets.UTF_8));
+        return JSON.readTree(Files.readString(p.resolve(ruta), StandardCharsets.UTF_8));
     }
 }

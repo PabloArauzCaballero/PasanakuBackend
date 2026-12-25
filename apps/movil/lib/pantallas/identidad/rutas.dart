@@ -5,6 +5,7 @@ import 'pantalla_contrasena.dart';
 import 'pantalla_completar_kyc_de_sesion.dart';
 import 'pantalla_dispositivos.dart';
 import 'pantalla_perfil.dart';
+import 'pantalla_permiso_de_avisos.dart';
 import 'pantalla_registro.dart';
 import 'pantalla_segundo_factor.dart';
 import 'pantalla_sesion.dart';
@@ -70,6 +71,11 @@ final List<RouteBase> rutasIdentidad = [
     path: '/identidad/segundo-factor',
     name: 'identidad.segundo-factor',
     builder: (context, state) => const PantallaSegundoFactor(),
+  ),
+  GoRoute(
+    path: '/identidad/avisos',
+    name: 'identidad.avisos',
+    builder: (context, state) => const PantallaPermisoDeAvisos(),
   ),
   GoRoute(
     path: '/identidad/baja',

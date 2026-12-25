@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · nucleo-financiero",
-    "description": "# AportaYa · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**60 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**65 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -883,7 +883,7 @@
       ]
     },
     {
-      "name": "cerrarRetencion · Libera o ejecuta una retencion",
+      "name": "cerrarRetencion · Libera lo apartado para una orden de inversion que no se hizo",
       "request": {
         "method": "POST",
         "header": [
@@ -920,7 +920,7 @@
             }
           ]
         },
-        "description": "## Libera o ejecuta una retencion\n\n[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana. Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento). F1.L4.M21: tampoco se cierra por aca la retencion de un retiro (`referencia_tipo = ORDEN_RETIRO`): responde AP-CU13-05 y el saldo sigue retenido; la cierra su orden (RECHAZADA la libera, PAGADA la ejecuta) y la base lo impone (R-BIL-38).\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarRetencion` |\n| **Ruta** | `POST /api/v1/billetera/retenciones/{retencionId}/cierre` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU13-03` | Retencion ya ejecutada |\n| `AP-CU13-05` | Motivo incompatible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Libera lo apartado para una orden de inversion que no se hizo\n\n[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (`SERVICIO_INVERSIONES`; una sesion de usuario final recibe 403 aunque tenga `BILLETERA_OPERAR`): mientras el aliado contesta, esa plata puede cobrarse, y solo `inversiones` sabe si la orden murio. Solo retenciones `INVERSION_VOLUNTARIA` de una `ORDEN_INVERSION`, y solo `LIBERADA`: otra retencion u otro desenlace responden AP-CU13-05 y sigue retenida. Las demas las cierra quien las puso (la orden de autoridad, la compra, el retiro). Repetir una liberacion ya hecha responde 200 sin devolver dos veces. Si se cobro o vencio, AP-CU13-03.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarRetencion` |\n| **Ruta** | `POST /api/v1/billetera/retenciones/{retencionId}/cierre` |\n| **Permiso** | `SERVICIO_INVERSIONES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU13-03` | Retencion ya ejecutada |\n| `AP-CU13-05` | Motivo incompatible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"desenlace\": \"LIBERADA\"\n}",
@@ -1291,6 +1291,79 @@
       ]
     },
     {
+      "name": "consultarRetencionDeCompra · Si quedo saldo apartado para una compra",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/billetera/retenciones-de-compra/:compraId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "billetera",
+            "retenciones-de-compra",
+            ":compraId"
+          ],
+          "variable": [
+            {
+              "key": "compraId",
+              "value": "{{compraId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Si quedo saldo apartado para una compra\n\n[CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `retencion: null`, nunca 404: dice que AHORA no hay, y un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarRetencionDeCompra` |\n| **Ruta** | `GET /api/v1/billetera/retenciones-de-compra/{compraId}` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "liberarRetencionDelMercado · Devuelve al postor el saldo de una puja superada o de una compra que no se completo",
       "request": {
         "method": "POST",
@@ -1572,7 +1645,7 @@
         "description": "## Solicitar un retiro hacia una cuenta de destino\n\nRetencion primero, pago despues, nunca al reves. Si se instruyera el pago antes de retener, entre las dos cosas la persona podria gastar el mismo saldo en otra operacion y el retiro saldria contra un disponible que ya no existe. El proveedor se instruye FUERA de la transaccion (invariante 6).\n\n2.2.0 · `instrumentoDestinoId` es la `cuentaId` de `GET /cuentas-bancarias/mia`. La evidencia step-up se pide a identidad ligada a ese mismo identificador, el importe, la billetera y la Idempotency-Key.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `solicitarRetiro` |\n| **Ruta** | `POST /api/v1/billetera/retiros` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-01` | Saldo insuficiente |\n| `AP-CU11-02` | Mfa requerido |\n| `AP-CU11-03` | Instrumento en enfriamiento |\n| `AP-CU11-04` | Titular no coincide |\n| `AP-CU11-05` | Bloqueo de autoridad |\n| `AP-CU11-06` | Encaje incumplido |\n| `AP-CU11-07` | Mfa invalido |\n| `AP-CU11-15` | Proveedor de desembolso no configurado |\n| `AP-CU11-18` | Destino no verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"instrumentoDestinoId\": \"{{instrumentoDestinoId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\",\n  \"factorMfa\": \"factorMfa-de-prueba\",\n  \"cotizacionId\": \"{{cotizacionId}}\"\n}",
+          "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"instrumentoDestinoId\": \"{{instrumentoDestinoId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\",\n  \"factorMfa\": \"factorMfa-de-prueba\",\n  \"cotizacionId\": \"{{cotizacionId}}\",\n  \"esOtro\": true\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2034,6 +2107,86 @@
       ]
     },
     {
+      "name": "listarMisRepartos · Lo que me corresponde de los grupos que terminaron, lo mas nuevo primero",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/billetera/repartos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "billetera",
+            "repartos"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "El repartoId de la ultima fila recibida",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Lo que me corresponde de los grupos que terminaron, lo mas nuevo primero\n\nCU-215 · solo lo propio. PENDIENTE = todavia no se pago, con su motivo; se vuelve a intentar solo. PAGADO = ya esta en la billetera. `proximo` ausente = no hay mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarMisRepartos` |\n| **Ruta** | `GET /api/v1/billetera/repartos` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "transferirSaldo · Transferir saldo entre billeteras",
       "request": {
         "method": "POST",
@@ -2063,10 +2216,10 @@
           ],
           "variable": []
         },
-        "description": "## Transferir saldo entre billeteras\n\nLa unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `transferirSaldo` |\n| **Ruta** | `POST /api/v1/billetera/transferencias` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-01` | Saldo insuficiente |\n| `AP-CU12-02` | Destino inexistente |\n| `AP-CU12-03` | Cuenta destino no operativa |\n| `AP-CU12-04` | Limite excedido |\n| `AP-CU12-05` | P |\n| `AP-CU12-15` | Segundo factor requerido |\n| `AP-CU12-16` | Segundo factor invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Transferir saldo entre billeteras\n\nLa unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `transferirSaldo` |\n| **Ruta** | `POST /api/v1/billetera/transferencias` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-01` | Saldo insuficiente |\n| `AP-CU12-02` | Destino inexistente |\n| `AP-CU12-03` | Cuenta destino no operativa |\n| `AP-CU12-04` | Limite excedido |\n| `AP-CU12-05` | P |\n| `AP-CU12-15` | Segundo factor requerido |\n| `AP-CU12-16` | Segundo factor invalido |\n| `AP-CU12-21` | Destino propio |\n| `AP-CU12-22` | Importe cero |\n| `AP-CU12-23` | La cuota se paga en aportes |\n| `AP-CU12-24` | Destino grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"cuentaOrigenId\": \"{{cuentaOrigenId}}\",\n  \"destino\": {\n    \"tipo\": \"ALIAS\",\n    \"valor\": \"valor-de-prueba\"\n  },\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"concepto\": \"concepto-de-prueba\",\n  \"obligacionId\": \"{{obligacionId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"cuentaOrigenId\": \"{{cuentaOrigenId}}\",\n  \"destino\": {\n    \"tipo\": \"ALIAS\",\n    \"valor\": \"valor-de-prueba\"\n  },\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"concepto\": \"a\",\n  \"obligacionId\": \"{{obligacionId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2082,7 +2235,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 422];",
+              "const esperadas = [201, 401, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2143,7 +2296,7 @@
           ],
           "variable": []
         },
-        "description": "## A quien va una transferencia, antes de confirmarla\n\nNo mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarDestinoDeTransferencia` |\n| **Ruta** | `POST /api/v1/billetera/transferencias/destino` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-02` | Destino inexistente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## A quien va una transferencia, antes de confirmarla\n\nNo mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarDestinoDeTransferencia` |\n| **Ruta** | `POST /api/v1/billetera/transferencias/destino` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-02` | Destino inexistente |\n| `AP-CU12-21` | Destino propio |\n| `AP-CU12-24` | Destino grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipo\": \"ALIAS\",\n  \"valor\": \"valor-de-prueba\"\n}",
@@ -2162,7 +2315,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 422];",
+              "const esperadas = [200, 401, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -3556,6 +3709,166 @@
       ]
     },
     {
+      "name": "listarRepartosPorRevisar · Los pagos pendientes de grupos que terminaron, el mas viejo primero",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/contabilidad/repartos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "contabilidad",
+            "repartos"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "El repartoId de la ultima fila recibida",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los pagos pendientes de grupos que terminaron, el mas viejo primero\n\nCU-215 · para Tesoreria. Solo lectura: se pagan solos cuando se resuelve el motivo. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). `proximo` ausente = no hay mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarRepartosPorRevisar` |\n| **Ruta** | `GET /api/v1/contabilidad/repartos` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarCierresPorRevisar · Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/contabilidad/cierres-de-grupos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "contabilidad",
+            "cierres-de-grupos"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "El cierreId de la ultima fila recibida",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero\n\nCU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarCierresPorRevisar` |\n| **Ruta** | `GET /api/v1/contabilidad/cierres-de-grupos` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "verAsiento · Un asiento del mayor con sus lineas y su reversa",
       "request": {
         "method": "GET",
@@ -3594,6 +3907,92 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarRetirosPendientes · Los retiros sin terminar, del que mas espera al mas nuevo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/contabilidad/retiros-pendientes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "contabilidad",
+            "retiros-pendientes"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDeId",
+              "value": "{{despuesDeId}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los retiros sin terminar, del que mas espera al mas nuevo\n\nPara Tesoreria: de personas y de negocios, AUTORIZADA (todavia no se mando) o EN_PROCESO (el banco lo tiene), con las horas desde que se pidio. Sin nombres, cuentas ni destino: el detalle es `consultarRetiro`. `noAntesDe` es el fin del enfriamiento de la cuenta de destino. Cursor (solicitadoEn, id) ascendente. Exige AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarRetirosPendientes` |\n| **Ruta** | `GET /api/v1/contabilidad/retiros-pendientes` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-20` | Cursor no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -4723,7 +5122,7 @@
             }
           ]
         },
-        "description": "## El ADMIN retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin comision\n\nReusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno o usado → AP-CU11-07). Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `solicitarRetiroDeSocio` |\n| **Ruta** | `POST /api/v1/billeteras-de-socio/{socioId}/retiros` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU149-01` | Retiros deshabilitados |\n| `AP-CU149-03` | Cuenta del negocio no verificada |\n| `AP-CU11-01` | Saldo insuficiente |\n| `AP-CU11-02` | Mfa requerido |\n| `AP-CU11-03` | Instrumento en enfriamiento |\n| `AP-CU11-07` | Mfa invalido |\n| `AP-CU149-02` | Rol insuficiente |\n| `AP-CU148-02` | Representacion no verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## El ADMIN retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin comision\n\nReusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno, usado o de otro retiro → AP-CU11-07). Confirma ESTE retiro: se pide a identidad con proposito RETIRO y `ligadura` = { cuentaId: `cuentaBilleteraId`, destinoId: `cuentaBancaria.instrumentoId` (los dos de `consultarBilleteraDeSocio`), monto, clave: la misma `Idempotency-Key` }. Si el retiro se rechaza por otro motivo, el codigo no se pierde. Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `solicitarRetiroDeSocio` |\n| **Ruta** | `POST /api/v1/billeteras-de-socio/{socioId}/retiros` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU149-01` | Retiros deshabilitados |\n| `AP-CU149-03` | Cuenta del negocio no verificada |\n| `AP-CU11-01` | Saldo insuficiente |\n| `AP-CU11-02` | Mfa requerido |\n| `AP-CU11-03` | Instrumento en enfriamiento |\n| `AP-CU11-07` | Mfa invalido |\n| `AP-CU149-02` | Rol insuficiente |\n| `AP-CU148-02` | Representacion no verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"monto\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -4992,6 +5391,10 @@
       "value": ""
     },
     {
+      "key": "compraId",
+      "value": ""
+    },
+    {
       "key": "cotizacionId",
       "value": ""
     },
@@ -5009,6 +5412,10 @@
     },
     {
       "key": "cuentaOrigenId",
+      "value": ""
+    },
+    {
+      "key": "despuesDe",
       "value": ""
     },
     {

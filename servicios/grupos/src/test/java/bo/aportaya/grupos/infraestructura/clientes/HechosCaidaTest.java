@@ -105,6 +105,9 @@ class HechosCaidaTest {
             assertThat(hechos.tarifarioVigente("GENERAL")).isEmpty();
             assertThat(hechos.licenciaHabilita("GRUPO_PASANAKU")).isFalse();
             assertThat(hechos.estadoDePagos(USUARIO).alDia()).isFalse();
+            assertThat(hechos.estadoDePagosSiResponde(USUARIO))
+                    .as("no se sabe no es no debe")
+                    .isEmpty();
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();

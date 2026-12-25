@@ -10,6 +10,7 @@ import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abie
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/textos_del_aporte.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/expediente/dominio/mis_expedientes.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +58,7 @@ Future<_Lecturas> _montar(
       // Como `main.dart`: sin reintento automático; solo reintenta la persona.
       retry: (retryCount, error) => null,
       overrides: [
+        misExpedientesProvider.overrideWith((ref) => const []),
         estadoDelParticipanteProvider(_p).overrideWith((ref) {
           l.estado++;
           if (estadoFallaPrimero && l.estado == 1) {
@@ -211,6 +213,7 @@ void main() {
           ProviderScope(
             retry: (retryCount, error) => null,
             overrides: [
+              misExpedientesProvider.overrideWith((ref) => const []),
               estadoDelParticipanteProvider(
                 _p,
               ).overrideWith((ref) => Future.value(_estadoEnMora())),

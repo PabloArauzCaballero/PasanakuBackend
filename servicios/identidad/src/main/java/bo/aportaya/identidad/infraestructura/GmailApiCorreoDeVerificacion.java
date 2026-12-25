@@ -49,6 +49,11 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
     }
 
     @Override
+    public void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
+        enviar(destino, codigo, vigencia, PlantillaCorreoDeVerificacion.Motivo.CLAVE_OLVIDADA);
+    }
+
+    @Override
     public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         enviarHtml(
                 destino,

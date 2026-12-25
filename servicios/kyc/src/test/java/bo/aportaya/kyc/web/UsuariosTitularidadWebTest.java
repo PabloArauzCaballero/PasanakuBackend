@@ -56,7 +56,7 @@ class UsuariosTitularidadWebTest {
     @Test
     @DisplayName("rechaza: verificar la titularidad (nombre y documento) exige DATOS_SENSIBLES_LEER")
     void titularidadSoloParaQuienLeeDatosSensibles() throws Exception {
-        String cuerpo = "{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}";
+        String cuerpo = "{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}";
         mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo))
@@ -85,7 +85,7 @@ class UsuariosTitularidadWebTest {
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("SERVICIO_ENTREGAS"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.coincide").value(true))
                 .andReturn()
@@ -108,14 +108,14 @@ class UsuariosTitularidadWebTest {
                         .with(Sesiones.como("SERVICIO_ENTREGAS"))
                         .header("Token-Del-Operador", "token-de-la-persona-sintetico")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isOk());
         verify(titularidad).coincide(eq(USUARIO), any(), any(), any(), any(), eq("token-de-la-persona-sintetico"));
 
         mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("SERVICIO_ENTREGAS"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isOk());
         verify(titularidad).coincide(eq(USUARIO), any(), any(), any(), any(), isNull());
     }
@@ -125,7 +125,7 @@ class UsuariosTitularidadWebTest {
             "rechaza: la puerta del servicio de entregas es SOLO suya; otros servicios y personas (con o sin permisos"
                     + " de otras areas) siguen en 403")
     void rechazaATodoLoQueNoSeaEntregas() throws Exception {
-        String cuerpo = "{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}";
+        String cuerpo = "{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}";
         for (RequestPostProcessor sesion : new RequestPostProcessor[] {
             Sesiones.como("SERVICIO_INVERSIONES"),
             Sesiones.como("SERVICIO_INVERSIONES", "BILLETERA_OPERAR"),
@@ -157,7 +157,7 @@ class UsuariosTitularidadWebTest {
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.coincide").value(false))
                 .andReturn()
@@ -175,7 +175,7 @@ class UsuariosTitularidadWebTest {
         mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"12\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"12\"}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(titularidad);
     }
@@ -189,7 +189,7 @@ class UsuariosTitularidadWebTest {
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("SERVICIO_ENTREGAS"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU01-13"))
                 .andReturn()

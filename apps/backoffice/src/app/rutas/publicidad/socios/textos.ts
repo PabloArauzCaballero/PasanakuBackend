@@ -63,7 +63,7 @@ export const textosSocios = {
   } satisfies Record<TipoDeDocumento, string>,
   cribados: {
     SIN_COINCIDENCIA: 'Sin coincidencias',
-    COINCIDENCIA_POTENCIAL: 'Coincidencia potencial: la revisa cumplimiento',
+    COINCIDENCIA_POTENCIAL: 'Coincidencia en revisión',
     CONFIRMADA: 'Coincidencia confirmada',
     DESCARTADA: 'Coincidencia descartada',
   } satisfies Record<ResultadoDeCribado, string>,

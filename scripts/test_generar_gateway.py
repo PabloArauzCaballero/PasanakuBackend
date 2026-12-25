@@ -10,6 +10,7 @@ que es lo que la entrada publica tiene que reflejar. La validacion de Kong
 Kong de verdad (evidencia H3.S2.* y H3.S3.*).
 """
 
+import json
 import pathlib
 import re
 import shlex
@@ -928,7 +929,8 @@ class GenerarGatewayTest(unittest.TestCase):
         cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
         self.assertEqual({r["name"] for r in cortan},
                          {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion",
-                          "gateway--verificacion-de-prueba-fuera-de-produccion"})
+                          "gateway--verificacion-de-prueba-fuera-de-produccion",
+                          "gateway--erp-pagar-factura-fuera-de-produccion", "gateway--erp-registrar-cobro-fuera-de-produccion"})
         for r in cortan:
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
@@ -1019,7 +1021,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     # --- H3.S2.M7: toda ruta solo-TEST (no solo el simulador) queda fuera del borde de produccion ---------------
     def test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia(self):
-        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba"})
+        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba",
+                                                                        "erp-pagar-factura", "erp-registrar-cobro"})
         uuid = "00000000-0000-4000-8000-000000000000"
         for ruta in gg.RUTAS_SOLO_TEST:
             camino = _camino_ejemplo(ruta["camino"])
@@ -1046,6 +1049,11 @@ class GenerarGatewayTest(unittest.TestCase):
                        f"/cuentas-bancarias/{uuid}/verificacion-de-pruebas", f"/cuentas-bancarias/{uuid}/verificacion"):
             servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
             self.assertEqual(servicio, "entregas", camino)
+        # Lo vecino del ERP tambien: se cierran pagar y cobrar, no consultar, registrar ni aprobar.
+        for camino in ("/erp/facturas-de-proveedor", f"/erp/facturas-de-proveedor/{uuid}/aprobacion", "/erp/cuentas-por-cobrar",
+                       f"/erp/cuentas-por-cobrar/{uuid}", "/erp/presupuestos"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "erp", camino)
 
     def test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera(self):
         original = gg.RUTAS_SOLO_TEST
@@ -1089,6 +1097,14 @@ class GenerarGatewayTest(unittest.TestCase):
                          "0b1c2d3e-0000-4000-8000-00000000beeg", "0b1c2d3e00004000800000000000beef0",
                          "a" * 5000, "' OR 1=1 --", "0b1c2d3e_0000_4000_8000_00000000beef"):
             self.assertFalse(acepta(invalido), invalido[:40])
+
+    def test_la_app_nueva_y_el_borde_dicen_el_mismo_contrato(self):
+        """Si uno se sube sin el otro, o nadie ve el aviso de actualizar, o lo ve quien ya actualizo."""
+        dart = (gg.RAIZ / "apps/movil/lib/dominio/verificacion_contrato.dart").read_text(encoding="utf-8")
+        compilada = re.search(r"versionDeContratoCompilada = '([^']+)'", dart).group(1)
+        for config in (self.local, self.test, self.desplegado):
+            ruta = next(r for r in config["routes"] if r["name"] == "gateway--version")
+            self.assertEqual(json.loads(ruta["plugins"][0]["config"]["body"])["contrato"], compilada)
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

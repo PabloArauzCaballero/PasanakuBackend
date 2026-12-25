@@ -4,6 +4,7 @@ import 'package:aportaya_movil/dominio/cu10_recargar_saldo.dart';
 import 'package:aportaya_movil/dominio/cu11_retirar_saldo.dart';
 import 'package:aportaya_movil/dominio/cu12_transferir_saldo.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/mandar_compra.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
 import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:dio/dio.dart';
@@ -61,11 +62,14 @@ final _operaciones = <_Operacion>[
     hacer: (c) => c
         .read(transferirSaldoProvider.notifier)
         .enviar(
-          cuentaOrigenId: _cuenta,
-          monto: '100.00',
-          tipoDestino: EntradaTransferenciaDestinoTipoEnum.ALIAS,
-          valorDestino: 'maria.lopez',
-          concepto: 'Almuerzo',
+          Transferencia(
+            cuentaOrigenId: _cuenta,
+            monto: '100.00',
+            tipo: EntradaTransferenciaDestinoTipoEnum.ALIAS,
+            valor: 'maria.lopez',
+            concepto: 'Almuerzo',
+          ),
+          evidenciaMfa: 'evidencia-sintetica',
         ),
   ),
   (
@@ -78,7 +82,12 @@ final _operaciones = <_Operacion>[
     rechazo: 'AP-CU139-03',
     hacer: (c) => c
         .read(comprarAAliadoProvider.notifier)
-        .enviar(publicacionId: _otro, monto: '100.00'),
+        .enviar(
+          publicacionId: _otro,
+          socioId: _otro,
+          monto: '100.00',
+          confirmar: (_) async => 'evidencia-sintetica',
+        ),
   ),
 ];
 
@@ -106,6 +115,15 @@ void main() {
                 ),
               );
             }
+            if (p.path == '/billetera/compras/destino') {
+              return h.resolve(
+                Response(
+                  requestOptions: p,
+                  statusCode: 200,
+                  data: {'destinoDeConfirmacion': _otro},
+                ),
+              );
+            }
             claves.add(p.headers['Idempotency-Key'] as String);
             h.reject(
               DioException.badResponse(
@@ -125,7 +143,10 @@ void main() {
       );
     final c = ProviderContainer(
       retry: (_, _) => null,
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        esperaDeLaCompraProvider.overrideWithValue(Duration.zero),
+      ],
     );
     addTearDown(c.dispose);
     c
@@ -137,8 +158,13 @@ void main() {
     await pumpEventQueue();
     await o.hacer(c);
     await o.hacer(c);
-    expect(claves, hasLength(2), reason: o.nombre);
-    return claves;
+    // La compra que «se está procesando» se vuelve a mandar sola, siempre con la misma clave.
+    final porVez = o.nombre == 'compra' && codigo == 'AP-CU00-02'
+        ? intentosDeLaCompra
+        : 1;
+    expect(claves, hasLength(2 * porVez), reason: o.nombre);
+    if (porVez > 1) expect(claves.toSet(), hasLength(1));
+    return [claves.first, claves.last];
   }
 
   // Rechazos de los contratos 3.0.0 (núcleo), 4.x (publicidad) y soporte, todos sin efecto.

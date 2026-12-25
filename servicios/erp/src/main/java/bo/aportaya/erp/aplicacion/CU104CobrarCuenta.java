@@ -15,6 +15,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,8 +49,17 @@ public class CU104CobrarCuenta {
 
     @Transactional
     public UUID abrir(EntradaCuenta entrada, ContextoSesion ctx) {
+        // AP-CU104-07 · R-CTB-30: una factura de publicidad no se cobra dos veces.
+        return abrirSiFalta(entrada, ctx)
+                .orElseThrow(
+                        () -> new ErrorDeNegocio(CodigoError.de(104, 7), "Esa factura ya tiene su cuenta por cobrar."));
+    }
+
+    /** Vacio si el origen ya tenia su cuenta: el consumidor de facturas lo toma como hecho, no como error. */
+    @Transactional
+    public Optional<UUID> abrirSiFalta(EntradaCuenta entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            UUID id = cobranzas.abrir(
+            Optional<UUID> abierta = cobranzas.abrir(
                     dsl,
                     entrada.origenTipo(),
                     entrada.origenId(),
@@ -58,28 +68,31 @@ public class CU104CobrarCuenta {
                     entrada.moneda(),
                     entrada.vencimiento(),
                     ctx.usuarioId());
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "erp.cuenta_por_cobrar_abierta",
-                            "cuenta_por_cobrar",
-                            id,
-                            Map.of(
-                                    "origenTipo", entrada.origenTipo(),
-                                    "monto", entrada.monto().toPlainString(),
-                                    "vencimiento", entrada.vencimiento().toString()),
-                            UUID.fromString(ctx.traza().id())));
-            InformarAlLibro.informar(
-                    outbox,
-                    dsl,
-                    HechoContable.cuentaAbierta(
-                            id,
-                            reloj.hoy(),
-                            entrada.moneda(),
-                            entrada.monto(),
-                            new HechoContable.Procedencia(entrada.origenTipo(), entrada.origenId())),
-                    ctx);
-            return id;
+            abierta.ifPresent(id -> {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "erp.cuenta_por_cobrar_abierta",
+                                "cuenta_por_cobrar",
+                                id,
+                                Map.of(
+                                        "origenTipo", entrada.origenTipo(),
+                                        "monto", entrada.monto().toPlainString(),
+                                        "moneda", entrada.moneda(),
+                                        "vencimiento", entrada.vencimiento().toString()),
+                                UUID.fromString(ctx.traza().id())));
+                InformarAlLibro.informar(
+                        outbox,
+                        dsl,
+                        HechoContable.cuentaAbierta(
+                                id,
+                                reloj.hoy(),
+                                entrada.moneda(),
+                                entrada.monto(),
+                                new HechoContable.Procedencia(entrada.origenTipo(), entrada.origenId())),
+                        ctx);
+            });
+            return abierta;
         });
     }
 

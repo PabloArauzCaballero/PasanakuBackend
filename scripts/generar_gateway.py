@@ -445,6 +445,12 @@ def _termina_404() -> list[dict]:
     ]
 
 
+# La app compara este valor con el que trae compilado (`versionDeContratoCompilada`, apps/movil). Si no coinciden, le dice a la
+# persona que hay una version nueva y que la actualice. Se sube, en los dos lados a la vez, cuando una app vieja deja de poder
+# operar. 2: transferir y comprar exigen el codigo de confirmacion.
+CONTRATO_DE_LA_APP = "2"
+
+
 def _bloqueo_de_separadores() -> dict:
     alternativas = "|".join(re.escape(x) for x in SEPARADORES_CODIFICADOS)
     return {
@@ -453,6 +459,16 @@ def _bloqueo_de_separadores() -> dict:
         "regex_priority": PRIORIDAD_SEPARADORES,
         "plugins": _termina_404(),
     }
+
+
+def _bloqueos_solo_test() -> list[dict]:
+    """Una route de corte por ruta de la lista. Dos rutas del mismo servicio y largo (`/erp/x/{id}/y`) dan la MISMA regex
+    de doble codificacion: queda solo en la primera, asi cada camino tiene una unica route ganadora."""
+    vistos: set[str] = set()
+    bloqueos = [_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST]
+    for b in bloqueos:
+        b["paths"] = [p for p in b["paths"] if not (p in vistos or vistos.add(p))]
+    return bloqueos
 
 
 def _bloqueo_solo_test(ruta: dict) -> dict:
@@ -557,7 +573,7 @@ def configuracion(entorno: str) -> dict:
         "services": services,
         "upstreams": upstreams,
         "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR
-                      else [_bloqueo_de_separadores(), *(_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST)]), {
+                      else [_bloqueo_de_separadores(), *_bloqueos_solo_test()]), {
             # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que
@@ -570,7 +586,7 @@ def configuracion(entorno: str) -> dict:
                 "config": {
                     "status_code": 200,
                     "content_type": "application/json",
-                    "body": '{"servicio":"gateway","estado":"en linea"}',
+                    "body": f'{{"servicio":"gateway","estado":"en linea","contrato":"{CONTRATO_DE_LA_APP}"}}',
                 },
             }],
         }],

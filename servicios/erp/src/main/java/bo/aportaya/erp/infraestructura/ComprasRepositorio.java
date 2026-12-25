@@ -116,11 +116,9 @@ public class ComprasRepositorio {
         if (factura == null) {
             return Optional.empty();
         }
-        BigDecimal pagado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
-                        .as("pagado"))
-                .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
-                .where(DSL.field("factura_proveedor_id", UUID.class).eq(id).and(PAGO_VIGENTE))
-                .fetchOne(f -> f.get("pagado", BigDecimal.class));
+        // La misma suma con que la base frena un pago de mas (R-CTB-04).
+        BigDecimal pagado =
+                dsl.fetchOne("SELECT erp.fn_ctb_saldado('FACTURA', ?)", id).get(0, BigDecimal.class);
 
         return Optional.of(new FacturaBloqueada(
                 factura.get("id", UUID.class),

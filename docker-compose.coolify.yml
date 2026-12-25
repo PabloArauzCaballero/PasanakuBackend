@@ -170,9 +170,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -192,11 +192,13 @@ services:
       COMISION_CODIGO_TARIFARIO: "${COMISION_CODIGO_TARIFARIO:-GENERAL}"
       COMPENSACION_CONSUMO_HABILITADO: "${COMPENSACION_CONSUMO_HABILITADO:-true}"
       DINERO_REAL_HABILITADO: "${DINERO_REAL_HABILITADO:-false}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       GRUPO_INICIADO_CONSUMO_HABILITADO: "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO: "${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:-true}"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
@@ -222,9 +224,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -262,9 +264,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -304,9 +306,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -331,6 +333,8 @@ services:
       CUMPLIMIENTO_SERVICIO_CLAVE: "${CUMPLIMIENTO_SERVICIO_CLAVE:-}"
       CUMPLIMIENTO_SERVICIO_TELEFONO: "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}"
       CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA: "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}"
+      DILIGENCIAS_REPUBLICAR_AL_ARRANCAR: "${DILIGENCIAS_REPUBLICAR_AL_ARRANCAR:-false}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       URL_IDENTIDAD: "http://identidad:8080"
@@ -356,9 +360,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -377,6 +381,7 @@ services:
     environment:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR: "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}"
       ENTREGAS_ACH_SIMULADO_HABILITADO: "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}"
       ENTREGAS_COMPLETAR_TURNOS_HABILITADO: "${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:-false}"
       ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA: "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}"
@@ -390,7 +395,7 @@ services:
       ENTREGAS_SERVICIO_TELEFONO: "${ENTREGAS_SERVICIO_TELEFONO:-}"
       ENTREGAS_SERVICIO_TOTP_SEMILLA: "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}"
       ENTREGAS_STEP_UP_EXIGIDO_DESDE: "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}"
-      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-false}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -423,9 +428,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -444,9 +449,12 @@ services:
     environment:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO: "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}"
+      ERP_FACTURAS_PUBLICIDAD_HABILITADO: "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}"
       ERP_SERVICIO_CLAVE: "${ERP_SERVICIO_CLAVE:-}"
       ERP_SERVICIO_TELEFONO: "${ERP_SERVICIO_TELEFONO:-}"
       ERP_SERVICIO_TOTP_SEMILLA: "${ERP_SERVICIO_TOTP_SEMILLA:-}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       URL_IDENTIDAD: "http://identidad:8080"
@@ -472,9 +480,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -493,8 +501,10 @@ services:
     environment:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
-      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-false}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       EXPEDIENTE_AUTOMATICO_HABILITADO: "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}"
+      EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO: "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}"
+      EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO: "${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:-true}"
       GARANTIA_SERVICIO_CLAVE: "${GARANTIA_SERVICIO_CLAVE:-}"
       GARANTIA_SERVICIO_TELEFONO: "${GARANTIA_SERVICIO_TELEFONO:-}"
       GARANTIA_SERVICIO_TOTP_SEMILLA: "${GARANTIA_SERVICIO_TOTP_SEMILLA:-}"
@@ -531,9 +541,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -554,6 +564,7 @@ services:
       APERTURA_CONSUMO_HABILITADO: "${APERTURA_CONSUMO_HABILITADO:-true}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       GRUPOS_SERVICIO_CLAVE: "${GRUPOS_SERVICIO_CLAVE:-}"
       GRUPOS_SERVICIO_TELEFONO: "${GRUPOS_SERVICIO_TELEFONO:-}"
       GRUPOS_SERVICIO_TOTP_SEMILLA: "${GRUPOS_SERVICIO_TOTP_SEMILLA:-}"
@@ -596,10 +607,10 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
-          memory: 512m
-    cpus: "0.5"
-    mem_limit: 512m
+          cpus: "2"
+          memory: 1024m
+    cpus: "2"
+    mem_limit: 1024m
     read_only: true
     tmpfs:
       - /tmp
@@ -621,6 +632,8 @@ services:
       GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
       GMAIL_REFRESH_TOKEN: "${GMAIL_REFRESH_TOKEN}"
       IDENTIDAD_FACTOR_CORREO_OPERADOR: "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}"
+      IDENTIDAD_INGRESOS_A_LA_VEZ: "${IDENTIDAD_INGRESOS_A_LA_VEZ:-4}"
+      IDENTIDAD_INGRESOS_DE_SERVICIOS: "${IDENTIDAD_INGRESOS_DE_SERVICIOS:-1}"
       IDENTIDAD_PISO_RESPUESTA_MS: "${IDENTIDAD_PISO_RESPUESTA_MS:-800}"
       IDENTIDAD_SIEMBRA_ARCHIVO: "${IDENTIDAD_SIEMBRA_ARCHIVO:-}"
       IDENTIDAD_SIEMBRA_OPERADORES: "${IDENTIDAD_SIEMBRA_OPERADORES:-}"
@@ -646,6 +659,7 @@ services:
       METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+      JDK_JAVA_OPTIONS: "-XX:MaxRAMPercentage=45"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -662,9 +676,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -684,6 +698,7 @@ services:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       INVERSIONES_ALIADO_API_KEY: "${INVERSIONES_ALIADO_API_KEY:-}"
@@ -720,9 +735,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -746,6 +761,7 @@ services:
       ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       KYC_CREDENCIAL_SERVICIO: "${KYC_CREDENCIAL_SERVICIO:-}"
@@ -776,9 +792,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -810,8 +826,15 @@ services:
       GMAIL_REFRESH_TOKEN: "${GMAIL_REFRESH_TOKEN}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      NOTIFICACIONES_CAMPANAS_HABILITADO: "${NOTIFICACIONES_CAMPANAS_HABILITADO:-false}"
+      NOTIFICACIONES_CONSULTAS_HABILITADO: "${NOTIFICACIONES_CONSULTAS_HABILITADO:-false}"
       NOTIFICACIONES_CORREO_PROVEEDOR: "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}"
+      NOTIFICACIONES_CORREO_RESERVADO: "${NOTIFICACIONES_CORREO_RESERVADO:-200}"
+      NOTIFICACIONES_CORREO_TOPE_DIARIO: "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}"
       NOTIFICACIONES_DESPACHO_HABILITADO: "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}"
+      NOTIFICACIONES_SERVICIO_CLAVE: "${NOTIFICACIONES_SERVICIO_CLAVE:-}"
+      NOTIFICACIONES_SERVICIO_TELEFONO: "${NOTIFICACIONES_SERVICIO_TELEFONO:-}"
+      NOTIFICACIONES_SERVICIO_TOTP_SEMILLA: "${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:-}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
@@ -839,10 +862,10 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
-          memory: 512m
-    cpus: "0.5"
-    mem_limit: 512m
+          cpus: "1"
+          memory: 768m
+    cpus: "1"
+    mem_limit: 768m
     read_only: true
     tmpfs:
       - /tmp
@@ -865,10 +888,10 @@ services:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       COMPLETAR_BILLETERAS_HABILITADO: "${COMPLETAR_BILLETERAS_HABILITADO:-false}"
-      COMPRA_EXIGIR_SEGUNDO_FACTOR: "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-false}"
+      COMPRA_EXIGIR_SEGUNDO_FACTOR: "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}"
       CONSUMO_DE_APORTES_HABILITADO: "${CONSUMO_DE_APORTES_HABILITADO:-true}"
       CONSUMO_DE_ASIENTOS_HABILITADO: "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}"
-      CONSUMO_DE_SOCIOS_HABILITADO: "${CONSUMO_DE_SOCIOS_HABILITADO:-false}"
+      CONSUMO_DE_SOCIOS_HABILITADO: "${CONSUMO_DE_SOCIOS_HABILITADO:-true}"
       CUENTAS_LOGICAS_APTO_PRODUCCION: "false"
       CUENTA_LOGICA_BANCO_PROPIO_BOB: "${CUENTA_LOGICA_BANCO_PROPIO_BOB:-}"
       CUENTA_LOGICA_BANCO_PROPIO_USD: "${CUENTA_LOGICA_BANCO_PROPIO_USD:-}"
@@ -929,6 +952,7 @@ services:
       CUENTA_LOGICA_SALDO_USUARIOS_BOB: "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}"
       CUENTA_LOGICA_SALDO_USUARIOS_USD: "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}"
       CUENTA_PUENTE_CUSTODIA: "${CUENTA_PUENTE_CUSTODIA}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -938,6 +962,7 @@ services:
       NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA: "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}"
       QR_INTERNO_CLAVE: "${QR_INTERNO_CLAVE}"
       QR_NEGOCIO_DE_PRUEBA_SOCIO: "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}"
+      RETIROS_CUPO_PONER_AL_DIA: "${RETIROS_CUPO_PONER_AL_DIA:-false}"
       RETIRO_DESEMBOLSO_MODO: "${RETIRO_DESEMBOLSO_MODO:-proveedor}"
       SALDO_MAXIMO_BILLETERA_BOB: "${SALDO_MAXIMO_BILLETERA_BOB}"
       SALDO_MAXIMO_BILLETERA_USD: "${SALDO_MAXIMO_BILLETERA_USD}"
@@ -945,6 +970,7 @@ services:
       SOCIOS_RETIROS_DICTAMEN_L11: "${SOCIOS_RETIROS_DICTAMEN_L11:-false}"
       SOCIOS_RETIROS_ENFRIAMIENTO: "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}"
       SOCIOS_RETIROS_HABILITADOS: "${SOCIOS_RETIROS_HABILITADOS:-false}"
+      SOCIOS_RETIRO_EXIGIR_LIGADO: "${SOCIOS_RETIRO_EXIGIR_LIGADO:-false}"
       TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR: "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
@@ -973,9 +999,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1019,9 +1045,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1044,6 +1070,7 @@ services:
       ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       PUBLICIDAD_ENTREGA_PEPPER: "${PUBLICIDAD_ENTREGA_PEPPER:-}"
@@ -1078,9 +1105,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1129,9 +1156,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1152,6 +1179,7 @@ services:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       CERTIFICADOS_CLAVE_FIRMA: "${CERTIFICADOS_CLAVE_FIRMA}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       GRUPO_PERFECTO_CONSUMO_HABILITADO: "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"

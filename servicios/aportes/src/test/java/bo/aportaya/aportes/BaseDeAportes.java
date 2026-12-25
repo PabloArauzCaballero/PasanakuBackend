@@ -70,7 +70,7 @@ abstract class BaseDeAportes {
         var obligaciones = new ObligacionRepositorio();
         var pagos = new PagoRepositorio();
 
-        cobroCU = new CU21CobrarAporte(
+        cobroCU = new CobroConDebitoInmediato(
                 datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
                 new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU, outbox);

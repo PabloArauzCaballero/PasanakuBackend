@@ -14,7 +14,7 @@ import 'textos_del_segundo_factor_de_retiro.dart';
 
 part 'panel_del_segundo_factor_partes.dart';
 
-/// El paso del código del retiro (presentacional): dice de dónde sale el código, cuánto falta para que venza,
+/// El paso del código de un retiro o de un pago (presentacional): dice de dónde sale el código, cuánto falta para que venza,
 /// permite reenviarlo cuando es un mensaje y explica cada rechazo con una salida. No llama a nada: la pantalla le
 /// pasa el estado y recibe lo que la persona hace. El código nunca se guarda ni se imprime.
 class PanelDelSegundoFactor extends StatefulWidget {
@@ -26,6 +26,7 @@ class PanelDelSegundoFactor extends StatefulWidget {
     required this.alPedirOtroCodigo,
     required this.alCambiarElRetiro,
     required this.alActivarElFactor,
+    this.textos = TextosDeLoQueSeConfirma.retiro,
     this.esperaParaReenviar = const Duration(seconds: 30),
   });
 
@@ -35,6 +36,7 @@ class PanelDelSegundoFactor extends StatefulWidget {
   final VoidCallback alPedirOtroCodigo;
   final VoidCallback alCambiarElRetiro;
   final VoidCallback alActivarElFactor;
+  final TextosDeLoQueSeConfirma textos;
   final Duration esperaParaReenviar;
 
   @override
@@ -95,7 +97,9 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         e.fase == FaseDelSegundoFactor.esperandoCodigo || verificando;
     final vencido = conCodigo && e.vencidoA(widget.ahora());
     final falla = e.falla ?? (vencido ? FallaDelSegundoFactor.vencido : null);
-    final aviso = falla == null ? null : avisoDelSegundoFactor(falla);
+    final aviso = falla == null
+        ? null
+        : avisoDelSegundoFactor(falla, widget.textos, e.habilitadoDesde);
     final sinSalidaPorCodigo =
         falla == FallaDelSegundoFactor.sinFactorInscripto ||
         falla == FallaDelSegundoFactor.enEnfriamiento ||
@@ -109,7 +113,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         Semantics(
           header: true,
           child: Text(
-            TextosSegundoFactorDeRetiro.tituloSegundoFactor,
+            widget.textos.titulo,
             style: Tipo.titulo3.copyWith(color: t.text),
           ),
         ),
@@ -117,7 +121,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         if (abriendo) const _Preparando(),
         if (conCodigo) ...[
           Text(
-            explicacionDelSegundoFactor(e),
+            explicacionDelSegundoFactor(e, widget.textos),
             style: Tipo.cuerpo.copyWith(color: t.text2),
           ),
           const SizedBox(height: Espacio.s4),
@@ -132,7 +136,10 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
             },
           ),
           const SizedBox(height: Espacio.s2),
-          _Vencimiento(segundos: vencido ? null : _segundosParaVencer()),
+          _Vencimiento(
+            segundos: vencido ? null : _segundosParaVencer(),
+            vencido: widget.textos.codigoVencido,
+          ),
         ],
         if (aviso != null) ...[
           const SizedBox(height: Espacio.s3),
@@ -155,7 +162,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
           Boton(
             texto: verificando
                 ? TextosSegundoFactorDeRetiro.verificandoElCodigo
-                : TextosSegundoFactorDeRetiro.confirmarYRetirar,
+                : widget.textos.confirmar,
             variante: BotonVariante.primario,
             expandido: true,
             cargando: verificando,
@@ -184,9 +191,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
           Center(
             child: TextButton(
               onPressed: verificando ? null : widget.alCambiarElRetiro,
-              child: const Text(
-                TextosSegundoFactorDeRetiro.cambiarMontoOCuenta,
-              ),
+              child: Text(widget.textos.cambiar),
             ),
           ),
       ],

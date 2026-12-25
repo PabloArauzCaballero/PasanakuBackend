@@ -1,0 +1,33 @@
+publicidad, erp y nucleo-financiero como procesos, PostgreSQL 16 y Kafka 3.9.1 reales. Datos sinteticos.
+== 1. Enero: 100 consumidos, se liquida y ERP abre la cuenta
+{"facturaPublicidadId":"e43e1c05-f5a3-4e1d-9bf9-42559624bc44","montoTotal":"100.00","moneda":"BOB","estado":"GENERADA","cuentaPorCobrarId":null} [201]
+   facturas: 2026-01=100.00 | cuentas por cobrar: 100.00
+== 2. El mismo pedido con la misma clave, y con otra
+{"estado": "GENERADA", "moneda": "BOB", "montoTotal": "100.00", "cuentaPorCobrarId": null, "facturaPublicidadId": "e43e1c05-f5a3-4e1d-9bf9-42559624bc44"} [201]
+{"codigo":"AP-CU114-02","mensaje":"El periodo 2026-01 ya esta liquidado.","detalle":{"facturaPublicidadId":"e43e1c05-f5a3-4e1d-9bf9-42559624bc44"},"trazaId":"fc52b6af-48db-41fd-b8c5-16c8e01097e3"} [422]
+== 3. Aviso repetido: el mismo mensaje, y la misma factura en otro mensaje
+   mensaje leido de Kafka, event_id presente: si
+   ERP consumio los dos
+   facturas: 2026-01=100.00 | cuentas por cobrar: 100.00
+== 4. Enero recibe 40 mas despues de liquidado; febrero, 30. Se liquida febrero con ERP apagado
+   pendientes: {"items":[{"cuentaPublicitariaId":"a1040000-0000-4000-8000-000000000001","razonSocialFacturacion":"Sintética 1","periodo":"2026-01","consumo":"140.00","facturado":"100.00","pendiente":"40.00","moneda":"BOB","liquidado":true},{"cuentaPublicitariaId":"a1040000-0000-4000-8000-000000000001","razonSocialFacturacion":"Sintética 1","periodo":"2026-02","consumo":"30.00","facturado":"0.00","pendiente":"30.00","moneda":"BOB","liquidado":false}],"proximoPeriodo":null,"proximaCuenta":null} [200]
+erp apagado (kill -9)
+{"facturaPublicidadId":"787279d8-c99c-4d3c-844a-148d97fe80b7","montoTotal":"70.00","moneda":"BOB","estado":"GENERADA","cuentaPorCobrarId":null} [201]
+   facturas: 2026-01=100.00 2026-02=70.00 | cuentas por cobrar: 100.00
+   publicado en Kafka con ERP apagado
+erp arriba
+NO LLEGO: select count(*) from erp.cuenta_por_cobrar where origen_tipo='FACTURA_PUBLICIDAD' -> 1, esperaba 2
+   ERP volvio:
+   facturas: 2026-01=100.00 2026-02=70.00 | cuentas por cobrar: 100.00
+== 5. Nucleo apagado: se liquida marzo y Tesoreria cobra enero
+nucleo-financiero apagado (kill -9)
+{"facturaPublicidadId":"26fec252-1f52-4875-ba6e-308613ea0172","montoTotal":"12.50","moneda":"BOB","estado":"GENERADA","cuentaPorCobrarId":null} [201]
+{"cobroId":"e223ed04-864a-43de-add5-c290cbe4a9cd","cuentaPorCobrarId":"21baef48-9e69-4f6f-b0df-8c0212ebe1ea","estado":"COBRADA","cobrado":"100.00","saldoPendiente":"0.00"} [201]
+   el mismo cobro otra vez:
+{"estado": "COBRADA", "cobrado": "100.00", "cobroId": "e223ed04-864a-43de-add5-c290cbe4a9cd", "saldoPendiente": "0.00", "cuentaPorCobrarId": "21baef48-9e69-4f6f-b0df-8c0212ebe1ea"} [201]
+nucleo-financiero arriba
+   facturas: 2026-01=100.00 2026-02=70.00 2026-03=12.50 | cuentas por cobrar: 12.50 70.00 100.00
+   cobros guardados: 1 por 100.00 | asientos en el libro: 0
+== 6. Cuadre
+consumido 182.5000 | facturado 182.50 | por cobrar 182.50 | lineas 182.50
+   pendientes: {"items":[],"proximoPeriodo":null,"proximaCuenta":null} [200]

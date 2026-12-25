@@ -78,8 +78,8 @@ const t = textosSocios
               @case ('accesos') { <ap-seccion-de-accesos [expediente]="e" (cambio)="expediente.reload()" /> }
             }
             <div class="pie">
-              @if (vecino(-1); as p) { <ap-boton variante="fantasma" icono="flechaIzquierda" (pulsado)="ir(p)">{{ t.pasos.anterior }}</ap-boton> }
-              @if (vecino(1); as p) { <ap-boton icono="flechaDerecha" (pulsado)="ir(p)">{{ t.pasos.seguir(t.pasos[p]) }}</ap-boton> }
+              @if (vecino(-1); as p) { <ap-boton tamano="sm" variante="fantasma" icono="flechaIzquierda" (pulsado)="ir(p)">{{ t.pasos.anterior }}</ap-boton> }
+              @if (vecino(1); as p) { <ap-boton class="siguiente" tamano="sm" icono="flechaDerecha" (pulsado)="ir(p)">{{ t.pasos.seguir }}</ap-boton> }
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@ const t = textosSocios
     .volver, .enlace { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; min-height: var(--area-tactil); display: inline-flex; align-items: center; justify-self: start; }
     .volver:focus-visible, .enlace:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .asistente { display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); align-items: start; }
-    .panel { display: grid; gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .panel:focus { outline: none; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
@@ -99,8 +99,8 @@ const t = textosSocios
     dl { display: grid; gap: var(--s3) var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 0; }
     dt { color: var(--text-2); font: var(--t-cuerpo-chico); }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); padding-top: var(--s4); border-top: var(--borde-fino) solid var(--border); }
-    .pie ap-boton:last-child { margin-inline-start: auto; }
+    .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); padding-top: var(--s4); border-top: var(--borde-fino) solid var(--border); }
+    .siguiente { margin-inline-start: auto; }
     @media (min-width: 64rem) { .asistente { grid-template-columns: 17rem minmax(0, 1fr); } }
   `,
 })

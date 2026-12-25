@@ -84,6 +84,8 @@
 #   AP-CU104-04  FILTRO_DE_LISTADO_INVALIDO   · listado de cuentas: cursor a medias o estado desconocido
 #   AP-CU104-05  COBRA_QUIEN_ABRIO            · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta
 #   AP-CU104-06  CLAVE_DE_OTRO_COBRO          · R-CTB-54: la clave ya se uso para otro cobro de esa cuenta
+#   AP-CU104-07  CUENTA_YA_ABIERTA            · una factura de publicidad tiene una sola cuenta (R-CTB-30)
+#   AP-CU104-08  CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes
@@ -120,7 +122,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.

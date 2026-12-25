@@ -6,7 +6,7 @@ tabla: version_plantilla
 clase: VersionPlantilla
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 11
+columnas: 17
 fk_salientes: 1
 fk_entrantes: 1
 append_only: false
@@ -31,6 +31,12 @@ append_only: false
 | `url_encabezado_media` | VARCHAR(255) | — | sí | NULL |
 | `vigente_desde` | TIMESTAMPTZ | — | no | — |
 | `vigente_hasta` | TIMESTAMPTZ | — | sí | NULL |
+| `estado_revision` | VARCHAR(15) | — | sí | NULL, CK |
+| `propuesta_por` | UUID | — | sí | NULL |
+| `revisada_por` | UUID | — | sí | NULL |
+| `revisada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_rechazo` | VARCHAR(300) | — | sí | NULL |
+| `clave_idempotencia` | UUID | UQ | sí | NULL, UQ |
 
 ## Claves foráneas salientes
 

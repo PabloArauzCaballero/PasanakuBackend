@@ -7,17 +7,27 @@
     "cuentaBilleteraId": {
       "type": "string"
     },
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
       "type": "string"
     },
     "neto": {
       "type": "string"
+    },
+    "titularTipo": {},
+    "usuarioId": {
+      "type": "string"
     }
   },
   "required": [
     "cuentaBilleteraId",
+    "moneda",
     "monto",
-    "neto"
+    "neto",
+    "titularTipo",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

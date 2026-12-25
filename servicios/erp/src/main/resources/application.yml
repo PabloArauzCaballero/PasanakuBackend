@@ -17,8 +17,8 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_URL}
     consumer:
-      # Un grupo nuevo lee desde el principio: con el `latest` de Kafka se perderia lo publicado con erp apagado. Releer no
-      # duplica: `evento_consumido`.
+      # Un grupo nuevo lee desde el principio: con el `latest` de Kafka, la factura publicada con erp apagado (o antes de
+      # encender el consumidor) no abriria nunca su cuenta por cobrar. Releer no duplica: `evento_consumido`.
       auto-offset-reset: earliest
 
 aportaya:
@@ -32,6 +32,8 @@ aportaya:
     en-proceso: PT1M
   esquema: erp
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M1: el libro contable lo da su dueno por contrato (regla 98.1.1): erp no suma la base ajena.
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde erp entra con su cuenta de servicio (ADR-024, unico emisor).
@@ -45,6 +47,11 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   erp:
+    # CU-114: la factura de publicidad abre su cuenta por cobrar. APAGADO hasta que Contabilidad diga el plazo: encendido
+    # sin ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO, erp NO arranca (el plazo no se supone, regla 97.5.4).
+    facturas-de-publicidad:
+      habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
+      dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}
     dinero:
       # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
       # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.

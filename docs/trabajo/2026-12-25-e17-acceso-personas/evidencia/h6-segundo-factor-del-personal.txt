@@ -1,0 +1,8 @@
+Segundo factor y tutoriales para todo el personal (commit 1732c99f6, 2026-12-25)
+
+identidad: test 270, webTest 236, integrationTest 500, 0 fallas. check: BUILD SUCCESSFUL.
+R4 lo corrio unido a dev 04113f779 y lo aprobo.
+Por departamento de la semilla: BACKOFFICE si justifica ver a otros, OPERADOR si no, y solo el primero ve al ajeno
+(CU04RolDeSesionPorAmbitoTest). Los dos roles abren el segundo factor; participante, socio y servicio, 403
+(SegundoFactorDelPersonalWebTest). Ninguna ruta admite BACKOFFICE sin OPERADOR (ArquitecturaTest).
+No cubierto: el recorrido en el navegador con una cuenta comercial.

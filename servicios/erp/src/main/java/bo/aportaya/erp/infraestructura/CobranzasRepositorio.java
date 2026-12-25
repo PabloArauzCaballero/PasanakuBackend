@@ -1,11 +1,14 @@
 package bo.aportaya.erp.infraestructura;
 
 import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -19,10 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
-    /** Un cobro anulado sigue en la tabla y deja de contar (R-CTB-18). */
-    private static final org.jooq.Condition VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('COBRO', id)");
-
-    public UUID abrir(
+    /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-30), no una lectura previa. */
+    public Optional<UUID> abrir(
             DSLContext dsl,
             String origenTipo,
             UUID origenId,
@@ -33,7 +34,7 @@ public class CobranzasRepositorio {
             UUID abiertaPor) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+        var alta = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
@@ -44,9 +45,34 @@ public class CobranzasRepositorio {
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
                 .set(DSL.field("abierta_por", UUID.class), abiertaPor)
-                .execute();
-        return id;
+                .onConflictDoNothing();
+        try {
+            return alta.execute() == 0 ? Optional.empty() : Optional.of(id);
+        } catch (DataAccessException rechazo) {
+            // Lo compara la base: la factura vive en publicidad, que este servicio no lee.
+            if (String.valueOf(rechazo.getMessage()).contains("R-PUB-52")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(104, 8),
+                        "La cuenta no coincide con la factura de publicidad: revisa la factura, el importe y la moneda.");
+            }
+            throw rechazo;
+        }
     }
+
+    /** Lo que se cobra por ese origen, si ya tiene cuenta. */
+    public Optional<Importe> importeDelOrigen(DSLContext dsl, String origenTipo, UUID origenId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("monto", BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+                .where(DSL.field("origen_tipo", String.class).eq(origenTipo))
+                .and(DSL.field("origen_id", UUID.class).eq(origenId))
+                .fetchOptional(f -> new Importe(
+                        f.get("id", UUID.class), f.get("monto", BigDecimal.class), f.get("moneda", String.class)));
+    }
+
+    public record Importe(UUID cuentaId, BigDecimal monto, String moneda) {}
 
     /**
      * La cuenta con bloqueo y **lo cobrado derivado de sus cobros**.
@@ -81,11 +107,9 @@ public class CobranzasRepositorio {
         if (cuenta == null) {
             return Optional.empty();
         }
-        BigDecimal cobrado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
-                        .as("cobrado"))
-                .from(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
-                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id).and(VIGENTE))
-                .fetchOne(f -> f.get("cobrado", BigDecimal.class));
+        // La misma suma con que la base frena un cobro de mas (R-CTB-06).
+        BigDecimal cobrado = dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?)", id)
+                .get(0, BigDecimal.class);
 
         return Optional.of(new Cuenta(
                 cuenta.get("id", UUID.class),
