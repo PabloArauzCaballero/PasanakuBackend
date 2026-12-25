@@ -53,6 +53,8 @@ abstract final class TextosDeRetiro {
       'Todavía no sabemos en qué quedó. Actualizá en un momento.';
 
   static const recibis = 'Recibís';
+  static const volvio = 'Volvió a tu saldo';
+  static const montoDelRetiro = 'Monto del retiro';
   static String recibisEn(String importe, String cuenta) =>
       'Recibís $importe en $cuenta';
   static const costo = 'Costo del retiro';

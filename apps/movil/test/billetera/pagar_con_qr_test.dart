@@ -197,6 +197,8 @@ void main() {
         respuesta: (201, _pagado(monto: '12.50')),
       );
       expect(b.apagado, isTrue);
+      // A quién, junto al botón: la tarjeta de arriba puede haber quedado fuera de la vista.
+      expect(find.textContaining('Le pagás a '), findsOneWidget);
       await teclearMonto(t, '12,50');
       await t.pump();
       expect(find.text('Pagar Bs 12,50'), findsOneWidget);

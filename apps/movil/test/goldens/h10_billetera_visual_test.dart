@@ -76,6 +76,7 @@ void main() {
           final app = conApp(
             const PantallaDeSaldo(cuentaId: _cuenta),
             dio: dio,
+            pagosDePrueba: false,
             brillo: brillo,
             movimientoReducido: true,
           );

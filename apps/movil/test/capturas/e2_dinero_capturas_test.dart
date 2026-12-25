@@ -57,7 +57,7 @@ class _Mundo {
 }
 
 RedSimulada _red(_Mundo m) {
-  final orden = recargaConQrVigente()..['acreditara'] = _bs('50.00');
+  final orden = recargaConQrVigente()..['acreditara'] = _bs('49.00');
   final id = orden['ordenRecargaId'];
   return RedSimulada({
     RegExp(r'^/billetera/cuentas/propia$'): (_) => m.verificada
@@ -145,7 +145,7 @@ RedSimulada _red(_Mundo m) {
         {
           'ordenRecargaId': id,
           'transaccionId': _cuenta,
-          'saldoDespues': _bs('400.00'),
+          'saldoDespues': _bs('399.00'),
         },
       );
     },

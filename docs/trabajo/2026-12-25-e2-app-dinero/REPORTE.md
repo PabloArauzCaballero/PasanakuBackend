@@ -1,0 +1,87 @@
+# Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
+
+> **AVANCE: 27 / 27 — 100,0 %.** Probado contra **dobles** del contrato, no contra el servidor: el retiro y el QR de negocio dependen de E1, que sigue en curso. No se probó en un teléfono, con la cámara ni en TEST.
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
+- Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
+
+## Completado
+| ID | Qué se logró | Comando de verificación | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Inicio muestra Cargar, Pagar, Retirar y Aportar; cada una abre su ruta | `flutter test test/billetera/acciones_de_inicio_test.dart` | PASS |
+| H1.S1.M2 | «Simular carga» desde la primera pantalla de Cargar, sin generar QR, rotulada «Entorno de prueba»; acredita por el camino del servidor | `flutter test test/billetera/simular_carga_test.dart` | PASS |
+| H1.S1.M3 | Acceso a «Simular carga» en Inicio, solo con la bandera | misma suite | PASS |
+| H1.S1.M4 | `ARG PAGOS_DE_PRUEBA=false`; apagado, el texto ni siquiera está en el binario | dos builds web y `grep` | PASS · `evidencia/bandera-web.txt` |
+| H1.S2.M1–M3 | Sin identidad verificada las acciones siguen; al tocarlas se dice para qué se pide, qué falta, y se lleva a completarlo | `flutter test test/identidad/identidad_requerida_test.dart test/unidad/acceso_a_rutas_test.dart` | PASS |
+| H2.S1.M1–M4 | Pagar a un negocio: el escáner distingue invitación, cobro y QR de banco; negocio e importe antes de autorizar; comprobante con saldo releído | `flutter test test/billetera/pagar_con_qr_test.dart test/widget/pantalla_escanear_test.dart` | PASS |
+| H3.S1.M1–M4 | Inicio pide 17 llamadas en vez de 18; la próxima cuota aparece a los 450 ms en vez de 1500 | `flutter test test/rendimiento/latencia_de_inicio_test.dart` | PASS · `evidencia/latencia.txt` |
+| H4.S1.M1–M4 | Retirar a la cuenta guardada, sin identificador; costo antes de confirmar; solicitado, en proceso, acreditado, rechazado o devuelto; sin cuenta, la registra y vuelve | `flutter test test/widget/pantalla_retirar_test.dart test/billetera/seguimiento_de_retiro_test.dart test/contrato/contrato_del_retiro_test.dart` | PASS |
+| H5.S1.M1–M3 | nginx: un año solo para lo que lleva huella; el resto revalida; el WebSocket del chat pasa | `bash apps/movil/docker/probar-nginx.sh` | PASS · `evidencia/nginx.txt` (antes: 6 fallas) |
+| H6.S1.M1 | Formato, análisis y gate de frontend | ver Evidencia | PASS |
+| H6.S1.M2 | Regresión de la app, accesibilidad incluida | ver Evidencia | PASS |
+| H6.S1.M3 | 120 capturas en 3 anchos y 2 temas, miradas y corregidas | `evidencia/critica-visual.md` | sin P0 ni P1 propio abierto |
+| H6.S1.M5 | Goldens que cambiaban a propósito, regenerados en Linux | `flutter test test/goldens` | PASS |
+| H6.S1.M4 | PR a `dev` | enlace en «PR» | abierto |
+
+## A medias
+ninguna
+
+## Pendiente
+Del plan, ninguna. Fuera de él, y de otros:
+
+| Qué | Lo destraba |
+|---|---|
+| Probar retiro, seguimiento y QR de negocio contra el servidor real | Que E1 publique su implementación (hoy está el contrato, commit 9e32f239) |
+| Que «Simular» se vea en la web de TEST | Quien mantiene el guion del host agrega `--build-arg PAGOS_DE_PRUEBA=true` (`despliegue/TEST.md`) |
+| El tutorial todavía dice «Tres cosas para hacer» y «Recargar» | E5, dueña de `pantallas/soporte`; avisada |
+
+## PR
+@@PR@@
+
+## Evidencia
+```text
+@@SALIDAS@@
+```
+- Latencia, red simulada de 150 ms por llamada y 6 grupos: `/grupos/participaciones` 2 → 1; movimientos pedidos a los 310 → 160 ms; el saldo sigue a los 300 ms.
+- Capturas: @@CAPTURAS@@
+
+### Dinero (regla 91.6)
+1. **Asientos:** no los genera la app; son de E1. Acá no se probó ninguno.
+2. **Idempotencia:** ante un corte, «Comprobar el pago» repite la **misma** clave, y un rechazo la libera (`pagar_con_qr_test.dart`, casos «se corta al pagar» y «rechazo del negocio»). Que el servidor no duplique es de E1.
+3. **Cuadre:** la app no suma saldos. Después de cargar, pagar o retirar lo vuelve a leer del servidor. «Después de pagar te queda» es una resta en centavos enteros, solo informativa.
+4. **Reversa:** un retiro rechazado muestra el monto entero que volvió, sin costo (`seguimiento_de_retiro_test.dart`).
+5. **Redondeo:** ninguno; los importes viajan como la cadena decimal del servidor.
+
+### Seguridad (regla 90.6)
+| Amenaza | Control | Prueba | Riesgo residual |
+|---|---|---|---|
+| Pagar a otro, o un importe distinto del que se ve | Negocio e importe antes de autorizar y junto al botón; leer nunca paga (`confirmar_pago.dart`) | `pagar_con_qr_test.dart` | Un QR pegado encima por un tercero: lo delata solo el nombre que manda el servidor |
+| Cobrar dos veces por reintento | Misma clave ante corte; doble toque bloqueado (`cu12_pagar_qr.dart:62`) | casos «se corta al pagar» y «paga una vez» | La clave vive en memoria: ver Riesgos |
+| Simular dinero en producción | Constante de compilación apagada por omisión | dos builds comparadas | Si se enciende por error en producción, debe rechazarlo el servidor |
+| Operar sin identidad | `acceso_a_rutas.dart:36` | `acceso_a_rutas_test.dart` | Es comodidad: la barrera es el servidor |
+| Filtrar el QR en la URL | Viaja en el cuerpo y queda en memoria (`cu12_cobro_por_qr.dart`) | `pagar_con_qr_test.dart` | ninguno conocido |
+
+## No cubierto
+- Servidor real, TEST, teléfono físico y cámara. La lectura del QR se probó desde el texto ya leído.
+- La imagen Docker de la web no se construyó: no hay Docker en esta máquina. Se probaron por separado el guion de la huella, el nginx y las builds.
+- Las pruebas de `integration_test/` (dispositivo) no se corrieron.
+- La latencia es de red simulada; no predice los tiempos de TEST.
+
+## Desvíos del plan
+- El doble de la cuenta de retiro iba a activarse por `--dart-define`; vive solo en las pruebas, así ninguna build puede llevarlo.
+- Dos archivos de prueba previstos en `test/dominio` se resolvieron en las suites de pantalla; el plan quedó corregido.
+- El plan creía que los goldens se comparaban en macOS. Es Linux: se agregó H6.S1.M5.
+- Alcance sumado al planificar: la app pedía el retiro sin cotización previa y el servidor lo rechaza con `AP-CU11-10`. Sin arreglarlo, retirar con costo no andaba.
+
+## Riesgos residuales
+- **Doble pago si se mata la app con un pago en duda.** La clave de idempotencia está en memoria. Con un QR sin importe, volver a escanear y pagar es otro pago. Lo mitiga mirar los movimientos; se cierra guardando la clave en el almacén seguro.
+- El nginx de la web no comprime: `main.dart.js` viaja entero. Fuera de lo pedido; conviene sumarlo.
+- `GET /billetera/{id}/retiros` se lee a mano porque el cliente generado de esta rama no lo trae; al fusionar E1 conviene pasar al generado.
+
+## Decisiones y ambigüedades
+| # | Supuesto tomado | Confirmar con |
+|---|---|---|
+| A1 | La cuenta de retiro es la misma que la de cobro (sin confirmar en el pedido) | el usuario |
+| A2 | Pagar con QR no pide segundo factor ni huella: alcanza la confirmación. Retirar sí lo pide | el usuario |
+| A3 | «Cargar» es la acción destacada de Inicio; «Aportar» pasa al cuarto lugar | el usuario |
+| A4 | En pantalla se dice «Cargar» en vez de «Recargar» | el usuario |

@@ -4,9 +4,12 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/billetera/acciones_de_saldo.dart';
+import 'package:aportaya_movil/pantallas/billetera/tarjeta_de_proximo_aporte.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_por_api.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -225,5 +228,96 @@ void main() {
         await expectLater(leer(dio), throwsA(isA<CuotaIlegible>()));
       },
     );
+
+    test(
+      'límite: seis grupos, de a cuatro a la vez, y uno que falla no tapa a los otros',
+      () async {
+        final puerto = _PuertoLento(falla: {'p3'});
+        final c = ProviderContainer(
+          retry: (_, _) => null,
+          overrides: [
+            almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+            puertoDeObligacionesProvider.overrideWithValue(puerto),
+            misGruposProvider.overrideWith(
+              (ref) async => [
+                for (var i = 1; i <= 6; i++) GrupoMio.desdeJson(part('p$i')),
+              ],
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        addTearDown(c.listen(misCuotasAbiertasProvider, (_, _) {}).close);
+        final cuotas = await c.read(misCuotasAbiertasProvider.future);
+        expect(puerto.maximoALaVez, lecturasALaVez);
+        // Mismo vencimiento en todas: el orden no depende de quién contestó primero.
+        expect(cuotas.map((o) => o.obligacionId), [
+          for (final i in [1, 2, 4, 5, 6]) 'p$i',
+        ]);
+        // Refrescar los grupos sin cambios no vuelve a pedir las cuotas.
+        final pedidas = puerto.pedidas;
+        c.invalidate(misGruposProvider);
+        await c.read(misGruposProvider.future);
+        await c.read(misCuotasAbiertasProvider.future);
+        expect(puerto.pedidas, pedidas);
+      },
+    );
+
+    testWidgets(
+      'inválido: «Volver a intentar» de la tarjeta vuelve a leer de verdad',
+      (tester) async {
+        final puerto = _PuertoLento(falla: {'p1'});
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+              puertoDeObligacionesProvider.overrideWithValue(puerto),
+              misGruposProvider.overrideWith(
+                (ref) async => [GrupoMio.desdeJson(part('p1'))],
+              ),
+            ],
+            child: MaterialApp(
+              theme: temaDesde(Tokens.claro, Brightness.light),
+              home: const Scaffold(body: TarjetaDeProximoAporte()),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('inicio-aportar')), findsNothing);
+        puerto.falla.clear();
+        await tester.tap(find.text('Volver a intentar'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('inicio-aportar')), findsOneWidget);
+      },
+    );
   });
+}
+
+/// Un puerto que tarda y cuenta cuántas lecturas tuvo a la vez. DOBLE declarado.
+class _PuertoLento implements PuertoDeObligaciones {
+  _PuertoLento({required this.falla});
+  final Set<String> falla;
+  int pedidas = 0;
+  int maximoALaVez = 0;
+  int _ahora = 0;
+
+  @override
+  Future<List<ObligacionAbierta>> abiertas(String participanteId) async {
+    pedidas++;
+    _ahora++;
+    if (_ahora > maximoALaVez) maximoALaVez = _ahora;
+    // Los primeros tardan más: llegan al revés de como se pidieron.
+    await Future<void>.delayed(
+      Duration(milliseconds: 20 - int.parse(participanteId.substring(1))),
+    );
+    _ahora--;
+    if (falla.contains(participanteId)) throw const CuotaIlegible();
+    return [obligacionDesdeJson(_cuota(id: participanteId))];
+  }
+
+  @override
+  Future<ObligacionAbierta> obligacion(String obligacionId) =>
+      throw UnimplementedError();
 }

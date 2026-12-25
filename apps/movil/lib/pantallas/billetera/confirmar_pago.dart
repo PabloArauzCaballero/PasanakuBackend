@@ -17,6 +17,7 @@ import '../../dominio/cu13_cuenta_propia.dart';
 import '../pasanaku/aporte/dominio/saldo_para_la_cuota.dart';
 import '../pasanaku/cobro/dominio/mi_cobro.dart' show Importe;
 import 'fallo_del_pago.dart';
+import 'notas_del_pago.dart';
 import 'saldo_para_pagar.dart';
 import 'tarjeta_del_cobro.dart';
 import 'textos_de_pago.dart';
@@ -136,7 +137,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         // dígito deja la tecla «0» tapada.
         if (_cobro.monto == null) ...[
           const SizedBox(height: Espacio.s3),
-          const _AlInstante(),
+          const SePagaAlInstante(),
         ],
       ],
       pie: Padding(
@@ -149,7 +150,13 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
               FalloDelPago(error: pago.error!, enDuda: enDuda),
               const SizedBox(height: Espacio.s3),
             ] else if (_cobro.monto != null) ...[
-              const _AlInstante(),
+              const SePagaAlInstante(),
+              const SizedBox(height: Espacio.s2),
+            ],
+            // Con el teclado en pantalla la tarjeta del negocio se va para arriba: a quién se le
+            // paga queda SIEMPRE junto al botón que autoriza.
+            if (_cobro.monto == null) ...[
+              AQuienLePagas(cobro: _cobro),
               const SizedBox(height: Espacio.s2),
             ],
             Boton(
@@ -181,15 +188,4 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
       ),
     );
   }
-}
-
-class _AlInstante extends StatelessWidget {
-  const _AlInstante();
-
-  @override
-  Widget build(BuildContext context) => Text(
-    TextosDePago.seDebitaAlInstante,
-    textAlign: TextAlign.center,
-    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
-  );
 }

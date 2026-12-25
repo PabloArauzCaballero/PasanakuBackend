@@ -115,6 +115,12 @@ void main() {
     await asentar(t);
     expect(find.text('El retiro no salió'), findsOneWidget);
     expect(find.textContaining('volvió a tu saldo disponible'), findsOneWidget);
+    // Vuelve el monto entero, no el neto, y no hay costo que mostrar.
+    expect(
+      find.bySemanticsLabel(RegExp('Volvió a tu saldo.*50')),
+      findsWidgets,
+    );
+    expect(find.text('Costo del retiro'), findsNothing);
   });
 
   testWidgets(

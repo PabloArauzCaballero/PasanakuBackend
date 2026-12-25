@@ -47,63 +47,63 @@
 ## H1 — Cargar, Pagar y Retirar a la vista, y simular en pruebas
 **CA:** Dado Inicio, cuando la persona lo abre, entonces ve Cargar, Pagar y Retirar aunque su identidad no esté verificada; y en una build de prueba, dado Cargar recién abierto, entonces ve «Simular carga» rotulado como prueba.
 **DoD:** pruebas dirigidas en verde + capturas en 3 anchos y 2 temas miradas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Inicio y simulación
 **CA:** Las tres acciones a la vista en 360, 768 y 1280; simular nunca aparece sin el define.
-**DoD:** `flutter test test/billetera test/widget` · **Estado:** TODO
+**DoD:** `flutter test test/billetera test/widget` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Acciones de Inicio: Cargar (destacada), Pagar, Retirar, Aportar | Las tres primeras están y abren su ruta | `flutter test test/billetera/acciones_de_inicio_test.dart` → PASS | TODO |
-| H1.S1.M2 | «Simular carga» en la primera pantalla de Cargar, rotulada «Entorno de prueba» | Con el define se ve sin generar QR y acredita por el camino real; sin el define no está | `flutter test test/billetera/simular_carga_test.dart` con y sin define → PASS | TODO |
-| H1.S1.M3 | Acceso «Simular» en Inicio, solo en builds de prueba | Se ve en Inicio con el define; no sin él | misma suite → PASS | TODO |
-| H1.S1.M4 | `ARG PAGOS_DE_PRUEBA=false` en el Dockerfile web, documentado en `despliegue/TEST.md` | Por omisión apagado; con `true`, el binario trae «Simular carga» | dos `flutter build web` + `grep -c` sobre `main.dart.js` → 0 y ≥1 | TODO |
+| H1.S1.M1 | Acciones de Inicio: Cargar (destacada), Pagar, Retirar, Aportar | Las tres primeras están y abren su ruta | `flutter test test/billetera/acciones_de_inicio_test.dart` → PASS | HECHO |
+| H1.S1.M2 | «Simular carga» en la primera pantalla de Cargar, rotulada «Entorno de prueba» | Con el define se ve sin generar QR y acredita por el camino real; sin el define no está | `flutter test test/billetera/simular_carga_test.dart` con y sin define → PASS | HECHO |
+| H1.S1.M3 | Acceso «Simular» en Inicio, solo en builds de prueba | Se ve en Inicio con el define; no sin él | misma suite → PASS | HECHO |
+| H1.S1.M4 | `ARG PAGOS_DE_PRUEBA=false` en el Dockerfile web, documentado en `despliegue/TEST.md` | Por omisión apagado; con `true`, el binario trae «Simular carga» | dos `flutter build web` + `grep -c` sobre `main.dart.js` → 0 y ≥1 | HECHO |
 
 ### H1.S2 — Identidad sin verificar
 **CA:** La acción está, y al tocarla dice qué falta y lleva a ese paso.
-**DoD:** `flutter test test/identidad/identidad_requerida_test.dart` · **Estado:** TODO
+**DoD:** `flutter test test/identidad/identidad_requerida_test.dart` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Inicio sin billetera activa conserva las acciones | Con 403 o billetera inactiva se ven Cargar, Pagar y Retirar | `flutter test test/billetera/acciones_de_inicio_test.dart` → PASS | TODO |
-| H1.S2.M2 | `/identidad/requerida` nombra la operación, lista lo que falta y lleva a completarlo | En revisión con fotos pendientes: las lista y ofrece completarlas | `flutter test test/identidad/identidad_requerida_test.dart` → PASS | TODO |
-| H1.S2.M3 | Las rutas de pago exigen identidad | `exigeIdentidadVerificada('/billetera/pagar')` es verdadero | `flutter test test/unidad/acceso_a_rutas_test.dart` → PASS | TODO |
+| H1.S2.M1 | Inicio sin billetera activa conserva las acciones | Con 403 o billetera inactiva se ven Cargar, Pagar y Retirar | `flutter test test/billetera/acciones_de_inicio_test.dart` → PASS | HECHO |
+| H1.S2.M2 | `/identidad/requerida` nombra la operación, lista lo que falta y lleva a completarlo | En revisión con fotos pendientes: las lista y ofrece completarlas | `flutter test test/identidad/identidad_requerida_test.dart` → PASS | HECHO |
+| H1.S2.M3 | Las rutas de pago exigen identidad | `exigeIdentidadVerificada('/billetera/pagar')` es verdadero | `flutter test test/unidad/acceso_a_rutas_test.dart` → PASS | HECHO |
 
 ## H2 — Pagar a un negocio con su QR
 **CA:** Dado saldo suficiente, cuando la persona escanea el QR de un negocio, entonces ve negocio e importe, confirma y ve el comprobante; y nada se cobra sin ese toque ni dos veces.
-**DoD:** suite del pago en verde + capturas · **Estado:** TODO
+**DoD:** suite del pago en verde + capturas · **Estado:** HECHO
 
 ### H2.S1 — Escáner, confirmación y comprobante
-**CA:** ver H2 · **DoD:** `flutter test test/billetera/pagar_con_qr_test.dart` · **Estado:** TODO
+**CA:** ver H2 · **DoD:** `flutter test test/billetera/pagar_con_qr_test.dart` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | El escáner distingue invitación, cobro de AportaYa, QR bancario y otro | Cada clase va a su destino o a su mensaje; el contenido nunca va en la URL | `flutter test test/widget/pantalla_escanear_test.dart` → PASS | TODO |
-| H2.S1.M2 | Dominio: leer y pagar el QR con clave de idempotencia por intento | Doble toque y reintento tras timeout llevan la misma clave; un 4xx la libera | `flutter test test/dominio/cu12_pagar_qr_test.dart` → PASS | TODO |
-| H2.S1.M3 | Pantalla de confirmación: negocio, importe, saldo; importe a mano si el QR es estático | «Pagar Bs X» recién con importe válido y saldo suficiente | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | TODO |
-| H2.S1.M4 | Comprobante con negocio, importe, fecha, número y saldo nuevo; se relee el saldo | Solo aparece con el 201 en mano | misma suite → PASS | TODO |
+| H2.S1.M1 | El escáner distingue invitación, cobro de AportaYa, QR bancario y otro | Cada clase va a su destino o a su mensaje; el contenido nunca va en la URL | `flutter test test/widget/pantalla_escanear_test.dart` → PASS | HECHO |
+| H2.S1.M2 | Dominio: leer y pagar el QR con clave de idempotencia por intento | Doble toque y reintento tras timeout llevan la misma clave; un 4xx la libera | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
+| H2.S1.M3 | Pantalla de confirmación: negocio, importe, saldo; importe a mano si el QR es estático | «Pagar Bs X» recién con importe válido y saldo suficiente | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
+| H2.S1.M4 | Comprobante con negocio, importe, fecha, número y saldo nuevo; se relee el saldo | Solo aparece con el 201 en mano | misma suite → PASS | HECHO |
 
 ## H3 — Inicio más rápido
 **CA:** Dado un usuario con 6 grupos y 150 ms por llamada, cuando abre Inicio, entonces `/grupos/participaciones` se pide una vez y el tiempo hasta ver la próxima cuota baja, con los dos números medidos.
-**DoD:** medición antes/después en `evidencia/latencia.txt` · **Estado:** TODO
+**DoD:** medición antes/después en `evidencia/latencia.txt` · **Estado:** HECHO
 
 ### H3.S1 — Latencia
-**CA:** ver H3 · **DoD:** `flutter test test/rendimiento/latencia_de_inicio_test.dart` · **Estado:** TODO
+**CA:** ver H3 · **DoD:** `flutter test test/rendimiento/latencia_de_inicio_test.dart` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Medición con red simulada, **antes** de tocar nada | Número de llamadas y ms, por ruta | la prueba imprime la tabla → `evidencia/latencia.txt` | TODO |
-| H3.S1.M2 | Una sola lectura de participaciones, compartida | 1 pedido por apertura | misma prueba → PASS | TODO |
-| H3.S1.M3 | Cuotas en paralelo con tope de concurrencia; un fallo parcial no tapa el resto | 6 grupos ≤ 2 rondas | misma prueba + `test/pasanaku/aporte_acciones_de_saldo_test.dart` → PASS | TODO |
-| H3.S1.M4 | Saldo, movimientos y grupos se piden a la vez | Movimientos no esperan al saldo | misma prueba → PASS | TODO |
+| H3.S1.M1 | Medición con red simulada, **antes** de tocar nada | Número de llamadas y ms, por ruta | la prueba imprime la tabla → `evidencia/latencia.txt` | HECHO |
+| H3.S1.M2 | Una sola lectura de participaciones, compartida | 1 pedido por apertura | misma prueba → PASS | HECHO |
+| H3.S1.M3 | Cuotas en paralelo con tope de concurrencia; un fallo parcial no tapa el resto | 6 grupos ≤ 2 rondas | misma prueba + `test/pasanaku/aporte_acciones_de_saldo_test.dart` → PASS | HECHO |
+| H3.S1.M4 | Saldo, movimientos y grupos se piden a la vez | Movimientos no esperan al saldo | misma prueba → PASS | HECHO |
 
 ## H4 — Retirar a la cuenta guardada
 **CA:** Dada una cuenta verificada, cuando la persona retira, entonces no escribe ningún identificador, ve cuánto le llega, y después sigue el retiro como solicitado, en proceso y acreditado; sin cuenta, la registra y vuelve.
-**DoD:** suites de retiro en verde + capturas · **Estado:** TODO
+**DoD:** suites de retiro en verde + capturas · **Estado:** HECHO
 
 ### H4.S1 — Cuenta, costo y seguimiento
-**CA:** ver H4 · **DoD:** `flutter test test/widget/pantalla_retirar_test.dart test/billetera/seguimiento_de_retiro_test.dart` · **Estado:** TODO
+**CA:** ver H4 · **DoD:** `flutter test test/widget/pantalla_retirar_test.dart test/billetera/seguimiento_de_retiro_test.dart` · **Estado:** HECHO
 
 Simulación del contrato de E1 (regla 65), en tres niveles:
 - **correcto**: cuenta verificada; retiro AUTORIZADA → EN_PROCESO → PAGADA.
@@ -112,41 +112,42 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Puerto real de la cuenta de retiro + doble declarado por `--dart-define` | Los tres niveles resueltos; nunca un identificador en pantalla | `flutter test test/dominio/cu11_cuenta_de_retiro_test.dart` → PASS | TODO |
-| H4.S1.M2 | Sin cuenta: registrarla y volver al retiro | Al volver, la cuenta nueva aparece sin perder el monto | `flutter test test/widget/pantalla_retirar_test.dart` → PASS | TODO |
-| H4.S1.M3 | Cotizar el retiro con la misma clave antes del segundo factor | El retiro viaja con `cotizacionId` si tiene costo | `flutter test test/contrato/contrato_del_retiro_test.dart` → PASS | TODO |
-| H4.S1.M4 | Seguimiento: solicitado, en proceso, acreditado, y rechazado o devuelto | «Acreditado» solo con PAGADA; se vuelve a entrar desde Retirar | `flutter test test/billetera/seguimiento_de_retiro_test.dart` → PASS | TODO |
+| H4.S1.M1 | Puerto real de la cuenta de retiro (la de cobro, A1); el doble vive solo en las pruebas (`test/comun_retiro.dart`) | Los tres niveles resueltos; nunca un identificador en pantalla | `flutter test test/widget/pantalla_retirar_test.dart` → PASS | HECHO |
+| H4.S1.M2 | Sin cuenta: registrarla y volver al retiro | Al volver, la cuenta nueva aparece sin perder el monto | `flutter test test/widget/pantalla_retirar_test.dart` → PASS | HECHO |
+| H4.S1.M3 | Cotizar el retiro con la misma clave antes del segundo factor | El retiro viaja con `cotizacionId` si tiene costo | `flutter test test/contrato/contrato_del_retiro_test.dart` → PASS | HECHO |
+| H4.S1.M4 | Seguimiento: solicitado, en proceso, acreditado, y rechazado o devuelto | «Acreditado» solo con PAGADA; se vuelve a entrar desde Retirar | `flutter test test/billetera/seguimiento_de_retiro_test.dart` → PASS | HECHO |
 
 ## H5 — nginx de la app web
 **CA:** Dado un despliegue nuevo, cuando alguien ya tenía la app abierta, entonces recibe la versión nueva sin forzar; lo que tiene huella no se vuelve a pedir; y el chat abre su canal en vivo.
-**DoD:** `evidencia/nginx.txt` con nginx real · **Estado:** TODO
+**DoD:** `evidencia/nginx.txt` con nginx real · **Estado:** HECHO
 
 ### H5.S1 — Caché y WebSocket
-**CA:** ver H5 · **DoD:** `bash apps/movil/docker/probar-nginx.sh` · **Estado:** TODO
+**CA:** ver H5 · **DoD:** `bash apps/movil/docker/probar-nginx.sh` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | `main.dart.js` con huella en el build web | `flutter_bootstrap.js` apunta al nombre con huella y la app arranca | build + arranque en Chromium → PASS | TODO |
-| H5.S1.M2 | Caché larga solo con huella; el resto revalida | Cabeceras por ruta | guion contra nginx real → PASS | TODO |
-| H5.S1.M3 | Paso de WebSocket | `101` a través del proxy; una petición común sigue sin `Upgrade` | mismo guion → PASS | TODO |
+| H5.S1.M1 | `main.dart.js` con huella en el build web | `flutter_bootstrap.js` apunta al nombre con huella y la app arranca | build + arranque en Chromium → PASS | HECHO |
+| H5.S1.M2 | Caché larga solo con huella; el resto revalida | Cabeceras por ruta | guion contra nginx real → PASS | HECHO |
+| H5.S1.M3 | Paso de WebSocket | `101` a través del proxy; una petición común sigue sin `Upgrade` | mismo guion → PASS | HECHO |
 
 ## H6 — Cierre
 **CA:** Dado el trabajo, cuando se revisa, entonces no queda un P0 o P1 propio abierto y el PR está abierto a `dev`.
-**DoD:** gates en verde + `REPORTE.md` · **Estado:** TODO
+**DoD:** gates en verde + `REPORTE.md` · **Estado:** HECHO
 
 ### H6.S1 — Gates, capturas y entrega
-**CA:** ver H6 · **DoD:** salidas en `evidencia/` · **Estado:** TODO
+**CA:** ver H6 · **DoD:** salidas en `evidencia/` · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Formato, análisis y gate de frontend | Los tres con código 0 | `dart format`, `dart analyze --fatal-infos`, `python3 scripts/verificar_frontend.py movil` | TODO |
-| H6.S1.M2 | Regresión de la app | Suite y accesibilidad en verde | `yarn workspace @aportaya/movil test:front` y `test:a11y` | TODO |
-| H6.S1.M3 | Capturas en 3 anchos y 2 temas, miradas y criticadas | Sin P0/P1 abierto | generador + lista de críticas en `evidencia/critica-visual.md` | TODO |
-| H6.S1.M4 | REPORTE.md, PR a `dev` y aviso a la orquestadora | PR abierto | enlace del PR | TODO |
+| H6.S1.M1 | Formato, análisis y gate de frontend | Los tres con código 0 | `dart format`, `dart analyze --fatal-infos`, `python3 scripts/verificar_frontend.py movil` | HECHO |
+| H6.S1.M2 | Regresión de la app | Suite y accesibilidad en verde | `yarn workspace @aportaya/movil test:front` y `test:a11y` | HECHO |
+| H6.S1.M3 | Capturas en 3 anchos y 2 temas, miradas y criticadas | Sin P0/P1 abierto | generador + lista de críticas en `evidencia/critica-visual.md` | HECHO |
+| H6.S1.M5 | Goldens que cambian, regenerados en Linux y mirados | Pasan sin `--update-goldens`; los no tocados ya pasaban | `flutter test test/goldens` → PASS | HECHO |
+| H6.S1.M4 | REPORTE.md, PR a `dev` y aviso a la orquestadora | PR abierto | enlace del PR | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | El contrato de E1 llega distinto o tarde | Retiro y nombre del negocio contra un doble | Puertos: cambia un adaptador, no las pantallas. Se declara en el reporte |
-| Los goldens se comparan en macOS | No se pueden regenerar acá | Se listan los que cambian; se regeneran con `goldens-macos.yml` si corresponde |
+| Los goldens se comparan en macOS | No se pueden regenerar acá | **Corregido:** el CI los compara hoy en Linux (`ci.yml`, job `app-goldens`); se regeneraron y miraron acá |
 | `PAGOS_DE_PRUEBA=true` en producción | Simular plata | `validarGateway` ya bloquea ese caso en release; apagado por omisión |
