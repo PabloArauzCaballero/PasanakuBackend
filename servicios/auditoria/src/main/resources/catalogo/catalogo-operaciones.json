@@ -3920,7 +3920,7 @@
     "modulo": "bitacora",
     "cu": null,
     "proposito": "Consulta el registro inmutable del sistema (bitacora de auditoria)",
-    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Los nombres y las direcciones escritos a mano no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarBitacora`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

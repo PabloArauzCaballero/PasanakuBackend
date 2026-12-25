@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
  * los que escriben la bitacora de eventos y quien la lee. Puro.
  *
  * <p>Ante la duda tapa: un numero suelto de cinco cifras o mas no se distingue de un carnet. Se conservan los
- * identificadores (UUID y huellas), las fechas y los importes con decimales, que son lo que hace util a la bitacora.
+ * identificadores (UUID y huellas), las fechas y los importes con dos decimales, que son lo que hace util a la bitacora.
+ * Los nombres y las direcciones NO se tapan: no hay forma de reconocerlos en un texto.
  */
 public final class TextoSinDatosPersonales {
 
@@ -17,10 +18,10 @@ public final class TextoSinDatosPersonales {
     private static final Pattern PIEZAS =
             Pattern.compile("(?<correo>[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+)"
                     + "|(?<id>[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\\b|\\b[0-9a-f]{40,}\\b)"
-                    + "|(?<fecha>\\b\\d{4}-\\d{2}-\\d{2}(?:T[0-9:.]+(?:Z|[+-]\\d{2}:?\\d{2})?)?(?![0-9-]))"
-                    + "|(?<conPuntos>\\b\\d{1,3}(?:\\.\\d{3}){2,}\\b)"
-                    + "|(?<importe>\\b\\d+[.,]\\d{1,2}\\b)"
-                    + "|(?<numero>\\+?\\d(?:[ -]?\\d){4,}(?:-?[0-9A-Z]{1,2}\\b)?)");
+                    + "|(?<fecha>\\b(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])"
+                    + "(?:T[0-9:.]+(?:Z|[+-]\\d{2}:?\\d{2})?)?(?![0-9/.-]?\\d))"
+                    + "|(?<importe>\\b(?:\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d+[.,]\\d{2})(?![ ./,-]?\\d))"
+                    + "|(?<numero>\\+?\\d(?:[ ./,-]?\\d){4,}(?:-?[0-9A-Z]{1,2}\\b)?)");
 
     private TextoSinDatosPersonales() {}
 
@@ -31,7 +32,7 @@ public final class TextoSinDatosPersonales {
         Matcher m = PIEZAS.matcher(texto);
         StringBuilder limpio = new StringBuilder();
         while (m.find()) {
-            boolean tapa = m.group("correo") != null || m.group("conPuntos") != null || m.group("numero") != null;
+            boolean tapa = m.group("correo") != null || m.group("numero") != null;
             m.appendReplacement(limpio, Matcher.quoteReplacement(tapa ? TAPADO : m.group()));
         }
         return m.appendTail(limpio).toString();
