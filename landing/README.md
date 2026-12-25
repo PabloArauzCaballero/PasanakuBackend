@@ -132,7 +132,7 @@ Contadas el 2026-12-25:
 | +220 restricciones | 221 | identificadores `R-…` distintos en la tabla de [`docs/Restricciones.md`](../docs/Restricciones.md) |
 | 17 servicios | 17 | `ls -d servicios/*/ \| wc -l` |
 
-El cierre del sitio público (`apps/web`) muestra las cifras viejas y el mismo correo inexistente: queda pendiente ahí.
+El cierre del sitio público (`apps/web`, `secciones/cierre.ts`) muestra las mismas cifras: **si cambian acá, cambian ahí**.
 
 ## Decisiones
 
