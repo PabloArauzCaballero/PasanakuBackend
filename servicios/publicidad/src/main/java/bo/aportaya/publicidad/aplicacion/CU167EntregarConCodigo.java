@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * CU-160 · el codigo de un solo uso de una entrega: emitirlo y verificarlo. Corre DENTRO de la transaccion de
+ * CU-167 · el codigo de un solo uso de una entrega: emitirlo y verificarlo. Corre DENTRO de la transaccion de
  * {@link CU139ComprarAAliado}, con la compra bloqueada: emitir, contar intentos y usar no se cruzan.
  *
  * <p>La vigencia y los intentos son politica ({@code aportaya.publicidad.entrega.*}) dentro de lo que admite NIST SP
@@ -25,9 +25,9 @@ import org.springframework.stereotype.Component;
  * un codigo que no se pueda proteger, ni se confirma una entrega sin codigo.
  */
 @Component
-public class CU160EntregarConCodigo {
+public class CU167EntregarConCodigo {
 
-    private static final Logger BITACORA = LoggerFactory.getLogger(CU160EntregarConCodigo.class);
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU167EntregarConCodigo.class);
     private static final Duration VIGENCIA_MAXIMA = Duration.ofMinutes(10);
 
     private final CodigosDeEntregaRepositorio codigos;
@@ -35,7 +35,7 @@ public class CU160EntregarConCodigo {
     private final Duration vigencia;
     private final int intentosMaximos;
 
-    public CU160EntregarConCodigo(
+    public CU167EntregarConCodigo(
             CodigosDeEntregaRepositorio codigos,
             @Value("${aportaya.publicidad.entrega.pepper}") String pepper,
             @Value("${aportaya.publicidad.entrega.vigencia}") Duration vigencia,
@@ -53,7 +53,7 @@ public class CU160EntregarConCodigo {
         this.secreto = pepper == null || pepper.isBlank() ? Optional.empty() : Optional.of(new CodigoSecreto(pepper));
         if (this.secreto.isEmpty()) {
             BITACORA.warn(
-                    "CU-160 sin secreto (PUBLICIDAD_ENTREGA_PEPPER): no se emiten ni se verifican codigos de entrega");
+                    "CU-167 sin secreto (PUBLICIDAD_ENTREGA_PEPPER): no se emiten ni se verifican codigos de entrega");
         }
     }
 
@@ -65,7 +65,7 @@ public class CU160EntregarConCodigo {
                 .orElse(ahora.plus(vigencia));
         if (!"RETENIDA".equals(compra.estado()) || !vence.isAfter(ahora)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(160, 1), "Esta compra no tiene una entrega pendiente: no hace falta un codigo.");
+                    CodigoError.de(167, 1), "Esta compra no tiene una entrega pendiente: no hace falta un codigo.");
         }
         String codigo = CodigoSecreto.nuevo();
         codigos.emitir(dsl, compra.id(), cifra.huella(compra.id(), codigo), ahora, vence);
@@ -82,7 +82,7 @@ public class CU160EntregarConCodigo {
         var vigente = codigos.vigente(dsl, compraId).filter(c -> c.venceEn().isAfter(ahora));
         if (vigente.isEmpty()) {
             return Optional.of(new ErrorDeNegocio(
-                    CodigoError.de(160, 3), "Ese codigo ya no sirve. Pedile a quien compro que genere otro."));
+                    CodigoError.de(167, 3), "Ese codigo ya no sirve. Pedile a quien compro que genere otro."));
         }
         var c = vigente.get();
         if (c.intentos() >= intentosMaximos) {
@@ -99,7 +99,7 @@ public class CU160EntregarConCodigo {
                     restantes == 0
                             ? bloqueado()
                             : new ErrorDeNegocio(
-                                    CodigoError.de(160, 2),
+                                    CodigoError.de(167, 2),
                                     "El codigo no coincide.",
                                     Map.of("campo", "codigo", "intentosRestantes", restantes)));
         }
@@ -111,7 +111,7 @@ public class CU160EntregarConCodigo {
 
     private static ErrorDeNegocio bloqueado() {
         return new ErrorDeNegocio(
-                CodigoError.de(160, 4), "Se agotaron los intentos. Pedile a quien compro que genere otro codigo.");
+                CodigoError.de(167, 4), "Se agotaron los intentos. Pedile a quien compro que genere otro codigo.");
     }
 
     public record CodigoEmitido(
@@ -129,7 +129,7 @@ public class CU160EntregarConCodigo {
         private static final long serialVersionUID = 1L;
 
         public CodigoNoDisponible() {
-            super(CodigoError.de(160, 5), "Las entregas con codigo no estan disponibles en este momento.");
+            super(CodigoError.de(167, 5), "Las entregas con codigo no estan disponibles en este momento.");
         }
     }
 }

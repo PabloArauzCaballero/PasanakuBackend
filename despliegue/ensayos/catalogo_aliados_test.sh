@@ -118,7 +118,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · sucursales de demostración (CU-161): direcciones inventadas y coordenadas de zonas públicas de La Paz, El Alto y Santa Cruz, para probar «cerca de mí». El aliado 3 tiene una sin horario cargado.
+-- SINTETICO · sucursales de demostración (CU-168): direcciones inventadas y coordenadas de zonas públicas de La Paz, El Alto y Santa Cruz, para probar «cerca de mí». El aliado 3 tiene una sin horario cargado.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

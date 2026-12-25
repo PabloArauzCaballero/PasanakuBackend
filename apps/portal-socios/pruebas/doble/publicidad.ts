@@ -121,7 +121,7 @@ export const categorias = {
   ok: { items: [{ codigo: 'HOGAR', nombre: 'Hogar', orden: 1, iconoClave: 'hogar' }, { codigo: 'TECNOLOGIA', nombre: 'Tecnología', orden: 2, iconoClave: 'tecnologia' }] } satisfies P<ListaDeCategorias>,
 }
 
-/** Sucursales sintéticas (CU-161): una con corte al mediodía, una sin horario y una cerrada. */
+/** Sucursales sintéticas (CU-168): una con corte al mediodía, una sin horario y una cerrada. */
 const tramos = (dias: number[], ...horas: [string, string][]) => dias.flatMap((dia) => horas.map(([abre, cierra]) => ({ dia, abre, cierra })))
 export const SUC_1 = '5e7a0000-0000-4000-8000-000000000201'
 export const sucursales = {

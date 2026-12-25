@@ -11,7 +11,7 @@ export type Vista = 'analitica' | 'productos' | 'importar' | 'ventas' | 'billete
  *
  * - VENTAS no ve Usuarios ni Retirar (CU-145 1c, CU-149).
  * - ATENCIÓN no ve Productos, Importar, Ventas ni Billetera (CU-147, CU-148 3b): reseñas, sugerencias, chats y analítica.
- * - Sucursales la ven todos; crear y editar es de ADMIN (CU-161).
+ * - Sucursales la ven todos; crear y editar es de ADMIN (CU-168).
  */
 export const MATRIZ: Readonly<Record<Vista, readonly Rol[]>> = {
   analitica: ['ADMIN', 'VENTAS', 'ATENCION'],

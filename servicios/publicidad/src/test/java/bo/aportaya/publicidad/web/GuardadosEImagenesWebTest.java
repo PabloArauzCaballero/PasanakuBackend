@@ -24,16 +24,16 @@ import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.CompraNoEncontrada;
-import bo.aportaya.publicidad.aplicacion.CU160EntregarConCodigo.CodigoEmitido;
-import bo.aportaya.publicidad.aplicacion.CU160EntregarConCodigo.CodigoNoDisponible;
-import bo.aportaya.publicidad.aplicacion.CU162Guardados;
+import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo.CodigoEmitido;
+import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo.CodigoNoDisponible;
+import bo.aportaya.publicidad.aplicacion.CU169Guardados;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Pagina;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
-import bo.aportaya.publicidad.socios.aplicacion.CU161Sucursales;
+import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -48,7 +48,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * CU-160, CU-161, CU-162 y las imagenes de CU-147 · el contrato HTTP de lo que sumo la tienda en 3.0.0, con su matriz
+ * CU-167, CU-168, CU-169 y las imagenes de CU-147 · el contrato HTTP de lo que sumo la tienda en 3.0.0, con su matriz
  * negativa. Los casos de uso son DOBLES; lo que hacen contra la base esta en sus pruebas de integracion.
  */
 @PruebaWeb(PublicidadController.class)
@@ -92,10 +92,10 @@ class GuardadosEImagenesWebTest {
     private CU139ComprarAAliado cu139;
 
     @MockitoBean
-    private CU161Sucursales cu161;
+    private CU168Sucursales cu168;
 
     @MockitoBean
-    private CU162Guardados cu162;
+    private CU169Guardados cu169;
 
     @MockitoBean
     private ImagenesDeLaTienda imagenes;
@@ -130,7 +130,7 @@ class GuardadosEImagenesWebTest {
         mvc.perform(post(CODIGO).with(participante())).andExpect(status().isNotFound());
         mvc.perform(post(CODIGO).with(participante()))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.codigo").value("AP-CU160-05"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU167-05"));
     }
 
     @Test
@@ -138,9 +138,9 @@ class GuardadosEImagenesWebTest {
     void guardados() throws Exception {
         mvc.perform(put(GUARDADO).with(participante())).andExpect(status().isNoContent());
         mvc.perform(delete(GUARDADO).with(participante())).andExpect(status().isNoContent());
-        doThrow(new NoEncontrado()).when(cu162).guardar(eq(ID), any());
+        doThrow(new NoEncontrado()).when(cu169).guardar(eq(ID), any());
         mvc.perform(put(GUARDADO).with(participante())).andExpect(status().isNotFound());
-        when(cu162.listar(any(), any(), any())).thenReturn(new Pagina<>(List.of(), Optional.empty()));
+        when(cu169.listar(any(), any(), any())).thenReturn(new Pagina<>(List.of(), Optional.empty()));
         mvc.perform(get("/publicidad/guardados").with(participante()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isEmpty())
@@ -152,7 +152,7 @@ class GuardadosEImagenesWebTest {
     @Test
     @DisplayName("sucursales de la tienda: un negocio que no se ve es 404")
     void sucursales() throws Exception {
-        when(cu161.publicas(eq(ID), any())).thenReturn(Optional.of(List.of())).thenReturn(Optional.empty());
+        when(cu168.publicas(eq(ID), any())).thenReturn(Optional.of(List.of())).thenReturn(Optional.empty());
         mvc.perform(get(SUCURSALES).with(participante()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isEmpty());
@@ -200,6 +200,6 @@ class GuardadosEImagenesWebTest {
             mvc.perform(ruta.get().with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
                     .andExpect(status().isForbidden());
         }
-        verifyNoInteractions(cu139, cu161, cu162);
+        verifyNoInteractions(cu139, cu168, cu169);
     }
 }

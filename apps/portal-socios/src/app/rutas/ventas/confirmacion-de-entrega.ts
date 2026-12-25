@@ -10,10 +10,10 @@ import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-
 import { leerCodigo, type Venta } from './dominio/entrega'
 
 export type EntregaConfirmada = { venta: Venta; pagada: boolean }
-const POR_CODIGO: Partial<Record<string, 'codigo'>> = { 'AP-CU160-02': 'codigo', 'AP-CU160-03': 'codigo', 'AP-CU160-04': 'codigo' }
+const POR_CODIGO: Partial<Record<string, 'codigo'>> = { 'AP-CU167-02': 'codigo', 'AP-CU167-03': 'codigo', 'AP-CU167-04': 'codigo' }
 
 /**
- * CU-160 · confirmar una entrega con el código que muestra quien compró; recién ahí el negocio cobra. El campo admite los
+ * CU-167 · confirmar una entrega con el código que muestra quien compró; recién ahí el negocio cobra. El campo admite los
  * dígitos o lo que escribe un lector de QR. Un reintento sin respuesta usa la misma `Idempotency-Key`: no paga dos veces.
  * Si núcleo no responde (503 AP-CU139-09) la entrega YA quedó confirmada y el servidor completa el pago solo.
  */

@@ -17,7 +17,7 @@ networks:
     name: coolify
 
 services:
-  # El portal del socio comercial (CU-145 a CU-161). Su nginx reenvia /api/ por el MISMO
+  # El portal del socio comercial (CU-145 a CU-168). Su nginx reenvia /api/ por el MISMO
   # origen y sostiene el WebSocket del chat (ADR-071).
   portal-socios:
     image: aportaya/portal-socios:test

@@ -4,7 +4,7 @@ import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.CompraNoEncontrada;
-import bo.aportaya.publicidad.aplicacion.CU160EntregarConCodigo.CodigoNoDisponible;
+import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo.CodigoNoDisponible;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Los desenlaces de CU-139 y CU-160 que no son una regla de negocio (422): la compra que no se ve (404, sin contar si existe:
+ * Los desenlaces de CU-139 y CU-167 que no son una regla de negocio (422): la compra que no se ve (404, sin contar si existe:
  * BOLA) y la billetera que no respondio (503: reintentar con la misma clave retoma, nada se cobra dos veces). Va antes
  * que el manejador global, que traduciria las dos como 422/500.
  */
@@ -28,7 +28,7 @@ class ErroresDeCompras {
                 .body(ErrorApi.de("AP-VAL-05", "Esa compra no existe.", Traza.actual()));
     }
 
-    /** AP-CU160-05: falta el secreto de los codigos; falla cerrado. */
+    /** AP-CU167-05: falta el secreto de los codigos; falla cerrado. */
     @ExceptionHandler(CodigoNoDisponible.class)
     ResponseEntity<ErrorApi> codigoNoDisponible(CodigoNoDisponible e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)

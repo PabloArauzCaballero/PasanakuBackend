@@ -65,7 +65,7 @@
 | H1.S1.M1 | Contrato `publicidad.yaml` 3.0.0 | genera interfaz y clientes sin error | `./gradlew :servicios:publicidad:openApiGenerate` → éxito | HECHO |
 | H1.S1.M2 | Tablas `sucursal_socio`, `publicacion_imagen`, `publicacion_guardada`, `codigo_de_entrega` y columnas de la compra | esquema aplicado dos veces sin error | `psql -f sql/aplicar.sql` ×2 → 0 | HECHO |
 | H1.S1.M3 | Restricciones R-PUB-17 a R-PUB-21 y RLS (F3, F4) | la base rechaza lo prohibido | prueba de rechazos → verde | HECHO |
-| H1.S1.M4 | CU-160, CU-161, CU-162 y actualización de CU-139/140/147 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
+| H1.S1.M4 | CU-167, CU-168, CU-169 y actualización de CU-139/140/147 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
 
 ## H2 — El negocio cobra lo que entrega
 **CA:** Dada una compra retenida, cuando el negocio ingresa el código que muestra el cliente, entonces se paga una sola vez.
@@ -78,7 +78,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Comprar, cancelar y ver compras con el rol real de base | la compra llega a `RETENIDA` con `svc_publicidad` | `integrationTest --tests '*CU139*'` → verde | HECHO |
 | H2.S1.M2 | Elegir sucursal al comprar | una sucursal ajena o inactiva se rechaza con AP-CU139-11 | `integrationTest --tests '*CU139Sucursal*'` → verde | HECHO |
-| H2.S1.M3 | Emitir y verificar el código | incorrecto, vencido, usado y agotado se rechazan; el correcto paga una vez | `integrationTest --tests '*CU160*'` → verde | HECHO |
+| H2.S1.M3 | Emitir y verificar el código | incorrecto, vencido, usado y agotado se rechazan; el correcto paga una vez | `integrationTest --tests '*CU167*'` → verde | HECHO |
 | H2.S1.M4 | Ruta del portal y ruta vieja con código; matriz negativa | otro negocio 404, ATENCION 403, sin sesión 401 | `webTest --tests '*Entrega*'` → verde | HECHO |
 | H2.S1.M5 | Trabajo que retoma pagos pendientes (F5) | con núcleo caído y repuesto, la compra termina `PAGADA` sin intervención | `integrationTest --tests '*PagosPendientes*'` → verde | HECHO |
 
@@ -91,11 +91,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Sucursales: alta, edición, listado público | el alta repetida con la misma clave no duplica | `integrationTest --tests '*CU161*'` → verde | HECHO |
+| H3.S1.M1 | Sucursales: alta, edición, listado público | el alta repetida con la misma clave no duplica | `integrationTest --tests '*CU168*'` → verde | HECHO |
 | H3.S1.M2 | Varias fotos: subir, ordenar, quitar | la décima adicional se rechaza; una sin aprobar no se ve en la tienda | `integrationTest --tests '*CU147Fotos*'` → verde | HECHO |
 | H3.S1.M3 | Servir imágenes sin metadatos | una pieza sin aprobar da 404; el GPS no sale | `test --tests '*Metadatos*'` + web → verde | HECHO |
 | H3.S1.M4 | Filtro y orden por distancia | recorrer todas las páginas da cada oferta una vez | `integrationTest --tests '*CU140Cercania*'` → verde | HECHO |
-| H3.S1.M5 | Guardados | cada persona ve solo los suyos con el rol real de base | `integrationTest --tests '*CU162*'` → verde | HECHO |
+| H3.S1.M5 | Guardados | cada persona ve solo los suyos con el rol real de base | `integrationTest --tests '*CU169*'` → verde | HECHO |
 
 ## H4 — Portal del proveedor
 **CA:** Dado un usuario de ventas, cuando el cliente muestra su código, entonces confirma la entrega y ve el pago.

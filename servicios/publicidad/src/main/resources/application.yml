@@ -51,11 +51,11 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
-    # Topes de abuso de la tienda (CU-161, CU-162): configuracion operativa, no regla de negocio.
+    # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
     tienda:
       sucursales-por-negocio: 100
       guardados-por-persona: 500
-    # CU-160: el codigo de un solo uso con el que quien compro autoriza la entrega.
+    # CU-167: el codigo de un solo uso con el que quien compro autoriza la entrega.
     entrega:
       # Secreto con el que se protege la huella del codigo (regla 90.2.9), de 32 caracteres o mas. Vacio = sin codigos: no se
       # emiten ni se confirman entregas (503, falla cerrado). Sin valor por omision (regla 90.3.4): el compose lo carga siempre.

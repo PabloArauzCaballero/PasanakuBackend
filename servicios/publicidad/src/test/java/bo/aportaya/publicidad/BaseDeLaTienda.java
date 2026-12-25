@@ -11,7 +11,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Lo mismo que {@link BaseDePublicidad} con el codigo bajo prueba conectado como {@code svc_publicidad} ({@link
- * ComoElServicio}). La usa todo lo de la tienda (CU-138 a CU-142, CU-160 y CU-162). La entrega de anuncios (CU-113/114)
+ * ComoElServicio}). La usa todo lo de la tienda (CU-138 a CU-142, CU-167 y CU-169). La entrega de anuncios (CU-113/114)
  * sigue con el dueno: con el rol real tambien la frena la politica de fila, y corregirla es de otra tanda (E3, hallazgo F8).
  */
 abstract class BaseDeLaTienda extends BaseDePublicidad {

@@ -35,20 +35,20 @@ final class EntregaDeCompra {
     private final CU139ComprarAAliado cu;
     private final CompraAAliadoRepositorio compras;
     private final BilleteraDeCompras billetera;
-    private final CU160EntregarConCodigo codigos;
+    private final CU167EntregarConCodigo codigos;
 
     EntregaDeCompra(
             CU139ComprarAAliado cu,
             CompraAAliadoRepositorio compras,
             BilleteraDeCompras billetera,
-            CU160EntregarConCodigo codigos) {
+            CU167EntregarConCodigo codigos) {
         this.cu = cu;
         this.codigos = codigos;
         this.compras = compras;
         this.billetera = billetera;
     }
 
-    CU160EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
+    CU167EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
         return cu.enTransaccion(ctx, dsl -> {
             Compra c = compras.bloqueada(dsl, compraId)
                     .filter(x -> x.compradaPor().equals(ctx.usuarioId()))
@@ -86,7 +86,7 @@ final class EntregaDeCompra {
     }
 
     /**
-     * Con la compra bloqueada: autoriza, usa el codigo (CU-160) y pasa a ENTREGA_CONFIRMADA en la misma transaccion. Un
+     * Con la compra bloqueada: autoriza, usa el codigo (CU-167) y pasa a ENTREGA_CONFIRMADA en la misma transaccion. Un
      * codigo rechazado tambien confirma la transaccion, para que el intento quede contado; el error sale despues. Si la
      * entrega YA estaba confirmada, el codigo no se vuelve a pedir: solo falta terminar el pago.
      */

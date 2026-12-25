@@ -23,11 +23,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * CU-162 · lo que una persona guardo de la tienda. Guardar y quitar son idempotentes por estado: repetirlos no cambia
+ * CU-169 · lo que una persona guardo de la tienda. Guardar y quitar son idempotentes por estado: repetirlos no cambia
  * nada. Solo ella lo ve (politica de fila) y no se informa al negocio.
  */
 @Service
-public class CU162Guardados {
+public class CU169Guardados {
 
     private final Datos datos;
     private final GuardadosRepositorio guardados;
@@ -36,7 +36,7 @@ public class CU162Guardados {
     private final Reloj reloj;
     private final int porPersona;
 
-    public CU162Guardados(
+    public CU169Guardados(
             Datos datos,
             GuardadosRepositorio guardados,
             CatalogoDeAliadosRepositorio catalogo,
@@ -59,7 +59,7 @@ public class CU162Guardados {
             catalogo.una(dsl, publicacionId, ahora()).orElseThrow(NoEncontrado::new);
             if (guardados.cuantos(dsl, ctx.usuarioId()) >= porPersona) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(162, 1),
+                        CodigoError.de(169, 1),
                         "Llegaste a " + porPersona + " guardados. Quita alguno para sumar otro.");
             }
             guardados.guardar(dsl, ctx.usuarioId(), publicacionId, ahora());

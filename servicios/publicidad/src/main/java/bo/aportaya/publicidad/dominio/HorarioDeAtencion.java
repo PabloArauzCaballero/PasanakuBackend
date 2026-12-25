@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * CU-161 · el horario de una sucursal: tramos {@code (dia, abre, cierra)} en hora de Bolivia, varios por dia (el corte de
+ * CU-168 · el horario de una sucursal: tramos {@code (dia, abre, cierra)} en hora de Bolivia, varios por dia (el corte de
  * mediodia). {@code dia} es ISO 8601, 1 = lunes. Un dia sin tramo esta cerrado, como en {@code OpeningHoursSpecification}
  * de schema.org; aca un tramo no cruza la medianoche: se parte en dos.
  */

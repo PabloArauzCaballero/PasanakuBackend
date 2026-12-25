@@ -96,7 +96,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · la sucursal del negocio de demostración del portal (CU-161).
+-- SINTETICO · la sucursal del negocio de demostración del portal (CU-168).
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

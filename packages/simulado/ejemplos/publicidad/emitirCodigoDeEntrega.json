@@ -56,7 +56,7 @@
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU160-01",
+        "codigo": "AP-CU167-01",
         "mensaje": "Compra sin entrega pendiente",
         "detalle": {},
         "trazaId": "traza-emitirCodigoDeEntrega-rechazo"

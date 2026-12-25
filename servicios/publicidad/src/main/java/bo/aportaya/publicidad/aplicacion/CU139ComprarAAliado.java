@@ -67,7 +67,7 @@ public class CU139ComprarAAliado {
             Datos datos,
             CompraAAliadoRepositorio compras,
             BilleteraDeCompras billetera,
-            CU160EntregarConCodigo codigos,
+            CU167EntregarConCodigo codigos,
             SucursalesRepositorio sucursales,
             PlatformTransactionManager transacciones,
             Reloj reloj,
@@ -141,8 +141,8 @@ public class CU139ComprarAAliado {
 
     // ------------------------------------------------------------------ confirmar la entrega
 
-    /** El codigo de un solo uso (CU-160): solo quien compro; para otra persona la compra no existe. */
-    public CU160EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
+    /** El codigo de un solo uso (CU-167): solo quien compro; para otra persona la compra no existe. */
+    public CU167EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
         return entrega.emitirCodigo(compraId, ctx);
     }
 

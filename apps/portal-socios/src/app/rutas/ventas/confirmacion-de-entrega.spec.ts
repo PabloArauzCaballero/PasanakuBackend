@@ -30,7 +30,7 @@ async function enviar(el: HTMLElement, codigo: string) {
   await estabilizar()
 }
 
-describe('Confirmar una entrega (CU-160)', () => {
+describe('Confirmar una entrega (CU-167)', () => {
   it('solo la venta retenida y en plazo ofrece confirmar; dice hasta cuándo y dónde se retira', async () => {
     const { el } = await abrirEntrega()
     expect([...el.querySelectorAll('tbody button')]).toHaveLength(1)
@@ -58,7 +58,7 @@ describe('Confirmar una entrega (CU-160)', () => {
   it('código incorrecto: el error va junto al campo con los intentos que quedan y lo escrito se conserva', async () => {
     const { ctrl, el } = await abrirEntrega()
     await enviar(el, '11111111')
-    fallar(pedido(ctrl, 'POST', `${RUTA}/${VENTA.compraId}/entrega`), 422, error('AP-CU160-02', { intentosRestantes: 1 }))
+    fallar(pedido(ctrl, 'POST', `${RUTA}/${VENTA.compraId}/entrega`), 422, error('AP-CU167-02', { intentosRestantes: 1 }))
     await estabilizar()
     const campo = dialogo(el).querySelector('input')!
     expect(campo.getAttribute('aria-invalid')).toBe('true')

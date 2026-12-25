@@ -11,10 +11,10 @@ import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-
 import { borradorDe, CAMPOS_DE_SUCURSAL, coordenada, enElMapa, entradaDe, faltasDe, type Borrador, type CampoDeSucursal, type Sucursal, type Tramo } from './dominio/sucursales'
 import { EditorDeHorario } from './editor-de-horario'
 
-const POR_CODIGO: Partial<Record<string, CampoDeSucursal>> = { 'AP-CU161-02': 'horario', 'AP-CU161-03': 'nombre' }
+const POR_CODIGO: Partial<Record<string, CampoDeSucursal>> = { 'AP-CU168-02': 'horario', 'AP-CU168-03': 'nombre' }
 
 /**
- * CU-161 · alta y edición de una sucursal. La ubicación se toma del navegador (con permiso de la persona) o se escribe;
+ * CU-168 · alta y edición de una sucursal. La ubicación se toma del navegador (con permiso de la persona) o se escribe;
  * es la del local, un dato público del negocio. Lo escrito se conserva ante un error y el botón se bloquea al enviar.
  */
 @Component({

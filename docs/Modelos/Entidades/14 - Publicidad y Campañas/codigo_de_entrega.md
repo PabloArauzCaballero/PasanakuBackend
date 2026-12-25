@@ -52,7 +52,7 @@ append_only: false
 
 ## Notas del modelo
 
-> E3 (CU-160): un solo codigo vigente por compra, de un
+> E3 (CU-167): un solo codigo vigente por compra, de un
 > uso, 10 minutos, 5 intentos. Se guarda su HMAC con
 > pepper, nunca el codigo (regla 90.2.9). Sin un codigo
 > USADO la compra no pasa a ENTREGA_CONFIRMADA (R-PUB-21).

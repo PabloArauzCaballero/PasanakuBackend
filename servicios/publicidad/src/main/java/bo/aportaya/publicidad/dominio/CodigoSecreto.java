@@ -13,7 +13,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * CU-160 · el codigo de un solo uso con el que quien compro autoriza la entrega. Ocho digitos de un generador
+ * CU-167 · el codigo de un solo uso con el que quien compro autoriza la entrega. Ocho digitos de un generador
  * criptografico; de lo que se guarda no se puede volver al codigo sin el secreto del servicio (HMAC-SHA-256, regla
  * 90.2.9, NIST SP 800-63B-4 §3.1.3). La huella incluye la compra: el mismo numero no sirve en otra.
  */

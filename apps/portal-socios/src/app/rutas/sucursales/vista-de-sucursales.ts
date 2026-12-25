@@ -13,8 +13,8 @@ import { resumenDelHorario, type Lista, type Sucursal } from './dominio/sucursal
 import { FormularioDeSucursal } from './formulario-de-sucursal'
 
 /**
- * CU-161 · las sucursales donde el negocio atiende y entrega. Las ven todos sus usuarios; crear y editar es de ADMIN (el
- * servidor lo exige: 403 AP-CU161-01). No se borran: se cierran, y las compras que la eligieron la conservan.
+ * CU-168 · las sucursales donde el negocio atiende y entrega. Las ven todos sus usuarios; crear y editar es de ADMIN (el
+ * servidor lo exige: 403 AP-CU168-01). No se borran: se cierran, y las compras que la eligieron la conservan.
  */
 @Component({
   selector: 'ap-vista-de-sucursales',

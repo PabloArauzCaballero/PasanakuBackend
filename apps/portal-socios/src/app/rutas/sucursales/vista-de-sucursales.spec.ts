@@ -30,7 +30,7 @@ async function pulsar(b: HTMLElement) {
   await estabilizar()
 }
 
-describe('Sucursales (CU-161)', () => {
+describe('Sucursales (CU-168)', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('cargando, datos con el horario resumido y el estado con texto, y vacío que orienta', async () => {
@@ -91,7 +91,7 @@ describe('Sucursales (CU-161)', () => {
     await pulsar(boton(el, 'Guardar cambios'))
     const req = pedido(ctrl, 'PUT', `${RUTA}/${SUC_1}`)
     expect(req.request.body).toMatchObject({ nombre: 'Zona Sur', estado: 'INACTIVA', horario: sucursales.ok.items[0]!.horario })
-    fallar(req, 409, error('AP-CU161-03'))
+    fallar(req, 409, error('AP-CU168-03'))
     await estabilizar()
     const id = [...el.querySelectorAll('label')].find((l) => l.textContent?.trim().startsWith('Nombre'))!.getAttribute('for')!
     expect(el.querySelector(`#${id}`)!.getAttribute('aria-invalid')).toBe('true')

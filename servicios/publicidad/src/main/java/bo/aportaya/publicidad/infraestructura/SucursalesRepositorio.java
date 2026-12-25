@@ -18,7 +18,7 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
-/** {@code sucursal_socio} (CU-161, R-PUB-17). El nombre unico por negocio lo decide la base. */
+/** {@code sucursal_socio} (CU-168, R-PUB-17). El nombre unico por negocio lo decide la base. */
 @Component
 public class SucursalesRepositorio {
 
@@ -30,7 +30,7 @@ public class SucursalesRepositorio {
               FROM publicidad.sucursal_socio
             """;
 
-    /** Todas las del negocio, por nombre e id. Sin paginar: el alta no deja pasar de su maximo (CU-161). */
+    /** Todas las del negocio, por nombre e id. Sin paginar: el alta no deja pasar de su maximo (CU-168). */
     public List<Sucursal> delSocio(DSLContext dsl, UUID socioId, boolean soloActivas, int tope) {
         return dsl.fetch(
                         COLUMNAS

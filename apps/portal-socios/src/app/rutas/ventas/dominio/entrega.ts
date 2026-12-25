@@ -6,7 +6,7 @@ export type Venta = Plano<VentaDelSocio>
 const QR = /^APORTAYA:ENTREGA:1:([0-9a-f-]{36}):(\d{8})$/i
 
 /**
- * Lo que se escribe o lee un lector de QR, llevado a lo que admite el contrato (CU-160): ocho dígitos (con o sin
+ * Lo que se escribe o lee un lector de QR, llevado a lo que admite el contrato (CU-167): ocho dígitos (con o sin
  * espacios) o el texto completo del QR. Devuelve la falta dicha para la persona, o el código listo para enviar.
  */
 export function leerCodigo(texto: string, compraId: string): { codigo: string } | { falta: string } {

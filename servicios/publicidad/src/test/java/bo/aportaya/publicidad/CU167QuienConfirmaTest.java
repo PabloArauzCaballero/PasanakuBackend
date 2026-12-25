@@ -17,8 +17,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-160 por la ruta del portal: quien del negocio puede confirmar. PostgreSQL real, rol del servicio, doble de nucleo. */
-class CU160QuienConfirmaTest extends BaseDeCompras {
+/** CU-167 por la ruta del portal: quien del negocio puede confirmar. PostgreSQL real, rol del servicio, doble de nucleo. */
+class CU167QuienConfirmaTest extends BaseDeCompras {
 
     private EntregasDelSocio entregas;
 

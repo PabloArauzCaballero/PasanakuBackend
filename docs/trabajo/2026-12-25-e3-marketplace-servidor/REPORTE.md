@@ -12,17 +12,17 @@
 | H1.S1.M1 | Contrato de publicidad 3.0.0 | `./gradlew generateOpenApiClients` | PASS |
 | H1.S1.M2 | Cuatro tablas y columnas nuevas; el esquema se aplica dos veces y sobre una base existente | `psql -f sql/aplicar.sql` ×2 | PASS, salida 0 |
 | H1.S1.M3 | R-PUB-17 a R-PUB-22 y política de fila; las pruebas de la tienda corren con `svc_publicidad` | `integrationTest` | PASS, ver Evidencia |
-| H1.S1.M4 | CU-160, CU-161 y CU-162 nuevos; CU-139, 140, 145 y 147 actualizados | `verificar_boveda.py`, `verificar_criterios.py` | PASS |
+| H1.S1.M4 | CU-167, CU-168 y CU-169 nuevos; CU-139, 140, 145 y 147 actualizados | `verificar_boveda.py`, `verificar_criterios.py` | PASS |
 | H2.S1.M1 | Se puede comprar, ver y cancelar con el rol real de base (antes fallaba) | `--tests '*CU139*'` | PASS |
-| H2.S1.M2 | Sucursal de retiro; una inactiva o ajena da AP-CU139-11 sin reservar nada | `--tests '*CU139CompraAAliado*' --tests '*CU161Retiro*'` | PASS |
-| H2.S1.M3 | Código de un solo uso: incorrecto, vencido, usado y agotado se rechazan | `--tests '*CU160*'` | PASS |
-| H2.S1.M4 | Confirmación desde el portal: ADMIN y VENTAS sí, ATENCIÓN 403, otro negocio 404, sin sesión 401 | `--tests '*CU160QuienConfirma*'`, `webTest --tests '*Entregas*'` | PASS |
-| H2.S1.M5 | El pago que quedó pendiente se completa solo cuando núcleo vuelve | `--tests '*CU160*'` | PASS |
-| H3.S1.M1 | Sucursales: alta, edición y cierre, con horario por tramos | `--tests '*CU161*'` | PASS |
+| H2.S1.M2 | Sucursal de retiro; una inactiva o ajena da AP-CU139-11 sin reservar nada | `--tests '*CU139CompraAAliado*' --tests '*CU168Retiro*'` | PASS |
+| H2.S1.M3 | Código de un solo uso: incorrecto, vencido, usado y agotado se rechazan | `--tests '*CU167*'` | PASS |
+| H2.S1.M4 | Confirmación desde el portal: ADMIN y VENTAS sí, ATENCIÓN 403, otro negocio 404, sin sesión 401 | `--tests '*CU167QuienConfirma*'`, `webTest --tests '*Entregas*'` | PASS |
+| H2.S1.M5 | El pago que quedó pendiente se completa solo cuando núcleo vuelve | `--tests '*CU167*'` | PASS |
+| H3.S1.M1 | Sucursales: alta, edición y cierre, con horario por tramos | `--tests '*CU168*'` | PASS |
 | H3.S1.M2 | Hasta diez fotos por producto, cada una moderada, sin sacarlo de la venta | `--tests '*CU147Fotos*'` | PASS |
 | H3.S1.M3 | Las imágenes se sirven por id, solo aprobadas y sin metadatos | `test --tests '*Metadatos*'`, `webTest --tests '*Imagenes*'` | PASS |
 | H3.S1.M4 | Orden y radio por distancia, sin repetir entre páginas | `--tests '*CU140Cercania*'` | PASS |
-| H3.S1.M5 | Guardados; cada persona ve solo los suyos | `--tests '*CU162*'` | PASS |
+| H3.S1.M5 | Guardados; cada persona ve solo los suyos | `--tests '*CU169*'` | PASS |
 | H4.S1.M1 a M4 | Portal: confirmar entrega, sucursales, fotos y chat | `yarn test`, `yarn lint`, `yarn build` | PASS, 149 pruebas |
 | H4.S1.M5 | Doce vistas en 3 anchos × 2 temas, con datos, vacío y error; axe sin faltas serias | `playwright test` | PASS, capturas miradas |
 | H4.S1.M6 | Aviso de miembros: abre la bandeja del negocio | `--tests '*CU145*'`, `--tests '*CU155*'` | PASS |
@@ -95,7 +95,7 @@ ws: hola aportaya.chat.v1 · usuario 101 (sin root) · 74,8 MB
 ### Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
-| El negocio cobra sin entregar | Código que solo ve quien compró, exigido también por la base (R-PUB-21) | `CU160EntregarConCodigoTest`, `CU139EntregaDeCompraTest` |
+| El negocio cobra sin entregar | Código que solo ve quien compró, exigido también por la base (R-PUB-21) | `CU167EntregarConCodigoTest`, `CU139EntregaDeCompraTest` |
 | Adivinar el código | Ocho dígitos, 10 minutos, cinco intentos, y pedir otro anula el anterior | «ingresa uno distinto cinco veces» |
 | Leer el código de la base o de un log | Solo su HMAC con secreto; la ruta rechaza `Idempotency-Key` para que no se guarde la respuesta | «el código no queda guardado en la base»; web, 400 |
 | Tocar compras, sucursales o fotos ajenas | Rol en ese negocio, resuelto en cada operación | matriz negativa 65/65 |
@@ -130,7 +130,6 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - Una compra que quedó `PENDIENTE_RETENCION` sin reintento conserva su stock reservado; ya era así.
 - Si núcleo sigue caído hasta que vence la retención, una entrega confirmada puede terminar liberada al cliente.
 - Al desplegar hay que cargar `PUBLICIDAD_ENTREGA_PEPPER`; sin ella nadie puede entregar (`despliegue/TEST.md`).
-- E5 usa los mismos números CU-160 y CU-161: hay que renumerar uno de los dos antes de fusionar ambos.
 - `contratos/esquemas-eventos` tiene 32 esquemas desactualizados de otros servicios; solo se agregó el propio.
 
 ## Decisiones y ambigüedades

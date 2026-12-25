@@ -33,7 +33,7 @@ const FILTROS: Segmento[] = [
 /**
  * CU-148 · las ventas del negocio por estado. Los importes llegan como cadena decimal con su moneda y se pintan con el
  * componente de dinero (`ap-monto`); acá no se suma nada: el saldo sale del mayor y se ve en Billetera (91.1.5).
- * Una venta retenida se confirma acá con el código de quien compró (CU-160): sin eso el negocio no cobra.
+ * Una venta retenida se confirma acá con el código de quien compró (CU-167): sin eso el negocio no cobra.
  * ATENCIÓN no llega (guarda y menú); si llegara, el 403 AP-CU148-01 se explica sin filtrar si el recurso existe.
  */
 @Component({

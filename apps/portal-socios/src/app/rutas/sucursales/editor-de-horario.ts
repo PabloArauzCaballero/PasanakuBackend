@@ -7,7 +7,7 @@ import { cierreDelContrato, DIAS, paraElCampo, type Tramo } from './dominio/sucu
 const POR_DIA = 3
 
 /**
- * El horario de una sucursal (CU-161): cada día se abre o se cierra con un interruptor y admite hasta tres tramos (el
+ * El horario de una sucursal (CU-168): cada día se abre o se cierra con un interruptor y admite hasta tres tramos (el
  * corte del mediodía). `@aportaya/ui` no tiene un campo de hora: usa el nativo, que ya trae teclado y lector.
  */
 @Component({

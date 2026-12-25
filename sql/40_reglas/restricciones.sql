@@ -2239,7 +2239,7 @@ DECLARE
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
       'solicitud_organizador',
-      -- E3 (CU-162): los guardados de la tienda son de quien los guarda y de nadie mas.
+      -- E3 (CU-169): los guardados de la tienda son de quien los guarda y de nadie mas.
       'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
@@ -4807,7 +4807,7 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
--- R-PUB-17 · sucursales (E3, CU-161): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+-- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_ubicacion;
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_horario;
 ALTER TABLE publicidad.sucursal_socio
@@ -4866,7 +4866,7 @@ ALTER TABLE publicidad.publicacion_imagen
   EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
   DEFERRABLE INITIALLY DEFERRED;
 
--- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162). Quitarlo es una baja logica; guardar de nuevo la revive.
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-169). Quitarlo es una baja logica; guardar de nuevo la revive.
 ALTER TABLE publicidad.publicacion_guardada DROP CONSTRAINT IF EXISTS uq_publicacion_guardada_persona;
 ALTER TABLE publicidad.publicacion_guardada
   ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
@@ -4874,7 +4874,7 @@ ALTER TABLE publicidad.publicacion_guardada
 CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
   ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
 
--- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-160); usado o anulado es terminal.
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_vigencia;
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_cierre;
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_hash;
@@ -4929,7 +4929,7 @@ CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
   ON publicidad.representante_socio_comercial (id)
   WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
 
--- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-160). Las confirmadas antes de esta regla no se tocan: el
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
 -- trigger mira la TRANSICION.
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
 BEGIN

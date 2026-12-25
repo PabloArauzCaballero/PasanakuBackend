@@ -2290,7 +2290,7 @@ DECLARE
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
       'solicitud_organizador',
-      -- E3 (CU-162): los guardados de la tienda son de quien los guarda y de nadie mas.
+      -- E3 (CU-169): los guardados de la tienda son de quien los guarda y de nadie mas.
       'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
@@ -4425,11 +4425,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere, y no cambia de compra, socio, autor ni clave | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
 | R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-PUB-17 | Una sucursal tiene ubicación dentro de rango, horario en lista y nombre único en su negocio; una compra solo se retira en una sucursal activa de ese negocio y no la cambia después | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) | [[CU-161 Administrar las sucursales del socio]] · [[CU-139 Comprar a un aliado con saldo retenido]] |
+| R-PUB-17 | Una sucursal tiene ubicación dentro de rango, horario en lista y nombre único en su negocio; una compra solo se retira en una sucursal activa de ese negocio y no la cambia después | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) | [[CU-168 Administrar las sucursales del socio]] · [[CU-139 Comprar a un aliado con saldo retenido]] |
 | R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
-| R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-162 Guardar publicaciones de la tienda]] |
-| R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-160 Entregar una compra con un código de un solo uso]] |
-| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-160 Entregar una compra con un código de un solo uso]] |
+| R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
+| R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 
@@ -4775,7 +4775,7 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
--- R-PUB-17 · sucursales (E3, CU-161): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+-- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio
   ADD CONSTRAINT ck_sucursal_socio_ubicacion CHECK (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180),
   ADD CONSTRAINT ck_sucursal_socio_horario CHECK (jsonb_typeof(horario) = 'array');
@@ -4829,14 +4829,14 @@ ALTER TABLE publicidad.publicacion_imagen
   EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
   DEFERRABLE INITIALLY DEFERRED;
 
--- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162). Quitarlo es una baja logica; guardar de nuevo la revive.
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-169). Quitarlo es una baja logica; guardar de nuevo la revive.
 ALTER TABLE publicidad.publicacion_guardada
   ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
 
 CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
   ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
 
--- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-160); usado o anulado es terminal.
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
 ALTER TABLE publicidad.codigo_de_entrega
   ADD CONSTRAINT ck_codigo_de_entrega_vigencia CHECK (vence_en > emitido_en),
   ADD CONSTRAINT ck_codigo_de_entrega_cierre CHECK (usado_en IS NULL OR anulado_en IS NULL),
@@ -4886,7 +4886,7 @@ CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
   ON publicidad.representante_socio_comercial (id)
   WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
 
--- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-160). Las confirmadas antes de esta regla no se tocan: el
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
 -- trigger mira la TRANSICION.
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
 BEGIN

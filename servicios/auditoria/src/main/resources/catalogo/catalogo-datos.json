@@ -82703,7 +82703,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     }
@@ -83078,12 +83078,12 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -83205,7 +83205,7 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     }
@@ -86028,7 +86028,7 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-162",
+     "casoDeUso": "CU-169",
      "titulo": "Guardar publicaciones de la tienda",
      "endpoints": []
     }
@@ -86140,7 +86140,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-162",
+     "casoDeUso": "CU-169",
      "titulo": "Guardar publicaciones de la tienda",
      "endpoints": []
     }
@@ -86531,12 +86531,12 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -87683,7 +87683,7 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -87889,7 +87889,7 @@
      ]
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }

@@ -20,12 +20,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-161 · las sucursales de un negocio. Escribe solo ADMIN; las mira cualquier rol del negocio, y quien compra ve las
+ * CU-168 · las sucursales de un negocio. Escribe solo ADMIN; las mira cualquier rol del negocio, y quien compra ve las
  * ACTIVAS de un negocio ACTIVO. Quien no representa al negocio recibe 404. El id se deriva de la clave del alta: repetirla
  * devuelve la misma sucursal.
  */
 @Service
-public class CU161Sucursales {
+public class CU168Sucursales {
 
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
@@ -34,7 +34,7 @@ public class CU161Sucursales {
     private final Reloj reloj;
     private final int porNegocio;
 
-    public CU161Sucursales(
+    public CU168Sucursales(
             TransaccionDeSocios tx,
             RolesDelSocio roles,
             SucursalesRepositorio sucursales,
@@ -77,7 +77,7 @@ public class CU161Sucursales {
             }
             if (sucursales.cuantas(dsl, socioId) >= porNegocio) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(161, 4), "Un negocio puede tener hasta " + porNegocio + " sucursales.");
+                        CodigoError.de(168, 4), "Un negocio puede tener hasta " + porNegocio + " sucursales.");
             }
             sucursales.crear(dsl, id, socioId, d, clave, ahora());
             return sucursales.una(dsl, socioId, id).orElseThrow();
@@ -98,7 +98,7 @@ public class CU161Sucursales {
     private static void validar(Sucursal.Datos d) {
         d.horario().primerTramoInvalido().ifPresent(t -> {
             throw new ErrorDeNegocio(
-                    CodigoError.de(161, 2),
+                    CodigoError.de(168, 2),
                     "Revisa el horario: un tramo tiene que cerrar despues de abrir y no pisar a otro del mismo dia.",
                     Map.of("campo", "horario", "dia", t.dia(), "abre", t.abre()));
         });
@@ -106,7 +106,7 @@ public class CU161Sucursales {
 
     private static void exigirAdmin(boolean administra) {
         if (!administra) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU161-01");
+            throw ErrorDeSocio.rolInsuficiente("AP-CU168-01");
         }
     }
 
@@ -116,7 +116,7 @@ public class CU161Sucursales {
         } catch (RuntimeException e) {
             if (TransaccionDeSocios.violo(e, "uq_sucursal_socio_nombre")) {
                 throw new ErrorDeSocio(
-                        409, "AP-CU161-03", "Ya tenes una sucursal con ese nombre.", Map.of("campo", "nombre"));
+                        409, "AP-CU168-03", "Ya tenes una sucursal con ese nombre.", Map.of("campo", "nombre"));
             }
             throw e;
         }

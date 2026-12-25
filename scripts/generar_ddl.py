@@ -92,7 +92,7 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
-    # 2026-12-25 · E3 (CU-139, CU-160): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
     ("compra_a_aliado", "entregada_en"),

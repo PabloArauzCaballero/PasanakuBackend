@@ -29,7 +29,7 @@ export function coordenada(texto: string, tope: number): string | undefined {
 
 const minutos = (h: string): number => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
 
-/** El primer problema del horario, dicho con su día; el servidor valida igual (AP-CU161-02). */
+/** El primer problema del horario, dicho con su día; el servidor valida igual (AP-CU168-02). */
 export function faltaDelHorario(tramos: readonly Tramo[]): string | undefined {
   for (const [i, nombre] of DIAS.entries()) {
     const delDia = tramos.filter((t) => t.dia === i + 1).sort((a, b) => a.abre.localeCompare(b.abre))

@@ -184,5 +184,5 @@ Entonces solo ve las que tienen una sucursal activa adentro
 ## Ver también
 
 [[CU-138 Consultar el catálogo de aliados]] · [[CU-141 Calificar y reseñar una compra]] ·
-[[CU-142 Sugerir al socio]] · [[CU-161 Administrar las sucursales del socio]] ·
-[[CU-162 Guardar publicaciones de la tienda]]
+[[CU-142 Sugerir al socio]] · [[CU-168 Administrar las sucursales del socio]] ·
+[[CU-169 Guardar publicaciones de la tienda]]
