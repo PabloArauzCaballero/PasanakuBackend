@@ -34,6 +34,7 @@
 | H1.S2.M2 | Con expediente: motivo permitido, plazo y estado | Cada estado dice qué sigue | ídem | HECHO |
 | H1.S2.M3 | Responder y apelar | Corte conserva lo escrito; reintentar usa la misma clave | ídem | HECHO |
 | H1.S2.M4 | Mis cuotas, según lo que abra el servidor | Abierto: se pagan; cerrado: lo dice sin error | ídem | HECHO |
+| H1.S2.M5 | Una cuota con el pago en proceso ofrece «Ver cómo va» y no pagar otra vez | No se ofrece un segundo pago | `cuenta_suspendida_test.dart` | TODO: `procesando` llega con la -h4 de E2 |
 
 ### H1.S3 — Cierre
 **CA:** se ve bien y funciona con los servicios reales. **DoD:** capturas y recorrido. **Estado:** A MEDIAS: falta el recorrido real

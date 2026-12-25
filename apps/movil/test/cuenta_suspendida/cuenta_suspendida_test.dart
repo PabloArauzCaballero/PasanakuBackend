@@ -82,6 +82,38 @@ void main() {
   );
 
   testWidgets(
+    'límite: pedir el inicio, los movimientos o retirar no llama a nada que el servidor le cierre',
+    (t) async {
+      const abiertas = {
+        '/identidad/medidas-cuenta/mia',
+        '/grupos/participaciones',
+        '/aportes/participantes/$participanteDePrueba/obligaciones-abiertas',
+      };
+      for (final destino in [
+        '/billetera/inicio',
+        '/billetera/extracto',
+        '/billetera/retirar',
+      ]) {
+        final pedidos = <String>{};
+        final dio = servidorDeLaCuenta();
+        dio.interceptors.insert(
+          0,
+          InterceptorsWrapper(
+            onRequest: (o, h) {
+              pedidos.add(o.path);
+              h.next(o);
+            },
+          ),
+        );
+        await montar(t, dio, inicial: destino);
+        expect(find.byType(PantallaCuentaSuspendida), findsOneWidget);
+        expect(pedidos.difference(abiertas), isEmpty, reason: destino);
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
+  testWidgets(
     'límite: sin expediente, prohibido o con una forma desconocida se ve exactamente lo mismo',
     (t) async {
       final vistas = <String>{};

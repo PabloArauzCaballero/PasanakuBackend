@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 8 — 87,5 %.**
+> **AVANCE: 7 / 9 — 77,8 %.**
 
 # Reporte — La pantalla de una cuenta suspendida (E4, condición 70)
 
@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 y M2 | Una sesión limitada llega siempre a esta pantalla; una ruta nueva cae ahí sola | `flutter test test/cuenta_suspendida` | PASS, 12 |
+| H1.S1.M1 y M2 | Una sesión limitada llega siempre a esta pantalla; una ruta nueva cae ahí sola | `flutter test test/cuenta_suspendida` | PASS, 13 |
 | H1.S2.M1 | Sin expediente se ve siempre lo mismo, letra por letra, en cinco respuestas distintas del servidor | ídem | PASS |
 | H1.S2.M2 | Motivo permitido, fecha límite y qué sigue en cada estado | ídem | PASS |
 | H1.S2.M3 | Responder y apelar; un corte conserva el texto y reintentar usa la misma clave | ídem | PASS |
@@ -23,12 +23,14 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H1.S2.M5 | TODO | «Ver cómo va» para un pago en proceso: el dato llega con la -h4 de E2 |
 | H1.S3.M2 | BLOQUEADO | Que E17 publique `GET /identidad/medidas-cuenta/mia` y que E1 -h21 esté en la unión |
 
 ## Evidencia
 - Capturas: en el contenedor, sin versionar. Se publican como adjunto del PR.
 
 ## No cubierto
+- E2 recorrió ver y pagar la cuota suspendido contra E1 real (09f905530), sin esta pantalla: un solo débito. Falta repetirlo con ella.
 - Nada contra servicios reales. El doble usa los campos acordados con E17; `descargoPresentado` lo propongo yo y falta que lo acepte.
 - La pantalla de aportar (E2) con una cuenta suspendida: si el QR está cerrado, muestra el texto de AP-SEG-02.
 - Lector de pantalla y teléfono real.
