@@ -43,7 +43,7 @@
 **CA:** ver H1. **DoD:** pruebas reales con Docker. **Estado:** TODO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `kafka_estado.py`: grupos y atraso sin JVM | ve grupo sin consumidor y atraso contra un broker real | `pruebas/probar_kafka_estado.sh` | TODO |
+| H1.S3.M1 | `kafka_estado.py`: grupos y atraso sin JVM | ve grupo sin consumidor y atraso contra un broker real | `pruebas/probar_kafka_estado.sh` | HECHO |
 | H1.S3.M2 | `vigia.sh`, unidad y timer | apagado, SIGSTOP, política, tope, ajeno, mantenimiento, despliegue, carga, outbox | `pruebas/probar_vigia.sh` | TODO |
 
 ## H2 — Un despliegue fallido no queda clavado
