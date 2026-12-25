@@ -12,7 +12,7 @@ import type { AsientoDelMayor, MovimientoContable } from '../dominio/cu192-libro
 
 /** Montaje de las pantallas del libro con el router y las guardias reales, contra HTTP simulado (doble declarado, regla 65). Datos sintéticos. */
 export const LIBRO = 'http://gw/api/v1/contabilidad'
-export const LECTOR = ['AUDITORIA_LEER', 'CONTABILIDAD_ERP_COBRAR']
+export const LECTOR = ['CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_COBRAR']
 const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`
 export { id }
 

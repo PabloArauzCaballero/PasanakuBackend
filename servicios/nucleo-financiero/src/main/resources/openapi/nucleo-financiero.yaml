@@ -1411,7 +1411,7 @@ paths:
       description: >-
         Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el
         cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca.
-        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.
+        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige CONTABILIDAD_LIBRO_LEER.
       parameters:
         - name: origenTipo
           in: query
@@ -1445,7 +1445,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1504,7 +1504,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1514,7 +1514,7 @@ paths:
       summary: Cuales de esas operaciones tienen asiento
       description: >-
         Para que otra bandeja (los desembolsos de `entregas`) sepa cuales de sus operaciones llegaron al libro. Hasta 100
-        identificadores; devuelve uno por cada pedido. Exige AUDITORIA_LEER o CONTABILIDAD.
+        identificadores; devuelve uno por cada pedido. Exige CONTABILIDAD_LIBRO_LEER.
       parameters:
         - { name: clase, in: path, required: true, schema: { $ref: '#/components/schemas/ClaseDeOperacion' } }
         - name: ids
@@ -1530,7 +1530,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/OperacionesCruzadas' }
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1540,7 +1540,7 @@ paths:
       summary: Una operacion con plata, sus movimientos y su asiento, o por que no lo tiene
       description: >-
         Siempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Para
-        ENTREGA el libro solo sabe si llego su asiento. Exige AUDITORIA_LEER o CONTABILIDAD; deja rastro de lectura.
+        ENTREGA el libro solo sabe si llego su asiento. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
       parameters:
         - { name: clase, in: path, required: true, schema: { $ref: '#/components/schemas/ClaseDeOperacion' } }
         - { name: operacionId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1551,7 +1551,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/OperacionContable' }
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1562,7 +1562,7 @@ paths:
       description: >-
         Parte de los movimientos de billetera, no de los asientos: un asiento que falta no aparece en ningun listado de
         asientos. No ve las operaciones de otros servicios cuyo evento no llego (entregas): ver
-        `cruzarOperacionesConElLibro`. Rango de hasta 366 dias. Exige AUDITORIA_LEER o CONTABILIDAD.
+        `cruzarOperacionesConElLibro`. Rango de hasta 366 dias. Exige CONTABILIDAD_LIBRO_LEER.
       parameters:
         - { name: desde, in: query, required: false, description: Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`, schema: { type: string, format: date } }
         - { name: hasta, in: query, required: false, description: Ultimo dia (America/La_Paz) inclusive; por omision hoy, schema: { type: string, format: date } }
@@ -1576,7 +1576,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU192-01 PERIODO_NO_VALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1584,7 +1584,7 @@ paths:
     get:
       operationId: listarMovimientosPorRevisar  # CU-192 (3.1.0)
       summary: Los movimientos sin asiento o con uno que no coincide, del mas nuevo al mas viejo
-      description: Cursor por `secuencia`, que es unica. Exige AUDITORIA_LEER o CONTABILIDAD; deja rastro de lectura.
+      description: Cursor por `secuencia`, que es unica. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
       parameters:
         - { name: desde, in: query, required: false, description: Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`, schema: { type: string, format: date } }
         - { name: hasta, in: query, required: false, description: Ultimo dia (America/La_Paz) inclusive; por omision hoy, schema: { type: string, format: date } }
@@ -1601,7 +1601,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU192-01 PERIODO_NO_VALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1611,7 +1611,7 @@ paths:
       summary: Los asientos rotos, del mas nuevo al mas viejo
       description: >-
         La base los impide (R-AUD-05, R-AUD-12): si aparece uno, alguien salto esos controles. Cursor por `numero`. Exige
-        AUDITORIA_LEER o CONTABILIDAD.
+        CONTABILIDAD_LIBRO_LEER.
       parameters:
         - { name: desde, in: query, required: false, description: Primer dia (America/La_Paz) inclusive; por omision 30 dias antes de `hasta`, schema: { type: string, format: date } }
         - { name: hasta, in: query, required: false, description: Ultimo dia (America/La_Paz) inclusive; por omision hoy, schema: { type: string, format: date } }
@@ -1627,7 +1627,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU192-01 PERIODO_NO_VALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin CONTABILIDAD_LIBRO_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

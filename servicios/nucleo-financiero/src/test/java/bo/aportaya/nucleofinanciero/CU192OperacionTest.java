@@ -154,7 +154,8 @@ class CU192OperacionTest extends BaseDelLibro {
         UUID recarga = UUID.randomUUID();
         movimiento("RECARGA", "ORDEN_RECARGA", recarga, "10.00", "BOB", null);
 
-        var r = pedirComo(operador, "OPERADOR", "/contabilidad/operaciones/RECARGA/" + recarga, "AUDITORIA_LEER");
+        var r = pedirComo(
+                operador, "OPERADOR", "/contabilidad/operaciones/RECARGA/" + recarga, "CONTABILIDAD_LIBRO_LEER");
 
         assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
         assertThat(rastros(persona, "LECTURA")).isEqualTo(1);

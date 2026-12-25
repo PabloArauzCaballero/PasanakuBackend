@@ -22,5 +22,5 @@ export class EnlaceAlLibro {
   readonly clase = input.required<'RECARGA' | 'RETIRO' | 'COMPRA' | 'APORTE' | 'ENTREGA' | 'TRANSFERENCIA' | 'INVERSION' | 'RESCATE' | 'MOVIMIENTO'>()
   readonly operacionId = input.required<string>()
   private readonly sesion = inject(Sesion)
-  protected readonly puede = computed(() => this.sesion.puede('ver:contabilidad') && (this.sesion.puede('AUDITORIA_LEER') || this.sesion.puede('CONTABILIDAD')))
+  protected readonly puede = computed(() => this.sesion.puede('ver:contabilidad') && this.sesion.puede('CONTABILIDAD_LIBRO_LEER'))
 }

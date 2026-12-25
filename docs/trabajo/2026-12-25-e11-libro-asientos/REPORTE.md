@@ -1,4 +1,4 @@
-> **AVANCE: 21 / 24 — 87,5 %.**
+> **AVANCE: 23 / 26 — 88,5 %.**
 
 # Reporte — E11: libro de asientos en el backoffice
 
@@ -17,6 +17,8 @@
 | H2.S1.M1 a M7 | Libro, detalle, operación, control, exportar, enlaces y menú | `test:front`, `test:a11y` | PASS, 1848 y 111 · `evidencia/backoffice.txt` |
 | H2.S1.M8 | Capturas en 3 anchos y 2 temas, miradas las 42 | Playwright | PASS, 42 · `evidencia/visual.txt` |
 | H3.S1.M4 | Retiro real con su debe y haber, filtro, archivo igual al mayor y rechazo sin permiso, contra `nucleo-financiero` real | `playwright.real.config.ts` | PASS, 5 de 5 · `evidencia/contra-servidor-real.txt` |
+| H3.S1.M6 | Permiso propio para leer el libro; la bitácora ya no lo abre | `ControlContableWebTest`, `CU24LibroDeAsientosTest`, `quien-lee-el-libro.spec`, recorrido real | PASS · `evidencia/permiso-del-libro.txt` |
+| H3.S1.M7 | El archivo neutraliza fórmulas con espacios delante o signos de ancho completo | `CsvDelLibroTest` | PASS |
 | H3.S1.M5 | Propuesta para los movimientos sin asiento | base real con `ROLLBACK` | Escrita abajo; falta la decisión |
 
 ## A medias
@@ -49,7 +51,7 @@ backoffice: Tests 1848 passed (1848)
 control, 30 días: 0,93 s · control, 9 meses: 2,85 s · primera página del libro: menos de 1 ms
 ```
 - Regla 91.6: no aplica generar asientos ni reversar, porque es solo lectura. El cuadre sí: `CU193ExportarTest` compara los totales del archivo con la suma del mayor. No hay redondeo: los importes salen con sus dos decimales.
-- Seguridad (90.6): la amenaza es leer o llevarse el libro sin permiso. Control: `AUDITORIA_LEER` o `CONTABILIDAD` para leer y `CONTABILIDAD_ERP_REPORTES` para exportar, con rastro en la misma transacción. Prueba negativa: `ControlContableWebTest`.
+- Seguridad (90.6): la amenaza es leer o llevarse el libro sin permiso. Control: `CONTABILIDAD_LIBRO_LEER` para leer y `CONTABILIDAD_ERP_REPORTES` para exportar, con rastro en la misma transacción. Prueba negativa: `ControlContableWebTest`.
 - Artifact de capturas: ninguno todavía; se publica con el PR.
 
 ## No cubierto
@@ -94,6 +96,8 @@ Es una propuesta, no está implementada. Todos los códigos salen del plan sembr
 
 ## Decisiones y ambigüedades
 - **A3 · DECISION_REQUIRED (Contabilidad):** con qué cuentas se asientan la transferencia, la inversión y su rescate. Hoy no generan asiento; la propuesta está arriba.
+- **A4 (usuario, supuesto a confirmar):** leen el libro `CONTABILIDAD`, `FINANCE_MANAGER`, `TESORERIA`, `AUDITOR_INTERNO` y `AUDITOR_READONLY`, con el permiso nuevo `CONTABILIDAD_LIBRO_LEER`. Dejan de poder, respecto de #976: `ADMIN_PLATAFORMA`, `SUPER_ADMIN`, `SYSTEMS_ADMIN`, `INTERNAL_IDENTITY_ADMIN`, `FRAUD_ANALYST`, `RESPONSABLE_SEGURIDAD`, `RESPONSABLE_RIESGOS`, `RISK_MANAGER`, `OFICIAL_CUMPLIMIENTO`, `SUPERVISOR_CUMPLIMIENTO` y `COMPLIANCE_MANAGER`.
+- **Para desplegar:** hay que aplicar las semillas (`60_semillas`); sin ellas nadie abre el libro. Las sesiones abiertas necesitan un token nuevo.
 - **A1 (usuario):** exporta quien tiene `CONTABILIDAD_ERP_REPORTES`, sin permiso nuevo. La orquestadora lo mantiene y lo informa.
 - **A2 (usuario):** tope de 5000 asientos por archivo. Ídem.
 - No verificado: el texto oficial de ISA 240 y el esquema SAF-T; se usaron fuentes secundarias.

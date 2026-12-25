@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -23,6 +24,10 @@ public final class CsvDelLibro {
 
     private static final DateTimeFormatter FECHA =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(PeriodoDeControl.BOLIVIA);
+    /** Los cuatro ultimos son los signos = + - @ de ancho completo. */
+    private static final Pattern FORMULA =
+            Pattern.compile("[\\s\\p{Z}\\p{Cf}]*[=+\\-@\uFF1D\uFF0B\uFF0D\uFF20]|[\\t\\r\\n]");
+
     private static final List<String> ENCABEZADO = List.of(
             "Asiento",
             "Fecha (Bolivia)",
@@ -99,9 +104,12 @@ public final class CsvDelLibro {
                 : valor;
     }
 
-    /** Un texto que empieza como formula se antepone con comilla simple para que la planilla no lo ejecute. */
+    /**
+     * Un texto que empieza como formula se antepone con comilla simple para que la planilla no lo ejecute. Cuenta el primer
+     * caracter visible: hay planillas que ignoran los espacios de adelante y leen los signos de ancho completo como los comunes.
+     */
     private static String texto(String valor) {
-        return !valor.isEmpty() && "=+-@\t\r\n".indexOf(valor.charAt(0)) >= 0 ? "'" + valor : valor;
+        return FORMULA.matcher(valor).lookingAt() ? "'" + valor : valor;
     }
 
     private static String importe(BigDecimal monto) {

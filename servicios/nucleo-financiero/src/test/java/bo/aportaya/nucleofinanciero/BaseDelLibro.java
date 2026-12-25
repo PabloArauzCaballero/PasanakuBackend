@@ -41,7 +41,7 @@ abstract class BaseDelLibro extends BaseConRolReal {
 
     /** Como entra el personal de Finanzas: rol de sesion BACKOFFICE y el permiso en el token. */
     Http libro(String ruta) {
-        return pedirComo(operador, "BACKOFFICE", "/contabilidad/" + ruta, "AUDITORIA_LEER");
+        return pedirComo(operador, "BACKOFFICE", "/contabilidad/" + ruta, "CONTABILIDAD_LIBRO_LEER");
     }
 
     static void sinDisparadores(String sql, Object... valores) {

@@ -26,7 +26,7 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
     },
     '/contabilidad/asientos': {
       sistemas:
-        'Libro de asientos (CU-192): `GET /contabilidad/asientos` de nucleo-financiero, dueño del mayor. Paginado por número de asiento, con los filtros en la dirección. Exige `AUDITORIA_LEER` o el rol `CONTABILIDAD`; exportar (CU-193) exige `CONTABILIDAD_ERP_REPORTES`. Cada lectura queda en el registro de acceso a datos.',
+        'Libro de asientos (CU-192): `GET /contabilidad/asientos` de nucleo-financiero, dueño del mayor. Paginado por número de asiento, con los filtros en la dirección. Exige `CONTABILIDAD_LIBRO_LEER`; exportar (CU-193) exige `CONTABILIDAD_ERP_REPORTES`. Cada lectura queda en el registro de acceso a datos.',
       negocio:
         'Todos los asientos de la empresa, del más nuevo al más antiguo, con su debe, su haber y la operación que los originó. Se busca por fecha, cuenta, tipo de operación, moneda o situación, y se puede bajar a una planilla.',
     },

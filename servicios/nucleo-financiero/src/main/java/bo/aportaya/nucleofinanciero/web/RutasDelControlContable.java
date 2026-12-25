@@ -10,7 +10,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.OperacionesCruzadas;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosPorRevisar;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -39,8 +38,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<OperacionContable> verOperacionContable(ClaseDeOperacion clase, UUID operacionId) {
         Traza.marcarCasoDeUso("CU-192", operacionId.toString());
         return ResponseEntity.ok(
@@ -48,8 +46,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<OperacionesCruzadas> cruzarOperacionesConElLibro(ClaseDeOperacion clase, List<UUID> ids) {
         Traza.marcarCasoDeUso("CU-192", "cruce");
         return ResponseEntity.ok(MapeoDelLibro.cruce(operaciones(clase, ids)));
@@ -65,8 +62,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<ControlContable> resumirControlContable(LocalDate desde, LocalDate hasta) {
         Traza.marcarCasoDeUso("CU-192", "resumen");
         var caso = control.getObject();
@@ -76,8 +72,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<PaginaDeMovimientosPorRevisar> listarMovimientosPorRevisar(
             LocalDate desde, LocalDate hasta, String situacion, Integer limite, Long antesDeSecuencia) {
         Traza.marcarCasoDeUso("CU-192", "por-revisar");
@@ -93,8 +88,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<PaginaDeAsientos> listarAsientosQueNoCuadran(
             LocalDate desde, LocalDate hasta, Integer limite, Long antesDeNumero) {
         Traza.marcarCasoDeUso("CU-192", "no-cuadran");

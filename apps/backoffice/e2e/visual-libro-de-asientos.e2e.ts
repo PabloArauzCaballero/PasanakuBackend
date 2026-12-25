@@ -69,7 +69,7 @@ for (const p of PANTALLAS) {
         for (const [patron, cuerpo, status] of p.rutas) await page.route((u) => u.pathname.startsWith('/api/') && patron.test(u.href), (r) => r.fulfill({ status: status ?? 200, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
         await page.setViewportSize({ width: v.width, height: v.height })
         await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
-        await iniciarSesionDePrueba(page, ['AUDITORIA_LEER', 'CONTABILIDAD_ERP_REPORTES'])
+        await iniciarSesionDePrueba(page, ['CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_REPORTES'])
         await navegarSinRecargar(page, p.url)
         await expect(page.getByRole('heading', { level: 1, name: p.titulo })).toBeVisible()
         await expect(page.getByText(p.espera).first()).toBeVisible()

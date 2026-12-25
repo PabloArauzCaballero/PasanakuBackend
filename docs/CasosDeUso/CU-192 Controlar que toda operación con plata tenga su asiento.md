@@ -16,7 +16,7 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 
 ## Actores y disparador
 
-- **Actor principal:** quien tiene `AUDITORIA_LEER` o el rol `CONTABILIDAD`.
+- **Actor principal:** quien tiene `CONTABILIDAD_LIBRO_LEER`: contabilidad, finanzas, tesorería y auditoría. Leer la bitácora (`AUDITORIA_LEER`) no alcanza.
 - **Disparadores:** revisar el libro, abrir el asiento de una recarga, un retiro, un pago o
   una entrega, o el control periódico de contabilidad.
 
@@ -88,7 +88,7 @@ export const ErroresCU192 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| — (solo lectura) | — | `AUDITORIA_LEER` o `CONTABILIDAD` |
+| — (solo lectura) | — | `CONTABILIDAD_LIBRO_LEER` |
 
 ## Interfaz
 

@@ -1,6 +1,7 @@
 $ yarn workspace @aportaya/backoffice test:front
  Test Files  267 passed (267)
       Tests  1848 passed (1848)
+(con el permiso nuevo: 1851 passed (1851); accesibilidad 111 passed; lint y tipos sin fallas)
 (primera corrida: 1847 de 1848; faltaba explicar dos vacíos del control, corregido antes de esta)
 
 $ test:a11y

@@ -3368,7 +3368,7 @@
             }
           ]
         },
-        "description": "## Los asientos del mayor con sus lineas, del mas nuevo al mas viejo\n\nPara Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarAsientos` |\n| **Ruta** | `GET /api/v1/contabilidad/asientos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los asientos del mayor con sus lineas, del mas nuevo al mas viejo\n\nPara Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige CONTABILIDAD_LIBRO_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarAsientos` |\n| **Ruta** | `GET /api/v1/contabilidad/asientos` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3558,7 +3558,7 @@
             }
           ]
         },
-        "description": "## Un asiento del mayor con sus lineas y su reversa\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `verAsiento` |\n| **Ruta** | `GET /api/v1/contabilidad/asientos/{asientoId}` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-09` | Asiento no encontrado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un asiento del mayor con sus lineas y su reversa\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `verAsiento` |\n| **Ruta** | `GET /api/v1/contabilidad/asientos/{asientoId}` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-09` | Asiento no encontrado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3639,7 +3639,7 @@
             }
           ]
         },
-        "description": "## Cuales de esas operaciones tienen asiento\n\nPara que otra bandeja (los desembolsos de `entregas`) sepa cuales de sus operaciones llegaron al libro. Hasta 100 identificadores; devuelve uno por cada pedido. Exige AUDITORIA_LEER o CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cruzarOperacionesConElLibro` |\n| **Ruta** | `GET /api/v1/contabilidad/operaciones/{clase}` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cuales de esas operaciones tienen asiento\n\nPara que otra bandeja (los desembolsos de `entregas`) sepa cuales de sus operaciones llegaron al libro. Hasta 100 identificadores; devuelve uno por cada pedido. Exige CONTABILIDAD_LIBRO_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cruzarOperacionesConElLibro` |\n| **Ruta** | `GET /api/v1/contabilidad/operaciones/{clase}` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3718,7 +3718,7 @@
             }
           ]
         },
-        "description": "## Una operacion con plata, sus movimientos y su asiento, o por que no lo tiene\n\nSiempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Para ENTREGA el libro solo sabe si llego su asiento. Exige AUDITORIA_LEER o CONTABILIDAD; deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `verOperacionContable` |\n| **Ruta** | `GET /api/v1/contabilidad/operaciones/{clase}/{operacionId}` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Una operacion con plata, sus movimientos y su asiento, o por que no lo tiene\n\nSiempre 200: una operacion que todavia no movio plata, o que este servicio no conoce, responde SIN_MOVIMIENTO. Para ENTREGA el libro solo sabe si llego su asiento. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `verOperacionContable` |\n| **Ruta** | `GET /api/v1/contabilidad/operaciones/{clase}/{operacionId}` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3798,7 +3798,7 @@
             }
           ]
         },
-        "description": "## Cuantos movimientos no tienen asiento o no coinciden con el suyo y cuantos asientos no cuadran\n\nParte de los movimientos de billetera, no de los asientos: un asiento que falta no aparece en ningun listado de asientos. No ve las operaciones de otros servicios cuyo evento no llego (entregas): ver `cruzarOperacionesConElLibro`. Rango de hasta 366 dias. Exige AUDITORIA_LEER o CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `resumirControlContable` |\n| **Ruta** | `GET /api/v1/contabilidad/control` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cuantos movimientos no tienen asiento o no coinciden con el suyo y cuantos asientos no cuadran\n\nParte de los movimientos de billetera, no de los asientos: un asiento que falta no aparece en ningun listado de asientos. No ve las operaciones de otros servicios cuyo evento no llego (entregas): ver `cruzarOperacionesConElLibro`. Rango de hasta 366 dias. Exige CONTABILIDAD_LIBRO_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `resumirControlContable` |\n| **Ruta** | `GET /api/v1/contabilidad/control` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3897,7 +3897,7 @@
             }
           ]
         },
-        "description": "## Los movimientos sin asiento o con uno que no coincide, del mas nuevo al mas viejo\n\nCursor por `secuencia`, que es unica. Exige AUDITORIA_LEER o CONTABILIDAD; deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarMovimientosPorRevisar` |\n| **Ruta** | `GET /api/v1/contabilidad/control/movimientos-por-revisar` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los movimientos sin asiento o con uno que no coincide, del mas nuevo al mas viejo\n\nCursor por `secuencia`, que es unica. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarMovimientosPorRevisar` |\n| **Ruta** | `GET /api/v1/contabilidad/control/movimientos-por-revisar` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3990,7 +3990,7 @@
             }
           ]
         },
-        "description": "## Los asientos rotos, del mas nuevo al mas viejo\n\nLa base los impide (R-AUD-05, R-AUD-12): si aparece uno, alguien salto esos controles. Cursor por `numero`. Exige AUDITORIA_LEER o CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarAsientosQueNoCuadran` |\n| **Ruta** | `GET /api/v1/contabilidad/control/asientos-que-no-cuadran` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los asientos rotos, del mas nuevo al mas viejo\n\nLa base los impide (R-AUD-05, R-AUD-12): si aparece uno, alguien salto esos controles. Cursor por `numero`. Exige CONTABILIDAD_LIBRO_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarAsientosQueNoCuadran` |\n| **Ruta** | `GET /api/v1/contabilidad/control/asientos-que-no-cuadran` |\n| **Permiso** | `CONTABILIDAD_LIBRO_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU192-01` | Periodo no valido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

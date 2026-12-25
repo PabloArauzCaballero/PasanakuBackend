@@ -29,11 +29,14 @@ varios movimientos.
    (`SituacionContable`): un tipo nuevo se informa como faltante hasta que alguien decida lo contrario.
 4. **La entrega se cruza en el backoffice.** `nucleo-financiero` no puede saber que un evento no llegó. La pantalla pide los
    desembolsos acreditados a `entregas` y pregunta cuáles están en el libro. Ningún servicio lee la base del otro.
-5. **Exportar exige más que leer** (`CONTABILIDAD_ERP_REPORTES`), tiene tope y no se recorta. Sin permiso nuevo:
-   ese ya lo tienen Contabilidad y Auditoría.
+5. **Exportar exige más que leer** (`CONTABILIDAD_ERP_REPORTES`), tiene tope y no se recorta. Usa un permiso que ya
+   existía: ese ya lo tienen Contabilidad y Auditoría.
 6. **El rastro de lectura se escribe como sistema.** Con el rol de la sesión, un operador que no ve billeteras ajenas dejaría un
    rastro que dice que se leyó a sí mismo.
-7. **`REVERSADO` no se muestra crudo.** En la base marca al contra-asiento (R-AUD-11); la pantalla usa vigente,
+7. **Leer el libro tiene su propio permiso, `CONTABILIDAD_LIBRO_LEER`.** `AUDITORIA_LEER` es el de la bitácora y lo tienen 16
+   roles, entre ellos sistemas, identidades, fraude y seguridad: con él, todos verían cada importe del mayor. El nuevo lo reciben
+   `CONTABILIDAD`, `FINANCE_MANAGER`, `TESORERIA`, `AUDITOR_INTERNO` y `AUDITOR_READONLY` (supuesto a confirmar por el usuario).
+8. **`REVERSADO` no se muestra crudo.** En la base marca al contra-asiento (R-AUD-11); la pantalla usa vigente,
    reversado y reversa, sacados de los enlaces.
 
 ## Motivo

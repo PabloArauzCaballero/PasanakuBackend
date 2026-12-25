@@ -84,8 +84,8 @@ async function entrar(page: Page, permisos: string[], delServidor = permisos): P
   await page.waitForURL(/\/tablero$/)
 }
 /** Lo que las semillas le dan a cada rol (`rol_permiso`), en lo que toca al libro. */
-const AUDITOR = ['AUDITORIA_LEER', 'CONTABILIDAD_ERP_REPORTES']
-const TESORERIA = ['AUDITORIA_LEER', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_PAGAR']
+const AUDITOR = ['AUDITORIA_LEER', 'CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_REPORTES']
+const TESORERIA = ['AUDITORIA_LEER', 'CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_PAGAR']
 const foto = (page: Page, nombre: string) => page.screenshot({ path: `../../.playwright/backoffice-real/libro/${nombre}.png`, fullPage: true })
 
 test('un retiro real: de la operación a su asiento, con debe y haber', async ({ page }) => {
@@ -126,20 +126,20 @@ test('control: la transferencia real figura como sin regla contable', async ({ p
   await navegarSinRecargar(page, '/contabilidad/control')
   await expect(page.getByRole('row').filter({ hasText: 'Transferencia entre personas' }).first()).toContainText('Todavía no genera asiento')
   await foto(page, 'control')
-  await page.getByRole('row').filter({ hasText: '5,67' }).first().getByRole('link', { name: 'Ver la operación' }).click()
+  await page.getByRole('row').filter({ hasText: '5,67' }).getByRole('link', { name: 'Ver la operación' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Transferencia entre personas' })).toBeVisible()
   await expect(page.getByText('Este tipo de operación todavía no genera asiento')).toBeVisible()
   await foto(page, 'operacion-transferencia')
 })
 
 test('sin permiso: la ruta no abre, y si el cliente se saltea la guardia el servidor real responde 403', async ({ page }) => {
-  await entrar(page, ['REPORTES_LEER'])
+  await entrar(page, ['AUDITORIA_LEER', 'SYSTEMS_ADMIN'])
   await navegarSinRecargar(page, '/contabilidad/asientos')
   await expect(page).toHaveURL(/\/tablero$/)
   await expect(page.getByRole('link', { name: 'Libro de asientos' })).toHaveCount(0)
 
   await page.unrouteAll()
-  await entrar(page, AUDITOR, ['REPORTES_LEER'])
+  await entrar(page, AUDITOR, ['AUDITORIA_LEER', 'SYSTEMS_ADMIN'])
   const respuesta = page.waitForResponse((r) => r.url().includes('/contabilidad/asientos'))
   await navegarSinRecargar(page, '/contabilidad/asientos')
   expect((await respuesta).status()).toBe(403)

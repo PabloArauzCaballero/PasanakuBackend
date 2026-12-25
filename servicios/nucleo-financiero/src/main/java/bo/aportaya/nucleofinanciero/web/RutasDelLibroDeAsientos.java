@@ -10,7 +10,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SituacionDeAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TipoDeMovimiento;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -44,8 +43,7 @@ abstract class RutasDelLibroDeAsientos extends RutasDelControlContable {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<PaginaDeAsientos> listarAsientos(
             OrigenDeAsiento origenTipo,
             UUID origenId,
@@ -66,8 +64,7 @@ abstract class RutasDelLibroDeAsientos extends RutasDelControlContable {
     }
 
     @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
+    @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<AsientoDelMayor> verAsiento(UUID asientoId) {
         Traza.marcarCasoDeUso("CU-24", asientoId.toString());
         return ResponseEntity.ok(MapeoDelLibro.asiento(

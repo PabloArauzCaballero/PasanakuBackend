@@ -7,9 +7,9 @@ import { Sesion } from './sesion'
 
 describe('EnlaceAlLibro', () => {
   it.each([
-    [['AUDITORIA_LEER', 'CONTABILIDAD_ERP_COBRAR'], '/contabilidad/operaciones/ENTREGA/e-1'],
-    [['CONTABILIDAD', 'CONTABILIDAD_ERP_CERRAR'], '/contabilidad/operaciones/ENTREGA/e-1'],
-    [['AUDITORIA_LEER'], undefined],
+    [['CONTABILIDAD_LIBRO_LEER', 'CONTABILIDAD_ERP_COBRAR'], '/contabilidad/operaciones/ENTREGA/e-1'],
+    [['AUDITORIA_LEER', 'CONTABILIDAD_ERP_COBRAR'], undefined],
+    [['CONTABILIDAD_LIBRO_LEER'], undefined],
     [['CONTABILIDAD_ERP_COBRAR'], undefined],
   ])('con %j ⇒ %s', (permisos, destino) => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([])] })

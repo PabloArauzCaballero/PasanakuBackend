@@ -3,10 +3,10 @@ import { Router, type CanMatchFn, type Routes } from '@angular/router'
 import { requierePermiso } from '../../nucleo/permisos'
 import { Sesion } from '../../nucleo/sesion'
 
-/** CU-192 · el libro lo leen `AUDITORIA_LEER` o el rol `CONTABILIDAD`, como lo exige el servidor en cada ruta del libro. */
+/** CU-192 · el libro lo lee `CONTABILIDAD_LIBRO_LEER`, como lo exige el servidor en cada ruta del libro. */
 const leeElLibro: CanMatchFn = () => {
   const sesion = inject(Sesion)
-  return sesion.puede('AUDITORIA_LEER') || sesion.puede('CONTABILIDAD') || inject(Router).parseUrl('/tablero')
+  return sesion.puede('CONTABILIDAD_LIBRO_LEER') || inject(Router).parseUrl('/tablero')
 }
 
 /**

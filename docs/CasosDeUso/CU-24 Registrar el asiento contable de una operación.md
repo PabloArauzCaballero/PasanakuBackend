@@ -115,7 +115,7 @@ export const ErroresCU24 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: sostiene lo que el usuario ve en el panel de transparencia.
-- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `AUDITORIA_LEER` o `CONTABILIDAD`; cada lectura deja rastro en `registro_acceso_datos`.
+- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `CONTABILIDAD_LIBRO_LEER`; cada lectura deja rastro en `registro_acceso_datos`.
 
 ## Restricciones aplicables
 

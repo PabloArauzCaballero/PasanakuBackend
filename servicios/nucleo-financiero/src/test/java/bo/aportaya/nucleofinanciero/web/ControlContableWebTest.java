@@ -60,6 +60,13 @@ class ControlContableWebTest {
         mvc.perform(get(ruta).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isForbidden());
         mvc.perform(get(ruta).with(Sesiones.como("BACKOFFICE", "RECLAMO_VER", "BILLETERA_VER_TERCEROS")))
                 .andExpect(status().isForbidden());
+        // La bitacora no es el libro: estos roles tienen AUDITORIA_LEER y su codigo viaja en el token.
+        for (String rol : new String[] {
+            "SYSTEMS_ADMIN", "INTERNAL_IDENTITY_ADMIN", "FRAUD_ANALYST", "RESPONSABLE_SEGURIDAD", "ADMIN_PLATAFORMA"
+        }) {
+            mvc.perform(get(ruta).with(Sesiones.como("BACKOFFICE", rol, "AUDITORIA_LEER")))
+                    .andExpect(status().isForbidden());
+        }
         verifyNoInteractions(control, exportador, libro);
     }
 
@@ -80,7 +87,7 @@ class ControlContableWebTest {
     @Test
     @DisplayName("operaciones · una clase que no existe, ninguna o mas de cien: 400 sin leer")
     void entradaInvalida() throws Exception {
-        var auditor = Sesiones.como("BACKOFFICE", "AUDITORIA_LEER");
+        var auditor = Sesiones.como("BACKOFFICE", "CONTABILIDAD_LIBRO_LEER");
         mvc.perform(get("/contabilidad/operaciones/INVENTADA/" + ID).with(auditor))
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/contabilidad/operaciones/ENTREGA").with(auditor)).andExpect(status().isBadRequest());

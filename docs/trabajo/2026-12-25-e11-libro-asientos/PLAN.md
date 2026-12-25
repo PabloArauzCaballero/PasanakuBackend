@@ -85,6 +85,8 @@
 | H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: sin fallos sobre da4e1bb2 (`evidencia/regresion.txt`); se repite al integrar la corrección de #976 |
 | H3.S1.M4 | (agregada, pedido de la orquestadora) Pantallas contra `nucleo-financiero` real en el contenedor | Retiro con debe y haber, filtro, archivo exportado y rol sin permiso rechazado | Playwright sin rutas simuladas del libro → `evidencia/contra-servidor-real.txt` | HECHO (5 de 5) |
 | H3.S1.M5 | (agregada, ídem) Propuesta a Contabilidad para los tres movimientos sin asiento | Solo cuentas que existen en el plan, sin implementar | sección en REPORTE + consulta del plan de cuentas en `evidencia/` | HECHO (propuesta escrita; la decisión es de Contabilidad) |
+| H3.S1.M6 | (agregada, P2-3 de R1) Permiso propio `CONTABILIDAD_LIBRO_LEER`, solo Contabilidad, Finanzas, Tesorería y Auditoría | Sistemas, identidades, fraude y seguridad reciben 403 aunque tengan `AUDITORIA_LEER`; el menú no lo muestra | `webTest --tests '*ControlContable*'`, `integrationTest` del libro, `quien-lee-el-libro.spec` | HECHO (`evidencia/permiso-del-libro.txt`) |
+| H3.S1.M7 | (agregada, P3 de R1) Fórmulas con espacio delante o signos de ancho completo en el CSV | Salen como texto | prueba de `CsvDelLibro` | HECHO (ídem) |
 | H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
 
 ## Riesgos y bloqueos previstos
