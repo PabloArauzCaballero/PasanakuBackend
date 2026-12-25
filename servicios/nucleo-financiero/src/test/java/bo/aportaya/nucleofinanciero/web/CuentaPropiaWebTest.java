@@ -214,7 +214,7 @@ class CuentaPropiaWebTest {
             }
             UUID cuenta = UUID.fromString(ejemplo.path("cuentaId").asText());
             when(cuentaPropia.deLaSesion(any(), any())).thenReturn(cuenta);
-            when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+            when(saldos.soloLibro(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                     .thenReturn(new ConsultarSaldo.Salida(
                             cuenta,
                             bo.aportaya.plataforma.dominio.Dinero.de("99.99", Moneda.BOB),
