@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -57,17 +56,17 @@ public class CU135GobernarRoles {
             RolesPersonalizadosRepositorio roles,
             AccesosRepositorio accesos,
             EvidenciaDeStepUp evidencias,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.roles = roles;
         this.accesos = accesos;
         this.evidencias = evidencias;
-        this.eventos = new EventosDeRoles(outbox, reloj);
+        this.eventos = new EventosDeRoles(aviso, reloj);
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
         this.cambios = new CambiosDeRoles(roles);
         this.segunda = new ReglasDeSegundaPersona(roles);
-        this.asignaciones = new AsignacionesPedidas(datos, accesos, outbox, reloj);
+        this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
 

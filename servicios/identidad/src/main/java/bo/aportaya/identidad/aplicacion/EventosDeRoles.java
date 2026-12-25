@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Solicitud;
-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -27,10 +26,10 @@ final class EventosDeRoles {
     private final Reloj reloj;
     private final AvisoDeAcceso aviso;
 
-    EventosDeRoles(Outbox outbox, Reloj reloj) {
-        this.outbox = outbox;
+    EventosDeRoles(AvisoDeAcceso aviso, Reloj reloj) {
+        this.outbox = aviso.outbox();
         this.reloj = reloj;
-        this.aviso = new AvisoDeAcceso(outbox, new GobiernoDeAccesosRepositorio());
+        this.aviso = aviso;
     }
 
     void emitir(

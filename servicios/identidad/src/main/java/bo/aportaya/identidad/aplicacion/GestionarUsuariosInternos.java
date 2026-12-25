@@ -65,7 +65,7 @@ public class GestionarUsuariosInternos {
             GobiernoDeAccesosRepositorio gobierno,
             ReglasDeGobierno reglas,
             Reloj reloj,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             InvitadorDeOperador invitador) {
         this.datos = datos;
         this.repositorio = repositorio;
@@ -74,11 +74,11 @@ public class GestionarUsuariosInternos {
         this.accesos = accesos;
         this.reglas = reglas;
         this.retiro = new RetiroDeAccesos(accesos, gobierno);
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
-        this.outbox = outbox;
+        this.outbox = aviso.outbox();
         this.invitador = invitador;
-        this.pedidas = new AsignacionesPedidas(datos, accesos, outbox, reloj);
+        this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
     }
 
     @Transactional

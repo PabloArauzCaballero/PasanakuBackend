@@ -3,7 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import io.micrometer.core.instrument.Metrics;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -15,6 +15,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * El pedido de aviso por correo de un hecho de acceso ({@code identidad.aviso_de_acceso_solicitado}, forma v1), en la
@@ -23,7 +24,8 @@ import org.slf4j.LoggerFactory;
  * <p>Se enteran quienes administran y vigilan los accesos, ademas del afectado cuando corresponde. El evento lleva
  * identificadores: la direccion la resuelve {@code notificaciones} por el canal verificado.
  */
-final class AvisoDeAcceso {
+@Component
+public class AvisoDeAcceso {
 
     static final String TIPO = "identidad.aviso_de_acceso_solicitado";
     static final String VERSION = "1";
@@ -51,11 +53,17 @@ final class AvisoDeAcceso {
     static final int DESTINATARIOS_POR_PEDIDO = 50;
 
     private final Outbox outbox;
-    private final GobiernoDeAccesosRepositorio gobierno;
+    private final MeterRegistry metricas;
+    private final GobiernoDeAccesosRepositorio gobierno = new GobiernoDeAccesosRepositorio();
 
-    AvisoDeAcceso(Outbox outbox, GobiernoDeAccesosRepositorio gobierno) {
+    public AvisoDeAcceso(Outbox outbox, MeterRegistry metricas) {
         this.outbox = outbox;
-        this.gobierno = gobierno;
+        this.metricas = metricas;
+    }
+
+    /** El hecho y su aviso salen por el mismo outbox. */
+    Outbox outbox() {
+        return outbox;
     }
 
     /**
@@ -73,7 +81,7 @@ final class AvisoDeAcceso {
         if (gobierno.titularesVigentesDeAlgunRol(dsl, SUPERUSUARIOS, ahora).isEmpty()) {
             // El hecho no se frena: podria ser la baja urgente de quien abusa. Pero no puede pasar en silencio.
             BITACORA.error("Aviso de seguridad sin superusuario activo a quien avisar: accion={}", accion);
-            Metrics.counter(METRICA_SIN_SUPERUSUARIO).increment();
+            contarSinSuperusuario();
         }
         Set<String> destinatarios = new LinkedHashSet<>();
         ademas.ifPresent(persona -> destinatarios.add(persona.toString()));
@@ -98,6 +106,15 @@ final class AvisoDeAcceso {
                                             List.copyOf(todos.subList(
                                                     desde, Math.min(todos.size(), desde + DESTINATARIOS_POR_PEDIDO)))),
                             correlacion));
+        }
+    }
+
+    /** Medir nunca interrumpe el hecho: si la metrica falla queda el registro y el acto sigue. */
+    private void contarSinSuperusuario() {
+        try {
+            metricas.counter(METRICA_SIN_SUPERUSUARIO).increment();
+        } catch (RuntimeException e) {
+            BITACORA.error("No se pudo contar el aviso sin superusuario; el hecho sigue", e);
         }
     }
 }
