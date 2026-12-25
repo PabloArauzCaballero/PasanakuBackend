@@ -1,0 +1,7 @@
+broker: healthy
+viejo (kafka-broker-api-versions): 1528 ms de CPU y 1219 ms de reloj por revision (n=20; reposo 34 ms de CPU/s descontado)
+nuevo (bash /dev/tcp): 50 ms de CPU y 99 ms de reloj por revision (n=20; reposo 19 ms de CPU/s descontado)
+--- broker colgado (SIGSTOP del proceso java)
+unhealthy a los 76 s
+exit=0 exit=1 exit=1 exit=1 exit=1 
+healthy otra vez a los 15 s de continuar

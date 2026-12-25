@@ -28,3 +28,6 @@ abre el desafío real en identidad; además de `TOKEN` y `TOKEN_NEGOCIO` necesit
 - `comision-sintetica.sql`: carga una comisión inventada de 3,33 % para ver la tercera línea del asiento.
 
 No hacen falta `politica-compra.sql` ni `pago-al-comercio.diff.txt`.
+
+Con la hoja de E2 ya no hace falta reemplazar la confirmación: el código se escribe en las seis casillas, desde la primera, con una
+pausa entre números. La salida está en `../servidor-real-con-hoja-de-e2.txt`.

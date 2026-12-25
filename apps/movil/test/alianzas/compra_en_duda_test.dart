@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/resultado_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -163,6 +166,26 @@ void main() {
     },
   );
 
+  // El servidor real compara el pedido entero: la misma clave con la evidencia nueva es otro pedido.
+  test(
+    'límite: ya se había hecho y la confirmación es otra, avisa y no queda trabada',
+    () async {
+      final almacen = AlmacenEnMemoria();
+      final errores = <Object?>[];
+      final primera = await comprar(almacen, estado: 503);
+      final segunda = await comprar(
+        almacen,
+        estado: 409,
+        codigo: 'AP-CU00-01',
+        errores: errores,
+      );
+      expect(segunda, primera);
+      expect(errores.single, isA<CompraSinConfirmar>());
+      final otra = await comprar(almacen, estado: 201, aunqueHayaOtra: true);
+      expect(otra, allOf(isNotNull, isNot(primera)));
+    },
+  );
+
   test('inválido: la duda de otra persona no se usa', () async {
     final almacen = AlmacenEnMemoria();
     final primera = await comprar(almacen, estado: 503);
@@ -190,6 +213,7 @@ void main() {
   for (final (estado, codigo) in [
     (401, 'AP-SES-01'),
     (403, 'AP-SEG-01'),
+    (409, 'AP-CU00-01'),
     (409, 'AP-CU00-02'),
     (422, 'AP-CU139-08'),
     (422, 'AP-CU139-99'),
@@ -245,6 +269,16 @@ void main() {
       );
     },
   );
+
+  test('límite: si se corta la respuesta, no dice que nada pasó', () {
+    final fallo = falloAlComprar(
+      DioException(requestOptions: RequestOptions(), error: ErrorDeRed()),
+    );
+    expect(fallo, isA<ErrorDeLaTienda>());
+    fallo as ErrorDeLaTienda;
+    expect(fallo.mensaje, contains('no sabemos si la compra se hizo'));
+    expect(fallo.sinConexion, isTrue);
+  });
 
   test('inválido: algo ilegible guardado no impide comprar', () async {
     final almacen = AlmacenEnMemoria();

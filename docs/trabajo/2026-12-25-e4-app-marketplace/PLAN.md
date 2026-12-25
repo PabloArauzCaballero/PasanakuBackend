@@ -146,7 +146,7 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | A MEDIAS: anda contra un doble del componente de E2; falta enchufar el real |
+| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | HECHO |
 | H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML 4.0.0 | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | HECHO |
 | H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | HECHO |
 | H6.S1.M4 | Un 201 no es una compra hecha: se mira su estado (R2, P1) | Solo RETENIDA dice «Compra hecha»; una prueba por estado | `flutter test test/alianzas/compra_test.dart` | HECHO |
@@ -156,6 +156,8 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 | H6.S1.M8 | Las fotos y audios del chat se bajan por el servidor, no por un enlace al almacén (pedido de E5) | Se ven con el almacén inaccesible desde el teléfono | `flutter test test/conversaciones` | HECHO |
 | H6.S1.M9 | Las pantallas contra el servidor real, en Chromium, tres anchos y dos temas | Las siete pantallas miradas en las seis combinaciones | página privada con las capturas, enlazada en el REPORTE | HECHO |
 | H6.S1.M10 | El aviso que deja el servidor al abrir un chat no es un mensaje de la persona | El mensaje sugerido aparece; el aviso va al medio | `flutter test test/conversaciones/widget/contexto_test.dart` | HECHO |
+| H6.S1.M11 | Volver después de un corte, con otra confirmación, no deja la compra trabada (hallazgo del recorrido real) | 409 `AP-CU00-01` avisa y manda a «Mis compras»; insistir es otra compra con otra clave | `flutter test test/alianzas/compra_en_duda_test.dart` | HECHO |
+| H6.S1.M12 | Apagar la convivencia que deja comprar sin confirmación (pedido de la orquestadora; necesita #977 en `dev`) | Con la configuración por omisión, comprar sin evidencia se rechaza | prueba de nucleo sin evidencia, más `generar_compose.py` sin deriva | TODO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 

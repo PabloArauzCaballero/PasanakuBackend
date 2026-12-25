@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
+import '../../../dominio/errores.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'errores_de_la_tienda.dart';
@@ -97,7 +98,7 @@ class ResponderReclamo extends AsyncNotifier<bool> {
       claves.trasElFallo(_formulario, e);
       state = AsyncError(errorDeLaTienda(e), StackTrace.current);
       // Puede que ya esté resuelto: que la pantalla muestre cómo quedó.
-      if (esRechazoDefinitivo(e)) ref.invalidate(misComprasProvider);
+      if (errorDeDominio(e) is ErrorDeApi) ref.invalidate(misComprasProvider);
     }
   }
 }

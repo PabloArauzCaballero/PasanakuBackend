@@ -2,15 +2,16 @@ import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../dominio/operacion_a_confirmar.dart';
 import '../../../dominio/cliente.dart';
 import '../../../dominio/cu13_cuenta_propia.dart';
 import '../../../dominio/cu13_consultar_saldo.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'compra_en_duda.dart';
-import 'confirmacion_de_compra.dart';
 import 'errores_de_la_tienda.dart';
 import 'mis_compras.dart';
+import 'resultado_de_compra.dart';
 
 /// Los días que el saldo queda apartado (decisión de Pablo 2026-12-04, CORR-C H5). Es el
 /// texto que se le muestra a la persona; el plazo que vale lo fija el servidor en `venceEn`.
@@ -42,7 +43,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     required String publicacionId,
     required String monto,
     required String socioId,
-    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
+    required Future<String?> Function(OperacionAConfirmar operacion) confirmar,
     String? sucursalId,
     bool aunqueHayaOtra = false,
   }) async {
@@ -60,9 +61,11 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         state = AsyncError(const SinBilleteraActiva(), StackTrace.current);
         return;
       }
-      if (await enDuda.leer(publicacionId) case final otra?) {
+      if (aunqueHayaOtra) {
+        claves.cerrar(formulario);
+      } else if (await enDuda.leer(publicacionId) case final otra?) {
         // Con otra sucursal u otro precio sería una segunda compra: que lo sepa antes.
-        if (otra.contenido != contenido && !aunqueHayaOtra) {
+        if (otra.contenido != contenido) {
           state = AsyncError(const CompraSinConfirmar(), StackTrace.current);
           return;
         }
@@ -136,7 +139,11 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         _confirmada = null;
         await enDuda.borrar(publicacionId);
       }
-      state = AsyncError(errorDeLaTienda(e), StackTrace.current);
+      if (salio) ref.invalidate(misComprasProvider);
+      state = AsyncError(
+        salio ? falloAlComprar(e) : errorDeLaTienda(e),
+        StackTrace.current,
+      );
     }
   }
 
@@ -147,7 +154,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     required String socioId,
     required String monto,
     required String clave,
-    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
+    required Future<String?> Function(OperacionAConfirmar operacion) confirmar,
   }) async {
     final r = await ref
         .read(dioProvider)
@@ -155,28 +162,18 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
           '/billetera/compras/destino',
           data: {'publicacionId': publicacionId, 'socioComercialId': socioId},
         );
-    return confirmar((
-      cuentaBilleteraId: cuentaId,
-      destino: r.data!['destinoDeConfirmacion'] as String,
-      monto: monto,
-      moneda: PrecioDelCatalogoMonedaEnum.BOB.value,
-      claveIdempotencia: clave,
-    ));
+    return confirmar(
+      OperacionAConfirmar(
+        proposito: PropositoDeConfirmacion.compra,
+        cuentaBilleteraId: cuentaId,
+        instrumentoDestinoId: r.data!['destinoDeConfirmacion'] as String,
+        monto: monto,
+        moneda: PrecioDelCatalogoMonedaEnum.BOB.value,
+        claveIdempotencia: clave,
+      ),
+    );
   }
 }
-
-/// Por qué un 201 no es una compra hecha, o `null` si la compra existe y sigue su camino.
-String? mensajeSiNoSeCompro(SalidaCompraEstadoEnum estado) => switch (estado) {
-  SalidaCompraEstadoEnum.RECHAZADA =>
-    'No se pudo hacer la compra y no se movió plata. Revisá tu saldo disponible y probá de nuevo.',
-  SalidaCompraEstadoEnum.LIBERADA =>
-    'Esa compra ya se cerró y la plata volvió a tu saldo. Si todavía lo querés, comprá de nuevo.',
-  SalidaCompraEstadoEnum.PENDIENTE_RETENCION ||
-  SalidaCompraEstadoEnum.RETENIDA ||
-  SalidaCompraEstadoEnum.ENTREGA_CONFIRMADA ||
-  SalidaCompraEstadoEnum.PAGADA ||
-  SalidaCompraEstadoEnum.PAGO_FALLIDO => null,
-};
 
 /// La billetera todavía no está activa: no es una falla del servidor, es un estado.
 class SinBilleteraActiva implements Exception {

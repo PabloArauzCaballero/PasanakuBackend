@@ -33,16 +33,13 @@ const _anchos = {
   '768': Size(768, 1024),
 };
 
-class _Cuenta implements PuertoCuentaDeRetiro {
-  @override
-  Future<CuentaDeRetiro?> actual() async => CuentaDeRetiro(
-    instrumentoId: '22222222-2222-4222-8222-222222222222',
-    entidadFinanciera: 'Banco de prueba',
-    enmascarado: '•••• 4321',
-    estado: EstadoDeInstrumento.verificado,
-    bloqueadoHasta: _ahora.add(const Duration(hours: 30)),
-  );
-}
+final _enEspera = CuentaDeRetiro(
+  instrumentoId: '22222222-2222-4222-8222-222222222222',
+  entidadFinanciera: 'Banco de prueba',
+  enmascarado: '•••• 4321',
+  estado: EstadoDeInstrumento.verificado,
+  bloqueadoHasta: _ahora.add(const Duration(hours: 30)),
+);
 
 void main() {
   setUpAll(cargarFuentesReales);
@@ -85,7 +82,7 @@ void main() {
           tam,
           escalaDeTexto: 1.0,
           extra: [
-            puertoCuentaDeRetiroProvider.overrideWithValue(_Cuenta()),
+            cuentaDeRetiroProvider.overrideWith((ref) async => _enEspera),
             relojDeSesionProvider.overrideWithValue(() => _ahora),
           ],
         );
