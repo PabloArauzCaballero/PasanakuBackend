@@ -7,7 +7,7 @@ const totp=async s=>{const m=S+'paso-'+crypto.createHash('sha256').update(s).dig
  const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(p));const h=crypto.createHmac('sha1',b32(s)).update(b).digest(),o=h[19]&15;return String((h.readUInt32BE(o)&0x7fffffff)%1e6).padStart(6,'0')};
 const E=JSON.parse(fs.readFileSync(T+'/t2-estado.json')),clave=lee('clave_dev');
 const OPS=JSON.parse(process.env.OPS||'{}');
-const RUT={back:{admin1:['/tablero','/sistemas/proveedores','/sistemas/operaciones','/configuracion/tarifario'],soporte:['/soporte/tickets','/operacion/reclamos'],contable:['/contabilidad','/contabilidad/asientos','/contabilidad/control'],carga:['/publicidad/socios','/publicidad/anunciantes','/publicidad/campanas'],modera:['/publicidad/moderacion','/publicidad/chat'],tesoreria:['/operacion/recargas','/operacion/entregas','/operacion/custodia']},
+const RUT={back:{admin1:['/tablero','/sistemas/proveedores','/sistemas/operaciones','/configuracion/tarifario','/enlaces'],soporte:['/soporte/tickets','/operacion/reclamos'],contable:['/contabilidad','/contabilidad/asientos','/contabilidad/control'],carga:['/publicidad/socios','/publicidad/anunciantes','/publicidad/campanas'],modera:['/publicidad/moderacion','/publicidad/chat'],tesoreria:['/operacion/recargas','/operacion/entregas','/operacion/custodia']},
  portal:{dueno:['/analitica','/productos','/ventas','/billetera','/retirar','/chats','/sucursales','/usuarios','/perfil'],cajero:['/ventas','/billetera','/usuarios']}}[CUAL];
 (async()=>{const b=await chromium.launch();const base='http://127.0.0.1:'+(CUAL==='back'?4300:4301);
 for(const [q,rutas] of Object.entries(RUT)){const x=await b.newContext({viewport:{width:1280,height:800},locale:'es-BO'});const p=await x.newPage();let mal=[];

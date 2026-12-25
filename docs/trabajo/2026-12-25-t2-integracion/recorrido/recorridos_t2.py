@@ -486,7 +486,64 @@ def r11():
         if s_() != ini or int(m_()) - n != 2: raise Corte(" · ".join(out))
     return " · ".join(out)
 
-F = {"r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+# --- que pasa en cada operacion de dinero si el servicio muere a mitad (encargo de la orquestadora) ---
+RUTA_VIVA = {"nucleo-financiero": lambda: "/billetera/" + E["ana"]["cta"] + "/saldo", "publicidad": lambda: "/socios/mios", "tarifas": lambda: "/tarifas/mia", "aportes": lambda: "/aportes/mios", "inversiones": lambda: "/inversiones/productos", "erp": lambda: "/erp/facturas-de-proveedor"}
+def levantar(serv, t):
+    n = "aportaya-" + serv; docker("start", n); sano(n); t0 = time.time(); bien, fin = 0, 0.0
+    while bien < 3 and time.time() - t0 < 150:
+        if any(http("GET", RUTA_VIVA[serv](), t).estado in (502, 503, 504) for _ in range(10)): bien, fin = 0, time.time() - t0
+        else: bien += 1
+        time.sleep(1)
+def morir(nombre, serv, tabla, cuerpo_fn, t, cuenta=None):
+    """Traba la tabla que la operacion escribe, manda el pedido, mata el servicio, lo levanta y repite IGUAL. Devuelve que ve la persona."""
+    cuenta = cuenta or (lambda: int(c.uno(f"SELECT count(*) FROM {tabla}"))); ruta, cuerpo, k = cuerpo_fn(); antes = cuenta(); s0 = saldo("ana")
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", f"BEGIN; LOCK TABLE {tabla} IN SHARE ROW EXCLUSIVE MODE; SELECT pg_sleep(7); ROLLBACK"], stdout=subprocess.DEVNULL)
+    time.sleep(1); h, r = en_hilo(lambda: intento(lambda: http("POST", ruta, t, cuerpo, idem=k))); time.sleep(2.5)
+    trabado = c.uno("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND usename LIKE 'svc%'"); docker("kill", "aportaya-" + serv); b.wait(); h.join(60); levantar(serv, t); medio = cuenta() - antes
+    z = http("POST", ruta, t, cuerpo, idem=k); n = 0
+    while z.estado in (502, 503, 504) and n < 6: time.sleep(5); z = http("POST", ruta, t, cuerpo, idem=k); n += 1
+    y = http("POST", ruta, t, cuerpo, idem=k); time.sleep(2); hechas = cuenta() - antes
+    fin = "TRABADA" if z.estado == 409 or hechas == 0 else ("UNA SOLA VEZ" if hechas == 1 else f"DUPLICADA x{hechas}")
+    return f"{nombre}: {fin} · al morir {dicho(r)} (esperando el candado: {trabado}, filas {medio}); reintento {z.estado} {z.get('codigo') or z.get('estado') or ''}; otra vez {y.estado} {y.get('codigo') or ''}; saldo {s0} -> {saldo('ana')}"
+def op_transferir():
+    al = c.uno(f"SELECT 1"); v = E["dueno"]["tel"]; d = ok(http("POST", "/billetera/transferencias/destino", tok("ana"), {"tipo": "ALIAS", "valor": v}), "destino de la transferencia"); k = str(uuid.uuid4())
+    return "/billetera/transferencias", {"cuentaOrigenId": E["ana"]["cta"], "destino": {"tipo": "ALIAS", "valor": v}, "monto": bob("10.00"), "concepto": "Prueba", "evidenciaMfa": evidencia("ana", d["destinoDeConfirmacion"], "10.00", k, "TRANSFERENCIA")}, k
+def op_retirar():
+    k = str(uuid.uuid4()); cu = {"cuentaBilleteraId": E["ana"]["cta"], "monto": bob("20.00"), "instrumentoDestinoId": E["ana"]["destino"]}
+    q = http("POST", "/billetera/cotizaciones", tok("ana"), {"operacion": "RETIRO", "cuentaBilleteraId": E["ana"]["cta"], "monto": bob("20.00")}, idem=k)
+    if q.get("cotizacionId"): cu["cotizacionId"] = q["cotizacionId"]
+    return "/billetera/retiros", {**cu, "evidenciaMfa": evidencia("ana", E["ana"]["destino"], "20.00", k)}, k
+def op_cotizar(): return "/billetera/cotizaciones", {"operacion": "RETIRO", "cuentaBilleteraId": E["ana"]["cta"], "monto": bob("20.00")}, str(uuid.uuid4())
+def op_qr():
+    q = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", tok("ana"), {"monto": bob("12.00"), "concepto": "Cafe"}), "QR"); l = ok(http("POST", "/billetera/qr/lecturas", tok("ana"), {"contenido": q["contenido"]}), "leer"); k = str(uuid.uuid4())
+    return "/billetera/qr/pagos", {"contenido": q["contenido"], "cuentaOrigenId": E["ana"]["cta"], "monto": bob("12.00"), "evidenciaMfa": evidencia("ana", l["destinoDeConfirmacion"], "12.00", k, "PAGO_QR")}, k
+def op_recargar(): return "/billetera/recargas", {"cuentaBilleteraId": E["ana"]["cta"], "monto": bob("50.00"), "medio": "QR"}, str(uuid.uuid4())
+def op_invertir():
+    pr = next(x for x in ok(http("GET", "/inversiones/productos", tok("ana")), "productos")["productos"] if "ANTICIPABLE" in x["codigo"]); cond = pr["condiciones"]
+    return "/inversiones/ordenes", {"productoCodigo": pr["codigo"], "versionCondicionesId": cond["versionId"], "textoHash": cond.get("textoHash") or pr.get("textoHash"), "cuentaBilleteraId": E["ana"]["cta"], "monto": bob("1000.00")}, str(uuid.uuid4())
+def muertes():
+    while float(saldo("ana")[0]) < 1500: recargar("ana", "900.00")
+    T = "nucleo_financiero.transaccion_billetera"; o = []
+    for a in (("transferir / nucleo", "nucleo-financiero", T, op_transferir), ("retirar / nucleo", "nucleo-financiero", "nucleo_financiero.orden_retiro", op_retirar), ("pagar QR / nucleo", "nucleo-financiero", T, op_qr),
+              ("recargar / nucleo", "nucleo-financiero", "nucleo_financiero.orden_recarga", op_recargar), ("invertir / inversiones", "inversiones", "inversiones.orden_inversion", op_invertir)):
+        try: o.append(morir(*a, tok("ana")))
+        except Exception as x: o.append(f"{a[0]}: NO SE PUDO PROBAR {type(x).__name__} {str(x)[:200]}")
+        print("   ", o[-1], flush=True)
+    return f"{len(o)} operaciones"
+def muerte_tarifas():
+    """Muere TARIFAS mientras la persona pide el costo de un retiro: se repite el mismo pedido, y despues uno nuevo."""
+    d = morir("cotizar un retiro / tarifas", "tarifas", "tarifas.cotizacion_comision", op_cotizar, tok("ana")); r, cu, k = op_cotizar(); n = http("POST", r, tok("ana"), cu, idem=k); return d + f"; con clave nueva {n.estado} {n.get('codigo') or ''}"
+def muerte_tarifas_entrega():
+    """Muere TARIFAS mientras nucleo cotiza el pago de una compra ENTREGADA: la clave es fija por compra. Lo termina el trabajo programado?"""
+    suc = listo(); s = E["socio"]["id"]; i = ok(comprar(suc), "comprar")["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; td = tok("dueno")
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", "BEGIN; LOCK TABLE tarifas.cotizacion_comision IN SHARE ROW EXCLUSIVE MODE; SELECT pg_sleep(7); ROLLBACK"], stdout=subprocess.DEVNULL)
+    time.sleep(1); h, r = en_hilo(lambda: intento(lambda: http("POST", f"/socios/{s}/ventas/{i}/entrega", td, {"codigo": cod}, idem=True))); time.sleep(1.2); docker("kill", "aportaya-tarifas"); b.wait(); h.join(60); levantar("tarifas", tok("ana")); t0 = time.time()
+    est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: v == "PAGADA", 240); fila = c.sql(f"SELECT intentos_de_cierre, motivo_cierre FROM publicidad.compra_a_aliado WHERE id='{i}'")
+    d = f"entrega primero {dicho(r)}; {time.time() - t0:.0f} s despues de volver tarifas: {est}, intentos {fila}"
+    if est != "PAGADA": raise Corte(d)
+    return d
+
+F = {"mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
