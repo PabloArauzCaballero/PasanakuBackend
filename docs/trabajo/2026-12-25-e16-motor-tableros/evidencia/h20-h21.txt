@@ -1,0 +1,9 @@
+-h20, e404c59a0: union con dev 09133123a. Los dos choques que encontro T2, corregidos:
+  CUIndicadoresDeMoraTest 9 de 9 (limpia el duenio de la base); ArranqueConEventosPreviosTest en verde en tres servicios (el evento previo lleva occurred_at)
+Totales (test, webTest, integrationTest y testBarrido), 0 fallas en todos:
+  comun-dominio 118, comun-mensajeria con cobertura en regla, aportes 674, auditoria 400, entregas 507, garantia 549, grupos 829,
+  identidad 1058, inversiones 240, kyc 201, nucleo-financiero 1362
+esquema desde dev, dos veces, contra una base nueva: 0 lineas distintas de 22435; semillas 0; humo 161 OK, 0 FALLA
+backoffice 1916, packages/ui 275, simulado 657, 0 fallas; test_listar_topicos.py OK
+-h21, c5a8cd280: backoffice 1918 passed; typecheck y lint con salida 0; tableros-propios.e2e.ts 4 passed; capturas de «Compartir» miradas en celular
+  claro y oscuro y en escritorio. Al mirarlas se corrigio: se ofrecia una copia a un area que no ve ninguna tarjeta

@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 43 / 59 — 72,9 %.**
+> **AVANCE: 44 / 60 — 73,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); `-h19` está sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); `-h19` (`cc05c9aa7`), `-h20` (la unión con `dev`, `e404c59a0`) y `-h21` están sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -46,6 +46,7 @@
 | H2.S1.M2 | Lo comparte con un área que ya ve todos sus indicadores; quien pierde el permiso deja de verlo (`-h18`) | `*CU241*` | ídem |
 | H2.S1.M3 | La pantalla para armar, ver, copiar, borrar y compartir un tablero; se arma solo con el teclado y dice antes de compartir qué no ve cada área (`-h19`, `cc05c9aa7`) | `tableros-propios.e2e.ts` | 4 recorridos y 35 capturas miradas por muestreo; `evidencia/h19.txt` |
 | H2.S1.M6 | La jefatura del área toma un tablero sin dueña, con rastro de las dos personas (`-h19`) | `*CU241*`, `TablerosWebTest` | ídem |
+| H2.S1.M7 | A un área que no ve todo el tablero se le hace una copia sin esas tarjetas (`-h21`, `c5a8cd280`) | `pantallas.spec.ts`, `tableros-propios.e2e.ts` | `evidencia/h20-h21.txt` |
 | H3.S1.M13 | Una persona no puede juntar más de tres descargas vivas (`claude/e16-descargas-por-persona-20261225`) | `:plataforma:comun-documentos:test` | 76, 0 fallas; sin el tope, falla. Aprobado por R5 |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
@@ -97,7 +98,6 @@ La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 ## Riesgos residuales
 - Tomar un tablero no comprueba que la dueña se haya ido, porque `auditoria` no lo sabe. Pide `TABLERO_COMPARTIR` y el permiso del área, y queda en la bitácora.
 - Si alguien agrega una reprogramación que mueva la gracia de un aporte ya vencido, esa deuda contaría como nueva en otro mes. Hoy ningún código lo hace.
-- Lo entregado se calcula con asientos de prueba iguales a los de `dev`; con la entrega real de `dev` no se probó, porque la rama es anterior.
 - Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
 - **Antes de producción hay que cargar `TABLEROS_MARGEN_MINIMO` en Coolify con un valor propio.** El del repositorio (25) es público, y el manual pide que no lo sea.
 - La dominancia se mide mes por mes: un reverso grande puede dejar la suma de dos meses dominada por una persona. Se puede estimar, no despejar.
@@ -113,10 +113,9 @@ La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 - La consulta del último valor por grupo u organizador ignora de quién es. Hoy nadie guarda esos valores; se corrige cuando exista el primero.
 - Antes de desplegar `-h6` hay que crear los temas `aportaya.<servicio>.indicador_sin_valor` y sus `.DLT`.
 - El relleno de demostración ya no inventa «usuarios activos» hacia atrás: en `dev` y TEST esa serie empieza el día que se despliega.
-- `scripts/test_listar_topicos.py` tiene tres fallas en `conversaciones` y `notificaciones`. Ya estaban en la base de la rama y son de otros módulos: no se tocaron.
 
 ## Decisiones y ambigüedades
-- Un área que no ve algún indicador del tablero no se puede elegir al compartir: la pantalla dice cuáles sacar. La orquestadora pidió avisarlo antes; no dijo si además se podía compartir igual. A confirmar con la orquestadora.
+- Un área que no ve algún indicador no se puede elegir al compartir: primero se sacan esas tarjetas o se hace una copia sin ellas. Lo confirmó la orquestadora.
 - Lo retenido es 4.1.01, 4.1.02, 2.2.01 y 2.2.02, menos lo devengado sin cobrar (1.2.01). Decisión provisoria de la orquestadora; a confirmar con Contabilidad. Cuando exista el traspaso a la empresa hay que restar su cuenta de destino, porque ese asiento no baja el ingreso.
 - La cobertura cuenta como respaldo lo que está en 1.1.02, porque el fondo de garantía asienta ahí los aportes y su deuda ya se cuenta. Si para Contabilidad eso no es respaldo, cambia la fórmula. A confirmar con Contabilidad.
 - «Dinero de clientes» sigue sin incluir a los negocios: tienen su propio número. A confirmar con Contabilidad.

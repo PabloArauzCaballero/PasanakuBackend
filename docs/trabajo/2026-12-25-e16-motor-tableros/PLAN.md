@@ -116,6 +116,7 @@
 | H2.S1.M2 | Compartir con un área (CU-241, `-h18`) | Compartir no da acceso a un indicador ajeno | `:servicios:auditoria:integrationTest --tests '*CU241*'` → `evidencia/h18.txt` | HECHO |
 | H2.S1.M3 | Pantalla del armador (`-h19`) | Se arma un tablero solo con el teclado | `npx playwright test e2e/tableros-propios.e2e.ts`, y capturas en tres anchos y dos temas → `evidencia/h19.txt` | HECHO |
 | H2.S1.M6 | La jefatura del área toma un tablero sin dueña (`-h19`, pedido de la orquestadora) | Pasa a ser suyo, sigue compartido y la bitácora guarda a las dos personas | `:servicios:auditoria:integrationTest --tests '*CU241*'` y `TablerosWebTest` → `evidencia/h19.txt` | HECHO |
+| H2.S1.M7 | Copia para un área sin las tarjetas que no ve (`-h21`, pedido de la orquestadora) | La copia trae solo lo que esa área ve y no se comparte sola | `armado.spec.ts`, `pantallas.spec.ts` y `tableros-propios.e2e.ts` → `evidencia/h20-h21.txt` | HECHO |
 | H2.S1.M4 | Metas fijadas antes del período | Una meta para un período empezado se rechaza | prueba de API | TODO |
 | H2.S1.M5 | Avisos de umbral | Dos cruces el mismo día dan un aviso | prueba de integración | TODO |
 
