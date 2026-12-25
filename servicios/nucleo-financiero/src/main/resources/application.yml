@@ -273,6 +273,14 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 3
+      # publicidad.consultarVinculo: abierto o sin respuesta, nadie firma la liberacion de un retiro de negocio.
+      vinculos:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
       # publicidad.consultarFrenoDelSocio: abierto o sin respuesta, no sale plata de un negocio.
       freno:
         sliding-window-type: COUNT_BASED

@@ -18,6 +18,7 @@ import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.NoRepresenta;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.Representa;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio.Vinculo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -141,7 +142,11 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
 
     private LiberarRetiros liberar(String desde) {
         return new LiberarRetiros(
-                new Datos(dsl), new RetirosPendientesRepositorio(), new BanderaDeRetirosDeSocio(true, desde));
+                new Datos(dsl),
+                transaccion.getTransactionManager(),
+                new RetirosPendientesRepositorio(),
+                new BanderaDeRetirosDeSocio(true, desde),
+                (negocio, persona) -> Vinculo.AJENA);
     }
 
     private static ContextoSesion tesorera() {

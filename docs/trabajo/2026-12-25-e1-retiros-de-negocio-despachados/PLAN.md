@@ -34,4 +34,5 @@
 | H1.S1.M4 | Liberar lo acumulado | Con una firma, o dos de la misma persona, no sale; un lote es todo o nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | HECHO |
 | H1.S1.M6 | Quien lo pidió no firma, y sin liberar no sale por ningún camino (P2 y P3 de R1) | Ni propone ni autoriza, tampoco en la base; despachado por fuera de la lista, no sale | `*CU149Despacho*` | TODO |
 | H1.S1.M7 | Una fecha vieja se nota (P3 de R5) | Al arrancar queda escrito cuántos esperan y cuántos salen solos | `*CU149Despacho*` | TODO |
+| H1.S1.M8 | Quien es o fue parte del negocio no firma (condición 188) | Con parte, ni propone ni autoriza; sin respuesta, 503 y nadie firma; si quien propuso se sumó después, se propone de nuevo; lote todo o nada | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | TODO |
 | H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |

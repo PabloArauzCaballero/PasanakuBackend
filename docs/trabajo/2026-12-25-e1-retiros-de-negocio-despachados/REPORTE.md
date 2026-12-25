@@ -1,9 +1,9 @@
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 4 / 8 — 50 %.** Lo marcado SIN CORRER está escrito y todavía no se probó.
 
 # Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h27` (sobre la condición 84, `…-h26`)
-- Peldaño: `TESTED` con PostgreSQL y rol reales; la lista, por HTTP dentro del servicio. El banco es el proveedor de prueba.
+- Peldaño: `WRITTEN` en lo que dice SIN CORRER; `TESTED` con PostgreSQL y rol reales; la lista, por HTTP dentro del servicio. El banco es el proveedor de prueba.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -12,9 +12,10 @@
 | H1.S1.M2 | `GET /contabilidad/retiros-pendientes`: del que más espera al más nuevo, con sus horas, de a páginas. Una persona recibe 403 | `*RetirosPendientes*` | PASS |
 | H1.S1.M3 | En pruebas, el ADMIN del negocio termina su retiro; VENTAS 403 y otro negocio 404. Pagado dos veces, sale una sola vez del libro | `*CU149Despacho*` | PASS |
 | H1.S1.M4 | Lo pedido antes de encender el despacho espera dos firmas de Tesorería: con una, o dos de la misma persona, no sale; el lote es todo o nada; repetir la firma no cambia nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | PASS |
-| H1.S1.M6 | Quien pidió el retiro no puede ser ninguna de las dos firmas, tampoco escribiendo en la base. La regla se mira otra vez al poner la orden en camino, así que no sale por ningún otro lado | `*CU149Despacho*` | PASS |
-| H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | PASS |
-| H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
+| H1.S1.M6 | Quien pidió el retiro no puede ser ninguna de las dos firmas, tampoco escribiendo en la base. La regla se mira otra vez al poner la orden en camino, así que no sale por ningún otro lado | `*CU149Despacho*` | SIN CORRER |
+| H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | SIN CORRER |
+| H1.S1.M8 | Quien es o fue parte del negocio en los últimos doce meses no firma (AP-CU11-24). Si no se puede comprobar, 503 AP-CU11-26. Si quien propuso se sumó después, su propuesta se retira y se hace de nuevo | `*CU149FirmaConVinculo*`, `*VinculosPorHttp*` | SIN CORRER |
+| H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | SIN CORRER |
 
 ## A medias
 ninguna
@@ -52,7 +53,8 @@ ninguna de este plan. Fuera de él: la pantalla de Tesorería (E6) y el texto «
 ninguno
 
 ## Riesgos residuales y deuda
-- Falta la condición 188: que tampoco firme quien es o fue parte del negocio. No va a producción sin eso.
+- `publicidad` contesta por un doble: `consultarVinculoConElNegocio` la escribe E3 y todavía no existe. Hasta que esté desplegada, nadie puede firmar.
+- Esa consulta no conoce a los beneficiarios finales ni a quien fue representante legal y ya fue reemplazado. A confirmar con quien escribió la condición 188.
 - Sin `SOCIOS_RETIROS_DESPACHO_DESDE` no sale solo ningún retiro de negocio: hay que cargar la fecha al encender. Una fecha vieja mandaría lo acumulado; la carga quien despliega.
 - En pruebas, terminar un retiro de negocio a mano también respeta la regla: sin la fecha, o pedido antes, hacen falta las firmas.
 - Las firmas quedan en la orden, con persona y hora; no se publica un aviso aparte.

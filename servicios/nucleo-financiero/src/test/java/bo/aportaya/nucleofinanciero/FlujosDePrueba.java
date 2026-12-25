@@ -125,9 +125,13 @@ final class FlujosDePrueba {
                                 frenos,
                                 new bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros(
                                         new Datos(dsl),
+                                        manager,
                                         new bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio(),
                                         new bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio(
-                                                false)),
+                                                false),
+                                        (negocio, persona) -> {
+                                            throw new IllegalStateException("el retiro de una persona no se libera");
+                                        }),
                                 Reloj.delSistema()),
                         manager),
                 TransaccionalDePrueba.conTransaccion(BaseDeBilletera.retiroCU, manager),

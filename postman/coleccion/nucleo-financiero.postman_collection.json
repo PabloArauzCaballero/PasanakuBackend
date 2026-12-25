@@ -3745,7 +3745,7 @@
           ],
           "variable": []
         },
-        "description": "## Primera firma para que salgan retiros de negocio acumulados\n\nLos de negocio pedidos antes de encender el despacho no salen solos. De a uno o en lote, todo o nada. Repetirla no cambia nada. Todavia no los libera: falta otra persona. Exige TESORERIA_OPERAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `proponerLiberacionDeRetiros` |\n| **Ruta** | `POST /api/v1/contabilidad/retiros-pendientes/liberaciones` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-23` | Retiro no liberable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Primera firma para que salgan retiros de negocio acumulados\n\nLos de negocio pedidos antes de encender el despacho no salen solos. De a uno o en lote, todo o nada. Repetirla no cambia nada. Todavia no los libera: falta otra persona. Exige TESORERIA_OPERAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `proponerLiberacionDeRetiros` |\n| **Ruta** | `POST /api/v1/contabilidad/retiros-pendientes/liberaciones` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-23` | Retiro no liberable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
@@ -3764,7 +3764,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 401, 403, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -3831,7 +3831,7 @@
           ],
           "variable": []
         },
-        "description": "## Segunda firma, de otra persona\n\nNo paga: los toma el despacho siguiente, con enfriamiento, encaje y freno. Todo o nada; repetirla no cambia nada. Exige TESORERIA_OPERAR y ser otra persona que la que propuso.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `autorizarLiberacionDeRetiros` |\n| **Ruta** | `POST /api/v1/contabilidad/retiros-pendientes/liberaciones/autorizacion` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-23` | Retiro no liberable |\n| `AP-CU11-24` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Segunda firma, de otra persona\n\nNo paga: los toma el despacho siguiente, con enfriamiento, encaje y freno. Todo o nada; repetirla no cambia nada. Exige TESORERIA_OPERAR y ser otra persona que la que propuso.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `autorizarLiberacionDeRetiros` |\n| **Ruta** | `POST /api/v1/contabilidad/retiros-pendientes/liberaciones/autorizacion` |\n| **Permiso** | `TESORERIA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU11-23` | Retiro no liberable |\n| `AP-CU11-24` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"ordenIds\": [\n    \"{{ordenIds}}\"\n  ]\n}",
@@ -3850,7 +3850,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 401, 403, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio.Vinculo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import org.springframework.aop.framework.ProxyFactory;
@@ -33,7 +34,7 @@ final class DespachoDeSocios {
             BanderaDeRetirosDeSocio bandera) {
         return new RetirosConProveedor(
                 transaccional(new CU11InstruirRetiro(
-                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, new LiberarRetiros(new Datos(BaseDeSocios.dsl), new RetirosPendientesRepositorio(), bandera), Reloj.delSistema())),
+                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, new LiberarRetiros(new Datos(BaseDeSocios.dsl), BaseDeSocios.transaccion.getTransactionManager(), new RetirosPendientesRepositorio(), bandera, (negocio, persona) -> Vinculo.NO_SE_SABE), Reloj.delSistema())),
                 transaccional(retiros),
                 banco,
                 null,
