@@ -37,4 +37,6 @@ Secundarias; el texto oficial lo confirma Contabilidad.
 | H1.S1.M1 | La cuenta | 10,50 da 1,37 por dentro y 1,21 por fuera; suma en 5.001 importes | `*ImpuestosDelImporte*` | HECHO |
 | H1.S1.M2 | La factura | Correcta a los dos lados del cambio; un IVA ajeno se rechaza | `*CU32MetodoDelIva*` | HECHO |
 | H1.S1.M3 | La consulta | Contabilidad y publicidad la leen; una persona, 403 | `*FacturasController*` | HECHO |
+| H1.S1.M5 | Lo que deshacía un despliegue (P1 de R1 en #1139) | Dos despliegues en días distintos no cambian el método; dos versiones que se pisan no entran | base real, `*CU32MetodoDelIva*` | HECHO |
+| H1.S1.M6 | La misma base al sumar y al sacar; sin IVA no se cotiza (P2 de R1) | Ida y vuelta con dos impuestos, a un centavo | `*ImpuestosDelImporte*` | HECHO |
 | H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |

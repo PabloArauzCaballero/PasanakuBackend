@@ -1,11 +1,14 @@
-$ ./gradlew {check,webTest,integrationTest,contractTest} de servicios/tarifas servicios/auditoria y :plataforma:comun-pruebas:testBarrido --continue
-BUILD SUCCESSFUL in 2m 54s
-tarifas/build/test-results/test -> 95 pruebas, 0 fallas, 0 omitidas
+$ ./gradlew {check,webTest,integrationTest,contractTest} de tarifas y auditoria y :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 4m 32s
+  ImpuestosDelImporteTest: 16 pruebas, 0 fallas
+tarifas/build/test-results/test -> 99 pruebas, 0 fallas, 0 omitidas
+  FacturasControllerWebTest: 6 pruebas, 0 fallas
 tarifas/build/test-results/webTest -> 115 pruebas, 0 fallas, 0 omitidas
-  CU32MetodoDelIvaTest: 4 pruebas, 0 fallas
+  CU30SimulacionPublicaTest: 9 pruebas, 0 fallas
+  CU32MetodoDelIvaTest: 5 pruebas, 0 fallas
   CU32RechazosTest: 4 pruebas, 0 fallas
   CU32Test: 8 pruebas, 0 fallas
-tarifas/build/test-results/integrationTest -> 237 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/integrationTest -> 238 pruebas, 0 fallas, 0 omitidas
 tarifas/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
 auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
 auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
@@ -17,3 +20,4 @@ verificar_criterios rc=0
 verificar_matriz_negativa rc=0
 verificar_narrativas rc=0
 verificar_rol_real rc=0
+verificar_contratos_limites rc=0

@@ -1,0 +1,39 @@
+NOTICE:  database "iva" does not exist, skipping
+# base ya sembrada con la semilla vieja, dos dias distintos (dos versiones iguales que se pisan)
+ codigo |    tipo_calculo    | desde_dias | hasta_dias 
+--------+--------------------+------------+------------
+ IT     | SOBRE_PRECIO       |        -30 |           
+ IT     | SOBRE_PRECIO       |        -20 |           
+ IVA    | INCLUIDO_EN_PRECIO |        -30 |           
+ IVA    | INCLUIDO_EN_PRECIO |        -20 |           
+(4 rows)
+
+aplicar rc=0
+# se cerro la repetida
+ codigo |    tipo_calculo    | desde_dias | hasta_dias 
+--------+--------------------+------------+------------
+ IT     | SOBRE_PRECIO       |        -30 |        -21
+ IT     | SOBRE_PRECIO       |        -20 |           
+ IVA    | INCLUIDO_EN_PRECIO |        -30 |        -21
+ IVA    | INCLUIDO_EN_PRECIO |        -20 |           
+(4 rows)
+
+# Contabilidad cambia el metodo hace 10 dias; despues hay dos despliegues
+aplicar rc=0
+sembrar rc=0
+aplicar rc=0
+sembrar rc=0
+ codigo |    tipo_calculo    | desde_dias | hasta_dias 
+--------+--------------------+------------+------------
+ IT     | SOBRE_PRECIO       |        -30 |        -21
+ IT     | SOBRE_PRECIO       |        -20 |           
+ IVA    | INCLUIDO_EN_PRECIO |        -30 |        -21
+ IVA    | INCLUIDO_EN_PRECIO |        -20 |        -11
+ IVA    | SOBRE_PRECIO       |        -10 |           
+(5 rows)
+
+# la base no admite otra que se pise
+ERROR:  conflicting key value violates exclusion constraint "ex_impuesto_vigencia"
+# dos versiones DISTINTAS que ya se pisan: el despliegue frena y no elige
+aplicar rc=3
+psql:40_reglas/restricciones.sql:1420: ERROR:  R-TAR-26: hay dos versiones distintas del mismo impuesto que se pisan. Contabilidad decide cual rige.

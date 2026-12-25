@@ -90,6 +90,9 @@ class CU30SimulacionPublicaTest extends BaseDeTarifas {
                 "50.00",
                 true,
                 true);
+        if (contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'") == 0) {
+            facturacion.impuesto("IVA", "0.13");
+        }
         fixtura.activar(tarifario);
     }
 

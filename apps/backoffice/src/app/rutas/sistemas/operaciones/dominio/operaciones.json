@@ -75754,7 +75754,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Los impuestos de un importe en una fecha",
-    "explicacionNegocio": "La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa la alicuota y el metodo que regian en `fecha`. En una nota de credito va la fecha de la factura ORIGINAL. Metodos: INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No guarda nada.",
+    "explicacionNegocio": "La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa la alicuota y el metodo que regian en `fecha`. En una nota de credito va la fecha de la factura ORIGINAL. Metodos: INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No guarda nada. La leen CONTABILIDAD y las identidades de servicio SERVICIO_PUBLICIDAD y SERVICIO_ERP.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `calcularImpuestos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

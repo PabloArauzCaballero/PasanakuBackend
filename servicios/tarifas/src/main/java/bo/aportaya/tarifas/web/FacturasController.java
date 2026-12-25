@@ -41,7 +41,7 @@ public class FacturasController implements FacturasApi {
 
     @Override
     @Permiso("CONTABILIDAD")
-    @PermisoAlternativo({"SERVICIO_PUBLICIDAD"})
+    @PermisoAlternativo({"SERVICIO_PUBLICIDAD", "SERVICIO_ERP"})
     public ResponseEntity<ImpuestosDeUnImporte> calcularImpuestos(
             LocalDate fecha, String monto, String moneda, Boolean incluidos) {
         Traza.marcarCasoDeUso("CU-32", "impuestos");

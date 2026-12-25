@@ -1402,6 +1402,27 @@ ALTER TABLE concepto_tarifa
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
 
+-- R-TAR-26 · una sola version de cada impuesto por dia. Antes de exigirlo se cierran las repetidas que dejo la semilla, que
+-- agregaba una igual en cada despliegue. Si dos que se pisan dicen cosas distintas, no se elige: el despliegue frena.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM impuesto a JOIN impuesto b ON b.codigo = a.codigo AND b.vigente_desde > a.vigente_desde
+     WHERE (a.vigente_hasta IS NULL OR a.vigente_hasta >= b.vigente_desde)
+       AND (a.alicuota, a.tipo_calculo) IS DISTINCT FROM (b.alicuota, b.tipo_calculo)) THEN
+    RAISE EXCEPTION 'R-TAR-26: hay dos versiones distintas del mismo impuesto que se pisan. Contabilidad decide cual rige.';
+  END IF;
+  UPDATE impuesto a SET vigente_hasta = (
+           SELECT min(b.vigente_desde) - 1 FROM impuesto b
+            WHERE b.codigo = a.codigo AND b.vigente_desde > a.vigente_desde)
+   WHERE EXISTS (SELECT 1 FROM impuesto b WHERE b.codigo = a.codigo AND b.vigente_desde > a.vigente_desde
+                    AND (a.vigente_hasta IS NULL OR a.vigente_hasta >= b.vigente_desde));
+END $$;
+ALTER TABLE impuesto DROP CONSTRAINT IF EXISTS ex_impuesto_vigencia;
+ALTER TABLE impuesto
+  ADD CONSTRAINT ex_impuesto_vigencia
+  EXCLUDE USING gist (codigo WITH =, daterange(vigente_desde, vigente_hasta, '[]') WITH &&);
+
 -- R-TAR-04 y R-TAR-05 · un devengo por hecho
 ALTER TABLE devengo_comision DROP CONSTRAINT IF EXISTS uq_devengo_hecho;
 ALTER TABLE devengo_comision

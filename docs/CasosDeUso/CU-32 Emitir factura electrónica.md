@@ -109,7 +109,7 @@ export const ErroresCU32 = {
 
 ## Restricciones aplicables
 
-`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-AUD-08`
+`R-TAR-09` · `R-TAR-10` · `R-TAR-13` · `R-TAR-26` · `R-AUD-08`
 
 ## Evidencia que deja
 

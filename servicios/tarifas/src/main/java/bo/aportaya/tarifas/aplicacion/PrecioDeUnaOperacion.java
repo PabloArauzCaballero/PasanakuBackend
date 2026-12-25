@@ -81,8 +81,13 @@ public class PrecioDeUnaOperacion {
         PoliticaDeRedondeo redondeo =
                 tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
 
-        var calculo = CalculoDeComision.calcular(
-                montoBase, elegido.paraCalculo(regla), tarifarios.impuestosVigentes(dsl, reloj.hoy()), redondeo);
+        var impuestos = tarifarios.impuestosVigentes(dsl, reloj.hoy());
+        if (elegido.gravadoIva() && impuestos.stream().noneMatch(i -> "IVA".equals(i.codigo()))) {
+            // Sin el impuesto cargado saldria con impuesto cero, y la factura despues no coincidiria.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(30, 1), "Falta cargar el IVA que rige hoy: la operacion no se puede cotizar.");
+        }
+        var calculo = CalculoDeComision.calcular(montoBase, elegido.paraCalculo(regla), impuestos, redondeo);
 
         var desglose = new java.util.ArrayList<>(calculo.desglose());
         lineaDeConversion.ifPresent(desglose::add);
