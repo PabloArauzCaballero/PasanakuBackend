@@ -133,8 +133,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - **Una coincidencia «por aclarar» no sabe de quién es** (negocio, representante o beneficiario): se muestra a nombre del negocio. Si el control
   nunca aparece, el negocio sigue frenado hasta que otra persona de Cumplimiento lo libere. El aviso queda además en la cola de fallos, con un
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
-- **Requisito para encender los retiros de negocios:** nucleo-financiero tiene que tratar el 503 `AP-CU143-08` como «esperar» y no como una
-  caída; si no, varios seguidos hacen esperar también a los negocios libres. Avisado a E1.
+- **Requisito para encender los retiros de negocios:** que entre #1125 de E1 (`dd8909b50`), que trata el 503 `AP-CU143-08` como «esperar». Probado junto con
+  esta rama: 10 negocios confirmados no salen y uno libre sale en la misma corrida.
 - **Falta la alarma sobre `aportaya.publicidad.freno.sin.aplicar`:** la medida existe, pero todavía nadie recibe un aviso si se repite por minutos. Va con las
   alarmas reservadas de E6.
 - **Sin cumplimiento no salen retiros de negocios.** Es lo buscado. Un retiro que se cruza en el mismo instante con la
