@@ -77,7 +77,8 @@ reglas:
        WHERE u.saldo_custodia < u.saldo_dinero_electronico
     evidencia: |
       SELECT left(cuenta_custodia_id::text, 8) AS cuenta, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
-        FROM (SELECT DISTINCT ON (cuenta_custodia_id) * FROM nucleo_financiero.conciliacion_custodia
+        FROM (SELECT DISTINCT ON (cuenta_custodia_id) cuenta_custodia_id, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
+                FROM nucleo_financiero.conciliacion_custodia
                ORDER BY cuenta_custodia_id, fecha DESC, ejecutada_en DESC) u
        WHERE u.saldo_custodia < u.saldo_dinero_electronico LIMIT 5
 
@@ -169,16 +170,10 @@ reglas:
     evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
     runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
     detector: |
-      SELECT CASE WHEN count(*) * 100 >= :correo_tope * :correo_aviso THEN count(*) ELSE 0 END
-        FROM notificaciones.envio_notificacion
-       WHERE canal = 'CORREO' AND enviado_en > now() - interval '24 hours'
+      SELECT CASE WHEN sum(correos) * 100 >= :correo_tope * :correo_aviso THEN sum(correos) ELSE 0 END
+        FROM aportes.fn_ops_correos_del_dia()
     evidencia: |
-      SELECT v.tipo AS aviso, count(*) AS correos
-        FROM notificaciones.envio_notificacion e
-        JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
-        JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
-       WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
-       GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
+      SELECT aviso, correos FROM aportes.fn_ops_correos_del_dia() ORDER BY correos DESC LIMIT 5
 
   # ── E6 · por metricas (Prometheus). `detector` es PromQL y devuelve cuantos casos hay; sin resultado es cero.
   - id: ALR-36

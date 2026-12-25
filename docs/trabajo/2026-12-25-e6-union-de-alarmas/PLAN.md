@@ -32,6 +32,7 @@
 | H1.S2.M5 | Evaluador de alarmas, y ALR-33 y ALR-34 apagadas | verde, y las dos con `apagada` | `python3 -m unittest` en `despliegue/alertas` | HECHO |
 | H1.S2.M6 | Contratos y barrido | 0 fallas | `./gradlew contractTest :plataforma:comun-pruebas:test` | HECHO |
 | H1.S2.M7 | Dejar escrito que ALR-12 no vigila hasta #1032 | Dicho en la guía y en el PR | lectura de `ALR-12-libro-contable-apagado.md` | HECHO |
+| H1.S2.M8 | Toda consulta de las alarmas anda con el rol con que entra el servicio (P1 de R3) | Las 36 consultas dan lo mismo que con el dueño | `python3 despliegue/alertas/probar_con_el_rol.py --psql …` → 0 fallas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -5363,6 +5363,18 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
+-- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
+CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
+RETURNS TABLE (aviso TEXT, correos BIGINT) AS $$
+  SELECT coalesce(v.tipo::text, 'SIN_TIPO'), count(*)
+    FROM notificaciones.envio_notificacion e
+    LEFT JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+    LEFT JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+   WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+   GROUP BY 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
 -- que el proveedor lo acepto, no que llego.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
@@ -5388,6 +5400,8 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
