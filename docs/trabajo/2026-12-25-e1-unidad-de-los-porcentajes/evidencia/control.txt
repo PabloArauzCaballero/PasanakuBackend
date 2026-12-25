@@ -1,0 +1,29 @@
+$ python3 scripts/verificar_porcentajes.py --self-test
+  OK    lo sembrado hoy pasa
+  OK    mora 200 falla
+  OK    mora 0.02 (fraccion) falla
+  OK    mora 3.01 pasa el tope legal
+  OK    mora 3 pasa
+  OK    IVA 13 falla
+  OK    recarga con porcentaje falla
+  OK    turno 0.003 pasa
+  OK    turno 0.4 falla
+  OK    turno conocido, si alguien lo cobra falla
+  OK    turno conocido en version reemplazada pasa
+  OK    columna sin unidad falla
+rc=0
+$ python3 scripts/verificar_porcentajes.py
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: concepto_tarifa.valor_porcentual «COM_ENTREGA» = 0.3 es 30 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.35 es 35 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.3 es 30 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.25 es 25 % (FRACCION); se admite de 0.0005 a 0.005
+Cada porcentaje sembrado esta en su unidad y rango (26 comprobados).
+rc=0
+# kill-test: valor_recargo 2.0 -> 200 en 02-politicas.json (después restaurado)
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: concepto_tarifa.valor_porcentual «COM_ENTREGA» = 0.3 es 30 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.35 es 35 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.3 es 30 % (FRACCION); se admite de 0.0005 a 0.005
+  AVISO (conocido, hoy no se cobra): 04-tarifario.json: regla_tarifa.valor_porcentual «COM_ENTREGA» = 0.25 es 25 % (FRACCION); se admite de 0.0005 a 0.005
+  - 02-politicas.json: politica_mora.valor_recargo «PORCENTUAL» = 200 es 200 % (PORCENTAJE); se admite de 0.5 a 3
+1 FALLAS en porcentajes sembrados.
+rc=1

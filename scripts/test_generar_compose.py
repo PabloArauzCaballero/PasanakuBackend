@@ -200,6 +200,16 @@ class GuionDeCuentasDeServicioTest(unittest.TestCase):
         self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
 
 
+class MemoriaDeIdentidadTest(unittest.TestCase):
+    def test_java_deja_lugar_para_el_calculo_de_las_claves(self):
+        # El calculo usa 64 MB por ingreso, fuera de Java. Tienen que entrar tantos como conexiones hay, mas lo que Java usa aparte.
+        servicio = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]["identidad"]
+        memoria = int(servicio["mem_limit"].removesuffix("m"))
+        porcentaje = int(servicio["environment"]["JDK_JAVA_OPTIONS"].removeprefix("-XX:MaxRAMPercentage="))
+        a_la_vez = int(servicio["environment"]["SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE"])
+        self.assertGreaterEqual(memoria * (100 - porcentaje) // 100, a_la_vez * 64 + 200)
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

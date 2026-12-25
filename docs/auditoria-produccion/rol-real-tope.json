@@ -144,18 +144,14 @@
    "BaseDeCanalPush",
    "BaseDeDespachoConRolReal",
    "BaseDeNotificaciones",
-   "BaseDePushDelChat",
-   "CU83CorreoPorGmailTest"
+   "BaseDePushDelChat"
   ]
  },
  "nucleo-financiero": {
   "operaciones": [
    "acreditarRecarga",
-   "cerrarRetencion",
    "conciliarCustodia",
-   "consultarBilleteraDeSocio",
    "consultarConsumoDeLimites",
-   "consultarCuentaBancariaDeSocio",
    "consultarCuentaPropia",
    "consultarCuentasContables",
    "consultarHechosDelGrupo",
@@ -174,23 +170,16 @@
    "listarCierresDiarios",
    "listarConciliaciones",
    "listarMovimientosBilletera",
-   "listarMovimientosDeSocio",
-   "listarRetirosDeSocio",
    "listarReversos",
    "marcarEjecucionPendiente",
-   "pagarAlAliado",
    "pagarQr",
    "pagarRecargaDePrueba",
-   "registrarCuentaBancariaDeSocio",
    "solicitarRecarga",
-   "solicitarRetiroDeSocio",
-   "verRecarga",
-   "verificarCuentaBancariaDeSocio"
+   "verRecarga"
   ],
   "conexiones": [
    "BaseDeBilletera",
-   "BaseDeCU24",
-   "BaseDeSocios"
+   "BaseDeCU24"
   ]
  },
  "organizador": {
