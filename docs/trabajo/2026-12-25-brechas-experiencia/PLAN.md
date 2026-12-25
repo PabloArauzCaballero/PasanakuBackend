@@ -54,7 +54,7 @@
 **Estado:** TODO
 
 ### H2.S1 — Lotes pendientes
-**CA:** los cinco lotes están en `dev`.
+**CA:** los seis lotes están en `dev`.
 **DoD:** todas sus filas en HECHO.
 **Estado:** TODO
 
@@ -65,6 +65,7 @@
 | H2.S1.M3 | Motor de links | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
 | H2.S1.M4 | Registro de errores de app y webs | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
 | H2.S1.M5 | Pantalla del libro de asientos (después de E1) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
+| H2.S1.M6 | Prueba general con el rol real de base en todos los servicios: E1 y E3 hallaron que las políticas de fila bloquean QR y compras, y las pruebas no lo ven porque corren como dueño de la base. **Primera de la tanda** | cada operación de una persona funciona con su `svc_*` y la ajena se rechaza | `./gradlew integrationTest` con roles `svc_*` → verde | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
