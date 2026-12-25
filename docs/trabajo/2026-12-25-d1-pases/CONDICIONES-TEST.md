@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:09 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 19:10 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -94,38 +94,38 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **8** · #976 y el libro de asientos de E11 juntos (#1076: un P2 y chocaba con `dev`)
-- **28** · La comisión devengada entra al mayor (#1156)
-- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156)
+- **8** · #976 y el libro de asientos de E11 juntos (#1076: un P2 y chocaba con `dev`; puede pasar después si la pantalla no entra)
+- **28** · La comisión devengada entra al mayor (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **42** · La devolución a quien deja un grupo se paga de verdad (#1159)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (#1159)
-- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3, rama principal (6b24a3641), sin PR; falta R1)
-- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3, rama principal (6b24a3641), sin PR; falta R1)
+- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
+- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h32`, sin PR)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (sin rama encontrada; E10)
-- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7, rama principal (b9f1ae2f5), sin PR)
+- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7 (b9f1ae2f5), la revisa R4; puede pasar después si entra la 185)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, unida a `dev` (1dcae004f), sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082, y E13 `-h32`)
-- **94** · Un presupuesto lo aprueba otra persona (`e14-firma-extra-20261225`, sin PR)
-- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3, rama principal (6b24a3641), sin PR; falta R1)
-- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (E14, dentro de su unión; faltan R5 y R1)
-- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088)
+- **94** · Un presupuesto lo aprueba otra persona (`e14-firma-extra-20261225`, la revisa R7)
+- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
+- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (unión de E14: R7 aprobó e754bb290; por mensaje de la orquestadora, falta escrito, y la rama avanzó)
+- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088, la revisa R3)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h32` y E7, sin PR)
-- **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7, rama principal (b9f1ae2f5), sin PR)
-- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, sin PR)
+- **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, la revisa R7)
 - **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
-- **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h14`, sin PR)
+- **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h16`: R3 aprobó 453405875; por mensaje de la orquestadora, falta escrito)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (#1159)
 - **172** · Una cuota no figura pagada si su plata ya volvió (#1159)
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, falta que R2 confirme 3819c3f29)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 y #1151; faltan E2 `-h4`, E3 y E4)
-- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153, conforme de R4; #1138, falta que R4 confirme)
+- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153, conforme de R4; #1138, falta que R4 confirme; #1138 puede pasar después si entra #1153)
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1141 y #1164, falta que R3 confirme)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
-- **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR)
+- **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
