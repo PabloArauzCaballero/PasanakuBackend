@@ -211,12 +211,16 @@ public class CU114LiquidarPublicidad {
             return new Consumido(
                     new ConsumoDelPeriodo(cuenta.consumido(mes)).aFacturar(),
                     totalDe(cuenta.paraLaFacturaDe(mes)),
-                    cuenta.liquidado(mes));
+                    cuenta.liquidado(mes),
+                    cuenta.facturadaDeMas());
         });
     }
 
-    /** {@code aFacturar} suma lo que quedo afuera de meses ya liquidados; en un mes liquidado es cero. */
-    public record Consumido(BigDecimal total, BigDecimal aFacturar, boolean liquidado) {}
+    /**
+     * {@code aFacturar} suma lo que quedo afuera de meses ya liquidados; en un mes liquidado es cero. Con
+     * {@code cuentaFrenada}, algun mes cobro de mas y la cuenta no se liquida (AP-CU114-11).
+     */
+    public record Consumido(BigDecimal total, BigDecimal aFacturar, boolean liquidado, boolean cuentaFrenada) {}
 
     public record Entrada(
             UUID cuentaPublicitariaId, String periodo, UUID facturaElectronicaId, UUID cuentaPorCobrarId) {}

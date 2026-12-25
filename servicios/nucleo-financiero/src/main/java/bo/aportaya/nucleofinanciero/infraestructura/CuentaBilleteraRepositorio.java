@@ -14,18 +14,15 @@ import org.springframework.stereotype.Component;
 /**
  * {@code cuenta_billetera}: el saldo, su estado y su nivel.
  *
- * <p>El saldo **no se guarda como verdad**: se deriva del libro append-only y las
- * columnas son un cache que la base recalcula. Por eso aca no hay ningun metodo que
- * sume o reste saldo — quien mueve plata escribe movimientos, y el saldo sale de
- * ellos. Un {@code UPDATE saldo = saldo + x} seria una cifra que nadie puede
- * reconstruir despues.
+ * <p>El saldo **no se guarda como verdad**: se deriva del libro append-only y las columnas son un cache que la base
+ * recalcula. Por eso aca no hay ningun metodo que sume o reste saldo — quien mueve plata escribe movimientos, y el saldo
+ * sale de ellos. Un {@code UPDATE saldo = saldo + x} seria una cifra que nadie puede reconstruir despues.
  *
  * <p><b>H2.S1.M5 · la cache no autoriza nada.</b> {@code disponible} y {@code retenido} que
- * devuelve este repositorio se calculan desde el LIBRO ({@code movimiento_billetera} y las
- * retenciones vigentes), no se leen de las columnas {@code saldo_*}. Si la cache quedo
- * atrasada o alguien la toco, una decision de dinero (retener, transferir, retirar) se
- * toma igual contra lo que dice el libro. La columna se sigue leyendo solo para
- * detectar la discrepancia, no para decidir.
+ * devuelve este repositorio se calculan desde el LIBRO ({@code movimiento_billetera} y las retenciones vigentes), no se
+ * leen de las columnas {@code saldo_*}. Si la cache quedo atrasada o alguien la toco, una decision de dinero (retener,
+ * transferir, retirar) se toma igual contra lo que dice el libro. La columna se sigue leyendo solo para detectar la
+ * discrepancia, no para decidir.
  */
 @Component
 public class CuentaBilleteraRepositorio {
@@ -42,9 +39,8 @@ public class CuentaBilleteraRepositorio {
     /**
      * La cuenta, **bloqueada** para la operacion.
      *
-     * <p>{@code FOR UPDATE} y no una lectura suelta: dos operaciones sobre la misma
-     * billetera tienen que serializarse, o las dos leen el mismo saldo y las dos
-     * pasan.
+     * <p>{@code FOR UPDATE} y no una lectura suelta: dos operaciones sobre la misma billetera tienen que serializarse, o
+     * las dos leen el mismo saldo y las dos pasan.
      */
     public Optional<Cuenta> bloquear(DSLContext dsl, UUID cuentaId) {
         Record fila = dsl.select(
@@ -289,6 +285,11 @@ public class CuentaBilleteraRepositorio {
             Dinero retenido,
             boolean permiteNegativo,
             int version) {
+
+        /** De quien es la plata, para los eventos: la billetera de un socio comercial no tiene usuario. */
+        public String titularTipo() {
+            return usuarioId == null ? "NEGOCIO" : "PERSONA";
+        }
 
         /** Solo una cuenta activa opera. El resto —cerrada, limitada— no. */
         public boolean operativa() {

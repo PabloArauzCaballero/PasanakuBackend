@@ -58,7 +58,32 @@ class FixturaDePublicidad {
                 "Socio " + SECUENCIA.incrementAndGet(),
                 "NIT-PUB-" + SECUENCIA.incrementAndGet(),
                 estado);
+        if ("ACTIVO".equals(estado)) {
+            verificar(id);
+        }
         return id;
+    }
+
+    /** El expediente KYB APROBADO por otra persona y el paquete sin topes: lo que la tienda exige para vender. */
+    void verificar(UUID socio) {
+        dsl.execute(
+                """
+                INSERT INTO publicidad.expediente_kyb_socio
+                    (id, socio_comercial_id, estado, cribado_id, resultado_cribado, kyc_representante_aprobado,
+                     abierto_por, resuelto_por, resuelto_en, clave_idempotencia, creado_en, actualizado_en)
+                VALUES (gen_random_uuid(), ?, 'APROBADO', gen_random_uuid(), 'SIN_COINCIDENCIA', TRUE, ?, ?, now(),
+                        gen_random_uuid()::text, now(), now())
+                """,
+                socio,
+                usuario(),
+                usuario());
+        dsl.execute(
+                """
+                INSERT INTO publicidad.paquete_asignado_socio
+                    (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+                VALUES (gen_random_uuid(), ?, 'e7000000-0000-4000-8000-000000000001', gen_random_uuid()::text, now())
+                """,
+                socio);
     }
 
     UUID espacio(String codigo, String tipo, int capacidad, boolean activo) {

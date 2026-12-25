@@ -15,7 +15,9 @@ class CU111RechazosTest extends EscenarioDeCampana {
     void rechazaRPUB02() {
         // La cuenta tiene limite de 9.000 y ya consumio 8.900: quedan 100, y una
         // campana de 500 no cabe. El limite es del mes, no de la campana.
-        dsl.execute("UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8900.00 WHERE id = ?", cuentaId);
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8900.00, mes_consumido = to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM') WHERE id = ?",
+                cuentaId);
         var creada = transaccion.execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones));
 
         assertThatThrownBy(

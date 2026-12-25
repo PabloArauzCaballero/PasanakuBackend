@@ -131,6 +131,7 @@ final class MapeoDePublicidad {
         respuesta.setTotal(monto(consumido.total()));
         respuesta.setaFacturar(monto(consumido.aFacturar()));
         respuesta.setLiquidado(consumido.liquidado());
+        respuesta.setCuentaFrenada(consumido.cuentaFrenada());
         return respuesta;
     }
 

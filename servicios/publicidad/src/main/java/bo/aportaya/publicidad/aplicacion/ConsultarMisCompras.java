@@ -5,8 +5,10 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.dominio.FiltroDeTexto;
+import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio.MiCompra;
+import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -17,6 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -43,27 +46,36 @@ public class ConsultarMisCompras {
 
     private final Datos datos;
     private final MisComprasRepositorio compras;
+    private final SucursalesRepositorio sucursales;
     private final TransactionTemplate lectura;
 
-    public ConsultarMisCompras(Datos datos, MisComprasRepositorio compras, PlatformTransactionManager transacciones) {
+    public ConsultarMisCompras(
+            Datos datos,
+            MisComprasRepositorio compras,
+            SucursalesRepositorio sucursales,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.compras = compras;
+        this.sucursales = sucursales;
         this.lectura = soloLectura(transacciones);
     }
 
     public Pagina<CompraPropia> listar(Integer limite, String cursor, ContextoSesion ctx) {
         int n = tamano(limite);
         var desde = Cursor.leer(Cursor.MIS_COMPRAS, cursor);
-        List<MiCompra> filas = enLectura(
-                lectura,
-                datos,
-                ctx,
-                dsl -> compras.pagina(dsl, ctx.usuarioId(), desde.map(Cursor::fecha), desde.map(Cursor::id), n + 1));
-        return Pagina.de(filas, n, c -> new Cursor(Cursor.MIS_COMPRAS, c.creadaEn(), c.id()))
-                .mapear(ConsultarMisCompras::propia);
+        return enLectura(lectura, datos, ctx, dsl -> {
+            var filas = compras.pagina(dsl, ctx.usuarioId(), desde.map(Cursor::fecha), desde.map(Cursor::id), n + 1);
+            var pagina = Pagina.de(filas, n, c -> new Cursor(Cursor.MIS_COMPRAS, c.creadaEn(), c.id()));
+            var locales = sucursales.porIds(
+                    dsl,
+                    pagina.items().stream()
+                            .flatMap(c -> c.sucursalId().stream())
+                            .collect(Collectors.toSet()));
+            return pagina.mapear(c -> propia(c, c.sucursalId().map(locales::get)));
+        });
     }
 
-    private static CompraPropia propia(MiCompra c) {
+    private static CompraPropia propia(MiCompra c, Optional<Sucursal> sucursal) {
         return new CompraPropia(
                 c.id(),
                 c.publicacionId(),
@@ -77,7 +89,11 @@ public class ConsultarMisCompras {
                 c.estado(),
                 c.creadaEn(),
                 ENTREGADAS.contains(c.estado()) && c.resenaId().isEmpty(),
-                c.resenaId());
+                c.resenaId(),
+                c.venceEn(),
+                c.entregadaEn(),
+                "RETENIDA".equals(c.estado()),
+                sucursal);
     }
 
     // ------------------------------------------------------------------ compartido por los listados de L2
@@ -206,6 +222,7 @@ public class ConsultarMisCompras {
         static final String RESENAS_SOCIO = "resenas-socio";
         static final String SUGERENCIAS_SOCIO = "sugerencias-socio";
         static final String MIS_SUGERENCIAS = "mis-sugerencias";
+        static final String GUARDADOS = "guardados";
 
         String texto() {
             String plano = lista + "|" + fecha + "|" + id;
@@ -250,5 +267,9 @@ public class ConsultarMisCompras {
             String estado,
             OffsetDateTime creadaEn,
             boolean puedeCalificar,
-            Optional<UUID> resenaId) {}
+            Optional<UUID> resenaId,
+            Optional<OffsetDateTime> venceEn,
+            Optional<OffsetDateTime> entregadaEn,
+            boolean puedeRetirar,
+            Optional<Sucursal> sucursal) {}
 }

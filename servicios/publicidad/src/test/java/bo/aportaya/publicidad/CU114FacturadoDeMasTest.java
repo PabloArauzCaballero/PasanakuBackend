@@ -28,6 +28,10 @@ class CU114FacturadoDeMasTest extends EscenarioDeLiquidacion {
         consumir(MARZO, "10", "BOB");
 
         assertThatThrownBy(() -> liquidar(MARZO)).hasMessageContaining("nota de credito");
+        assertThat(comoServicio(() -> liquidacionCU.consumoDelPeriodo(cuentaId, MARZO.toString(), operaciones))
+                        .cuentaFrenada())
+                .as("se dice antes de intentarlo")
+                .isTrue();
 
         assertThat(pendientes())
                 .extracting(

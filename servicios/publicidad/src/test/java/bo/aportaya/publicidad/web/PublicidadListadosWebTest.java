@@ -258,4 +258,18 @@ class PublicidadListadosWebTest {
                 .andExpect(jsonPath("$.proximoPeriodo").value("2026-01"))
                 .andExpect(jsonPath("$.proximaCuenta").value(CUENTA.toString()));
     }
+
+    @Test
+    @DisplayName("200: el consumo dice si la cuenta esta frenada por un mes facturado de mas")
+    void consumoDeCuentaFrenada() throws Exception {
+        when(cu114.consumoDelPeriodo(any(), any(), any()))
+                .thenReturn(new CU114LiquidarPublicidad.Consumido(
+                        new BigDecimal("10.00"), new BigDecimal("10.00"), false, true));
+
+        mvc.perform(get("/publicidad/cuentas/{id}/consumo", CUENTA)
+                        .param("periodo", "2026-03")
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_LIQUIDAR", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cuentaFrenada").value(true));
+    }
 }

@@ -176,7 +176,9 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
 
     private int vistasYClics(String usuario, String rol) {
         dsl.execute("SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', ?, true)", usuario, rol);
-        return contar(
-                "SELECT ((SELECT count(*) FROM publicidad.impresion_anuncio) + (SELECT count(*) FROM publicidad.clic_anuncio))::int");
+        // Con el rol del servicio: `contar` usa el del dueno, al que la politica de fila no alcanza.
+        return dsl.fetchOne(
+                        "SELECT ((SELECT count(*) FROM publicidad.impresion_anuncio) + (SELECT count(*) FROM publicidad.clic_anuncio))::int")
+                .get(0, Integer.class);
     }
 }

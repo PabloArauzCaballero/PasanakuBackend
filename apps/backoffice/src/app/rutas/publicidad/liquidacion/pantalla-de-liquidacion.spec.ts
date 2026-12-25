@@ -15,7 +15,7 @@ async function consultado(total: string, extra: Record<string, unknown> = {}, pe
   const f = await montar(PantallaDeLiquidacion)
   http.expectOne(`${GW}/publicidad/anunciantes?limite=100`).flush(pagina([anunciante({ cuentaPublicitariaId: CUENTA })]))
   await esperar(f)
-  http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-09`).flush({ cuentaPublicitariaId: CUENTA, periodo: '2026-09', total, aFacturar: total, liquidado: false, ...extra })
+  http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-09`).flush({ cuentaPublicitariaId: CUENTA, periodo: '2026-09', total, aFacturar: total, liquidado: false, cuentaFrenada: false, ...extra })
   http.expectOne(PENDIENTES).flush({ items: pendientes })
   await esperar(f)
   return { http, f }
@@ -64,6 +64,13 @@ describe('PantallaDeLiquidacion · CU-114', () => {
     const { f } = await consultado('30.00', { aFacturar: '130.00' })
     expect(texto(f)).toContain('130,00')
     expect(texto(f)).toContain('Incluye consumo de meses ya liquidados')
+  })
+
+  it('límite · si la cuenta tiene un mes facturado de más, dice que está frenada y no ofrece liquidar', async () => {
+    const { f } = await consultado('320.00', { cuentaFrenada: true }, [fila({ facturado: '240.00', pendiente: '0.00', facturadoDeMas: '40.00' })])
+    expect(boton(f.nativeElement.querySelector('section')!, 'Liquidar período')).toBeUndefined()
+    expect(texto(f)).toContain('Esta cuenta no se puede liquidar')
+    expect(texto(f)).toContain('Se facturó 40,00 BOB de más')
   })
 
   it('límite · un mes ya liquidado no ofrece liquidar de nuevo', async () => {

@@ -92,7 +92,8 @@ class CompraAAliadoWebTest {
                 estado,
                 new BigDecimal("120"),
                 "BOB",
-                Optional.of(OffsetDateTime.of(2026, 12, 11, 12, 0, 0, 0, ZoneOffset.UTC)));
+                Optional.of(OffsetDateTime.of(2026, 12, 11, 12, 0, 0, 0, ZoneOffset.UTC)),
+                Optional.empty());
     }
 
     @Test
@@ -166,17 +167,22 @@ class CompraAAliadoWebTest {
     @Test
     @DisplayName("200 / 404: el aliado confirma la entrega; quien no lo representa recibe 404 sin saber si existe")
     void confirmarEntrega() throws Exception {
-        when(cu139.confirmarEntrega(eq(COMPRA), eq(CLAVE), any())).thenReturn(vista("PAGADA"));
+        when(cu139.confirmarEntrega(eq(COMPRA), eq("12345678"), eq(CLAVE), any()))
+                .thenReturn(vista("PAGADA"));
         mvc.perform(post("/publicidad/compras/" + COMPRA + "/entrega")
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"12345678\"}")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("PAGADA"));
 
         UUID ajena = UUID.fromString("c0000000-0000-4000-8000-0000000000c2");
-        when(cu139.confirmarEntrega(eq(ajena), anyString(), any())).thenThrow(new CompraNoEncontrada());
+        when(cu139.confirmarEntrega(eq(ajena), any(), anyString(), any())).thenThrow(new CompraNoEncontrada());
         mvc.perform(post("/publicidad/compras/" + ajena + "/entrega")
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"12345678\"}")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isNotFound());
     }
@@ -211,6 +217,8 @@ class CompraAAliadoWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(post("/publicidad/compras/" + COMPRA + "/entrega")
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"12345678\"}")
                         .with(operador))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/publicidad/compras/" + COMPRA + "/cancelacion")

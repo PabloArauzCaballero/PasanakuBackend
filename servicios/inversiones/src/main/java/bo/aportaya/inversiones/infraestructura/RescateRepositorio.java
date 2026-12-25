@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -76,6 +77,17 @@ public class RescateRepositorio {
         return dsl.selectFrom(t("rescate_inversion"))
                 .where(f("id", UUID.class).eq(id))
                 .fetchOptional(this::rescate);
+    }
+
+    /** La orden de inversion de cuya posicion sale el rescate. */
+    public Optional<UUID> ordenDe(DSLContext dsl, UUID rescateId) {
+        return dsl.select(DSL.field(DSL.name("p", "orden_inversion_id"), UUID.class))
+                .from(t("rescate_inversion").as("r"))
+                .join(t("posicion_inversion").as("p"))
+                .on(DSL.field(DSL.name("p", "id"), UUID.class)
+                        .eq(DSL.field(DSL.name("r", "posicion_inversion_id"), UUID.class)))
+                .where(DSL.field(DSL.name("r", "id"), UUID.class).eq(rescateId))
+                .fetchOptional(0, UUID.class);
     }
 
     public Optional<Rescate> porIdBloqueando(DSLContext dsl, UUID id) {

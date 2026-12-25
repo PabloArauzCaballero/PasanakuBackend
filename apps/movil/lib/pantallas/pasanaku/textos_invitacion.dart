@@ -40,7 +40,7 @@ class TextosInvitacion {
   static String invitacionVence(String cuando) => 'Vence el $cuando.';
   static const qrEtiqueta = 'Código QR de la invitación';
   static const mostrarElQr =
-      'Si está con vos, mostrale este QR: lo lee desde «Escanear invitación».';
+      'Si está con vos, mostrale este QR: lo lee desde «Escanear QR».';
   static const enlaceDeInvitacion = 'Enlace de la invitación';
   static const copiarEnlace = 'Copiar enlace';
   static const copiado = 'Copiado';
@@ -62,25 +62,30 @@ class TextosInvitacion {
   static const reintentar = 'Reintentar';
   static const enviandoInvitacion = 'Enviando la invitación…';
 
-  // Escanear una invitación
-  static const tituloEscanear = 'Escanear invitación';
+  // El escáner: invitación a un grupo o cobro de un negocio
+  static const tituloEscanear = 'Escanear QR';
+  static const tituloEscanearPagar = 'Pagar con QR';
   static const escanearAyuda =
-      'Apuntá la cámara al QR de la invitación que te mandó el organizador.';
+      'Apuntá al QR de un negocio para pagarle, o al de una invitación para entrar a un grupo.';
+  static const escanearAyudaPagar =
+      'Apuntá al QR de cobro del negocio. Antes de pagar vas a ver a quién y cuánto.';
   static const escanearAbriendo = 'Abriendo la cámara…';
   static const escanearPista = 'Centrá el QR dentro del marco';
   static const sinCamaraTitulo = '¿No podés escanear?';
   static const escanearRechazo =
-      'Ese QR no es una invitación de AportaYa. Probá con otro.';
+      'Ese QR no es de AportaYa. Pedí el de cobro del negocio o el de la invitación.';
+  static const qrDeOtraRed =
+      'Ese QR es de un banco o de otra red y todavía no se puede pagar desde acá. Pedile al negocio su QR de AportaYa.';
   static const camaraDenegadaTitulo = 'No podemos usar la cámara';
   static const camaraDenegadaDetalle =
-      'Le negaste el permiso a AportaYa. Habilitalo desde los ajustes del teléfono, o pegá el enlace de la invitación acá abajo.';
+      'Le negaste el permiso a AportaYa. Habilitalo desde los ajustes del teléfono, o pegá el enlace o el código acá abajo.';
   static const camaraNoDisponibleDetalle =
-      'Este dispositivo no puede escanear. Pegá el enlace de la invitación acá abajo.';
+      'Este dispositivo no puede escanear. Pegá el enlace o el código acá abajo.';
   static const camaraOtroDetalle =
-      'La cámara no arrancó. Volvé a intentar o pegá el enlace de la invitación acá abajo.';
+      'La cámara no arrancó. Volvé a intentar o pegá el enlace o el código acá abajo.';
   static const abrirAjustes = 'Abrir ajustes';
-  static const pegarEnlaceEtiqueta = 'Enlace de la invitación';
-  static const usarEnlace = 'Usar este enlace';
+  static const pegarEnlaceEtiqueta = 'Enlace o código del QR';
+  static const usarEnlace = 'Continuar';
   static const enlaceInvalido =
-      'Ese enlace no es una invitación de AportaYa. Revisalo y probá de nuevo.';
+      'Eso no es un enlace ni un código de AportaYa. Revisalo y probá de nuevo.';
 }

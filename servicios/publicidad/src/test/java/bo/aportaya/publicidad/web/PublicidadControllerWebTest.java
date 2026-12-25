@@ -143,7 +143,7 @@ class PublicidadControllerWebTest {
         void consumo() throws Exception {
             when(cu114.consumoDelPeriodo(any(), any(), any()))
                     .thenReturn(new CU114LiquidarPublicidad.Consumido(
-                            new BigDecimal("1250.75"), new BigDecimal("1300.00"), false));
+                            new BigDecimal("1250.75"), new BigDecimal("1300.00"), false, false));
 
             mvc.perform(get("/publicidad/cuentas/{id}/consumo", CUENTA)
                             .param("periodo", "2026-02")

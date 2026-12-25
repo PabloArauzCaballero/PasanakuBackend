@@ -11,7 +11,8 @@
         "periodo": "4444-44",
         "total": "4.44",
         "aFacturar": "4.44",
-        "liquidado": true
+        "liquidado": true,
+        "cuentaFrenada": true
       }
     },
     "vacio": {
@@ -21,7 +22,8 @@
         "periodo": "0000-00",
         "total": "0.00",
         "aFacturar": "0.00",
-        "liquidado": false
+        "liquidado": false,
+        "cuentaFrenada": false
       }
     },
     "adverso": {
@@ -31,7 +33,8 @@
         "periodo": "4444-44",
         "total": "4.44",
         "aFacturar": "4.44",
-        "liquidado": true
+        "liquidado": true,
+        "cuentaFrenada": true
       }
     },
     "rechazo": {

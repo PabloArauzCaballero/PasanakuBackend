@@ -104,7 +104,10 @@ class CatalogoDeAliadosWebTest {
                 Optional.empty(),
                 Optional.empty(),
                 Optional.of(new CategoriaDeLaFila("ALMACEN", "Almacén y abarrotes")),
-                new CalificacionAgregada(0, 0, 0, 1, 2));
+                new CalificacionAgregada(0, 0, 0, 1, 2),
+                false,
+                Optional.empty(),
+                List.of());
     }
 
     @Test

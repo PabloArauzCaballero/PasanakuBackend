@@ -53,3 +53,46 @@ SELECT cta.id AS cuenta_publicitaria_id, to_char(x.cuando AT TIME ZONE 'America/
 
 **Qué hacer.** Si devuelve filas, ese mes no se factura: pasá la cuenta y el mes a Contabilidad, que decide si ese consumo se
 condona o se cobra por fuera. No conviertas ni edites filas.
+
+## 3. Quiénes ya se habían pasado del presupuesto o del límite del mes
+
+**Cuándo.** Una vez, **antes** de aplicar el esquema que corrige los topes (contrato 4.1.0). Es de solo lectura. Sale de los
+cargos, que no se tocan, así que después de aplicarlo sigue dando lo mismo.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL row_security = off;  -- ERROR si este usuario no ve todos los cargos: con él tampoco se aplica el esquema
+WITH cargo AS (
+  SELECT i.anuncio_id, i.costo, i.mostrada_en AS cuando FROM publicidad.impresion_anuncio i WHERE i.costo > 0
+  UNION ALL
+  SELECT i.anuncio_id, cl.costo, cl.clic_en
+    FROM publicidad.clic_anuncio cl JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+   WHERE cl.costo > 0
+), por_campana AS (
+  SELECT c.id AS campana_id, c.cuenta_publicitaria_id AS cuenta_id, c.presupuesto_total, c.moneda,
+         to_char(g.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') AS mes, g.costo
+    FROM cargo g
+    JOIN publicidad.anuncio a ON a.id = g.anuncio_id
+    JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+    JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+)
+SELECT 'LIMITE_DEL_MES' AS tope, p.cuenta_id, NULL::uuid AS campana_id, p.mes, cta.limite_gasto_mensual AS tope_acordado,
+       SUM(p.costo) AS gastado, SUM(p.costo) - cta.limite_gasto_mensual AS exceso, p.moneda
+  FROM por_campana p JOIN publicidad.cuenta_publicitaria cta ON cta.id = p.cuenta_id
+ GROUP BY p.cuenta_id, p.mes, cta.limite_gasto_mensual, p.moneda
+HAVING SUM(p.costo) > cta.limite_gasto_mensual
+UNION ALL
+SELECT 'PRESUPUESTO_DE_CAMPANA', p.cuenta_id, p.campana_id, NULL, p.presupuesto_total,
+       SUM(p.costo), SUM(p.costo) - p.presupuesto_total, p.moneda
+  FROM por_campana p
+ GROUP BY p.cuenta_id, p.campana_id, p.presupuesto_total, p.moneda
+HAVING SUM(p.costo) > p.presupuesto_total
+ ORDER BY 1, 2, 4, 3;
+COMMIT;
+```
+
+**Cómo leerla.** El límite es el que la cuenta tiene hoy: el sistema no guarda los anteriores. Un mismo gasto puede aparecer en
+las dos partes, por pasar el límite del mes y el presupuesto: **los excesos no se suman**.
+
+**Qué hacer.** Guardá el resultado fuera del repositorio y pasáselo a Contabilidad, que decide si se cobra o se acredita en el
+mes siguiente. No edites cargos ni facturas.

@@ -4,13 +4,16 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.LimiteDeGasto;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,13 +40,15 @@ public class CU111CrearCampana {
     private final CampanaRepositorio campanas;
     private final AnuncianteRepositorio anunciantes;
     private final Outbox outbox;
+    private final Reloj reloj;
 
     public CU111CrearCampana(
-            Datos datos, CampanaRepositorio campanas, AnuncianteRepositorio anunciantes, Outbox outbox) {
+            Datos datos, CampanaRepositorio campanas, AnuncianteRepositorio anunciantes, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.campanas = campanas;
         this.anunciantes = anunciantes;
         this.outbox = outbox;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -141,14 +146,16 @@ public class CU111CrearCampana {
             exigirMismaMoneda(campana.moneda(), cuenta.moneda());
 
             // AP-CU111-01 · R-PUB-02: lo que decide es cuanto QUEDA del mes, no el limite.
-            if (!LimiteDeGasto.cabe(
-                    campana.presupuestoTotal(), cuenta.limiteGastoMensual(), cuenta.saldoConsumidoMes())) {
-                BigDecimal queda = LimiteDeGasto.disponible(cuenta.limiteGastoMensual(), cuenta.saldoConsumidoMes())
+            BigDecimal gastado = cuenta.consumidoEn(YearMonth.from(reloj.hoy()));
+            if (!LimiteDeGasto.cabe(campana.presupuestoTotal(), cuenta.limiteGastoMensual(), gastado)) {
+                BigDecimal queda = LimiteDeGasto.disponible(cuenta.limiteGastoMensual(), gastado)
                         .orElse(BigDecimal.ZERO);
                 throw new ErrorDeNegocio(
                         CodigoError.de(111, 1),
                         "El presupuesto (%s) excede lo disponible del mes (%s)."
-                                .formatted(campana.presupuestoTotal().toPlainString(), queda.toPlainString()));
+                                .formatted(
+                                        campana.presupuestoTotal().toPlainString(),
+                                        queda.setScale(2, RoundingMode.DOWN).toPlainString()));
             }
 
             campanas.aprobar(dsl, campanaId, ctx.usuarioId());

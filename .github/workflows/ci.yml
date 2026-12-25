@@ -59,6 +59,8 @@ jobs:
       security: ${{ steps.impacto.outputs.security }}
       dependencies: ${{ steps.impacto.outputs.dependencies }}
       categories: ${{ steps.impacto.outputs.categories }}
+      # Vacio = no se sabe contra que comparar: hay que correr todo.
+      base_sha: ${{ steps.comparar.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,14 +70,23 @@ jobs:
           python-version: "3.12"
       - name: Dependencia del mapa de impacto
         run: python3 -m pip install --quiet pyyaml
+      # En un PR no es `base.sha`, que queda viejo cuando dev avanza (#1007 conto 507 archivos; los propios eran 82). En un
+      # push no es `event.before`: cada fusion cancela la corrida anterior, y lo que esa no llego a probar no lo probaba
+      # nadie (971a29d0a omitio contratos, Frontend y goldens de 26 commits cancelados).
+      - name: Contra que commit comparar
+        id: comparar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/ci/test_base_del_ci.py
+          sha=$(python3 -I scripts/ci/base_del_ci.py)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Clasificar rutas
         id: impacto
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ steps.comparar.outputs.sha }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            python3 scripts/auditoria/detectar_cambios.py --all --output "$GITHUB_OUTPUT"
-          elif [ -n "$BASE_SHA" ] && [ "${BASE_SHA//0/}" != "" ]; then
+          if [ -n "$BASE_SHA" ]; then
             python3 scripts/auditoria/detectar_cambios.py --base "$BASE_SHA" --head "$GITHUB_SHA" --output "$GITHUB_OUTPUT"
           else
             python3 scripts/auditoria/detectar_cambios.py --all --output "$GITHUB_OUTPUT"
@@ -87,7 +98,7 @@ jobs:
         # que queda desfasado cuando la base avanza): ver el encabezado del script.
         env:
           BASE_REF: ${{ github.base_ref }}
-          BEFORE_SHA: ${{ github.event.before }}
+          BEFORE_SHA: ${{ steps.comparar.outputs.sha || github.event.before }}
         run: bash scripts/ci/sin_capturas.sh
 
   # ------------------------------------------------------------------ codigo --
@@ -136,6 +147,11 @@ jobs:
 
       - name: 3b · testBarrido — las reglas propias sobre cada modulo
         run: ./gradlew testBarrido
+
+      # Una prueba que lee el codigo de un servicio, un pacto o el SQL sin declararlo queda UP-TO-DATE con el verde de
+      # antes: con una ruta sin @Permiso recien agregada, `contractTest` contestaba verde sin mirarla.
+      - name: 3c · test_entradas_de_pruebas.py — cada prueba vuelve a correr cuando cambia lo que lee
+        run: python3 -I scripts/test_entradas_de_pruebas.py
 
       - name: 4 · compileJava (invariante 1)
         run: ./gradlew compileJava
@@ -206,6 +222,10 @@ jobs:
         run: |
           python3 -I scripts/test_catalogo_de_servicios.py
           python3 -I scripts/catalogo_de_servicios.py --verificar
+
+      # Un oyente de Kafka sin su cola de fallos se detiene entero al primer mensaje que no puede procesar.
+      - name: 6l · test_listar_topicos.py — cada oyente de Kafka con su cola de fallos
+        run: python3 -I scripts/test_listar_topicos.py
 
       # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
@@ -561,12 +581,12 @@ jobs:
       - name: ¿Cambió algo que alimenta al portal?
         id: impacto
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ needs.detectar-cambios.outputs.base_sha }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -z "$BASE_SHA" ] || [ "${BASE_SHA//0/}" = "" ]; then
+          if [ -z "$BASE_SHA" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."
@@ -1252,7 +1272,15 @@ jobs:
           git diff --exit-code origin/dev -- gradle/libs.versions.toml || {
             echo "Una dependencia nueva es un micro-PR al troncal, no un cambio de carril"; exit 1; }
 
+      # Lanzada a mano, la accion no recibe rango y revisaba la historia de todas las ramas del repositorio.
+      - name: 19b · escaneo de secretos (corrida a mano, desde la última historia revisada)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          bash scripts/ci/test_escanear_secretos.sh
+          bash scripts/ci/escanear_secretos.sh "$GITHUB_SHA"
+
       - name: 19b · escaneo de secretos
+        if: github.event_name != 'workflow_dispatch'
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

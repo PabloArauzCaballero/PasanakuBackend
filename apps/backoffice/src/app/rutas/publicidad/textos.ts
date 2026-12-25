@@ -172,6 +172,8 @@ export const textosPublicidad = {
     totalAFacturar: 'Total a facturar',
     sinMoneda: 'El consumo se informa en la moneda de la cuenta: el contrato no la repite en esta consulta, y la factura la toma de la cuenta.',
     liquidar: 'Liquidar período',
+    frenada: 'Esta cuenta no se puede liquidar',
+    porQueFrenada: 'Uno de sus meses se facturó de más. Primero se corrige con una nota de crédito; abajo ves cuál y por cuánto.',
     yaLiquidado: 'Este período ya fue liquidado para esta cuenta. Lo que se haya consumido después va en la próxima factura.',
     conAtraso: (delMes: string) => `Incluye consumo de meses ya liquidados que llegó después. Del período son ${delMes}.`,
     sinConsumo: 'No hay consumo en el período: no hay obligación de facturar cero.',

@@ -151,6 +151,22 @@ class CU114ConsumoTardioTest extends EscenarioDeLiquidacion {
         assertThat(cuentasDe(sano.consumoPosterior())).doesNotContain(cuentaId);
         assertThat(sano.campanasDescuadradas()).doesNotContain(enAire.campanaId());
 
+        dslFixtura.execute(
+                "UPDATE publicidad.campana_publicitaria SET presupuesto_consumido = 99.9999 WHERE id = ?",
+                enAire.campanaId());
+        assertThat(controlar().campanasDescuadradas())
+                .as("una diezmilesima ya no cierra")
+                .contains(enAire.campanaId());
+        dslFixtura.execute(
+                "UPDATE publicidad.campana_publicitaria SET presupuesto_total = 60, presupuesto_consumido = 60 WHERE id = ?",
+                enAire.campanaId());
+        assertThat(controlar().campanasDescuadradas())
+                .as("quien ya habia pasado su presupuesto quedo en el tope")
+                .doesNotContain(enAire.campanaId());
+        dslFixtura.execute(
+                "UPDATE publicidad.campana_publicitaria SET presupuesto_total = 5000, presupuesto_consumido = 100 WHERE id = ?",
+                enAire.campanaId());
+
         consumir(ENERO, "40", "BOB");
         consumir(FEBRERO, "1", "USD");
         consumir(FEBRERO, "5", "BOB");

@@ -105,14 +105,14 @@ public class FacturacionRepositorio {
 
     /**
      * Campanas cuyo gasto cargado al entregar no coincide con la suma de los costos guardados. Son dos escrituras distintas de
-     * lo mismo. {@code presupuesto_consumido} guarda centavos y cada cargo lo redondea: se tolera medio centavo por cargo.
+     * lo mismo, con los mismos decimales. Quien ya habia pasado su presupuesto quedo EN el tope al corregirse (R-PUB-03).
      */
     public List<UUID> campanasDescuadradas(DSLContext dsl) {
         return dsl.resultQuery(
                         """
                         SELECT c.id
                           FROM publicidad.campana_publicitaria c
-                          LEFT JOIN (SELECT cj.campana_publicitaria_id, SUM(x.costo) AS costo, count(*) AS cargos
+                          LEFT JOIN (SELECT cj.campana_publicitaria_id, SUM(x.costo) AS costo
                                        FROM (SELECT i.anuncio_id, i.costo FROM publicidad.impresion_anuncio i
                                              UNION ALL
                                              SELECT i.anuncio_id, cl.costo FROM publicidad.clic_anuncio cl
@@ -121,7 +121,7 @@ public class FacturacionRepositorio {
                                        JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
                                       WHERE x.costo > 0
                                       GROUP BY cj.campana_publicitaria_id) g ON g.campana_publicitaria_id = c.id
-                         WHERE abs(c.presupuesto_consumido - COALESCE(g.costo, 0)) > 0.005 * COALESCE(g.cargos, 0)
+                         WHERE c.presupuesto_consumido <> LEAST(c.presupuesto_total, COALESCE(g.costo, 0))
                          ORDER BY c.id
                         """)
                 .fetch(f -> f.get("id", UUID.class));

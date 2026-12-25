@@ -1,0 +1,34 @@
+$ python3 scripts/verificar_boveda.py 
+          cifras vigentes: 139 casos de uso · 384 tablas · 340 entidades · 230 restricciones · 67 ADR
+TODO OK
+exit=0
+$ python3 scripts/verificar_criterios.py 
+pendientes de implementar (8): CU-05 (identidad), CU-196 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 scripts/verificar_seguridad.py 
+  (1807 archivos revisados; 0 bloquean, 17 son aviso)
+TODO OK · 19 aviso(s)
+exit=0
+$ python3 scripts/verificar_matriz_negativa.py 
+transparencia        con= 12 huecos=  0
+TOTAL con=323 huecos=0
+exit=0
+$ python3 scripts/verificar_pruebas_web.py 
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 scripts/test_generar_compose.py 
+Ran 10 tests in 0.248s
+OK
+exit=0
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · sin literal de diseño en @aportaya/ui 
+TODO OK
+exit=0
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+
+Backoffice: typecheck exit=0 · eslint exit=0 · test:front 264 archivos, 1829 pruebas en verde · test:a11y 107 pruebas en verde
+Playwright con dobles declarados: primer-autenticador y autenticador-obligatorio 13 en verde · perfil-autenticador 1 en verde
+plataforma:comun-pruebas:test y identidad:spotlessCheck: BUILD SUCCESSFUL

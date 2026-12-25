@@ -49,7 +49,9 @@ propia línea y la factura anterior queda igual.
 |---|---|---|---|---|
 | H1.S5.M1 | Freno a la cuenta con un mes facturado de más | No se liquida ningún mes de esa cuenta y el caso sale en la lista con su importe | `CU114FacturadoDeMasTest` | HECHO |
 | H1.S5.M2 | Importe por acumulado | Una campaña de tres meses a 0,0001 suma su gasto redondeado una vez | `ConsumoSinFacturarTest` | HECHO |
-| H1.S5.M3 | Unir con la punta definitiva de #998 | Suites, esquema dos veces y contrato 4.2.0 | espera la punta de E8 | TODO |
+| H1.S5.M3 | Unir con la punta definitiva de #998 | Suites, esquema dos veces y contrato 4.2.0 | `evidencia/union-con-998.txt` | HECHO |
+| H1.S5.M4 | Control exacto del gasto de la campaña | Una diezmilésima de diferencia avisa; quien quedó en el tope al corregirse, no | `CU114ConsumoTardioTest.controlDiario` | HECHO |
+| H1.S5.M5 | La consulta dice si la cuenta está frenada y la pantalla no ofrece liquidar | `cuentaFrenada` en verdadero → aviso y sin botón | `pantalla-de-liquidacion.spec`, `visual-liquidacion` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

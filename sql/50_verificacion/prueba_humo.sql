@@ -180,10 +180,12 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
--- 69 → 70 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
-SELECT CASE WHEN count(*) = 70
-            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
+-- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+-- 70 → 71 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
+-- 71 → 72 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
+SELECT CASE WHEN count(*) = 72
+            THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -880,6 +882,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),
       ('R-PUB-04 tg_anuncio_creativa_aprobada',  'tg_anuncio_creativa_aprobada'),
       ('R-PUB-05 tg_revision_creativa_moderador','tg_revision_creativa_moderador'),
+      ('R-PUB-44 uq_clic_anuncio_vista_cobrada','uq_clic_anuncio_vista_cobrada'),
       ('R-PUB-06 uq_factura_publicidad_cuenta_periodo','uq_factura_publicidad_cuenta_periodo')
 )
 SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)

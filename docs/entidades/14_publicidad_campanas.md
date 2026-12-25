@@ -128,6 +128,10 @@ reutiliza.
 | `compra_a_aliado` | Una compra de una persona a un aliado, pagada con saldo que queda retenido hasta la entrega. |
 | `compra_a_aliado_operacion` | La clave de idempotencia de cada confirmación de entrega o cancelación de una compra. |
 | `representante_socio_comercial` | Qué usuario actúa en nombre de un socio comercial (confirma las entregas). |
+| `sucursal_socio` | Dónde atiende un negocio y se retira una compra: dirección, ubicación, horario y estado. |
+| `publicacion_imagen` | Las fotos adicionales de una publicación, cada una con su moderación. |
+| `publicacion_guardada` | Lo que una persona guardó de la tienda para ver después. |
+| `codigo_de_entrega` | El código de un solo uso con el que quien compró autoriza la entrega. |
 
 - `categoria_id`: la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).
 
@@ -166,6 +170,82 @@ aliados por moneda). La plata **no pasa por acá**: `cuenta_billetera_id`, `rete
 **Por qué debe existir**: sin ella, un doble envío crearía dos retenciones
 (`clave_idempotencia` UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar
 donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería más de una vez.
+
+- `sucursal_socio_id`: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).
+- `entregada_en`: cuándo se confirmó la entrega con el código.
+- `entregada_por`: qué usuario del negocio la confirmó.
+
+### `sucursal_socio`
+
+**Qué es**: un local de un negocio verificado, con dirección, ubicación, horario y estado.
+
+**Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.
+
+**Por qué debe existir**: sin un lugar de retiro registrado, la entrega se arregla por fuera de la
+plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`,
+porque sus compras la siguen nombrando (R-PUB-17).
+
+- `socio_comercial_id`: el negocio dueño.
+- `nombre`: cómo la llama el negocio; único dentro de él, sin distinguir mayúsculas ni acentos.
+- `direccion`: la dirección que ve quien compra.
+- `ciudad`: la ciudad o localidad, escrita por el negocio (no es un catálogo oficial).
+- `referencia`: cómo llegar.
+- `latitud`: grados WGS 84 con seis decimales.
+- `longitud`: grados WGS 84 con seis decimales.
+- `horario`: lista de tramos `{dia, abre, cierra}` en hora de Bolivia; `dia` de 1 (lunes) a 7 (domingo). Vacía = a consultar.
+- `estado`: `ACTIVA` o `INACTIVA`; inactiva no se ofrece para compras nuevas.
+- `clave_idempotencia`: la clave del alta; repetirla devuelve la misma sucursal.
+- `creada_en`: cuándo se dio de alta.
+- `actualizada_en`: la última edición.
+
+### `publicacion_imagen`
+
+**Qué es**: una foto adicional de una publicación.
+
+**Para qué sirve**: mostrar el producto desde varios ángulos. La portada sigue siendo la pieza de la
+publicación.
+
+**Por qué debe existir**: una pieza creativa tiene un solo recurso. Cada foto es su propia pieza
+para reusar la moderación previa (R-PUB-04) sin sacar de la venta un producto por sumarle una foto.
+
+- `publicacion_comercial_id`: la publicación que ilustra.
+- `pieza_creativa_id`: la pieza con el archivo y su moderación; una pieza es una sola foto.
+- `orden`: su lugar, de 1 a 9 (R-PUB-18).
+- `texto_alternativo`: qué muestra, para quien no la ve.
+- `creada_en`: cuándo se subió.
+- `quitada_en`: cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se
+  sirve y sale de la cola de moderación.
+
+### `publicacion_guardada`
+
+**Qué es**: una publicación que una persona marcó para ver después.
+
+**Para qué sirve**: la lista «Guardados» de la tienda.
+
+**Por qué debe existir**: es dato de la persona y tiene que seguirla entre teléfonos. Solo ella la ve
+(política de fila) y no se le informa al negocio.
+
+- `usuario_id`: quien la guardó.
+- `publicacion_comercial_id`: lo que guardó; una vez por persona (R-PUB-19).
+- `guardada_en`: cuándo.
+- `quitada_en`: cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive.
+
+### `codigo_de_entrega`
+
+**Qué es**: un código de ocho dígitos, de un solo uso, que quien compró muestra al recibir.
+
+**Para qué sirve**: que la entrega la autorice quien pagó. Con él, el negocio confirma y cobra.
+
+**Por qué debe existir**: si el negocio pudiera confirmar solo, la retención no protegería a nadie.
+La base exige un código usado para pasar la compra a `ENTREGA_CONFIRMADA` (R-PUB-21).
+
+- `compra_a_aliado_id`: la compra que entrega.
+- `codigo_hash`: HMAC-SHA-256 del código con un secreto del servicio; el código nunca se guarda.
+- `emitido_en`: cuándo se pidió.
+- `vence_en`: hasta cuándo sirve (10 minutos, sin pasar del vencimiento de la compra).
+- `intentos`: cuántas veces se escribió mal; al llegar al tope hay que pedir otro.
+- `usado_en`: cuándo se usó; una sola vez.
+- `anulado_en`: cuándo dejó de valer porque se pidió otro.
 
 ### `compra_a_aliado_operacion`
 
@@ -301,6 +381,11 @@ En `socio_comercial` se agregan, todas `NULL` para las filas de antes:
 
 En `representante_socio_comercial` se agrega `rol` (`ADMIN`, `VENTAS`, `ATENCION`): qué puede hacer
 ese usuario en el portal. `NULL` es un representante anterior a la Ola 2, sin acceso al portal.
+Desde E7 el rol es una plantilla de permisos y se suman:
+
+- `rol = A_MEDIDA`: los permisos se eligen uno por uno ([[permiso_usuario_socio]]).
+- `alcance_sucursales`: `TODAS` o `ELEGIDAS` ([[sucursal_usuario_socio]]); `NULL` es `TODAS`, lo de siempre.
+- `version`: sube con cada cambio de acceso; quien guarda sobre una versión vieja recibe 409. `NULL` es 0.
 
 ### `expediente_kyb_socio`
 
@@ -326,6 +411,7 @@ contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo
 - `clave_idempotencia`: la clave del alta; reintentar devuelve el mismo expediente.
 - `creado_en`: cuándo se abrió.
 - `actualizado_en`: el último cambio de estado.
+- `version`: sube con cada edición del expediente; `NULL` es 0 (los anteriores a E7).
 
 ### `documento_socio_comercial`
 
@@ -405,6 +491,132 @@ catálogo **interno propuesto**, no un léxico oficial (A2-7).
 - `peso`: de 1 a 3.
 - `activo`: si se usa en el cálculo.
 - `creado_en`: cuándo se agregó.
+
+## Alta de proveedores: beneficiarios, permisos y paquetes (E7)
+
+### `permiso_usuario_socio`
+
+**Qué es**: un permiso dado a un usuario `A_MEDIDA` de un negocio.
+
+**Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.
+
+**Por qué debe existir**: tres roles fijos obligaban a dar de más («que retire plata para que pueda
+cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.
+
+- `representante_socio_comercial_id`: el vínculo de esa persona con ese negocio; los permisos no se comparten entre negocios.
+- `permiso`: una acción de la lista cerrada (`PRODUCTOS_EDITAR`, `BILLETERA_RETIRAR`, …).
+- `otorgado_por`: quién lo dio; tenía ese permiso cuando lo dio.
+- `otorgado_en`: cuándo.
+- `revocado_por`: quién lo quitó.
+- `revocado_en`: cuándo; vacío mientras vale (uno vigente por permiso, R-PUB-33).
+
+### `sucursal_usuario_socio`
+
+**Qué es**: una sucursal a la que se limita un usuario con `alcance_sucursales = ELEGIDAS`.
+
+**Para qué sirve**: que quien atiende una sucursal vea y toque solo lo de esa sucursal.
+
+**Por qué debe existir**: el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría
+falta un permiso por sucursal.
+
+- `representante_socio_comercial_id`: el vínculo limitado.
+- `sucursal_id`: la sucursal, por valor; se valida que sea del mismo negocio antes de guardarla.
+- `otorgado_por`: quién la asignó.
+- `otorgado_en`: cuándo.
+- `revocado_por`: quién la quitó.
+- `revocado_en`: cuándo; vacío mientras vale (R-PUB-33).
+
+### `beneficiario_final_socio`
+
+**Qué es**: una persona natural declarada como beneficiaria final del negocio.
+
+**Para qué sirve**: saber quién está detrás de la empresa y cribarlo en listas antes de aprobarla.
+
+**Por qué debe existir**: el D.S. 4904 (art. 17) obliga a identificarla en cascada: quien tiene el
+porcentaje de participación, si nadie lo tiene quien ejerce el control, y en último caso el máximo
+cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva.
+
+- `socio_comercial_id`: el negocio.
+- `nombre`: nombre completo, como figura en su documento. Dato personal: no va a bitácoras.
+- `documento`: su documento de identidad; hacia afuera sale enmascarado.
+- `criterio`: `PARTICIPACION`, `CONTROL` o `ALTA_GERENCIA`.
+- `porcentaje`: su participación; solo con `PARTICIPACION` y sin pasar de 100 entre todas (R-PUB-34).
+- `expuesto_politicamente`: si declaró serlo.
+- `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
+- `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `declarado_por`: el operador que la cargó.
+- `declarado_en`: cuándo.
+- `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
+
+### `actuacion_expediente_kyb`
+
+**Qué es**: quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que nadie que cargó algo del expediente lo apruebe (R-PUB-30), y reconstruirlo.
+
+**Por qué debe existir**: `abierto_por` solo dice quién lo abrió; si otra persona cargaba los
+documentos y después aprobaba, los cuatro ojos eran dos.
+
+- `socio_comercial_id`: el negocio.
+- `realizada_por`: el operador.
+- `tipo`: `DATOS`, `DOCUMENTO`, `REPRESENTANTE`, `BENEFICIARIOS`, `CRIBADO`, `ENVIO_A_REVISION` o `DECISION`.
+- `realizada_en`: cuándo.
+
+### `paquete_socio`
+
+**Qué es**: un paquete de productos: qué puede vender y usar un negocio y con qué topes.
+
+**Para qué sirve**: habilitarle a cada negocio lo que contrató, con una sola decisión.
+
+**Por qué debe existir**: aprobado el expediente, el negocio podía todo sin que nadie lo decidiera. El
+contenido y el precio de cada paquete son una decisión comercial pendiente: solo se siembra `GENERAL`,
+sin topes, que es lo que ya podía cada negocio.
+
+- `codigo`: su identificador estable; único.
+- `nombre`: cómo se muestra.
+- `descripcion`: qué incluye, en una frase.
+- `max_productos`: tope de productos sin contar los retirados; vacío = sin tope.
+- `max_sucursales`: tope de sucursales; vacío = sin tope.
+- `max_usuarios`: tope de usuarios activos; vacío = sin tope.
+- `incluye_chat`: si puede conversar con clientes.
+- `incluye_publicidad`: si puede anunciar.
+- `incluye_importacion`: si puede cargar productos por archivo.
+- `todas_las_categorias`: si puede vender en cualquiera; si no, solo en las de [[paquete_socio_categoria]].
+- `estado`: `ACTIVO` o `RETIRADO`; el retirado no se habilita a nadie más y quien lo tiene lo conserva.
+- `version`: sube con cada edición.
+- `creado_por`: el operador que lo creó; vacío en el de la semilla.
+- `creado_en`: cuándo.
+- `actualizado_por`: el operador de la última edición.
+- `actualizado_en`: cuándo.
+
+### `paquete_socio_categoria`
+
+**Qué es**: una categoría de la tienda incluida en un paquete.
+
+**Para qué sirve**: limitar en qué rubros vende un negocio.
+
+**Por qué debe existir**: usa el catálogo que ya existe ([[categoria_comercial]]) en vez de repetirlo.
+
+- `paquete_socio_id`: el paquete.
+- `categoria_id`: la categoría.
+- `agregada_en`: cuándo se incluyó.
+- `retirada_en`: cuándo se sacó; vacío mientras está incluida.
+
+### `paquete_asignado_socio`
+
+**Qué es**: el paquete que un negocio tiene, o tuvo, habilitado.
+
+**Para qué sirve**: es lo que miran los topes de R-PUB-32 en cada alta.
+
+**Por qué debe existir**: guardar el paquete en el negocio perdería qué tenía antes y quién lo cambió.
+
+- `socio_comercial_id`: el negocio; tiene que estar aprobado (R-PUB-31).
+- `paquete_socio_id`: el paquete.
+- `asignado_por`: el operador; vacío si lo puso la migración.
+- `motivo`: por qué se cambió.
+- `clave_idempotencia`: repetir el pedido no lo asigna dos veces.
+- `vigente_desde`: desde cuándo vale.
+- `vigente_hasta`: hasta cuándo valió; vacío en el vigente (uno por negocio).
 
 ## Entrega y facturación
 

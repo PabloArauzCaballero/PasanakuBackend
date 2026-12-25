@@ -40,6 +40,8 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
             @if (!c.liquidado && c.aFacturar !== c.total) { <p class="nota">{{ t.conAtraso(cifra(c.total)) }}</p> }
             @if (factura(); as f) {
               <ap-alerta tono="ok" [titulo]="t.liquidada">{{ textoDeFactura(f) }}</ap-alerta>
+            } @else if (c.cuentaFrenada) {
+              <ap-alerta tono="aviso" [titulo]="t.frenada">{{ t.porQueFrenada }}</ap-alerta>
             } @else if (c.liquidado) {
               <ap-alerta tono="info">{{ t.yaLiquidado }}</ap-alerta>
             } @else if (c.aFacturar === '0.00') {

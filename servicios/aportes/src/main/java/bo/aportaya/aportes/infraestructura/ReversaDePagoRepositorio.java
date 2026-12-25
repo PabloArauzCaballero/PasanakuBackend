@@ -58,6 +58,14 @@ public class ReversaDePagoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
+    /** Con que se pago: solo lo pagado con saldo vuelve al saldo cuando se reversa. */
+    public String canalDe(DSLContext dsl, UUID pagoId) {
+        return dsl.select(DSL.field("canal", String.class))
+                .from(DSL.table(DSL.name("aportes", "pago")))
+                .where(DSL.field("id", UUID.class).eq(pagoId))
+                .fetchSingle(0, String.class);
+    }
+
     /**
      * {@code ACREDITADO} pasa a {@code REVERSADO} con una fila de historial (R-BIL-30, append-only). La precondicion va en
      * la escritura y {@code uq_historial_estado_pago_salida} decide la carrera: {@code false} si el pago ya no estaba

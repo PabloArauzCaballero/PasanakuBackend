@@ -1,6 +1,6 @@
 # Reporte — Liquidación de publicidad: nada consumido queda sin cobrar (condición 104)
 
-> **AVANCE: 13 / 14 — 92,9 %.** Falta unir con la punta definitiva de #998. R5 aprobó 626679165; lo posterior vuelve a revisión.
+> **AVANCE: 16 / 16 — 100 %.** Unida con #998 (2010bae2d). La unión y sus dos agregados vuelven a revisión de R5 y R1.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-liquidacion-publicidad-20261225`, apilada sobre #998
 - Peldaño de evidencia alcanzado: `VERIFIED` en los servicios (procesos, base y Kafka reales); `TESTED` en la pantalla, con red simulada
@@ -21,14 +21,15 @@
 | H1.S4.M2 | Dos millones de vistas y 60.000 clics de un año: 2,6 s la lista de todas las cuentas, 0,7 s liquidar una | [tiempos](./evidencia/tiempos-un-anio.txt) | PASS |
 | H1.S5.M1 | Una cuenta con un mes facturado de más no se liquida (`AP-CU114-11`) y sale en la lista con el importe | `CU114FacturadoDeMasTest` | PASS |
 | H1.S5.M2 | El importe es el acumulado redondeado una vez menos lo ya facturado; ninguna campaña pasa su gasto ni su presupuesto | `ConsumoSinFacturarTest`, 400 historias con fracciones | PASS |
+| H1.S5.M3 | Unida con #998: contrato 4.2.0, sólo meses terminados | [salida](./evidencia/union-con-998.txt) | PASS |
+| H1.S5.M4 | El control compara el gasto de cada campaña con sus cargos, sin tolerancia | `CU114ConsumoTardioTest` | PASS |
+| H1.S5.M5 | La pantalla dice que la cuenta está frenada y no ofrece liquidar | `pantalla-de-liquidacion.spec`, `visual-liquidacion` | PASS, capturas miradas |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S5.M3 | TODO | La punta definitiva de #998 (E8) |
+ninguno
 
 ## Evidencia
 [Controles](./evidencia/controles.txt) · [base con liquidaciones viejas](./evidencia/base-con-liquidaciones-viejas.txt)
@@ -46,6 +47,7 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el acumula
 - Artifact de capturas: ninguno publicado todavía; se adjuntan al abrir el PR.
 
 ## No cubierto
+- La subida de una base con liquidaciones viejas y el recorrido con los tres servicios se probaron antes de unir con #998, no después.
 - La pantalla contra el servidor real.
 - El cobro en el libro: en esta rama núcleo no consume el cobro del ERP. Con núcleo apagado se probó que facturar y cobrar no
   dependen de él, no que el asiento llegue después (0 asientos).
@@ -70,8 +72,8 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el acumula
 - Que la cuenta por cobrar sea del mismo anunciante no se compara: publicidad y erp no comparten su identidad.
 - El control diario avisa lo facturado de menos o de más, también lo viejo. No lista las cuentas por cobrar viejas que no
   coinciden con su factura: se cuentan con [esta consulta](./evidencia/contar-datos-viejos.sql), de sólo lectura.
-- `presupuesto_consumido` guarda dos decimales y los costos, cuatro. El control lo tolera, pero una vista de menos de medio
-  centavo no descuenta presupuesto. Es de CU-113 (E8).
+- `AP-CU104-05` y `06` ya los usa la rama del ERP para otra cosa. Al unirlas, los de acá pasan a `07` y `08`; antes no se
+  puede, porque el modelo exige códigos correlativos.
 
 ## Decisiones y ambigüedades
 | Decisión tomada | A quién confirmar |

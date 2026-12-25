@@ -34,7 +34,7 @@ class PlanillaHostilTest {
     @DisplayName("inválido: un ZIP de imágenes con una entrada de 260 MB de ceros (pocos KB comprimida) es 422, "
             + "no se infla entera al descartarla (R0-641 #2)")
     void bombaEnElZipDeImagenes() throws Exception {
-        byte[] bomba = zip(Map.of("a.jpg", ceros(260)));
+        byte[] bomba = zipDeCeros("a.jpg", 260);
         assertThat(bomba.length).isLessThan(2 * 1024 * 1024);
         assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), bomba, Set.of("HOGAR"), HOY))
                 .isInstanceOf(PlanillaInvalida.class);
@@ -179,6 +179,21 @@ class PlanillaHostilTest {
         return zip(Map.of("xl/worksheets/sheet1.xml", hojaConEncabezado(filas).getBytes(StandardCharsets.UTF_8)));
     }
 
+    /** La misma bomba sin reservarla en memoria: armarla era casi todo el tiempo de la prueba. */
+    static byte[] zipDeCeros(String nombre, int megas) throws Exception {
+        var b = new ByteArrayOutputStream();
+        byte[] mega = ceros(1);
+        try (var z = new ZipOutputStream(b)) {
+            z.setLevel(Deflater.BEST_SPEED);
+            z.putNextEntry(new ZipEntry(nombre));
+            for (int i = 0; i < megas; i++) {
+                z.write(mega);
+            }
+            z.closeEntry();
+        }
+        return b.toByteArray();
+    }
+
     static byte[] zip(Map<String, byte[]> entradas) throws Exception {
         var b = new ByteArrayOutputStream();
         try (var z = new ZipOutputStream(b)) {
@@ -190,5 +205,20 @@ class PlanillaHostilTest {
             }
         }
         return b.toByteArray();
+    }
+
+    @Test
+    @DisplayName("rechaza por ZIP la misma imagen bomba que se rechaza al subirla de a una")
+    void imagenBombaPorZip() {
+        byte[] bomba = MedidasDeImagenTest.pngQueDice(50_000, 50_000);
+        var preparada = VistaPreviaDeCatalogo.preparar(
+                BaseDeSocios.csv("Taza de prueba,Ceramica,45.00,10,3,HOGAR,a.png,"),
+                BaseDeSocios.zip(java.util.Map.of("a.png", bomba)),
+                java.util.Set.of("HOGAR"),
+                java.time.LocalDate.of(2026, 12, 25));
+        org.assertj.core.api.Assertions.assertThat(preparada.conError()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(
+                        preparada.filas().get(0).errores().toString())
+                .contains("IMAGEN_NO_ADMITIDA");
     }
 }

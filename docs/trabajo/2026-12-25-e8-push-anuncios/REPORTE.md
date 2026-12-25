@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 41 — 43,9 %.** Cuenta lo de esta rama (`-h3`); los avisos al teléfono van en `-h2`.
+> **AVANCE: 19 / 42 — 45,2 %.** Cuenta lo de esta rama (`-h3`); los avisos al teléfono van en `-h2`.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -22,6 +22,7 @@
 | H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
 | H3.S1.M5 | P0: con `svc_publicidad`, entregar, medir y liquidar dan lo correcto; las 4 pruebas fallan sin el arreglo. En `dev` sigue roto hasta fusionar | `integrationTest --tests '*CU113CU114RolReal*'` | PASS · `evidencia/h3-anuncios-rol-real.txt` |
 | H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
+| H3.S1.M17 | Los topes de gasto del anunciante se cumplen y la factura del mes no pasa el límite | `--tests '*TopesDeGasto*'` | PASS, 8 · `evidencia/h3-topes-de-gasto.txt` |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 
 ## A medias

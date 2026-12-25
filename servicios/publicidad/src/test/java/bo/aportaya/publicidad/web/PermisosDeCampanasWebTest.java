@@ -30,7 +30,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(PublicidadController.class)
 @MockitoBean(
         types = {
-            CU112ModerarPieza.class,
             CU113EntregarAnuncio.class,
             CU114LiquidarPublicidad.class,
             bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.class,
@@ -51,6 +50,9 @@ class PermisosDeCampanasWebTest {
 
     @MockitoBean
     private CU111CrearCampana cu111;
+
+    @MockitoBean
+    private CU112ModerarPieza cu112;
 
     @Test
     @DisplayName(
@@ -77,6 +79,23 @@ class PermisosDeCampanasWebTest {
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(cu110);
+    }
+
+    @Test
+    @DisplayName("D-2 · administrar publicidad no aprueba ni rechaza campañas, ni modera piezas")
+    void administrarNoEsAprobarNiModerar() throws Exception {
+        for (String ruta : java.util.List.of(
+                "/publicidad/campanas/" + CAMPANA + "/aprobacion",
+                "/publicidad/campanas/" + CAMPANA + "/rechazo",
+                "/publicidad/piezas-creativas/" + CAMPANA + "/revision")) {
+            mvc.perform(post(ruta)
+                            .with(Sesiones.como("ADMIN_PLATAFORMA", "PUBLICIDAD_ADMINISTRAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(cu111, cu112);
     }
 
     @Test

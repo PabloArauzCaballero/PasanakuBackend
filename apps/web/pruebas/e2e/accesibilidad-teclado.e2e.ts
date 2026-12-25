@@ -35,6 +35,9 @@ test('inicio · SOLO teclado: «Saltar al contenido» primero y lleva el foco al
   await page.keyboard.press('Tab')
   expect((await foco(page)).nombre, 'tras saltar, el siguiente Tab cae DENTRO del contenido, no vuelve a la cabecera').not.toMatch(/^(AportaYa, inicio|Cómo funciona|Tarifas)$/)
   await page.goto('/')
+  // La cabecera trae este botón recién cuando el navegador queda libre (`@defer (on idle)` en `cabecera.ts`). El orden que se
+  // mide es el de la cabecera completa: si se tabula antes de que llegue, el recorrido pasa de «Guía» a «Crear mi grupo».
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Cómo funciona esta pantalla' })).toBeVisible()
   await page.keyboard.press('Tab')
   const menu = await tabularHasta(page, (f) => f.nombre === 'Crear mi grupo')
   expect(menu.map((p) => p.nombre)).toEqual(['AportaYa, inicio', 'Cómo funciona', 'Tarifas', 'Transparencia', 'Seguridad', 'Preguntas', 'Guía', 'Cómo funciona esta pantalla', 'Crear mi grupo'])
@@ -44,12 +47,33 @@ test('inicio · SOLO teclado: «Saltar al contenido» primero y lleva el foco al
   expect(consola).toEqual([])
 })
 
+test('inicio · SOLO teclado: si el botón de ayuda llega tarde, el foco no salta ni se pierde, y Shift+Tab lo encuentra', async ({ page }) => {
+  // El navegador «queda libre» cuando la prueba lo decide: así el botón llega siempre con el foco ya puesto más adelante.
+  await page.addInitScript(() => {
+    let libre = false
+    const pendientes: IdleRequestCallback[] = []
+    const correr = (c: IdleRequestCallback) => c({ didTimeout: false, timeRemaining: () => 50 })
+    window.requestIdleCallback = (c) => (libre ? window.setTimeout(correr, 0, c) : pendientes.push(c))
+    addEventListener('quedar-libre', () => { libre = true; pendientes.splice(0).forEach(correr) })
+  })
+  await page.goto('/')
+  const ayuda = page.getByRole('banner').getByRole('button', { name: 'Cómo funciona esta pantalla' })
+  await page.keyboard.press('Tab')
+  await tabularHasta(page, (f) => f.nombre === 'Crear mi grupo')
+  await expect(ayuda).toHaveCount(0)
+  await page.evaluate(() => dispatchEvent(new Event('quedar-libre')))
+  await expect(ayuda).toBeVisible()
+  expect(await foco(page), 'el foco sigue donde la persona lo dejó').toMatchObject({ nombre: 'Crear mi grupo', visible: true })
+  await page.keyboard.press('Shift+Tab')
+  expect(await foco(page)).toMatchObject({ nombre: 'Cómo funciona esta pantalla', visible: true })
+})
+
 test('inicio · árbol de accesibilidad (doble del lector): puntos de referencia con nombre, un solo h1 y la captura con texto alternativo', async ({ page }) => {
   await page.goto('/')
   const arb = await arbol(page.locator('body'))
   expect(arb).toContain('link "Saltar al contenido"')
   await expect(page.getByRole('banner').getByRole('navigation', { name: 'Principal' })).toBeVisible()
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(1)
-  await expect(page.getByRole('main').getByRole('img', { name: /Pantalla de inicio de AportaYa/ })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('img', { name: /^Ejemplo de la pantalla de inicio de AportaYa, con datos inventados/ })).toBeVisible()
   expect(arb).toMatch(/link "Crear mi grupo"/)
 })

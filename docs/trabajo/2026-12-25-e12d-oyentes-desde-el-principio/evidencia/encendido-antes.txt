@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:<s>:integrationTest --tests *ArranqueConEventosPreviosTest   # sin auto-offset-reset
+[auditoria]
+ArranqueConEventosPreviosTest > un indicador publicado con auditoria apagado se consume al encenderlo, una sola vez FAILED
+    java.lang.IllegalStateException: timeout esperando: auditoria no consumio lo publicado antes de encenderse (maximo PT1M)
+[entregas]
+ArranqueConEventosPreviosTest > los turnos asignados con entregas apagado se conocen al encenderlo: sin ellos no hay a quien pagar FAILED
+    java.lang.IllegalStateException: timeout esperando: entregas no consumio lo publicado antes de encenderse (maximo PT1M)
+[garantia]
+ArranqueConEventosPreviosTest > cuadre: dos recargos de Bs 25 y el reverso de uno, publicados con garantia apagado, dejan el fondo en 225 al encenderlo, se lean en el orden que se lean FAILED
+    java.lang.IllegalStateException: timeout esperando: garantia no consumio lo publicado antes de encenderse (maximo PT1M)
+[publicidad]
+ArranqueConEventosPreviosTest > el cribado resuelto y la retencion liberada con publicidad apagado se consumen al encenderlo FAILED
+    java.lang.IllegalStateException: timeout esperando: publicidad no consumio lo publicado antes de encenderse (maximo PT1M)
+[transparencia]
+ArranqueConEventosPreviosTest > un periodo recaudado con transparencia apagado se consume al encenderlo, y no sella otra vez lo ya sellado FAILED
+    java.lang.IllegalStateException: timeout esperando: transparencia no consumio lo publicado antes de encenderse (maximo PT1M)
