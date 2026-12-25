@@ -118,6 +118,9 @@ class CotejoDeCribadosTest {
         assertThat(contra("AB1234567", "ab-1234567")).isEqualTo(1);
         assertThat(contra("1234567", "1234567-1A")).isEqualTo(1);
         assertThat(contra("1234567-1A", "1234567")).isEqualTo(1);
+        assertThat(contra("1234567", "1234567LP")).isEqualTo(1);
+        assertThat(contra("1234567", "12345671A")).as("complemento sin guion").isEqualTo(1);
+        assertThat(contra("1234567", "123456789A")).as("otro numero con letra").isZero();
         assertThat(contra("XZ9871", "xz-9871")).as("menos de cinco digitos").isEqualTo(1);
         assertThat(contra("AB1234567", "CD1234567")).as("otro pasaporte").isZero();
         assertThat(contra("1234567-1A", "1234567-2B")).as("otro complemento").isZero();

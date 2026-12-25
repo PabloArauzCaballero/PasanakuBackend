@@ -22,6 +22,7 @@ public final class Cotejo {
 
     private static final Pattern SIN_SIGNOS = Pattern.compile("[^A-Za-z0-9]");
     private static final Pattern NUMERO = Pattern.compile("\\d{5,}");
+    private static final Pattern COMPLEMENTO = Pattern.compile("\\d[A-Z]");
 
     private Cotejo() {}
 
@@ -78,9 +79,9 @@ public final class Cotejo {
     }
 
     /**
-     * El mismo documento aunque cambien los guiones o las mayusculas («AB-1234» y «ab1234»), o aunque uno traiga el
-     * complemento o la extension y el otro solo el numero («1234567-1A» y «1234567»). Dos documentos con letras
-     * distintas no son el mismo.
+     * El mismo documento aunque cambien los guiones o las mayusculas («AB-1234» y «ab1234»), o aunque uno sea solo el
+     * numero y el otro traiga la extension o el complemento («1234567LP», «1234567-1A», «12345671A»). Ante la duda
+     * coincide: una coincidencia de mas la resuelve una persona. Dos documentos con letras distintas no son el mismo.
      */
     static boolean mismoDocumento(String uno, String otro) {
         if (uno == null || otro == null) {
@@ -91,7 +92,19 @@ public final class Cotejo {
         if (a.isEmpty() || b.isEmpty()) {
             return false;
         }
-        return a.equals(b) || b.equals(numeroDe(uno)) || a.equals(numeroDe(otro));
+        return a.equals(b) || esElNumeroDe(a, otro, b) || esElNumeroDe(b, uno, a);
+    }
+
+    /** {@code numero}, si es solo digitos, es el del documento; el complemento pegado agrega un digito y una letra. */
+    private static boolean esElNumeroDe(String numero, String documento, String sinSignos) {
+        if (!NUMERO.matcher(numero).matches()) {
+            return false;
+        }
+        return numero.equals(numeroDe(documento))
+                || (sinSignos.startsWith(numero)
+                        && COMPLEMENTO
+                                .matcher(sinSignos.substring(numero.length()))
+                                .matches());
     }
 
     /** La primera corrida de cinco digitos o mas; vacio si no hay. */
