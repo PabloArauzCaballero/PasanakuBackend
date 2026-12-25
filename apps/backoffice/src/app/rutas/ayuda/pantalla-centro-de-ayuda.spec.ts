@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core'
+import { Component, provideZonelessChangeDetection, type Provider } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -11,7 +11,8 @@ import { CARGADORES_DE_TUTORIALES, RUTAS_DEL_PRODUCTO, RegistroDeTutoriales } fr
 import { Sesion } from '../../nucleo/sesion'
 import type { TutorialDefinicion } from '@aportaya/tutoriales/tipos'
 import { PantallaCentroDeAyuda } from '@aportaya/tutoriales/centro/pantalla-centro-de-ayuda'
-import { identidadDelOperador } from '../../rutas/ayuda/catalogo/proveer'
+import { PRESENTACION_DEL_CENTRO } from '@aportaya/tutoriales/centro/textos'
+import { identidadDelOperador, proveerTutoriales } from '../../rutas/ayuda/catalogo/proveer'
 
 @Component({ template: 'tablero' })
 class Tablero {}
@@ -23,7 +24,7 @@ const CATALOGO: TutorialDefinicion[] = [
   { id: 'billetera', version: '1', titulo: 'Mirar una billetera', descripcion: 'Saldos de terceros', categoria: 'Operación', ruta: '/tablero', minutos: 4, dificultad: 'intermedio', permisos: ['ver:operacion'], pasos: [paso('a')] },
 ]
 
-async function montar(permisos: readonly string[] = []): Promise<ComponentFixture<PantallaCentroDeAyuda>> {
+async function montar(permisos: readonly string[] = [], extra: Provider[] = []): Promise<ComponentFixture<PantallaCentroDeAyuda>> {
   TestBed.resetTestingModule()
   TestBed.configureTestingModule({
     providers: [
@@ -34,6 +35,7 @@ async function montar(permisos: readonly string[] = []): Promise<ComponentFixtur
       { provide: RUTAS_DEL_PRODUCTO, useValue: ['/tablero'] },
       { provide: ALMACEN_DE_PROGRESO, useClass: AlmacenLocal },
       { provide: BITACORA_DE_TUTORIALES, useClass: BitacoraEnMemoria },
+      ...extra,
     ],
   })
   TestBed.inject(Sesion).abrir('token', permisos, 'rol', 'op-centro')
@@ -121,5 +123,18 @@ describe('PantallaCentroDeAyuda', () => {
   it('un catálogo sano no muestra la alerta de problemas', async () => {
     const fixture = await montar([])
     expect(textos(fixture)).not.toContain('Problemas en el catálogo')
+  })
+
+  it('la presentación del backoffice enlaza a la guía única de procedimientos', async () => {
+    const presentacion = proveerTutoriales().find((p) => (p as { provide?: unknown }).provide === PRESENTACION_DEL_CENTRO) as Provider
+    const fixture = await montar([], [presentacion])
+    const guia = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.guia')
+    expect(guia?.textContent?.trim()).toBe('Ver guía de procedimientos')
+    expect(guia?.getAttribute('href')).toBe('/ayuda/procedimientos')
+  })
+
+  it('sin presentación propia no aparece un enlace a una guía', async () => {
+    const fixture = await montar([])
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.guia')).toBeNull()
   })
 })

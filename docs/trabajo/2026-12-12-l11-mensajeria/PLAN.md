@@ -68,7 +68,7 @@ crea la fila inactiva; un código repetido → 409.
 **CA:** Mensajería muestra el estado por canal con texto accionable y sin «no disponible»; tiene «Nueva plantilla»,
 «Nueva versión» y «Revisar» (aprobar/rechazar) con los cuatro estados de red; Sistemas → Proveedores tiene «Dar de alta».
 **DoD:** typecheck + specs del carril en verde · `python scripts/verificar_frontend.py backoffice` · capturas claro/oscuro.
-**Estado:** A MEDIAS (capturas tomadas contra dobles de la API, no contra el backend real; ver REPORTE)
+**Estado:** HECHO contra dobles declarados de la API (regla 65); la verificación contra `notificaciones` real queda para TEST (ver REPORTE)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ crea la fila inactiva; un código repetido → 409.
 | H3.S2.M1 | Formulario proponer plantilla / versión | 201 → aviso PENDIENTE; error de servidor al campo | spec | HECHO |
 | H3.S2.M2 | Revisión: ver texto, aprobar, rechazar con motivo | 409 MISMO_PROPONENTE legible | spec | HECHO |
 | H3.S3.M1 | Alta de proveedor en Sistemas → Proveedores | formulario + recarga del listado | spec | HECHO |
-| H3.S4.M1 | Prueba visual claro/oscuro, 3 viewports | capturas mirabas | Playwright | A MEDIAS |
+| H3.S4.M1 | Prueba visual claro/oscuro, 3 viewports | capturas miradas | Playwright `e2e/visual-mensajeria-l11.e2e.ts` | HECHO (contra doble declarado; ver 2026-12-25) |
 
 ## H4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
@@ -91,6 +91,11 @@ crea la fila inactiva; un código repetido → 409.
   A MEDIAS: la prueba visual corrió contra dobles de Playwright, no contra `notificaciones` real.
 - Desvío: se agregaron escenarios gherkin a `docs/CasosDeUso/CU-80*.md` y `CU-83*.md` (lo exige `verificar_criterios.py`)
   y se regeneró el catálogo de datos (`docs/catalogo-de-datos.md`, `servicios/auditoria/.../catalogo-datos.json`).
+
+- 2026-12-25 (sesión `claude/s3-backoffice-visuales-20261225`, PR #969): H3.S4.M1 cerrada. Script versionado
+  `apps/backoffice/e2e/visual-mensajeria-l11.e2e.ts` (4 pruebas, 30 capturas: 5 vistas × 3 viewports × 2 temas,
+  desborde, contraste axe y consola); «Activa» entera a 1280 px tras reordenar columnas; capturas en el artifact de CI.
+  Evidencia: `docs/trabajo/2026-12-25-backoffice-visuales/evidencia/H2-visual-l11.txt`.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
