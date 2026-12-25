@@ -1,4 +1,4 @@
-> **AVANCE: 98 / 101 — 97,0 %.**
+> **AVANCE: 100 / 103 — 97,1 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -101,6 +101,8 @@
 | H3.S1.M92 | #1163 de E17, 849acba84 | 3.132 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.320; backoffice 1.931 y 20 E2E; ataque propio con base real | Rechazada; el motivo se envió por mensaje a E17, F1 y la orquestadora |
 | H3.S1.M93 | E14, unión del ERP, 7f590752d (antes e754bb290) | 3.980 pruebas de cinco servicios; una prueba de concurrencia se colgó una vez y pasó 4 de 4 después, avisada; humo 186 OK; deriva 0 en 12.591; permisos por rol iguales a la suma (285); backoffice 2.032 y 29 visuales; capturas de Presupuestos miradas | Visto en permisos y pantalla; dinero R7. Un P2 de Presupuestos en tablet |
 | H3.S1.M94 | #1163 corregida, 99d306f56 | 2.824 pruebas de cuatro servicios, 0 fallas; humo 173 OK; deriva 0 en 12.322; ataque propio repetido: la reserva de cada parte se conserva | Aprobada; reemplaza a 849acba84 |
+| H3.S1.M95 | E18, la 88 unida, 99ea7709f | cumplimiento 692 y núcleo 1.471, 0 fallas; humo 173 OK; deriva 0 en 12.423; backoffice 1.937 y 30 visuales; ataque propio repetido: 60 historias, 0 de menos y 0 de más | Aprobada; reemplaza a eeabc58c3 |
+| H3.S1.M96 | #1175 de E13, 67d7ce791 y d9c1ca228 | 4.279 pruebas de siete servicios, 0 fallas; humo 179 OK; deriva 0 en 12.547; permisos: suma exacta, 74 más que la base y 0 menos; 14 pares incompatibles probados uno por uno; backoffice 2.043; 82 de 83 E2E; corte del ERP atacado en un Kong 3.9.1 real, 24 variantes | Visto en d9c1ca228. Un E2E del menú de Contabilidad quedó con la lista vieja, avisado |
 
 ## A medias
 ninguna
@@ -117,7 +119,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M94 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M96 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
