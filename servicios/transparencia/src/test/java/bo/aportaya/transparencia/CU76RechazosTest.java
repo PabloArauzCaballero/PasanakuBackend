@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena.EntradaModeracion;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena.EntradaResena;
 import java.math.BigDecimal;
@@ -60,7 +61,7 @@ class CU76RechazosTest extends BaseDeTransparencia {
                         "Resena publicada",
                         true,
                         OffsetDateTime.now(ZoneOffset.UTC)),
-                c.ctx()));
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase("DELETE FROM transparencia.evento_reputacion WHERE id = ?", registrado.eventoId()))
                 .contains("R-AUD-01");
@@ -114,11 +115,12 @@ class CU76RechazosTest extends BaseDeTransparencia {
         // que un ano de aportes puntuales, y el puntaje dejaria de medir conducta.
         Caso c = caso();
         var salida = transaccion.execute(t -> resenaCU.publicar(resena(c, "PUNTUALIDAD", "Cumplido"), c.ctx()));
-        var moderada = transaccion.execute(t ->
-                resenaCU.moderar(new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"), c.ctx()));
+        var moderada = transaccion.execute(t -> resenaCU.moderar(
+                new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"),
+                ComoElServicio.operador(c.ctx())));
 
-        var pesoDelPago = dsl.fetchOne(
-                        "SELECT peso FROM transparencia.peso_factor WHERE codigo_factor = 'PUNTUALIDAD_DE_APORTE'")
+        var pesoDelPago = dslFixtura
+                .fetchOne("SELECT peso FROM transparencia.peso_factor WHERE codigo_factor = 'PUNTUALIDAD_DE_APORTE'")
                 .get(0, BigDecimal.class);
         assertThat(moderada.pesoEnReputacion()).isLessThan(pesoDelPago);
         // Y el peso de un autor expulsado cae a la mitad: no se lo silencia, pero opina
@@ -194,8 +196,9 @@ class CU76RechazosTest extends BaseDeTransparencia {
                         salida.resenaId()))
                 .contains("ck_resena_moderada");
 
-        var moderada = transaccion.execute(t ->
-                resenaCU.moderar(new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"), c.ctx()));
+        var moderada = transaccion.execute(t -> resenaCU.moderar(
+                new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"),
+                ComoElServicio.operador(c.ctx())));
         assertThat(moderada.estadoModeracion()).isEqualTo("PUBLICADA");
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.resena_participante WHERE id = ? AND moderada_por IS NOT NULL",

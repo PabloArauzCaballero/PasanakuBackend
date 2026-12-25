@@ -27,7 +27,7 @@ class CU22Test extends BaseDePozoCompleto {
 
         assertThat(salida.esNuevo()).isTrue();
         assertThat(entregasDelTurno(c)).isEqualTo(1);
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT estado, monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?",
                 salida.entregaId());
         assertThat(fila.get(0, String.class)).isEqualTo("PROGRAMADA");
@@ -66,7 +66,7 @@ class CU22Test extends BaseDePozoCompleto {
         var salida = fondear(c, "cu22-3-" + c.e().turnoId());
 
         assertThat(salida.cifras().pendiente()).isEqualTo(bob("1000.00"));
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT estado, monto_bolsa_bruto FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId());
         assertThat(fila.get(0, String.class)).isEqualTo("BLOQUEADA_POR_FONDO_INCOMPLETO");
         assertThat(fila.get(1, BigDecimal.class)).isEqualByComparingTo("6000.00");

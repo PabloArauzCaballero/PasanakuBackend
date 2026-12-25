@@ -63,12 +63,12 @@ abstract class RutasDelPagoAutomatico extends RutasDeLaPuntualidadParaTransparen
                                 sesion.actual()));
     }
 
-    private static ResponseEntity<PagoAutomaticoDelParticipante> respuesta(
-            UUID participanteId, Optional<Boolean> activo) {
+    private ResponseEntity<PagoAutomaticoDelParticipante> respuesta(UUID participanteId, Optional<Boolean> activo) {
         return activo.map(a -> {
                     var salida = new PagoAutomaticoDelParticipante();
                     salida.setParticipanteId(participanteId);
                     salida.setActivo(a);
+                    salida.setDisponible(pagoAutomatico.getObject().disponible());
                     return ResponseEntity.ok(salida);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());

@@ -18,7 +18,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -42,7 +41,6 @@ abstract class EscenarioDeCU134 {
     static FixturaDeIdentidad fixtura;
     static CU134ConsultarParticipante consulta;
     static CU134GestionarMedida medidas;
-    static final AtomicInteger TELEFONO = new AtomicInteger(70000000);
 
     @BeforeAll
     static void armar() {
@@ -71,7 +69,7 @@ abstract class EscenarioDeCU134 {
     }
 
     static UUID persona() {
-        return fixtura.usuario("+591" + TELEFONO.incrementAndGet());
+        return fixtura.usuario(TelefonosDePrueba.unico());
     }
 
     static ContextoSesion como(UUID usuario) {

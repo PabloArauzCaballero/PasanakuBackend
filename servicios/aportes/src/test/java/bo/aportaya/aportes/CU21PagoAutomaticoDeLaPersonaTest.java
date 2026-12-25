@@ -4,9 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
+import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
+import bo.aportaya.aportes.infraestructura.DatosAjenosNoDisponibles;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.Optional;
@@ -32,10 +36,15 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
 
     @BeforeEach
     void armarPreferencia() {
-        preferencia = new PagoAutomaticoDeLaPersona(
+        preferencia = preferencia(CONECTADO);
+    }
+
+    private PagoAutomaticoDeLaPersona preferencia(DatosAjenosDelPagoAutomatico ajenos) {
+        return new PagoAutomaticoDeLaPersona(
                 datosDelServicio,
                 new PagoAutomaticoRepositorio(),
                 pertenenciaDelServicio,
+                ajenos,
                 transaccionesDelServicio,
                 new ConfirmacionDePago(
                         (usuario, evidencia, acto) ->
@@ -43,6 +52,24 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
                         true,
                         new SimpleMeterRegistry()));
     }
+
+    /** Doble: del otro lado hay alguien. Encender no le pregunta nada mas. */
+    private static final DatosAjenosDelPagoAutomatico CONECTADO = new DatosAjenosDelPagoAutomatico() {
+        @Override
+        public boolean conectado() {
+            return true;
+        }
+
+        @Override
+        public Optional<Dinero> saldoDeBilletera(UUID participanteId, Moneda moneda) {
+            throw new AssertionError("encender no pregunta el saldo");
+        }
+
+        @Override
+        public Optional<Boolean> periodoAbierto(UUID periodoId) {
+            throw new AssertionError("encender no pregunta el periodo");
+        }
+    };
 
     private int filas(UUID participante) {
         return contar(
@@ -154,5 +181,28 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
 
         confirmadoEn = Instant.now().plusSeconds(60);
         assertThat(preferencia.fijar(mia, true, CONFIRMADA, como(c.usuario()))).contains(true);
+    }
+
+    @Test
+    @DisplayName("rechaza encenderlo mientras no este conectado (AP-CU21-16), sin escribir; apagarlo se puede siempre")
+    void sinConectarNoSeEnciende() {
+        Caso c = caso();
+        UUID participante = c.primera().participanteId();
+        preferencia.fijar(participante, true, CONFIRMADA, como(c.usuario()));
+        var hoy = preferencia(new DatosAjenosNoDisponibles());
+
+        assertThat(hoy.disponible()).isFalse();
+        assertThat(hoy.fijar(participante, false, Optional.empty(), como(c.usuario())))
+                .contains(false);
+        assertThatThrownBy(() -> hoy.fijar(participante, true, CONFIRMADA, como(c.usuario())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("no se cobra sola")
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU21-16"));
+        assertThat(hoy.ver(participante, como(c.usuario()))).contains(false);
+
+        // La ajena sale igual que siempre: el rechazo no confirma que la participacion existe.
+        assertThat(hoy.fijar(participante, true, CONFIRMADA, como(fixtura.usuario())))
+                .isEmpty();
     }
 }

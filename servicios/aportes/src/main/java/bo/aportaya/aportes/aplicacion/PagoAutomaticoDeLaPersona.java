@@ -3,8 +3,10 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.ActoConfirmado;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.time.Instant;
 import java.util.Optional;
@@ -32,6 +34,7 @@ public class PagoAutomaticoDeLaPersona {
     private final Datos datos;
     private final PagoAutomaticoRepositorio repositorio;
     private final PertenenciaDelParticipante pertenencia;
+    private final DatosAjenosDelPagoAutomatico ajenos;
     private final TransactionTemplate escritura;
     private final ConfirmacionDePago confirmaciones;
 
@@ -39,13 +42,20 @@ public class PagoAutomaticoDeLaPersona {
             Datos datos,
             PagoAutomaticoRepositorio repositorio,
             PertenenciaDelParticipante pertenencia,
+            DatosAjenosDelPagoAutomatico ajenos,
             PlatformTransactionManager transacciones,
             ConfirmacionDePago confirmaciones) {
         this.confirmaciones = confirmaciones;
         this.datos = datos;
         this.repositorio = repositorio;
         this.pertenencia = pertenencia;
+        this.ajenos = ajenos;
         this.escritura = new TransactionTemplate(transacciones);
+    }
+
+    /** Si encenderlo sirve de algo. Mientras sea {@code false}, la app no lo ofrece. */
+    public boolean disponible() {
+        return ajenos.conectado();
     }
 
     /** La preferencia de la participacion propia (apagada si nunca la toco); vacio si no es de la persona de la sesion. */
@@ -71,6 +81,12 @@ public class PagoAutomaticoDeLaPersona {
             ContextoSesion ctx) {
         if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
+        }
+        // Despues de la pertenencia: lo ajeno sigue saliendo igual que lo inexistente. Apagar siempre se puede.
+        if (activo && !disponible()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 16),
+                    "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         if (activo) {
             exigirConfirmado(participanteId, confirmacion, ctx);

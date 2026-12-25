@@ -58,7 +58,7 @@ class CU44Test extends BaseDeCumplimiento {
         regla = gobiernoFixtura.reglaDeMonitoreo(
                 "RM-" + UUID.randomUUID().toString().substring(0, 8), "ALTA", true);
         ctx = ContextoSesion.de(
-                analista, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                analista, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private CU44DecidirComoRevisor.Decision decidir(EntradaDecision e, ContextoSesion ignorado) {

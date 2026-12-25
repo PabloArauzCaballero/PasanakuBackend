@@ -93,7 +93,7 @@ public class CU122ConfirmarPosicion {
     /** Consulta al aliado si hace falta y avanza lo que corresponda. */
     public VistaOrden sincronizar(UUID ordenId, ContextoSesion ctx) {
         propia(ordenId, ctx);
-        return avanzar(ordenId, ctx);
+        return avanzar(ordenId, ctx.comoSistema()); // la propiedad ya se valido (ADR-093)
     }
 
     VistaOrden avanzar(UUID ordenId, ContextoSesion ctx) {

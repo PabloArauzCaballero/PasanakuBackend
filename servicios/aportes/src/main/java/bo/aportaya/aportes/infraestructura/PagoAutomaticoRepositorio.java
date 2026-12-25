@@ -50,6 +50,35 @@ public class PagoAutomaticoRepositorio {
                         f.get("actualizado_en", java.time.OffsetDateTime.class).toInstant());
     }
 
+    /**
+     * Una participacion a la que se le apago. El grupo lo dice su ultima cuota y la persona, su ultimo pago con saldo (solo la
+     * titular puede pagar asi, AP-CU21-06): sin cuotas o sin pagos, {@code null}.
+     */
+    public record Apagada(UUID participanteId, UUID grupoId, UUID usuarioId) {}
+
+    /** Apaga las encendidas y devuelve SOLO las que apago esta corrida: otra replica u otra corrida no encuentra ninguna. */
+    public List<Apagada> apagarTodas(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        UPDATE aportes.preferencia_pago_automatico p
+                           SET activo = false, actualizado_en = now()
+                         WHERE p.activo
+                        RETURNING p.participante_id,
+                                  (SELECT o.grupo_id FROM aportes.obligacion_aporte o
+                                    WHERE o.participante_id = p.participante_id
+                                    ORDER BY o.fecha_vencimiento DESC, o.id LIMIT 1) AS grupo_id,
+                                  (SELECT pg.registrado_por FROM aportes.pago pg
+                                     JOIN aportes.obligacion_aporte o ON o.id = pg.obligacion_id
+                                    WHERE o.participante_id = p.participante_id AND pg.canal = 'BILLETERA_MOVIL'
+                                      AND pg.registrado_por IS NOT NULL
+                                    ORDER BY pg.fecha_hora_pago DESC, pg.id LIMIT 1) AS usuario_id
+                        """)
+                .map(f -> new Apagada(
+                        f.get("participante_id", UUID.class),
+                        f.get("grupo_id", UUID.class),
+                        f.get("usuario_id", UUID.class)));
+    }
+
     public List<Candidata> vencidas(DSLContext dsl, LocalDate hoy) {
         return dsl.fetch(
                         """

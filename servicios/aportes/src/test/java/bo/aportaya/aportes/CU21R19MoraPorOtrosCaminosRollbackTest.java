@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte;
-import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.aplicacion.MoraDeCuotasVencidas;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
@@ -102,7 +101,7 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
     void parcialConPublicacionRotaRevierteTodo() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
-        var rota = new CU21CobrarAporte(
+        var rota = new CobroConDebitoInmediato(
                 new Datos(dsl),
                 new ObligacionRepositorio(),
                 new PagoRepositorio(),

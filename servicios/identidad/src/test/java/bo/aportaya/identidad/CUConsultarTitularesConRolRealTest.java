@@ -134,7 +134,7 @@ class CUConsultarTitularesConRolRealTest {
 
     /** Al azar y no por contador: la base es compartida con las otras clases y un contador fijo choca. */
     private static String telefonoUnico() {
-        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
+        return TelefonosDePrueba.unico();
     }
 
     private static Traza nuevaTraza() {

@@ -28,6 +28,7 @@ public class PagarCuotaConfirmada {
     private final PagoRepositorio pagos;
     private final CU21PagarConSaldo cobro;
     private final ConfirmacionDePago confirmaciones;
+    private final SaldoParaLaCuota saldos;
 
     public PagarCuotaConfirmada(
             Datos datos,
@@ -35,7 +36,9 @@ public class PagarCuotaConfirmada {
             ObligacionRepositorio obligaciones,
             PagoRepositorio pagos,
             CU21PagarConSaldo cobro,
-            ConfirmacionDePago confirmaciones) {
+            ConfirmacionDePago confirmaciones,
+            SaldoParaLaCuota saldos) {
+        this.saldos = saldos;
         this.datos = datos;
         this.transaccion = new TransactionTemplate(transacciones);
         this.obligaciones = obligaciones;
@@ -51,6 +54,8 @@ public class PagarCuotaConfirmada {
             boolean periodoAbierto,
             Optional<HechosDeGrupos.Rotulo> rotulo,
             ContextoSesion ctx) {
+        // Antes que la confirmacion: sin saldo no se gasta el segundo factor de la persona.
+        saldos.exigirQueAlcance(clave, obligacionId, ctx);
         Optional<Dinero> porConfirmar = pendienteSinPagar(clave, obligacionId, ctx);
         porConfirmar
                 .filter(p -> !p.esCero())

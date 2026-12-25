@@ -86,6 +86,13 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
     @MockitoBean
     private HechosDeGrupos grupos;
 
+    /** Doble: siempre le alcanza. Lo del saldo se prueba en {@link CU21SaldoInsuficienteTest}. */
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.SaldoDeQuienPaga saldo;
+
+    @Autowired
+    private bo.aportaya.aportes.aplicacion.SaldoParaLaCuota saldos;
+
     private final UUID billetera = UUID.randomUUID();
     private UUID persona;
     private UUID obligacion;
@@ -93,6 +100,9 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
     @BeforeEach
     void cuotaDeCien() {
         when(grupos.admisibilidad(any(), any())).thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
+        when(saldo.disponible(any()))
+                .thenReturn(Optional.of(bo.aportaya.plataforma.dominio.Dinero.de(
+                        "1000.00", bo.aportaya.plataforma.dominio.Moneda.BOB)));
         persona = fixtura.usuario();
         obligacion = fixtura.obligacion(persona, "100.00", 10).id();
     }
@@ -155,7 +165,7 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
         var pagada = pagar(clave, confirmada(clave));
 
         assertThat(pagada.estado()).as(pagada.json().toString()).isEqualTo(201);
-        assertThat(pagada.json().path("estadoObligacion").asText()).isEqualTo("PAGADO");
+        assertThat(pagada.json().path("estadoPago").asText()).isEqualTo("EN_PROCESO");
         for (String otra : new String[] {null, confirmada(clave), "cualquier-cosa"}) {
             var repetida = pagar(clave, otra);
             assertThat(repetida.estado()).as(repetida.json().toString()).isEqualTo(200);
@@ -254,7 +264,8 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
                 new PagoRepositorio(),
                 cobro,
                 new ConfirmacionDePago(
-                        (usuario, evidencia, pago) -> Optional.empty(), false, new SimpleMeterRegistry()));
+                        (usuario, evidencia, pago) -> Optional.empty(), false, new SimpleMeterRegistry()),
+                saldos);
         var ctx = contextoDe(persona);
         var mala = Optional.of(new ConfirmacionDePago.Presentada(billetera, "inventada"));
 
@@ -262,8 +273,8 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
                         () -> apagado.pagar("sin-1", obligacion, mala, true, Optional.empty(), ctx)))
                 .hasMessageContaining("no vale para esto");
         assertThat(apagado.pagar("sin-1", obligacion, Optional.empty(), true, Optional.empty(), ctx)
-                        .estadoObligacion())
-                .isEqualTo("PAGADO");
+                        .estadoPago())
+                .isEqualTo("EN_PROCESO");
         assertThat(pagos()).isEqualTo(1);
     }
 }

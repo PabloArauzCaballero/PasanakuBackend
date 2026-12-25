@@ -85,7 +85,8 @@ class ObligacionesDelParticipanteWebTest {
                 "APORTE_PERIODICO",
                 Dinero.de(pendiente, Moneda.BOB),
                 "PENDIENTE",
-                LocalDate.of(2026, 12, 10).plusDays(dias));
+                LocalDate.of(2026, 12, 10).plusDays(dias),
+                false);
     }
 
     @Test

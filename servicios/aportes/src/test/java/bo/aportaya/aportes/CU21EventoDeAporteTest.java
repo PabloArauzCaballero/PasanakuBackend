@@ -50,7 +50,7 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         true),
                 ctx));
 
-        var carga = dsl.fetchOne(
+        var carga = dslFixtura.fetchOne(
                 """
                 SELECT payload->>'monto', payload->>'moneda', payload->>'canal', payload->>'usuarioId',
                        payload->>'obligacionId', payload->>'pagoId', payload->>'grupoId', payload->>'participanteId'
@@ -78,7 +78,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     private String tipoEnElEvento(UUID obligacionId) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT payload->>'tipo' FROM aportes.evento_dominio
                          WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?
@@ -109,7 +110,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
 
     private JsonNode cargaDe(UUID obligacionId) throws IOException {
         return new ObjectMapper()
-                .readTree(dsl.fetchOne(
+                .readTree(dslFixtura
+                        .fetchOne(
                                 """
                                 SELECT payload::text FROM aportes.evento_dominio
                                  WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?
@@ -211,7 +213,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         pacto.path("ejemplo").path("grupoNombre").asText(),
                         pacto.path("ejemplo").path("periodoNumero").asInt())));
 
-        String payload = dsl.fetchOne(
+        String payload = dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
                         pacto.path("tipo").asText(),
                         recargoId)
@@ -253,7 +256,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         pacto.path("ejemplo").path("grupoNombre").asText(),
                         pacto.path("ejemplo").path("periodoNumero").asInt())));
 
-        String payload = dsl.fetchOne(
+        String payload = dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
                         pacto.path("tipo").asText(),
                         obligacion.id())

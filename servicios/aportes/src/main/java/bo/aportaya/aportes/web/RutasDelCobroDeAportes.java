@@ -94,7 +94,9 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
         respuesta.setEstadoObligacion(SalidaCobro.EstadoObligacionEnum.fromValue(salida.estadoObligacion()));
         respuesta.setPendiente(MapeoDeAportes.dinero(salida.pendiente()));
         respuesta.setEsNuevo(salida.esNuevo());
-        // 201 cuando el cobro se acredito ahora; 200 cuando el reintento devolvio el que ya existia.
+        respuesta.setEstadoPago(SalidaCobro.EstadoPagoEnum.fromValue(salida.estadoPago()));
+        // 201 cuando el pago se registro ahora (con saldo, EN_PROCESO hasta el debito); 200 cuando el reintento
+        // devolvio el que ya existia.
         return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(respuesta);
     }
