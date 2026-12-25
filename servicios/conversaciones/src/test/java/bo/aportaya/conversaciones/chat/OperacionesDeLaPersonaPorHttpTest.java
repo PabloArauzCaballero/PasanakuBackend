@@ -66,7 +66,8 @@ class OperacionesDeLaPersonaPorHttpTest {
                 Map.of("nucleo-financiero", url, "grupos", url, "publicidad", url),
                 Duration.ofMillis(300),
                 ClientesDelChat.circuito(4, 50, Duration.ofSeconds(30)),
-                () -> token);
+                () -> token,
+                new OperacionesDeLaPersonaPorHttp.Paginas(100, 50));
     }
 
     @Test

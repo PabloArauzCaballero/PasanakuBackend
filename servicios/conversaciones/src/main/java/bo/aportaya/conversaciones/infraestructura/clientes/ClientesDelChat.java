@@ -37,6 +37,8 @@ public class ClientesDelChat {
             @Value("${aportaya.servicios.grupos}") String grupos,
             @Value("${aportaya.servicios.publicidad}") String publicidad,
             @Value("${aportaya.conversaciones.timeout-referencia}") Duration tiempoMaximo,
+            @Value("${aportaya.conversaciones.referencia.movimientos}") int movimientos,
+            @Value("${aportaya.conversaciones.referencia.compras}") int compras,
             @Value("${aportaya.conversaciones.circuito-publicidad.ventana}") int ventana,
             @Value("${aportaya.conversaciones.circuito-publicidad.umbral-de-fallos}") int umbral,
             @Value("${aportaya.conversaciones.circuito-publicidad.espera-abierto}") Duration esperaAbierto) {
@@ -45,7 +47,8 @@ public class ClientesDelChat {
                 Map.of("nucleo-financiero", nucleo, "grupos", grupos, "publicidad", publicidad),
                 tiempoMaximo,
                 circuito(ventana, umbral, esperaAbierto),
-                new TokenDeLaPeticion());
+                new TokenDeLaPeticion(),
+                new OperacionesDeLaPersonaPorHttp.Paginas(movimientos, compras));
     }
 
     /** El mismo circuito que usan las pruebas del adaptador. */

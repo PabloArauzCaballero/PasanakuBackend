@@ -27,9 +27,9 @@ import org.springframework.web.client.RestClientResponseException;
  * responde solo lo de ella, asi que encontrar la operacion ahi es la prueba.
  *
  * <ul>
- *   <li>MOVIMIENTO: su billetera en BOB o USD y los ultimos 100 movimientos (nucleo-financiero, CU-13).
+ *   <li>MOVIMIENTO: su billetera en BOB o USD y sus ultimos movimientos (nucleo-financiero, CU-13).
  *   <li>GRUPO: si integra el grupo (grupos, {@code consultarSiCompartenGrupo} consigo misma).
- *   <li>COMPRA: sus ultimas 50 compras (publicidad, CU-141).
+ *   <li>COMPRA: sus ultimas compras (publicidad, CU-141).
  * </ul>
  *
  * <p><b>Degradacion declarada (regla 98.2.4):</b> timeout explicito por lectura y para el total, circuito por destino y sin reintento. Lo que falle,
@@ -46,6 +46,10 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
     private final Map<String, CircuitBreaker> circuitos;
     private final Supplier<Optional<String>> token;
     private final Duration topeTotal;
+    private final Paginas paginas;
+
+    /** Hasta donde se busca hacia atras; lo mas viejo queda sin confirmar, no como ajeno. */
+    public record Paginas(int movimientos, int compras) {}
 
     /** @param urls la direccion de {@code nucleo-financiero}, {@code grupos} y {@code publicidad} */
     public OperacionesDeLaPersonaPorHttp(
@@ -53,7 +57,8 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
             Map<String, String> urls,
             Duration tiempoMaximo,
             CircuitBreakerConfig configuracion,
-            Supplier<Optional<String>> token) {
+            Supplier<Optional<String>> token,
+            Paginas paginas) {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(CONEXION);
         fabrica.setReadTimeout(tiempoMaximo);
@@ -68,6 +73,7 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
                         d -> d, d -> CircuitBreaker.of("soporte-a-" + d, configuracion)));
         this.token = token;
         this.topeTotal = tiempoMaximo.multipliedBy(2);
+        this.paginas = paginas;
     }
 
     /** Con un tope para TODAS las lecturas juntas: varias lentas seguidas no se suman en la espera de la persona. */
@@ -106,7 +112,7 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
                         .map(Pertenencia::comparten)
                         .orElse(false);
             case "COMPRA" ->
-                pedir(quien, "publicidad", Compras.class, "/publicidad/compras/mias?limite=50")
+                pedir(quien, "publicidad", Compras.class, "/publicidad/compras/mias?limite={n}", paginas.compras())
                         .map(c -> c.items().stream().anyMatch(x -> id.equals(x.compraId())))
                         .orElse(false);
             default -> false;
@@ -119,8 +125,9 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
                         quien,
                         "nucleo-financiero",
                         Movimientos.class,
-                        "/billetera/{c}/movimientos?limite=100",
-                        c.cuentaId()))
+                        "/billetera/{c}/movimientos?limite={n}",
+                        c.cuentaId(),
+                        paginas.movimientos()))
                 .map(m -> m.movimientos().stream().anyMatch(x -> id.equals(x.id())))
                 .orElse(false);
     }
