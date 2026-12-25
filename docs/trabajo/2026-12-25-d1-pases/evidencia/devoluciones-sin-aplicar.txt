@@ -1,0 +1,12 @@
+Esquema de test (e0e600dbc), datos sinteticos. Espero: BOB 1/50, USD 1/10, comision 1/7, en total 3, y mal 2, 1 y 1.
+ n |                              que                              | moneda | cuantas | importe 
+---+---------------------------------------------------------------+--------+---------+---------
+ 1 | espera: devolucion del fondo (mueve billeteras)               | BOB    |       1 |   50.00
+ 1 | espera: devolucion del fondo (mueve billeteras)               | USD    |       1 |   10.00
+ 2 | espera: comision devuelta (solo el mayor)                     | BOB    |       1 |    7.00
+ 3 | esperan en total                                              | -      |       3 |        
+ 4 | mal: partes del fondo no acreditadas una vez y por su importe | -      |       2 |        
+ 5 | mal: fondos donde el mayor no da lo devuelto                  | -      |       1 |        
+ 6 | mal: comisiones donde el mayor no da lo devuelto              | -      |       1 |        
+(7 rows)
+

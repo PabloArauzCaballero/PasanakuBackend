@@ -427,13 +427,22 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
-- `asientos=false`: **ponerla en `true` en Coolify. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
+- `asientos=false`: **ponerla en `true` en Coolify, después de correr la consulta de devoluciones de acá abajo. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
   - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho. Avisar antes a Contabilidad.
   - **No cerrar ningún mes** hasta que terminen de entrar y Contabilidad los haya mirado.
   - Las entregas y las coberturas mueven también la billetera del grupo: los saldos de los grupos pueden cambiar.
   - Solo entra lo que Kafka todavía guarda (7 días, si nadie cambió ese plazo). Lo más viejo no se asienta solo: queda contado en «entregas sin asiento». Los servicios guardan
     esos hechos sin borrarlos, así que se van a poder volver a publicar con una herramienta que escribe T1. **No cambiar esos registros a mano en la base.**
   - **Si `asientos=false` y el conteo de entregas sin asiento no da `0`, no empezar** y avisar a la orquestadora: hace falta esa herramienta, ya ensayada. Si da `0`, no hace falta para TEST.
+- **Devoluciones del fondo y comisiones devueltas**, siempre antes de encender. La del fondo mueve la billetera de cada persona; la comisión devuelta escribe solo en el mayor:
+
+  ```bash
+  devoluciones() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/devoluciones-sin-aplicar.sql | sql -X; }
+  ( umask 077; devoluciones | tee respaldos/devoluciones-antes.txt )
+  ```
+
+  - Si «esperan en total» no da `0`, **no encender**: Tesorería mira antes cuántas son y por cuánto en cada moneda.
+  - Si alguna fila que empieza con «mal» no da `0`, **parar** y avisar a la orquestadora: ya hay algo que no cuadra.
 - `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** No alcanza con borrarla: sin cargar vale `false`. Con el código nuevo y `false`, el servicio de dinero
   no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
   pase; si después del pase quedan, avisar a E15:
@@ -1128,6 +1137,15 @@ apagados
 ```
 
 Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da por cerrado**. Repetirla también al terminar el paso 8, con todo prendido de nuevo.
+
+**Devoluciones, una sola vez y cuadradas.** Con la función del paso 3:
+
+```bash
+devoluciones | tee respaldos/devoluciones-despues.txt
+awk -F'|' '$1+0>=3 {n++; if ($4+0!=0) m++} END {print (n==4 && !m) ? "SEGUIR" : "PARAR"}' respaldos/devoluciones-despues.txt
+```
+
+Tiene que decir `SEGUIR`: nada espera, cada persona recibió su parte una vez y por su importe, y el mayor da lo mismo. Tarda unos segundos; si sigue en `PARAR` a los cinco minutos, avisar a Tesorería y no cerrar el pase.
 
 **Cada entrega con su asiento.** Repetirla después de la entrega de prueba, y al día siguiente:
 
