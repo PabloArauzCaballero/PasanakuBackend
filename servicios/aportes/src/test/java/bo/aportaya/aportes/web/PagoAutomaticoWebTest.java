@@ -68,12 +68,12 @@ class PagoAutomaticoWebTest {
     private ConsultarRecaudoDiario recaudosDiarios;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada pagoConSaldo;
 
     @Test
     @DisplayName("200: la titular enciende el pago automatico y la respuesta dice lo que quedo guardado")
     void titularEnciende() throws Exception {
-        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any())).thenReturn(Optional.of(true));
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any(), any())).thenReturn(Optional.of(true));
 
         mvc.perform(put(RUTA, PARTICIPANTE)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -82,7 +82,7 @@ class PagoAutomaticoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.participanteId").value(PARTICIPANTE.toString()))
                 .andExpect(jsonPath("$.activo").value(true));
-        verify(preferencia).fijar(eq(PARTICIPANTE), eq(true), any());
+        verify(preferencia).fijar(eq(PARTICIPANTE), eq(true), any(), any());
     }
 
     @Test
@@ -98,7 +98,7 @@ class PagoAutomaticoWebTest {
     @Test
     @DisplayName("404 sin cuerpo: otro usuario no puede encender ni consultar la participacion ajena (BOLA)")
     void participacionAjena() throws Exception {
-        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any())).thenReturn(Optional.empty());
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any(), any())).thenReturn(Optional.empty());
         when(preferencia.ver(eq(PARTICIPANTE), any())).thenReturn(Optional.empty());
 
         mvc.perform(put(RUTA, PARTICIPANTE)

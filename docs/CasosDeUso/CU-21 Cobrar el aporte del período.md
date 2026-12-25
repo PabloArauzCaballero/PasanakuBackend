@@ -123,6 +123,8 @@ export const ErroresCU21 = {
   CALENDARIO_NO_DISPONIBLE: 'AP-CU21-09',
   LO_FIJA_EL_SERVIDOR: 'AP-CU21-10',
   OPERACION_RETIRADA: 'AP-CU21-11',
+  CONFIRMACION_REQUERIDA: 'AP-CU21-13',
+  CONFIRMACION_INVALIDA: 'AP-CU21-14',
 } as const
 ```
 
@@ -139,6 +141,8 @@ export const ErroresCU21 = {
 | `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
 | `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
+| `CONFIRMACION_REQUERIDA` | Pagar la cuota con saldo, o encender el pago automático, sin el segundo factor. No se cobra nada |
+| `CONFIRMACION_INVALIDA` | La confirmación venció, es de otra persona, de otro acto o de otra cuota, o cambió el pendiente. También la que es anterior al último cambio del pago automático |
 
 ## Descomposición atómica
 
@@ -441,6 +445,11 @@ Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro,
 Dada una cuota vencida
 Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
+
+Dada una cuota de Bs 100
+Cuando la persona confirma el pago con su segundo factor
+Entonces se cobra una vez
+Y repetir la misma clave, sin confirmacion o con una nueva, devuelve el mismo pago
 
 ```
 

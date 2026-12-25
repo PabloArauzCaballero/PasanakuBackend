@@ -88,7 +88,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Pagar el pendiente de una cuota con el saldo de la billetera",
-    "explicacionNegocio": "F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.",
+    "explicacionNegocio": "F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo trae solo la confirmacion de la persona (3.0.0): un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `pagarCuotaConSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -131,7 +131,22 @@
     ],
     "dtoEntrada": {
       "nombre": "EntradaPagoConSaldo",
-      "campos": []
+      "campos": [
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La billetera que nombra la confirmacion. Solo sirve para comprobarla"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up (`proposito: PAGO_CUOTA`)"
+        }
+      ]
     },
     "dtoSalida": {
       "nombre": "SalidaCobro",
@@ -173,7 +188,10 @@
         }
       ]
     },
-    "payloadEjemplo": {},
+    "payloadEjemplo": {
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
     "payloadRespuesta": {
       "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -1725,7 +1743,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Encender o apagar el pago automatico de la cuota con el saldo de la billetera",
-    "explicacionNegocio": "Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
+    "explicacionNegocio": "Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Encenderlo pide segundo factor (3.0.0): sin el, AP-CU21-13; si no vale, o es anterior al ultimo cambio de la preferencia, AP-CU21-14.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `fijarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -1775,6 +1793,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La billetera que nombra la confirmacion. Solo sirve para comprobarla"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up (`proposito: PAGO_AUTOMATICO`)"
         }
       ]
     },
@@ -1798,7 +1830,9 @@
       ]
     },
     "payloadEjemplo": {
-      "activo": true
+      "activo": true,
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -34805,7 +34839,7 @@
           "tipo": "LigaduraDeRetiro",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
+          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante) y COMPRA_EN_MERCADO (la oferta). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
         }
       ]
     },
@@ -53158,6 +53192,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app."
+        },
+        {
+          "nombre": "confirmacionDeMercado",
+          "tipo": "ConfirmacionDeMercado",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo confirmacionDeMercado de la operación"
         }
       ]
     },
@@ -53209,6 +53250,9 @@
       "confirmacionDeCompra": {
         "publicacionId": {},
         "claveDeCompra": {},
+        "evidenciaMfa": {}
+      },
+      "confirmacionDeMercado": {
         "evidenciaMfa": {}
       }
     },

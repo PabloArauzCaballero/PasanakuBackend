@@ -64,10 +64,22 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.3.0
+  version: 3.0.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.0.0 (2026-12-25) · PAGAR LA CUOTA CON SALDO PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
+    98.1.3), por eso major: `pagarCuotaConSaldo` sin confirmacion se rechaza (AP-CU21-13) y no cobra nada. COMO SE CONFIRMA: desafio
+    de identidad 2.8.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
+    `instrumentoDestinoId` = la obligacion, `monto` = su pendiente, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago.
+    Vencida, de otra persona, otro acto, otra obligacion, otro importe u otra clave: AP-CU21-14; si cambio el pendiente, hay que
+    volver a leer la cuota y confirmar de nuevo. Repetir un pago hecho con la misma clave devuelve el original sin pedirla. El
+    pago automatico no la pide en cada cuota: ENCENDERLO (`fijarMiPagoAutomatico`) la pide una vez, con `proposito`
+    PAGO_AUTOMATICO; apagarlo no. CONVIVENCIA: solo en perfiles de prueba,
+    `CUOTA_EXIGIR_SEGUNDO_FACTOR=false` admite que falte mientras se actualiza la app; en produccion ese valor impide arrancar.
+    ORDEN DE DESPLIEGUE: base, identidad 2.8.0, aportes, app. Consumidor: app movil.
+
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -125,7 +137,7 @@ paths:
       description: >-
         F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion
         leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija
-        el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo`
+        el servidor. El cuerpo trae solo la confirmacion de la persona (3.0.0): un `monto`, `canal` o `recargo`
         se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -152,6 +164,7 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
+        # AP-CU21-13 falta la confirmacion · AP-CU21-14 la confirmacion no vale para este pago
 
   /pagos/{pagoId}/reembolsos:
     post:
@@ -503,7 +516,8 @@ paths:
         Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
-        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Encenderlo pide segundo factor (3.0.0): sin
+        el, AP-CU21-13; si no vale, o es anterior al ultimo cambio de la preferencia, AP-CU21-14.
       parameters:
         - name: participanteId
           in: path
@@ -1256,9 +1270,15 @@ components:
     EntradaPagoAutomatico:
       type: object
       additionalProperties: false
+      description: >-
+        3.0.0 · Encender lleva la confirmacion de la persona: desafio de identidad con `proposito` PAGO_AUTOMATICO y `ligadura`:
+        `cuentaBilleteraId`, `instrumentoDestinoId` = el participante, `monto` = "0.00" y `moneda` = BOB (no cobra nada ahora:
+        autoriza los cobros que vengan) y `claveIdempotencia` = "encender". Apagar no la pide, ni encender lo ya encendido.
       required: [activo]
       properties:
         activo: { type: boolean }
+        cuentaBilleteraId: { type: string, format: uuid, description: La billetera que nombra la confirmacion. Solo sirve para comprobarla }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: PAGO_AUTOMATICO`)' }
     PaginaDeObligaciones:
       type: object
       additionalProperties: false
@@ -1319,8 +1339,13 @@ components:
     EntradaPagoConSaldo:
       type: object
       additionalProperties: false
-      description: 'Sin campos a proposito (F1.L1.M11): todo lo del cobro lo fija el servidor.'
-      properties: {}
+      description: >-
+        La confirmacion de la persona (3.0.0), los dos campos juntos. Sin ninguno —`{}`, lo que manda la app anterior— es «sin
+        confirmar» (AP-CU21-13); con uno solo, una confirmacion que no vale (AP-CU21-14). Nada del cobro: el importe, el canal y la
+        referencia los fija el servidor (F1.L1.M11).
+      properties:
+        cuentaBilleteraId: { type: string, format: uuid, description: La billetera que nombra la confirmacion. Solo sirve para comprobarla }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: PAGO_CUOTA`)' }
     SalidaCobro:
       type: object
       additionalProperties: false
