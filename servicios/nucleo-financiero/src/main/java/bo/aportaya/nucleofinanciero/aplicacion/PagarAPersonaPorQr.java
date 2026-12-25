@@ -79,7 +79,7 @@ public class PagarAPersonaPorQr {
             var qr = qrs.ver(dsl, id).orElseThrow(QrInterno::noValido);
             var usado = pagoPrevio(dsl, qr, entrada, ctx);
             if (usado.isEmpty() && qr.esDinamico()) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 6), "La clave de idempotencia ya identifica otro pago.");
+                throw claveDeOtroPago();
             }
             // El estatico no guarda quien lo pago: la transferencia, que ya existe, se compara y se devuelve.
             return usado.isPresent()
@@ -113,6 +113,11 @@ public class PagarAPersonaPorQr {
             }
             boolean esReintento = libro.porClaveIdempotencia(dsl, ctx.usuarioId(), P2P, entrada.claveIdempotencia())
                     .isPresent();
+            if (esReintento && qr.esDinamico()) {
+                // La clave ya es de otra transaccion (una transferencia, u otro QR): este cobro no se da por pagado con
+                // ella.
+                throw claveDeOtroPago();
+            }
             if (!esReintento) {
                 autorizacion.gastar(dsl, permiso, QrInterno.confirmado(qr, importe, entrada), ctx);
             }
@@ -134,6 +139,10 @@ public class PagarAPersonaPorQr {
             }
             return comprobante;
         });
+    }
+
+    private static ErrorDeNegocio claveDeOtroPago() {
+        return new ErrorDeNegocio(CodigoError.de(12, 6), "La clave de idempotencia ya identifica otro pago.");
     }
 
     private ComprobanteQr transferir(DSLContext dsl, Qr qr, Dinero importe, EntradaPagoQr entrada, ContextoSesion ctx) {

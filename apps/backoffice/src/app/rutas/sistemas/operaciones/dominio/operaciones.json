@@ -57489,7 +57489,7 @@
       {
         "codigo": "AP-CU12-14",
         "http": null,
-        "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio: no se paga (2.2.0)",
+        "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

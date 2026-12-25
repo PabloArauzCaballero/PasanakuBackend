@@ -13,6 +13,8 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.locks.LockSupport;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -52,6 +54,8 @@ import org.springframework.web.client.RestClientResponseException;
 public class CotizadorPorHttp implements CotizadorDeComision {
 
     private static final String SIN_CONCEPTO = "AP-CU30-01";
+    private static final String EN_PROCESO = "AP-CU00-02";
+    private static final Duration ESPERA_POR_LA_IGUAL = Duration.ofSeconds(2);
 
     private final RestClient rest;
     private final String codigoTarifario;
@@ -85,7 +89,7 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     public Optional<Dinero> costoDe(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
         var moneda = montoBase.moneda();
-        return Optional.of(pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
+        return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
                 .map(r -> Dinero.de(new BigDecimal(r.montoTotal().monto()), moneda))
                 .orElseGet(() -> Dinero.cero(moneda)));
     }
@@ -101,12 +105,40 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     public Optional<Cotizacion> cotizar(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
         try {
-            return Optional.of(pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
+            return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
                     .map(r -> aCotizacion(r, montoBase))
                     .orElseGet(() -> gratuita(montoBase)));
         } catch (RuntimeException noSePudoSaber) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Dos envios simultaneos de la MISMA operacion cotizan con la misma clave, y {@code tarifas} contesta 409 AP-CU00-02
+     * («en proceso») al segundo. No es una falla ni un rechazo: se espera un poco y se vuelve a preguntar, y entonces
+     * responde lo mismo que al primero. Con tope: pasado el tiempo maximo, el 409 se propaga y quien pregunta rechaza.
+     */
+    private Optional<Respuesta> pedirEsperandoLaIgual(
+            String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
+        long limite = System.nanoTime() + ESPERA_POR_LA_IGUAL.toNanos();
+        while (true) {
+            try {
+                return pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia);
+            } catch (RestClientResponseException respondio) {
+                if (!esEnProceso(respondio) || System.nanoTime() >= limite) {
+                    throw respondio;
+                }
+                // Con azar: si todos vuelven a la vez, vuelven a chocar.
+                LockSupport.parkNanos(
+                        Duration.ofMillis(ThreadLocalRandom.current().nextLong(20, 120))
+                                .toNanos());
+            }
+        }
+    }
+
+    private static boolean esEnProceso(RestClientResponseException respondio) {
+        return respondio.getStatusCode().value() == 409
+                && respondio.getResponseBodyAsString().contains(EN_PROCESO);
     }
 
     /**
@@ -187,7 +219,10 @@ public class CotizadorPorHttp implements CotizadorDeComision {
                     .headers(ClienteDeServicio::propagarElToken)
                     .retrieve()
                     .body(Aceptacion.class);
-            return salida != null && salida.aceptada();
+            // El contrato: 200 es «aceptada, o ya estaba aceptada», y `aceptada=false` es lo segundo. Dos envios
+            // simultaneos
+            // del mismo retiro aceptan el mismo precio: el que llega despues no es un rechazo.
+            return salida != null;
         } catch (RuntimeException sinAceptar) {
             // Vencida, inexistente o sin respuesta: la persona no acepto un precio vigente.
             return false;
