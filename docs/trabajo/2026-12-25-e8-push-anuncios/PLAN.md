@@ -70,6 +70,14 @@
 | H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | TODO |
 | H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | TODO |
 
+### H2.S3 — Pedidos de E5 (#983)
+**CA:** la respuesta de soporte avisa y ningún oyente pierde mensajes en silencio. **DoD:** pruebas de `notificaciones` y `scripts/listar_topicos.py`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | Push «te respondieron» de soporte | texto neutro, sin el mensaje, con la ruta al ticket; un evento repetido avisa una vez | `integrationTest --tests '*Soporte*'` | TODO |
+| H2.S3.M2 | Cola muerta de los dos oyentes que faltan | los dos figuran en el listado de tópicos | `python3 scripts/listar_topicos.py` | TODO |
+
 ### H2.S2 — Backoffice
 **CA:** lo usa alguien que no es de sistemas. **DoD:** specs, a11y y capturas miradas. **Estado:** TODO
 

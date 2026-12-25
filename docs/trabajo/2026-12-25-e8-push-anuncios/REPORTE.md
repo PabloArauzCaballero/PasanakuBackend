@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 32 — 34,4 %.**
+> **AVANCE: 11 / 34 — 32,4 %.**
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -30,7 +30,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2, H3, H4 (20 microtareas sin empezar) | TODO | nada externo; siguen en esta rama y en PR separados |
+| H2, H3, H4 (22 microtareas sin empezar) | TODO | nada externo; siguen en esta rama y en PR separados |
 
 ## Evidencia
 - `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.

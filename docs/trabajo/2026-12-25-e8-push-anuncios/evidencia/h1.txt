@@ -43,3 +43,5 @@ $ playwright test e2e/visual-campanas-por-permiso.e2e.ts
 3 passed   (administrar, aprobar, sin permiso; 3 anchos x 2 temas; consola sin errores en los dos primeros)
 Capturas miradas: el menú aparece según el permiso y «Socios» no se ofrece a quien administra. En tablet, la columna
 «Presupuesto» queda cortada por el desplazamiento horizontal de la tabla compartida (ya existía).
+$ flutter test test/unidad test/navegacion   (después de generar los .g.dart del contenedor)
+00:36 +493: All tests passed!
