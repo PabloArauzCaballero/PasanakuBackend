@@ -34,11 +34,15 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
         var pasado = pedirRetiro(destino, "500.11");
         assertThat(pasado.estado()).as(pasado.crudo()).isEqualTo(422);
         assertThat(pasado.codigo()).isEqualTo("AP-CU40-02");
-        assertThat(pasado.json().path("detalle").toString()).contains("\"disponible\":\"500.10\"", "\"moneda\":\"BOB\"");
+        assertThat(pasado.json().path("detalle").toString())
+                .contains("\"disponible\":\"500.10\"", "\"moneda\":\"BOB\"");
 
         var justo = pedirRetiro(destino, "500.10");
         assertThat(justo.estado()).as(justo.crudo()).isEqualTo(201);
-        assertThat(pedirRetiro(destino, "20.00").json().at("/detalle/disponible").asText())
+        assertThat(pedirRetiro(destino, "20.00")
+                        .json()
+                        .at("/detalle/disponible")
+                        .asText())
                 .isEqualTo("0.00");
     }
 
@@ -68,8 +72,9 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
         assertThat(pasado.json().at("/detalle/disponible").asText()).isEqualTo("437.29");
         assertThat(pasado.json().path("mensaje").asText()).doesNotContain("437");
         assertThat(salida.getAll()).contains("AP-CU40-02").doesNotContain("437.29", "438.31");
-        assertThat(contar(
-                        "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.limite_rechazo' AND payload::text LIKE '%437%'"))
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.limite_rechazo' AND payload::text LIKE '%437%'"))
                 .isZero();
     }
 }

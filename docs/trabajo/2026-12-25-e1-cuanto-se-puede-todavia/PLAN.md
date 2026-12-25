@@ -21,14 +21,14 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Se sabe cuánto
-**CA:** Dado un tope con 1.000,00 disponibles, cuando se piden 1.000,01, entonces el rechazo trae `1000.00` y `BOB`. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un tope con 1.000,00 disponibles, cuando se piden 1.000,01, entonces el rechazo trae `1000.00` y `BOB`. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — El dato
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El menor disponible | Con varias ventanas, el menor; agotado o pasado, 0.00; por cantidad o sin tope, no va | `*EvaluacionDeTope*` | TODO |
-| H1.S1.M2 | Llega a quien pide | El 422 de un retiro lo trae por HTTP, y pedir ese importe entra | `*CU40CuantoQueda*` | TODO |
-| H1.S1.M5 | Lo que pidió F1 | Decimal exacto con su moneda; nunca el límite de quien recibe; ni en la bitácora ni en el evento | `*CU40CuantoQueda*` | TODO |
-| H1.S1.M3 | Retiro repetido con otra evidencia (R2) | Hecho o rechazado, la misma clave devuelve el mismo retiro y no gasta la evidencia nueva | `*CU11OtraEvidencia*` | TODO |
-| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M1 | El menor disponible | Con varias ventanas, el menor; agotado o pasado, 0.00; por cantidad o sin tope, no va | `*EvaluacionDeTope*` | HECHO |
+| H1.S1.M2 | Llega a quien pide | El 422 de un retiro lo trae por HTTP, y pedir ese importe entra | `*CU40CuantoQueda*` | HECHO |
+| H1.S1.M5 | Lo que pidió F1 | Decimal exacto con su moneda; nunca el límite de quien recibe; ni en la bitácora ni en el evento | `*CU40CuantoQueda*` | HECHO |
+| H1.S1.M3 | Retiro repetido con otra evidencia (R2) | Hecho o rechazado, la misma clave devuelve el mismo retiro y no gasta la evidencia nueva | `*CU11OtraEvidencia*` | HECHO |
+| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | HECHO |

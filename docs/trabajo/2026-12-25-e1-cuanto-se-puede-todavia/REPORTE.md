@@ -1,18 +1,18 @@
-> **AVANCE: 0 / 5 — 0,0 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — El rechazo por límite dice cuánto se puede todavía
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h47`, sobre la corrida 5 (#1169)
-- Peldaño de evidencia alcanzado: `WRITTEN`
+- Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED` en el servidor, por HTTP y con PostgreSQL real. Sin la app ni TEST.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | El menor disponible entre las ventanas; agotado o pasado, 0.00; por cantidad o sin tope, no va | `*EvaluacionDeTope*` | SIN CORRER |
-| H1.S1.M2 | El 422 de un retiro lo trae como dato, y pedir justo eso entra | `*CU40CuantoQueda*` | SIN CORRER |
-| H1.S1.M5 | Decimal exacto en cadena con su moneda; es el límite de quien paga, nunca el de quien recibe; ni en la bitácora ni en el evento | `*CU40CuantoQueda*` | SIN CORRER |
-| H1.S1.M3 | Repetir un retiro con la misma clave y otro código devuelve el mismo, hecho o rechazado, y no gasta el nuevo | `*CU11OtraEvidencia*` | SIN CORRER |
-| H1.S1.M4 | Regresión de `nucleo-financiero` y barrido | cinco corredores, `testBarrido` | SIN CORRER |
+| H1.S1.M1 | El menor disponible entre las ventanas; agotado o pasado, 0.00; por cantidad o sin tope, no va | `*EvaluacionDeTope*` | PASS |
+| H1.S1.M2 | El 422 de un retiro lo trae como dato, y pedir justo eso entra | `*CU40CuantoQueda*` | PASS |
+| H1.S1.M5 | Decimal exacto en cadena con su moneda; es el límite de quien paga, nunca el de quien recibe; ni en la bitácora ni en el evento | `*CU40CuantoQueda*` | PASS |
+| H1.S1.M3 | Repetir un retiro con la misma clave y otro código devuelve el mismo, hecho o rechazado, y no gasta el nuevo | `*CU11OtraEvidencia*` | PASS |
+| H1.S1.M4 | Regresión de `nucleo-financiero` y barrido | cinco corredores, `testBarrido` | PASS |
 
 ## A medias
 ninguna
@@ -39,6 +39,7 @@ ninguna de este plan. Fuera de él: la app (E2).
 
 ## No cubierto
 - Con la app, y en TEST.
+- `lint` y `test:front` de los dos paquetes de Flutter: no hay `dart` en este contenedor. Los corre el CI.
 
 ## Desvíos del plan
 - El plan era solo sumar el dato. Al mirar dónde terminaba el texto apareció que el importe iba a la bitácora y al evento, y se sacó de ahí.
