@@ -41,7 +41,7 @@ const EXPORTABLES = [
   { clave: 'pagado', titulo: 'Pagado', valor: (f: FacturaDeProveedor) => textoDeImporte(f.montoPagado) },
   { clave: 'saldoPendiente', titulo: 'Saldo pendiente', valor: (f: FacturaDeProveedor) => textoDeImporte(f.saldoPendiente) },
   { clave: 'estado', titulo: 'Estado', valor: (f: FacturaDeProveedor) => t.estadosFactura[f.estado] },
-  { clave: 'libro', titulo: 'Libro', valor: (f: FacturaDeProveedor) => (facturaSinAsentar(f) ? 'Sin asentar' : '') },
+  { clave: 'libro', titulo: 'Libro', valor: (f: FacturaDeProveedor) => facturaSinAsentar(f) ?? '' },
 ]
 
 /**
@@ -68,7 +68,7 @@ const EXPORTABLES = [
           }
           @case ('monto') { <ap-monto [monto]="f.monto.monto" [moneda]="f.monto.moneda" etiqueta="Monto de la factura" /> }
           @case ('saldoPendiente') { <ap-monto [monto]="f.saldoPendiente.monto" [moneda]="f.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
-          @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado>@if (sinAsentar(f)) { <small class="nota">Sin asentar</small> } }
+          @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado>@if (sinAsentar(f); as texto) { <small class="nota">{{ texto }}</small> } }
           @default { <span class="texto">{{ f[columna.clave] }}@if (columna.clave === 'terceroRazonSocial' && f.sinAsignar && f.estado !== 'ANULADA') { <small class="nota">Gasto sin asignar</small> }</span> }
         }
       </ng-template>

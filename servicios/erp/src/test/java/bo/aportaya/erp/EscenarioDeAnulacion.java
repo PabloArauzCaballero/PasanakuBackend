@@ -68,6 +68,19 @@ abstract class EscenarioDeAnulacion extends EscenarioDeFactura {
                 .isEqualTo("AP-CU210-%02d".formatted(numero)));
     }
 
+    /** Lo que hace el ERP cuando el libro le avisa el asiento de un documento. */
+    protected void enlazar(String origenTipo, UUID origenId, String hecho) {
+        dslFixtura.execute(
+                """
+                INSERT INTO erp.enlace_asiento_documento (origen_tipo, origen_id, hecho, asiento_contable_id, enlazado_en)
+                VALUES (?, ?, ?, ?, now())
+                """,
+                origenTipo,
+                origenId,
+                hecho,
+                fixtura.asientoBorrador(idDelPeriodo(3), cargador.usuarioId()));
+    }
+
     protected int anulados(UUID origen) {
         return contar(
                 "SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.hecho_contable_anulado' AND agregado_id = ?",

@@ -145,7 +145,8 @@ public class CU210AnularDocumento {
                 Optional.ofNullable(p.numeroComprobante()),
                 p.fecha(),
                 p.estado(),
-                Optional.ofNullable(p.asientoContableId()));
+                Optional.ofNullable(p.asientoContableId()),
+                p.anulacionSinAsentar());
     }
 
     private OffsetDateTime ahora() {
@@ -206,5 +207,6 @@ public class CU210AnularDocumento {
             Optional<String> numeroComprobante,
             OffsetDateTime fecha,
             String estado,
-            Optional<UUID> asientoContableId) {}
+            Optional<UUID> asientoContableId,
+            boolean anulacionSinAsentar) {}
 }

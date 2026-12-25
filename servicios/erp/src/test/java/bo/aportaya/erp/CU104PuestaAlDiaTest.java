@@ -7,13 +7,10 @@ import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.aplicacion.PonerAlDiaElLibro;
-import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Falta;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Pendiente;
 import bo.aportaya.erp.trabajos.ControlDiarioDelLibro;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.dominio.Reloj;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -37,40 +34,12 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
              WHERE tipo = 'erp.hecho_contable' AND agregado_id = ?
             """;
 
-    private final PonerAlDiaElLibro puesta =
-            new EnTransaccion(new Datos(dsl), new HechosPorInformarRepositorio(), new Outbox("erp"));
+    private final PonerAlDiaElLibro puesta = new PuestaAlDiaDeEnsayo();
     private final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private UUID facturaId;
     private UUID pagoId;
     private UUID cuentaId;
     private UUID cobroId;
-
-    /** En el servicio la transaccion la abre Spring; aca, la prueba, y con el rol del servicio. */
-    private static final class EnTransaccion extends PonerAlDiaElLibro {
-        EnTransaccion(Datos datos, HechosPorInformarRepositorio hechos, Outbox outbox) {
-            super(datos, hechos, outbox);
-        }
-
-        @Override
-        public List<Pendiente> sinInformar(Optional<Pendiente> despuesDe, int limite, ContextoSesion ctx) {
-            return transaccion.execute(t -> super.sinInformar(despuesDe, limite, ctx));
-        }
-
-        @Override
-        public boolean informar(Pendiente pendiente, ContextoSesion ctx) {
-            return Boolean.TRUE.equals(transaccion.execute(t -> super.informar(pendiente, ctx)));
-        }
-
-        @Override
-        public int reenviar(int dias, ContextoSesion ctx) {
-            return transaccion.execute(t -> super.reenviar(dias, ctx));
-        }
-
-        @Override
-        public Control controlar(ContextoSesion ctx) {
-            return transaccion.execute(t -> super.controlar(ctx));
-        }
-    }
 
     /** Los cuatro documentos como quedaron antes de que el ERP informara: existen y el libro no sabe de ellos. */
     @BeforeEach
@@ -104,7 +73,7 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
     }
 
     private ControlDiarioDelLibro control() {
-        return new ControlDiarioDelLibro(puesta, metricas, 6);
+        return new ControlDiarioDelLibro(puesta, metricas, 6, Reloj.delSistema());
     }
 
     private int informados(UUID documento) {
@@ -269,13 +238,7 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
     }
 
     private void enlazar(UUID cobro) {
-        dslFixtura.execute(
-                """
-                INSERT INTO erp.enlace_asiento_documento (origen_tipo, origen_id, hecho, asiento_contable_id, enlazado_en)
-                VALUES ('COBRO_ERP', ?, 'COBRO_REGISTRADO', ?, now())
-                """,
-                cobro,
-                fixtura.asientoBorrador(idDelPeriodo(3), cargador.usuarioId()));
+        enlazar("COBRO_ERP", cobro, "COBRO_REGISTRADO");
     }
 
     private Pendiente encontrar(UUID documento) {

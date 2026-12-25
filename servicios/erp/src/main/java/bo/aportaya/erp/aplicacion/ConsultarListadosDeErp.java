@@ -179,7 +179,8 @@ public class ConsultarListadosDeErp {
                         f.sinAutor(),
                         f.anulacionPendiente(),
                         Optional.ofNullable(f.asientoContableId()),
-                        f.sinAsignar()))
+                        f.sinAsignar(),
+                        f.anulacionSinAsentar()))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }
@@ -208,7 +209,8 @@ public class ConsultarListadosDeErp {
                         c.anulacionPendiente(),
                         c.abiertaPorLaSesion(),
                         c.sinAutor(),
-                        c.sinAsentar()))
+                        c.sinAsentar(),
+                        c.anulacionSinAsentar()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }

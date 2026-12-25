@@ -18,7 +18,8 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 /**
- * El borde con Kafka de {@link EnlazarAsiento}. El libro avisa por este tema los asientos de TODOS los servicios: los que no
+ * El borde con Kafka de {@link EnlazarAsiento}. El libro avisa por estos temas los asientos y los contra-asientos de TODOS los
+ * servicios: los que no
  * son de un documento del ERP se dejan pasar. Uno del ERP mal formado se RECHAZA (cola muerta): saltearlo dejaria un
  * documento «sin asiento» que si lo tiene.
  */
@@ -30,6 +31,9 @@ public class ConsumidorDeAsientosRegistradosKafka {
     /** El proceso del sistema que escribe los enlaces. */
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000e14");
 
+    static final String REVERSOS = "aportaya.nucleo_financiero.asiento_reversado";
+    private static final UUID SIN_ORIGEN = new UUID(0, 0);
+
     private final EnlazarAsiento enlazar;
 
     public ConsumidorDeAsientosRegistradosKafka(EnlazarAsiento enlazar) {
@@ -37,7 +41,7 @@ public class ConsumidorDeAsientosRegistradosKafka {
     }
 
     @KafkaListener(
-            topics = "aportaya.nucleo_financiero.asiento_registrado",
+            topics = {"aportaya.nucleo_financiero.asiento_registrado", ConsumidorDeAsientosRegistradosKafka.REVERSOS},
             groupId = "${spring.application.name}-asientos-registrados")
     public void alRegistrar(ConsumerRecord<String, String> registro) {
         AsientoRegistrado aviso = leer(registro);
@@ -55,10 +59,17 @@ public class ConsumidorDeAsientosRegistradosKafka {
             if (cuerpo == null) {
                 throw new IllegalArgumentException("El evento no trae cuerpo");
             }
-            String origenTipo = texto(cuerpo, "origenTipo");
+            boolean reverso = REVERSOS.equals(registro.topic());
+            // Un reverso de antes no dice su origen: no se puede enlazar. Si era del ERP, el control diario lo cuenta y
+            // lo pide.
+            String origenTipo = reverso ? cuerpo.path("origenTipo").asText("") : texto(cuerpo, "origenTipo");
             // El libro no manda el hecho: sale del origen, que en el ERP tiene uno solo. Vacio en los de otro servicio.
-            String hecho =
-                    HechoContable.Tipo.deOrigen(origenTipo).map(Enum::name).orElse("");
+            String hecho = HechoContable.Tipo.deOrigen(origenTipo)
+                    .map(tipo -> reverso ? HechoContable.ANULACION : tipo.name())
+                    .orElse("");
+            if (hecho.isEmpty()) {
+                return ajeno(registro, origenTipo);
+            }
             return new AsientoRegistrado(
                     UUID.fromString(cabecera(registro, "event_id")),
                     UUID.fromString(clave(registro)),
@@ -68,6 +79,16 @@ public class ConsumidorDeAsientosRegistradosKafka {
         } catch (JsonProcessingException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer", ilegible);
         }
+    }
+
+    /** De otro servicio: alcanza con su origen, que {@link EnlazarAsiento} descarta. */
+    private static AsientoRegistrado ajeno(ConsumerRecord<String, String> registro, String origenTipo) {
+        return new AsientoRegistrado(
+                UUID.fromString(cabecera(registro, "event_id")),
+                UUID.fromString(clave(registro)),
+                origenTipo,
+                SIN_ORIGEN,
+                "");
     }
 
     /** La clave del mensaje es el agregado del evento: el id del asiento. */

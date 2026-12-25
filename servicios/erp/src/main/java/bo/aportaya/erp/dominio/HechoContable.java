@@ -37,6 +37,9 @@ public record HechoContable(
 
     public static final String TOTAL = "TOTAL";
 
+    /** Como se guarda el enlace de un documento con su contra-asiento: la anulacion tambien se espera y se cuenta. */
+    public static final String ANULACION = "ANULACION";
+
     /** Los hechos de una compra y de una cobranza. El origen es el de {@code asiento_contable.origen_tipo}. */
     public enum Tipo {
         FACTURA_APROBADA("FACTURA_PROVEEDOR"),

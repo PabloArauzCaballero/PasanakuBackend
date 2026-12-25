@@ -4,7 +4,7 @@ import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aCentavos } from './cu101-presupuestos'
-import { cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
+import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
 
 /**
  * CU-103 · Registrar y pagar una factura de proveedor.
@@ -50,6 +50,8 @@ export type FacturaDeProveedor = {
   anulacionPendiente?: boolean
   /** Cierto si su gasto no se sumó a ningún presupuesto (R-CTB-51). */
   sinAsignar?: boolean
+  /** Se anuló y el libro todavía no hizo su contra-asiento. */
+  anulacionSinAsentar?: boolean
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
   pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
@@ -111,9 +113,10 @@ export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null 
   return null
 }
 
-/** Aprobada y sin su asiento en el libro. La que espera aprobación todavía no tiene por qué tenerlo. */
-export function facturaSinAsentar(factura: FacturaDeProveedor): boolean {
-  return !factura.asientoContableId && factura.estado !== 'REGISTRADA' && factura.estado !== 'ANULADA'
+/** Lo que el libro todavía no asentó, o `null`. La que espera aprobación no tiene por qué tener asiento. */
+export function facturaSinAsentar(factura: FacturaDeProveedor): string | null {
+  if (factura.anulacionSinAsentar) return ANULACION_SIN_ASENTAR
+  return !factura.asientoContableId && factura.estado !== 'REGISTRADA' && factura.estado !== 'ANULADA' ? 'Sin asentar' : null
 }
 
 /** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */

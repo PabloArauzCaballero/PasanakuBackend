@@ -104,10 +104,10 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
 
   it('límite · dice cuántos movimientos no asentó el libro, y nada si están todos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, {
-      cuerpo: { items: [cuenta({ sinAsentar: 1 }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAsentar: 3 }), cuenta({ cuentaPorCobrarId: 'cxc-3', sinAsentar: 0 })] },
+      cuerpo: { items: [cuenta({ sinAsentar: 1 }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAsentar: 3 }), cuenta({ cuentaPorCobrarId: 'cxc-3', sinAsentar: 0 }), cuenta({ cuentaPorCobrarId: 'cxc-4', estado: 'ANULADA', sinAsentar: 0, anulacionSinAsentar: true })] },
     })
     const notas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).querySelector('.sin-asentar')?.textContent?.trim() ?? '')
-    expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', ''])
+    expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', '', 'Anulación sin asentar'])
   })
 
   it('límite · con un cobro registrado dice a quién acudir si está mal; sin cobros, no', async () => {

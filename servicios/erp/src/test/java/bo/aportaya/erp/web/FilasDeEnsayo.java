@@ -31,6 +31,7 @@ final class FilasDeEnsayo {
                 true,
                 false,
                 Optional.empty(),
+                true,
                 true);
     }
 
@@ -49,7 +50,8 @@ final class FilasDeEnsayo {
                 false,
                 true,
                 false,
-                2);
+                2,
+                true);
     }
 
     private static Dinero bob(String monto) {

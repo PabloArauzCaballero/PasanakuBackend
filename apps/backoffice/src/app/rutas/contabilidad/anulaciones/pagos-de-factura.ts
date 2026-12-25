@@ -6,6 +6,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { formatearMonto } from '@aportaya/ui/monto/formatear'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { pagosDeFactura, type PagoDeFactura } from '../dominio/cu210-anulaciones'
+import { ANULACION_SIN_ASENTAR } from '../dominio/contrato-erp'
 import { textosContabilidad } from '../textos'
 import { AnularDocumento } from './anular-documento'
 
@@ -27,6 +28,7 @@ import { AnularDocumento } from './anular-documento'
               <p><ap-fecha [iso]="p.fechaPago" /></p>
               <p>{{ t.formas[p.formaPago] ?? p.formaPago }} · {{ p.numeroComprobante ?? 'sin número' }}</p>
               @if (!p.asientoContableId && p.estado !== 'ANULADO') { <p>Sin asentar</p> }
+              @if (p.anulacionSinAsentar) { <p>{{ ANULACION_SIN_ASENTAR }}</p> }
               @if (p.estado === 'VIGENTE') {
                 <ap-anular-documento tipo="PAGO" [documentoId]="p.pagoId" [nombre]="'Pago de ' + importe(p)" (pedida)="alPedir()" />
               }
@@ -45,6 +47,7 @@ import { AnularDocumento } from './anular-documento'
 })
 export class PagosDeFactura {
   protected readonly t = textosContabilidad.anulaciones
+  protected readonly ANULACION_SIN_ASENTAR = ANULACION_SIN_ASENTAR
   readonly facturaId = input.required<string>()
   readonly numeroFactura = input.required<string>()
   readonly cerrada = output<void>()

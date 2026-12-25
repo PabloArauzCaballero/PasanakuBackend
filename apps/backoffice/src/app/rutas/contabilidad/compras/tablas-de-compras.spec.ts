@@ -127,10 +127,12 @@ describe('TablaDeFacturas · CU-103 por cursor', () => {
       factura({ estado: 'APROBADA', asientoContableId: null }),
       factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-0010', estado: 'APROBADA', asientoContableId: 'a-1' }),
       factura({ facturaProveedorId: 'f-3', numeroFactura: 'F-0011', estado: 'REGISTRADA', asientoContableId: null }),
+      factura({ facturaProveedorId: 'f-4', numeroFactura: 'F-0012', estado: 'ANULADA', asientoContableId: 'a-2', anulacionSinAsentar: true }),
+      factura({ facturaProveedorId: 'f-5', numeroFactura: 'F-0013', estado: 'ANULADA', asientoContableId: 'a-3' }),
     ]
     const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items } })
     const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
-    expect(filas.map((x) => x.includes('Sin asentar'))).toEqual([true, false, false])
+    expect(filas.map((x) => /Anulación sin asentar|Sin asentar/.exec(x)?.[0] ?? '')).toEqual(['Sin asentar', '', '', 'Anulación sin asentar', ''])
   })
 
   it('aceptado · con CONTABILIDAD_ERP_PAGAR y sin haberla aprobado, ofrece pagar como acción de fila con ícono', async () => {

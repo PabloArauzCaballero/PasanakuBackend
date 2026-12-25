@@ -32,7 +32,8 @@
             "anulacionPendiente": true,
             "abiertaPorLaSesion": true,
             "sinAutor": true,
-            "sinAsentar": 0
+            "sinAsentar": 0,
+            "anulacionSinAsentar": true
           }
         ],
         "proximoAntesDe": "2026-01-15",
@@ -75,7 +76,8 @@
             "anulacionPendiente": true,
             "abiertaPorLaSesion": true,
             "sinAutor": true,
-            "sinAsentar": 0
+            "sinAsentar": 0,
+            "anulacionSinAsentar": true
           }
         ],
         "proximoAntesDe": "2026-01-15",

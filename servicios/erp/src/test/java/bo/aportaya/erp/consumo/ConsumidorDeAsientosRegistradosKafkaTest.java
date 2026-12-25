@@ -63,6 +63,37 @@ class ConsumidorDeAsientosRegistradosKafkaTest {
                 .isEqualTo("BILLETERA");
     }
 
+    @Test
+    @DisplayName("Correcto: un contra-asiento del ERP es la anulacion de su documento")
+    void reverso() throws IOException {
+        var cuerpo = pacto("nucleo-financiero-erp-asiento-reversado.json").get("ejemplo");
+        var aviso = ConsumidorDeAsientosRegistradosKafka.leer(reversado(cuerpo.toString()));
+        assertThat(aviso.asientoId()).isEqualTo(ASIENTO);
+        assertThat(aviso.origenTipo()).isEqualTo("PAGO_PROVEEDOR");
+        assertThat(aviso.hecho()).isEqualTo("ANULACION");
+    }
+
+    @Test
+    @DisplayName("Limite: un contra-asiento de antes, sin origen, se deja pasar; uno del ERP sin su documento, no")
+    void reversoIncompleto() throws IOException {
+        var cuerpo = (ObjectNode)
+                pacto("nucleo-financiero-erp-asiento-reversado.json").get("ejemplo");
+        cuerpo.remove("origenId");
+        assertThatThrownBy(() -> ConsumidorDeAsientosRegistradosKafka.leer(reversado(cuerpo.toString())))
+                .hasMessageContaining("origenId");
+        cuerpo.remove("origenTipo");
+        assertThat(ConsumidorDeAsientosRegistradosKafka.leer(reversado(cuerpo.toString()))
+                        .hecho())
+                .isEmpty();
+    }
+
+    private static ConsumerRecord<String, String> reversado(String cuerpo) {
+        var r = new ConsumerRecord<String, String>(
+                "aportaya.nucleo_financiero.asiento_reversado", 0, 0L, ASIENTO.toString(), cuerpo);
+        r.headers().add("event_id", EVENTO.toString().getBytes(StandardCharsets.UTF_8));
+        return r;
+    }
+
     @ParameterizedTest(name = "sin {0} se rechaza")
     @DisplayName("Invalido: un asiento del ERP al que le falta un dato no se saltea")
     @ValueSource(strings = {"origenTipo", "origenId"})
