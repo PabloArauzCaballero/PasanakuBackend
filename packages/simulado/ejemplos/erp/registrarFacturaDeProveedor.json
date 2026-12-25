@@ -12,7 +12,7 @@
         "monto": "4.44",
         "montoPagado": "4.44",
         "saldoPendiente": "4.44",
-        "asientoContableId": "2213c3ce-acb2-42b2-8715-e1e84cec5e68"
+        "asientoContableId": "2213c3ce-acb2-42b2-8ea1-e17ccec5e680"
       }
     },
     "vacio": {
@@ -23,7 +23,7 @@
         "monto": "0.00",
         "montoPagado": "0.00",
         "saldoPendiente": "0.00",
-        "asientoContableId": "2213c3ce-acb2-42b2-8715-e1e84cec5e68"
+        "asientoContableId": "2213c3ce-acb2-42b2-8ea1-e17ccec5e680"
       }
     },
     "adverso": {
@@ -34,7 +34,7 @@
         "monto": "4.44",
         "montoPagado": "4.44",
         "saldoPendiente": "4.44",
-        "asientoContableId": "2213c3ce-acb2-42b2-8715-e1e84cec5e68"
+        "asientoContableId": "2213c3ce-acb2-42b2-8ea1-e17ccec5e680"
       }
     },
     "aceptado": {
@@ -45,7 +45,7 @@
         "monto": "4.44",
         "montoPagado": "4.44",
         "saldoPendiente": "4.44",
-        "asientoContableId": "2213c3ce-acb2-42b2-8715-e1e84cec5e68"
+        "asientoContableId": "2213c3ce-acb2-42b2-8ea1-e17ccec5e680"
       }
     },
     "intermitente": {

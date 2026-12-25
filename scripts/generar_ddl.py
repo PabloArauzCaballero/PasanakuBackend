@@ -98,6 +98,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
+    # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
+    ("factura_proveedor", "iva_declarado"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),

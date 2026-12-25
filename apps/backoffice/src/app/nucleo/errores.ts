@@ -92,6 +92,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU103-10': 'Por ahora las compras se cargan solo en bolivianos, con hasta dos decimales.',
   'AP-CU103-11': 'No consta quién cargó esta compra. Otra persona la tiene que reconfirmar en «Por reconfirmar».',
   'AP-CU103-12': 'El mes de esta factura ya cerró y no hay otro abierto donde asentarla. Pedile a Contabilidad que abra un período.',
+  'AP-CU103-13': 'El IVA tiene que ser menor que el total de la factura, con hasta dos decimales.',
   'AP-CU210-01': 'Ese documento no existe o ya estaba anulado.',
   'AP-CU210-02': 'Ese documento ya tiene una anulación pedida o confirmada.',
   'AP-CU210-03': 'Tiene pagos o cobros registrados. Anulalos primero: un pago, desde «Pagos» en su factura; un cobro, desde «Cobros» en su cuenta.',

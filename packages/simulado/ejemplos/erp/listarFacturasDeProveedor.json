@@ -36,6 +36,10 @@
             "anulacionPendiente": true,
             "pedidaPorLaSesion": true,
             "asientoContableId": "4c69819c-e817-4c08-847e-ad943480ada4",
+            "ivaDeclarado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
             "sinAsignar": true,
             "anulacionSinAsentar": true
           }
@@ -84,6 +88,10 @@
             "anulacionPendiente": true,
             "pedidaPorLaSesion": true,
             "asientoContableId": "4c69819c-e817-4c08-847e-ad943480ada4",
+            "ivaDeclarado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
             "sinAsignar": true,
             "anulacionSinAsentar": true
           }

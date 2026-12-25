@@ -19,7 +19,7 @@ export type AltaDeProveedor = { razonSocial: string; numeroDocumento: string; em
 /** `yaExistia`: ese documento ya era de `razonSocial`, y no se creó otro. */
 export type SalidaDeAlta = { terceroComercialId: string; razonSocial?: string; yaExistia?: boolean }
 export type NuevaOrden = { terceroComercialId: string; centroCostoId?: string; numero: string; descripcion: string; monto: string }
-export type NuevaFactura = { terceroComercialId: string; ordenCompraId: string; centroCostoId?: string; cuentaGastoId?: string; numeroFactura: string; fechaEmision: string; fechaVencimiento: string; monto: string }
+export type NuevaFactura = { terceroComercialId: string; ordenCompraId: string; centroCostoId?: string; cuentaGastoId?: string; ivaDeclarado?: string; numeroFactura: string; fechaEmision: string; fechaVencimiento: string; monto: string }
 
 /** «Imprenta Sur · documento …123»: distingue dos nombres iguales sin mostrar el documento. */
 export const nombreDeProveedor = (p: Pick<Proveedor, 'razonSocial' | 'documentoFinal'>): string => (p.documentoFinal ? `${p.razonSocial} · documento …${p.documentoFinal}` : p.razonSocial)
@@ -57,6 +57,7 @@ const CAMPO_DEL_CODIGO: Readonly<Record<string, string>> = {
   'AP-CU103-03': 'numero',
   'AP-CU103-04': 'monto',
   'AP-CU103-10': 'monto',
+  'AP-CU103-13': 'iva',
   'AP-CU103-12': 'emision',
 }
 

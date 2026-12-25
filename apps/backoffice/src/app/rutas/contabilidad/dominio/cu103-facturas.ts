@@ -52,6 +52,8 @@ export type FacturaDeProveedor = {
   sinAsignar?: boolean
   /** Se anuló y el libro todavía no hizo su contra-asiento. */
   anulacionSinAsentar?: boolean
+  /** El IVA que dice la factura, si se cargó. No se calcula. */
+  ivaDeclarado?: Importe | null
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
   pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */

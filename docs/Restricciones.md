@@ -4509,6 +4509,9 @@ ALTER TABLE partida_presupuestaria
 ALTER TABLE factura_proveedor
   ADD CONSTRAINT ck_factura_proveedor_pagado CHECK (
         monto_pagado >= 0 AND monto_pagado <= monto),
+  -- El IVA es el que dice el papel: no se compara con una tasa, solo que sea parte del total.
+  ADD CONSTRAINT ck_factura_proveedor_iva CHECK (
+        iva_declarado IS NULL OR (iva_declarado >= 0 AND iva_declarado < monto)),
   ADD CONSTRAINT ck_factura_proveedor_vencimiento CHECK (
         fecha_vencimiento >= fecha_emision),
   ADD CONSTRAINT ck_factura_proveedor_aprobacion CHECK (

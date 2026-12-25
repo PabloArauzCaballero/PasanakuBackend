@@ -27,6 +27,7 @@ import { crearFormulario } from './formulario'
         <ap-campo etiqueta="Fecha de emisión" tipo="date" [valor]="emision()" (valorChange)="emision.set($event); f.corregido('emision')" [error]="f.errores()['emision']" />
         <ap-campo etiqueta="Fecha de vencimiento" tipo="date" [(valor)]="vencimiento" [error]="f.errores()['vencimiento']" />
         <ap-campo-monto etiqueta="Monto de la factura" [valor]="monto()" (valorChange)="monto.set($event); f.corregido('monto')" [error]="f.errores()['monto']" />
+        <ap-campo-monto etiqueta="IVA que dice la factura (opcional)" [valor]="iva()" (valorChange)="iva.set($event); f.corregido('iva')" [error]="f.errores()['iva']" />
         <ap-elegir-gasto [conCuenta]="true" [centroDeLaOrden]="orden().centroCostoNombre" [(centro)]="centro" [(cuenta)]="cuenta" />
       </div>
     </ap-dialogo>
@@ -46,13 +47,16 @@ export class NuevaFactura {
   protected readonly emision = signal('')
   protected readonly vencimiento = signal('')
   protected readonly monto = signal('')
+  protected readonly iva = signal('')
   protected readonly centro = signal('')
   protected readonly cuenta = signal('')
   private readonly montoDelContrato = computed(() => aCadenaDelContrato(this.monto()))
-  protected readonly sucio = computed(() => [this.numero(), this.emision(), this.vencimiento(), this.monto(), this.centro(), this.cuenta()].some((v) => v.trim() !== ''))
+  protected readonly sucio = computed(() => [this.numero(), this.emision(), this.vencimiento(), this.monto(), this.iva(), this.centro(), this.cuenta()].some((v) => v.trim() !== ''))
+  private readonly ivaDelContrato = computed(() => aCadenaDelContrato(this.iva()))
   private readonly cargar = crearNuevaFactura()
   protected readonly f = crearFormulario(() => {
     const monto = this.montoDelContrato()
+    const iva = this.ivaDelContrato()
     const queda = this.orden().porFacturar?.monto
     return {
       ...vacios(
@@ -62,6 +66,7 @@ export class NuevaFactura {
       ...(this.numero().trim().length > 30 ? { numero: 'El número va en hasta 30 caracteres.' } : {}),
       ...(this.emision() && this.vencimiento() && this.vencimiento() < this.emision() ? { vencimiento: 'No puede vencer antes de la emisión.' } : {}),
       ...(!monto || /^[0.]+$/.test(monto) ? { monto: 'Escribí un monto mayor que cero, como 1.240,00.' } : queda && montoSupera(monto, queda) ? { monto: 'Supera lo que queda por facturar de la orden.' } : {}),
+      ...(this.iva().trim() && (!iva || (monto && !montoSupera(monto, iva))) ? { iva: 'Copialo de la factura: es menor que el total, como 161,20.' } : {}),
     }
   })
 
@@ -73,9 +78,10 @@ export class NuevaFactura {
     const { terceroComercialId, ordenCompraId } = this.orden()
     const centroCostoId = this.orden().centroCostoId || this.centro()
     const cuentaGastoId = this.cuenta()
+    const ivaDeclarado = this.ivaDelContrato()
     const numeroFactura = this.numero().trim()
     this.f.enviar(
-      () => this.cargar({ terceroComercialId, ordenCompraId, ...(centroCostoId ? { centroCostoId } : {}), ...(cuentaGastoId ? { cuentaGastoId } : {}), numeroFactura, fechaEmision: this.emision(), fechaVencimiento: this.vencimiento(), monto: this.montoDelContrato()! }),
+      () => this.cargar({ terceroComercialId, ordenCompraId, ...(centroCostoId ? { centroCostoId } : {}), ...(cuentaGastoId ? { cuentaGastoId } : {}), ...(ivaDeclarado ? { ivaDeclarado } : {}), numeroFactura, fechaEmision: this.emision(), fechaVencimiento: this.vencimiento(), monto: this.montoDelContrato()! }),
       () => this.cargada.emit(numeroFactura),
     )
   }

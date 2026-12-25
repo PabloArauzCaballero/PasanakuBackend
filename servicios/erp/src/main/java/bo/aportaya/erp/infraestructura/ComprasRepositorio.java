@@ -106,7 +106,8 @@ public class ComprasRepositorio {
             String moneda,
             UUID registradaPor,
             UUID correccionDe,
-            UUID cuentaGastoId) {
+            UUID cuentaGastoId,
+            BigDecimal ivaDeclarado) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -127,6 +128,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("registrada_por", UUID.class), registradaPor)
                 .set(DSL.field("correccion_de", UUID.class), correccionDe)
                 .set(DSL.field("cuenta_gasto_id", UUID.class), cuentaGastoId)
+                .set(DSL.field("iva_declarado", BigDecimal.class), ivaDeclarado)
                 .execute();
         return id;
     }

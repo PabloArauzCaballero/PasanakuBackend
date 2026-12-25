@@ -214,6 +214,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - asientoContableId: UUID
     - correccionDe: UUID
     - cuentaGastoId: UUID
+    - ivaDeclarado: Decimal
     --
     + aprobar(usuarioId)
     + registrarPago(monto): PagoAProveedor
@@ -615,6 +616,7 @@ entity "factura_proveedor" as facprov {
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   correccion_de : UUID <<NULL>>
   # cuenta_gasto_id : UUID <<FK, NULL, M3>>
+  iva_declarado : DECIMAL(14,2) <<NULL>>
 }
 
 entity "pago_a_proveedor" as pagprov {

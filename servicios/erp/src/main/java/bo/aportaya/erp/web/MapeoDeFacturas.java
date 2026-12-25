@@ -26,7 +26,8 @@ final class MapeoDeFacturas {
                 new BigDecimal(cuerpo.getMonto()),
                 cuerpo.getMoneda().getValue(),
                 cuerpo.getCuentaGastoId(),
-                Boolean.TRUE.equals(cuerpo.getAprobar()));
+                Boolean.TRUE.equals(cuerpo.getAprobar()),
+                cuerpo.getIvaDeclarado() == null ? null : new BigDecimal(cuerpo.getIvaDeclarado()));
     }
 
     static CU103FacturaDeProveedor.EntradaPago pago(

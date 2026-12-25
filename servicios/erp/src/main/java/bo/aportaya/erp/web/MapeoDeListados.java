@@ -84,6 +84,7 @@ final class MapeoDeListados {
                 .sinAutor(f.sinAutor())
                 .anulacionPendiente(f.anulacionPendiente())
                 .sinAsignar(f.sinAsignar())
+                .ivaDeclarado(f.ivaDeclarado().map(MapeoDeListados::dinero).orElse(null))
                 .anulacionSinAsentar(f.anulacionSinAsentar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }

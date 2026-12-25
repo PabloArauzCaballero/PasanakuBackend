@@ -71,6 +71,8 @@ ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS correccion_de UUID;
 COMMENT ON COLUMN erp.factura_proveedor.correccion_de IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS cuenta_gasto_id UUID;
 COMMENT ON COLUMN erp.factura_proveedor.cuenta_gasto_id IS 'FK, NULL, M3';
+ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS iva_declarado NUMERIC(14,2);
+COMMENT ON COLUMN erp.factura_proveedor.iva_declarado IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS registrada_por UUID;
 COMMENT ON COLUMN erp.factura_proveedor.registrada_por IS 'FK, NULL';
 ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;

@@ -38,6 +38,7 @@ const EXPORTABLES = [
   { clave: 'fechaEmision', titulo: 'Emitida' },
   { clave: 'fechaVencimiento', titulo: 'Vence' },
   { clave: 'monto', titulo: 'Monto', valor: (f: FacturaDeProveedor) => textoDeImporte(f.monto) },
+  { clave: 'iva', titulo: 'IVA declarado', valor: (f: FacturaDeProveedor) => (f.ivaDeclarado ? textoDeImporte(f.ivaDeclarado) : '') },
   { clave: 'pagado', titulo: 'Pagado', valor: (f: FacturaDeProveedor) => textoDeImporte(f.montoPagado) },
   { clave: 'saldoPendiente', titulo: 'Saldo pendiente', valor: (f: FacturaDeProveedor) => textoDeImporte(f.saldoPendiente) },
   { clave: 'estado', titulo: 'Estado', valor: (f: FacturaDeProveedor) => t.estadosFactura[f.estado] },
@@ -66,7 +67,7 @@ const EXPORTABLES = [
           @case ('fechaVencimiento') {
             <span class="vence"><time [attr.datetime]="f.fechaVencimiento">{{ dia(f.fechaVencimiento) }}</time>@if (esVencida(f)) { <ap-chip-estado tono="error" icono="reloj">Vencida</ap-chip-estado> }</span>
           }
-          @case ('monto') { <ap-monto [monto]="f.monto.monto" [moneda]="f.monto.moneda" etiqueta="Monto de la factura" /> }
+          @case ('monto') { <ap-monto [monto]="f.monto.monto" [moneda]="f.monto.moneda" etiqueta="Monto de la factura" />@if (f.ivaDeclarado; as iva) { <small class="nota">IVA <ap-monto [monto]="iva.monto" [moneda]="iva.moneda" etiqueta="IVA que dice la factura" /></small> } }
           @case ('saldoPendiente') { <ap-monto [monto]="f.saldoPendiente.monto" [moneda]="f.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
           @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado>@if (sinAsentar(f); as texto) { <small class="nota">{{ texto }}</small> } }
           @default { <span class="texto">{{ f[columna.clave] }}@if (columna.clave === 'terceroRazonSocial' && f.sinAsignar && f.estado !== 'ANULADA') { <small class="nota">Gasto sin asignar</small> }</span> }

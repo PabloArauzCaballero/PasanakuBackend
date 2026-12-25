@@ -381,6 +381,7 @@ ALTER TABLE erp.factura_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL
 ALTER TABLE erp.factura_proveedor ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN correccion_de DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN cuenta_gasto_id DROP NOT NULL;
+ALTER TABLE erp.factura_proveedor ALTER COLUMN iva_declarado DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN orden_compra_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN registrada_por DROP NOT NULL;
 ALTER TABLE erp.linea_plantilla_asiento ALTER COLUMN monto_referencial DROP NOT NULL;

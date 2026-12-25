@@ -3,6 +3,7 @@ package bo.aportaya.erp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Filtro;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
@@ -62,6 +63,53 @@ class CU103ListadoTest extends EscenarioDeFactura {
         assertThat(fila.pagado().toString()).isEqualTo("400.25");
         assertThat(fila.saldoPendiente().toString()).isEqualTo("599.75");
         assertThat(fila.aprobadaPorLaSesion()).isFalse();
+    }
+
+    private CU103FacturaDeProveedor.EntradaFactura conIva(String iva) {
+        var f = factura("100.00", enPeriodo(2));
+        return new CU103FacturaDeProveedor.EntradaFactura(
+                f.terceroId(),
+                f.ordenCompraId(),
+                f.centroCostoId(),
+                f.numeroFactura(),
+                f.emision(),
+                f.vencimiento(),
+                f.monto(),
+                f.moneda(),
+                f.cuentaGastoId(),
+                false,
+                iva == null ? null : new BigDecimal(iva));
+    }
+
+    @Test
+    @DisplayName("cuadre · el IVA se guarda como lo dice la factura, sin calcularlo; sin cargarlo, no se inventa")
+    void ivaDeclarado() {
+        for (String iva : java.util.Arrays.asList("11.50", "0.00", "99.99", null)) {
+            var id = transaccion
+                    .execute(t -> facturaCU.registrar(conIva(iva), cargador))
+                    .facturaId();
+            assertThat(listarComo(tesoreria, List.of()))
+                    .filteredOn(f -> f.facturaProveedorId().equals(id))
+                    .singleElement()
+                    .satisfies(f ->
+                            assertThat(f.ivaDeclarado().map(Object::toString)).isEqualTo(Optional.ofNullable(iva)));
+        }
+        for (String mala : List.of("100.00", "-0.01", "1.005")) {
+            assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.registrar(conIva(mala), cargador)))
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU103-13"));
+        }
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO erp.factura_proveedor
+                            (tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento, monto, moneda,
+                             monto_pagado, estado, registrada_por, iva_declarado)
+                        VALUES (?, ?, now(), now(), 10, 'BOB', 0, 'REGISTRADA', ?, 10)
+                        """,
+                        proveedor,
+                        "IVA-" + anio,
+                        cargador.usuarioId()))
+                .contains("ck_factura_proveedor_iva");
     }
 
     @Test

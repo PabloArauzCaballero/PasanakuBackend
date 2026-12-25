@@ -105,7 +105,7 @@ public class ListadosDeTercerosRepositorio {
                        COALESCE(s.id = q.pidio, false) AS pedida_por_la_sesion,
                        q.cargo IS NULL OR q.alta IS NULL OR (f.orden_compra_id IS NOT NULL AND q.pidio IS NULL) AS sin_autor,
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
-                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar,
+                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar, f.iva_declarado,
                        erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
@@ -155,7 +155,8 @@ public class ListadosDeTercerosRepositorio {
                         f.get("sin_autor", Boolean.class),
                         f.get("anulacion_pendiente", Boolean.class),
                         f.get("sin_asignar", Boolean.class),
-                        f.get("anulacion_sin_asentar", Boolean.class)));
+                        f.get("anulacion_sin_asentar", Boolean.class),
+                        f.get("iva_declarado", BigDecimal.class)));
     }
 
     /** Lo cobrado, el saldo y el estado se derivan de {@code cobro_cuenta_por_cobrar}, igual que en CU-104. */
@@ -262,7 +263,8 @@ public class ListadosDeTercerosRepositorio {
             boolean sinAutor,
             boolean anulacionPendiente,
             boolean sinAsignar,
-            boolean anulacionSinAsentar) {}
+            boolean anulacionSinAsentar,
+            BigDecimal ivaDeclarado) {}
 
     public record CuentaPorCobrar(
             UUID id,

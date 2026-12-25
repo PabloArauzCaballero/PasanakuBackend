@@ -76,6 +76,14 @@ public class CU103FacturaDeProveedor {
         ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
             throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
         });
+        if (entrada.ivaDeclarado() != null
+                && (entrada.ivaDeclarado().signum() < 0
+                        || entrada.ivaDeclarado().compareTo(entrada.monto()) >= 0
+                        || entrada.ivaDeclarado().stripTrailingZeros().scale() > 2)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 13),
+                    "El IVA que dice la factura va con dos decimales y es menor que su total.");
+        }
         if (entrada.vencimiento().isBefore(entrada.emision())) {
             throw new ErrorDeNegocio(CodigoError.de(103, 3), "Una factura no puede vencer antes de emitirse.");
         }
@@ -111,7 +119,8 @@ public class CU103FacturaDeProveedor {
                         ctx.usuarioId(),
                         compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
                                 .orElse(null),
-                        entrada.cuentaGastoId());
+                        entrada.cuentaGastoId(),
+                        entrada.ivaDeclarado());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
                 if (String.valueOf(e.getMessage()).contains("fk_factura_proveedor_cuenta_gasto_id")) {
@@ -247,7 +256,35 @@ public class CU103FacturaDeProveedor {
             BigDecimal monto,
             String moneda,
             UUID cuentaGastoId,
-            boolean aprobar) {}
+            boolean aprobar,
+            BigDecimal ivaDeclarado) {
+
+        /** Sin IVA declarado. */
+        public EntradaFactura(
+                UUID terceroId,
+                UUID ordenCompraId,
+                UUID centroCostoId,
+                String numeroFactura,
+                LocalDate emision,
+                LocalDate vencimiento,
+                BigDecimal monto,
+                String moneda,
+                UUID cuentaGastoId,
+                boolean aprobar) {
+            this(
+                    terceroId,
+                    ordenCompraId,
+                    centroCostoId,
+                    numeroFactura,
+                    emision,
+                    vencimiento,
+                    monto,
+                    moneda,
+                    cuentaGastoId,
+                    aprobar,
+                    null);
+        }
+    }
 
     /**
      * El pago. {@code claveIdempotencia} es la cabecera {@code Idempotency-Key} y no es

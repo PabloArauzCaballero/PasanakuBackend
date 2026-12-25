@@ -37,6 +37,8 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
    (`consultarOpcionesDeGasto`): los centros son del ERP y las cuentas las da el libro
    (`listarCuentasDeGasto`). Si la orden ya trae centro, vale ese. Sin cuenta elegida, el
    libro usa la cuenta general de gastos; si el libro no contesta, la factura se carga igual.
+   El IVA que dice la factura también es opcional: se guarda como viene (`iva_declarado`). El sistema
+   no lo calcula ni lo compara con una tasa.
 2. **Otra persona** la aprueba (`aprobarFacturaDeProveedor`): queda una fila en
    [[aprobacion_factura_proveedor]]. No puede ser quien la cargó, quien pidió su orden
    ni quien dio de alta al proveedor (`R-CTB-15`). El aprobador es el sujeto autenticado
@@ -121,6 +123,7 @@ export const ErroresCU103 = {
   IMPORTE_NO_ADMITIDO: 'AP-CU103-10',
   SIN_AUTOR_CONOCIDO: 'AP-CU103-11',
   SIN_PERIODO_DONDE_ASENTAR: 'AP-CU103-12',
+  IVA_NO_ADMITIDO: 'AP-CU103-13',
 } as const
 ```
 
@@ -138,6 +141,7 @@ export const ErroresCU103 = {
 | `IMPORTE_NO_ADMITIDO` | La factura no es en bolivianos, o su importe no es positivo con hasta dos decimales |
 | `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura, pidió su orden o dio de alta al proveedor |
 | `SIN_PERIODO_DONDE_ASENTAR` | El mes de la factura cerró y no hay otro abierto después |
+| `IVA_NO_ADMITIDO` | El IVA declarado no es menor que el total de la factura, o lleva más de dos decimales |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 

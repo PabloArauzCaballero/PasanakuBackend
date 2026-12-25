@@ -22883,6 +22883,12 @@
         "http": null,
         "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -25464,6 +25470,13 @@
           "descripcion": "Campo cuentaGastoId de la operación"
         },
         {
+          "nombre": "ivaDeclarado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d+\\.\\d{2}$",
+          "descripcion": "El IVA que dice la factura, en su moneda. Se guarda como viene, no se calcula. Menor que el monto (422 AP-CU103-13)."
+        },
+        {
           "nombre": "aprobar",
           "tipo": "boolean",
           "requerido": false,
@@ -25529,6 +25542,7 @@
       "monto": "150.00",
       "moneda": "BOB",
       "cuentaGastoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ivaDeclarado": "150.00",
       "aprobar": true
     },
     "payloadRespuesta": {
@@ -25622,6 +25636,12 @@
         "codigo": "AP-CU103-12",
         "http": null,
         "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -25845,6 +25865,12 @@
         "http": null,
         "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26007,6 +26033,12 @@
         "codigo": "AP-CU103-12",
         "http": null,
         "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26246,6 +26278,12 @@
         "codigo": "AP-CU103-12",
         "http": null,
         "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-13",
+        "http": null,
+        "condicion": "IVA_NO_ADMITIDO · el IVA declarado no es menor que el total o lleva mas de dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

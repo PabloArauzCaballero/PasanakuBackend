@@ -7413,7 +7413,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"aprobar\": true\n}",
+              "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"ivaDeclarado\": \"1.11\",\n  \"aprobar\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7510,7 +7510,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"terceroComercialId\": \"{{id}}\",\n  \"ordenCompraId\": \"{{id}}\",\n  \"centroCostoId\": \"{{id}}\",\n  \"numeroFactura\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"cuentaGastoId\": \"{{id}}\",\n  \"aprobar\": false\n}",
+              "raw": "{\n  \"terceroComercialId\": \"{{id}}\",\n  \"ordenCompraId\": \"{{id}}\",\n  \"centroCostoId\": \"{{id}}\",\n  \"numeroFactura\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"cuentaGastoId\": \"{{id}}\",\n  \"ivaDeclarado\": \"1.11\",\n  \"aprobar\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7573,7 +7573,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"aprobar\": true\n}",
+              "raw": "{\n  \"terceroComercialId\": \"{{terceroComercialId}}\",\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"ivaDeclarado\": \"1.11\",\n  \"aprobar\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7640,7 +7640,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"aprobar\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"ordenCompraId\": \"{{ordenCompraId}}\",\n  \"centroCostoId\": \"{{centroCostoId}}\",\n  \"numeroFactura\": \"numeroFactura-de-prueba\",\n  \"fechaEmision\": \"{{fecha_hoy}}\",\n  \"fechaVencimiento\": \"{{fecha_hoy}}\",\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"cuentaGastoId\": \"{{cuentaGastoId}}\",\n  \"ivaDeclarado\": \"1.11\",\n  \"aprobar\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

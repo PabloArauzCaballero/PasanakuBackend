@@ -71,7 +71,8 @@ public final class FilasDeErp {
             boolean anulacionPendiente,
             Optional<UUID> asientoContableId,
             boolean sinAsignar,
-            boolean anulacionSinAsentar) {}
+            boolean anulacionSinAsentar,
+            Optional<Dinero> ivaDeclarado) {}
 
     public record CuentaPorCobrar(
             UUID cuentaPorCobrarId,

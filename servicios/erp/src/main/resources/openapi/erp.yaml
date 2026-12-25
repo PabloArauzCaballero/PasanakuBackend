@@ -54,6 +54,7 @@
 #   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, y hasta dos decimales
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
+#   AP-CU103-13  IVA_NO_ADMITIDO              · el IVA declarado no es menor que el total o lleva mas de dos decimales
 #
 # CU-210 · Anular un documento de compra o de cobro (R-CTB-18)
 #   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
@@ -1467,6 +1468,7 @@ components:
           type: boolean
           description: Cierto si el sujeto del token pidio la orden de esta factura (no puede aprobarla, R-CTB-15).
         asientoContableId: { type: [string, 'null'], format: uuid }
+        ivaDeclarado: { $ref: '#/components/schemas/Dinero' }
         sinAsignar:
           type: boolean
           description: Cierto si su gasto no se sumo a ningun presupuesto (sin centro, sin cuenta o sin partida, R-CTB-51).
@@ -1694,6 +1696,10 @@ components:
         monto: { $ref: '#/components/schemas/Monto' }
         moneda: { type: string, enum: [BOB, USD] }
         cuentaGastoId: { type: string, format: uuid }
+        ivaDeclarado:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: El IVA que dice la factura, en su moneda. Se guarda como viene, no se calcula. Menor que el monto (422 AP-CU103-13).
         aprobar:
           type: boolean
           default: false

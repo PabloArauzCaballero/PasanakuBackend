@@ -180,7 +180,8 @@ public class ConsultarListadosDeErp {
                         f.anulacionPendiente(),
                         Optional.ofNullable(f.asientoContableId()),
                         f.sinAsignar(),
-                        f.anulacionSinAsentar()))
+                        f.anulacionSinAsentar(),
+                        Optional.ofNullable(f.ivaDeclarado()).map(iva -> dinero(iva, f.moneda()))))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }
