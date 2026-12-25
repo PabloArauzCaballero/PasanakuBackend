@@ -57,7 +57,10 @@ class Compra {
   bool get apartada => estado == MiCompraEstadoEnum.RETENIDA;
   bool get conReclamo => reclamo?.vivo ?? false;
 
-  /// Se cancela solo mientras la plata está apartada (CU-139; después, AP-CU139-06) y sin un
-  /// reclamo abierto: ahí decide soporte.
-  bool get cancelable => apartada && !conReclamo;
+  /// Soporte ya decidió y la plata todavía no se movió.
+  bool get aplicandoLaDecision => apartada && reclamo != null && !conReclamo;
+
+  /// Se cancela solo mientras la plata está apartada (CU-139; después, AP-CU139-06) y sin reclamo:
+  /// ahí decide soporte, y lo decidido ya no se cambia desde acá.
+  bool get cancelable => apartada && reclamo == null;
 }

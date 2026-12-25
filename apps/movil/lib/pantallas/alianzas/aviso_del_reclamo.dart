@@ -51,6 +51,11 @@ class AvisoDelReclamo extends StatelessWidget {
             '${r.respondido ? TextosDelReclamo.respondiste : ''}'
             '${TextosDelReclamo.enRevisionDetalle}',
       ),
+      _ when compra.aplicandoLaDecision => const Alerta(
+        key: ValueKey('reclamo-aplicando'),
+        titulo: TextosDelReclamo.aplicando,
+        detalle: TextosDelReclamo.aplicandoDetalle,
+      ),
       _ => switch (r.resultado) {
         ResultadoDelReclamo.delNegocio => const Alerta(
           titulo: TextosDelReclamo.delNegocio,

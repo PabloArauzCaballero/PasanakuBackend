@@ -13,6 +13,9 @@ abstract final class TextosDelReclamo {
   static const enRevisionDetalle =
       'Tu plata sigue apartada. Cuando lo resuelvan, lo vas a ver acá.';
   static const respondiste = 'Ya nos contaste qué pasó. ';
+  static const aplicando = 'Soporte ya lo resolvió';
+  static const aplicandoDetalle =
+      'Estamos moviendo la plata. Deslizá hacia abajo para ver cómo quedó.';
   static const delNegocio =
       'Soporte revisó el reclamo y resolvió que la compra se entregó.';
   static const delCliente =

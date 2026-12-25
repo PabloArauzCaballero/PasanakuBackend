@@ -151,6 +151,44 @@ void main() {
     });
   }
 
+  for (final resultado in ['A_FAVOR_DEL_NEGOCIO', 'A_FAVOR_DEL_CLIENTE']) {
+    testWidgets('límite: $resultado con la plata todavía apartada', (t) async {
+      compra = con(reclamo(estado: 'RESUELTO', resultado: resultado));
+      await montar(t);
+      expect(llave('reclamo-aplicando'), findsOneWidget);
+      expect(llave('compra-cancelar'), findsNothing);
+      expect(find.textContaining('vuelve sola'), findsNothing);
+    });
+  }
+
+  for (final (codigo, texto) in [
+    ('AP-CU176-04', 'Ya nos contaste'),
+    ('AP-CU176-05', 'El plazo para contarnos ya pasó'),
+    ('AP-CU176-06', 'ya se resolvió'),
+  ]) {
+    testWidgets('inválido: 422 $codigo lo dice y vuelve a mirar la compra', (
+      t,
+    ) async {
+      var miradas = 0;
+      responderSegun(dio, '/publicidad/compras/mias', (_) {
+        miradas++;
+        return (
+          200,
+          {
+            'items': [compra],
+            'proximoCursor': null,
+          },
+        );
+      });
+      responderSegun(dio, ruta, metodo: 'POST', (_) => (422, rechazo(codigo)));
+      await montar(t);
+      final antes = miradas;
+      await escribirYEnviar(t, 'No me la dieron');
+      expect(find.textContaining(texto), findsOneWidget);
+      expect(miradas, greaterThan(antes));
+    });
+  }
+
   testWidgets('inválido: sin motivo no se manda y lo dice en el campo', (
     t,
   ) async {
