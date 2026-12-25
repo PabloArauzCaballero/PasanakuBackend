@@ -70,7 +70,7 @@ class LecturaDeMovimientosTest {
         return cuerpos;
     }
 
-    private static void sePuedenEscribir(Movimiento m) throws IOException {
+    static void sePuedenEscribir(Movimiento m) throws IOException {
         var plantillas = plantillas();
         for (var aviso : m.avisos()) {
             assertThat(AvisoEnPantallaBloqueada.de(aviso.tipo()))

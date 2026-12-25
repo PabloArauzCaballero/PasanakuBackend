@@ -8,12 +8,16 @@
     "resultado": {},
     "sancionId": {
       "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
     }
   },
   "required": [
     "estadoDeLaSancion",
     "resultado",
-    "sancionId"
+    "sancionId",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

@@ -1,0 +1,34 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-53: se resolvio la instancia superior de un reclamo. Productor: CU53ElevarReclamo.",
+ "topico": "aportaya.cumplimiento.instancia_resuelta",
+ "tipo": "cumplimiento.instancia_resuelta",
+ "agregado": "instancia_reclamo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona",
+  "codigo": "el del reclamo",
+  "montoResarcido": "decimal exacto en texto, 0 si no hubo",
+  "transaccionResarcimiento": "uuid o vacio"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "codigo"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000401",
+  "codigo": "REC-2026-0001",
+  "montoResarcido": "0",
+  "transaccionResarcimiento": ""
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

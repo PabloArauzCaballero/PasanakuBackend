@@ -175,15 +175,8 @@ public class CU52AtenderReclamo {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "cumplimiento.reclamo_prorrogado",
-                            "reclamo_cliente",
-                            entrada.reclamoId(),
-                            Map.of(
-                                    "prorrogaHasta", entrada.prorrogaHasta().toString(),
-                                    "comunicadaAlCliente",
-                                            entrada.comunicadaAlCliente().toString()),
-                            UUID.fromString(ctx.traza().id())));
+                    HechosDelReclamo.prorrogado(
+                            reclamo, entrada.prorrogaHasta(), entrada.comunicadaAlCliente(), traza(ctx)));
             return null;
         });
     }
@@ -239,18 +232,15 @@ public class CU52AtenderReclamo {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "cumplimiento.reclamo_respondido",
-                            "reclamo_cliente",
-                            entrada.reclamoId(),
-                            Map.of(
-                                    "resultado", entrada.resultado(),
-                                    "fueraDePlazo", Boolean.toString(fueraDePlazo),
-                                    "conDevolucion", Boolean.toString(entrada.devolucionId() != null)),
-                            UUID.fromString(ctx.traza().id())));
+                    HechosDelReclamo.respondido(
+                            reclamo, entrada.resultado(), fueraDePlazo, entrada.devolucionId() != null, traza(ctx)));
 
             return new SalidaReclamo(entrada.reclamoId(), null, limite, diasHabilesDeRespuesta, "CERRADO");
         });
+    }
+
+    private static UUID traza(ContextoSesion ctx) {
+        return UUID.fromString(ctx.traza().id());
     }
 
     /** @param moneda OPCIONAL (EJEC-7b): ISO-4217 de {@code montoReclamado}; sin monto no se guarda, y no se supone BOB. */

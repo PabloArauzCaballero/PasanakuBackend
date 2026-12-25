@@ -1,0 +1,35 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-52: se amplio el plazo de respuesta. Productor: CU52AtenderReclamo.",
+ "topico": "aportaya.cumplimiento.reclamo_prorrogado",
+ "tipo": "cumplimiento.reclamo_prorrogado",
+ "agregado": "reclamo_cliente",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona",
+  "codigo": "el que la persona ve",
+  "prorrogaHasta": "ISO-8601 con zona",
+  "comunicadaAlCliente": "ISO-8601 con zona"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "codigo",
+  "prorrogaHasta"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000401",
+  "codigo": "REC-2026-0001",
+  "prorrogaHasta": "2027-01-08T23:59:59-04:00",
+  "comunicadaAlCliente": "2026-12-25T10:00-04:00"
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

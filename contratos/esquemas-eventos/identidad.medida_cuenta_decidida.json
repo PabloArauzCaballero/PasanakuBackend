@@ -4,11 +4,13 @@
   "description": "Carga de aportaya.identidad.medida_cuenta_decidida. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java",
   "type": "object",
   "properties": {
+    "resultado": {},
     "usuarioId": {
       "type": "string"
     }
   },
   "required": [
+    "resultado",
     "usuarioId"
   ],
   "additionalProperties": false

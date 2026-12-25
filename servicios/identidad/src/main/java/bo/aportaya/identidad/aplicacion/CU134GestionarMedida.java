@@ -203,7 +203,7 @@ public class CU134GestionarMedida {
             } else {
                 medidas.transicion(dsl, e, "DECIDIDA", ctx.usuarioId(), "Decision: confirmada", ahora);
             }
-            efectos.emitir(dsl, "identidad.medida_cuenta_decidida", e.id(), e.usuarioId(), ctx);
+            efectos.emitirDecision(dsl, e, resultado, ctx);
             return efectos.vista(dsl, expedienteId);
         });
     }

@@ -193,6 +193,18 @@ final class EfectosDeMedida {
                         UUID.fromString(ctx.traza().id())));
     }
 
+    /** Con el resultado: a quien se le desestimo no se le puede avisar que hubo una medida. */
+    void emitirDecision(DSLContext dsl, Expediente e, String resultado, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "identidad.medida_cuenta_decidida",
+                        "expediente_medida_cuenta",
+                        e.id(),
+                        Map.of("usuarioId", e.usuarioId().toString(), "resultado", resultado),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
     void exigirSegundoFactor(ContextoSesion ctx, String evidenciaMfa, ActoDeGobierno acto, UUID expedienteId) {
         // B-04: el consumo escribe en identidad.evidencia_step_up_consumida (RLS forzada). Con el rol real del servicio
         // y sin el contexto de la sesion fijado ANTES, la politica rechaza el INSERT (42501). Mismo defecto que #556;

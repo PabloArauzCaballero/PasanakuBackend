@@ -1,0 +1,27 @@
+{
+ "productor": "identidad",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-134: se libero la entrega retenida. Productor: EfectosDeMedida.",
+ "topico": "aportaya.identidad.medida_cuenta_entrega_liberada",
+ "tipo": "identidad.medida_cuenta_entrega_liberada",
+ "agregado": "expediente_medida_cuenta",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona"
+ },
+ "consumidorExige": [
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000401"
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

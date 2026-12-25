@@ -117,7 +117,7 @@ public class AvisosDelExpediente {
             if (limite != null) {
                 variables.put("fecha_limite", VariablesDelAviso.fechaYHora(limite));
             }
-            canales.despachar(dsl, hecho, new Aviso(n.aviso(), n.usuarioId(), variables), false, ctx);
+            canales.despachar(dsl, hecho, new Aviso(textoPara(n, acceso), n.usuarioId(), variables), false, ctx);
             if (!notificaciones.hayBandejaDelHecho(dsl, n.usuarioId(), hecho)) {
                 throw new IllegalStateException("El aviso del expediente " + n.expedienteId() + " no quedo guardado");
             }
@@ -128,6 +128,13 @@ public class AvisosDelExpediente {
             outbox.emitir(dsl, constancia(n, guardadoEn, limite, ctx));
             return Resultado.AVISADO;
         });
+    }
+
+    /** Con la cuenta frenada el rechazo de la apelacion todavia no rige: decirle «quedo firme» seria falso. Al volver sale el definitivo. */
+    private static String textoPara(Novedad n, AccesoDeLaCuenta acceso) {
+        return "APELACION_RECHAZADA".equals(n.aviso()) && acceso != AccesoDeLaCuenta.COMPLETO
+                ? "APELACION_RECHAZADA_EN_PAUSA"
+                : n.aviso();
     }
 
     /**

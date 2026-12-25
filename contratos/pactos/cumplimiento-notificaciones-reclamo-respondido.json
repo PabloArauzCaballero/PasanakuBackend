@@ -1,0 +1,37 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-52: se respondio un reclamo. Productor: CU52AtenderReclamo.",
+ "topico": "aportaya.cumplimiento.reclamo_respondido",
+ "tipo": "cumplimiento.reclamo_respondido",
+ "agregado": "reclamo_cliente",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona",
+  "codigo": "el que la persona ve",
+  "resultado": "FAVORABLE | PARCIAL | DESFAVORABLE | DESISTIDO",
+  "fueraDePlazo": "booleano como cadena",
+  "conDevolucion": "booleano como cadena"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "codigo",
+  "resultado"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000401",
+  "codigo": "REC-2026-0001",
+  "resultado": "PARCIAL",
+  "fueraDePlazo": "false",
+  "conDevolucion": "false"
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

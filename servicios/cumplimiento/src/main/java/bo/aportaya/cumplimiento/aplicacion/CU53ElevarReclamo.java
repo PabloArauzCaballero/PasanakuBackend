@@ -130,22 +130,14 @@ public class CU53ElevarReclamo {
                     dsl, entrada.instanciaId(), entrada.resolucion(), entrada.montoResarcido(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(53, 2), "Esa instancia ya fue resuelta o desistida.");
             }
+            var reclamo = reclamos.deLaInstancia(dsl, entrada.instanciaId()).orElseThrow();
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "cumplimiento.instancia_resuelta",
-                            "instancia_reclamo",
+                    HechosDelReclamo.instanciaResuelta(
+                            reclamo,
                             entrada.instanciaId(),
-                            Map.of(
-                                    "montoResarcido",
-                                            entrada.montoResarcido() == null
-                                                    ? "0"
-                                                    : entrada.montoResarcido().toPlainString(),
-                                    "transaccionResarcimiento",
-                                            entrada.transaccionDelResarcimientoId() == null
-                                                    ? ""
-                                                    : entrada.transaccionDelResarcimientoId()
-                                                            .toString()),
+                            entrada.montoResarcido(),
+                            entrada.transaccionDelResarcimientoId(),
                             UUID.fromString(ctx.traza().id())));
             return new SalidaInstancia(
                     entrada.instanciaId(),

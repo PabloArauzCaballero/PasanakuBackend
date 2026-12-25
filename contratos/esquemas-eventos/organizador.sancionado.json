@@ -11,13 +11,17 @@
     "puedeApelarHasta": {
       "type": "string"
     },
-    "tipo": {}
+    "tipo": {},
+    "usuarioId": {
+      "type": "string"
+    }
   },
   "required": [
     "motivo",
     "organizadorId",
     "puedeApelarHasta",
-    "tipo"
+    "tipo",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

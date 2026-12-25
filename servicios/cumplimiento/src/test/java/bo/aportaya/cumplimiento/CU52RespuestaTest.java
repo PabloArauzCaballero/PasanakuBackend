@@ -72,6 +72,8 @@ class CU52RespuestaTest extends BaseDeCumplimiento {
                 """
                         SELECT count(*)::int FROM cumplimiento.evento_dominio
                          WHERE tipo = 'cumplimiento.reclamo_respondido' AND agregado_id = ?
+                           -- a quien avisarle y de que reclamo (pacto con notificaciones)
+                           AND payload->>'usuarioId' IS NOT NULL AND payload->>'codigo' LIKE 'REC-%'
                         """,
                 reclamo);
     }

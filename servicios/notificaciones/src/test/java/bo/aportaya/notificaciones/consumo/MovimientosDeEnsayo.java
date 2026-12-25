@@ -20,6 +20,11 @@ public final class MovimientosDeEnsayo {
         return LecturaDeExpedientes.leer(registro(tema, evento, agregado, cuando, cuerpo));
     }
 
+    public static bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Movimiento leerResolucion(
+            String tema, UUID evento, UUID agregado, Instant cuando, String cuerpo) {
+        return LecturaDeResoluciones.leer(registro(tema, evento, agregado, cuando, cuerpo));
+    }
+
     private static ConsumerRecord<String, String> registro(
             String tema, UUID evento, UUID agregado, Instant cuando, String cuerpo) {
         var r = new ConsumerRecord<>("aportaya." + tema, 0, 0L, agregado.toString(), cuerpo);

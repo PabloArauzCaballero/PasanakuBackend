@@ -1,0 +1,37 @@
+{
+ "productor": "organizador",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-93: sancion a un organizador. Productor: CU93SancionarOrganizador.",
+ "topico": "aportaya.organizador.sancionado",
+ "tipo": "organizador.sancionado",
+ "agregado": "sancion_organizador",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "organizadorId": "uuid",
+  "usuarioId": "uuid de la persona",
+  "tipo": "ADVERTENCIA | REDUCCION_LIMITE | SUSPENSION | INHABILITACION",
+  "motivo": "texto del analista: NO se avisa",
+  "puedeApelarHasta": "ISO-8601 con zona"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "tipo",
+  "puedeApelarHasta"
+ ],
+ "ejemplo": {
+  "organizadorId": "ea000000-0000-4000-8000-000000000402",
+  "usuarioId": "ea000000-0000-4000-8000-000000000401",
+  "tipo": "SUSPENSION",
+  "motivo": "sintetico",
+  "puedeApelarHasta": "2027-01-08T12:00Z"
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}
