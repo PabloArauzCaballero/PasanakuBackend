@@ -322,6 +322,7 @@ COMMENT ON TABLE identidad.consentimiento IS '[NEGOCIO] El registro de que el us
 COMMENT ON COLUMN identidad.consentimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN identidad.consentimiento.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN identidad.consentimiento.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.consentimiento.canal IS '[NEGOCIO] Atributo que representa canal en el modelo de `consentimiento`. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN identidad.consentimiento.version_documento IS '[NEGOCIO] Atributo que representa version documento en el modelo de `consentimiento`. [SISTEMA] varchar(20), obligatoria (NOT NULL), sensibilidad PERSONAL.';
 COMMENT ON COLUMN identidad.consentimiento.hash_documento IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de documento. [SISTEMA] varchar(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';
 COMMENT ON COLUMN identidad.consentimiento.otorgado IS '[NEGOCIO] Atributo que representa otorgado en el modelo de `consentimiento`. [SISTEMA] boolean, obligatoria (NOT NULL).';

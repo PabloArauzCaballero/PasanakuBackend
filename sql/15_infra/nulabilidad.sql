@@ -533,6 +533,7 @@ ALTER TABLE identidad.asignacion_rol ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN desbloquea_en DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN liberada_por DROP NOT NULL;
+ALTER TABLE identidad.consentimiento ALTER COLUMN canal DROP NOT NULL;
 ALTER TABLE identidad.consentimiento ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE identidad.credencial_acceso ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE identidad.cuenta_servicio ALTER COLUMN motivo_revocacion DROP NOT NULL;

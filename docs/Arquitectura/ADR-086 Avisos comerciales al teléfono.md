@@ -53,7 +53,8 @@ teléfono propio y el conteo de personas antes de aprobar. Lo demás sale de no 
 | Encender el push y elegir proveedor | `APORTAYA_NOTIFICACIONES_PUSH_HABILITADO`, `APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR` | Operación |
 | Credenciales de Firebase | `APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO`, `_CUENTA`, `_CLAVEPRIVADA`, en el gestor de secretos | Quien administre la cuenta de Firebase |
 | Credenciales de Apple | las `apns` de `ConfiguracionDePush` | Quien administre la cuenta de Apple |
-| Que `identidad` publique `consentimiento_marketing_cambiado` | pacto `identidad-notificaciones-consentimiento-marketing.json` | PR propio |
+| La pantalla de la app donde la persona da y retira el permiso | `/identidad/permiso-de-avisos` | E8 con E2 |
+| Que Legal confirme el texto del permiso | `TextoDePermisoDeAvisos`, versión 1 | Legal |
 
 Mientras tanto se prueba contra un doble declarado del proveedor.
 
@@ -65,7 +66,7 @@ Mientras tanto se prueba contra un doble declarado del proveedor.
 
 ## Consecuencias
 
-- Mientras `identidad` no publique el permiso, el público de toda campaña es cero personas: nadie recibe nada.
+- Mientras la app no ofrezca el permiso, el público de toda campaña es cero personas: nadie recibe nada.
 - Un aviso puede perderse, y queda contado como fallido, si el proceso muere justo después de que el proveedor aceptó.
 - Los números de esta herramienta no se comparan con los de otras que cuentan «vistos»: acá eso no se informa.
 

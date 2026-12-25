@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 37 — 59,5 %.** Once están en #978; las otras once, en commits locales sin subir.
+> **AVANCE: 23 / 37 — 62,2 %.** Once están en #978; las otras doce, en commits locales sin subir.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -27,14 +27,9 @@
 | H2.S1.M7 | Números con definición; la conversión se cuenta con el pago aplicado en el mayor | `--tests '*CU182*' '*PermisoYConversion*'` | PASS |
 | H2.S1.M8 | 401 y 403 por operación | `CampanasPushWebTest` | PASS, 24 |
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
+| H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
 
 ## A medias
-### H2.S1.M3 — Consentimiento de marketing separado, con baja
-- Qué anda: `notificaciones` recibe el permiso por evento, gana la decisión más nueva y sin permiso no sale nada.
-- Qué no anda: nadie puede dar ni retirar el permiso todavía, así que hoy todo público alcanza a cero personas.
-- Qué falta exactamente: la operación en `identidad` que lo guarda y publica `consentimiento_marketing_cambiado`, y su pantalla en la app (H4.S1.M2).
-- Dónde quedó: pacto propuesto en `contratos/pactos/identidad-notificaciones-consentimiento-marketing.json`; rama local, compila.
-
 ### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
 - Qué anda: con `svc_publicidad`, impresión, clic, conversión, tope diario y consumo dan lo correcto. Las 4 pruebas fallan sin el arreglo y la suite de `publicidad` pasa (537).
 - Qué no anda: en `dev` sigue roto. La base rechaza la impresión y el consumo del mes se lee en 0,00, así que la liquidación facturaría de menos.
@@ -44,8 +39,8 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S3.M2, H3.S1.M1 a M4, H3.S1.M6 a M8, H4 (12 microtareas) | TODO | nada externo; van en PR separados |
-| H2.S3.M1 | DESCARTADO | pasó a E5 |
+| H3.S1.M1 a M4, H3.S1.M6 a M8, H4 (11 microtareas) | TODO | nada externo; van en PR separados |
+| H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
@@ -68,6 +63,8 @@
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
+- **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
+- Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
 - **Falta que el negocio confirme** el descanso (20:00 a 09:00) y el tope (2 avisos cada 7 días). La pantalla los muestra como provisorios.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).

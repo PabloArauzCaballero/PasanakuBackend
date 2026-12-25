@@ -1,0 +1,10 @@
+H2.S1.M3 · permiso de avisos comerciales en identidad. Commit local, sin subir.
+
+$ ./gradlew :servicios:identidad:{test,testBarrido,webTest}     263 · 3 · 231, 0 fallas
+$ ./gradlew :servicios:identidad:integrationTest                459, 2 fallas: EsquemaAlDiaRepositorioTest, porque las clases
+                                                                de jOOQ no estaban regeneradas con la columna `canal`.
+$ generateJooq --rerun + EsquemaAlDia, CU181, CU01, Sellado     BUILD SUCCESSFUL. La suite entera no se repitio despues.
+$ psql -f aplicar.sql, dos veces, sobre una base ya existente   0 y 0; consentimiento.canal existe y admite nulos
+
+CU181PermitirAvisosComercialesTest (7) corre con el rol svc_identidad y la sesion de la persona: apagado por omision,
+repetir no agrega, historial sellado, texto viejo, dos toques a la vez, solo lo propio y los campos del pacto.

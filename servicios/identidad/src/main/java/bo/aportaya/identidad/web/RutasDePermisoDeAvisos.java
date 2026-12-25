@@ -1,0 +1,71 @@
+package bo.aportaya.identidad.web;
+
+import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
+import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
+import bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales;
+import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
+import bo.aportaya.identidad.dominio.TextoDePermisoDeAvisos;
+import bo.aportaya.identidad.web.generado.modelo.EntradaPermisoDeAvisos;
+import bo.aportaya.identidad.web.generado.modelo.PermisoDeAvisos;
+import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import bo.aportaya.plataforma.web.traza.Traza;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+
+/** CU-181 · el permiso propio de avisos comerciales. El dueno sale de la sesion: ninguna ruta trae un usuario. */
+abstract class RutasDePermisoDeAvisos extends RutasDeTutoriales {
+
+    private final SesionDeLaPeticion sesion;
+    private final HttpServletRequest peticion;
+    private CU181PermitirAvisosComerciales avisos;
+
+    protected RutasDePermisoDeAvisos(
+            ConsultarContactoEnGrupo contactos,
+            SesionDeLaPeticion sesion,
+            CU134ConsultarParticipante consulta,
+            CU134GestionarMedida medidas,
+            CU134LiberarEntrega liberacion,
+            HttpServletRequest peticion) {
+        super(contactos, sesion, consulta, medidas, liberacion, peticion);
+        this.sesion = sesion;
+        this.peticion = peticion;
+    }
+
+    /** Por setter, como las demas piezas de la cadena. */
+    @Autowired
+    void conPermisoDeAvisos(CU181PermitirAvisosComerciales avisos) {
+        this.avisos = avisos;
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PermisoDeAvisos> verPermisoDeAvisos() {
+        return ResponseEntity.ok(salida(avisos.ver(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PermisoDeAvisos> permitirAvisos(UUID idempotencyKey, EntradaPermisoDeAvisos cuerpo) {
+        Traza.marcarCasoDeUso("CU-181", "permitir-avisos");
+        return ResponseEntity.ok(salida(avisos.permitir(
+                cuerpo.getVersionTexto(), OrigenDeLaPeticion.ip(), peticion.getHeader("User-Agent"), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PermisoDeAvisos> retirarPermisoDeAvisos() {
+        Traza.marcarCasoDeUso("CU-181", "retirar-permiso-de-avisos");
+        return ResponseEntity.ok(salida(avisos.retirar(sesion.actual())));
+    }
+
+    private static PermisoDeAvisos salida(CU181PermitirAvisosComerciales.Permiso p) {
+        var s = new PermisoDeAvisos(
+                p.desde().isPresent(), TextoDePermisoDeAvisos.TEXTO, TextoDePermisoDeAvisos.VERSION);
+        p.desde().ifPresent(s::setDesde);
+        return s;
+    }
+}

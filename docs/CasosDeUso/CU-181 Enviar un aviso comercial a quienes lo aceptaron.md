@@ -49,15 +49,21 @@ normas: [Regla 90.2.8 — consentimiento; regla 96.3 — transiciones atómicas]
 
 `/campanas-push/politica` (ver y cambiar descanso y tope). El envío no tiene ruta: lo hace un trabajo. El permiso llega por `aportaya.identidad.consentimiento_marketing_cambiado`.
 
+La persona lo da y lo retira en `openapi/identidad.yaml`: `GET`, `PUT` y `DELETE /identidad/permiso-de-avisos`. Apagado
+por omisión; permitir exige la versión del texto que leyó y retirar no exige nada. Cada «sí» es una fila de
+[[consentimiento]] con versión, huella, fecha y origen; el «no» la sella con su fecha.
+
 ```ts
 export const ErroresCU181 = {
   POLITICA_INVALIDA: 'AP-CU181-01',
+  EL_TEXTO_CAMBIO: 'AP-CU181-02',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `POLITICA_INVALIDA` | El descanso empieza y termina a la misma hora, o el tope está fuera de rango |
+| `EL_TEXTO_CAMBIO` | Se permite con una versión del texto que ya no es la vigente |
 
 ## Descomposición atómica
 
@@ -66,6 +72,7 @@ export const ErroresCU181 = {
 | Átomo | `PoliticaDeMarketing` | Descanso en hora de La Paz y ventana del tope; puro |
 | Molécula | `DestinatarioDeCampanaRepositorio` | Reclamo con `SKIP LOCKED`, permiso y conteos |
 | Organismo | `CU181EnviarCampanaPush` · `AplicarPermisoDeMarketing` | El envío por lotes y la copia local del permiso |
+| Organismo | `CU181PermitirAvisosComerciales` (identidad) | La constancia y su evento en una transacción |
 | Página | `EnvioDeCampanas` · `ConsumidorDePermisoDeMarketingKafka` | El reloj y el borde con Kafka |
 
 ## Eventos, trabajos y permisos
@@ -93,6 +100,10 @@ export const ErroresCU181 = {
 Dado una persona sin permiso de marketing vigente
 Cuando sale una campaña para todos
 Entonces esa persona no la recibe
+
+Dado una persona que permitió los avisos
+Cuando los retira
+Entonces su constancia queda con fecha de retiro y deja de recibirlos
 
 Dado dos réplicas enviando la misma campaña
 Cuando terminan

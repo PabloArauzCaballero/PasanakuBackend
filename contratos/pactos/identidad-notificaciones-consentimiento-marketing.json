@@ -4,7 +4,7 @@
  "topico": "aportaya.identidad.consentimiento_marketing_cambiado",
  "tipo": "identidad.consentimiento_marketing_cambiado",
  "version": 1,
- "descripcion": "La persona acepto o retiro los avisos comerciales en un canal. Solo identificadores y la decision. Gana la mas nueva por ocurridoEn; con la misma hora, el retiro. PROPUESTO por notificaciones (ADR-086): identidad todavia no lo publica.",
+ "descripcion": "La persona acepto o retiro los avisos comerciales en un canal. Solo identificadores y la decision. Gana la mas nueva por ocurridoEn; con la misma hora, el retiro.",
  "agregado": "consentimiento",
  "cabeceras": [
   "event_id",
