@@ -108,8 +108,10 @@ abstract class EscenarioDeCU134 {
                 como(por)));
     }
 
-    static final String HECHOS = "El 12 de diciembre se cambio el telefono de tu cuenta y se pidieron tres retiros en una hora.";
-    static final String RAZONES = "Los retiros salieron desde un telefono que no reconociste y no pudimos comprobar que fueras vos.";
+    static final String HECHOS =
+            "El 12 de diciembre se cambio el telefono de tu cuenta y se pidieron tres retiros en una hora.";
+    static final String RAZONES =
+            "Los retiros salieron desde un telefono que no reconociste y no pudimos comprobar que fueras vos.";
 
     /** Lo que hace falta antes de avisar: alguien escribe los hechos y otra persona los aprueba. */
     static void explicar(UUID expediente, UUID analista, Hechos hechos) {
@@ -117,9 +119,9 @@ abstract class EscenarioDeCU134 {
         transaccion.execute(e -> textos.revisar(expediente, true, null, como(persona())));
     }
 
-    static void avisar(UUID expediente, UUID analista) {
+    static CU134GestionarMedida.Vista avisar(UUID expediente, UUID analista) {
         explicar(expediente, analista, new Hechos(Relacion.NINGUNA, HECHOS));
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        return transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
     }
 
     static CU134GestionarMedida.Vista decidir(UUID por, UUID expediente, String resultado) {

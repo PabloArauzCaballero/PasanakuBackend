@@ -3,7 +3,6 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.jooq.impl.DSL;
@@ -70,6 +69,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, titular, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false)
                 .expediente()
                 .id();
+        avisar(expediente, analista);
 
         assertThatThrownBy(() -> transaccion.execute(e -> medidas.consultar(expediente, como(ajena), "10.0.0.8")))
                 .isInstanceOf(AccessDeniedException.class);

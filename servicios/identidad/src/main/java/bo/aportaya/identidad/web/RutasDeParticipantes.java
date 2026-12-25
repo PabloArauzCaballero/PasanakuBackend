@@ -37,9 +37,7 @@ abstract class RutasDeParticipantes implements IdentidadApi {
     private final HttpServletRequest peticion;
 
     protected RutasDeParticipantes(
-            CU134ConsultarParticipante consulta,
-            SesionDeLaPeticion sesion,
-            HttpServletRequest peticion) {
+            CU134ConsultarParticipante consulta, SesionDeLaPeticion sesion, HttpServletRequest peticion) {
         this.consulta = consulta;
         this.sesion = sesion;
         this.peticion = peticion;
@@ -93,7 +91,8 @@ abstract class RutasDeParticipantes implements IdentidadApi {
                         .telefonoEnmascarado(f.telefonoEnmascarado())
                         .correoEnmascarado(f.correoEnmascarado())
                         .medidas(f.medidas().stream()
-                                .map(m -> TraductorDeMedida.resumen(m, f.resumen().estado()))
+                                .map(m ->
+                                        TraductorDeMedida.resumen(m, f.resumen().estado()))
                                 .toList())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

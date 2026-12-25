@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.Enmascarado;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeParticipante.Fila;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
@@ -166,9 +167,7 @@ public class CU134ConsultarParticipante {
 
     /** El expediente de la persona y si ya contesto. Es de {@link CU134ConsultarMiMedida}. */
     public record MiMedida(
-            RegistroDeMedida.Expediente expediente,
-            boolean descargoPresentado,
-            List<LoQueLeeLaPersona.Texto> textos) {}
+            RegistroDeMedida.Expediente expediente, boolean descargoPresentado, List<LoQueLeeLaPersona.Texto> textos) {}
 
     @Transactional(readOnly = true)
     public Optional<MiMedida> laMia(ContextoSesion ctx) {

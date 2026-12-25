@@ -13,6 +13,8 @@ export 'error_de_red.dart';
 
 export 'errores_catalogados.dart' show campoDelDetalle, desdeDelDetalle;
 
+export 'errores_campo.dart';
+
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
       'Todavía no podemos abrir tu cuenta: falta verificar tus datos.',
@@ -91,7 +93,13 @@ const Map<String, String> _catalogo = {
 };
 
 /// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
-enum CampoDeErrorApi { contrasena, fechaExpiracion }
+enum CampoDeErrorApi {
+  contrasena,
+  fechaExpiracion,
+  nombres,
+  apellidos,
+  fechaNacimiento,
+}
 
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
@@ -179,14 +187,6 @@ class ErrorDeApi implements Exception, ErrorPresentable {
   final ContextoErrorApi contexto;
   @override
   final String mensaje;
-
-  CampoDeErrorApi? get campo => switch ((contexto, codigo)) {
-    (_, 'AP-CU01-06') => CampoDeErrorApi.contrasena,
-    (ContextoErrorApi.general, 'AP-CU01-07') => CampoDeErrorApi.fechaExpiracion,
-    (ContextoErrorApi.registro, 'AP-CU01-07') =>
-      CampoDeErrorApi.fechaExpiracion,
-    _ => null,
-  };
 
   @override
   bool get sinConexion => false;

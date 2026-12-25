@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,12 +38,13 @@ import org.springframework.test.web.servlet.MockMvc;
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
-            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 class ParticipantesWebTest {
 
     private static final UUID PARTICIPANTE = UUID.fromString("33333333-4444-4555-8666-777777777777");
-    private static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
+    static final UUID EXPEDIENTE = UUID.fromString("44444444-5555-4666-8777-888888888888");
     private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-11-25T10:00:00-04:00");
 
     @Autowired
@@ -125,37 +125,6 @@ class ParticipantesWebTest {
                                 + "\"evidenciaMfa\":\"evidencia-vencida-de-prueba\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU134-03"));
-    }
-
-    @Test
-    @DisplayName("mi medida: con la sesion restringida, 200 con los plazos y sin motivo ni responsable; sin medida, un campo")
-    void miMedida() throws Exception {
-        var expediente = vista("EN_DESCARGO").expediente();
-        when(consulta.laMia(any()))
-                .thenReturn(Optional.of(new CU134ConsultarParticipante.MiMedida(expediente, true, List.of())))
-                .thenReturn(Optional.empty());
-
-        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-store"))
-                .andExpect(jsonPath("$.hayMedida").value(true))
-                .andExpect(jsonPath("$.expedienteId").value(expediente.id().toString()))
-                .andExpect(jsonPath("$.descargoPresentado").value(true))
-                .andExpect(jsonPath("$.motivo").doesNotExist())
-                .andExpect(jsonPath("$.propuestaPor").doesNotExist());
-        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.hayMedida").value(false))
-                .andExpect(jsonPath("$.length()").value(1));
-    }
-
-    @Test
-    @DisplayName("mi medida: 401 sin sesion y 403 con un permiso de operador; no se consulta nada")
-    void miMedidaSinPermiso() throws Exception {
-        mvc.perform(get("/identidad/medidas-cuenta/mia")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.como("SOPORTE", "PARTICIPANTES_LEER")))
-                .andExpect(status().isForbidden());
-        verifyNoInteractions(consulta);
     }
 
     @Test
@@ -273,47 +242,12 @@ class ParticipantesWebTest {
                 .andExpect(status().isForbidden());
     }
 
-    @Test
-    @DisplayName("textos: escribe quien propone y revisa quien decide; cada uno recibe 403 en lo del otro y la persona en los dos")
-    void textosCadaUnoLoSuyo() throws Exception {
-        when(textos.escribir(eq(EXPEDIENTE), any(), any())).thenReturn(vista("CAUTELAR"));
-        when(textos.revisar(eq(EXPEDIENTE), eq(true), any(), any())).thenReturn(vista("CAUTELAR"));
-        String hechos = "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"" + "a".repeat(60) + "\"}";
-        String revision = "{\"aprobado\":true}";
-
-        enviar("hechos", hechos, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER").andExpect(status().isOk());
-        enviar("hechos/revision", revision, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
-                .andExpect(status().isOk());
-        enviar("hechos", hechos, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
-                .andExpect(status().isForbidden());
-        enviar("hechos/revision", revision, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
-                .andExpect(status().isForbidden());
-        enviar("hechos", hechos, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
-        enviar("hechos/revision", revision, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
-        enviar("hechos", "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"corto\"}", "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/identidad/medidas-cuenta/{id}/hechos", EXPEDIENTE)
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(hechos))
-                .andExpect(status().isUnauthorized());
-    }
-
-    private org.springframework.test.web.servlet.ResultActions enviar(
-            String ruta, String cuerpo, String rol, String permiso) throws Exception {
-        return mvc.perform(post("/identidad/medidas-cuenta/" + EXPEDIENTE + "/" + ruta)
-                .with(Sesiones.como(rol, permiso))
-                .header("Idempotency-Key", UUID.randomUUID().toString())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpo));
-    }
-
     private static RegistroDeParticipante.Fila fila() {
         return new RegistroDeParticipante.Fila(
                 PARTICIPANTE, "AY-33333333", "Juana", "Perez", "ACTIVO", "BASICO", AHORA, false, false, false);
     }
 
-    private static CU134GestionarMedida.Vista vista(String estado) {
+    static CU134GestionarMedida.Vista vista(String estado) {
         var e = new RegistroDeMedida.Expediente(
                 EXPEDIENTE,
                 PARTICIPANTE,

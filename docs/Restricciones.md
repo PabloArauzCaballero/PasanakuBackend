@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 11 |
+| `R-CTB` | Contabilidad financiera y ERP | 12 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -2236,6 +2236,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2972,6 +2973,38 @@ ALTER TABLE expediente_medida_cuenta
   ADD CONSTRAINT ck_expediente_medida_firme_confirmada CHECK (
         firme_en IS NULL OR resultado_decision = 'CONFIRMADA');
 
+-- R-SEG-15 (sigue) · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
+--
+-- El texto se escribe solo si el caso no tiene relación con Cumplimiento. Después de revisado, una aclaración es otra fila.
+ALTER TABLE texto_de_medida_cuenta
+  ADD CONSTRAINT ck_texto_de_medida_solo_si_se_puede CHECK (
+        (relacion_con_cumplimiento = 'NINGUNA' AND texto IS NOT NULL AND length(btrim(texto)) >= 50)
+     OR (relacion_con_cumplimiento <> 'NINGUNA' AND texto IS NULL)),
+  ADD CONSTRAINT ck_texto_de_medida_lo_revisa_otro CHECK (
+        (revision IS NULL AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (revision IS NOT NULL AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL
+         AND (tipo = 'RAZONES' OR revisado_por <> escrito_por)));
+
+CREATE OR REPLACE FUNCTION fn_seg_texto_de_medida_no_se_edita() RETURNS trigger AS $$
+BEGIN
+  IF OLD.revision IS NOT NULL
+     OR (NEW.id, NEW.expediente_medida_cuenta_id, NEW.tipo, NEW.relacion_con_cumplimiento, NEW.escrito_por, NEW.escrito_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.expediente_medida_cuenta_id, OLD.tipo, OLD.relacion_con_cumplimiento, OLD.escrito_por, OLD.escrito_en)
+     OR NEW.texto IS DISTINCT FROM OLD.texto THEN
+    RAISE EXCEPTION 'R-SEG-15: un texto para la persona no se edita; se agrega una aclaracion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_texto_de_medida_no_se_edita
+  BEFORE UPDATE ON texto_de_medida_cuenta
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- Un solo texto esperando revisión por expediente.
+CREATE UNIQUE INDEX uq_texto_de_medida_por_revisar
+  ON texto_de_medida_cuenta (expediente_medida_cuenta_id) WHERE (revision IS NULL);
+
 -- R-SEG-17 · la entrega retenida por una medida firme se libera con quién, cuándo y por qué (CU-134, A-1)
 --
 -- Nada se libera solo: la liberación existe únicamente sobre una medida que llegó a firme, la
@@ -3022,6 +3055,34 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
+
+-- R-SEG-31 · nadie entra con un nombre vacio, una fecha imposible o sin la mayoria de edad
+--
+-- El alta ya lo valida (CU-01 y CU-08); esto cubre lo que no pase por la aplicacion. Mira solo lo que se
+-- escribe: una cuenta anterior mal cargada se puede seguir usando y corrigiendo, y no rompe ninguna otra
+-- escritura. Los anos se restan a la fecha de hoy en La Paz: con age(), a quien le falta un dia parece mayor.
+CREATE OR REPLACE FUNCTION fn_seg_datos_de_la_persona() RETURNS trigger AS $$
+DECLARE
+  v_hoy DATE := (now() AT TIME ZONE 'America/La_Paz')::date;
+  -- Un signo que no sea espacio, cifra ni puntuacion. No se usa [[:alpha:]]: la base desplegada se crea con --locale=C y ahi
+  -- solo reconoce letras ASCII, asi que rechazaria «Ññ» o «Юрий».
+  v_letra CONSTANT TEXT := '[^\x01-\x40\x5B-\x60\x7B-\xBF\xD7\xF7\u2000-\u206F\u3000]';
+BEGIN
+  IF (TG_OP = 'INSERT' OR NEW.nombres IS DISTINCT FROM OLD.nombres) AND NEW.nombres !~ v_letra
+     OR (TG_OP = 'INSERT' OR NEW.apellidos IS DISTINCT FROM OLD.apellidos) AND NEW.apellidos !~ v_letra THEN
+    RAISE EXCEPTION 'R-SEG-31: el usuario % necesita nombre y apellido', NEW.id;
+  END IF;
+  IF (TG_OP = 'INSERT' OR NEW.fecha_nacimiento IS DISTINCT FROM OLD.fecha_nacimiento)
+     AND (NEW.fecha_nacimiento > v_hoy - interval '18 years' OR NEW.fecha_nacimiento < v_hoy - interval '120 years') THEN
+    RAISE EXCEPTION 'R-SEG-31: la fecha de nacimiento del usuario % no es de una persona adulta', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_datos_de_la_persona ON usuario;
+CREATE TRIGGER tg_datos_de_la_persona
+  BEFORE INSERT OR UPDATE OF nombres, apellidos, fecha_nacimiento ON usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_datos_de_la_persona();
 
 -- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
 --
@@ -3611,6 +3672,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
+| R-NOT-10 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3672,6 +3734,69 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
+
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
+ALTER TABLE propuesta_politica_marketing
+  ADD CONSTRAINT ck_propuesta_politica_revision CHECK (
+        (estado = 'PENDIENTE') = (revisada_por IS NULL)
+        AND (revisada_por IS NULL) = (revisada_en IS NULL)),
+  ADD CONSTRAINT ck_propuesta_politica_cuatro_ojos CHECK (
+        estado <> 'APROBADA' OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_propuesta_politica_descanso CHECK (descanso_desde <> descanso_hasta);
+
+-- Una por vez: con dos abiertas, quien aprueba la segunda pisa la primera sin verla.
+CREATE UNIQUE INDEX uq_propuesta_politica_pendiente
+  ON propuesta_politica_marketing (estado)
+  WHERE estado = 'PENDIENTE';
+
+-- Lo propuesto no se edita y lo decidido no vuelve: se aprueba lo que se leyó.
+CREATE OR REPLACE FUNCTION fn_not_propuesta_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias, NEW.propuesta_por,
+         NEW.propuesta_en, NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
+         OLD.propuesta_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_propuesta_politica_inmutable
+  BEFORE UPDATE ON propuesta_politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_propuesta_inmutable();
+
+-- La política que rige sale de una propuesta aprobada, con los mismos valores. La única sin propuesta es la
+-- primera (la semilla): con una ya vigente, nadie agrega otra sin pasar por dos personas.
+ALTER TABLE politica_marketing
+  ADD CONSTRAINT ck_politica_marketing_cuatro_ojos CHECK (
+        (definida_por IS NULL AND aprobada_por IS NULL AND propuesta_id IS NULL)
+     OR (definida_por IS NOT NULL AND aprobada_por IS NOT NULL AND propuesta_id IS NOT NULL
+         AND definida_por <> aprobada_por));
+
+CREATE OR REPLACE FUNCTION fn_not_politica_aprobada() RETURNS trigger AS $$
+BEGIN
+  IF NEW.propuesta_id IS NULL
+     AND (NOT EXISTS (SELECT 1 FROM notificaciones.politica_marketing)
+          -- Volver a sembrar: esa fila ya está y la unicidad de vigente_desde la descarta.
+          OR EXISTS (SELECT 1 FROM notificaciones.politica_marketing p WHERE p.vigente_desde = NEW.vigente_desde)) THEN
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM notificaciones.propuesta_politica_marketing p
+        WHERE p.id = NEW.propuesta_id AND p.estado = 'APROBADA'
+          AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
+          AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
+            = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_politica_marketing_aprobada
+  BEFORE INSERT ON politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_politica_aprobada();
 ```
 
 ---
@@ -4436,7 +4561,7 @@ ALTER TABLE ejecucion_tarea
 
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
-| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado, y el asiento sin período recibe el abierto que le toca por su fecha | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
@@ -4447,6 +4572,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4467,13 +4595,35 @@ ALTER TABLE cierre_periodo_contable
 CREATE OR REPLACE FUNCTION fn_ctb_periodo_abierto() RETURNS trigger AS $$
 DECLARE
   v_estado TEXT;
+  v_dia DATE := (NEW.fecha AT TIME ZONE 'America/La_Paz')::date;
 BEGIN
-  IF NEW.periodo_contable_id IS NULL THEN
-    -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
+  IF NEW.periodo_contable_id IS NULL
+     AND EXISTS (SELECT 1 FROM periodo_contable WHERE v_dia BETWEEN fecha_inicio AND fecha_fin) THEN
+    -- El asiento automático no conoce el período (es del ERP): lo pone la base por su fecha de Bolivia. Sin esto
+    -- nacía sin período, entraba en un mes cerrado y ningún cierre ni balance lo sumaba. Si el de su fecha ya
+    -- cerró, va al primero abierto que le sigue: lo sellado no cambia y la operación de la persona no se frena.
+    -- Sin ninguno abierto queda sin período, que nunca es uno cerrado, y lo informa el control contable.
+    -- FOR SHARE: el cierre espera a los asientos en curso. Si el período elegido se cierra mientras este
+    -- asiento espera, la fila deja de cumplir y se elige de nuevo.
+    LOOP
+      SELECT p.id INTO NEW.periodo_contable_id
+        FROM periodo_contable p
+       WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia
+       ORDER BY p.fecha_inicio, p.id
+       LIMIT 1
+         FOR SHARE OF p;
+      EXIT WHEN FOUND OR NOT EXISTS (
+        SELECT 1 FROM periodo_contable p WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia);
+    END LOOP;
     RETURN NEW;
   END IF;
+  IF NEW.periodo_contable_id IS NULL THEN
+    -- Ningún período contiene esa fecha: Contabilidad todavía no lo abrió.
+    RETURN NEW;
+  END IF;
+  -- FOR SHARE: el cierre espera a los asientos en curso antes de leer sus totales (R-CTB-17).
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4488,6 +4638,46 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
+
+-- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
+--
+-- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
+-- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
+-- siguiente. Se compara con el instante del cierre, que no cambia, así que la respuesta es siempre la misma.
+CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID AS $$
+  SELECT p.id FROM periodo_contable p
+   WHERE p.fecha_fin >= (p_fecha AT TIME ZONE 'America/La_Paz')::date
+     AND EXISTS (SELECT 1 FROM periodo_contable d
+                  WHERE (p_fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN d.fecha_inicio AND d.fecha_fin)
+     AND NOT EXISTS (SELECT 1 FROM cierre_periodo_contable c
+                      WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= p_fecha)
+   ORDER BY p.fecha_inicio, p.id LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+CREATE INDEX ix_asiento_contable_sin_periodo
+  ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
+
+-- Un mes no se cierra si en su ejercicio, hasta ese mes, queda un asiento que ningún período contiene.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_huecos() RETURNS trigger AS $$
+DECLARE v_sueltos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_sueltos
+    FROM asiento_contable a, ejercicio_fiscal e
+   WHERE e.id = NEW.ejercicio_fiscal_id AND a.periodo_contable_id IS NULL
+     AND a.fecha >= (e.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz')
+     AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
+     AND fn_ctb_periodo_de(a.fecha) IS NULL;
+  IF v_sueltos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-20: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+                    v_sueltos, NEW.fecha_fin;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_cierre_sin_huecos
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_huecos();
 
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$
@@ -4697,6 +4887,44 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
+
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 ```
 
 ---
@@ -4724,6 +4952,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
+| R-PUB-44 | Se cobra un solo toque por cada vista servida | Regla 91.2 (invariante en la base) · condición 113 | [[CU-113 Entregar un anuncio y medir su desempeño]] |
+| R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-41 | Un comprobante fiscal respalda una sola factura de publicidad | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-42 | El comprobante de una factura de publicidad es por el mismo importe y la misma moneda, y no está anulado ni rechazado | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -5441,6 +5673,89 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+
+-- R-PUB-44 · un solo toque cobrado por vista servida
+-- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
+-- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_vista_cobrada() RETURNS trigger AS $$
+BEGIN
+  NEW.vista_cobrada := CASE WHEN NEW.costo > 0 THEN NEW.impresion_id END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+CREATE TRIGGER tg_clic_anuncio_vista_cobrada
+  BEFORE INSERT ON clic_anuncio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_vista_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_anuncio_vista_cobrada
+  ON clic_anuncio (vista_cobrada)
+  WHERE vista_cobrada IS NOT NULL;
+
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+-- R-PUB-41 · un comprobante fiscal respalda una sola factura de publicidad
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_publicidad_comprobante
+  ON factura_publicidad (factura_electronica_id)
+  WHERE factura_electronica_id IS NOT NULL;
+
+-- R-PUB-42 · el comprobante dice lo mismo que la factura que respalda
+-- La base es la única que ve los dos lados: `publicidad` no lee las tablas de `tarifas`. SECURITY DEFINER por eso. El
+-- comprobante que no se encuentra se rechaza igual: no se da por bueno lo que no se pudo comparar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_comprobante_coincide() RETURNS trigger AS $$
+BEGIN
+  IF NEW.factura_electronica_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM tarifas.factura_electronica e
+        WHERE e.id = NEW.factura_electronica_id
+          AND e.monto_total = NEW.monto_total
+          AND e.moneda = NEW.moneda
+          AND e.estado_fiscal NOT IN ('ANULADA', 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-PUB-42: el comprobante % no respalda la factura %: importe, moneda o estado',
+                    NEW.factura_electronica_id, NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
+CREATE TRIGGER tg_factura_publicidad_comprobante
+  BEFORE INSERT ON factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_comprobante_coincide();
 ```
 
 ---

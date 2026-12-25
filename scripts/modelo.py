@@ -397,7 +397,7 @@ PREFIJOS = {
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones"],
+    "notificaciones":    ["/notificaciones", "/campanas-push"],
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
@@ -514,6 +514,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
+    "politica_marketing",
     # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
     "actuacion_expediente_kyb",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
@@ -579,6 +581,7 @@ APPEND_ONLY = {
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    "linea_factura_publicidad",
     # --- M17: conversaciones (ADR-071) ---
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).
@@ -635,6 +638,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
+    # entrada la base ya aplicada no lo acepta.
+    "periodo_contable": ["estado"],
     # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
     "representante_socio_comercial": ["rol"],
     # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
@@ -828,6 +834,8 @@ POR_MODULO = {
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
+    ("05", "campana_id"): "campana_push",
+    ("05", "propuesta_id"): "propuesta_politica_marketing",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio
     # módulo 01, no a la política de sanciones del módulo 08.

@@ -14,7 +14,10 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
-/** CU-134 · cuando se puede avisar y confirmar una medida: solo si la persona recibe algo de lo que defenderse. */
+/**
+ * CU-134 · cuando se puede avisar y confirmar una medida: solo si la persona recibe algo de lo que defenderse. El largo minimo
+ * lo exigen el contrato y la base (R-SEG-15); aca se exige que haya texto.
+ */
 final class ReglasDelTexto {
 
     static final OffsetDateTime NUNCA = OffsetDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
@@ -33,11 +36,12 @@ final class ReglasDelTexto {
                 .map(String::strip)
                 .filter(t -> !t.isEmpty())
                 .orElse(null);
-        if (h.relacion() == Relacion.NINGUNA && (texto == null || texto.length() < LoQueLeeLaPersona.MINIMO)) {
+        if (h.relacion() == Relacion.NINGUNA && texto == null) {
             throw falta("Escribi los hechos para la persona: que paso y cuando, sin nombres de otros.");
         }
         if (h.relacion() != Relacion.NINGUNA && texto != null) {
-            throw noCorresponde("Si el caso tiene relacion con Cumplimiento o no se sabe, no se le escribe un texto propio.");
+            throw noCorresponde(
+                    "Si el caso tiene relacion con Cumplimiento o no se sabe, no se le escribe un texto propio.");
         }
         Optional<Texto> pendiente = efectos.textos.de(dsl, expedienteId).stream()
                 .filter(Texto::porRevisar)
@@ -68,10 +72,7 @@ final class ReglasDelTexto {
             throw falta("Antes de confirmar, la persona tiene que recibir los hechos y tener su plazo.");
         }
         boolean seExplica = LoQueLeeLaPersona.seExplica(textos);
-        if (seExplica
-                && razones.map(String::strip)
-                        .filter(r -> r.length() >= LoQueLeeLaPersona.MINIMO)
-                        .isEmpty()) {
+        if (seExplica && razones.map(String::strip).filter(r -> !r.isEmpty()).isEmpty()) {
             throw falta("Escribi las razones para la persona: las necesita para apelar.");
         }
         if (!seExplica && razones.isPresent()) {

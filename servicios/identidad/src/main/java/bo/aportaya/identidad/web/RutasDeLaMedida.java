@@ -11,7 +11,9 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaLiberacionDeEntrega;
 import bo.aportaya.identidad.web.generado.modelo.EntradaMedidaDeCuenta;
 import bo.aportaya.identidad.web.generado.modelo.EntradaNotificacionDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.EntradaResolucionDeApelacion;
+import bo.aportaya.identidad.web.generado.modelo.EntradaRevisionDeHechos;
 import bo.aportaya.identidad.web.generado.modelo.ExpedienteDeMedida;
+import bo.aportaya.identidad.web.generado.modelo.HechosParaLaPersona;
 import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
 import bo.aportaya.identidad.web.generado.modelo.MiMedidaDeCuenta;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -24,9 +26,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
-import bo.aportaya.identidad.web.generado.modelo.EntradaRevisionDeHechos;
-import bo.aportaya.identidad.web.generado.modelo.HechosParaLaPersona;
 
 /** CU-134 · el expediente de una medida: lo del personal, y lo que alcanza la titular con su sesion restringida (D-6). */
 abstract class RutasDeLaMedida extends RutasDeParticipantes {
@@ -93,12 +92,14 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
         var salida = consulta.laMia(sesion.actual())
                 .map(m -> new MiMedidaDeCuenta()
                         .hayMedida(true)
-                        .expedienteId(m.TraductorDeMedida.expediente().id())
-                        .causal(m.TraductorDeMedida.expediente().causal())
-                        .estado(m.TraductorDeMedida.expediente().estado())
-                        .descargoHasta(m.TraductorDeMedida.expediente().fechaLimiteDescargo())
-                        .apelarHasta(m.TraductorDeMedida.expediente().fechaLimiteApelacion())
-                        .vigenteHasta(m.TraductorDeMedida.expediente().vigenteHasta())
+                        .expedienteId(m.expediente().id())
+                        .causal(m.expediente().causal())
+                        .motivo(m.expediente().motivo())
+                        .textos(TraductorDeMedida.textos(m.textos()))
+                        .estado(m.expediente().estado())
+                        .descargoHasta(m.expediente().fechaLimiteDescargo())
+                        .apelarHasta(m.expediente().fechaLimiteApelacion())
+                        .vigenteHasta(m.expediente().vigenteHasta())
                         .descargoPresentado(m.descargoPresentado()))
                 .orElseGet(() -> new MiMedidaDeCuenta().hayMedida(false));
         return ResponseEntity.ok()
@@ -110,7 +111,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
     public ResponseEntity<ExpedienteDeMedida> registrarNotificacionDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaNotificacionDeMedida e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));
+        return ResponseEntity.ok(
+                TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));
     }
 
     @Override
@@ -118,8 +120,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     @PermitidoEnRestriccion
     public ResponseEntity<ExpedienteDeMedida> presentarDescargoDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaDescargoDeMedida e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(
-                medidas.descargo(expedienteId, e.getArgumento(), TraductorDeMedida.evidencias(e.getEvidencias()), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.descargo(
+                expedienteId, e.getArgumento(), TraductorDeMedida.evidencias(e.getEvidencias()), sesion.actual())));
     }
 
     @Override
@@ -127,15 +129,20 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     public ResponseEntity<ExpedienteDeMedida> decidirMedidaDeCuenta(
             UUID idempotencyKey, UUID expedienteId, EntradaDecisionDeMedida e) {
         return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.decidir(
-                expedienteId, e.getResultado().getValue(), e.getFundamento(), Optional.ofNullable(e.getRazonesParaLaPersona()), e.getEvidenciaMfa(), sesion.actual())));
+                expedienteId,
+                e.getResultado().getValue(),
+                e.getFundamento(),
+                Optional.ofNullable(e.getRazonesParaLaPersona()),
+                e.getEvidenciaMfa(),
+                sesion.actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTES_MEDIDA_DECIDIR")
     public ResponseEntity<ExpedienteDeMedida> liberarEntregaRetenidaPorMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaLiberacionDeEntrega e) {
-        return ResponseEntity.ok(
-                TraductorDeMedida.expediente(liberacion.ejecutar(expedienteId, e.getFundamento(), e.getEvidenciaMfa(), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                liberacion.ejecutar(expedienteId, e.getFundamento(), e.getEvidenciaMfa(), sesion.actual())));
     }
 
     @Override
@@ -169,8 +176,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
     public ResponseEntity<ExpedienteDeMedida> escribirHechosDeMedida(
             UUID idempotencyKey, UUID expedienteId, HechosParaLaPersona e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(textos.escribir(
-                expedienteId, TraductorDeMedida.hechos(e).orElseThrow(), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                textos.escribir(expedienteId, TraductorDeMedida.hechos(e).orElseThrow(), sesion.actual())));
     }
 
     @Override

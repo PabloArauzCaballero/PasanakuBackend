@@ -14,10 +14,10 @@ import java.util.UUID;
  */
 public final class LoQueLeeLaPersona {
 
-    public static final String NEUTRO = "Tu cuenta tiene una medida de seguridad mientras la revisamos. Podes presentar tu descargo"
-            + " y las pruebas que tengas; si necesitas ayuda, escribinos por Soporte.";
+    public static final String NEUTRO =
+            "Tu cuenta tiene una medida de seguridad mientras la revisamos. Podes presentar tu descargo"
+                    + " y las pruebas que tengas; si necesitas ayuda, escribinos por Soporte.";
     public static final String SIN_CAUSAL = "SIN_DETALLE";
-    public static final int MINIMO = 50;
 
     public enum Relacion {
         NINGUNA,
@@ -85,8 +85,10 @@ public final class LoQueLeeLaPersona {
                 .flatMap(CausalDeMedida::del)
                 .map(c -> switch (c) {
                     case CUENTA_COMPROMETIDA -> "Creemos que otra persona pudo entrar a tu cuenta.";
-                    case FRAUDE_CON_EVIDENCIA -> "Encontramos operaciones en tu cuenta que podrian ser un engano a otras personas.";
-                    case ABUSO_CONTRA_PARTICIPANTES -> "Recibimos avisos de un trato indebido hacia otras personas desde tu cuenta.";
+                    case FRAUDE_CON_EVIDENCIA ->
+                        "Encontramos operaciones en tu cuenta que podrian ser un engano a otras personas.";
+                    case ABUSO_CONTRA_PARTICIPANTES ->
+                        "Recibimos avisos de un trato indebido hacia otras personas desde tu cuenta.";
                     case CUENTA_DUPLICADA_O_DE_TERCERO -> "Tu cuenta parece estar repetida o a nombre de otra persona.";
                 })
                 .orElse(NEUTRO);

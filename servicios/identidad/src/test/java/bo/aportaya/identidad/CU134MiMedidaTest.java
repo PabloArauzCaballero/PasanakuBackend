@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +40,9 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
     }
 
     private static UUID propuesta(UUID analista, UUID sobre, String causal, boolean cautelar) {
-        return proponer(analista, sobre, causal, "SUSPENSION_TEMPORAL", cautelar).expediente().id();
+        return proponer(analista, sobre, causal, "SUSPENSION_TEMPORAL", cautelar)
+                .expediente()
+                .id();
     }
 
     private static void contestar(UUID expediente, UUID titular) {
@@ -95,13 +98,15 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("fuera de orden · con dos expedientes abiertos se ve el que tiene la cuenta frenada, aunque sea el mas viejo")
+    @DisplayName(
+            "fuera de orden · con dos expedientes abiertos se ve el que tiene la cuenta frenada, aunque el otro ya este avisado")
     void elQueFrena() {
         UUID analista = persona();
         UUID ana = persona();
-        UUID frena = propuesta(analista, ana, "FRAUDE_CON_EVIDENCIA", true);
         UUID otro = propuesta(analista, ana, "ABUSO_CONTRA_PARTICIPANTES", false);
         avisar(otro, analista);
+        assertThat(laDe(ana).orElseThrow().expediente().id()).isEqualTo(otro);
+        UUID frena = propuesta(analista, ana, "FRAUDE_CON_EVIDENCIA", true);
         assertThat(laDe(ana).orElseThrow().expediente().id()).isEqualTo(frena);
     }
 }

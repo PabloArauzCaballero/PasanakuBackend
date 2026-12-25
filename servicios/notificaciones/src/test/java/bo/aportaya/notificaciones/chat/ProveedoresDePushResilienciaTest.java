@@ -22,9 +22,11 @@ import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -159,11 +161,43 @@ class ProveedoresDePushResilienciaTest {
     }
 
     @Test
-    @DisplayName("FCM · no disponible: 503 y tiempo agotado → NO_DISPONIBLE (CU-83 reintenta con tope)")
+    @DisplayName(
+            "FCM · 503 → CON_ERROR; tiempo agotado → SIN_RESPUESTA (pudo haber salido); sin conexion → NO_DISPONIBLE")
     void fcmNoDisponible() throws Exception {
         var proveedor = fcm(KeyPairGenerator.getInstance("RSA").generateKeyPair());
-        assertThat(proveedor.entregar("tok-caido", "clave-4", AVISO).estado()).isEqualTo(Estado.NO_DISPONIBLE);
-        assertThat(proveedor.entregar("tok-lento", "clave-5", AVISO).estado()).isEqualTo(Estado.NO_DISPONIBLE);
+        assertThat(proveedor.entregar("tok-caido", "clave-4", AVISO).estado()).isEqualTo(Estado.CON_ERROR);
+        assertThat(proveedor.entregar("tok-lento", "clave-5", AVISO).estado()).isEqualTo(Estado.SIN_RESPUESTA);
+        servidor.stop(0);
+        servidor = null;
+        assertThat(proveedor.entregar("tok-ok", "clave-11", AVISO).estado()).isEqualTo(Estado.NO_DISPONIBLE);
+    }
+
+    @Test
+    @DisplayName("FCM · vencimiento: el comercial lleva ttl y apns-expiration; el de dinero no lleva ninguno")
+    void fcmVencimiento() throws Exception {
+        var proveedor = fcm(KeyPairGenerator.getInstance("RSA").generateKeyPair());
+        Instant vence = Instant.now().plusSeconds(300);
+        proveedor.entregar("tok-ok", "clave-12", new AvisoPush("T", "C", Map.of(), Optional.of(vence)));
+        proveedor.entregar("tok-ok", "clave-13", AVISO);
+        proveedor.entregar(
+                "tok-ok", "clave-14", new AvisoPush("T", "C", Map.of(), Optional.of(vence.minusSeconds(900))));
+
+        JsonNode comercial = cuerpos.get(0).path("message");
+        String ttl = comercial.path("android").path("ttl").asText();
+        assertThat(ttl).matches("\\d+s");
+        assertThat(Integer.parseInt(ttl.replace("s", ""))).isBetween(290, 300);
+        assertThat(comercial
+                        .path("apns")
+                        .path("headers")
+                        .path("apns-expiration")
+                        .asText())
+                .isEqualTo(Long.toString(vence.getEpochSecond()));
+        JsonNode dinero = cuerpos.get(1).path("message");
+        assertThat(dinero.path("android").has("ttl")).isFalse();
+        assertThat(dinero.path("apns").path("headers").has("apns-expiration")).isFalse();
+        assertThat(cuerpos.get(2).path("message").path("android").path("ttl").asText())
+                .as("ya vencido: ahora o nunca")
+                .isEqualTo("0s");
     }
 
     // ---------------------------------------------------------------- APNs
@@ -175,7 +209,8 @@ class ProveedoresDePushResilienciaTest {
                     "authorization", e.getRequestHeaders().getFirst("authorization"),
                     "apns-topic", e.getRequestHeaders().getFirst("apns-topic"),
                     "apns-collapse-id", e.getRequestHeaders().getFirst("apns-collapse-id"),
-                    "apns-push-type", e.getRequestHeaders().getFirst("apns-push-type")));
+                    "apns-push-type", e.getRequestHeaders().getFirst("apns-push-type"),
+                    "apns-expiration", String.valueOf(e.getRequestHeaders().getFirst("apns-expiration"))));
             cuerpos.add(JSON.readTree(e.getRequestBody().readAllBytes()));
             String token = e.getRequestURI().getPath().substring("/3/device/".length());
             switch (token) {
@@ -217,6 +252,17 @@ class ProveedoresDePushResilienciaTest {
     }
 
     @Test
+    @DisplayName("APNs · vencimiento: el comercial lleva apns-expiration; el de dinero no")
+    void apnsVencimiento() throws Exception {
+        ProveedorDePush proveedor = apns(ec());
+        Instant vence = Instant.parse("2026-12-26T00:00:00Z");
+        proveedor.entregar("tok-ok", "clave-15", new AvisoPush("T", "C", Map.of(), Optional.of(vence)));
+        proveedor.entregar("tok-ok", "clave-16", AVISO);
+        assertThat(cabeceras.get(0)).containsEntry("apns-expiration", Long.toString(vence.getEpochSecond()));
+        assertThat(cabeceras.get(1)).containsEntry("apns-expiration", "null");
+    }
+
+    @Test
     @DisplayName("APNs · token invalido: 410 Unregistered y 400 BadDeviceToken → TOKEN_INVALIDO")
     void apnsTokenInvalido() throws Exception {
         ProveedorDePush proveedor = apns(ec());
@@ -225,10 +271,10 @@ class ProveedoresDePushResilienciaTest {
     }
 
     @Test
-    @DisplayName("APNs · no disponible: 503 → NO_DISPONIBLE; servidor apagado → NO_DISPONIBLE")
+    @DisplayName("APNs · 503 → CON_ERROR; servidor apagado → NO_DISPONIBLE")
     void apnsNoDisponible() throws Exception {
         ProveedorDePush proveedor = apns(ec());
-        assertThat(proveedor.entregar("tok-caido", "clave-9", AVISO).estado()).isEqualTo(Estado.NO_DISPONIBLE);
+        assertThat(proveedor.entregar("tok-caido", "clave-9", AVISO).estado()).isEqualTo(Estado.CON_ERROR);
         servidor.stop(0);
         servidor = null;
         assertThat(proveedor.entregar("tok-ok", "clave-10", AVISO).estado()).isEqualTo(Estado.NO_DISPONIBLE);

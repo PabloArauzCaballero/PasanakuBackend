@@ -4,7 +4,6 @@ import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.CausalDeMedida;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Texto;
-import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
@@ -24,7 +23,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -176,20 +174,29 @@ public class CU134GestionarMedida {
         });
     }
 
+    /** La politica de fila solo deja ver expedientes al personal: lo de la titular lo hace el proceso, tras exigir que sea suyo. */
     @Transactional
     public Vista descargo(UUID expedienteId, String argumento, List<Evidencia> aportadas, ContextoSesion ctx) {
         OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> {
-            Expediente e = efectos.abierto(dsl, expedienteId);
-            efectos.soloElTitular(e, ctx);
-            efectos.noPrescrito(e, ahora);
-            medidas.agregarEvidencia(dsl, e.id(), "DESCARGO", argumento, null, ctx.usuarioId(), ahora);
-            for (Evidencia ev : aportadas) {
-                medidas.agregarEvidencia(
-                        dsl, e.id(), "EVIDENCIA_AFECTADO", ev.descripcion(), ev.referenciaId(), ctx.usuarioId(), ahora);
-            }
-            return efectos.vista(dsl, expedienteId, ctx);
-        });
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    Expediente e = efectos.abierto(dsl, expedienteId);
+                    efectos.soloElTitular(e, ctx);
+                    efectos.noPrescrito(e, ahora);
+                    medidas.agregarEvidencia(dsl, e.id(), "DESCARGO", argumento, null, ctx.usuarioId(), ahora);
+                    for (Evidencia ev : aportadas) {
+                        medidas.agregarEvidencia(
+                                dsl,
+                                e.id(),
+                                "EVIDENCIA_AFECTADO",
+                                ev.descripcion(),
+                                ev.referenciaId(),
+                                ctx.usuarioId(),
+                                ahora);
+                    }
+                    return efectos.vista(dsl, expedienteId, ctx);
+                }));
     }
 
     /** {@code razones}: por que se confirma, escrito para la persona; el {@code fundamento} es interno. */
@@ -239,40 +246,30 @@ public class CU134GestionarMedida {
     @Transactional
     public Vista apelar(UUID expedienteId, String argumento, ContextoSesion ctx) {
         OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> {
-            Expediente e = efectos.abierto(dsl, expedienteId);
-            efectos.soloElTitular(e, ctx);
-            if (medidas.apelacion(dsl, e.id()).isPresent()) {
-                throw new ErrorDeNegocio(CodigoError.de(134, 9), "Ya presentaste la apelacion de esta medida.");
-            }
-            if (!"DECIDIDA".equals(e.estado()) || ahora.isAfter(e.fechaLimiteApelacion())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(134, 10), "El plazo de apelacion de esta medida ya no esta abierto.");
-            }
-            OffsetDateTime limite = efectos.limiteResolucionApelacion(dsl, e, ahora);
-            medidas.apelar(dsl, e.id(), ctx.usuarioId(), argumento, ahora, limite);
-            medidas.transicion(dsl, e, "EN_APELACION", ctx.usuarioId(), "Apelacion presentada", ahora);
-            efectos.emitir(dsl, "identidad.medida_cuenta_apelada", e.id(), e.usuarioId(), ctx);
-            return efectos.vista(dsl, expedienteId, ctx);
-        });
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    Expediente e = efectos.abierto(dsl, expedienteId);
+                    efectos.soloElTitular(e, ctx);
+                    if (medidas.apelacion(dsl, e.id()).isPresent()) {
+                        throw new ErrorDeNegocio(CodigoError.de(134, 9), "Ya presentaste la apelacion de esta medida.");
+                    }
+                    if (!"DECIDIDA".equals(e.estado()) || ahora.isAfter(e.fechaLimiteApelacion())) {
+                        throw new ErrorDeNegocio(
+                                CodigoError.de(134, 10), "El plazo de apelacion de esta medida ya no esta abierto.");
+                    }
+                    OffsetDateTime limite = efectos.limiteResolucionApelacion(dsl, e, ahora);
+                    medidas.apelar(dsl, e.id(), ctx.usuarioId(), argumento, ahora, limite);
+                    medidas.transicion(dsl, e, "EN_APELACION", ctx.usuarioId(), "Apelacion presentada", ahora);
+                    efectos.emitir(dsl, "identidad.medida_cuenta_apelada", e.id(), e.usuarioId(), ctx);
+                    return efectos.vista(dsl, expedienteId, ctx);
+                }));
     }
 
     /** Operador con permiso de lectura, o el propio titular. */
     @Transactional
     public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx, String ipOrigen) {
-        OffsetDateTime ahora = ahora();
-        return datos.conContexto(
-                ctx, dsl -> medidas.consultar(dsl, expedienteId)
-                        .filter(e -> !e.usuarioId().equals(ctx.usuarioId()) || e.laPersonaYaSabe())
-                        .map(e -> {
-                    if (!e.usuarioId().equals(ctx.usuarioId())
-                            && !PermisosEfectivos.de(accesos.asignacionesDe(dsl, ctx.usuarioId()), ahora)
-                                    .contains("PARTICIPANTES_LEER")) {
-                        throw new AccessDeniedException("expediente ajeno");
-                    }
-                    RastroDeMedida.siEsAjena(dsl, ctx, e.usuarioId(), ipOrigen, ahora);
-                    return efectos.vista(dsl, expedienteId, ctx);
-                }));
+        return new LecturaDeExpediente(datos, medidas, accesos, efectos).de(expedienteId, ctx, ipOrigen, ahora());
     }
 
     /** Trabajo diario: aplica las transiciones cuyo plazo venció y devuelve el tamaño del lote procesado. */

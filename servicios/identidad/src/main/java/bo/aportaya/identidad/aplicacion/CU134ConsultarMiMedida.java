@@ -39,14 +39,18 @@ final class CU134ConsultarMiMedida {
     }
 
     Optional<CU134ConsultarParticipante.MiMedida> ejecutar(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> medidas.enCursoDelTitular(dsl, ctx.usuarioId())
-                .filter(e -> seDice(e.causal()))
-                .map(e -> {
-                    var textos = new TextosDeMedidaRepositorio().de(dsl, e.id());
-                    return new CU134ConsultarParticipante.MiMedida(
-                            e.paraLaTitular(textos),
-                            medidas.tieneDescargoDesde(dsl, e.id(), ReglasDelTexto.ultimoAprobado(textos)),
-                            LoQueLeeLaPersona.visibles(textos));
-                }));
+        // La politica de fila solo deja ver expedientes al personal: se busca por SU identificador, con el rol del
+        // proceso.
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> medidas.enCursoDelTitular(dsl, ctx.usuarioId())
+                        .filter(e -> seDice(e.causal()))
+                        .map(e -> {
+                            var textos = new TextosDeMedidaRepositorio().de(dsl, e.id());
+                            return new CU134ConsultarParticipante.MiMedida(
+                                    e.paraLaTitular(textos),
+                                    medidas.tieneDescargoDesde(dsl, e.id(), ReglasDelTexto.ultimoAprobado(textos)),
+                                    LoQueLeeLaPersona.visibles(textos));
+                        })));
     }
 }

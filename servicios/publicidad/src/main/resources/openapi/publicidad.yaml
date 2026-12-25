@@ -22,6 +22,7 @@
 #   AP-CU111-02  ESPACIO_PUBLICITARIO_INACTIVO · el espacio esta apagado; no se enciende
 #   AP-CU111-03  CUENTA_PUBLICITARIA_NO_ACTIVA · la cuenta no admite gasto nuevo
 #   AP-CU111-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
+#   AP-CU111-05  MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte
 #
 # CU-112 · Moderar una pieza creativa
 #   AP-CU112-01  PIEZA_YA_REVISADA           · una pieza se revisa una vez
@@ -34,12 +35,19 @@
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
 #                                              de cliente: viaja con 200 y anuncioId nulo
 #   AP-CU113-02  ESPACIO_SIN_CUPO            · el espacio esta en su capacidad maxima
-#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo supera el presupuesto restante de la campana (422)
+#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo de una impresion supera lo que le queda a la campana (422)
+#   AP-CU113-04  LIMITE_MENSUAL_ALCANZADO    · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)
 #
 # CU-114 · Liquidar y facturar el gasto publicitario
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
 #   AP-CU114-02  PERIODO_YA_LIQUIDADO        · un periodo por cuenta (R-PUB-06)
 #   AP-CU114-03  EMISION_FISCAL_FALLIDA      · el SIN rechazo o no respondio el comprobante
+#   AP-CU114-04  PERIODO_SIN_CERRAR          · el mes no termino: lo que se consuma despues no se cobraria
+#   AP-CU114-05  PERIODO_INVALIDO            · el mes no existe (2026-13)
+#   AP-CU114-06  CONSUMO_EN_OTRA_MONEDA      · dos monedas no se suman ni se convierten
+#   AP-CU114-07  CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura
+#   AP-CU114-08  COMPROBANTE_YA_USADO        · un comprobante respalda una sola factura (R-PUB-41)
+#   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -89,6 +97,7 @@
 #     `factura_publicidad` es append-only, tampoco se pueden completar despues: los dos
 #     identificadores ENTRAN como dato de la liquidacion. Por eso AP-CU114-03 lo
 #     devuelve quien orquesta la corrida, no esta operacion.
+#     2026-12-25: la cuenta por cobrar ya no entra: la abre erp al consumir el evento.
 #   · Por lo mismo, `factura_publicidad.estado` no avanza nunca: nace GENERADA (sin
 #     comprobante) o FACTURADA (con el), y COBRADA es inalcanzable.
 #   · CU-110 declara una unica salida con `terceroComercialId`; el alta del socio, su
@@ -101,10 +110,16 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 4.1.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    4.1.0 (2026-12-25) · E8 · LIQUIDAR LA PUBLICIDAD (CU-114). COMPATIBLE EN FORMA: ningun campo cambia. `liquidarPeriodo` solo
+    acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
+    valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
+    moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1237,7 +1252,9 @@ paths:
     post:
       operationId: registrarClic
       summary: CU-113 · Registra el clic sobre una impresion
-      description: Interno del motor de entrega. En CPC, es el clic el que cuesta.
+      description: >-
+        Interno del motor de entrega. En CPC, es el clic el que cuesta. Si no entra en lo que queda del dia, de la
+        campana o del mes, o si la vista ya tuvo un clic cobrado, se registra con costo cero.
       parameters:
         - $ref: '#/components/parameters/ImpresionId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1301,9 +1318,9 @@ paths:
       operationId: liquidarPeriodo
       summary: CU-114 · Factura el gasto publicitario del mes
       description: >-
-        Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en
-        otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace
-        con ellos o no los tiene nunca.
+        Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante
+        fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace
+        con el o no lo tiene nunca. La cuenta por cobrar la abre erp.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -3129,11 +3146,14 @@ components:
           format: uuid
           description: >-
             El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace
-            GENERADA y no puede avanzar: la tabla es append-only.
+            GENERADA y no puede avanzar: la tabla es append-only. Respalda una sola factura (422 AP-CU114-08) y tiene
+            que ser por el mismo importe y moneda, sin anular ni rechazar (422 AP-CU114-09).
         cuentaPorCobrarId:
           type: [string, 'null']
           format: uuid
-          description: La cuenta por cobrar, ya abierta por modulo 13 (CU-104).
+          description: >-
+            No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422
+            AP-CU114-07.
     SalidaLiquidacion:
       type: object
       additionalProperties: false
@@ -3143,7 +3163,10 @@ components:
         montoTotal: { $ref: '#/components/schemas/Monto' }
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
-        cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+        cuentaPorCobrarId:
+          type: [string, 'null']
+          format: uuid
+          description: Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura).
     EntradaCompra:
       type: object
       additionalProperties: false

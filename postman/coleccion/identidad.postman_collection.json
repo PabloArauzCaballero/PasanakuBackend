@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**84 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**90 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -195,7 +195,7 @@
           ],
           "variable": []
         },
-        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato, licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato, licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-17` | Fecha de nacimiento invalida |\n| `AP-CU01-18` | Menor de edad |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"telefonoE164\": \"+59178123456\",\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"contrasena\": \"contrasena-de-prueba\",\n  \"correo\": \"correo-de-prueba\",\n  \"verificacionCorreoId\": \"{{verificacionCorreoId}}\",\n  \"canalVerificacion\": \"CORREO\",\n  \"documento\": {\n    \"tipo\": \"CI\",\n    \"numero\": \"numero-de-prueba\",\n    \"lugarExpedicion\": \"LP\",\n    \"fechaExpiracion\": \"{{fecha_hoy}}\"\n  },\n  \"aceptaContratos\": [\n    \"{{aceptaContratos}}\"\n  ]\n}",
@@ -5244,6 +5244,297 @@
       ]
     },
     {
+      "name": "verPermisoDeAvisos · Si la persona de la sesion permite los avisos comerciales en su telefono, y el texto que se le muestra",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/permiso-de-avisos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "permiso-de-avisos"
+          ],
+          "variable": []
+        },
+        "description": "## Si la persona de la sesion permite los avisos comerciales en su telefono, y el texto que se le muestra\n\nExige PARTICIPANTE. `otorgado` es falso mientras no lo haya permitido. El texto y su version los da el servidor: la app los muestra tal cual y devuelve la version al permitir.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verPermisoDeAvisos` |\n| **Ruta** | `GET /api/v1/identidad/permiso-de-avisos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "permitirAvisos · La persona permite los avisos comerciales en su telefono",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/permiso-de-avisos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "permiso-de-avisos"
+          ],
+          "variable": []
+        },
+        "description": "## La persona permite los avisos comerciales en su telefono\n\nExige PARTICIPANTE. Guarda la constancia (version y huella del texto, fecha y origen). Repetirlo no agrega nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `permitirAvisos` |\n| **Ruta** | `PUT /api/v1/identidad/permiso-de-avisos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `409` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"versionTexto\": \"versionTexto-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 409];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "retirarPermisoDeAvisos · La persona deja de recibir avisos comerciales",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/permiso-de-avisos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "permiso-de-avisos"
+          ],
+          "variable": []
+        },
+        "description": "## La persona deja de recibir avisos comerciales\n\nExige PARTICIPANTE. No pide nada mas: retirarlo es tan facil como darlo. Si no lo habia dado, responde igual.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `retirarPermisoDeAvisos` |\n| **Ruta** | `DELETE /api/v1/identidad/permiso-de-avisos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarPermisosDeAvisos · De una lista de personas, cuales permiten HOY los avisos comerciales en su telefono",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/permiso-de-avisos/vigentes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "permiso-de-avisos",
+            "vigentes"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "usuarios",
+              "value": "['{{usuarios}}']",
+              "description": "",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "## De una lista de personas, cuales permiten HOY los avisos comerciales en su telefono\n\nSOLO `SERVICIO_NOTIFICACIONES`: se pregunta justo antes de mandar, para que un retiro demorado en la cola no termine en un aviso. Responde los identificadores que lo permiten; quien no esta, no lo permite o no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarPermisosDeAvisos` |\n| **Ruta** | `GET /api/v1/identidad/permiso-de-avisos/vigentes` |\n| **Permiso** | `SERVICIO_NOTIFICACIONES` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "listarPermisos · Catalogo de permisos",
       "request": {
         "method": "GET",
@@ -5263,7 +5554,7 @@
           ],
           "variable": []
         },
-        "description": "## Catalogo de permisos\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `listarPermisos` |\n| **Ruta** | `GET /api/v1/permisos` |\n| **Permiso** | `PERMISOS_INTERNOS_LEER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n| `AP-CU134-02` | Actua sobre si mismo |\n| `AP-CU134-03` | Segundo factor requerido |\n| `AP-CU134-04` | Causal fuera de catalogo |\n| `AP-CU134-05` | Cautelar no admitida |\n| `AP-CU134-06` | Expediente abierto |\n| `AP-CU134-07` | Plazo descargo abierto |\n| `AP-CU134-08` | Misma persona |\n| `AP-CU134-09` | Apelacion duplicada |\n| `AP-CU134-10` | Expediente prescrito |\n| `AP-CU134-11` | Reclamo en curso |\n| `AP-CU134-12` | Entrega no retenida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Catalogo de permisos\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `listarPermisos` |\n| **Ruta** | `GET /api/v1/permisos` |\n| **Permiso** | `PERMISOS_INTERNOS_LEER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n| `AP-CU134-02` | Actua sobre si mismo |\n| `AP-CU134-03` | Segundo factor requerido |\n| `AP-CU134-04` | Causal fuera de catalogo |\n| `AP-CU134-05` | Cautelar no admitida |\n| `AP-CU134-06` | Expediente abierto |\n| `AP-CU134-07` | Plazo descargo abierto |\n| `AP-CU134-08` | Misma persona |\n| `AP-CU134-09` | Apelacion duplicada |\n| `AP-CU134-10` | Expediente prescrito |\n| `AP-CU134-11` | Reclamo en curso |\n| `AP-CU134-12` | Entrega no retenida |\n| `AP-CU134-13` | Sin texto para la persona |\n| `AP-CU134-14` | Texto no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5603,7 +5894,7 @@
         "description": "## Abre el expediente de una suspension o un bloqueo cautelar (CU-134)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `proponerMedidaDeCuenta` |\n| **Ruta** | `POST /api/v1/identidad/participantes/{usuarioId}/medidas` |\n| **Permiso** | `PARTICIPANTES_MEDIDA_PROPONER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-04` | Causal fuera de catalogo |\n| `AP-CU134-05` | Cautelar no admitida |\n| `AP-CU134-06` | Expediente abierto |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"causal\": \"CUENTA_COMPROMETIDA\",\n  \"medida\": \"BLOQUEO_CAUTELAR\",\n  \"cautelar\": true,\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n  \"evidencias\": [\n    {\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"referenciaId\": \"{{referenciaId}}\"\n    }\n  ],\n  \"vigenteHasta\": \"{{momento_ahora}}\"\n}",
+          "raw": "{\n  \"causal\": \"CUENTA_COMPROMETIDA\",\n  \"medida\": \"BLOQUEO_CAUTELAR\",\n  \"cautelar\": true,\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n  \"hechosParaLaPersona\": {\n    \"relacionConCumplimiento\": \"NINGUNA\",\n    \"texto\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n  },\n  \"evidencias\": [\n    {\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"referenciaId\": \"{{referenciaId}}\"\n    }\n  ],\n  \"vigenteHasta\": \"{{momento_ahora}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -5676,7 +5967,7 @@
           ],
           "variable": []
         },
-        "description": "## Lo que la persona necesita para defenderse de la medida sobre SU cuenta\n\nEl titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los plazos; NUNCA el motivo escrito, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y nada mas. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarMiMedidaDeCuenta` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/mia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Lo que la persona necesita para defenderse de la medida sobre SU cuenta\n\nEl titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los plazos, un motivo en palabras claras y lo que se escribio para ella; NUNCA el motivo interno, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y lo demas vacio. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarMiMedidaDeCuenta` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/mia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5749,7 +6040,7 @@
             }
           ]
         },
-        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\nEl personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5979,6 +6270,191 @@
       ]
     },
     {
+      "name": "escribirHechosDeMedida · Escribe los hechos que va a leer la persona, o una aclaracion (CU-134)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/medidas-cuenta/:expedienteId/hechos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "medidas-cuenta",
+            ":expedienteId",
+            "hechos"
+          ],
+          "variable": [
+            {
+              "key": "expedienteId",
+              "value": "{{expedienteId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Escribe los hechos que va a leer la persona, o una aclaracion (CU-134)\n\nSirve para un expediente que no los tiene y para aclarar los ya avisados. Espera la revision de otra persona; al aprobarse, se avisa de nuevo y el plazo de descargo vuelve a empezar. Repetir el mismo pedido no crea otro texto.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `escribirHechosDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/hechos` |\n| **Permiso** | `PARTICIPANTES_MEDIDA_PROPONER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-13` | Sin texto para la persona |\n| `AP-CU134-14` | Texto no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"relacionConCumplimiento\": \"NINGUNA\",\n  \"texto\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revisarHechosDeMedida · Otra persona aprueba o devuelve el texto antes de que se avise (CU-134)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/medidas-cuenta/:expedienteId/hechos/revision",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "medidas-cuenta",
+            ":expedienteId",
+            "hechos",
+            "revision"
+          ],
+          "variable": [
+            {
+              "key": "expedienteId",
+              "value": "{{expedienteId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Otra persona aprueba o devuelve el texto antes de que se avise (CU-134)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `revisarHechosDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/hechos/revision` |\n| **Permiso** | `PARTICIPANTES_MEDIDA_DECIDIR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-08` | Misma persona |\n| `AP-CU134-14` | Texto no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"aprobado\": true,\n  \"observacion\": \"observacion-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "decidirMedidaDeCuenta · Decision motivada por una persona distinta de quien propuso (CU-134)",
       "request": {
         "method": "POST",
@@ -6019,7 +6495,7 @@
         "description": "## Decision motivada por una persona distinta de quien propuso (CU-134)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `decidirMedidaDeCuenta` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/decision` |\n| **Permiso** | `PARTICIPANTES_MEDIDA_DECIDIR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-07` | Plazo descargo abierto |\n| `AP-CU134-08` | Misma persona |\n| `AP-CU134-11` | Reclamo en curso |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"fundamento\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"fundamento\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n  \"razonesParaLaPersona\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -6938,6 +7414,10 @@
     },
     {
       "key": "usuarioIds",
+      "value": ""
+    },
+    {
+      "key": "usuarios",
       "value": ""
     },
     {

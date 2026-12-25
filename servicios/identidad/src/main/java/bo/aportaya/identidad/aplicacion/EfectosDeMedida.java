@@ -152,8 +152,7 @@ final class EfectosDeMedida {
     }
 
     Expediente abierto(DSLContext dsl, UUID id) {
-        Expediente e = medidas.paraActualizar(dsl, id)
-                .orElseThrow(EfectosDeMedida::noExiste);
+        Expediente e = medidas.paraActualizar(dsl, id).orElseThrow(EfectosDeMedida::noExiste);
         if (e.cerradaEn() != null) {
             throw new ErrorDeNegocio(CodigoError.de(134, 10), "Ese expediente ya esta cerrado.");
         }

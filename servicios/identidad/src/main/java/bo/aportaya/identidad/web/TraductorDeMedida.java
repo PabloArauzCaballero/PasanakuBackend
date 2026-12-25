@@ -68,7 +68,9 @@ final class TraductorDeMedida {
     static Optional<LoQueLeeLaPersona.Hechos> hechos(HechosParaLaPersona e) {
         return Optional.ofNullable(e)
                 .map(h -> new LoQueLeeLaPersona.Hechos(
-                        LoQueLeeLaPersona.Relacion.valueOf(h.getRelacionConCumplimiento().getValue()), h.getTexto()));
+                        LoQueLeeLaPersona.Relacion.valueOf(
+                                h.getRelacionConCumplimiento().getValue()),
+                        h.getTexto()));
     }
 
     static List<TextoParaLaPersona> textos(List<LoQueLeeLaPersona.Texto> textos) {

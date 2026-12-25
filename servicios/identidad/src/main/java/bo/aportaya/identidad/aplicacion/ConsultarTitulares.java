@@ -39,8 +39,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarTitulares {
 
-    /** Lo que vuelve a kyc: nada mas que esto. */
-    public record Titular(UUID usuarioId, String nombres, String apellidos, String telefono, String correo) {}
+    /** Lo que vuelve a kyc: nada mas que esto. La fecha y la edad, porque quien revisa las compara con el documento. */
+    public record Titular(
+            UUID usuarioId,
+            String nombres,
+            String apellidos,
+            String telefono,
+            String correo,
+            java.time.LocalDate fechaNacimiento,
+            Integer edad) {}
 
     static final String JUSTIFICACION = "H4.S3.M4: kyc (cola de verificacion o cotejo de titularidad)";
 
@@ -97,7 +104,14 @@ public class ConsultarTitulares {
                         ahora);
             }
             return encontrados.stream()
-                    .map(t -> new Titular(t.usuarioId(), t.nombres(), t.apellidos(), t.telefono(), t.correo()))
+                    .map(t -> new Titular(
+                            t.usuarioId(),
+                            t.nombres(),
+                            t.apellidos(),
+                            t.telefono(),
+                            t.correo(),
+                            t.fechaNacimiento(),
+                            bo.aportaya.identidad.dominio.DatosDeLaPersona.edad(t.fechaNacimiento(), reloj.hoy())))
                     .toList();
         });
     }
