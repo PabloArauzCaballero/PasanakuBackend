@@ -46,9 +46,9 @@ mueva plata.
 **CA:** el del hito. **DoD:** las filas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Lista con cuatro estados y «ver más» | Los cuatro, con prueba | `yarn workspace @aportaya/backoffice test` | TODO |
-| H3.S1.M2 | Solo entra quien tiene `TESORERIA_OPERAR` | Sin permiso no está ni en el menú ni en la ruta | la misma | TODO |
-| H3.S1.M3 | Capturas y accesibilidad | Miradas | e2e visual | TODO |
+| H3.S1.M1 | Lista con cuatro estados y «ver más» | Los cuatro, con prueba | `yarn workspace @aportaya/backoffice test` | HECHO |
+| H3.S1.M2 | Solo entra quien tiene `TESORERIA_OPERAR` | Sin permiso no está ni en el menú ni en la ruta | la misma | HECHO |
+| H3.S1.M3 | Capturas y accesibilidad | Miradas | e2e visual | HECHO |
 
 ## H4 — Cierre
 **CA:** todo en verde y reportado. **DoD:** REPORTE.md. **Estado:** TODO

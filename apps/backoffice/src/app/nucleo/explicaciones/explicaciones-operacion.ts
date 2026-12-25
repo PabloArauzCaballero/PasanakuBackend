@@ -55,6 +55,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Registro de pagos que tuvieron que devolverse. Si un banco rechazó una transferencia o un usuario pagó dos veces por error, aquí se comprueba que el dinero haya sido devuelto íntegramente a su legítimo dueño sin cobrar comisiones indebidas.',
     },
+    '/operacion/repartos': {
+      sistemas:
+        'Pagos pendientes de grupos que terminaron (CU-215). Lee `listarRepartosPorRevisar`; el pago lo hace un trabajo programado de `nucleo-financiero`, en orden y con su asiento. Solo lectura, con permiso `TESORERIA_OPERAR` y rastro de la consulta.',
+      negocio:
+        'Cuando un grupo termina, primero se completan las bolsas que salieron incompletas y después se devuelve lo que aportó quien se retiró sin cobrar. Acá se ve lo que todavía no salió y por qué: falta plata en el grupo o la persona no tiene billetera activa. Al resolverse el motivo, el pago sale solo.',
+    },
     '/operacion/entregas': {
       sistemas:
         'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',
