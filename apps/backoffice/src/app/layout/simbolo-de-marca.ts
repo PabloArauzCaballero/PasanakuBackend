@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core'
     </svg>
   `,
   styles: `
-    :host { display: inline-flex; width: var(--tamano-simbolo, 2.5rem); height: var(--tamano-simbolo, 2.5rem); flex: none; }
+    :host { --tamano-simbolo: calc(var(--s6) + var(--s2)); display: inline-flex; width: var(--tamano-simbolo); height: var(--tamano-simbolo); flex: none; }
     svg { width: 100%; height: 100%; }
     .pata { stroke: var(--g600); }
     .vertice { stroke: var(--o500); }

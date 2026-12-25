@@ -1,0 +1,3 @@
+$ yarn playwright test e2e/recuperacion-con-stepup.e2e.ts --trace off --retries=0   # backend simulado: page.route
+  ✓  1 [chromium] › e2e/recuperacion-con-stepup.e2e.ts:31:5 › aprobar una recuperación con el código del correo: abre el desafío atado, verifica con CORREO y manda la evidencia (2.1s)
+  1 passed (43.5s)

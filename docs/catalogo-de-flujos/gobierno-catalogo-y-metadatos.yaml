@@ -1,0 +1,148 @@
+# Catálogo de flujos · gobierno del catálogo de datos: ficha de cada tabla y revisión de cada columna (CU-130, CU-131).
+# Lo valida scripts/validar_flujos.py. Fuentes: auditoria.yaml (operaciones obtenerResumenDelCatalogo,
+# listarTablasDelCatalogo, obtenerTablaDelCatalogo, guardarFichaDeGobierno, revisarColumna y los códigos
+# AP-CU130-01..03 y AP-CU131-01..03), los casos de uso CU130GobernarFichaDeTabla y CU131 (docs/CasosDeUso/CU-130 y
+# CU-131) y las pruebas citadas en cada caso.
+#
+# El catálogo en sí (tablas, columnas, relaciones) es un recurso estático del servicio: sale de
+# servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json y cambia con el despliegue, no con los datos.
+# Lo que se gobierna en tiempo de ejecución es lo que una persona dice de cada tabla (ficha de gobierno) y de cada
+# columna (revisión). Las dos escrituras llevan la `version` leída como condición de la escritura y dejan
+# CAMBIO_CONFIGURACION en la bitácora. Ningún paso toca dinero.
+id: gobierno-catalogo-y-metadatos
+nombre: Gobernar el catálogo de datos tabla por tabla y columna por columna
+objetivo: >-
+  Que cada tabla de la base tenga una ficha con su estado (en uso, candidata a retiro, retirada), quién responde
+  por ella y qué retención le aplica, y que cada columna tenga el veredicto de una persona sobre lo que el catálogo
+  dice de ella; sin pisar la edición de otro y con rastro en la bitácora.
+dinero: false
+casos_de_uso: [CU-130, CU-131]
+
+huecos:
+  - >-
+    La política de retención que la ficha asigna a una tabla no la aplica nadie: ningún trabajo programado ni
+    consumidor lee auditoria.ficha_gobierno_tabla para archivar o purgar (solo CU130GobernarFichaDeTabla la escribe y
+    la lee; el único trabajo del servicio es MuestreoDeDisponibilidad). La retención queda declarada, no ejecutada.
+  - >-
+    Marcar una tabla CANDIDATA_A_RETIRO o RETIRADA no dispara ningún paso: no hay operación ni evento que lleve el
+    retiro al modelo o a una migración. Hoy es una anotación para que una persona actúe después.
+
+pasos:
+  - id: ver-resumen
+    actor: ADMIN_PLATAFORMA   # o AUDITOR_INTERNO: exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER
+    servicio: auditoria
+    operacion: obtenerResumenDelCatalogo
+    precondicion: Sesión con TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+    exito: buscar-tabla   # cifras por esquema, tablas por estado y por revisión de su ficha, políticas asignables
+
+  - id: buscar-tabla
+    actor: ADMIN_PLATAFORMA
+    servicio: auditoria
+    operacion: listarTablasDelCatalogo
+    precondicion: Filtros dentro de su dominio (esquema, módulo, tipo, estado, revisión, sensibilidad, página 1..1000).
+    exito: abrir-tabla   # página vacía si nada coincide; un filtro fuera de dominio es 400 AP-VAL (manejador común)
+
+  - id: abrir-tabla
+    actor: ADMIN_PLATAFORMA
+    servicio: auditoria
+    operacion: obtenerTablaDelCatalogo
+    precondicion: La tabla está en el catálogo vigente.
+    exito: guardar-ficha   # columnas con su revisión, relaciones, narrativa y ficha de gobierno
+    condiciones:
+      - si: La tabla no está en el catálogo
+        siguiente: FIN   # 404, sin código de negocio
+      - si: Quien revisa va directo a una columna
+        siguiente: revisar-columna
+
+  - id: guardar-ficha
+    actor: ADMIN_PLATAFORMA   # exige CATALOGO_DATOS_EDITAR; con solo lectura, 403 sin llamar al caso de uso
+    servicio: auditoria
+    operacion: guardarFichaDeGobierno
+    precondicion: >-
+      Ficha leída en su versión actual (una tabla sin ficha se lee ACTIVA, DETECTADA, versión 0); la retención, si se
+      indica, existe en politica_retencion.
+    exito: revisar-columna   # versión nueva y un CAMBIO_CONFIGURACION en la bitácora
+    errores:
+      - { codigo: AP-CU130-01, http: 422, significa: Otra persona guardó antes; la ficha no cambia, siguiente: FIN }
+      - { codigo: AP-CU130-02, http: 422, significa: La tabla no está en el catálogo; no se crea fila, siguiente: FIN }
+      - { codigo: AP-CU130-03, http: 422, significa: La política de retención no existe, siguiente: FIN }
+
+  - id: revisar-columna
+    actor: ADMIN_PLATAFORMA   # exige CATALOGO_DATOS_EDITAR
+    servicio: auditoria
+    operacion: revisarColumna
+    precondicion: Columna del catálogo leída en su versión actual; un rechazo trae motivo.
+    exito: FIN   # APROBADA, RECHAZADA o NECESITA_REVISION, con su confianza; CAMBIO_CONFIGURACION en la bitácora
+    errores:
+      - { codigo: AP-CU131-01, http: 422, significa: La columna no está en el catálogo, siguiente: FIN }
+      - { codigo: AP-CU131-02, http: 422, significa: Rechazo sin motivo; la columna sigue sin revisar, siguiente: FIN }
+      - { codigo: AP-CU131-03, http: 422, significa: Otra persona revisó antes; queda la primera, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: Ficha de una tabla marcada como candidata a retiro
+      dado: Un operador con CATALOGO_DATOS_EDITAR y una tabla sin ficha
+      entonces: La ficha queda CANDIDATA_A_RETIRO en versión 1, el catálogo la muestra así y la bitácora tiene un evento
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java#criterio2
+    - nombre: Columna aprobada con confianza alta
+      dado: Una columna sin revisión
+      entonces: Queda APROBADA con confianza ALTA en versión 1 y con un CAMBIO_CONFIGURACION en la bitácora
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU131Test.java#criterio2
+    - nombre: El resumen trae cifras, esquemas y políticas asignables
+      dado: Una sesión con TABLERO_SISTEMAS_VER
+      entonces: 200 con el resumen del catálogo
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/web/CatalogoPorPartesWebTest.java#resumen
+  limite:
+    - nombre: Tabla sin ficha guardada
+      dado: Una tabla del catálogo a la que nadie le guardó ficha
+      entonces: Figura ACTIVA y DETECTADA, sin responsable y en versión 0
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java#criterio1
+    - nombre: Columna sin revisión
+      dado: Una columna que nadie revisó
+      entonces: El catálogo la muestra sin revisar (no hay fila de revisión)
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU131Test.java#criterio1
+    - nombre: Filtros de la lista fuera de dominio
+      dado: Un límite fuera de 1..100 o un estado que no existe
+      entonces: 400 sin consultar el catálogo
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/web/CatalogoPorPartesWebTest.java#parametrosInvalidos
+  invalidos:
+    - nombre: Dos ediciones de la misma ficha sobre la misma versión
+      dado: Dos personas leyeron la ficha en la misma versión
+      entonces: La segunda se rechaza y la ficha conserva lo de la primera
+      codigo: AP-CU130-01
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java#criterio3
+    - nombre: Ficha de una tabla que no existe
+      dado: Una tabla que no está en el catálogo
+      entonces: Se rechaza y no se crea ninguna fila
+      codigo: AP-CU130-02
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java#criterio4
+    - nombre: Retención inventada
+      dado: Una ficha que apunta a una política de retención inexistente
+      entonces: Se rechaza y la ficha no se guarda
+      codigo: AP-CU130-03
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java#rechazaRetencionDesconocida
+    - nombre: Columna que no existe
+      dado: Una columna inventada de una tabla real
+      entonces: Se rechaza y no se crea ninguna fila
+      codigo: AP-CU131-01
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU131Test.java#criterio4
+    - nombre: Rechazo sin motivo
+      dado: Una revisión RECHAZADA con motivo en blanco
+      entonces: Se rechaza y la columna sigue sin revisar
+      codigo: AP-CU131-02
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU131Test.java#criterio3
+    - nombre: Dos revisiones de la misma columna sobre la misma versión
+      dado: Dos revisiones leídas en la misma versión
+      entonces: La segunda se rechaza y queda la primera
+      codigo: AP-CU131-03
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU131Test.java#concurrencia
+    - nombre: Editar la ficha con permiso de solo lectura
+      dado: Una sesión con TABLERO_SISTEMAS_VER y AUDITORIA_LEER, sin CATALOGO_DATOS_EDITAR
+      entonces: 403 sin llamar al caso de uso
+      http: 403
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/web/FichaDeGobiernoWebTest.java#soloLectura
+    - nombre: Ficha de una tabla que no está en el catálogo
+      dado: Una tabla que el catálogo no tiene
+      entonces: 404
+      http: 404
+      prueba: servicios/auditoria/src/test/java/bo/aportaya/auditoria/web/CatalogoPorPartesWebTest.java#tablaQueNoEsta

@@ -47,6 +47,15 @@ class MensajeriaAuditoriaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.RevisarPlantillas revisarPlantillas;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria estadoDeLaMensajeria;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -102,6 +111,7 @@ class MensajeriaAuditoriaWebTest {
                 1,
                 "es",
                 EN,
+                Optional.empty(),
                 Optional.empty());
         return new ConsultarMensajeria.Pagina<>(List.of(p), Optional.empty(), Optional.empty());
     }

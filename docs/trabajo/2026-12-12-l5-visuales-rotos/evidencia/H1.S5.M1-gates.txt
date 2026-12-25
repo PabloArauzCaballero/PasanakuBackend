@@ -1,0 +1,39 @@
+$ yarn typecheck (raiz)
+@aportaya/diseno-flutter:build: command not found: dart
+@aportaya/diseno-flutter:typecheck: command not found: dart
+Failed:    @aportaya/diseno-flutter#build
+$ yarn workspace @aportaya/backoffice typecheck
+exit 0
+$ yarn workspace @aportaya/tokens typecheck
+exit 0
+$ yarn turbo run typecheck --filter=!@aportaya/diseno-flutter --filter=!@aportaya/movil
+ Tasks:    13 successful, 13 total
+exit 0
+$ npx eslint (archivos tocados del backoffice)
+(node:4946) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/PasanakuBackend/apps/backoffice/eslint.config.js?mtime=1797102189588 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/PasanakuBackend/apps/backoffice/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0
+$ yarn workspace @aportaya/tokens lint
+exit 0
+$ npx ng test --include roles-internos/** catalogo/** usuarios-internos/** --watch=false
+ Test Files  18 passed (18)
+      Tests  74 passed (74)
+exit 0
+$ python3 scripts/verificar_frontend.py backoffice
+  DEUDA · 73 var(--x) sin definir ya registradas en DEUDA_DE_VARIABLES: ['apps/backoffice/src/app/layout/campana-de-notificaciones.ts:93 --
+TODO OK
+exit 0
+$ python3 -I scripts/test_verificar_estados_frontend.py
+
+OK
+$ python3 -I scripts/test_catalogo_de_datos.py
+
+OK
+$ npx playwright test e2e/visual-l5-visuales-rotos.e2e.ts (despues)
+  12 passed (12.1s)
+$ yarn workspace @aportaya/backoffice test:front  (regresion completa del backoffice)
+ Test Files  224 passed (224)
+      Tests  1632 passed (1632)
+EXIT 0

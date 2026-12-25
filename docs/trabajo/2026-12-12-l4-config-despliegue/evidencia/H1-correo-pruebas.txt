@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:notificaciones:test --tests "*CorreoPorGmailTest*"   (BUILD SUCCESSFUL)
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU83CorreoPorGmailTest*"   (EXIT=0)
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*ArranqueConCorreoTest*"   (EXIT=0)
+bo.aportaya.notificaciones.ArranqueConCorreoTest: tests=6 skipped=0 failures=0 errors=0
+   - NOTIFICACIONES_DESPACHO_HABILITADO=true enciende el despachador de CU-83
+   - NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api con las cuatro credenciales arranca
+   - Un proveedor de correo desconocido (errata) NO arranca: no cae en silencio al simulador
+   - gmail_api con GMAIL_FROM_EMAIL que no es una direccion NO arranca
+   - gmail_api sin GMAIL_REFRESH_TOKEN NO arranca, nombra la variable y no muestra ningun valor
+   - Por omision (sin variables) arranca con el correo SIMULADO y SIN el despachador de la cola

@@ -1,0 +1,26 @@
+$ yarn workspace @aportaya/backoffice test:front  (suite completa, estado final del front)
+ Test Files  228 passed (228)
+      Tests  1652 passed (1652)
+   Duration  48.32s (transform 4.59s, setup 1.00s, import 2.72s, tests 43.05s, environment 908ms)
+rc=0
+
+$ npx playwright test shell.e2e tablero-y-permisos restaurar-sesion.e2e (regresion, Prism)
+  ✓   9 [chromium] › e2e/restaurar-sesion.e2e.ts:20:7 › restaurar sesión al recargar › F5 sobre una ruta protegida con cookie válida vuelve a esa ruta, no al login (497ms)
+  ✓  10 [chromium] › e2e/restaurar-sesion.e2e.ts:31:7 › restaurar sesión al recargar › cookie inválida (401 del refresco) termina en /ingreso con volverA (294ms)
+  ✓  11 [chromium] › e2e/restaurar-sesion.e2e.ts:37:7 › restaurar sesión al recargar › identidad no disponible (500) muestra la pantalla de error con "Reintentar", no un login silencioso (271ms)
+  ✓  12 [chromium] › e2e/restaurar-sesion.e2e.ts:44:7 › restaurar sesión al recargar › el botón "Reintentar" vuelve a llamar al refresco y, si ahora funciona, entra (534ms)
+  ✓  13 [chromium] › e2e/shell.e2e.ts:15:5 › escritorio: grupos, pestañas de la sección activa, migas y título; capturas en 3 anchos × 2 temas (3.4s)
+  ✘  14 [chromium] › e2e/shell.e2e.ts:49:5 › cabecera: el menú de usuario muestra el rol y ofrece salir; el buscador abre una pantalla con el teclado (6.6s)
+  ✓  15 [chromium] › e2e/shell.e2e.ts:73:5 › celular: la hamburguesa abre el cajón con el menú y navegar lo cierra (1.5s)
+  ✓  16 [chromium] › e2e/tablero-y-permisos.e2e.ts:30:7 › tablero — punto de entrada › carga, tiene un único h1 y no ofrece secciones sin permiso (366ms)
+  ✓  17 [chromium] › e2e/tablero-y-permisos.e2e.ts:37:7 › tablero — punto de entrada › la redirección "/" cae en /ingreso cuando no hay sesión (367ms)
+  ✓  18 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /operacion redirige a /ingreso preservando la ruta pedida (326ms)
+  ✓  19 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /cumplimiento redirige a /ingreso preservando la ruta pedida (341ms)
+  ✓  20 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /sistemas redirige a /ingreso preservando la ruta pedida (342ms)
+  ✓  21 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /contabilidad redirige a /ingreso preservando la ruta pedida (370ms)
+  ✓  22 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /publicidad redirige a /ingreso preservando la ruta pedida (330ms)
+  ✓  23 [chromium] › e2e/tablero-y-permisos.e2e.ts:51:7 › tablero — punto de entrada › el meta robots noindex está presente (defensa en profundidad; NGINX repite la cabecera en producción, docker/nginx.conf) (279ms)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+  22 passed (1.1m)
+(shell.e2e:49 fallo por la lista del menu; corregido y re-corrido: 3 passed)

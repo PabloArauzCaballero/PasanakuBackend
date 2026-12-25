@@ -84,7 +84,7 @@ export async function ingresarBackoffice(page: Page, cuenta: Cuenta, destino = '
   if (cuenta.factor) {
     const codigo = typeof cuenta.factor === 'function' ? cuenta.factor() : cuenta.factor
     // `ap-campo-otp` envía sola al completar los 6 dígitos.
-    await page.getByLabel('Código de verificación').fill(codigo)
+    await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill(codigo)
   }
   await page.waitForURL(/\/(tablero|admisiones|operacion)/)
 }

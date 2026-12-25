@@ -1,0 +1,2 @@
+<testsuite name="bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-16T20:56:55.362Z" hostname="vm" time="2.338"
+spotless exit=0

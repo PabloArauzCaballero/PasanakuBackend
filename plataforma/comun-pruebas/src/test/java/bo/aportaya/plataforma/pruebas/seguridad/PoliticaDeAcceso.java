@@ -134,7 +134,21 @@ final class PoliticaDeAcceso {
                     new ControlCompensatorio(
                             "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RecuperacionesRepositorio.java",
                             "ON CONFLICT DO NOTHING",
-                            "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")));
+                            "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")),
+            Map.entry(
+                    "registrarDespliegue",
+                    new ControlCompensatorio(
+                            "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
+                            "FirmaDeRegistro\\.firmaValida",
+                            "L6: lo llama el autodespliegue del host, que no tiene usuario; antes de escribir exige la firma "
+                                    + "HMAC-SHA256 con el secreto de registro (sin secreto rechaza todo) y la ventana de 10 minutos")),
+            Map.entry(
+                    "registrarRespaldo",
+                    new ControlCompensatorio(
+                            "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
+                            "FirmaDeRegistro\\.firmaValida",
+                            "L6: lo llaman el paso de respaldo y el ensayo de restauracion, sin usuario; la misma firma HMAC "
+                                    + "y la misma ventana que registrarDespliegue")));
 
     // No hay lista de «publicas que escriben sin control»: el ultimo hallazgo (subirDocumento) se
     // cerro con el token de alta. Una ruta publica que escribe y no figura arriba rompe la matriz.
@@ -183,12 +197,6 @@ final class PoliticaDeAcceso {
                             "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/PagoAutomaticoDeLaPersona.java",
                             "participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)",
                             "H3.S1.M4: solo la titular; lo ajeno sale vacio y la web responde 404 sin escribir")),
-            Map.entry(
-                    "consultarHabilitacionPersonal",
-                    Ambito.control(
-                            "servicios/organizador/src/main/java/bo/aportaya/organizador/web/RutasRetiradasDeOrganizador.java",
-                            "throw retirada\\(CU90_RETIRADA",
-                            "D25 (Pablo, 2026-12-10): CU-90 retirado; responde 410 a todos sin leer ni devolver datos de nadie")),
             Map.entry(
                     "declararPep",
                     Ambito.control(

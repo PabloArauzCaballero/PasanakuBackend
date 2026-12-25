@@ -51,7 +51,7 @@ async function ingresar(page, rol) {
   await page.getByLabel('Correo o teléfono').fill('71234567')
   await page.getByLabel('Contraseña', { exact: true }).fill('contrasena-e2e')
   await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByLabel('Código de verificación').fill('123456')
+  await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123456')
   await page.waitForURL(/\/tablero$/, { timeout: 30000 })
   await page.unroute('**/api/v1/sesiones')
 }
@@ -102,11 +102,11 @@ async function ir(page, ruta) {
     await page.getByRole('button', { name: /Continuar|Procesando/ }).click({ force: true }).catch(() => {})
     await page.locator('form').evaluate((f) => f.requestSubmit())
     liberar()
-    await page.getByLabel('Código de verificación').waitFor()
+    await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).waitFor()
     verificar('ingreso · límite · tres envíos mientras espera = 1 pedido', pedidos === 1, `pedidos=${pedidos}`)
   })
   await intento('ingreso · código incompleto', async () => {
-    await page.getByLabel('Código de verificación').fill('123')
+    await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123')
     await page.getByRole('button', { name: 'Entrar' }).click()
     await page.locator('[aria-invalid="true"]').first().waitFor()
     verificar('ingreso · límite · código de 3 dígitos se marca en el campo', (await page.getByText('El código tiene 6 dígitos').count()) > 0)
@@ -114,7 +114,7 @@ async function ir(page, ruta) {
   await page.screenshot({ path: `${carpeta}/ingreso-codigo-incompleto-1280.png` })
   await intento('ingreso · aceptado', async () => {
     await page.route('**/api/v1/sesiones', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sesionId: 's', expiraEn: new Date(Date.now() + 3.6e6).toISOString(), requiereFactorAdicional: false, dispositivoConfiable: true, tokenAcceso: token('PLATAFORMA') }) }), { times: 1 })
-    await page.getByLabel('Código de verificación').fill('123456')
+    await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123456')
     await page.waitForURL(/\/tablero$/, { timeout: 15000 })
     verificar('ingreso · aceptado · código completo → /tablero', true)
   })
@@ -226,14 +226,13 @@ async function ir(page, ruta) {
     verificar('ayuda · cada «Comenzar» abre su tutorial', abren === n, `${abren}/${n}`)
   })
 
-  await intento('lanzador', async () => {
+  await intento('procedimiento', async () => {
     await ir(page, '/operacion/reclamos')
-    const lanzador = page.locator('ap-lanzador-de-tutorial button')
-    if ((await lanzador.count()) === 0) return verificar('lanzador · en /operacion/reclamos', false, 'no aparece')
-    await lanzador.click()
-    const ok = await page.locator('ap-anfitrion-de-tutorial').locator('*').first().waitFor({ timeout: 5000 }).then(() => true, () => false)
-    verificar('lanzador · abre el tutorial de la vista', ok)
-    await page.keyboard.press('Escape')
+    const enlace = page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' })
+    if ((await enlace.count()) === 0) return verificar('procedimiento · «Ver procedimiento» en /operacion/reclamos', false, 'no aparece')
+    await enlace.click()
+    const ok = await page.waitForURL(/\/ayuda\/procedimientos#proc-operacion-reclamos/, { timeout: 5000 }).then(() => true, () => false)
+    verificar('procedimiento · lleva a la sección de la vista en la guía', ok)
   })
 
   await intento('salir 200', async () => {

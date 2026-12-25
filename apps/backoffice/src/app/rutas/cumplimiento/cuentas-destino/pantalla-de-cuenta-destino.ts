@@ -47,7 +47,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
             </fieldset>
             @if (errores().decision; as m) { <p class="error-campo" role="alert">{{ m }}</p> }
             <ap-area-de-texto [etiqueta]="c.motivo" [ayuda]="c.motivoAyuda" [maximo]="maximo" [error]="errores().motivo" [deshabilitado]="bloqueado() || firma.conEvidencia()" [(valor)]="motivo" />
-            <ap-campo-de-firma [firma]="firma" [etiqueta]="c.codigo" [ayuda]="t.codigoAyuda" [deshabilitado]="bloqueado()" />
+            <ap-campo-de-firma [firma]="firma" [ayuda]="t.codigoAyuda" [deshabilitado]="bloqueado()" (pedir)="pedirCodigo()" />
             <div class="acciones">
               <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="bloqueado()" [deshabilitado]="bloqueado()">
                 {{ bloqueado() ? t.enviando : envio() === 'sinConfirmar' ? t.reintentar : textoDeConfirmar() }}
@@ -117,6 +117,17 @@ export class PantallaDeCuentaDestino {
       },
       error: (x: unknown) => this.alFallar(x),
     })
+  }
+
+  /** The code is requested for THIS account: an invalid id is said on its field and nothing is sent. */
+  protected pedirCodigo(): void {
+    const cuenta = this.cuentaId().trim()
+    if (problemasDeEntrada(cuenta, '', '').includes('cuentaId')) {
+      this.errores.update((e) => ({ ...e, cuentaId: this.e.cuentaId }))
+      return
+    }
+    this.errores.update((e) => ({ ...e, cuentaId: undefined }))
+    this.firma.pedir(ataduraDeCuenta(cuenta))
   }
 
   private validar(): boolean {

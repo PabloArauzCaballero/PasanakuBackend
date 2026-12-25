@@ -52,4 +52,37 @@ describe('NotaDeLaVista · «Sobre esta pantalla»', () => {
     await fixture.whenStable()
     expect(el.querySelector('[role="note"]')).toBeNull()
   })
+
+  describe('«Ver procedimiento»', () => {
+    async function montarEn(url: string, texto: string | null) {
+      TestBed.resetTestingModule()
+      TestBed.configureTestingModule({
+        providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', component: Vacia }])],
+      })
+      await TestBed.inject(Router).navigateByUrl(url)
+      const fixture = TestBed.createComponent(NotaDeLaVista)
+      fixture.componentRef.setInput('texto', texto)
+      await fixture.whenStable()
+      return fixture.nativeElement as HTMLElement
+    }
+
+    it('correcto: en una pantalla explicada, el enlace lleva a su sección de la guía', async () => {
+      const el = await montarEn('/operacion/billetera/cta-1', 'Qué muestra.')
+      const enlace = el.querySelector<HTMLAnchorElement>('a.procedimiento')!
+      expect(enlace.textContent?.trim()).toBe('Ver procedimiento')
+      expect(enlace.getAttribute('aria-label')).toBe('Ver procedimiento de esta pantalla')
+      expect(enlace.getAttribute('href')).toMatch(/^\/ayuda\/procedimientos#proc-operacion-billetera/)
+    })
+
+    it('límite: sin nota fijada el enlace sigue y el botón ⓘ no se pinta', async () => {
+      const el = await montarEn('/configuracion', null)
+      expect(el.querySelector('button')).toBeNull()
+      expect(el.querySelector('a.procedimiento')?.getAttribute('href')).toMatch(/^\/ayuda\/procedimientos#proc-/)
+    })
+
+    it('inválido: una URL sin explicación ni la propia guía pintan un enlace', async () => {
+      expect((await montarEn('/no-existe', null)).querySelector('a.procedimiento')).toBeNull()
+      expect((await montarEn('/ayuda/procedimientos', null)).querySelector('a.procedimiento')).toBeNull()
+    })
+  })
 })

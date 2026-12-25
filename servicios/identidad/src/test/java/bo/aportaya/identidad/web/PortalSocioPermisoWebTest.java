@@ -67,6 +67,9 @@ class PortalSocioPermisoWebTest {
     private EnrolarTotp enrolarTotp;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RotarTotp rotarTotp;
+
+    @MockitoBean
     private CU04Autenticar cu04;
 
     @MockitoBean

@@ -42,6 +42,7 @@ normas: [Regla 91 (dinero), ADR-056 §6, DECISIONES tandas 1, 6 y 7]
 | :-: | --- | --- |
 | 2a | Quien aprueba es quien propuso | La base lo rechaza (`R-TAR-14`); la versión sigue `PROPUESTA` |
 | 2b | El parámetro tiene la unidad todavía sin decidir | Se puede proponer un valor, pero no aprobarlo (`R-TAR-15`) |
+| 2d | Otra persona rechaza la propuesta | Queda `RECHAZADA` con quién la rechazó, cuándo y el motivo (10 a 500 caracteres), visible en el historial; no rige. Quien propuso no rechaza lo suyo (`R-TAR-14`, AP-CU132-03); un motivo vacío o corto es AP-CU132-07 (L10, 2026-12-12) |
 | 2c | Hay que corregir un valor ya aprobado | No se edita: se propone y aprueba una versión nueva, que rige para los grupos que inicien desde su vigencia (`R-TAR-16`) |
 | 3a | Falta una versión aprobada de un parámetro que el grupo necesita | El grupo no inicia; la consulta del congelamiento responde 422 con el código que falta, nunca un valor por omisión |
 | 3b | Se consulta un grupo sin congelamiento | 404; quien consume falla cerrado (contrato de `garantia`) |
@@ -75,7 +76,8 @@ normas: [Regla 91 (dinero), ADR-056 §6, DECISIONES tandas 1, 6 y 7]
 ## Interfaz
 
 - **Backoffice:** pantalla de parámetros con historial de versiones, propuesta y aprobación por otra persona
-  (F3.S8.M4).
+  (F3.S8.M4). Desde L10 (2026-12-12): bandeja «Pendientes de mi aprobación», estado de cada propuesta y rechazo con
+  motivo.
 
 ## Restricciones aplicables
 
@@ -138,6 +140,22 @@ Entonces ninguna de las dos cuenta como vigente
 Dado un parámetro con dos versiones aprobadas ya en vigor
 Cuando garantía o entregas consultan su valor vigente
 Entonces rige la de vigencia más reciente y la anterior queda en el historial
+
+Dada una versión de parámetro propuesta por una persona
+Cuando otra persona la rechaza con un motivo
+Entonces la versión queda RECHAZADA con quién la rechazó y por qué, y no rige
+
+Dada una versión de parámetro propuesta por una persona
+Cuando la misma persona intenta rechazarla
+Entonces falla con AP-CU132-03 y la versión sigue PROPUESTA
+
+Dada una versión de parámetro propuesta
+Cuando se la rechaza con un motivo de menos de 10 o más de 500 caracteres útiles
+Entonces falla con AP-CU132-07, y con 10 o con 500 caracteres se rechaza
+
+Dada una versión de parámetro ya aprobada o rechazada
+Cuando alguien intenta rechazarla o aprobarla
+Entonces falla con AP-CU132-04 y conserva su resolución
 ```
 
 ## Ver también

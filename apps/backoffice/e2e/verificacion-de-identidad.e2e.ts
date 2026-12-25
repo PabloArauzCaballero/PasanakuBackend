@@ -61,7 +61,7 @@ test('correcto: la cola es una tabla; «Revisar» abre la ficha con sus pestaña
   await expect(tabla).toContainText('3 de 5')
   await tabla.getByRole('link', { name: 'Revisar el expediente de Juana Sintética Quispe' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Juana Sintética Quispe' })).toBeVisible()
-  await expect(page.getByRole('tab')).toHaveText(['Resumen', /Documento y fotos/, 'Decisión pendiente', 'Cómo funciona'])
+  await expect(page.getByRole('tab')).toHaveText(['Resumen', /Documento y fotos/, 'Decisión pendiente'])
   await page.getByRole('tab', { name: /Documento y fotos/ }).click()
   await page.getByRole('button', { name: 'Ver las fotos' }).click()
   await expect(page.locator('ap-tira-de-fotos img')).toHaveCount(5)

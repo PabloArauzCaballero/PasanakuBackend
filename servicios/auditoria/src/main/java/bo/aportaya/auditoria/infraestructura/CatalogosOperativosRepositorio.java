@@ -1,230 +1,206 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.name;
+import static org.jooq.impl.DSL.table;
+
+import bo.aportaya.auditoria.dominio.CamposDeElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoDetalle;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoResumen;
 import bo.aportaya.auditoria.web.generado.modelo.ElementoCatalogoOperativo;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.InputStream;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.jooq.Field;
+import org.jooq.JSONB;
+import org.jooq.Record;
+import org.jooq.Table;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * H5.S2 · Repositorio de catálogos operativos de la plataforma AportaYa.
- * Provee la lista de catálogos, sus elementos configurables y la persistencia
- * del estado activo/inactivo con auditoría inmutable en bitácora.
+ * H5.S2 / L12 · Catalogos operativos persistidos en {@code auditoria.catalogo_operativo} y
+ * {@code auditoria.elemento_catalogo_operativo}. Before L12 they lived in memory and every change was lost on restart.
+ *
+ * <p>The API id of an element is its {@code clave} (stable: {@code hg-1} for seeded rows, a UUID for new ones). Rows
+ * with {@code dado_de_baja_en} set are a logical delete: they are never listed nor counted, and never edited again.
+ * Every write carries its precondition in the {@code UPDATE} (version and not-deleted), not in a previous read.
  */
 @Component
 public class CatalogosOperativosRepositorio {
 
-    /** Una de las acciones que admite {@code ck_bitacora_evento_accion}. */
-    static final String ACCION_EN_BITACORA = "CAMBIO_ESTADO";
+    private static final Table<Record> CAT = table(name("auditoria", "catalogo_operativo"));
+    private static final Table<Record> ELEM = table(name("auditoria", "elemento_catalogo_operativo"));
+    private static final Field<UUID> CAT_ID = field(name("id"), UUID.class);
+    private static final Field<String> CAT_CODIGO = field(name("codigo"), String.class);
+    private static final Field<UUID> E_ID = field(name("id"), UUID.class);
+    private static final Field<UUID> E_CAT = field(name("catalogo_operativo_id"), UUID.class);
+    private static final Field<String> E_CLAVE = field(name("clave"), String.class);
+    private static final Field<String> E_CODIGO = field(name("codigo"), String.class);
+    private static final Field<String> E_NOMBRE = field(name("nombre"), String.class);
+    private static final Field<String> E_DESC = field(name("descripcion"), String.class);
+    private static final Field<Boolean> E_ACTIVO = field(name("activo"), Boolean.class);
+    private static final Field<Integer> E_ORDEN = field(name("orden"), Integer.class);
+    private static final Field<JSONB> E_ATRIB = field(name("atributos"), JSONB.class);
+    private static final Field<OffsetDateTime> E_VIGENTE = field(name("vigente_desde"), OffsetDateTime.class);
+    private static final Field<OffsetDateTime> E_ACT_EN = field(name("actualizado_en"), OffsetDateTime.class);
+    private static final Field<UUID> E_ACT_POR = field(name("actualizado_por"), UUID.class);
+    private static final Field<OffsetDateTime> E_BAJA = field(name("dado_de_baja_en"), OffsetDateTime.class);
+    private static final Field<Integer> E_VERSION = field(name("version"), Integer.class);
+    private static final Condition VIVO = E_BAJA.isNull();
 
-    private static final String RECURSO_CATALOGOS = "/catalogo/catalogos-operativos.json";
-    private static final OffsetDateTime VIGENCIA_DEFECTO = OffsetDateTime.of(2026, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    /** An element row plus the internal ids the use case needs for the audit trail. */
+    public record Fila(UUID id, UUID catalogoId, ElementoCatalogoOperativo elemento) {}
 
-    private final BitacoraRepositorio bitacora;
-    private final Map<String, CatalogoDefinicion> catalogos = new LinkedHashMap<>();
-    private final Map<String, Map<String, ElementoCatalogoOperativo>> elementosPorCatalogo = new ConcurrentHashMap<>();
+    private final ObjectMapper mapper;
 
-    public record CatalogoDefinicion(
-            String codigo,
-            String nombre,
-            String dueno,
-            String version,
-            String estado,
-            String descripcion,
-            String tablaFisica,
-            String baseNormativa,
-            OffsetDateTime vigenteDesde) {}
-
-    @Autowired
-    public CatalogosOperativosRepositorio(BitacoraRepositorio bitacora, ObjectMapper mapper) {
-        this.bitacora = bitacora;
-        cargarDesdeRecurso(mapper != null ? mapper : new ObjectMapper().findAndRegisterModules());
+    public CatalogosOperativosRepositorio(ObjectMapper mapper) {
+        this.mapper = mapper;
     }
 
-    public CatalogosOperativosRepositorio(BitacoraRepositorio bitacora) {
-        this(bitacora, new ObjectMapper().findAndRegisterModules());
-    }
-
-    private void cargarDesdeRecurso(ObjectMapper mapper) {
-        try (InputStream is = getClass().getResourceAsStream(RECURSO_CATALOGOS)) {
-            if (is == null) return;
-            JsonNode root = mapper.readTree(is);
-            JsonNode array = root.path("catalogos");
-            if (!array.isArray()) return;
-
-            for (JsonNode cNode : array) {
-                String codigo = cNode.path("codigo").asText();
-                CatalogoDefinicion def = new CatalogoDefinicion(
-                        codigo,
-                        cNode.path("nombre").asText(),
-                        cNode.path("dueno").asText(),
-                        cNode.path("version").asText(),
-                        cNode.path("estado").asText("VIGENTE"),
-                        cNode.path("descripcion").asText(),
-                        cNode.path("tablaFisica").asText(),
-                        cNode.path("baseNormativa").asText(),
-                        VIGENCIA_DEFECTO);
-                catalogos.put(codigo, def);
-                Map<String, ElementoCatalogoOperativo> mapElem = new ConcurrentHashMap<>();
-                elementosPorCatalogo.put(codigo, mapElem);
-
-                JsonNode elems = cNode.path("elementos");
-                if (elems.isArray()) {
-                    for (JsonNode eNode : elems) {
-                        ElementoCatalogoOperativo elem = new ElementoCatalogoOperativo();
-                        String id = eNode.path("id").asText();
-                        elem.setId(id);
-                        elem.setCatalogoCodigo(codigo);
-                        elem.setCodigo(eNode.path("codigo").asText());
-                        elem.setNombre(eNode.path("nombre").asText());
-                        elem.setDescripcion(eNode.path("descripcion").asText());
-                        elem.setActivo(eNode.path("activo").asBoolean(true));
-                        elem.setOrden(eNode.path("orden").asInt(1));
-                        elem.setVigenteDesde(VIGENCIA_DEFECTO);
-                        elem.setActualizadoEn(VIGENCIA_DEFECTO);
-                        elem.setActualizadoPor("SISTEMA");
-
-                        if (eNode.has("atributos")) {
-                            Map<String, Object> attrs = mapper.convertValue(
-                                    eNode.path("atributos"), new TypeReference<Map<String, Object>>() {});
-                            elem.setAtributos(attrs);
-                        }
-                        mapElem.put(id, elem);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // El servicio continúa con el catálogo disponible en memoria
-        }
-    }
-
-    public List<CatalogoOperativoResumen> listarCatalogos() {
-        List<CatalogoOperativoResumen> lista = new ArrayList<>();
-        for (CatalogoDefinicion def : catalogos.values()) {
-            Map<String, ElementoCatalogoOperativo> map =
-                    elementosPorCatalogo.getOrDefault(def.codigo(), Collections.emptyMap());
-            int activos = (int) map.values().stream()
-                    .filter(ElementoCatalogoOperativo::getActivo)
-                    .count();
-
-            CatalogoOperativoResumen r = new CatalogoOperativoResumen();
-            r.setCodigo(def.codigo());
-            r.setNombre(def.nombre());
-            r.setDueno(def.dueno());
-            r.setVersion(def.version());
-            r.setTotalElementos(map.size());
-            r.setElementosActivos(activos);
-            r.setVigenteDesde(def.vigenteDesde());
-            r.setEstado(CatalogoOperativoResumen.EstadoEnum.fromValue(def.estado()));
-            r.setDescripcion(def.descripcion());
-            lista.add(r);
-        }
-        return lista;
-    }
-
-    public Optional<CatalogoOperativoDetalle> consultarCatalogo(String codigo) {
-        CatalogoDefinicion def = catalogos.get(codigo);
-        if (def == null) return Optional.empty();
-
-        Map<String, ElementoCatalogoOperativo> map = elementosPorCatalogo.getOrDefault(codigo, Collections.emptyMap());
-        int activos = (int) map.values().stream()
-                .filter(ElementoCatalogoOperativo::getActivo)
-                .count();
-
-        CatalogoOperativoDetalle d = new CatalogoOperativoDetalle();
-        d.setCodigo(def.codigo());
-        d.setNombre(def.nombre());
-        d.setDueno(def.dueno());
-        d.setVersion(def.version());
-        d.setTotalElementos(map.size());
-        d.setElementosActivos(activos);
-        d.setVigenteDesde(def.vigenteDesde());
-        d.setEstado(CatalogoOperativoDetalle.EstadoEnum.fromValue(def.estado()));
-        d.setDescripcion(def.descripcion());
-        d.setTablaFisica(def.tablaFisica());
-        d.setBaseNormativa(def.baseNormativa());
-        return Optional.of(d);
-    }
-
-    public List<ElementoCatalogoOperativo> listarElementos(String codigo, Boolean activo, String termino) {
-        Map<String, ElementoCatalogoOperativo> map = elementosPorCatalogo.get(codigo);
-        if (map == null) return Collections.emptyList();
-
-        return map.values().stream()
-                .filter(e -> activo == null || e.getActivo().equals(activo))
-                .filter(e -> {
-                    if (termino == null || termino.isBlank()) return true;
-                    String t = termino.toLowerCase();
-                    return e.getCodigo().toLowerCase().contains(t)
-                            || e.getNombre().toLowerCase().contains(t)
-                            || e.getDescripcion().toLowerCase().contains(t);
-                })
-                .sorted((a, b) -> Integer.compare(a.getOrden(), b.getOrden()))
+    public List<CatalogoOperativoResumen> listarCatalogos(DSLContext dsl) {
+        return dsl.select(DSL.asterisk()).from(CAT).orderBy(CAT_CODIGO).fetch().stream()
+                .map(r -> MapeoDeCatalogoOperativo.resumen(r, contar(dsl, r.get(CAT_ID))))
                 .toList();
     }
 
-    public Optional<ElementoCatalogoOperativo> actualizarEstadoElemento(
-            DSLContext dsl,
-            String codigo,
-            String id,
-            boolean nuevoActivo,
-            String motivo,
-            UUID actorUsuarioId,
-            String actorRol,
-            UUID correlationId) {
-        Map<String, ElementoCatalogoOperativo> map = elementosPorCatalogo.get(codigo);
-        if (map == null) return Optional.empty();
+    public Optional<CatalogoOperativoDetalle> consultarCatalogo(DSLContext dsl, String codigo) {
+        return dsl.select(DSL.asterisk())
+                .from(CAT)
+                .where(CAT_CODIGO.eq(codigo))
+                .fetchOptional()
+                .map(r -> MapeoDeCatalogoOperativo.detalle(r, contar(dsl, r.get(CAT_ID))));
+    }
 
-        ElementoCatalogoOperativo actual = map.get(id);
-        if (actual == null) return Optional.empty();
+    public Optional<UUID> idDeCatalogo(DSLContext dsl, String codigo) {
+        return dsl.select(CAT_ID).from(CAT).where(CAT_CODIGO.eq(codigo)).fetchOptional(CAT_ID);
+    }
 
-        boolean estadoAnterior = actual.getActivo();
-        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
-
-        actual.setActivo(nuevoActivo);
-        actual.setActualizadoEn(ahora);
-        actual.setActualizadoPor(actorUsuarioId != null ? actorUsuarioId.toString() : "ADMIN");
-
-        if (dsl != null) {
-            // ck_bitacora_evento_accion admite una lista cerrada de acciones: activar y desactivar son un
-            // CAMBIO_ESTADO, y el sentido queda en valor_anterior/valor_nuevo ("activo"). Con los nombres
-            // propios de antes el INSERT violaba la restriccion y el cambio nunca se guardaba.
-            String accion = ACCION_EN_BITACORA;
-            String valAnt = "{\"catalogo\":\"" + codigo + "\",\"id\":\"" + id + "\",\"codigo\":\"" + actual.getCodigo()
-                    + "\",\"activo\":" + estadoAnterior + "}";
-            String valNue = "{\"catalogo\":\"" + codigo + "\",\"id\":\"" + id + "\",\"codigo\":\"" + actual.getCodigo()
-                    + "\",\"activo\":" + nuevoActivo + ",\"motivo\":\"" + motivo + "\"}";
-            UUID entidadId = UUID.nameUUIDFromBytes((codigo + ":" + id).getBytes());
-
-            bitacora.registrarCambioDeCatalogo(
-                    dsl,
-                    "catalogo_operativo",
-                    entidadId,
-                    accion,
-                    actorUsuarioId,
-                    actorRol != null ? actorRol : "ADMINISTRADOR",
-                    correlationId != null ? correlationId : UUID.randomUUID(),
-                    valAnt,
-                    valNue,
-                    motivo,
-                    ahora);
+    public List<ElementoCatalogoOperativo> listarElementos(
+            DSLContext dsl, UUID catalogoId, String catalogoCodigo, Boolean activo, String termino) {
+        Condition c = E_CAT.eq(catalogoId).and(VIVO);
+        if (activo != null) c = c.and(E_ACTIVO.eq(activo));
+        if (termino != null && !termino.isBlank()) {
+            String patron = "%" + termino.trim().toLowerCase() + "%";
+            c = c.and(DSL.lower(E_CODIGO)
+                    .like(patron)
+                    .or(DSL.lower(E_NOMBRE).like(patron))
+                    .or(DSL.lower(E_DESC).like(patron)));
         }
+        return dsl.selectFrom(ELEM).where(c).orderBy(E_ORDEN, E_CODIGO).fetch().stream()
+                .map(r -> elemento(r, catalogoCodigo))
+                .toList();
+    }
 
-        return Optional.of(actual);
+    /** The element by its API id, including a logically deleted one (the use case decides what that means). */
+    public Optional<Fila> buscar(DSLContext dsl, UUID catalogoId, String catalogoCodigo, String clave) {
+        return dsl.selectFrom(ELEM)
+                .where(E_CAT.eq(catalogoId).and(E_CLAVE.eq(clave)))
+                .fetchOptional()
+                .map(r -> new Fila(r.get(E_ID), catalogoId, elemento(r, catalogoCodigo)));
+    }
+
+    public boolean estaDadoDeBaja(DSLContext dsl, UUID elementoId) {
+        return dsl.fetchExists(ELEM, E_ID.eq(elementoId).and(E_BAJA.isNotNull()));
+    }
+
+    /** Inserts the element; empty when the code already exists in the catalog (unique index, not a prior SELECT). */
+    public Optional<UUID> insertar(
+            DSLContext dsl, UUID catalogoId, CamposDeElementoCatalogo d, UUID actor, OffsetDateTime ahora) {
+        UUID id = UUID.randomUUID();
+        return dsl.insertInto(ELEM)
+                .set(E_ID, id)
+                .set(E_CAT, catalogoId)
+                .set(E_CLAVE, id.toString())
+                .set(E_CODIGO, d.codigo())
+                .set(E_NOMBRE, d.nombre())
+                .set(E_DESC, d.descripcion())
+                .set(E_ACTIVO, d.activo())
+                .set(E_ORDEN, d.orden())
+                .set(E_VIGENTE, ahora)
+                .set(E_ACT_EN, ahora)
+                .set(E_ACT_POR, actor)
+                .onConflictDoNothing()
+                .returningResult(E_ID)
+                .fetchOptional(E_ID);
+    }
+
+    /** Edits name, description and order when the version still matches and the element is not deleted. */
+    public boolean editar(
+            DSLContext dsl, UUID id, CamposDeElementoCatalogo d, int version, UUID actor, OffsetDateTime ahora) {
+        return dsl.update(ELEM)
+                        .set(E_NOMBRE, d.nombre())
+                        .set(E_DESC, d.descripcion())
+                        .set(E_ORDEN, d.orden())
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
+                        .set(E_VERSION, E_VERSION.plus(1))
+                        .where(E_ID.eq(id).and(E_VERSION.eq(version)).and(VIVO))
+                        .execute()
+                == 1;
+    }
+
+    public boolean cambiarEstado(DSLContext dsl, UUID id, boolean activo, UUID actor, OffsetDateTime ahora) {
+        return dsl.update(ELEM)
+                        .set(E_ACTIVO, activo)
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
+                        .set(E_VERSION, E_VERSION.plus(1))
+                        .where(E_ID.eq(id).and(VIVO))
+                        .execute()
+                == 1;
+    }
+
+    public boolean darDeBaja(DSLContext dsl, UUID id, UUID actor, OffsetDateTime ahora) {
+        return dsl.update(ELEM)
+                        .set(E_BAJA, ahora)
+                        .set(E_ACTIVO, false)
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
+                        .set(E_VERSION, E_VERSION.plus(1))
+                        .where(E_ID.eq(id).and(VIVO))
+                        .execute()
+                == 1;
+    }
+
+    private int[] contar(DSLContext dsl, UUID catalogoId) {
+        Record r = dsl.select(DSL.count(), DSL.count().filterWhere(E_ACTIVO.isTrue()))
+                .from(ELEM)
+                .where(E_CAT.eq(catalogoId).and(VIVO))
+                .fetchOne();
+        return new int[] {r.get(0, Integer.class), r.get(1, Integer.class)};
+    }
+
+    private ElementoCatalogoOperativo elemento(Record r, String catalogoCodigo) {
+        ElementoCatalogoOperativo e = new ElementoCatalogoOperativo();
+        e.setId(r.get(E_CLAVE));
+        e.setCatalogoCodigo(catalogoCodigo);
+        e.setCodigo(r.get(E_CODIGO));
+        e.setNombre(r.get(E_NOMBRE));
+        e.setDescripcion(r.get(E_DESC));
+        e.setActivo(r.get(E_ACTIVO));
+        e.setOrden(r.get(E_ORDEN));
+        e.setVigenteDesde(r.get(E_VIGENTE));
+        e.setActualizadoEn(r.get(E_ACT_EN));
+        UUID por = r.get(E_ACT_POR);
+        e.setActualizadoPor(por != null ? por.toString() : "SISTEMA");
+        e.setVersion(r.get(E_VERSION));
+        JSONB atributos = r.get(E_ATRIB);
+        if (atributos != null) e.setAtributos(leer(atributos.data()));
+        return e;
+    }
+
+    private Map<String, Object> leer(String json) {
+        try {
+            return mapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("atributos no es un objeto JSON", e);
+        }
     }
 }

@@ -36,6 +36,9 @@ public class CU132RegistroDeParametros {
     private static final CodigoError YA_RESUELTA = CodigoError.de(132, 4);
     private static final CodigoError REINTENTO_DISTINTO = CodigoError.de(132, 5);
     private static final CodigoError SIN_CARGAR = CodigoError.de(132, 6);
+    private static final CodigoError MOTIVO_INVALIDO = CodigoError.de(132, 7);
+    private static final int MOTIVO_MINIMO = 10;
+    private static final int MOTIVO_MAXIMO = 500;
 
     private final Datos datos;
     private final ParametroRepositorio parametros;
@@ -209,6 +212,40 @@ public class CU132RegistroDeParametros {
             }
             if (!parametros.aprobar(dsl, versionId, ctx.usuarioId(), ahora)) {
                 throw new ErrorDeNegocio(YA_RESUELTA, "Otra aprobación resolvió esa versión primero.");
+            }
+            return parametros.version(dsl, versionId).orElseThrow();
+        });
+    }
+
+    /**
+     * El otro desenlace del segundo acto: otra persona rechaza con motivo (L10). Las mismas tres capas que aprobar:
+     * la web compara con {@code CuatroOjos}, acá se vuelve a exigir, y la base lo exige otra vez
+     * ({@code ck_version_parametro_rechazo_cuatro_ojos}). Repetir el mismo rechazo devuelve la misma versión.
+     */
+    @Transactional
+    public VersionDelParametro rechazar(UUID versionId, String motivo, ContextoSesion ctx) {
+        String limpio = motivo == null ? "" : motivo.strip();
+        if (limpio.length() < MOTIVO_MINIMO || limpio.length() > MOTIVO_MAXIMO) {
+            throw new ErrorDeNegocio(
+                    MOTIVO_INVALIDO, "El motivo del rechazo tiene que explicar en 10 a 500 caracteres qué corregir.");
+        }
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            VersionDelParametro version = parametros
+                    .version(dsl, versionId)
+                    .orElseThrow(() -> new ErrorDeNegocio(INEXISTENTE, "Esa versión no existe."));
+            if (!"PROPUESTA".equals(version.estado())) {
+                if ("RECHAZADA".equals(version.estado())
+                        && version.rechazadoPor().map(ctx.usuarioId()::equals).orElse(false)) {
+                    return version;
+                }
+                throw new ErrorDeNegocio(YA_RESUELTA, "Esa versión ya fue resuelta.");
+            }
+            if (ctx.esSistema() || version.propuestoPor().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(MISMA_PERSONA, "Quien rechaza un parámetro no puede ser quien lo propuso.");
+            }
+            if (!parametros.rechazar(dsl, versionId, ctx.usuarioId(), limpio, ahora)) {
+                throw new ErrorDeNegocio(YA_RESUELTA, "Otra persona resolvió esa versión primero.");
             }
             return parametros.version(dsl, versionId).orElseThrow();
         });

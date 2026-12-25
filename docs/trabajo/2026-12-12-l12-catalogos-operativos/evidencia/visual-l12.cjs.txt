@@ -1,0 +1,84 @@
+// L12 live run: backoffice (ng serve) -> /api/v1/auditoria -> real auditoria service + PostgreSQL. Rest of the app -> Prism.
+const { chromium } = require('/home/user/PasanakuBackend/node_modules/playwright') ?? require('playwright')
+const fs = require('fs')
+const V = '/tmp/claude-0/s/466005055624/scratchpad/vivo'
+const OUT = '/home/user/PasanakuBackend/.playwright/backoffice/visual/l12'
+const TOKEN = fs.readFileSync(`${V}/token-editor`, 'utf8').trim()
+const PERMISOS = ['AUDITORIA_LEER', 'CATALOGO_EDITAR', 'ver:sistemas', 'ver:tablero']
+const VIEWPORTS = [{ n: 'movil', w: 390, h: 844 }, { n: 'tablet', w: 834, h: 1194 }, { n: 'escritorio', w: 1440, h: 900 }]
+const log = []
+
+async function entrar(page) {
+  await page.route('**/ingreso', async (r) => { const s = await r.fetch(); const html = await s.text(); await r.fulfill({ response: s, body: html.replace('</head>', '<meta name="aportaya-gateway" content="/api/v1"></head>') }) }, { times: 1 })
+  await page.route('**/api/v1/sesiones', async (r) => {
+    const b = r.request().postDataJSON()
+    if (!b.factor) return r.continue()
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sesionId: 'l12', expiraEn: new Date(Date.now() + 3600000).toISOString(), requiereFactorAdicional: false, dispositivoConfiable: true, tokenAcceso: TOKEN }) })
+  })
+  await page.route('**/sesion/refrescar', (r) => r.fulfill({ status: 200, json: { acceso: TOKEN, permisos: PERMISOS, rol: 'PLATAFORMA' } }))
+  await page.goto('/ingreso')
+  await page.getByLabel('Correo o teléfono').fill('71234567')
+  await page.getByLabel('Contraseña', { exact: true }).fill('contrasena-e2e')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByLabel('Código de verificación').fill('123456')
+  await page.waitForURL(/\/tablero$/)
+}
+async function ir(page, ruta) {
+  await page.evaluate((r) => { history.pushState({}, '', r); window.dispatchEvent(new PopStateEvent('popstate')) }, ruta)
+}
+
+;(async () => {
+  const browser = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks'] })
+  for (const tema of ['claro', 'oscuro']) {
+    for (const vp of VIEWPORTS) {
+      const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:4300', viewport: { width: vp.w, height: vp.h }, colorScheme: tema === 'oscuro' ? 'dark' : 'light', reducedMotion: 'reduce' })
+      const page = await ctx.newPage()
+      page.on('dialog', (dl) => dl.accept())
+      const consola = [], red = []
+      page.on('console', (m) => { if (m.type() === 'error') consola.push(m.text().slice(0, 200)) })
+      page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/auditoria/')) red.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`) })
+      await entrar(page)
+      const p = (s) => `${OUT}/${vp.n}-${tema}-${s}.png`
+      await ir(page, '/sistemas/catalogos-operativos')
+      await page.getByRole('heading', { name: 'Catálogos operativos' }).first().waitFor()
+      await page.waitForLoadState('networkidle')
+      await page.screenshot({ path: p('1-lista') })
+      await ir(page, '/sistemas/catalogos-operativos/HECHOS_GENERADORES')
+      await page.getByText('Entrega de fondo acreditada').first().waitFor()
+      await page.screenshot({ path: p('2-ficha'), fullPage: true })
+      await page.getByRole('button', { name: 'Agregar elemento' }).click()
+      const d = page.getByRole('dialog')
+      await d.getByRole('button', { name: 'Agregar', exact: true }).click()
+      await d.getByText('al menos 5 caracteres').waitFor()
+      await page.screenshot({ path: p('3-alta-errores') })
+      // Real create, only once (first context): code repeated afterwards shows the server 409 on the field.
+      const codigo = 'UI_L12_VIVO'
+      await d.getByLabel('Código', { exact: false }).first().fill(codigo)
+      await d.getByLabel('Nombre').fill('Elemento creado desde la pantalla')
+      await d.getByLabel('Descripción').fill('Dato sintético de la verificación L12')
+      await d.getByLabel('Orden en el listado').fill('10')
+      await d.getByLabel(/Motivo del cambio/).fill('Verificación visual L12')
+      await d.getByRole('button', { name: 'Agregar', exact: true }).click()
+      const repetido = d.getByText('Ese código ya existe en este catálogo')
+      const cerrado = page.getByRole('dialog').waitFor({ state: 'detached' }).then(() => 'creado')
+      const res = await Promise.race([cerrado, repetido.waitFor().then(() => 'repetido')])
+      log.push(`${vp.n}/${tema}: alta → ${res}`)
+      if (res === 'repetido') { await page.screenshot({ path: p('4-alta-409-en-campo') }); await d.getByRole('button', { name: 'Cancelar' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached' }) }
+      await page.getByText('Elemento creado desde la pantalla').first().waitFor()
+      await page.screenshot({ path: p('5-ficha-con-nuevo'), fullPage: true })
+      const fila = page.getByRole('row').filter({ hasText: 'Elemento creado desde la pantalla' })
+      const acciones = fila.getByRole('button', { name: /Acciones|Más acciones/ })
+      if (await acciones.count()) await acciones.first().click()
+      await page.getByRole('button', { name: 'Dar de baja Elemento creado desde la pantalla' }).first().click()
+      await page.getByRole('dialog').getByText('deja de aparecer en el catálogo').waitFor()
+      await page.screenshot({ path: p('6-baja') })
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+      await page.getByRole('dialog').waitFor({ state: 'detached' })
+      log.push(`${vp.n}/${tema}: consola=${JSON.stringify(consola)} red4xx5xx=${JSON.stringify(red)}`)
+      await ctx.close()
+    }
+  }
+  await browser.close()
+  fs.writeFileSync(`${OUT}/registro.txt`, log.join('\n') + '\n')
+  console.log(log.join('\n'))
+})().catch((e) => { console.error('FALLO', e); fs.writeFileSync(`${OUT}/registro.txt`, log.join('\n') + '\nFALLO ' + e.message + '\n'); process.exit(1) })

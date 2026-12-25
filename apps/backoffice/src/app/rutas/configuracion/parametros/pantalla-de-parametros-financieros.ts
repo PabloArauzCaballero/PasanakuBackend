@@ -18,7 +18,6 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import {
   cargadorDeParametrosFinancieros,
-  crearAprobarVersionDeParametro,
   crearCargarHistorialDeParametro,
   crearProponerVersionDeParametro,
   operadoresDe,
@@ -27,15 +26,20 @@ import {
   type VersionDeParametro,
 } from '../dominio/cu132-parametros'
 import { textosConfiguracion } from '../textos'
+import { BandejaDePendientes } from './bandeja-de-pendientes'
+import { DialogoDeRechazo } from './dialogo-de-rechazo'
+import { estadoVisible, repartirPropuestas, TONO_VISIBLE } from './flujo-de-cuatro-ojos'
 import { GruposQueAfecta } from './grupos-que-afecta'
 import { crearNombresDeOperadores } from './nombres-de-operadores'
-import { BORRADOR_VACIO, TONO, validarBorrador, type Borrador, type CampoDePropuesta, type ErroresDeCampo, type Historial } from './modelo-pantalla-parametros'
+import { crearRevisionDePropuestas } from './revision-de-propuestas'
+import { textosCuatroOjos } from './textos-cuatro-ojos'
+import { BORRADOR_VACIO, validarBorrador, type Borrador, type CampoDePropuesta, type ErroresDeCampo, type Historial } from './modelo-pantalla-parametros'
 
 /** CU-132 · Administrar valores solo desde el catálogo y con fuente declarada; el catálogo no incorpora valores por defecto. */
 @Component({
   selector: 'ap-pantalla-de-parametros-financieros',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Campo, ChipEstado, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Fecha, GruposQueAfecta, ListaDeOpciones, NgTemplateOutlet],
+  imports: [Alerta, BandejaDePendientes, Boton, CabeceraDePagina, Campo, ChipEstado, DialogoDeConfirmacion, DialogoDeRechazo, Esqueleto, EstadoDeError, EstadoVacio, Fecha, GruposQueAfecta, ListaDeOpciones, NgTemplateOutlet],
   templateUrl: './pantalla-de-parametros-financieros.html',
   styleUrl: './pantalla-de-parametros-financieros.scss',
 })
@@ -45,14 +49,13 @@ export class PantallaDeParametrosFinancieros implements OnInit {
   }
 
   protected readonly t = textosConfiguracion
+  protected readonly tc = textosCuatroOjos
   protected readonly monedas = [{ valor: 'BOB', texto: 'BOB' }, { valor: 'USD', texto: 'USD' }]
   protected readonly cargando = signal(false)
   protected readonly parametros = signal<ParametroFinanciero[]>([])
   protected readonly pendientes = computed(() => this.parametros().reduce((n, p) => n + p.propuestas.length, 0))
   protected readonly error = signal<ErrorTraducido | null>(null)
   protected readonly errorDePropuesta = signal<ErrorTraducido | null>(null)
-  protected readonly versionEnAprobacion = signal<VersionDeParametro | null>(null)
-  protected readonly confirmandoAprobacion = signal(false)
   protected readonly aviso = signal('')
   protected readonly enviando = signal(false)
   protected readonly codigoEnEdicion = signal<string | null>(null)
@@ -62,14 +65,19 @@ export class PantallaDeParametrosFinancieros implements OnInit {
   protected readonly historialAbierto = signal<Record<string, boolean>>({})
   protected readonly cargandoHistorial = signal<Record<string, boolean>>({})
   protected readonly erroresHistorial = signal<Record<string, ErrorTraducido | undefined>>({})
-  protected readonly erroresDeAprobacion = signal<Record<string, ErrorTraducido | undefined>>({})
   protected readonly operadores = crearNombresDeOperadores(textosConfiguracion.parametros)
   private readonly sesion = inject(Sesion)
   protected readonly puedeAdministrar = () => this.sesion.puede('TARIFARIO_ADMINISTRAR')
+  private readonly ahora = signal(new Date())
+  protected readonly bandeja = computed(() => repartirPropuestas(this.parametros(), this.sesion.sujeto()))
+  protected readonly revision = crearRevisionDePropuestas({ ...textosCuatroOjos, aprobada: textosConfiguracion.parametros.aprobada }, () => this.sesion.sujeto(), (aviso, v) => {
+    this.aviso.set(aviso)
+    this.recargar()
+    if (this.historialAbierto()[v.codigo]) this.cargarVersiones(v.codigo)
+  })
   private readonly cargarCatalogo = cargadorDeParametrosFinancieros()
   private readonly cargarHistorial = crearCargarHistorialDeParametro()
   private readonly proponer = crearProponerVersionDeParametro()
-  private readonly aprobarVersion = crearAprobarVersionDeParametro()
 
   ngOnInit(): void {
     this.recargar()
@@ -78,6 +86,7 @@ export class PantallaDeParametrosFinancieros implements OnInit {
   protected recargar(): void {
     this.cargando.set(true)
     this.error.set(null)
+    this.ahora.set(new Date())
     this.cargarCatalogo.subscribe({
       next: (lista) => { this.parametros.set(lista); this.cargando.set(false); this.operadores.resolver(operadoresDe(lista.flatMap((p) => [...p.vigentes, ...p.propuestas]))) },
       error: (e: ErrorTraducido) => { this.error.set(e); this.cargando.set(false) },
@@ -141,35 +150,6 @@ export class PantallaDeParametrosFinancieros implements OnInit {
     })
   }
 
-  protected pedirAprobacion(v: VersionDeParametro): void {
-    this.versionEnAprobacion.set(v)
-    this.confirmandoAprobacion.set(true)
-  }
-
-  protected cancelarAprobacion(): void {
-    this.versionEnAprobacion.set(null)
-  }
-
-  protected aprobar(v: VersionDeParametro): void {
-    if (this.enviando()) return
-    this.enviando.set(true)
-    this.erroresDeAprobacion.update((e) => ({ ...e, [v.codigo]: undefined }))
-    this.aprobarVersion(v.id).subscribe({
-      next: () => {
-        this.enviando.set(false)
-        this.confirmandoAprobacion.set(false)
-        this.versionEnAprobacion.set(null)
-        this.aviso.set(this.t.parametros.aprobada)
-        this.recargar()
-        if (this.historialAbierto()[v.codigo]) this.cargarVersiones(v.codigo)
-      },
-      error: (e: ErrorTraducido) => {
-        this.enviando.set(false)
-        this.erroresDeAprobacion.update((actual) => ({ ...actual, [v.codigo]: e }))
-      },
-    })
-  }
-
   protected alternarHistorial(codigo: string): void {
     const abrir = !this.historialAbierto()[codigo]
     this.historialAbierto.update((h) => ({ ...h, [codigo]: abrir }))
@@ -192,6 +172,6 @@ export class PantallaDeParametrosFinancieros implements OnInit {
     })
   }
 
-  protected tono(estado: VersionDeParametro['estado']): Tono { return TONO[estado] }
-  protected estado(estado: VersionDeParametro['estado']): string { return this.t.parametros.estados[estado] }
+  protected tono(v: VersionDeParametro): Tono { return TONO_VISIBLE[estadoVisible(v, this.ahora())] }
+  protected estado(v: VersionDeParametro): string { return this.tc.estados[estadoVisible(v, this.ahora())] }
 }

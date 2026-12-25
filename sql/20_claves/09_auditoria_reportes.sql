@@ -39,6 +39,16 @@ ALTER TABLE auditoria.ejecucion_reporte
   ADD CONSTRAINT fk_ejecucion_reporte_solicitado_por
   FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE auditoria.elemento_catalogo_operativo DROP CONSTRAINT IF EXISTS fk_elemento_catalogo_operativo_actualizado_por;
+ALTER TABLE auditoria.elemento_catalogo_operativo
+  ADD CONSTRAINT fk_elemento_catalogo_operativo_actualizado_por
+  FOREIGN KEY (actualizado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE auditoria.elemento_catalogo_operativo DROP CONSTRAINT IF EXISTS fk_elemento_catalogo_operativo_catalogo_operativo_id;
+ALTER TABLE auditoria.elemento_catalogo_operativo
+  ADD CONSTRAINT fk_elemento_catalogo_operativo_catalogo_operativo_id
+  FOREIGN KEY (catalogo_operativo_id) REFERENCES auditoria.catalogo_operativo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE auditoria.exportacion_reporte DROP CONSTRAINT IF EXISTS fk_exportacion_reporte_ejecucion_id;
 ALTER TABLE auditoria.exportacion_reporte
   ADD CONSTRAINT fk_exportacion_reporte_ejecucion_id

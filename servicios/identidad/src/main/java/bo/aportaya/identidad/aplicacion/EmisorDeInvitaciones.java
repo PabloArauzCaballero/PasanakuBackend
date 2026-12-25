@@ -8,10 +8,14 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 /**
@@ -27,19 +31,100 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     private final Reloj reloj;
     private final String urlDelBackoffice;
 
+    /** The operator invitation link base ({@code URL_BACKOFFICE} in Coolify). */
+    static final String PROPIEDAD = "aportaya.acceso.url-backoffice";
+
+    private static final String LOCAL = "local";
+
+    // Two constructors (same pattern as UrlDelPortalDeSocios): Spring uses the @Autowired one with the active profiles.
+    @Autowired
     public EmisorDeInvitaciones(
             TokensDeCuentaRepositorio tokens,
             CorreoDeCuenta correo,
             BitacoraDeCuenta bitacora,
             Reloj reloj,
-            @Value("${aportaya.acceso.url-backoffice:http://localhost:4200}") String urlDelBackoffice) {
+            Environment entorno,
+            @Value("${" + PROPIEDAD + ":}") String urlDelBackoffice) {
+        this(tokens, correo, bitacora, reloj, entorno.getActiveProfiles(), urlDelBackoffice);
+    }
+
+    /** Without profiles: validated as outside {@code local} (the strict case). Used by tests that build it by hand. */
+    public EmisorDeInvitaciones(
+            TokensDeCuentaRepositorio tokens,
+            CorreoDeCuenta correo,
+            BitacoraDeCuenta bitacora,
+            Reloj reloj,
+            String urlDelBackoffice) {
+        this(tokens, correo, bitacora, reloj, new String[0], urlDelBackoffice);
+    }
+
+    EmisorDeInvitaciones(
+            TokensDeCuentaRepositorio tokens,
+            CorreoDeCuenta correo,
+            BitacoraDeCuenta bitacora,
+            Reloj reloj,
+            String[] perfilesActivos,
+            String urlDelBackoffice) {
         this.tokens = tokens;
         this.correo = correo;
         this.bitacora = bitacora;
         this.reloj = reloj;
-        this.urlDelBackoffice = urlDelBackoffice.endsWith("/")
-                ? urlDelBackoffice.substring(0, urlDelBackoffice.length() - 1)
-                : urlDelBackoffice;
+        String limpia = validarUrlDelBackoffice(perfilesActivos, urlDelBackoffice);
+        this.urlDelBackoffice = limpia.endsWith("/") ? limpia.substring(0, limpia.length() - 1) : limpia;
+    }
+
+    /**
+     * L4 (2026-12-12), fail closed at startup (rule 90.3.4), like {@code url-portal-socios}: outside the {@code local}
+     * profile the URL is mandatory, absolute http(s) and not the local machine. Otherwise every operator invitation
+     * would carry a broken link (the old default was {@code http://localhost:4200}) and nobody would notice until an
+     * operator could not get in. Messages name the variable, never echo the value.
+     */
+    static String validarUrlDelBackoffice(String[] perfilesActivos, String url) {
+        String limpia = url == null ? "" : url.trim();
+        boolean local = soloLocal(perfilesActivos);
+        if (limpia.isEmpty()) {
+            throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) es obligatoria: sin ella la invitacion del"
+                    + " operador sale con un enlace roto. Fail closed (regla 90.3.4).");
+        }
+        if (!(limpia.startsWith("https://") || limpia.startsWith("http://"))) {
+            throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) tiene que ser una URL http(s) absoluta.");
+        }
+        if (!local && esLocalhost(limpia)) {
+            throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) apunta a localhost fuera del perfil local:"
+                    + " el enlace del operador no llevaria a ningun backoffice. Fail closed (regla 90.3.4).");
+        }
+        return limpia;
+    }
+
+    /** The host of the URL is the machine itself ({@code localhost}, {@code 127.x}, {@code [::1]}). */
+    static boolean esLocalhost(String url) {
+        String resto = url.substring(url.indexOf("://") + 3).toLowerCase(Locale.ROOT);
+        int fin = resto.length();
+        for (char corte : new char[] {'/', '?', '#'}) {
+            int i = resto.indexOf(corte);
+            if (i >= 0 && i < fin) {
+                fin = i;
+            }
+        }
+        String autoridad = resto.substring(0, fin);
+        String host = autoridad.substring(autoridad.lastIndexOf('@') + 1);
+        if (host.startsWith("[")) {
+            return host.startsWith("[::1]");
+        }
+        int dosPuntos = host.indexOf(':');
+        if (dosPuntos >= 0) {
+            host = host.substring(0, dosPuntos);
+        }
+        return host.equals("localhost") || host.endsWith(".localhost") || host.startsWith("127.");
+    }
+
+    /** {@code true} only if there is at least one active profile and all of them are {@code local}. */
+    static boolean soloLocal(String[] activos) {
+        return activos != null
+                && activos.length > 0
+                && Arrays.stream(activos)
+                        .map(p -> p.trim().toLowerCase(Locale.ROOT))
+                        .allMatch(LOCAL::equals);
     }
 
     /**

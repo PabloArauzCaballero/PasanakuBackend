@@ -76,6 +76,18 @@ public class CU34PublicarTarifario {
                     .ver(dsl, entrada.tarifarioBaseId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
 
+            // AP-CU34-07 (contract 5.2.0): one successor per base. Without this, a second publish from the same base
+            // hits uq_tarifario_version_codigo as a constraint error instead of a business rule. The lock per code
+            // serializes two publishes with different keys; the unique index stays as the net below.
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + base.codigo());
+            var posterior = tarifarios.posteriorA(dsl, base.codigo(), base.version());
+            if (posterior.isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 7),
+                        "Ya existe la version " + posterior.get().version() + " ("
+                                + posterior.get().estado() + ") de este tarifario: se publica desde la ultima.");
+            }
+
             // Regla 91.1.2: el delta estimado esta en la moneda del tarifario base, que es la que hereda la version
             // nueva. La moneda de la entrada es opcional; si llega y es otra, se rechaza ANTES de escribir: guardar
             // un delta en USD como si fuera de un tarifario en BOB es un numero que miente.

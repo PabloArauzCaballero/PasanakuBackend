@@ -1,0 +1,41 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarCandidatasACuentaDeServicio",
+  "metodo": "get",
+  "ruta": "/cuentas-servicio/candidatas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "usuarioId": "05063e85-f606-4ddd-8300-a358fb0cdc62",
+          "codigoPublico": "codigoPublic",
+          "rolCodigo": "rolCodigo"
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "usuarioId": "05063e85-f606-4ddd-8300-a358fb0cdc62",
+          "codigoPublico": "codigoPublic",
+          "rolCodigo": "rolCodigo"
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-listarCandidatasACuentaDeServicio-rechazo"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requierePermiso, requiereSesion } from './nucleo/permisos'
+import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 
 /**
  * **El enchufe por dominio.** Lo escribe el shell (F6) UNA vez y se congela: cada
@@ -12,6 +13,12 @@ import { requierePermiso, requiereSesion } from './nucleo/permisos'
  * vacío, y cambiarlo no toca este archivo.
  */
 export const routes: Routes = [
+  // L2 · With a session but without a confirmed TOTP: outside the shell, nothing else is reachable until it is confirmed.
+  {
+    path: 'ingreso/autenticador',
+    loadComponent: () => import('./rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio').then((m) => m.PantallaDeAutenticadorObligatorio),
+    title: 'Activá tu autenticador · AportaYa',
+  },
   // CU-04 · Fuera del shell: sin sesión no hay menú que mostrar.
   {
     path: 'ingreso',
@@ -38,7 +45,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellFinanciero,
-    canMatch: [requiereSesion()],
+    canMatch: [requiereSesion(), requiereAutenticador()],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tablero' },
       { path: 'tablero', loadComponent: () => import('./rutas/tablero/tablero').then((m) => m.Tablero), title: 'Tablero · AportaYa' },
@@ -134,6 +141,7 @@ export const routes: Routes = [
         loadChildren: () => import('./rutas/publicidad/publicidad.routes').then((m) => m.rutasPublicidad),
       },
       { path: 'acceso', loadChildren: () => import('./rutas/acceso/acceso.routes').then((m) => m.rutasAcceso) },
+      { path: 'perfil', loadChildren: () => import('./rutas/perfil/perfil.routes').then((m) => m.rutasPerfil) },
       {
         // Carril B · L4: tarifario (CU-34), mensajería (CU-80/83) y reportes (CU-58), de solo lectura.
         path: 'configuracion',

@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe';
 import { Sesion } from '../../../nucleo/sesion';
 import { estabilizar, pulsar, texto } from '../../sistemas/compartido/pruebas.apoyo';
 import {
+  atenderDesafioAlAbrir,
   EVIDENCIA_DE_PRUEBA,
   escribirCodigoDePrueba,
   verificarPasoDeSeguridad,
@@ -25,7 +26,11 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
   beforeEach(() => {
     http = configurarPruebas();
   });
-  afterEach(() => http.verify());
+  // The dialog opens its step-up challenge on open; tests that never confirm leave it to be answered here.
+  afterEach(() => {
+    atenderDesafioAlAbrir(http, GW);
+    http.verify();
+  });
 
   async function acciones(estado: string, permisos: string[]) {
     TestBed.inject(Sesion).abrir('t', permisos, 'r');

@@ -11,6 +11,7 @@ import { InjectionToken } from '@angular/core'
 export interface PresentacionDelCentro {
   readonly titulo: string
   readonly proposito: string
+  readonly guia?: { readonly ruta: string; readonly texto: string }
 }
 
 export const PRESENTACION_DEL_CENTRO = new InjectionToken<PresentacionDelCentro>('PresentacionDelCentro')

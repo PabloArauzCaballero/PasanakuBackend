@@ -1,0 +1,20 @@
+$ ./gradlew generateOpenApiClients --no-parallel && node packages/tokens/scripts/a-css.mjs
+gradle exit 0
+generado/tokens.css · 464 lineas
+tokens exit 0
+
+$ yarn typecheck   (apps/backoffice)
+exit 0
+
+$ yarn eslint <13 archivos tocados>
+exit 0 (tras corregir 2 no-unused-vars en firma-atada.spec.ts)
+
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+
+$ yarn test:front
+ Test Files  228 passed (228)
+      Tests  1652 passed (1652)
