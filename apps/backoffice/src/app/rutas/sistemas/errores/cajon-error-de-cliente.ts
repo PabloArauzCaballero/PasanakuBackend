@@ -53,7 +53,7 @@ import { atencionDeErrores, CAMBIOS, ESTADO, filaDeError, recursoFichaDeError, r
     h3 { margin: 0 0 var(--s2); font: var(--t-cuerpo-fuerte); }
     ul { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
     p, li { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); overflow-wrap: anywhere; }
-    pre { margin: 0; padding: var(--s3); overflow-x: auto; border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface-2); font-family: var(--f-mono); font-size: 0.8em; }
+    pre { margin: 0; padding: var(--s3); overflow-x: auto; border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface-2); font-family: var(--mono); font-size: 0.8em; }
     pre:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,
 })
