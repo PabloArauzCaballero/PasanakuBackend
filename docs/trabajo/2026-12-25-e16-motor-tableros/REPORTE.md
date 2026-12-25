@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 2 / 26 — 7,7 %.**
+> **AVANCE: 2 / 30 — 6,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-motor-tableros-20261225`
 - Peldaño de evidencia: `DISCOVERED`. No hay código escrito.
