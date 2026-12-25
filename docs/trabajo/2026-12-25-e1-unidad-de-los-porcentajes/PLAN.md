@@ -11,7 +11,7 @@
   `modelo_scoring`) y porcentaje (`politica_mora`, `proveedor_pago`, `estrategia_cobranza`, `proveedor_mensajeria`).
 
 ## Alcance
-- IN: `scripts/verificar_porcentajes.py` y su paso en CI.
+- IN: `scripts/verificar_porcentajes.py`, su paso en CI y una prueba del recargo por mora con la política sembrada.
 - OUT: el valor del turno (decide el usuario: 0,30 % parejo o tramos; va como versión nueva), el cálculo, el esquema.
 - Ambigüedades: los topes por concepto son propuesta técnica, no tarifas. Solo el 3 % de mora sale de una norma ya aplicada
   (R-GRP-22). Los demás los confirma el dueño de negocio.
@@ -29,6 +29,7 @@
 | H1.S1.M1 | Unidad, piso y tope por concepto | fuera de rango o sin declarar falla | `python3 scripts/verificar_porcentajes.py --self-test` → todo OK | HECHO |
 | H1.S1.M2 | El error conocido del turno no pasa si alguien lo cobra | en cuanto un servicio cotiza el hecho, falla | caso de la autoprueba | HECHO |
 | H1.S1.M3 | Paso en CI | el paso corre con cambios en `infra` | `grep verificar_porcentajes .github/workflows/ci.yml` | HECHO |
+| H1.S1.M4 | El único porcentaje que se cobra hoy, corrido en el servicio | con la política sembrada, 500 paga 10,00 y 8.000 paga 100,00 | `*CU21RecargoSembrado*` y regresión de `aportes` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

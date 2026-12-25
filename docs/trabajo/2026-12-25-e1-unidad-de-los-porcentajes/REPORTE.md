@@ -1,9 +1,9 @@
-> **AVANCE: 3 / 3 — 100 %.**
+> **AVANCE: 4 / 4 — 100 %.**
 
 # Reporte — Cada porcentaje sembrado dice su unidad y tiene tope
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h30`
-- Peldaño de evidencia alcanzado: TESTED (el script y su autoprueba corrieron en local; el paso todavía no corrió en CI)
+- Peldaño de evidencia alcanzado: TESTED (el script y las pruebas corrieron en local; el paso todavía no corrió en CI)
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -11,6 +11,7 @@
 | H1.S1.M1 | Unidad, piso y tope por concepto; una columna sin declarar falla | `python3 scripts/verificar_porcentajes.py --self-test` | PASS, 12 casos ([salida](./evidencia/control.txt)) |
 | H1.S1.M2 | El 0.3 del turno avisa, y falla en cuanto un servicio lo cotice | caso «si alguien lo cobra falla» | PASS |
 | H1.S1.M3 | Paso 6b5 en `ci.yml` | lectura del YAML | PASS |
+| H1.S1.M4 | El trabajo diario de recargos, con la política leída del seeder y contra PostgreSQL: 500 → 10,00; 2.000 → 40,00; 8.000 → 100,00 (tope); el día del vencimiento, 0 | `*CU21RecargoSembrado*` | PASS ([regresión](./evidencia/pruebas.txt)) |
 
 ## A medias
 ninguna
@@ -30,9 +31,10 @@ ninguna
 - Precios que se cargan por el backoffice: este control no los ve.
 
 ## Desvíos del plan
-ninguno
+- Se sumó la prueba del recargo (M4): es el único porcentaje que hoy se cobra.
 
 ## Riesgos residuales
+- Los días de gracia de `politica_mora` no los usa el recargo: valen los del grupo (hoy también 3). Cambiarlos en la política no tendría efecto.
 - El tope también debería vivir en el servicio de tarifas, para frenar un 30 % cargado a mano.
 
 ## Decisiones y ambigüedades
