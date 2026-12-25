@@ -14,11 +14,13 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -60,6 +62,27 @@ class CUIndicadoresPorKafkaTest {
     @Autowired
     private JdbcTemplate base;
 
+    @Autowired
+    private KafkaListenerEndpointRegistry oyentes;
+
+    @BeforeEach
+    void definicion() {
+        base.update(
+                """
+                INSERT INTO auditoria.definicion_indicador
+                  (codigo, version, familia, dueno_familia, sentido_meta, formula, fuente, minimo_casos, vigente_desde)
+                VALUES (?, 'v1', 'FINANZAS', 'Tesoreria', 'MAYOR_ES_MEJOR', 'prueba', 'prueba', 5, '2025-01-01')
+                ON CONFLICT DO NOTHING
+                """,
+                CODIGO);
+    }
+
+    private static KafkaProducer<String, String> productor() {
+        Map<String, Object> ajustes =
+                Map.of("bootstrap.servers", BaseDePrueba.kafka().getBootstrapServers());
+        return new KafkaProducer<>(ajustes, new StringSerializer(), new StringSerializer());
+    }
+
     private static String calculado(String periodo, String valor, String unidad) {
         return """
                 {"codigo":"%s","nombre":"Por Kafka","valor":"%s","unidad":"%s","periodo":"%s","casos":6,\
@@ -89,16 +112,7 @@ class CUIndicadoresPorKafkaTest {
             "evento duplicado: el mismo mensaje dos veces deja un valor; lo ilegible no frena; el hueco lleva su motivo")
     void deLaColaALaTabla() throws Exception {
         assertThat(base.queryForObject("SELECT current_user", String.class)).isEqualTo("svc_auditoria");
-        base.update(
-                """
-                INSERT INTO auditoria.definicion_indicador
-                  (codigo, version, familia, dueno_familia, sentido_meta, formula, fuente, minimo_casos, vigente_desde)
-                VALUES (?, 'v1', 'FINANZAS', 'Tesoreria', 'MAYOR_ES_MEJOR', 'prueba', 'prueba', 5, '2025-01-01')
-                """,
-                CODIGO);
-        Map<String, Object> ajustes =
-                Map.of("bootstrap.servers", BaseDePrueba.kafka().getBootstrapServers());
-        try (var productor = new KafkaProducer<>(ajustes, new StringSerializer(), new StringSerializer())) {
+        try (var productor = productor()) {
             UUID repetido = UUID.randomUUID();
             enviar(productor, CALCULADO, calculado("2046-01-01", "10.00", "BOB"), repetido);
             enviar(productor, CALCULADO, calculado("2046-01-01", "10.00", "BOB"), repetido);
@@ -123,5 +137,27 @@ class CUIndicadoresPorKafkaTest {
 
         assertThat(guardados("2046-01-01")).containsExactly("BOB 10 0", "BOB 8 1", "USD 3 0");
         assertThat(guardados("2046-01-02")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("caída: lo publicado mientras nadie escucha se guarda al volver, una sola vez")
+    void consumidorCaido() throws Exception {
+        oyentes.stop();
+        assertThat(oyentes.getListenerContainers()).noneMatch(c -> c.isRunning());
+        try (var productor = productor()) {
+            UUID evento = UUID.randomUUID();
+            enviar(productor, CALCULADO, calculado("2046-02-01", "7.00", "BOB"), evento);
+            enviar(productor, CALCULADO, calculado("2046-02-01", "7.00", "BOB"), evento);
+            enviar(productor, CALCULADO, calculado("2046-02-02", "9.00", "BOB"), UUID.randomUUID());
+        }
+        assertThat(guardados("2046-02-01")).isEmpty();
+
+        oyentes.start();
+
+        // El segundo dia viaja detras de los dos repetidos: cuando esta, los tres ya se procesaron.
+        Espera.hasta(Duration.ofSeconds(60), Duration.ofMillis(200), "lo pendiente llega a la tabla", () -> !guardados(
+                        "2046-02-02")
+                .isEmpty());
+        assertThat(guardados("2046-02-01")).containsExactly("BOB 7 0");
     }
 }

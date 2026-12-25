@@ -11,7 +11,7 @@ import type { Page, Route } from '@playwright/test'
 
 const AHORA = '2026-10-17T06:15:00Z'
 
-type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; variacion?: string }
+type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; variacion?: string; corregido?: boolean }
 
 function indicador(i: Ind) {
   return {
@@ -24,18 +24,19 @@ function indicador(i: Ind) {
     suprimidoPorPrivacidad: i.suprimido ?? false,
     ...(i.suprimido ? { minimoCasos: 5 } : { valor: i.valor, casos: 120 }),
     ...(i.variacion ? { variacionPeriodoAnterior: i.variacion } : {}),
+    corregido: i.corregido ?? false,
     calculadoEn: AHORA,
   }
 }
 
-const salida = (indicadores: Ind[]) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador) })
+const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }[] = []) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador), sinValor })
 
 export const FINANCIERO = salida([
   { codigo: 'SALDO_CARGADO', valor: '184500.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '12.50' },
+  { codigo: 'SALDO_CARGADO', valor: '1200.0000', unidad: 'USD', familia: 'FINANZAS' },
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', valor: '7350.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '-4.00' },
-  { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS', corregido: true },
   { codigo: 'SALDO_INVERTIDO', valor: '15000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '0.00' },
-  { codigo: 'DINERO_EN_MORA', valor: '4200.0000', unidad: 'BOB', familia: 'RIESGO' },
   { codigo: 'TASA_MORA', valor: '3.4500', unidad: 'PORCENTAJE', familia: 'RIESGO' },
   { codigo: 'IMPAGOS_CUBIERTOS', unidad: 'BOB', familia: 'RIESGO', suprimido: true },
   { codigo: 'INTERESES_MORA_COBRADOS', valor: '310.5000', unidad: 'BOB', familia: 'FINANZAS' },
@@ -43,7 +44,7 @@ export const FINANCIERO = salida([
   { codigo: 'TURNOS_NORMALES', valor: '48', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TURNOS_CIERRE_CICLO', valor: '6', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TIEMPO_TURNO_DESEMBOLSO', valor: '1.5000', unidad: 'DIAS', familia: 'FINANZAS' },
-])
+], [{ codigo: 'DINERO_EN_MORA', motivo: 'SIN_HISTORIA' }])
 
 export const COMERCIAL = salida([
   { codigo: 'USUARIOS_NUEVOS', valor: '420', unidad: 'CONTEO', familia: 'NEGOCIO', variacion: '8.00' },

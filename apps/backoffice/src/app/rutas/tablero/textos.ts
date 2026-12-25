@@ -61,7 +61,7 @@ export const textosTablero = {
       MUESTRA_INSUFICIENTE: 'Hay muy pocos casos para publicarlo.',
       NO_IMPLEMENTADO: 'Todavía no se puede calcular.',
       FUENTE_NO_CONFIGURADA: 'La fuente de este dato no está disponible.',
-      SIN_HISTORIA: 'Es una foto del momento y ese día no se tomó. No se puede reconstruir.',
+      SIN_HISTORIA: 'Es una foto del momento y no se tomó al cerrar el período. No se puede reconstruir.',
     },
     corregido: 'Corregido después de publicarse.',
     suprimido: 'Oculto por privacidad',
