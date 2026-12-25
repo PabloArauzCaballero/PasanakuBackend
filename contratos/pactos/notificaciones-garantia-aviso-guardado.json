@@ -2,8 +2,8 @@
  "productor": "notificaciones",
  "consumidor": "garantia",
  "version": 1,
- "estado": "PROPUESTA ACORDADA con E4 (2026-12-25): el productor ya la emite; el oyente de garantia llega en su rama.",
- "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde guardadoEn y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos. Productor: AvisosDelExpediente.",
+ "estado": "VIGENTE desde 2026-12-25 (condicion 66): lo publica AvisosDelExpediente y lo escucha garantia.",
+ "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde guardadoEn y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos. Productor: AvisosDelExpediente. Constancia de que un aviso quedo guardado en la bandeja de la persona. garantia hace correr el plazo de descargo o de apelacion desde guardadoEn (R-GAR-21, regla 91.4): sin esta constancia el plazo no corre y el expediente nunca queda firme. Sale aunque el correo y el push se supriman. Un tipo que no es de garantia se deja pasar.",
  "topico": "aportaya.notificaciones.aviso_guardado",
  "tipo": "notificaciones.aviso_guardado",
  "agregado": "aviso",
@@ -12,7 +12,7 @@
   "correlation_id"
  ],
  "campos": {
-  "tipo": "DESCARGO_HABILITADO | DESCARGO_POR_VENCER | DESCARGO_RESUELTO | EXPEDIENTE_FIRME | APELACION_RESUELTA",
+  "tipo": "DESCARGO_HABILITADO | DESCARGO_POR_VENCER | DESCARGO_RESUELTO | EXPEDIENTE_FIRME | APELACION_RESUELTA; garantia solo abre plazo con DESCARGO_HABILITADO y DESCARGO_RESUELTO",
   "referenciaId": "uuid del expediente (clave del mensaje)",
   "usuarioId": "uuid",
   "guardadoEn": "ISO-8601 UTC, microsegundos como mucho",
@@ -26,14 +26,15 @@
  ],
  "ejemplo": {
   "tipo": "DESCARGO_HABILITADO",
-  "referenciaId": "ea000000-0000-4000-8000-000000000211",
-  "usuarioId": "ea000000-0000-4000-8000-000000000212",
-  "guardadoEn": "2026-12-25T15:00:00.123456Z",
-  "fechaLimite": "2027-01-05T03:59:59Z"
+  "referenciaId": "e4000000-0000-4000-8000-000000000001",
+  "usuarioId": "e4000000-0000-4000-8000-0000000000a1",
+  "guardadoEn": "2026-12-28T14:00:00.123456Z",
+  "fechaLimite": "2027-01-06T03:59:59Z"
  },
  "garantias": [
-  "una constancia por expediente y por tipo; el mensaje puede llegar mas de una vez",
-  "fechaLimite = PlazoHabil.limite(guardadoEn, dias, CalendarioDelCatalogo): los dos servicios hacen la misma cuenta",
-  "si no coincidieran, vale la mas tardia para la persona"
+  "notificaciones publica el evento en la misma transaccion que guarda el aviso (outbox)",
+  "puede llegar mas de una vez: la primera constancia de cada tipo fija la fecha y las demas no la mueven",
+  "los dos servicios cuentan dias habiles desde guardadoEn con el mismo calendario (CalendarioDelCatalogo) y el plazo vence a las 23:59:59 de La Paz",
+  "si las dos cuentas no coincidieran, vale la mas tardia para la persona"
  ]
 }

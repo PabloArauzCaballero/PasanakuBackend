@@ -10,6 +10,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaResoluci
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -72,7 +73,7 @@ class CU25RolRealTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         transaccion.execute(t -> expedienteCU.presentarDescargo(
                 new EntradaDescargo(declarado.expedienteId(), "Ya pague, adjunto comprobante", "[]"), suyo));
         return new Expediente(declarado.expedienteId(), gestor);
@@ -83,7 +84,8 @@ class CU25RolRealTest extends BaseDeGarantia {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return expedienteCU.resolverDescargo(
-                    new EntradaResolucion(e.id(), true, "Pago verificado dentro del plazo"), e.gestor());
+                    new EntradaResolucion(e.id(), true, "Pago verificado dentro del plazo"),
+                    ComoElServicio.operador(e.gestor()));
         });
     }
 
@@ -174,7 +176,7 @@ class CU25RolRealTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         var largada = new CountDownLatch(1);
         var hilos = Executors.newFixedThreadPool(HILOS);
         try {

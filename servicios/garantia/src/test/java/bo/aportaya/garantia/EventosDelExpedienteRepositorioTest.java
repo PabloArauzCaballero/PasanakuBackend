@@ -1,26 +1,42 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo.EntradaApelacion;
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo.EntradaResolucionDeApelacion;
 import bo.aportaya.garantia.aplicacion.AvisarPlazosDelExpediente;
+import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResolucion;
+import bo.aportaya.garantia.aplicacion.RegistrarAvisoGuardado;
+import bo.aportaya.garantia.dominio.AvisoGuardado;
+import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedientesPorAvisarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.PlazoHabil;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,9 +53,13 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
     private record Caso(UUID usuario, UUID expediente, ContextoSesion suyo) {}
 
     private Caso caso() {
+        return casoCon(expedienteCU);
+    }
+
+    private Caso casoCon(CU25DeclararIncumplimiento cu) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        var salida = transaccion.execute(t -> expedienteCU.declarar(
+        var salida = transaccion.execute(t -> cu.declarar(
                 new EntradaDeclaracion(
                         "EXP-" + UUID.randomUUID().toString().substring(0, 8),
                         usuario,
@@ -58,7 +78,7 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Caso(usuario, salida.expedienteId(), contextoDe(usuario));
     }
 
@@ -70,7 +90,7 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
     private void rechazar(Caso c) {
         transaccion.execute(t -> expedienteCU.resolverDescargo(
                 new EntradaResolucion(c.expediente(), false, "El comprobante no coincide"),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
     }
 
     /** El trabajo de cada hora, corrido {@code cuando} despues de ahora. */
@@ -84,7 +104,7 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
                 firmeza,
                 new Outbox("garantia"),
                 RELOJ,
-                Duration.ofHours(24),
+                Duration.ofHours(40),
                 2);
         trabajo.correr(ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
@@ -101,7 +121,7 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
     private JsonNode carga(String tipo, Caso c) throws Exception {
         assertThat(emitidos(tipo, c)).as(tipo).isEqualTo(1);
         var json = new ObjectMapper();
-        var carga = json.readTree((String) dsl.fetchValue(
+        var carga = json.readTree((String) dslFixtura.fetchValue(
                 "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = ? AND payload->>'expedienteId' = ?",
                 "garantia." + tipo,
                 c.expediente().toString()));
@@ -120,42 +140,105 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
     void cumplenLosPactos() throws Exception {
         Caso c = caso();
         var declarado = carga("incumplimiento_declarado", c);
-        assertThat(declarado.path("diasHabilesDeDescargo").asInt()).isEqualTo((int) PLAZO_DE_DESCARGO.toDays());
+        assertThat(declarado.path("diasHabilesDeDescargo").asInt()).isEqualTo(5);
         assertThat(declarado.path("moneda").asText()).isEqualTo("BOB");
 
         responder(c);
         rechazar(c);
         assertThat(carga("descargo_resuelto", c).path("diasHabilesDeApelacion").asInt())
-                .isEqualTo((int) PLAZO_DE_APELACION.toDays());
+                .isEqualTo(5);
 
         RELOJ.desplazar(Duration.ZERO);
         transaccion.execute(t -> apelacionCU.apelar(new EntradaApelacion(c.expediente(), "Hay un error"), c.suyo()));
         transaccion.execute(t -> apelacionCU.resolver(
                 new EntradaResolucionDeApelacion(c.expediente(), false, "Sin prueba nueva"),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         assertThat(carga("apelacion_resuelta", c).path("aceptada").asText()).isEqualTo("false");
 
         // Quedo firme por la apelacion, y eso ya se aviso: no se repite.
-        correr(PLAZO_DE_DESCARGO.plusDays(30));
+        correr(Duration.ofDays(40));
         assertThat(emitidos("expediente_firme", c)).isZero();
     }
 
+    /** Cuanto falta para el limite que consta para ese expediente. */
+    private Duration hastaElLimite(Caso c) {
+        var limite = (OffsetDateTime) dslFixtura.fetchValue(
+                "SELECT limite FROM garantia.constancia_aviso_expediente WHERE registro_id = ? AND tipo = 'DESCARGO_HABILITADO'",
+                c.expediente());
+        return Duration.between(OffsetDateTime.now(ZoneOffset.UTC), limite);
+    }
+
     @Test
-    @DisplayName("el plazo por vencer y la firmeza se avisan una vez cada uno, y nunca antes")
+    @DisplayName(
+            "el plazo por vencer sale el dia anterior y la firmeza al vencer, una vez cada uno, con la fecha que consta")
     void unaVezCadaUno() throws Exception {
         Caso c = caso();
+        Duration falta = hastaElLimite(c);
 
-        correr(PLAZO_DE_DESCARGO.minusHours(30));
+        correr(falta.minusHours(41));
         assertThat(emitidos("descargo_por_vencer", c)).isZero();
 
-        correr(PLAZO_DE_DESCARGO.minusHours(10));
-        correr(PLAZO_DE_DESCARGO.minusHours(9));
-        assertThat(carga("descargo_por_vencer", c).path("fechaLimite").asText()).endsWith("Z");
+        correr(falta.minusHours(39));
+        correr(falta.minusHours(9));
+        var limite = OffsetDateTime.parse(
+                carga("descargo_por_vencer", c).path("fechaLimite").asText());
+        assertThat(limite.atZoneSameInstant(Reloj.ZONA).toLocalTime()).isEqualTo(LocalTime.of(23, 59, 59));
         assertThat(emitidos("expediente_firme", c)).isZero();
 
-        correr(PLAZO_DE_DESCARGO.plusHours(1));
-        correr(PLAZO_DE_DESCARGO.plusHours(2));
+        correr(falta.plusHours(1));
+        correr(falta.plusHours(2));
         carga("expediente_firme", c);
+    }
+
+    @Test
+    @DisplayName("sin constancia del aviso no hay nada que recordar ni firmeza, y queda pendiente para cuando conste")
+    void sinConstancia() {
+        Caso c = casoCon(expedienteSinAvisoCU);
+
+        correr(Duration.ofDays(60));
+
+        assertThat(emitidos("descargo_por_vencer", c)).isZero();
+        assertThat(emitidos("expediente_firme", c)).isZero();
+        assertThat(contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", c.expediente()))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "la fecha que leyo la persona es la que se respeta: responde despues de cinco dias corridos y vale; vencida, no")
+    void laFechaDelAvisoEsLaQueVale() {
+        CalendarioHabil finDeSemana =
+                d -> d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY;
+        var datos = new Datos(dsl);
+        var cu = new CU25DeclararIncumplimiento(
+                datos, new ExpedienteRepositorio(), new Outbox("garantia"), RELOJ, finDeSemana, 5, 5);
+        var constancias = new RegistrarAvisoGuardado(
+                datos, new ExpedienteRepositorio(), new ApelacionRepositorio(), RELOJ, finDeSemana, 5, 5);
+        RELOJ.desplazar(Duration.ZERO);
+        Caso aTiempo = casoCon(cu);
+        Caso tarde = casoCon(cu);
+        // La cuenta que hace notificaciones al guardar el aviso y le muestra a la persona.
+        var guardado = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        var leida = PlazoHabil.limite(guardado.toInstant(), 5, finDeSemana);
+        for (Caso c : new Caso[] {aTiempo, tarde}) {
+            transaccion.execute(t -> constancias.registrar(new AvisoGuardado(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    AvisoGuardado.Tipo.DESCARGO_HABILITADO,
+                    c.expediente(),
+                    c.usuario(),
+                    guardado,
+                    Optional.of(leida))));
+        }
+
+        RELOJ.desplazar(Duration.ofDays(5).plusHours(1));
+        transaccion.execute(t -> cu.presentarDescargo(
+                new EntradaDescargo(aTiempo.expediente(), "Pague por otro medio", "[]"), aTiempo.suyo()));
+
+        RELOJ.desplazar(Duration.between(guardado, leida).plusMinutes(1));
+        assertThatThrownBy(() -> transaccion.execute(t -> cu.presentarDescargo(
+                        new EntradaDescargo(tarde.expediente(), "Pague por otro medio", "[]"), tarde.suyo())))
+                .isInstanceOf(ErrorDeNegocio.class);
     }
 
     @Test
@@ -169,7 +252,7 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
                 roto.expediente());
         Caso sano = caso();
 
-        correr(PLAZO_DE_DESCARGO.minusHours(10));
+        correr(hastaElLimite(sano).minusHours(10));
 
         assertThat(emitidos("descargo_por_vencer", sano)).isEqualTo(1);
     }
@@ -180,8 +263,9 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
         Caso c = caso();
         responder(c);
 
-        correr(PLAZO_DE_DESCARGO.minusHours(10));
-        correr(PLAZO_DE_DESCARGO.plusDays(3));
+        Duration falta = hastaElLimite(c);
+        correr(falta.minusHours(10));
+        correr(falta.plusDays(3));
 
         assertThat(emitidos("descargo_por_vencer", c)).isZero();
         assertThat(emitidos("expediente_firme", c)).isZero();

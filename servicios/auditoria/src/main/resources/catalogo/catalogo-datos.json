@@ -110,11 +110,11 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 34,
-   "tablasDeNegocio": 29,
-   "columnas": 379,
-   "relaciones": 87,
-   "appendOnly": 4,
+   "tablas": 36,
+   "tablasDeNegocio": 31,
+   "columnas": 391,
+   "relaciones": 88,
+   "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "garantia"
   },
@@ -36818,6 +36818,170 @@
    ]
   },
   {
+   "tabla": "constancia_aviso_expediente",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay a lo sumo una por expediente y tipo: la que habilita el descargo y la que habilita la apelación.",
+    "negocio": "El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan.",
+    "porQue": "Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. La primera constancia fija la fecha; una repetida no la mueve."
+   },
+   "reglas": [
+    "uq_constancia_aviso_expediente_tipo",
+    "ck_constancia_aviso_limite_posterior"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registro_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "registro_incumplimiento",
+     "negocio": "Referencia por clave foránea a la entidad registro_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a registro_incumplimiento, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "garantia"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "guardado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de guardado en constancia_aviso_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "limite",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa limite en el modelo de constancia_aviso_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de evento en constancia_aviso_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de registrada en constancia_aviso_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "registro_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_constancia_aviso_expediente_registro_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de registro_incumplimiento. Reglas nombradas: uq_constancia_aviso_expediente_tipo, ck_constancia_aviso_limite_posterior.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-25",
+     "titulo": "Declarar el incumplimiento con descargo y evidencia",
+     "endpoints": [
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos",
+       "operationId": "listarDescargosPendientes"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos",
+       "operationId": "declararIncumplimiento"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos/{expedienteId}",
+       "operationId": "consultarExpediente"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo",
+       "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
+       "operationId": "resolverDescargo"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "GET",
+       "ruta": "/grupos/participantes/{participanteId}/titular",
+       "operationId": "consultarTitularDelParticipante"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "tabla": "descargo_participante",
    "esquema": "garantia",
    "tipo": "NEGOCIO",
@@ -41445,6 +41609,16 @@
      },
      {
       "columna": "registro_id",
+      "tabla": "constancia_aviso_expediente",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_constancia_aviso_expediente_registro_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "registro_id",
       "tabla": "descargo_participante",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -41525,7 +41699,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario. La referencian acuerdo_quita, cobertura_incumplimiento, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario. La referencian acuerdo_quita, cobertura_incumplimiento, constancia_aviso_expediente, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -41796,6 +41970,88 @@
     "financieros": 0,
     "secretos": 0,
     "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "reverso_sin_recargo",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "El reverso de una transacción de billetera que llegó cuando el fondo todavía no tenía anotado el recargo que revierte.",
+    "negocio": "El recargo por mora y su reverso son dos avisos distintos y pueden llegar en cualquier orden. Sin esta constancia, un reverso que llega primero se pierde y el fondo queda contando plata que ya se devolvió.",
+    "porQue": "Al anotar un recargo se mira si su reverso ya estaba acá; si estaba, los dos movimientos se escriben juntos y el saldo no cambia. La mayoría de las filas son reversos de cuotas comunes: nunca van a tener recargo."
+   },
+   "notaDeSistema": "Una fila por transacción original (R-GAR-19). Que ya se aplicó se ve en movimiento_fondo, no acá: no hay dos verdades. Retención: la misma que movimiento_fondo, no se purga. Borrar una fila reabriría el error si el recargo se reprocesa tarde. Solo guarda identificadores, sin importes ni datos de personas.",
+   "reglas": [
+    "uq_reverso_sin_recargo_original"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_original_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de transaccion original en reverso_sin_recargo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_reverso_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de transaccion reverso en reverso_sin_recargo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlation en reverso_sin_recargo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recibido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de recibido en reverso_sin_recargo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: uq_reverso_sin_recargo_original.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
    },
    "operaciones": []
   },

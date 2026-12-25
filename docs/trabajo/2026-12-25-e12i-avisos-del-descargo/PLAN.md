@@ -26,15 +26,15 @@
 
 ## H1 — Avisos del expediente
 **CA:** Dado un expediente, cuando `garantia` lo abre o lo responde, entonces la persona tiene un aviso guardado y `garantia` recibe la constancia.
-**DoD:** pruebas con base real y rol `svc_notificaciones`; regresión de los dos servicios y la plataforma. **Estado:** A MEDIAS (falta H1.S1.M4)
+**DoD:** pruebas con base real y rol `svc_notificaciones`; regresión de los dos servicios y la plataforma. **Estado:** HECHO
 ### H1.S1 — Eventos de `garantia`
-**CA:** cada evento dice de quién es y qué plazo tiene. **DoD:** la tabla. **Estado:** A MEDIAS (falta H1.S1.M4)
+**CA:** cada evento dice de quién es y qué plazo tiene. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `PlazoHabil.limite` en la plataforma | fin del último día hábil, hora de La Paz | `comun-dominio:test --tests *PlazoHabil*` → verde | HECHO |
 | H1.S1.M2 | Persona, código, moneda y días en los eventos que ya existen | la carga cumple el pacto | `garantia:integrationTest --tests *EventosDelExpediente*` → verde | HECHO |
 | H1.S1.M3 | `descargo_por_vencer` y `expediente_firme`, una vez cada uno | dos corridas, un evento | el mismo → verde | HECHO |
-| H1.S1.M4 | Encender esos dos trabajos con el límite efectivo de E4 | recuerdan la fecha que leyó la persona | `garantia:integrationTest --tests *EventosDelExpediente*` sobre su rama → verde | TODO |
+| H1.S1.M4 | Encender esos dos trabajos con el límite efectivo de E4 | recuerdan la fecha que leyó la persona | `garantia:integrationTest --tests *EventosDelExpediente*` sobre su rama → verde | HECHO |
 
 ### H1.S2 — Avisos y constancia
 **CA:** un aviso y una constancia por hecho. **DoD:** la tabla. **Estado:** HECHO
@@ -69,5 +69,5 @@ cumple el pacto. **Límite:** aviso repetido, correo y teléfono suprimidos. **I
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| La firmeza de E4 no está | recordatorio y firmeza con la fecha vieja | esos dos trabajos quedan apagados hasta unir su rama |
+| La punta de E4 cambia | la fecha del aviso y la que se aplica podrían diferir | se vuelve a unir y se repite `EventosDelExpedienteRepositorioTest` |
 | Mismos archivos que E4 | conflicto al unir | reparto acordado: yo solo los `outbox.emitir` |

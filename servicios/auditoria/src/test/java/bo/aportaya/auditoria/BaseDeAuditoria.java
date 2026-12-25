@@ -16,7 +16,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -24,7 +24,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -34,6 +33,7 @@ abstract class BaseDeAuditoria {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeAuditoria fixtura;
     protected static FixturaDeReportes reportes;
     protected static CU98PublicarTablero tableroCU;
@@ -49,14 +49,14 @@ abstract class BaseDeAuditoria {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_auditoria");
         // El proxy consciente de la transaccion no es opcional: sin el, jOOQ pide una
         // conexion nueva al pool y la consulta corre FUERA de la transaccion que acaba
         // de hacer `SET LOCAL`, con lo cual el contexto de RLS no aplica.
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         var gestor = new DataSourceTransactionManager(fuente);
         transaccion = new TransactionTemplate(gestor);
         fixtura = new FixturaDeAuditoria(dslFixtura);
@@ -117,9 +117,9 @@ abstract class BaseDeAuditoria {
     /** Corre el SQL, espera que la base lo rechace y devuelve el mensaje del motor. */
     protected static String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute("SET CONSTRAINTS ALL IMMEDIATE");
+                dslFixtura.execute(sql);
                 // Se revierte a proposito: la prueba comprueba el rechazo, no deja
                 // filas de prueba en el contenedor para la siguiente.
                 estado.setRollbackOnly();

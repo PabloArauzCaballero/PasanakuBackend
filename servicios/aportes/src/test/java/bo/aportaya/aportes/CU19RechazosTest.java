@@ -118,7 +118,8 @@ class CU19RechazosTest extends BaseDeAportes {
 
         transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
 
-        assertThat(dsl.fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
                         .get(0, java.math.BigDecimal.class))
                 .isEqualByComparingTo(new java.math.BigDecimal("166.67"));
     }

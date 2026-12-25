@@ -100,6 +100,23 @@ contable.
 
 ---
 
+### `ReversoSinRecargo` / `reverso_sin_recargo` — **append-only**
+
+**Qué es.** El reverso de una transacción de billetera que llegó cuando el fondo todavía no tenía anotado el recargo
+que revierte.
+
+**Para qué sirve (negocio).** El recargo por mora y su reverso son dos avisos distintos y pueden llegar en cualquier
+orden. Sin esta constancia, un reverso que llega primero se pierde y el fondo queda contando plata que ya se devolvió.
+
+**Por qué debe existir.** Al anotar un recargo se mira si su reverso ya estaba acá; si estaba, los dos movimientos se
+escriben juntos y el saldo no cambia. La mayoría de las filas son reversos de cuotas comunes: nunca van a tener recargo.
+
+**A nivel de sistema.** Una fila por transacción original (`R-GAR-19`). Que ya se aplicó se ve en `movimiento_fondo`,
+no acá: no hay dos verdades. **Retención: la misma que `movimiento_fondo`, no se purga.** Borrar una fila reabriría el
+error si el recargo se reprocesa tarde. Solo guarda identificadores, sin importes ni datos de personas.
+
+---
+
 ### `DevolucionFondo` / `devolucion_fondo`
 
 **Qué es.** El cálculo de cuánto le toca devolver a cada participante del fondo
@@ -215,6 +232,19 @@ escalada decidida por un gestor.
 
 **Por qué debe existir.** El campo `estado` dice dónde está; el historial dice cómo
 llegó y cuánto tardó cada paso. Es la base del debido proceso.
+
+---
+
+### `ConstanciaAvisoExpediente` / `constancia_aviso_expediente` — **append-only**
+
+**Qué es.** La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando
+desde ese momento. Hay a lo sumo una por expediente y tipo: la que habilita el descargo y la que habilita la apelación.
+
+**Para qué sirve (negocio).** El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema
+abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan.
+
+**Por qué debe existir.** Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por
+algo que no se le comunicó. La primera constancia fija la fecha; una repetida no la mueve.
 
 ---
 

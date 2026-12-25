@@ -19,6 +19,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -132,7 +133,7 @@ class CUAdministradorDelGrupoTest extends BaseDeGarantia {
                         "Acta de expulsion aprobada por el grupo",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "1000.00", gestor.usuarioId(), true);
         UUID entrante = fixtura.otroParticipante(escenario.grupoId());
         var salida = transaccion.execute(t -> reemplazoCU.proponer(

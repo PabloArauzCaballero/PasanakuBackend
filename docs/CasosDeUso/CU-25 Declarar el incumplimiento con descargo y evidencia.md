@@ -84,6 +84,12 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   archivada y decisión motivada.
 - El expediente completo se puede exhibir sin reconstruir nada.
 
+> **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con
+> `GET /incumplimientos/mios` y `GET /incumplimientos/mios/{id}`; uno ajeno o inexistente es 404 `AP-CU25-02`. El plazo de
+> descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
+> ([[constancia_aviso_expediente]], `R-GAR-21`): sin esa constancia el plazo no corre y el expediente nunca queda firme. Leer,
+> presentar el descargo y apelar admiten la sesión restringida de una cuenta suspendida (CU-134).
+
 > **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
 
 ## Contrato · `openapi/garantia.yaml`
@@ -162,7 +168,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -226,6 +232,58 @@ Entonces no abre ningun expediente y el aviso se reintenta, y al volver grupos a
 Dado un descargo rechazado y apelado por el imputado
 Cuando otra persona resuelve la apelación
 Entonces queda registrada quién la resolvió, la sanción queda firme si se rechaza y se emite apelacion_resuelta
+
+Dado un expediente sin constancia de que el aviso a la persona se guardo
+Cuando pasa un año
+Entonces no queda firme, no se puede restringir a la persona y todavia puede responder
+
+Dado un aviso que se guardo tres dias despues de abrir el expediente
+Cuando garantia recibe la constancia
+Entonces los cinco dias habiles corren enteros desde que el aviso se guardo
+
+Dado un aviso guardado que le mostro una fecha a la persona
+Cuando esa fecha es distinta de la calculada
+Entonces vale la mas tardia y nunca se le quitan dias
+
+Dado un plazo de descargo vencido desde que el aviso se guardo
+Cuando la persona presenta el descargo
+Entonces se rechaza con AP-CU25-02
+
+Dado un descargo rechazado
+Cuando todavia no consta que el aviso del rechazo se guardo
+Entonces el plazo para apelar no corre y empieza recien con su constancia
+
+Dada una constancia ya registrada
+Cuando llega el mismo mensaje otra vez u otro mas tarde
+Entonces la fecha limite no se mueve
+
+Dados dos avisos distintos del mismo expediente
+Cuando garantia los procesa a la vez
+Entonces queda una sola constancia
+
+Dado un aviso guardado para otra persona o de un expediente que no existe
+Cuando garantia lo procesa
+Entonces no anota ninguna constancia
+
+Dado un expediente sin descargo rechazado
+Cuando llega el aviso de descargo resuelto
+Entonces no se abre ningun plazo de apelacion
+
+Dada una persona con un expediente abierto
+Cuando consulta los suyos
+Entonces ve el motivo, el monto, la fecha limite, la evidencia y la cuota para pagarla
+
+Dado un descargo rechazado y apelado
+Cuando la persona vuelve a leer su expediente
+Entonces ve lo que escribio y lo que le contestaron
+
+Dados varios expedientes de una persona, alguno sin constancia del aviso
+Cuando los lista por paginas
+Entonces vienen del mas nuevo al mas viejo y el que no tiene constancia va sin fecha limite
+
+Dado un expediente ajeno
+Cuando otra persona, o un operador que ve todos, lo pide por la via de los propios
+Entonces recibe 404 como si no existiera
 ```
 
 ## Ver también

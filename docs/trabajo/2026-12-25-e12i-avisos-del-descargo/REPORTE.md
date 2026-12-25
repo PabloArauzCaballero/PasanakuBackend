@@ -1,8 +1,9 @@
-> **AVANCE: 10 / 11 — 90,9 %.**
+> **AVANCE: 11 / 11 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` · Peldaño: `TESTED`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (87dd91ede) · Peldaño: `TESTED`
+- **No entra sola ni antes que la de E4.** Su punta va a cambiar: hay que volver a unirla y repetir las pruebas
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -10,6 +11,7 @@
 | H1.S1.M1 | La cuenta del plazo hábil vive en la plataforma: fin del último día hábil, hora de La Paz | `comun-dominio:test` | PASS |
 | H1.S1.M2 | Los eventos de `garantia` dicen de quién es el expediente, su código, la moneda y los días de plazo | `EventosDelExpedienteRepositorioTest` | PASS |
 | H1.S1.M3 | Plazo por vencer y expediente firme, una vez cada uno; un expediente con datos rotos no frena a los demás | la misma | PASS |
+| H1.S1.M4 | Recordatorio el día anterior y firmeza, encendidos, con la fecha que consta en `garantia` | la misma | PASS |
 | H1.S2.M1 | El expediente abierto deja un aviso con motivo, monto, fecha límite y cómo responder, sin culpar | `AvisosDelExpedienteRepositorioTest` | PASS |
 | H1.S2.M2 | Recordatorio, respuesta al descargo, firmeza y respuesta a la apelación | la misma | PASS |
 | H1.S2.M3 | `garantia` recibe la constancia con la fecha que leyó la persona, también con todo suprimido | la misma y `CU80AvisosDelExpedienteKafkaTest` | PASS |
@@ -23,13 +25,13 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M4 | TODO | El límite efectivo en `FirmezaDelExpediente`, que hace E4. **Hasta entonces el recordatorio y el aviso de firmeza están apagados** (`EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO=false`) |
+| ninguna | — | — |
 
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
 notificaciones 475 0 0 0
-garantia 439 0 0 0
+garantia 496 0 0 0   (con la rama de E4)
 comun-dominio:test BUILD SUCCESSFUL
 semilla 1 rc=0 65|203|222
 semilla 2 rc=0 65|203|222
@@ -37,14 +39,16 @@ semilla 2 rc=0 65|203|222
 - **Debido proceso (regla 91.4).** El plazo corre desde que el aviso se guardó. Si no se puede guardar, no hay constancia, el evento
   se reintenta y termina en la cola de fallos.
 - **Entre servicios (regla 98.8).** `garantia` → `notificaciones` → `garantia`, por Kafka. Duplicado: una sola constancia. Servicio
-  apagado tres días: el plazo empieza al encenderse. La vuelta está probada hasta el outbox; quien la recibe es de E4.
-- **Seguridad (regla 90).** El aviso muestra monto solo dentro de la app. No se guardan datos nuevos.
+  apagado tres días: el plazo empieza al encenderse. La vuelta se probó de los dos lados por separado: la constancia que
+  sale cumple el pacto que lee `garantia`. Con el código unido, la persona responde después de cinco días corridos, dentro de la fecha
+  que leyó, y vale; pasada esa fecha, no.
+- **Seguridad (regla 90).** El monto va en la app y en el correo, nunca en la pantalla bloqueada. No se guardan datos nuevos.
 - **Dinero (regla 91.6).** No mueve ni calcula importes.
 - Artifact de capturas: ninguno: sin cambio visual.
 
 ## No cubierto
-- La vuelta completa hasta que `garantia` guarda la constancia y cuenta el plazo.
-- La pantalla «Mis expedientes», que hace E4. Hasta que E8 sume su ruta, los avisos abren el centro de avisos.
+- La vuelta completa con los dos servicios y Kafka levantados juntos.
+- La pantalla «Mis expedientes», que trae la rama de E4. Hasta que E8 sume su ruta, los avisos abren el centro de avisos.
 - Un teléfono y un correo reales, y el servidor de TEST.
 
 ## Desvíos del plan

@@ -213,7 +213,7 @@ class CU125LibroTest extends BaseDeLiquidacion {
         conSaldo("20000.00");
         UUID posicion = posicionConfirmada(PRODUCTO_DPF, "10000.00");
         UUID rescate = tx.en(() -> datos.conContexto(
-                ctx,
+                ctx.comoSistema(),
                 d -> rescates.crear(
                         d,
                         posicion,
