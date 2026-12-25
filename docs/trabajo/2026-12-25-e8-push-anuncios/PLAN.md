@@ -18,17 +18,18 @@
 - `bandeja_entrada.url_accion` siempre es nula y ningún endpoint sirve la bandeja: la app la muestra vacía.
 
 ### Ambigüedades y supuestos
-- El administrador recibe `PUBLICIDAD_ANUNCIANTES` y no aprobar ni moderar (pares incompatibles de P-3). Confirmar con el usuario.
+- El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
+- El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
 - Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
 
 ## H1 — Lo roto (PR 1)
 **CA:** Dado un aporte acreditado y un mensaje de chat, cuando salen por push, entonces cada uno dice qué pasó, sin importes ni datos, y lleva su propia ruta; y dado el administrador, cuando entra al backoffice, entonces ve Publicidad y puede crear una campaña.
 **DoD:** pruebas de `notificaciones` y `publicidad` en verde con rol `svc_*`, seeds regenerados, specs del backoffice.
-**Estado:** A MEDIAS (falta H1.S1.M6)
+**Estado:** HECHO
 
 ### H1.S1 — Push por hecho
-**CA:** cada tipo de evento del catálogo tiene texto seguro y destino. **DoD:** `./gradlew :servicios:notificaciones:test`. **Estado:** A MEDIAS (falta H1.S1.M6)
+**CA:** cada tipo de evento del catálogo tiene texto seguro y destino. **DoD:** `./gradlew :servicios:notificaciones:test`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -37,7 +38,7 @@
 | H1.S1.M3 | La bandeja guarda la misma ruta | `url_accion` igual a la ruta del push | `--tests '*PushDelChat*'` | HECHO (`evidencia/h1.txt`) |
 | H1.S1.M4 | La ventana de envío rige en hora de La Paz | 07:59 y 21:00 locales se reprograman; 08:00 sale | `--tests '*VentanaDeEnvio*'` | HECHO (`evidencia/h1.txt`) |
 | H1.S1.M5 | Despacho con rol `svc_notificaciones` | sale con el rol real | `--tests '*PushPorHechoRolReal*'` | HECHO (`evidencia/h1.txt`) |
-| H1.S1.M6 | La app abre los destinos de los avisos (pedido a E2) | cada destino del catálogo pasa por `rutaDelAviso` | `flutter test test/unidad/ruta_del_aviso_test.dart` | A MEDIAS: el servidor manda la ruta y su prueba cierra la lista de destinos; falta que `rutaDelAviso` los acepte (pedido a E2, archivo suyo) |
+| H1.S1.M6 | La app abre los destinos de los avisos (archivo cedido por E2) | cada destino del catálogo pasa por `rutaDelAviso` | `flutter test test/unidad/ruta_del_aviso_test.dart` | HECHO (`evidencia/h1.txt`) |
 
 ### H1.S2 — Permisos de Publicidad
 **CA:** el permiso de la pantalla es el del servidor. **DoD:** specs y pruebas web. **Estado:** HECHO
@@ -46,6 +47,8 @@
 |---|---|---|---|---|
 | H1.S2.M1 | Crear y listar campañas con el permiso de quien gestiona | operador 201/200; participante 403 | `./gradlew :servicios:publicidad:webTest` | HECHO (`evidencia/h1.txt`) |
 | H1.S2.M2 | El administrador ve Publicidad | `matriz-de-roles.spec` lo declara y el par incompatible se respeta | `yarn workspace @aportaya/backoffice test:front` | HECHO (`evidencia/h1.txt`) |
+| H1.S2.M4 | Permiso propio del administrador, sin rutas de socios | 26 rutas de socios y cuentas bancarias responden 403 | `webTest --tests '*AdministrarPublicidad*'` | HECHO (`evidencia/h1.txt`) |
+| H1.S2.M5 | Capturas de campañas por permiso | tres anchos y dos temas, miradas | `playwright test e2e/visual-campanas-por-permiso.e2e.ts` | HECHO (`evidencia/h1.txt`) |
 | H1.S2.M3 | La lista de campañas se muestra a quien crea | spec con el permiso del operador | ídem | HECHO (`evidencia/h1.txt`) |
 
 ## H2 — Campañas push con medición (PR 2 servidor, PR 3 backoffice)
@@ -90,6 +93,7 @@
 | H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | TODO |
 | H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
 | H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
+| H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | A MEDIAS: arreglado y probado en un commit local; falta subirlo en el PR de anuncios |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)
