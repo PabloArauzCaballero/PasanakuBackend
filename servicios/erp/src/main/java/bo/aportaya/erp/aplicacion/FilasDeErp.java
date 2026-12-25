@@ -85,7 +85,8 @@ public final class FilasDeErp {
             Dinero saldoPendiente,
             boolean anulacionPendiente,
             boolean abiertaPorLaSesion,
-            boolean sinAutor) {}
+            boolean sinAutor,
+            int sinAsentar) {}
 
     public record Activo(
             UUID activoFijoId,

@@ -119,8 +119,12 @@ public class AnulacionesRepositorio {
                 SELECT p.id, p.monto, p.moneda, p.forma_pago, p.numero_comprobante, p.fecha_pago,
                        CASE WHEN erp.fn_ctb_anulado('PAGO', p.id) THEN 'ANULADO'
                             WHEN erp.fn_ctb_anulacion_pendiente('PAGO', p.id) THEN 'ANULACION_PENDIENTE'
-                            ELSE 'VIGENTE' END AS estado
-                  FROM erp.pago_a_proveedor p WHERE p.factura_proveedor_id = ?
+                            ELSE 'VIGENTE' END AS estado,
+                       COALESCE(l.asiento_contable_id, p.asiento_contable_id) AS asiento_contable_id
+                  FROM erp.pago_a_proveedor p
+                  LEFT JOIN erp.enlace_asiento_documento l ON l.origen_tipo = 'PAGO_PROVEEDOR' AND l.origen_id = p.id
+                       AND l.hecho = 'PAGO_REGISTRADO'
+                 WHERE p.factura_proveedor_id = ?
                  ORDER BY p.fecha_pago DESC, p.id DESC LIMIT 200
                 """,
                         facturaId)
@@ -131,7 +135,8 @@ public class AnulacionesRepositorio {
                         f.get("forma_pago", String.class),
                         f.get("numero_comprobante", String.class),
                         f.get("fecha_pago", OffsetDateTime.class),
-                        f.get("estado", String.class)));
+                        f.get("estado", String.class),
+                        f.get("asiento_contable_id", UUID.class)));
     }
 
     public record Pedido(String tipo, UUID documentoId, String motivo, String caso, String numeroDevolucion) {}
@@ -156,5 +161,6 @@ public class AnulacionesRepositorio {
             String formaPago,
             String numeroComprobante,
             OffsetDateTime fecha,
-            String estado) {}
+            String estado,
+            UUID asientoContableId) {}
 }

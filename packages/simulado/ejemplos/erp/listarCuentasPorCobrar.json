@@ -9,10 +9,11 @@
       "cuerpo": {
         "items": [
           {
+            "cobroHabilitado": true,
             "cuentaPorCobrarId": "e0ef4a6c-de9b-49de-8e74-33b2bf8ac44a",
             "origenTipo": "FACTURA_PUBLICIDAD",
             "origenId": "c771f86c-aa40-4f2e-8d31-b74271b2479a",
-            "terceroComercialId": "876aff51-11de-4019-8694-ba0b899499f6",
+            "terceroComercialId": "876aff51-11de-4019-86b4-5f4899499f6a",
             "terceroRazonSocial": "terceroRazonSocial",
             "fechaVencimiento": "2026-01-15",
             "estado": "PENDIENTE",
@@ -27,11 +28,15 @@
             "saldoPendiente": {
               "monto": "4.44",
               "moneda": "BOB"
-            }
+            },
+            "anulacionPendiente": true,
+            "abiertaPorLaSesion": true,
+            "sinAutor": true,
+            "sinAsentar": 0
           }
         ],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "72d053e6-dd3c-42ca-8501-36ed4500d16b"
+        "proximoAntesDeId": "72d053e6-dd3c-42ca-8fec-912c500d16b0"
       }
     },
     "vacio": {
@@ -39,7 +44,7 @@
       "cuerpo": {
         "items": [],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "72d053e6-dd3c-42ca-8501-36ed4500d16b"
+        "proximoAntesDeId": "72d053e6-dd3c-42ca-8fec-912c500d16b0"
       }
     },
     "adverso": {
@@ -47,10 +52,11 @@
       "cuerpo": {
         "items": [
           {
+            "cobroHabilitado": true,
             "cuentaPorCobrarId": "e0ef4a6c-de9b-49de-8e74-33b2bf8ac44a",
             "origenTipo": "FACTURA_PUBLICIDAD",
             "origenId": "c771f86c-aa40-4f2e-8d31-b74271b2479a",
-            "terceroComercialId": "876aff51-11de-4019-8694-ba0b899499f6",
+            "terceroComercialId": "876aff51-11de-4019-86b4-5f4899499f6a",
             "terceroRazonSocial": "terceroRazonSocial",
             "fechaVencimiento": "2026-01-15",
             "estado": "PENDIENTE",
@@ -65,11 +71,15 @@
             "saldoPendiente": {
               "monto": "4.44",
               "moneda": "BOB"
-            }
+            },
+            "anulacionPendiente": true,
+            "abiertaPorLaSesion": true,
+            "sinAutor": true,
+            "sinAsentar": 0
           }
         ],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "72d053e6-dd3c-42ca-8501-36ed4500d16b"
+        "proximoAntesDeId": "72d053e6-dd3c-42ca-8fec-912c500d16b0"
       }
     },
     "rechazo": {

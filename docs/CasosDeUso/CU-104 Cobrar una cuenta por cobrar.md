@@ -102,6 +102,7 @@ export const ErroresCU104 = {
 | --- | --- | --- |
 | `cuenta_por_cobrar.creada` | Aparece en el panel de cuentas por cobrar | Interno |
 | `cuenta_por_cobrar.cobrada` | Genera el asiento del ingreso | `CONTABILIDAD_ERP_COBRAR` |
+| — (trabajo diario `erp-control-libro`) | Informa al libro lo aprobado, pagado, abierto y cobrado que no se informó, vuelve a mandar lo que quedó sin asiento y cuenta cuánto falta | — |
 | — (listado `listarCuentasPorCobrar`) | — | `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz

@@ -30,7 +30,7 @@ export type AnulacionPendiente = {
   pedidaPorLaSesion: boolean
 }
 
-export type PagoDeFactura = { pagoId: string; monto: Importe; formaPago: string; numeroComprobante?: string | null; fechaPago: string; estado: 'VIGENTE' | 'ANULACION_PENDIENTE' | 'ANULADO' }
+export type PagoDeFactura = { pagoId: string; monto: Importe; formaPago: string; numeroComprobante?: string | null; fechaPago: string; estado: 'VIGENTE' | 'ANULACION_PENDIENTE' | 'ANULADO'; /** Nulo mientras el libro no lo asentó. */ asientoContableId?: string | null }
 
 const RUTAS: Record<DocumentoAnulable, string> = { FACTURA: 'facturas-de-proveedor', PAGO: 'pagos-a-proveedores', CUENTA_POR_COBRAR: 'cuentas-por-cobrar' }
 

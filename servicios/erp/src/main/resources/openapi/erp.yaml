@@ -1084,6 +1084,10 @@ components:
         numeroComprobante: { type: [string, 'null'] }
         fechaPago: { type: string, format: date-time }
         estado: { type: string, enum: [VIGENTE, ANULACION_PENDIENTE, ANULADO] }
+        asientoContableId:
+          type: [string, 'null']
+          format: uuid
+          description: Nulo mientras el libro no asento el pago; la pantalla dice «sin asentar».
     PagosDeFactura:
       type: object
       additionalProperties: false
@@ -1319,6 +1323,10 @@ components:
         sinAutor:
           type: boolean
           description: Cierto si no consta quien la abrio. No se cobra hasta que se lo reconfirme (reconfirmarAutor).
+        sinAsentar:
+          type: integer
+          minimum: 0
+          description: Cuantos asientos le faltan en el libro, contando el de la cuenta y uno por cada cobro.
     PaginaDeActivos:
       type: object
       additionalProperties: false

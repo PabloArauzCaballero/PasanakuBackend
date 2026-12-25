@@ -144,7 +144,8 @@ public class CU210AnularDocumento {
                 p.formaPago(),
                 Optional.ofNullable(p.numeroComprobante()),
                 p.fecha(),
-                p.estado());
+                p.estado(),
+                Optional.ofNullable(p.asientoContableId()));
     }
 
     private OffsetDateTime ahora() {
@@ -204,5 +205,6 @@ public class CU210AnularDocumento {
             String formaPago,
             Optional<String> numeroComprobante,
             OffsetDateTime fecha,
-            String estado) {}
+            String estado,
+            Optional<UUID> asientoContableId) {}
 }

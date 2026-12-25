@@ -111,6 +111,11 @@ export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null 
   return null
 }
 
+/** Aprobada y sin su asiento en el libro. La que espera aprobación todavía no tiene por qué tenerlo. */
+export function facturaSinAsentar(factura: FacturaDeProveedor): boolean {
+  return !factura.asientoContableId && factura.estado !== 'REGISTRADA' && factura.estado !== 'ANULADA'
+}
+
 /** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(factura: FacturaDeProveedor): boolean {
   return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && aCentavos(factura.montoPagado.monto) === 0

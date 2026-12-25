@@ -102,6 +102,14 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(textoDe(f)).toContain('No consta quién abrió esta cuenta')
   })
 
+  it('límite · dice cuántos movimientos no asentó el libro, y nada si están todos', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ sinAsentar: 1 }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAsentar: 3 }), cuenta({ cuentaPorCobrarId: 'cxc-3', sinAsentar: 0 })] },
+    })
+    const notas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).querySelector('.sin-asentar')?.textContent?.trim() ?? '')
+    expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', ''])
+  })
+
   it('límite · vacío sin datos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [] } })
     expect(textoDe(f)).toContain('No hay cuentas por cobrar con estos filtros.')

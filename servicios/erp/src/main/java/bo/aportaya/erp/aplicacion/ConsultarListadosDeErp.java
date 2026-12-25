@@ -207,7 +207,8 @@ public class ConsultarListadosDeErp {
                         dinero(c.saldo(), c.moneda()),
                         c.anulacionPendiente(),
                         c.abiertaPorLaSesion(),
-                        c.sinAutor()))
+                        c.sinAutor(),
+                        c.sinAsentar()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }

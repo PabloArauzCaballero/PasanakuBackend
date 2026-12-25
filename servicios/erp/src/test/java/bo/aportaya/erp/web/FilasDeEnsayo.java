@@ -48,7 +48,8 @@ final class FilasDeEnsayo {
                 bob("379.60"),
                 false,
                 true,
-                false);
+                false,
+                2);
     }
 
     private static Dinero bob(String monto) {

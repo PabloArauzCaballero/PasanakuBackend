@@ -95,6 +95,7 @@ final class MapeoDeListados {
                 .anulacionPendiente(c.anulacionPendiente())
                 .abiertaPorLaSesion(c.abiertaPorLaSesion())
                 .sinAutor(c.sinAutor())
+                .sinAsentar(c.sinAsentar())
                 .saldoPendiente(dinero(c.saldoPendiente()));
     }
 

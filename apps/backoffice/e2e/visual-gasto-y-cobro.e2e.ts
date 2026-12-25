@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
-/** CU-103 y CU-104 · gasto sin asignar y quién no cobra, en 3 viewports × 2 temas. Red simulada declarada (regla 80.3.10). */
+/** CU-103 y CU-104 · gasto sin asignar, quién no cobra y qué no asentó el libro, en 3 viewports × 2 temas. Red simulada declarada (regla 80.3.10). */
 const VIEWPORTS = [{ nombre: 'movil', width: 390, height: 844 }, { nombre: 'tablet', width: 768, height: 1024 }, { nombre: 'escritorio', width: 1440, height: 900 }] as const
 const bob = (monto: string) => ({ monto, moneda: 'BOB' })
-const factura = (n: number, sinAsignar: boolean) => ({ facturaProveedorId: `f-${n}`, numeroFactura: `F-000${n}`, terceroComercialId: 't-1', terceroRazonSocial: 'Servicios Generales del Altiplano Sintético SA', ordenCompraId: 'o-1', fechaEmision: '2026-12-02', fechaVencimiento: '2099-01-02', estado: 'APROBADA', monto: bob('1240.50'), montoPagado: bob('0.00'), saldoPendiente: bob('1240.50'), aprobadaPorLaSesion: false, asientoContableId: null, sinAsignar })
+const factura = (n: number, sinAsignar: boolean) => ({ facturaProveedorId: `f-${n}`, numeroFactura: `F-000${n}`, terceroComercialId: 't-1', terceroRazonSocial: 'Servicios Generales del Altiplano Sintético SA', ordenCompraId: 'o-1', fechaEmision: '2026-12-02', fechaVencimiento: '2099-01-02', estado: 'APROBADA', monto: bob('1240.50'), montoPagado: bob('0.00'), saldoPendiente: bob('1240.50'), aprobadaPorLaSesion: false, asientoContableId: n === 2 ? 'a-2' : null, sinAsignar })
 const cuenta = (n: number, extra: object) => ({ cuentaPorCobrarId: `c-${n}`, origenTipo: 'VENTA_SERVICIO', origenId: 'x', terceroComercialId: 't-1', terceroRazonSocial: `Cliente Sintético ${n}`, fechaVencimiento: '2099-01-20', estado: 'PENDIENTE', monto: bob('300.00'), cobrado: bob('0.00'), saldoPendiente: bob('300.00'), ...extra })
 
 for (const v of VIEWPORTS) {
@@ -14,9 +14,9 @@ for (const v of VIEWPORTS) {
       page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
       await page.setViewportSize({ width: v.width, height: v.height })
       await page.emulateMedia({ colorScheme: tema })
-      await page.route('**/erp/facturas-de-proveedor?**', (r) => r.fulfill({ json: { items: [factura(1, true), factura(2, false)] } }))
+      await page.route('**/erp/facturas-de-proveedor?**', (r) => r.fulfill({ json: { items: [factura(1, true), { ...factura(2, false), estado: 'PAGADA_PARCIAL', montoPagado: bob('200.00'), saldoPendiente: bob('1040.50') }] } }))
       await page.route('**/erp/ordenes-de-compra?**', (r) => r.fulfill({ json: { items: [] } }))
-      await page.route('**/erp/cuentas-por-cobrar?**', (r) => r.fulfill({ json: { items: [cuenta(1, { abiertaPorLaSesion: true }), cuenta(2, { sinAutor: true }), cuenta(3, {})] } }))
+      await page.route('**/erp/cuentas-por-cobrar?**', (r) => r.fulfill({ json: { items: [cuenta(1, { abiertaPorLaSesion: true, sinAsentar: 1 }), cuenta(2, { sinAutor: true }), cuenta(3, { estado: 'COBRADA_PARCIAL', cobrado: bob('50.00'), saldoPendiente: bob('250.00'), sinAsentar: 3 })] } }))
       await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR'])
       const mirar = async (nombre: string) => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
@@ -26,11 +26,13 @@ for (const v of VIEWPORTS) {
       await navegarSinRecargar(page, '/contabilidad/compras')
       await page.getByRole('tab', { name: 'Facturas de proveedor' }).click()
       await expect(page.getByText('Gasto sin asignar')).toHaveCount(1)
+      await expect(page.getByText('Sin asentar', { exact: true })).toHaveCount(1)
       await mirar('sin-asignar')
       await navegarSinRecargar(page, '/contabilidad/cobros')
       await expect(page.getByText('Lo tiene que registrar otra persona')).toBeVisible()
       await expect(page.getByText('No consta quién abrió esta cuenta')).toBeVisible()
       await expect(page.getByRole('button', { name: /^Registrar el cobro/ })).toHaveCount(1)
+      await expect(page.getByText(/^Sin asentar/)).toHaveCount(2)
       await mirar('quien-no-cobra')
       expect(errores).toEqual([])
     })

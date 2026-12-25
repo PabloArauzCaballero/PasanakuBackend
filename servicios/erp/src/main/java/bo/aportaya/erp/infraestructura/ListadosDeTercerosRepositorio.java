@@ -165,12 +165,21 @@ public class ListadosDeTercerosRepositorio {
                        c.fecha_vencimiento, e.estado, c.monto, x.cobrado AS monto_cobrado,
                        c.monto - x.cobrado AS saldo_pendiente, c.moneda,
                        erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', c.id) AS anulacion_pendiente,
-                       COALESCE(q.abrio = ?::uuid, false) AS abierta_por_la_sesion, q.abrio IS NULL AS sin_autor
+                       COALESCE(q.abrio = ?::uuid, false) AS abierta_por_la_sesion, q.abrio IS NULL AS sin_autor,
+                       CASE WHEN e.estado = 'ANULADA' THEN 0 ELSE y.faltan END AS sin_asentar
                   FROM erp.cuenta_por_cobrar c
                   LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
                  CROSS JOIN LATERAL (SELECT COALESCE(sum(k.monto), 0) AS cobrado FROM erp.cobro_cuenta_por_cobrar k
                                       WHERE k.cuenta_por_cobrar_id = c.id) x
+                 CROSS JOIN LATERAL (SELECT count(*)::int AS faltan
+                                       FROM (SELECT 'CUENTA_POR_COBRAR' AS origen, c.id AS id, 'CUENTA_ABIERTA' AS hecho
+                                             UNION ALL
+                                             SELECT 'COBRO_ERP', k.id, 'COBRO_REGISTRADO' FROM erp.cobro_cuenta_por_cobrar k
+                                              WHERE k.cuenta_por_cobrar_id = c.id AND k.asiento_contable_id IS NULL) m
+                                      WHERE NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento l
+                                                         WHERE l.origen_tipo = m.origen AND l.origen_id = m.id
+                                                           AND l.hecho = m.hecho)) y
                  CROSS JOIN LATERAL (SELECT CASE WHEN erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id) THEN 'ANULADA'
                                                  WHEN c.estado = 'INCOBRABLE' THEN c.estado
                                                  WHEN x.cobrado >= c.monto THEN 'COBRADA'
@@ -201,7 +210,8 @@ public class ListadosDeTercerosRepositorio {
                         ListadosDeErpRepositorio.moneda(f),
                         f.get("anulacion_pendiente", Boolean.class),
                         f.get("abierta_por_la_sesion", Boolean.class),
-                        f.get("sin_autor", Boolean.class)));
+                        f.get("sin_autor", Boolean.class),
+                        f.get("sin_asentar", Integer.class)));
     }
 
     public record Proveedor(
@@ -261,5 +271,6 @@ public class ListadosDeTercerosRepositorio {
             String moneda,
             boolean anulacionPendiente,
             boolean abiertaPorLaSesion,
-            boolean sinAutor) {}
+            boolean sinAutor,
+            int sinAsentar) {}
 }

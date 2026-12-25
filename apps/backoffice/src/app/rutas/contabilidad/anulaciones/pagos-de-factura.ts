@@ -26,6 +26,7 @@ import { AnularDocumento } from './anular-documento'
               </div>
               <p><ap-fecha [iso]="p.fechaPago" /></p>
               <p>{{ t.formas[p.formaPago] ?? p.formaPago }} · {{ p.numeroComprobante ?? 'sin número' }}</p>
+              @if (!p.asientoContableId && p.estado !== 'ANULADO') { <p>Sin asentar</p> }
               @if (p.estado === 'VIGENTE') {
                 <ap-anular-documento tipo="PAGO" [documentoId]="p.pagoId" [nombre]="'Pago de ' + importe(p)" (pedida)="alPedir()" />
               }

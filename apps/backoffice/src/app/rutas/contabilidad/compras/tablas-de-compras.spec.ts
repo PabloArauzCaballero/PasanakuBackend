@@ -121,6 +121,18 @@ describe('TablaDeFacturas · CU-103 por cursor', () => {
     expect(filas.map((x) => x.includes('Gasto sin asignar'))).toEqual([true, false])
   })
 
+  it('límite · dice «Sin asentar» en la aprobada que el libro no asentó, no en la asentada ni en la que espera aprobación', async () => {
+    http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
+    const items = [
+      factura({ estado: 'APROBADA', asientoContableId: null }),
+      factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-0010', estado: 'APROBADA', asientoContableId: 'a-1' }),
+      factura({ facturaProveedorId: 'f-3', numeroFactura: 'F-0011', estado: 'REGISTRADA', asientoContableId: null }),
+    ]
+    const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items } })
+    const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
+    expect(filas.map((x) => x.includes('Sin asentar'))).toEqual([true, false, false])
+  })
+
   it('aceptado · con CONTABILIDAD_ERP_PAGAR y sin haberla aprobado, ofrece pagar como acción de fila con ícono', async () => {
     http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura()] } })

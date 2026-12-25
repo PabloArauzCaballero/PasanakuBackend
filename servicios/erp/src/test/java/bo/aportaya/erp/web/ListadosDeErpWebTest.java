@@ -214,6 +214,7 @@ class ListadosDeErpWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].cobrado.monto").value("120.40"))
                 .andExpect(jsonPath("$.items[0].origenTipo").value("VENTA_SERVICIO"))
+                .andExpect(jsonPath("$.items[0].sinAsentar").value(2))
                 .andExpect(jsonPath("$.items[0].cobroHabilitado").value(false));
         mvc.perform(get("/erp/activos").with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ACTIVOS_FIJOS")))
                 .andExpect(status().isOk())

@@ -40,8 +40,17 @@ export type CuentaPorCobrar = {
   abiertaPorLaSesion?: boolean
   /** Cierto si no consta quién la abrió: no se cobra hasta que alguien la reconfirme. */
   sinAutor?: boolean
+  /** Cuántos asientos le faltan en el libro: el de la cuenta y uno por cobro. */
+  sinAsentar?: number
   /** Falso si este ambiente todavía no registra cobros: lo dice el servidor. */
   cobroHabilitado?: boolean
+}
+
+/** Lo que el libro todavía no asentó, o `null` si está todo. */
+export function faltaAsentar(cuenta: CuentaPorCobrar): string | null {
+  const faltan = cuenta.sinAsentar ?? 0
+  if (faltan === 0) return null
+  return faltan === 1 ? 'Sin asentar' : `Sin asentar: ${faltan} movimientos`
 }
 
 /** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado`, en centavos enteros. */
