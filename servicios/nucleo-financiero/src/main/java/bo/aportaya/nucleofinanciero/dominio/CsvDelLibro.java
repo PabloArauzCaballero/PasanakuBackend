@@ -28,6 +28,10 @@ public final class CsvDelLibro {
     private static final Pattern FORMULA =
             Pattern.compile("[\\s\\p{Z}\\p{Cf}]*[=+\\-@\uFF1D\uFF0B\uFF0D\uFF20]|[\\t\\r\\n]");
 
+    /** Quien abre el archivo elige el separador: con «;», «pago;=1+1» se parte y la segunda parte quedaria como formula. */
+    private static final Pattern FORMULA_ADENTRO = Pattern.compile(
+            "([;,|\\t\\r\\n])([\\s\\p{Z}\\p{Cf}\"]*)([=+\\-@\uFF1D\uFF0B\uFF0D\uFF20])");
+
     private static final List<String> ENCABEZADO = List.of(
             "Asiento",
             "Fecha (Bolivia)",
@@ -109,7 +113,8 @@ public final class CsvDelLibro {
      * caracter visible: hay planillas que ignoran los espacios de adelante y leen los signos de ancho completo como los comunes.
      */
     private static String texto(String valor) {
-        return FORMULA.matcher(valor).lookingAt() ? "'" + valor : valor;
+        String seguro = FORMULA_ADENTRO.matcher(valor).replaceAll("$1$2'$3");
+        return FORMULA.matcher(valor).lookingAt() ? "'" + seguro : seguro;
     }
 
     private static String importe(BigDecimal monto) {

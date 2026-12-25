@@ -116,7 +116,7 @@ class OrdenSagaTest extends BaseDeInversiones {
 
     @Test
     @DisplayName(
-            "Rescate de punta a punta con el libro caido al acreditar y el aliado caido al consultar: el dinero llega UNA vez cuando todo vuelve")
+            "Rescate de punta a punta con el libro caido al acreditar y el aliado caido al consultar: el capital llega UNA vez cuando todo vuelve y la ganancia queda pendiente (R-BIL-39)")
     void rescateConTodoCaido() {
         conSaldo("20000.00");
         UUID posicion = posicionConfirmada(PRODUCTO_DPF, "10000.00");
@@ -134,10 +134,13 @@ class OrdenSagaTest extends BaseDeInversiones {
 
         aliado.modo(AliadoDoble.Modo.NORMAL);
         libro.fallarEn("acreditar", false);
-        assertThat(cu125.sincronizar(rescate.rescateId(), ctx).estado()).isEqualTo("LIQUIDADO");
-        assertThat(cu125.sincronizar(rescate.rescateId(), ctx).estado()).isEqualTo("LIQUIDADO");
+        // Dos vueltas: el capital entra una sola vez. El rescate no cierra porque el aliado no entrego la ganancia.
+        assertThat(cu125.sincronizar(rescate.rescateId(), ctx).estado()).isEqualTo("POR_ACREDITAR");
+        assertThat(cu125.sincronizar(rescate.rescateId(), ctx).estado()).isEqualTo("POR_ACREDITAR");
 
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20177.53");
+        assertThat(libro.total(cuenta)).as("volvio lo que habia puesto").isEqualByComparingTo("20000.00");
+        // 197,26 de interes menos 19,73 de impuesto.
+        assertThat(rendimientoPendiente(rescate.rescateId())).isEqualByComparingTo("177.53");
         assertThat(libro.asientos().stream()
                         .filter(a -> a.concepto().equals("CREDITO_RESCATE"))
                         .toList())
@@ -171,7 +174,7 @@ class OrdenSagaTest extends BaseDeInversiones {
 
     @Test
     @DisplayName(
-            "Cuadre global desde el mayor: sea cual sea el camino (ordenes, rescates, rechazos), billetera + costo de las posiciones abiertas = saldo inicial + resultado realizado")
+            "Cuadre global desde el mayor: sea cual sea el camino (ordenes, rescates, rechazos), billetera + ganancia pendiente + costo de las posiciones abiertas = saldo inicial + resultado realizado")
     void cuadreGlobal() {
         conSaldo("20000.00");
         // Una orden confirmada, una rechazada, y un fondo parcialmente rescatado con ganancia.
@@ -181,7 +184,7 @@ class OrdenSagaTest extends BaseDeInversiones {
         aliado.modo(AliadoDoble.Modo.NORMAL);
         UUID fondo = posicionConfirmada(productoFondo, "1000.00");
         aliado.valorCuotaAplicado("102.000000").rescateFondoInmediato(true);
-        cu124.solicitar(
+        var rescate = cu124.solicitar(
                 new EntradaRescate(
                         fondo,
                         Optional.of(new BigDecimal("4.000000")),
@@ -201,11 +204,26 @@ class OrdenSagaTest extends BaseDeInversiones {
                         usuario)
                 .get(0, BigDecimal.class);
 
-        // 20000 inicial = billetera + costo abierto - resultado realizado
-        assertThat(libro.total(cuenta).add(costoDeLasAbiertas).subtract(resultadoRealizado))
+        // 4 cuotas x 2 de ganancia menos 10 % de exito: 8 - 0,80. Se gano y el aliado todavia no la entrego.
+        // Se suman TODOS los de la persona, leidos de donde quedan escritos, no un numero puesto a mano.
+        BigDecimal pendiente = dslFixtura
+                .fetchOne(
+                        """
+                        select coalesce(sum(i.monto), 0) from inversiones.instruccion_libro i
+                          join inversiones.rescate_inversion r on r.id = i.origen_id
+                          join inversiones.posicion_inversion p on p.id = r.posicion_inversion_id
+                         where i.tipo = 'RENDIR' and i.estado = 'PENDIENTE' and p.usuario_id = ?
+                        """,
+                        usuario)
+                .get(0, BigDecimal.class);
+        assertThat(pendiente)
+                .isEqualByComparingTo("7.20")
+                .isEqualByComparingTo(rendimientoPendiente(rescate.rescateId()));
+        // 20000 inicial = billetera + ganancia pendiente + costo abierto - resultado realizado
+        assertThat(libro.total(cuenta).add(pendiente).add(costoDeLasAbiertas).subtract(resultadoRealizado))
                 .isEqualByComparingTo("20000.00");
         assertThat(libro.retenido(cuenta)).isEqualByComparingTo("0.00");
         assertThat(libro.sumaDeDebe())
-                .isEqualByComparingTo("4407.20"); // 3000 + 1000 de los debitos y 407,20 del credito
+                .isEqualByComparingTo("4400.00"); // 3000 + 1000 de los debitos y 400 de capital devuelto
     }
 }
