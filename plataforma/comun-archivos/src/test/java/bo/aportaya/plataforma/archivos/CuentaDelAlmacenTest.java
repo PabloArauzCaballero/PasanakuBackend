@@ -103,10 +103,12 @@ class CuentaDelAlmacenTest {
     @Test
     @DisplayName("invalido: la cuenta principal ve todo, no arranca y dice que carpetas")
     void laPrincipal() {
-        lista = Set.of(TODO, "chat/", "comprobante/", "identidad/", "paginas-de-enlaces/", "perfil/", "reporte/", "socios/");
+        lista = Set.of(
+                TODO, "chat/", "comprobante/", "identidad/", "paginas-de-enlaces/", "perfil/", "reporte/", "socios/");
         assertThatThrownBy(() -> deKyc().afterPropertiesSet())
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("carpetas ajenas: todas, chat, comprobante, paginas-de-enlaces, perfil, reporte, socios")
+                .hasMessageContaining(
+                        "carpetas ajenas: todas, chat, comprobante, paginas-de-enlaces, perfil, reporte, socios")
                 .hasMessageNotContaining("clave-sintetica");
     }
 
@@ -121,8 +123,7 @@ class CuentaDelAlmacenTest {
     @Test
     @DisplayName("un servicio con dos carpetas: arranca si alcanza las dos, no con una sola ni con una de mas")
     void dosCarpetas() {
-        var publicidad =
-                new CuentaDelAlmacen(url(), "u", "x", "aportaya-archivos", "socios", "paginas-de-enlaces");
+        var publicidad = new CuentaDelAlmacen(url(), "u", "x", "aportaya-archivos", "socios", "paginas-de-enlaces");
         lista = Set.of("socios/", "paginas-de-enlaces/");
         lee = Set.of("socios", "paginas-de-enlaces");
         assertThatCode(publicidad::afterPropertiesSet).doesNotThrowAnyException();
@@ -232,10 +233,9 @@ class CuentaDelAlmacenTest {
         assertThat(guion).contains("CENTINELA=" + CuentaDelAlmacen.CENTINELA);
         assertThat(Arrays.stream(AmbitoArchivo.values()).map(AmbitoArchivo::prefijo))
                 .allMatch(CuentaDelAlmacen.CARPETAS::contains);
-        for (String par :
-                new String[] {
-                    "kyc:identidad", "identidad:perfil", "publicidad:paginas-de-enlaces+socios", "conversaciones:chat"
-                }) {
+        for (String par : new String[] {
+            "kyc:identidad", "identidad:perfil", "publicidad:paginas-de-enlaces+socios", "conversaciones:chat"
+        }) {
             assertThat(guion).contains(par + ":");
             String[] p = par.split(":");
             Path recursos = raiz.resolve("servicios/" + p[0] + "/src/main/resources");
