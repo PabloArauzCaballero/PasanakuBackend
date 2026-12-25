@@ -60,7 +60,7 @@ class EstadoError extends StatelessWidget {
                 titulo ??
                     (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
                 textAlign: TextAlign.center,
-                style: Tipo.titulo2.copyWith(color: t.text),
+                style: Tipo.titulo3.copyWith(color: t.text),
               ),
             ),
             const SizedBox(height: Espacio.s1),
