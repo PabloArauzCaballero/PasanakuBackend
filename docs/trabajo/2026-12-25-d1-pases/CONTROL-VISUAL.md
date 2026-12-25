@@ -6,7 +6,17 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 
 | Pantallas | La mira | Respuesta | Rama y commit |
 |---|---|---|---|
-| ERP (backoffice) | E14 | sin respuesta | |
+| ERP · Compras · Proveedores | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Compras · Órdenes de compra | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Compras · Facturas de proveedor | E14 | **SÍ**. En 7f590752d, **NO**: una anulada figuraba «Vencida» | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Compras · Anulaciones | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Compras · Por reconfirmar | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Cuentas por cobrar | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Presupuesto por centro de costo | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Activos fijos | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Estados financieros generados | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Períodos contables | E14 | **SÍ**. En 7f590752d, **NO**: el error no ofrecía «Volver a intentar» | 3fba12321, encima de #1177; no está en `dev` |
+| ERP · Generar un estado financiero | E14 | **SÍ**. No tiene vacío | 3fba12321, encima de #1177; no está en `dev` |
 | Tableros · Barra de arriba, en todas | E16 | **NO**: corta el título a 360. La arregla E10, sin subir | 47c6754f7, que no está en `dev` |
 | Tableros · Financiero | E16 | **SÍ** | `dev` 9c52b00de |
 | Tableros · Comercial | E16 | **SÍ** | `dev` 9c52b00de |
@@ -26,3 +36,5 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
 
 Tableros: 58 capturas con respuestas simuladas, a 360, en los dos temas; 0 desbordes y 0 fallas de contraste. Si `dev` cambia estas pantallas antes del pase, se repite.
+
+ERP: 22 comprobaciones de desborde y texto cortado, a 360 y con respuestas simuladas. Vacío, carga y error se miraron en al menos un tema. Los diálogos y cajones se miraron a 390, no a 360.
