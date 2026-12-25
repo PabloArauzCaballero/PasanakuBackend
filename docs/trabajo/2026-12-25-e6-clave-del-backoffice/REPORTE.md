@@ -8,11 +8,11 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Solo un rechazo de la lista cerrada suelta la clave; 401, 403, 408, 409, 429, 5xx, sin respuesta y códigos desconocidos la conservan | `ng test --include='src/app/nucleo/cadena-de-red*.spec.ts'` | PASS, 35 de 35 |
+| H1.S1.M1 | Solo un rechazo de la lista cerrada suelta la clave; 401, 403, 408, 409, 429, 5xx, sin respuesta y códigos desconocidos la conservan | `ng test --include='src/app/nucleo/cadena-de-red*.spec.ts'` | PASS, 39 de 39 |
 | H1.S1.M2 | Un 409 `AP-CU00-02` vuelve a consultar con la misma clave (1, 2 y 4 s) y entrega la respuesta de la primera | la misma | PASS |
 | H1.S1.M3 | El reintento tras refrescar la sesión lleva la misma clave; antes llevaba otra | la misma | PASS |
-| H1.S1.M4 | Suite, tipos y lint del backoffice | `yarn test:front`, `typecheck`, `lint` | PASS, 1860 de 1860 |
-| H1.S1.M5 | Si la persona sale durante la espera, no se reenvía nada más y el pedido termina con su error | la misma | PASS |
+| H1.S1.M4 | Suite, tipos y lint del backoffice | `yarn test:front`, `typecheck`, `lint` | PASS, 1864 de 1864 |
+| H1.S1.M5 | Si la persona sale, no se reenvía nada más: ni si la espera ya había empezado ni si el 409 llega después, haya o no entrado otra persona. Lo que termina tarde tampoco borra la clave de quien entró | la misma | PASS |
 
 ## A medias
 ninguna

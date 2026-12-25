@@ -28,3 +28,9 @@ $ yarn test:front
  Test Files  266 passed (266)
       Tests  1860 passed (1860)
 $ yarn typecheck -> 0 · yarn lint -> 0
+
+Tercera vuelta: la respuesta que llega despues de salir (R6)
+Con el codigo anterior fallan las 4 pruebas nuevas.
+$ yarn test:front
+      Tests  1864 passed (1864)
+$ yarn typecheck -> 0 · yarn lint -> 0

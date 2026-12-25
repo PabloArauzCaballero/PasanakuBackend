@@ -120,6 +120,45 @@ describe('cadena de red · 409 «sigue en proceso»', () => {
     backend.expectNone(COBRO)
   })
 
+  it.each([['sin nadie adentro', false], ['con otra persona adentro', true]])('si el 409 llega después de salir, %s, no se reenvía', async (_, entraOtra) => {
+    const { http, backend } = montar()
+    const sesion = TestBed.inject(Sesion)
+    sesion.abrir('token-a', [], 'oficial')
+    const p = fallo(firstValueFrom(cobrar(http)))
+    const deA = backend.expectOne(COBRO)
+    sesion.cerrar()
+    if (entraOtra) sesion.abrir('token-b', [], 'oficial')
+    deA.flush(EN_PROCESO, { status: 409, statusText: 'x' })
+    expect((await p)?.codigo).toBe('AP-CU00-02')
+    await vi.advanceTimersByTimeAsync(60_000)
+    backend.expectNone(COBRO)
+  })
+
+  it.each([
+    ['un éxito', 200, {}],
+    ['un rechazo definitivo', 422, { codigo: 'AP-CU104-02' }],
+  ])('%s de quien salió no borra la clave de quien entró', async (_, estado, cuerpo) => {
+    const { http, backend } = montar()
+    const sesion = TestBed.inject(Sesion)
+    sesion.abrir('token-a', [], 'oficial')
+    const pa = firstValueFrom(cobrar(http)).catch(() => null)
+    const deA = backend.expectOne(COBRO)
+    sesion.cerrar()
+    sesion.abrir('token-b', [], 'oficial')
+    const pb = fallo(firstValueFrom(cobrar(http)))
+    const deB = backend.expectOne(COBRO)
+    deB.error(new ProgressEvent('error'), { status: 0 })
+    await pb
+    deA.flush(cuerpo, { status: estado, statusText: 'x' })
+    await pa
+    const pb2 = firstValueFrom(cobrar(http))
+    const otraDeB = backend.expectOne(COBRO)
+    expect(otraDeB.request.headers.get('Idempotency-Key')).toBe(deB.request.headers.get('Idempotency-Key'))
+    expect(deB.request.headers.get('Idempotency-Key')).not.toBe(deA.request.headers.get('Idempotency-Key'))
+    otraDeB.flush({ ok: true })
+    await pb2
+  })
+
   it('otro 409 no se consulta solo: sale en el momento', async () => {
     const { http, backend } = montar()
     const p = fallo(firstValueFrom(cobrar(http)))

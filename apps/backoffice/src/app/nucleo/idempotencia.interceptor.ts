@@ -47,12 +47,17 @@ const ESCRITURAS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 type Intento = { clave: string }
 const intentos = new Map<string, Intento>()
-/** Corta las consultas en espera: después de «Salir» no sale nada más a nombre de quien se fue. */
+/**
+ * Después de «Salir» no sale nada más a nombre de quien se fue. `olvidados` corta la espera que ya empezó; `epoca` alcanza a la
+ * respuesta que llega más tarde: cada pedido anota la suya al empezar y, si cambió, ni reenvía ni toca las claves de quien entró.
+ */
 const olvidados = new Subject<void>()
+let epoca = 0
 
 /** Olvida todo lo recordado: al cerrar la sesión y en las pruebas. */
 export function olvidarIntentos(): void {
   intentos.clear()
+  epoca++
   olvidados.next()
 }
 
@@ -83,19 +88,21 @@ export const ESPERAS_DE_CONSULTA_MS: readonly number[] = [1_000, 2_000, 4_000]
  * «Sigue en proceso» no es un rechazo: se vuelve a mandar lo mismo con la MISMA clave, que en el servidor es preguntar cómo
  * terminó (devuelve la respuesta guardada, no la ejecuta otra vez). Si no alcanza, sale el error y la clave se conserva.
  */
-const consultandoSiSigue = (respuesta: Observable<HttpEvent<unknown>>): Observable<HttpEvent<unknown>> =>
+const consultandoSiSigue = (respuesta: Observable<HttpEvent<unknown>>, vigente: () => boolean): Observable<HttpEvent<unknown>> =>
   respuesta.pipe(
     retry({
       count: ESPERAS_DE_CONSULTA_MS.length,
       delay: (error: unknown, intento) => {
         const cortar = () => throwError(() => error)
-        if (rechazoDe(error).codigo !== SIGUE_EN_PROCESO) return cortar()
+        if (rechazoDe(error).codigo !== SIGUE_EN_PROCESO || !vigente()) return cortar()
         return merge(timer(ESPERAS_DE_CONSULTA_MS[intento - 1]!), olvidados.pipe(mergeMap(cortar))).pipe(take(1))
       },
     }),
   )
 
 export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
+  const mia = epoca
+  const vigente = () => mia === epoca
   const explicita = req.context.get(CLAVE_IDEMPOTENCIA)
   // Por omisión TODA escritura de un operador autenticado lleva clave (salvo exclusión explícita o clave ya fijada por el formulario).
   const porOmision = ESCRITURAS.has(req.method) && req.headers.has('Authorization') && !req.context.get(SIN_CLAVE_DE_IDEMPOTENCIA) && !explicita
@@ -107,17 +114,17 @@ export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
       intento = { clave: claveDeIdempotencia() }
       intentos.set(huella, intento)
     }
-    return consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } }))).pipe(
+    return consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } })), vigente).pipe(
       tap({
         next: (evento) => {
-          if (evento instanceof HttpResponse) intentos.delete(huella)
+          if (evento instanceof HttpResponse && vigente()) intentos.delete(huella)
         },
         error: (error: unknown) => {
           const { estado, codigo } = rechazoDe(error)
-          if (esRechazoDefinitivo(estado, codigo)) intentos.delete(huella)
+          if (esRechazoDefinitivo(estado, codigo) && vigente()) intentos.delete(huella)
         },
       }),
     )
   }
-  return explicita ? consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': explicita } }))) : next(req)
+  return explicita ? consultandoSiSigue(next(req.clone({ setHeaders: { 'Idempotency-Key': explicita } })), vigente) : next(req)
 }
