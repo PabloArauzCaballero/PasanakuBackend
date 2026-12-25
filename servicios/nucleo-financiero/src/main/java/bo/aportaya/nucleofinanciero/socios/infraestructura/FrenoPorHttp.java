@@ -62,7 +62,8 @@ public class FrenoPorHttp implements FrenoDeSocios {
             if (!SIN_CONFIRMAR.matcher(todavia.getResponseBodyAsString()).find()) {
                 throw todavia;
             }
-            // Contesto, y habla de este negocio: no sale, pero no abre el circuito, que dejaria sin salir tambien a los demas.
+            // Contesto, y habla de este negocio: no sale, pero no abre el circuito, que dejaria sin salir tambien a los
+            // demas.
             return noSePudoSaber(socioId, todavia);
         }
         if (cuerpo == null
