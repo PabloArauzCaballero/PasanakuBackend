@@ -822,6 +822,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-01 SALDO_INSUFICIENTE          · AP-CU11-02 MFA_REQUERIDO
           # AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO · AP-CU11-04 TITULAR_NO_COINCIDE
+          #   (AP-CU11-03 por la espera de seguridad trae `detalle.disponibleDesde`, ISO-8601 en UTC: desde cuando se puede)
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)

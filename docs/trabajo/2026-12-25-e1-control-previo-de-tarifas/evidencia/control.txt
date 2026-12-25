@@ -1,0 +1,51 @@
+## completa
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ SEGUIR    |                    1
+(1 row)
+rc=0
+## v1 completa y v2 en preaviso sin ninguna tarifa (el caso de R5)
+ version |   estado    |       falta        
+---------+-------------+--------------------
+       2 | EN_PREAVISO | APORTE_ACREDITADO
+       2 | EN_PREAVISO | COMPRA_A_ALIADO
+       2 | EN_PREAVISO | RECARGA_ACREDITADA
+       2 | EN_PREAVISO | RETIRO_EJECUTADO
+(4 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    1
+(1 row)
+rc=0
+## rige la v2, copiada antes de la semilla nueva: sin COM_COMPRA
+ version | estado  |      falta      
+---------+---------+-----------------
+       2 | VIGENTE | COMPRA_A_ALIADO
+(1 row)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    1
+(1 row)
+rc=0
+## no rige ninguno
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    0
+(1 row)
+rc=0
+## rigen dos, completos (sin la exclusion de la base, que hoy lo impide)
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    2
+(1 row)
+## con un rol sin permiso
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "svc_aportes" is not permitted to log in

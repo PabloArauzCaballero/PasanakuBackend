@@ -2,6 +2,7 @@ package bo.aportaya.tarifas.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -112,6 +113,31 @@ public class CambioTarifarioRepositorio {
                                 .and(DSL.field("estado", String.class).eq(desde)))
                         .execute()
                 == 1;
+    }
+
+    public UUID anteriorDe(DSLContext dsl, UUID nuevoId) {
+        return dsl.select(DSL.field("tarifario_anterior_id", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("id", UUID.class).eq(nuevoId))
+                .fetchOne(0, UUID.class);
+    }
+
+    /** Lo que la version anterior tiene con tarifa y la nueva no: desde la condicion 98 esas operaciones se rechazarian. */
+    public List<String> operacionesQuePierde(DSLContext dsl, UUID anteriorId, UUID nuevoId) {
+        return dsl.fetch(
+                        """
+                        SELECT DISTINCT h.codigo
+                          FROM tarifas.concepto_tarifa c
+                          JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id AND h.activo
+                         WHERE c.tarifario_id = ? AND c.activo
+                           AND NOT EXISTS (SELECT 1 FROM tarifas.concepto_tarifa n
+                                            WHERE n.tarifario_id = ? AND n.activo
+                                              AND n.hecho_generador_id = c.hecho_generador_id)
+                         ORDER BY h.codigo
+                        """,
+                        anteriorId,
+                        nuevoId)
+                .getValues(0, String.class);
     }
 
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */

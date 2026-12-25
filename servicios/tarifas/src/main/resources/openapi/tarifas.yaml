@@ -10,10 +10,8 @@
 # tenga ruta HTTP propia: scripts/verificar_criterios.py los busca en este archivo.
 #
 # CU-30 · Cotizar la comision antes de operar
-#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · no hay concepto para ese hecho. El CU pide
-#                                        registrar una cotizacion en cero; la DDL no
-#                                        deja (concepto_tarifa_id es NOT NULL). Ver el
-#                                        hueco en docs/planes/informes/carril-2B.md
+#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · a esa operacion le falta su tarifa: no se cotiza (6.0.0).
+#                                        Lo gratuito tiene su concepto, con metodo GRATUITO
 #   AP-CU30-02  TARIFARIO_NO_RESUELTO  · sin tarifario publicado no se cobra (R-CON-07)
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
@@ -53,6 +51,7 @@
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
 #   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.2.0,
 #                                        carril L9): se publica desde la ultima
+#   AP-CU34-08  VERSION_INCOMPLETA     · 422: a la version que va a regir le falta la tarifa de una operacion que hoy la tiene
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -75,11 +74,19 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.3.0
+  version: 6.2.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    6.2.0 (2026-12-25) · Poner en vigencia una version incompleta es 422 AP-CU34-08 y no cambia nada: si le falta la tarifa de una
+    operacion que hoy la tiene, desde la 6.0.0 esa operacion se rechazaria. Lo gratuito tambien se carga.
+
+    6.0.0 (2026-12-25) · SIN TARIFA NO ES GRATIS. Cambia lo que significa AP-CU30-01 en `cotizarComision` (regla 98.1.3), por
+    eso major: antes decia que la operacion no tenia comision (`detalle.gratuita: true`), y un precio mal cargado, o un hecho mal
+    escrito, se regalaba sin que nadie se enterara. Ahora dice que falta la tarifa, sin `detalle`, y quien pregunta rechaza. Lo
+    gratuito cotiza 0.00 con su concepto. Se despliega despues de sembrar `COM_COMPRA`.
 
     5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
     identidad de servicio `SERVICIO_PUBLICIDAD`, que `nucleo-financiero` reenvia al pagarle a un aliado, SOLO para el hecho
@@ -185,6 +192,36 @@ servers:
   - url: /api/v1
 
 paths:
+  /comisiones/costo:
+    get:
+      operationId: consultarCostoDeOperacion     # CU-30 · publica (condicion 146)
+      summary: Cuanto costaria una operacion, sin tener cuenta
+      description: >-
+        Sin sesion, para la pagina publica de tarifas. La cuenta es la MISMA con que se cotiza y se cobra, con el tarifario vigente; no
+        guarda ni emite nada. Es orientativa: no congela el precio, y un grupo en curso puede tener el suyo (R-TAR-07). Solo los
+        hechos que paga una persona. Una operacion sin tarifa responde error, nunca cero. Con limite de pedidos por IP (429).
+      security: []
+      parameters:
+        - { name: hecho, in: query, required: true, schema: { $ref: '#/components/schemas/HechoSimulable' } }
+        - name: monto
+          in: query
+          required: true
+          description: Mayor que 0.00 y hasta 999999.99
+          schema: { type: string, pattern: '^(?!0+\.00$)\d{1,6}\.\d{2}$' }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^BOB$' } }
+      responses:
+        '200':
+          description: El costo de hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimulacionDeCosto' }
+        '400':
+          description: Hecho, importe o moneda que no se pueden simular (AP-VAL-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU30-01 sin tarifa · AP-CU30-02 sin tarifario
+
   /comisiones/cotizaciones:
     post:
       operationId: cotizarComision             # CU-30
@@ -800,6 +837,23 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
+    HechoSimulable:
+      type: string
+      description: Cargar saldo y retirar. Cobrar el turno se suma cuando este decidida su tarifa (condicion 147)
+      enum: [RECARGA_ACREDITADA, RETIRO_EJECUTADO]
+    SimulacionDeCosto:
+      type: object
+      additionalProperties: false
+      required: [hecho, monto, montoComision, montoImpuesto, montoTotal, desglose]
+      properties:
+        hecho:         { $ref: '#/components/schemas/HechoSimulable' }
+        monto:         { $ref: '#/components/schemas/Dinero' }
+        montoComision: { $ref: '#/components/schemas/Dinero' }
+        montoImpuesto: { $ref: '#/components/schemas/Dinero' }
+        montoTotal:    { $ref: '#/components/schemas/Dinero' }
+        desglose:
+          type: array
+          items: { $ref: '#/components/schemas/LineaDesglose' }
     SalidaCotizacion:
       type: object
       additionalProperties: false
