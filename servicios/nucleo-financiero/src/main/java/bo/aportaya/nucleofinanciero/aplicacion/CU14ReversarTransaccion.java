@@ -173,6 +173,13 @@ public class CU14ReversarTransaccion {
             throw new ErrorDeNegocio(
                     CodigoError.de(14, 1), "Esa transaccion esta " + original.estado() + ": no se reversa.");
         }
+        // Un reembolso (CU-19) ya dejo la cuota pendiente en aportes y salio del fondo en garantia: deshacerlo solo aca
+        // los
+        // dejaria descuadrados. Si fue un error, la persona vuelve a pagar la cuota.
+        if (original.esReembolsoDeUnAporte()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 1), "Un reembolso no se reversa: la cuota quedo pendiente y se vuelve a pagar.");
+        }
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }

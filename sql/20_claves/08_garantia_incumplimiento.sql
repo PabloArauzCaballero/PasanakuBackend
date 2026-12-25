@@ -199,6 +199,11 @@ ALTER TABLE garantia.devolucion_fondo
   ADD CONSTRAINT fk_devolucion_fondo_participante_id
   FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.devolucion_sin_saldo DROP CONSTRAINT IF EXISTS fk_devolucion_sin_saldo_fondo_id;
+ALTER TABLE garantia.devolucion_sin_saldo
+  ADD CONSTRAINT fk_devolucion_sin_saldo_fondo_id
+  FOREIGN KEY (fondo_id) REFERENCES garantia.fondo_garantia (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.disolucion_anticipada DROP CONSTRAINT IF EXISTS fk_disolucion_anticipada_acuerdo_grupo_id;
 ALTER TABLE garantia.disolucion_anticipada
   ADD CONSTRAINT fk_disolucion_anticipada_acuerdo_grupo_id

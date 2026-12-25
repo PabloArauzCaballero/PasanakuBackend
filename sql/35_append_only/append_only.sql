@@ -118,6 +118,11 @@ CREATE TRIGGER tg_devengo_dpf_append_only
   BEFORE UPDATE OR DELETE ON inversiones.devengo_dpf
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_devolucion_sin_saldo_append_only ON garantia.devolucion_sin_saldo;
+CREATE TRIGGER tg_devolucion_sin_saldo_append_only
+  BEFORE UPDATE OR DELETE ON garantia.devolucion_sin_saldo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_discrepancia_proveedor_append_only ON nucleo_financiero.discrepancia_proveedor;
 CREATE TRIGGER tg_discrepancia_proveedor_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.discrepancia_proveedor
@@ -311,6 +316,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
 DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;
 CREATE TRIGGER tg_respaldo_registrado_append_only
   BEFORE UPDATE OR DELETE ON auditoria.respaldo_registrado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_reverso_sin_recargo_append_only ON garantia.reverso_sin_recargo;
+CREATE TRIGGER tg_reverso_sin_recargo_append_only
+  BEFORE UPDATE OR DELETE ON garantia.reverso_sin_recargo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;

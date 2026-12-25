@@ -1,0 +1,17 @@
+catalogo_de_servicios.py --verificar exit=0
+test_catalogo_de_datos.py exit=0
+test_catalogo_de_servicios.py exit=0
+test_generar_compose.py exit=0
+test_generar_gateway.py exit=0
+test_verificar_criterios.py exit=0
+verificar_narrativas.py exit=0
+generar_gateway.py --verificar exit=1
+verificar_boveda.py exit=0
+verificar_seguridad.py exit=1
+verificar_carriles.py exit=0
+verificar_criterios.py exit=0
+verificar_matriz_negativa.py exit=0
+verificar_pruebas_web.py exit=0
+verificar_maqueta.py exit=0
+generar_gateway.py --verificar (sin -I, como en CI) exit=0
+verificar_seguridad.py (sin -I, como en CI) exit=0

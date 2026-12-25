@@ -48,3 +48,12 @@ final listaDeChatsProvider =
     AsyncNotifierProvider.autoDispose<ListaDeChats, PaginaDeConversaciones>(
       ListaDeChats.new,
     );
+
+/// Cuántos mensajes sin leer hay entre los chats ya traídos (la primera página trae los más
+/// recientes). `0` mientras carga o si falló: nunca un número inventado.
+final noLeidosDelChatProvider = Provider.autoDispose<int>(
+  (ref) => (ref.watch(listaDeChatsProvider).value?.elementos ?? const []).fold(
+    0,
+    (n, c) => n + c.noLeidos,
+  ),
+);

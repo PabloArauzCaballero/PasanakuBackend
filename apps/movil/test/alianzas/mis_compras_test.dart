@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
+import 'package:aportaya_movil/pantallas/alianzas/pie_del_catalogo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,11 +69,7 @@ void main() {
         findsNothing,
       );
       expect(find.text('Entregada y pagada'), findsOneWidget);
-      expect(find.text('Esperando la entrega'), findsOneWidget);
-      expect(
-        find.text('Vas a poder calificarla cuando el comercio la entregue.'),
-        findsNWidgets(2),
-      );
+      expect(find.text('Para retirar'), findsOneWidget);
       expect(find.text('Ya la calificaste. ¡Gracias!'), findsOneWidget);
       expect(find.text('Bs 120,50'), findsNWidgets(4));
     },
@@ -101,36 +98,34 @@ void main() {
   });
 
   testWidgets(
-    'límite: «Ver más compras» pide con el cursor y suma sin borrar',
+    'límite: al llegar al final pide con el cursor y suma sin borrar ni repetir',
     (t) async {
-      final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
-      adaptador.onGet(
+      final (:dio, adaptador: _, :pedidos) = dobleDeLaTienda();
+      responderSegun(
+        dio,
         '/publicidad/compras/mias',
-        (s) => s.reply(200, {
-          'items': [miCompra(1)],
-          'proximoCursor': 'c-1',
-        }),
+        (o) => o.queryParameters['cursor'] == null
+            ? (
+                200,
+                {
+                  'items': [miCompra(1)],
+                  'proximoCursor': 'c-1',
+                },
+              )
+            : (
+                200,
+                {
+                  // La 1 vuelve porque entró una compra nueva mientras se miraba la lista.
+                  'items': [miCompra(1), miCompra(2)],
+                  'proximoCursor': null,
+                },
+              ),
       );
       await montarTienda(t, dio, inicial: _ruta);
       await asentar(t);
-      adaptador.onGet(
-        '/publicidad/compras/mias',
-        (s) => s.reply(200, {
-          'items': [miCompra(2)],
-          'proximoCursor': null,
-        }),
-      );
-      await t.tap(find.text('Ver más compras'));
-      await asentar(t);
       expect(find.text('Compra sintética 1'), findsOneWidget);
       expect(find.text('Compra sintética 2'), findsOneWidget);
-      expect(
-        pedidos
-            .where((p) => p.path == '/publicidad/compras/mias')
-            .last
-            .queryParameters['cursor'],
-        'c-1',
-      );
+      expect(find.byType(PieDelCatalogo), findsNothing);
     },
   );
 

@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -21,7 +21,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -34,6 +33,7 @@ abstract class BaseDeOrganizador {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeOrganizador fixtura;
     protected static Consumidos consumidos;
     protected static CU93SancionarOrganizador sancionCU;
@@ -42,11 +42,11 @@ abstract class BaseDeOrganizador {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_organizador");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeOrganizador(dslFixtura);
         consumidos = new Consumidos("organizador");
@@ -69,7 +69,7 @@ abstract class BaseDeOrganizador {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -82,8 +82,8 @@ abstract class BaseDeOrganizador {
 
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

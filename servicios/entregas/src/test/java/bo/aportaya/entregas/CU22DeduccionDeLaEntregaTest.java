@@ -48,7 +48,7 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
 
         var salida = cu().fondear(pedido(c, "fondeo-d1-" + c.e().turnoId()), c.ctx());
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?",
                 salida.entregaId());
         assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo("6000.00");

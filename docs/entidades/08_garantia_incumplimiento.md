@@ -100,6 +100,40 @@ contable.
 
 ---
 
+### `ReversoSinRecargo` / `reverso_sin_recargo` — **append-only**
+
+**Qué es.** El reverso de una transacción de billetera que llegó cuando el fondo todavía no tenía anotado el recargo
+que revierte.
+
+**Para qué sirve (negocio).** El recargo por mora y su reverso son dos avisos distintos y pueden llegar en cualquier
+orden. Sin esta constancia, un reverso que llega primero se pierde y el fondo queda contando plata que ya se devolvió.
+
+**Por qué debe existir.** Al anotar un recargo se mira si su reverso ya estaba acá; si estaba, los dos movimientos se
+escriben juntos y el saldo no cambia. La mayoría de las filas son reversos de cuotas comunes: nunca van a tener recargo.
+
+**A nivel de sistema.** Una fila por transacción original (`R-GAR-19`). Que ya se aplicó se ve en `movimiento_fondo`,
+no acá: no hay dos verdades. **Retención: la misma que `movimiento_fondo`, no se purga.** Borrar una fila reabriría el
+error si el recargo se reprocesa tarde. Solo guarda identificadores, sin importes ni datos de personas.
+
+---
+
+### `DevolucionSinSaldo` / `devolucion_sin_saldo` — **append-only**
+
+**Qué es.** Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo
+había gastado.
+
+**Para qué sirve (negocio).** Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir
+quién cubre la diferencia del fondo.
+
+**Por qué debe existir.** Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y
+nadie sabía que el fondo contaba con plata que no tiene.
+
+**A nivel de sistema.** Una fila por devolución (`R-GAR-20`). Nunca se descuenta una parte ni se aplica sola cuando vuelve
+a haber saldo: lo resuelve una persona. Está resuelto cuando existe el `movimiento_fondo` con ese camino y esa
+transacción: no hay un estado aparte que se pueda desincronizar. Retención: la misma que `movimiento_fondo`.
+
+---
+
 ### `DevolucionFondo` / `devolucion_fondo`
 
 **Qué es.** El cálculo de cuánto le toca devolver a cada participante del fondo

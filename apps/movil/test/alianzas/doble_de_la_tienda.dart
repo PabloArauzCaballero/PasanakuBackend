@@ -2,18 +2,22 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/alianzas/rutas.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 
-/// DOBLE DECLARADO del contrato publicidad 1.3.0 (regla 65): L1 y L2 implementan el backend
+/// DOBLE DECLARADO del contrato publicidad 1.3.0, más lo que suma 3.0.0 (E3, rama
+/// `claude/e3-marketplace-servidor-20261225`: sucursales, cercanía, fotos, guardados y código de
+/// entrega) (regla 65): L1 y L2 implementan el backend
 /// en paralelo y TEST todavía responde 501 a lo nuevo. Estas respuestas tienen la forma exacta
 /// de los esquemas de `publicidad.yaml` 1.3.0 (PaginaDeCatalogo, ListaDeCategorias,
 /// PerfilPublicoDeSocio, PaginaDeMisCompras, ResenaPublica, SalidaSugerencia). Comercios,
@@ -33,6 +37,10 @@ Map<String, dynamic> publicacion(
   String? promedio = '4.3',
   int resenas = 12,
   String? categoria = 'ALMACEN',
+  String? imagenUrl,
+  List<String>? fotos,
+  bool? guardada,
+  Map<String, dynamic>? cercania,
 }) => {
   'publicacionId': idDe(n),
   'aliado': {
@@ -44,7 +52,13 @@ Map<String, dynamic> publicacion(
   },
   'titulo': titulo,
   'descripcion': 'Producto sintético de demostración.',
-  'imagenUrl': null,
+  'imagenUrl': imagenUrl,
+  'guardada': ?guardada,
+  'cercania': ?cercania,
+  if (fotos != null)
+    'fotos': [
+      for (final f in fotos) {'url': f, 'textoAlternativo': null},
+    ],
   'precio': {'monto': monto, 'moneda': 'BOB'},
   'entregaEstimadaDias': 2,
   'publicadaDesde': '2026-12-03T12:00:00Z',
@@ -113,6 +127,11 @@ Map<String, dynamic> miCompra(
   bool puedeCalificar = true,
   String? resenaId,
   String socio = socioA,
+  String? imagenUrl,
+  bool? puedeRetirar,
+  String? venceEn,
+  String? entregadaEn,
+  Map<String, dynamic>? sucursal,
 }) => {
   'compraId': idDe(0x900 + n),
   'publicacionId': idDe(n),
@@ -122,12 +141,61 @@ Map<String, dynamic> miCompra(
     'logoUrl': null,
   },
   'titulo': 'Compra sintética $n',
-  'imagenUrl': null,
+  'imagenUrl': imagenUrl,
+  'puedeRetirar': ?puedeRetirar,
+  'venceEn': ?venceEn,
+  'entregadaEn': ?entregadaEn,
+  'sucursal': ?sucursal,
   'monto': {'monto': '120.50', 'moneda': 'BOB'},
   'estado': estado,
   'creadaEn': '2026-12-01T15:00:00Z',
   'puedeCalificar': puedeCalificar,
   'resenaId': resenaId,
+};
+
+/// `Sucursal` de publicidad 3.0.0 (E3). Direcciones y puntos SINTÉTICOS: ningún negocio está ahí.
+Map<String, dynamic> sucursal(
+  int n, {
+  String nombre = 'Sucursal Centro',
+  String latitud = '-16.495510',
+  String longitud = '-68.133620',
+  List<Map<String, dynamic>>? horario,
+}) => {
+  'sucursalId': idDe(0xa00 + n),
+  'nombre': nombre,
+  'direccion': 'Calle Sintética $n',
+  'ciudad': 'La Paz',
+  'referencia': 'Frente a la plaza de ejemplo',
+  'latitud': latitud,
+  'longitud': longitud,
+  'horario':
+      horario ??
+      [
+        for (var dia = 1; dia <= 5; dia++)
+          {'dia': dia, 'abre': '09:00', 'cierra': '18:30'},
+        {'dia': 6, 'abre': '09:00', 'cierra': '13:00'},
+      ],
+  'estado': 'ACTIVA',
+};
+
+/// `CercaniaDeLaOferta` de publicidad 3.0.0.
+Map<String, dynamic> cercania(int km, {int sucursalN = 1}) => {
+  'sucursalId': idDe(0xa00 + sucursalN),
+  'nombre': 'Sucursal Centro',
+  'ciudad': 'La Paz',
+  'distanciaKm': km,
+};
+
+/// `CodigoDeEntrega` de publicidad 3.0.0: ocho dígitos inventados.
+Map<String, dynamic> codigoDeEntrega({
+  required DateTime vence,
+  String codigo = '48201937',
+}) => {
+  'compraId': idDe(0x901),
+  'codigo': codigo,
+  'contenidoQr': 'APORTAYA:ENTREGA:1:${idDe(0x901)}:$codigo',
+  'venceEn': vence.toUtc().toIso8601String(),
+  'intentos': 5,
 };
 
 Map<String, dynamic> resenaPublica({bool filtrado = false}) => {
@@ -168,6 +236,47 @@ dobleDeLaTienda() {
   return (dio: dio, adaptador: adaptador, pedidos: pedidos);
 }
 
+/// Responde [ruta] según el pedido (el cursor, el cuerpo, cuántas veces va). La lista pide la
+/// página siguiente sola, así que la respuesta depende de qué se pidió y no de cuándo. Los
+/// estados ≥ 400 pasan por los traductores de errores reales de la app.
+void responderSegun(
+  Dio dio,
+  String ruta,
+  (int estado, Object? cuerpo) Function(RequestOptions o) responder, {
+  String metodo = 'GET',
+}) => dio.interceptors.insert(
+  0,
+  InterceptorsWrapper(
+    onRequest: (o, h) {
+      if (o.path != ruta || o.method != metodo) return h.next(o);
+      final (estado, cuerpo) = responder(o);
+      final r = Response<Object?>(
+        requestOptions: o,
+        statusCode: estado,
+        data: cuerpo,
+      );
+      if (estado < 400) {
+        return h.resolve(
+          Response<Map<String, dynamic>>(
+            requestOptions: o,
+            statusCode: estado,
+            data: cuerpo as Map<String, dynamic>?,
+          ),
+          true,
+        );
+      }
+      h.reject(
+        DioException.badResponse(
+          statusCode: estado,
+          requestOptions: o,
+          response: r,
+        ),
+        true,
+      );
+    },
+  ),
+);
+
 /// Los pedidos al catálogo general, en orden.
 List<Map<String, dynamic>> consultasDelCatalogo(List<RequestOptions> pedidos) =>
     [
@@ -199,12 +308,16 @@ Future<GoRouter> montarTienda(
   String inicial = rutaDeLaTienda,
   Size tamano = const Size(412, 2400),
   Brightness brillo = Brightness.light,
+  double letra = 1,
+  List<Override> extra = const [],
 }) async {
   final sesion = await sesionActivaDePrueba();
   addTearDown(sesion.dispose);
   t.view.physicalSize = tamano;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  t.platformDispatcher.textScaleFactorTestValue = letra;
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   final enrutador = GoRouter(
     initialLocation: inicial,
     routes: [
@@ -212,6 +325,15 @@ Future<GoRouter> montarTienda(
       GoRoute(
         path: '/pasanaku/mi-estado',
         builder: (c, s) => const Scaffold(body: Text('mis grupos')),
+      ),
+      GoRoute(
+        path: '/conversaciones',
+        builder: (c, s) => const Scaffold(body: Text('destino:bandeja')),
+      ),
+      GoRoute(
+        path: '/conversaciones/:id',
+        builder: (c, s) =>
+            Scaffold(body: Text('destino:hilo ${s.pathParameters['id']}')),
       ),
     ],
   );
@@ -224,6 +346,8 @@ Future<GoRouter> montarTienda(
           almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
           dioProvider.overrideWithValue(dio),
           sesionProvider.overrideWithValue(sesion),
+          teselasDelMapaProvider.overrideWithValue(false),
+          ...extra,
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,

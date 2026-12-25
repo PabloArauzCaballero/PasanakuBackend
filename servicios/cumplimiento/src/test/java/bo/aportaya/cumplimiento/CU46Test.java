@@ -81,8 +81,9 @@ class CU46Test extends BaseDeCumplimiento {
         // caso de uso tiene que decir lo mismo que ella. Si divergen, gana la base.
         fixtura.licencia("OTORGADA", "[\"BILLETERA\"]", null);
 
-        boolean segunLaBase = (Boolean)
-                dsl.fetchOne("SELECT fn_lic_servicio_habilitado(?)", "RETIRO").get(0);
+        boolean segunLaBase = (Boolean) dslFixtura
+                .fetchOne("SELECT fn_lic_servicio_habilitado(?)", "RETIRO")
+                .get(0);
 
         assertThat(segunLaBase).isFalse();
         assertThat(preguntar("RETIRO").habilitado()).isFalse();

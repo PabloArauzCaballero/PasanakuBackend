@@ -1,13 +1,9 @@
-import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_icono.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
+import 'package:aportaya_diseno/atomos/movimiento.dart';
+import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/motivo_vacio.dart';
-import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,18 +15,16 @@ import 'chips_de_la_tienda.dart';
 import 'dominio/catalogo_de_aliados.dart';
 import 'dominio/errores_de_la_tienda.dart';
 import 'dominio/filtros_de_la_tienda.dart';
-import 'grilla_de_publicaciones.dart';
-import 'rutas_de_la_tienda.dart';
+import 'encabezado_de_la_tienda.dart';
+import 'listado_de_ofertas.dart';
 import 'textos_de_filtros.dart';
 import 'textos_de_la_tienda.dart';
-import 'textos_de_mis_compras.dart';
 
-/// La tienda de aliados (D1-b, CU-138 + CU-140), pestaña de la barra.
-///
-/// Arriba el buscador (espera 300 ms), el carrusel de categorías y los chips de filtros; abajo
-/// la grilla. Cuatro estados (regla 95.2): cargando (esqueleto), con ofertas, vacío que orienta
-/// (sin ofertas, o sin resultados con «Quitar filtros») y error con reintento. Si el servidor
-/// todavía no tiene la búsqueda o los filtros (501), lo dice y ofrece ver toda la tienda.
+/// La tienda (D1-b, CU-138 + CU-140), pestaña de la barra: un marketplace. Arriba, un renglón
+/// con los accesos; el buscador (espera 300 ms) y los filtros; las categorías; y la grilla de
+/// fotos. Cuatro estados (regla 95.2): cargando (esqueleto con la forma de la grilla), con
+/// ofertas, vacío que orienta (sin ofertas, o sin resultados con «Quitar filtros») y error con
+/// reintento. Si el servidor todavía no tiene un filtro (501), lo dice y ofrece ver todo.
 class PantallaTienda extends ConsumerStatefulWidget {
   const PantallaTienda({super.key});
 
@@ -54,61 +48,72 @@ class _PantallaTiendaState extends ConsumerState<PantallaTienda> {
     final t = Tokens.of(context);
     final catalogo = ref.watch(catalogoDeAliadosProvider);
     final filtros = ref.watch(filtrosDeLaTiendaProvider);
-    final quitar = Boton(
-      key: const ValueKey('tienda-quitar-filtros'),
-      texto: TextosDeFiltros.quitarFiltros,
-      variante: BotonVariante.secundario,
-      onPressed: _quitarFiltros,
-    );
-    final noDisponible =
-        filtros.hayAlguno &&
-        catalogo.error is ErrorDeLaTienda &&
-        (catalogo.error! as ErrorDeLaTienda).noDisponible;
     // Sin ofertas y sin filtros la tienda está vacía: no se ofrece buscar ni filtrar nada,
     // solo el vacío que orienta (y queda a la vista sin desplazar).
     final tiendaVacia =
         !filtros.hayAlguno && (catalogo.value?.items.isEmpty ?? false);
     return Scaffold(
-      body: PantallaConCabecera(
-        titulo: TextosDeLaTienda.titulo,
-        accion: BotonIcono(
-          key: const ValueKey('tienda-mis-compras'),
-          icono: IconosDeMarca.comprobante,
-          etiqueta: TextosDeMisCompras.abrir,
-          onPressed: () => context.push(rutaDeMisCompras),
-        ),
-        cuerpo: SafeArea(
-          top: false,
-          child: ListaConRefrescoDeMarca(
-            alRefrescar: () => ref.refresh(catalogoDeAliadosProvider.future),
-
-            padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
-            children: [
-              _Margen(
-                Text(
-                  TextosDeLaTienda.intro,
-                  style: Tipo.cuerpo.copyWith(color: t.text2),
-                ),
-              ),
-              if (!tiendaVacia) ...[
-                const SizedBox(height: Espacio.s3),
-                _Margen(
-                  BuscadorDeLaTienda(
-                    key: ValueKey('tienda-buscador-$_limpiezas'),
-                    inicial: filtros.q,
-                    alBuscar: (q) => ref
-                        .read(filtrosDeLaTiendaProvider.notifier)
-                        .poner(ref.read(filtrosDeLaTiendaProvider).con(q: q)),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          slivers: [
+            RefrescoDeMarca(
+              alRefrescar: () {
+                ref.invalidate(categoriasDeLaTiendaProvider);
+                return ref.refresh(catalogoDeAliadosProvider.future);
+              },
+            ),
+            const SliverToBoxAdapter(child: EncabezadoDeLaTienda()),
+            if (!tiendaVacia) ...[
+              // Se va al bajar y vuelve apenas se sube: buscar y filtrar siempre a mano sin
+              // quitarle pantalla a las fotos.
+              SliverFloatingHeader(
+                animationStyle: reducirMovimiento(context)
+                    ? AnimationStyle.noAnimation
+                    : null,
+                child: ColoredBox(
+                  color: t.bg,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Espacio.s4,
+                        ),
+                        child: BuscadorDeLaTienda(
+                          key: ValueKey('tienda-buscador-$_limpiezas'),
+                          inicial: filtros.q,
+                          alBuscar: (q) => ref
+                              .read(filtrosDeLaTiendaProvider.notifier)
+                              .poner(
+                                ref.read(filtrosDeLaTiendaProvider).con(q: q),
+                              ),
+                        ),
+                      ),
+                      const ChipsDeLaTienda(),
+                    ],
                   ),
                 ),
-                const SizedBox(height: Espacio.s3),
-                const CarruselDeLaTienda(),
-                const SizedBox(height: Espacio.s3),
-                const ChipsDeLaTienda(),
-              ],
-              const SizedBox(height: Espacio.s4),
-              _Margen(
-                noDisponible
+              ),
+              const SliverToBoxAdapter(child: CarruselDeLaTienda()),
+            ],
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                Espacio.s4,
+                Espacio.s3,
+                Espacio.s4,
+                Espacio.s5,
+              ),
+              sliver: ListadoDeOfertas(
+                valor: catalogo,
+                vacio: _Vacio(
+                  filtrado: filtros.hayAlguno,
+                  alQuitar: _quitarFiltros,
+                ),
+                error: _noDisponible(filtros, catalogo)
                     ? EstadoVacio(
                         titulo: TextosDeFiltros.filtros,
                         mensaje: mensajeNoDisponible,
@@ -116,61 +121,56 @@ class _PantallaTiendaState extends ConsumerState<PantallaTienda> {
                         accion: Boton(
                           key: const ValueKey('tienda-ver-toda'),
                           texto: TextosDeFiltros.noDisponibleAccion,
-                          variante: BotonVariante.secundario,
                           onPressed: _quitarFiltros,
                         ),
                       )
-                    : EstadoDePantalla<EstadoDelCatalogo>(
-                        valor: catalogo,
-                        etiquetaDeCarga: TextosDeLaTienda.cargando,
-                        esqueleto: const Esqueleto(filas: 4, alto: Espacio.s7),
-                        reintentar: () =>
-                            ref.invalidate(catalogoDeAliadosProvider),
-                        vacio: (d) => d.items.isEmpty,
-                        motivoVacio: filtros.hayAlguno
-                            ? MotivoVacio.porFiltro
-                            : MotivoVacio.sinDatos,
-                        tituloVacio: filtros.hayAlguno
-                            ? TextosDeFiltros.sinResultadosTitulo
-                            : TextosDeLaTienda.vacioTitulo,
-                        mensajeVacio: filtros.hayAlguno
-                            ? TextosDeFiltros.sinResultadosDetalle
-                            : TextosDeLaTienda.vacioDetalle,
-                        iconoVacio: IconosDeMarca.tienda,
-                        accionVacio: filtros.hayAlguno
-                            ? quitar
-                            : Boton(
-                                key: const ValueKey('tienda-ir-a-mis-grupos'),
-                                texto: TextosDeLaTienda.irAMisGrupos,
-                                variante: BotonVariante.secundario,
-                                onPressed: () =>
-                                    context.go('/pasanaku/mi-estado'),
-                              ),
-                        exito: (d) => GrillaDePublicaciones(
-                          items: d.items,
-                          cargarMas: hayMas(d)
-                              ? () => ref
-                                    .read(catalogoDeAliadosProvider.notifier)
-                                    .cargarMas()
-                              : null,
-                        ),
-                      ),
+                    : null,
+                reintentar: () => ref.invalidate(catalogoDeAliadosProvider),
+                cargarMas: ref
+                    .read(catalogoDeAliadosProvider.notifier)
+                    .cargarMas,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  static bool _noDisponible(
+    FiltrosDeLaTienda filtros,
+    AsyncValue<EstadoDelCatalogo> catalogo,
+  ) => switch (catalogo.error) {
+    ErrorDeLaTienda(:final noDisponible) => filtros.hayAlguno && noDisponible,
+    _ => false,
+  };
 }
 
-class _Margen extends StatelessWidget {
-  const _Margen(this.hijo);
-  final Widget hijo;
+class _Vacio extends StatelessWidget {
+  const _Vacio({required this.filtrado, required this.alQuitar});
+  final bool filtrado;
+  final VoidCallback alQuitar;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-    child: hijo,
-  );
+  Widget build(BuildContext context) => filtrado
+      ? EstadoVacio(
+          titulo: TextosDeFiltros.sinResultadosTitulo,
+          mensaje: TextosDeFiltros.sinResultadosDetalle,
+          motivo: MotivoVacio.porFiltro,
+          accion: Boton(
+            key: const ValueKey('tienda-quitar-filtros'),
+            texto: TextosDeFiltros.quitarFiltros,
+            onPressed: alQuitar,
+          ),
+        )
+      : EstadoVacio(
+          titulo: TextosDeLaTienda.vacioTitulo,
+          mensaje: TextosDeLaTienda.vacioDetalle,
+          icono: IconosDeMarca.tienda,
+          accion: Boton(
+            key: const ValueKey('tienda-ir-a-mis-grupos'),
+            texto: TextosDeLaTienda.irAMisGrupos,
+            onPressed: () => context.go('/pasanaku/mi-estado'),
+          ),
+        );
 }

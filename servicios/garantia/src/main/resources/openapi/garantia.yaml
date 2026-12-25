@@ -51,7 +51,7 @@
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
-#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver
+#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver, o devoluciones que el fondo no pudo descontar (R-GAR-20)
 #   AP-CU29-03  FONDO_NO_CUADRA       · sin aportantes o total aportado en cero
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado

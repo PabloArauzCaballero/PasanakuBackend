@@ -22,7 +22,6 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -116,6 +115,6 @@ abstract class BaseDeReplicasDeIdentidad {
     }
 
     protected static UUID persona() {
-        return fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        return fixtura.usuario(TelefonosDePrueba.unico());
     }
 }

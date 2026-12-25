@@ -259,4 +259,20 @@ class CU96Test extends BaseDeOrganizador {
         assertThat(contar("SELECT count(*)::int FROM organizador.ejecucion_tarea WHERE tarea_id = ?", tarea.tareaId()))
                 .isEqualTo(INTENTOS_MAXIMOS_DE_TAREA);
     }
+
+    @Test
+    @DisplayName("rls: con svc_organizador quien administra el grupo aprueba su tarea una sola vez (ADR-093)")
+    void aprobarConElRolReal() {
+        Caso c = caso("ESCALAR_COBRANZA", true, 62);
+        var tarea = transaccion.execute(
+                t -> tareaCU.programar(new EntradaProgramacion(c.reglaId(), c.grupoId(), cuando()), c.ctx()));
+        assertThat(tarea.estado()).isEqualTo("REQUIERE_APROBACION");
+
+        var aprobada = transaccion.execute(t -> tareaCU.aprobar(tarea.tareaId(), c.ctx()));
+
+        assertThat(aprobada.estado()).isEqualTo("PROGRAMADA");
+        assertThatThrownBy(() -> transaccion.execute(t -> tareaCU.aprobar(tarea.tareaId(), c.ctx())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("no estaba esperando aprobacion");
+    }
 }
