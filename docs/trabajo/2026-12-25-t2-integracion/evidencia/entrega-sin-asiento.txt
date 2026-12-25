@@ -1,0 +1,16 @@
+Entrega del fondo sin asiento (vuelta 4): configuracion de desarrollo, no defecto de codigo. Datos sinteticos.
+
+Con CONSUMO_DE_ASIENTOS_HABILITADO=false (compose de desarrollo, scripts/generar_compose.py:186):
+  entrega 345dae9a ENTREGADA, orden ACREDITADA; evento entregas.desembolso_acreditado PUBLICADO, 1 intento, sin error;
+  el grupo de Kafka nucleo-financiero-asientos no existe; sin asiento con origen_tipo=ENTREGA para esa entrega.
+
+Con true y el mapeo de docker-compose.coolify.yml (alli es true por defecto, linea 986):
+  evento 5a8d49ba (entregas.desembolso_acreditado) -> REGISTRADO
+
+ numero | entrega  | codigo |  debe  | haber
+     56 | 345dae9a | 2.1.02 | 300.00 |   0.00
+     56 | 345dae9a | 1.1.01 |   0.00 | 300.00
+     63 | cb47620f | 2.1.02 | 300.00 |   0.00   (segundo ciclo completo)
+     63 | cb47620f | 1.1.01 |   0.00 | 300.00
+
+Sin verificar: el valor vigente en el servidor de TEST.

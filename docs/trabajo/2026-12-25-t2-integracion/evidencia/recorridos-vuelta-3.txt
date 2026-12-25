@@ -1,0 +1,28 @@
+# Vuelta 3, 2026-12-25 02:33 UTC. Destrabes de T2 activos: ver REPORTE, 'Destrabes'.
+[g] ANDA (1s) sin codigo 422 AP-CU04-03; codigo malo 422 AP-CU04-04; con codigo entra
+[f] ANDA (1s) CERRADO; ticket ajeno 404; la nota interna no se filtra
+[a] ANDA (0s) saldo 174.50 -> 674.50; repetida no duplica; n.º 34 BILLETERA debe 500.00 = haber 500.00
+[b] ANDA (29s) sin confirmar -> 422 AP-CU12-15; saldo 674.50 -> 639.00; n.º 35 BILLETERA debe 35.50 = haber 35.50; destino True
+[c] ANDA (30s) sin confirmar -> 422 AP-CU11-02; PAGADA; saldo ('639.00', '320.00') -> ('539.00', '320.00'); n.º 36 BILLETERA debe 100.00 = haber 100.00
+[d] ANDA (4s) quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403} · OJO: el tope de 2 sucursales del paquete NO se aplica (la tercera dio 201)
+[e] FALLA (5s) el chat reconocio al dueno en 3 s · compra SIN segunda confirmacion -> 201 RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=True, confirmar -> 200 None · compra PAGADA; ana ('539.00', '320.00') -> ('459.00', '320.00'); negocio disponible 80.00 · asiento: NO APARECE por compraId en 30 s
+[k] FALLA (0s) 1 fotos firmadas contra minio:9000; desde afuera: URLError: <urlopen error [Errno -2] Name or service not known>
+[r1] ANDA (107s) caido: comprar 503 AP-CU139-09, entregar 503 AP-CU139-09; al volver: misma clave 201 RETENIDA, entrega PAGADA; bajo 160.0 por 2 compra(s)
+[r2] ANDA (24s) stock 3/20 -> compra 4/20 -> cancelada 3/20 -> duplicado 3/20; saldo ('219.00', '480.00') -> ('299.00', '400.00') -> ('299.00', '400.00'); fin del topico ['aportaya.nucleo_financiero.retencion_liberada:0:6']
+[r3] ANDA (1s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 422, 422, 422, 422, 422] -> 1 cobro
+[r4] ANDA (9s) token vencido 401; sesion cerrada 401; saldo intacto
+
+latencia por operacion, las 8 mas lentas (ms, mediana / maximo / n):
+  POST /socios/{id}/ventas/{id}/entrega: 3048 / 3048 / 2
+  POST /billetera/qr/pagos: 776 / 783 / 8
+  POST /conversaciones/soporte/tickets: 272 / 272 / 1
+  POST /sesiones: 220 / 267 / 13
+  POST /socios/expedientes/{id}/cribado: 199 / 199 / 1
+  POST /billetera/retiros: 180 / 180 / 2
+  POST /socios/{id}/usuarios: 165 / 172 / 3
+  POST /pagos-de-prueba/retiros/{id}/desembolso: 163 / 163 / 1
+asientos descuadrados: [['0']]
+
+# k y e repetidos con el guion corregido
+[k] ANDA (1s) operador 200 con la imagen por el servicio; otra persona 403
+[e] FALLA (26s) el chat reconocio al dueno en 0 s · compra SIN segunda confirmacion -> 201 RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=True, confirmar -> 200 None · compra PAGADA; ana ('209.00', '480.00') -> ('129.00', '480.00'); negocio disponible 240.00 · asiento: n.º 40 debe 80.00 = haber 80.00
