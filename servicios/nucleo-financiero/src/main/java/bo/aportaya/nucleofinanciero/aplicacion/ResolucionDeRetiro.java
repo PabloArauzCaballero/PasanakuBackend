@@ -109,8 +109,12 @@ final class ResolucionDeRetiro {
                                     transaccionId.toString(),
                                     "cuentaBilleteraId",
                                     orden.cuentaId().toString(),
+                                    "usuarioId",
+                                    orden.solicitadaPor().toString(),
                                     "monto",
-                                    orden.solicitado().toString()),
+                                    orden.solicitado().toString(),
+                                    "moneda",
+                                    orden.solicitado().moneda().name()),
                             UUID.fromString(ctx.traza().id())));
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
@@ -169,7 +173,12 @@ final class ResolucionDeRetiro {
                             "nucleo_financiero.retiro_rechazado",
                             "orden_retiro",
                             orden.id(),
-                            Map.of("cuentaBilleteraId", orden.cuentaId().toString(), "motivo", motivo),
+                            Map.of(
+                                    "cuentaBilleteraId", orden.cuentaId().toString(),
+                                    "usuarioId", orden.solicitadaPor().toString(),
+                                    "monto", orden.solicitado().toString(),
+                                    "moneda", orden.solicitado().moneda().name(),
+                                    "motivo", motivo),
                             UUID.fromString(ctx.traza().id())));
 
             retirosRechazados.increment();

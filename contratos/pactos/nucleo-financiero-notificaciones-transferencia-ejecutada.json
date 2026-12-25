@@ -1,0 +1,39 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-12: notificaciones avisa TRANSFERENCIA_RECIBIDA a quien recibe, sin decir de quien viene. El comprobante es la clave del mensaje (la transaccion). Productor: CU12TransferirSaldo.",
+ "topico": "aportaya.nucleo_financiero.transferencia_ejecutada",
+ "tipo": "nucleo_financiero.transferencia_ejecutada",
+ "agregado": "transferencia_p2p",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "origen": "uuid de la billetera",
+  "destino": "uuid de la billetera",
+  "destinoUsuarioId": "uuid de quien recibe; vacio si la billetera es de un socio (aditivo)",
+  "monto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
+ },
+ "consumidorExige": [
+  "destinoUsuarioId",
+  "destino",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "origen": "ea000000-0000-4000-8000-000000000011",
+  "destino": "ea000000-0000-4000-8000-000000000012",
+  "destinoUsuarioId": "ea000000-0000-4000-8000-000000000013",
+  "monto": "50.00",
+  "moneda": "BOB"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima se marca y no se avisa",
+  "sin titular (evento anterior a este pacto) no se avisa a nadie"
+ ]
+}

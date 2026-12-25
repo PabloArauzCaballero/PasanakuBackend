@@ -239,8 +239,10 @@ public final class SolicitudDeRetiro {
                         ordenId,
                         Map.of(
                                 "cuentaBilleteraId", cuenta.id().toString(),
+                                "usuarioId", ctx.usuarioId().toString(),
                                 "monto", entrada.monto().toString(),
-                                "neto", neto.toString()),
+                                "neto", neto.toString(),
+                                "moneda", entrada.monto().moneda().name()),
                         UUID.fromString(ctx.traza().id())));
 
         retirosSolicitados.increment();

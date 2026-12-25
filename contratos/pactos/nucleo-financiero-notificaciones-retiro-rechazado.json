@@ -1,0 +1,38 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-11: el proveedor rechazo y el saldo volvio. notificaciones avisa RETIRO_FALLIDO; el motivo es interno y no se muestra. Productor: ResolucionDeRetiro.",
+ "topico": "aportaya.nucleo_financiero.retiro_rechazado",
+ "tipo": "nucleo_financiero.retiro_rechazado",
+ "agregado": "orden_retiro",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "cuentaBilleteraId": "uuid",
+  "usuarioId": "uuid de la persona a la que se avisa (aditivo)",
+  "monto": "importe, cadena decimal con dos decimales (aditivo)",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)",
+  "motivo": "codigo interno"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "cuentaBilleteraId": "ea000000-0000-4000-8000-000000000041",
+  "usuarioId": "ea000000-0000-4000-8000-000000000042",
+  "monto": "400.00",
+  "moneda": "BOB",
+  "motivo": "PROVEEDOR_RECHAZO"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima se marca y no se avisa",
+  "sin titular (evento anterior a este pacto) no se avisa a nadie"
+ ]
+}

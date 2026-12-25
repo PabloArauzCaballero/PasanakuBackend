@@ -1,0 +1,33 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-18: se registro una cuenta a la que puede salir plata. notificaciones avisa CUENTA_DE_RETIRO_REGISTRADA. Productor: CU18RegistrarCuentaDestino.",
+ "topico": "aportaya.entregas.cuenta_destino_registrada",
+ "tipo": "entregas.cuenta_destino_registrada",
+ "agregado": "cuenta_bancaria_beneficiario",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid del titular",
+  "numeroEnmascarado": "solo el enmascarado, nunca el numero",
+  "entidad": "nombre de la entidad"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "numeroEnmascarado",
+  "entidad"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000052",
+  "numeroEnmascarado": "****5678",
+  "entidad": "Banco de Prueba"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima se marca y no se avisa"
+ ]
+}

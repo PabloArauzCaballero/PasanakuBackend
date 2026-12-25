@@ -114,6 +114,32 @@
           "canales_permitidos": "CORREO",
           "cadena_respaldo": "CORREO",
           "activo": true
+        },
+        {
+          "tipo": "RETIRO_SOLICITADO",
+          "descripcion": "Se pidió un retiro desde la billetera",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "CUENTA_DE_RETIRO_REGISTRADA",
+          "descripcion": "Se registró una cuenta bancaria a la que se puede retirar",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
         }
       ]
     },
@@ -250,6 +276,110 @@
           "es_transaccional": true,
           "permite_agrupacion": true,
           "ventana_deduplicacion_min": 1440,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_ENTREGADA",
+          "descripcion": "El negocio confirmó la entrega de una compra",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_CANCELADA",
+          "descripcion": "Quien compró canceló y el saldo volvió",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_DEVUELTA",
+          "descripcion": "La compra venció sin entrega y el saldo volvió",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_NUEVA",
+          "descripcion": "El negocio tiene una compra por entregar",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_COBRADA",
+          "descripcion": "El negocio entregó y cobró una venta",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_ANULADA",
+          "descripcion": "Una venta del negocio se canceló o venció sin entrega",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_PAGO_EN_REVISION",
+          "descripcion": "El pago de una venta entregada quedó en revisión",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VENTA_EN_LOCAL",
+          "descripcion": "Alguien pagó con QR en el local",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
@@ -2170,6 +2300,409 @@
           },
           "canal": "CORREO",
           "descripcion": "Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_SOLICITADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_SOLICITADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pediste un retiro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_SOLICITADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_SOLICITADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pediste un retiro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_SOLICITADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_SOLICITADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pediste un retiro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_RETIRO_REGISTRADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_RETIRO_REGISTRADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Registraste una cuenta para retirar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_RETIRO_REGISTRADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_RETIRO_REGISTRADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Registraste una cuenta para retirar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_RETIRO_REGISTRADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_RETIRO_REGISTRADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Registraste una cuenta para retirar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_ENTREGADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_ENTREGADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Entrega confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_ENTREGADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_ENTREGADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Entrega confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_ENTREGADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_ENTREGADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Entrega confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CANCELADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CANCELADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Cancelaste una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CANCELADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CANCELADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Cancelaste una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CANCELADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CANCELADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Cancelaste una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_DEVUELTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_DEVUELTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_DEVUELTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_DEVUELTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_DEVUELTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_DEVUELTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_NUEVA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_NUEVA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tenés una venta por entregar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_NUEVA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_NUEVA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tenés una venta por entregar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_NUEVA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_NUEVA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tenés una venta por entregar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_COBRADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_COBRADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Cobraste una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_COBRADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_COBRADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Cobraste una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_COBRADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_COBRADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Cobraste una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_ANULADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_ANULADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se anuló una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_ANULADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_ANULADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se anuló una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_ANULADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_ANULADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se anuló una venta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_ACREDITADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_ACREDITADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recarga acreditada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_PAGO_EN_REVISION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_PAGO_EN_REVISION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Estamos revisando un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_PAGO_EN_REVISION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_PAGO_EN_REVISION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Estamos revisando un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_PAGO_EN_REVISION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_PAGO_EN_REVISION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Estamos revisando un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_EN_LOCAL_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_EN_LOCAL"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Recibiste un pago en tu local",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_EN_LOCAL_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_EN_LOCAL"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recibiste un pago en tu local",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VENTA_EN_LOCAL_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VENTA_EN_LOCAL"
+          },
+          "canal": "CORREO",
+          "descripcion": "Recibiste un pago en tu local",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -5026,6 +5559,810 @@
           "asunto": "Alguien intentó abrir una cuenta con tus datos",
           "cuerpo": "Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.",
           "variables": {},
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_SOLICITADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro",
+          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_SOLICITADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro",
+          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_SOLICITADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro",
+          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_RETIRO_REGISTRADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Registraste una cuenta para retirar",
+          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "cuenta": "string",
+            "entidad": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_RETIRO_REGISTRADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Registraste una cuenta para retirar",
+          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "cuenta": "string",
+            "entidad": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_RETIRO_REGISTRADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Registraste una cuenta para retirar",
+          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "cuenta": "string",
+            "entidad": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_ENTREGADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Entrega confirmada",
+          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_ENTREGADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Entrega confirmada",
+          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_ENTREGADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Entrega confirmada",
+          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CANCELADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cancelaste una compra",
+          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CANCELADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cancelaste una compra",
+          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CANCELADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cancelaste una compra",
+          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_DEVUELTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos una compra",
+          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_DEVUELTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos una compra",
+          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_DEVUELTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos una compra",
+          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_NUEVA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés una venta por entregar",
+          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_NUEVA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés una venta por entregar",
+          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_NUEVA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés una venta por entregar",
+          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_COBRADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cobraste una venta",
+          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_COBRADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cobraste una venta",
+          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_COBRADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cobraste una venta",
+          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_ANULADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló una venta",
+          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_ANULADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló una venta",
+          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_ANULADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se anuló una venta",
+          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_ACREDITADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recarga acreditada",
+          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/movimientos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_ACREDITADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recarga acreditada",
+          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/movimientos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_ACREDITADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recarga acreditada",
+          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TRANSFERENCIA_RECIBIDA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una transferencia",
+          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/movimientos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TRANSFERENCIA_RECIBIDA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una transferencia",
+          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/movimientos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TRANSFERENCIA_RECIBIDA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una transferencia",
+          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_EJECUTADO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Retiro enviado",
+          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/retiros"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_EJECUTADO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Retiro enviado",
+          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/retiros"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_EJECUTADO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Retiro enviado",
+          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/retiros"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/billetera/retiros"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_PAGO_EN_REVISION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Estamos revisando un pago",
+          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_PAGO_EN_REVISION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Estamos revisando un pago",
+          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_PAGO_EN_REVISION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Estamos revisando un pago",
+          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_EN_LOCAL_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibiste un pago en tu local",
+          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_EN_LOCAL_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibiste un pago en tu local",
+          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
+          "variables": {
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VENTA_EN_LOCAL_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibiste un pago en tu local",
+          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string"
+          },
           "botones": null,
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
