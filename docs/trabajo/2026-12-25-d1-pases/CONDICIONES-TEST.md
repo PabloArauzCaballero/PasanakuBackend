@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:28 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:31 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
-| 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 46: 32 en revisión, 7 en trabajo y 7 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 23 |
+| 3. Todavía sin aprobar | 45: 31 en revisión, 7 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -44,6 +44,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
+- **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
 - **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057)
@@ -68,7 +69,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h9`, sin PR)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
-- **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1051 aprobado, falta #1099)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)

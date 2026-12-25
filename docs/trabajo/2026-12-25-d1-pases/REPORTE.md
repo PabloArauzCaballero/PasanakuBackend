@@ -35,7 +35,7 @@
 | H3.S2.M33 | Suites enteras de #1051 y #1054, y las dos aprobadas | los cinco corredores | PASS: #1054, 8.838 pruebas, 0 fallas. En #1051 tres se pasaron de su tope con la máquina cargada; sus módulos dieron verde después. Falta el CI |
 | H3.S2.M34 | Una base de `main` se actualiza a `dev`, todo o nada (#1071), aprobada por R4 | `ensayo/base-de-main.sh`, `ensayo/todo-o-nada.sh` | PASS: 11 casos; al frenar, la base queda idéntica. Falta el CI |
 | H3.S2.M37 | Una cuenta del almacén por servicio (#1100) | `cuentas-del-almacen.sh comprobar` contra MinIO real, y los cinco corredores | PASS: 24 combinaciones; 8.840 pruebas, 0 fallas. Sin revisar |
-| H3.S2.M38 | El guion crea la cuenta de `aportes` (#1099) | dos corridas en una base real | PASS: 12 creadas, después 0. Sin revisar |
+| H3.S2.M38 | El guion crea la cuenta de `aportes` (#1099) | dos corridas en una base real | PASS: 12 creadas, después 0. Aprobado por R4, que lo repitió; falta el CI |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
