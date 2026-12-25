@@ -553,11 +553,11 @@ DE_ENTORNO = {
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
     "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
-    # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
-    # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
-    # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo
-    # SALDO_USUARIOS (cuentas-logicas) sea real. Apagado, cada evento se rechaza sin marcarse y se reprocesa.
-    "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-false}",
+    # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
+    # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
+    # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de
+    # asientos encendido tampoco arranca (GuardiaDeAsientosDeSocios).
+    "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-true}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
     # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
     # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
