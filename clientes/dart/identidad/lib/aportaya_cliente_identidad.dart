@@ -67,7 +67,6 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_pedido_de_clave_olv
 export 'package:aportaya_cliente_identidad/src/model/entrada_pedir_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_reenvio_de_invitacion.dart';
-export 'package:aportaya_cliente_identidad/src/model/entrada_reenvio_de_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_registro.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_renovacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_resolucion_de_apelacion.dart';
