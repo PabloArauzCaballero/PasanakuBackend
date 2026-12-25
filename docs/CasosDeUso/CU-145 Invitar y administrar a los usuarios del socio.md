@@ -55,7 +55,7 @@ normas: [Regla 90.1.11 (enlace de propósito único con vencimiento), Regla 90.2
 | 1c | Invita, cambia o revoca alguien sin `USUARIOS_ADMINISTRAR` | 403 `AP-CU145-03` |
 | 1d | Da un permiso o una sucursal que no tiene, o toca a quien puede más | 403 `AP-CU145-11` |
 | 1e | El paquete no admite más usuarios | 409 `AP-CU145-13`; no sale ningún correo |
-| 1g | Da un permiso de dinero (saldo, retirar, cuenta bancaria) con sucursales elegidas | 422 `AP-CU145-16`: la billetera es de todo el negocio |
+| 1g | Da un permiso de dinero (saldo, retirar, cuenta bancaria) con sucursales elegidas | 422 `AP-CU145-17`: la billetera es de todo el negocio |
 | 1h | La persona quedó vinculada sin rol, de antes de los roles del portal | No entra y nadie le adivina uno. El operador le asigna un rol en un paso (`asignarRolAPersonaVinculada`), con las reglas de invitar, versión y bitácora; o la vuelven a invitar |
 | 1i | Un negocio aprobado se queda sin nadie que lo administre | La bandeja lo avisa y lo filtra (`sinAdministrador`), también si no está en lo cargado |
 | 1f | La sucursal no es de este negocio | 422 `AP-CU145-14` |
@@ -113,7 +113,8 @@ export const ErroresCU145 = {
   TOPE_DE_USUARIOS: 'AP-CU145-13',
   SUCURSAL_DESCONOCIDA: 'AP-CU145-14',
   DEMASIADOS_ENVIOS: 'AP-CU145-15',
-  DINERO_CON_SUCURSALES: 'AP-CU145-16',
+  SIN_ROL_ASIGNADO: 'AP-CU145-16',
+  DINERO_CON_SUCURSALES: 'AP-CU145-17',
 } as const
 ```
 
@@ -134,6 +135,7 @@ export const ErroresCU145 = {
 | `TOPE_DE_USUARIOS` | El paquete no admite más usuarios |
 | `SUCURSAL_DESCONOCIDA` | La sucursal no es de este negocio |
 | `DEMASIADOS_ENVIOS` | Ya se mandaron hoy las invitaciones que permite la política |
+| `SIN_ROL_ASIGNADO` | La persona quedó vinculada antes de los roles: 403 que le dice que pida uno (#977) |
 | `DINERO_CON_SUCURSALES` | Un permiso de dinero a quien no trabaja en todas las sucursales |
 
 ## Descomposición atómica

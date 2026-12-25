@@ -259,7 +259,7 @@ cierto("12 ve solo la suya", [x["sucursalId"] for x in (ss.get("items") or ss.ge
 ver("12 no toca la ajena", c.http("PUT", f"/socios/{A}/sucursales/{norte}", tb, {"nombre": "Ajena", "estado": "ACTIVA", **local}, idem=True), 403)
 ver("12 limitado a una sucursal no ve la billetera, aunque Ventas la incluya", c.http("GET", f"/billeteras-de-socio/{A}", tb), 403)
 for x in ("BILLETERA_VER", "BILLETERA_RETIRAR", "CUENTA_BANCARIA_GESTIONAR"):
-    ver(f"12 no se le puede dar {x}", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": "A_MEDIDA", "permisos": [x], "todasLasSucursales": False, "sucursales": [centro], "version": 3}, idem=True), 422, "AP-CU145-16")
+    ver(f"12 no se le puede dar {x}", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": "A_MEDIDA", "permisos": [x], "todasLasSucursales": False, "sucursales": [centro], "version": 3}, idem=True), 422, "AP-CU145-17")
 pieza, pub, cx = (str(uuid.uuid4()) for _ in range(3))
 c.sql(f"""INSERT INTO publicidad.pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion)
           SELECT '{pieza}', id, 'Producto sintetico', 'Sintetico', 'x', 'IMAGEN', 'APROBADA' FROM publicidad.anunciante WHERE socio_comercial_id='{A}'""")
@@ -296,7 +296,7 @@ c.sql(f"INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id
 sr = next(iter(ver("16 el operador la ve sin rol", c.http("GET", f"/socios/{B}/usuarios", CARGA), 200)["sinRol"]))
 darle = f"/socios/{B}/usuarios/{sr['representanteId']}/rol"
 ver("16 con una version vieja no pasa", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"] + 5}, idem=True), 409, "AP-CU145-12")
-ver("16 dinero con sucursales elegidas no pasa", c.http("POST", darle, CARGA, {"rol": "A_MEDIDA", "permisos": ["BILLETERA_RETIRAR"], "todasLasSucursales": False, "sucursales": [str(uuid.uuid4())], "version": sr["version"]}, idem=True), 422, "AP-CU145-16")
+ver("16 dinero con sucursales elegidas no pasa", c.http("POST", darle, CARGA, {"rol": "A_MEDIDA", "permisos": ["BILLETERA_RETIRAR"], "todasLasSucursales": False, "sucursales": [str(uuid.uuid4())], "version": sr["version"]}, idem=True), 422, "AP-CU145-17")
 ver("16 la administradora de A no puede hacerlo en B", c.http("POST", darle, adm, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 404)
 ra = ver("16 un paso: rol y enlace", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 200)
 cierto("16 le mandamos el enlace", ra["invitacionEnviada"] is True and ra["rol"] == "ADMIN")

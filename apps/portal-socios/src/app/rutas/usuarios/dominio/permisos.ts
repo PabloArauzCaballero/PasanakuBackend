@@ -40,7 +40,7 @@ export const AREAS: readonly { area: string; filas: readonly Fila[] }[] = [
     { permiso: 'USUARIOS_ADMINISTRAR', texto: 'Administrar a los usuarios' },
   ] },
 ]
-/** El dinero es de todo el negocio: solo para quien trabaja en todas las sucursales (AP-CU145-16). */
+/** El dinero es de todo el negocio: solo para quien trabaja en todas las sucursales (AP-CU145-17). */
 export const DE_DINERO: ReadonlySet<Permiso> = new Set<Permiso>(['BILLETERA_VER', 'BILLETERA_RETIRAR', 'CUENTA_BANCARIA_GESTIONAR'])
 export const sinDinero = (p: ReadonlySet<Permiso>): ReadonlySet<Permiso> => new Set([...p].filter((x) => !DE_DINERO.has(x)))
 

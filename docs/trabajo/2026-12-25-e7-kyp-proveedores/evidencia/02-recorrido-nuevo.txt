@@ -217,3 +217,5 @@ PASS  15 revocar a quien atiende -> 200
 PASS  15 revocado: ya no la ve -> 401 
 
 195 de 195 PASS · fallas: ninguna
+
+Nota: despues de esta corrida el codigo AP-CU145-16 (dinero con sucursales) paso a ser AP-CU145-17, porque #977 ya usaba el 16.

@@ -56,7 +56,7 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 ## Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
-| Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-16` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
+| Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-17` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
 | Quien carga se aprueba a sí mismo | servicio y R-PUB-30 en la base | `CU143CargarExpedienteTest`, recorrido 6 |

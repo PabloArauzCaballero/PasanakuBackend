@@ -66,7 +66,7 @@ class CU145AsignarRolTest extends BaseDePermisos {
         rechaza(403, "AP-CU145-11", () -> comoPortal(socio, rep, rol("ADMIN"), jefa));
         rechaza(
                 422,
-                "AP-CU145-16",
+                "AP-CU145-17",
                 () -> asigna(
                         socio,
                         rep,

@@ -38,7 +38,7 @@ public record AsignacionDeAcceso(
         if (!todasLasSucursales && permisos.stream().anyMatch(PermisoDelSocio.DE_DINERO::contains)) {
             throw new ErrorDeSocio(
                     422,
-                    "AP-CU145-16",
+                    "AP-CU145-17",
                     "La billetera y la cuenta bancaria son de todo el negocio: solo las maneja quien trabaja en todas las sucursales.",
                     Map.of("campo", "permisos"));
         }

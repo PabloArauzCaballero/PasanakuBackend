@@ -7,7 +7,7 @@ import { SocioActivo } from '../../nucleo/socio-activo'
 import { AREAS, type Acceso } from './dominio/permisos'
 import { EditorDeAcceso } from './editor-de-acceso'
 
-/** CU-145 · AP-CU145-16: el dinero es de todo el negocio y no se da a quien trabaja en algunas sucursales. */
+/** CU-145 · AP-CU145-17: el dinero es de todo el negocio y no se da a quien trabaja en algunas sucursales. */
 describe('EditorDeAcceso · dinero y sucursales', () => {
   it('al limitar a algunas sucursales el dinero se desmarca y no se puede dar; con todas vuelve a ofrecerse', async () => {
     const ctrl = configurar()

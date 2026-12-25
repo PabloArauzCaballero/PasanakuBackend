@@ -138,7 +138,7 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
         for (PermisoDelSocio dinero : PermisoDelSocio.DE_DINERO) {
             rechaza(
                     422,
-                    "AP-CU145-16",
+                    "AP-CU145-17",
                     () -> invitar(
                             socio,
                             admin,
