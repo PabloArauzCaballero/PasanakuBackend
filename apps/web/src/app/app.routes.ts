@@ -21,7 +21,7 @@ const INICIO = { nombre: 'Inicio', ruta: '/' }
 
 const seoTutoriales: MetaDeRuta = {
   titulo: 'Guía interactiva de AportaYa',
-  descripcion: 'Recorridos guiados sobre el sitio de AportaYa: qué es un pasanaku digital, cuánto cobra, cómo se calcula un plazo y cómo se verifica un sorteo.',
+  descripcion: 'Recorridos guiados sobre el sitio de AportaYa: qué es un pasanaku digital, cuánto cobra, cómo se calcula un plazo y cómo se decide el orden de los turnos.',
   jsonLd: [
     paginaWeb({ titulo: 'Guía interactiva', descripcion: 'Aprender a usar AportaYa, sobre las páginas de verdad.', ruta: '/tutoriales' }),
     migaDePan([INICIO, { nombre: 'Guía', ruta: '/tutoriales' }]),
@@ -32,26 +32,26 @@ const seoInicio: MetaDeRuta = {
   titulo: 'AportaYa · el pasanaku de siempre, sin el cuaderno',
   tituloCompleto: true,
   descripcion: 'AportaYa organiza el pasanaku de toda la vida con turnos, plazos y acuerdos claros, sin reemplazar la confianza del grupo.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [organizacion(), sitioWeb(), paginaWeb({ titulo: 'AportaYa', descripcion: 'El pasanaku de siempre, sin el cuaderno.', ruta: '/' })],
 }
 
 const seoComoFunciona: MetaDeRuta = {
   titulo: 'Cómo funciona AportaYa',
-  descripcion: 'Cómo funciona el pasanaku digital de AportaYa: grupos, aportes, turnos por sorteo verificable y entrega del fondo.',
-  actualizado: '2026-09-09',
+  descripcion: 'Cómo funciona el pasanaku digital de AportaYa: grupos, aportes, turnos por calificación y entrega del fondo.',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Cómo funciona AportaYa', descripcion: 'El pasanaku digital, paso a paso.', ruta: '/como-funciona', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Cómo funciona AportaYa', descripcion: 'El pasanaku digital, paso a paso.', ruta: '/como-funciona', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Cómo funciona', ruta: '/como-funciona' }]),
   ],
 }
 
 const seoSeguridad: MetaDeRuta = {
   titulo: 'Seguridad y custodia de tu dinero',
-  descripcion: 'Cómo custodia AportaYa el dinero de los grupos: partida doble, encaje y trazabilidad de cada movimiento.',
-  actualizado: '2026-09-09',
+  descripcion: 'Cómo custodia AportaYa el dinero de los grupos: partida doble, plata separada y trazabilidad de cada movimiento.',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Seguridad y custodia de tu dinero', descripcion: 'Qué pasa con tu plata desde que la aportás hasta que la recibís.', ruta: '/seguridad', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Seguridad y custodia de tu dinero', descripcion: 'Qué pasa con tu plata desde que la aportás hasta que la recibís.', ruta: '/seguridad', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Seguridad', ruta: '/seguridad' }]),
   ],
 }
@@ -68,9 +68,9 @@ const seoTarifas: MetaDeRuta = {
 const seoContratoDeAdhesion: MetaDeRuta = {
   titulo: 'Contrato de adhesión',
   descripcion: 'Contrato de adhesión de la cuenta de billetera de AportaYa: condiciones vigentes, con versión y fecha.',
-  actualizado: '2026-09-09',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Contrato de adhesión', descripcion: 'Las condiciones que aceptás al abrir tu billetera.', ruta: '/contrato-de-adhesion', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Contrato de adhesión', descripcion: 'Las condiciones que aceptás al abrir tu billetera.', ruta: '/contrato-de-adhesion', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Contrato de adhesión', ruta: '/contrato-de-adhesion' }]),
   ],
 }
@@ -97,27 +97,27 @@ const seoPrivacidad: MetaDeRuta = {
 
 const seoTransparencia: MetaDeRuta = {
   titulo: 'Transparencia: cómo se sella y se verifica',
-  descripcion: 'Cómo AportaYa hace verificable el sorteo de turnos y la historia de cada grupo: compromiso, revelación y bloques encadenados por hash.',
-  actualizado: '2026-09-09',
+  descripcion: 'Cómo se decide el orden de los turnos y cómo se comprueba la historia de cada grupo: períodos sellados, encadenados por hash.',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Transparencia', descripcion: 'El sorteo y la historia de cada grupo se pueden comprobar por tu cuenta.', ruta: '/transparencia', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Transparencia', descripcion: 'La historia de cada grupo se puede comprobar por tu cuenta.', ruta: '/transparencia', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Transparencia', ruta: '/transparencia' }]),
   ],
 }
 
 const seoPreguntas: MetaDeRuta = {
   titulo: 'Preguntas frecuentes',
-  descripcion: 'Preguntas frecuentes sobre AportaYa: qué es, qué cobra, qué pasa si alguien no aporta y cómo se verifica el sorteo.',
+  descripcion: 'Preguntas frecuentes sobre AportaYa: qué es, qué cobra, qué pasa si alguien no aporta y quién decide el orden de los turnos.',
   actualizado: '2026-10-09',
   jsonLd: [
     paginaWeb({ titulo: 'Preguntas frecuentes', descripcion: 'Lo que más preguntan antes de unirse a un grupo.', ruta: '/preguntas', actualizado: '2026-10-09' }),
     preguntasFrecuentes([
       { pregunta: '¿AportaYa presta dinero o paga intereses?', respuesta: 'No. Un pasanaku es ahorro rotativo: el dinero que recibís en tu turno es el que aportó el grupo, no un préstamo ni una inversión con rendimiento.' },
       { pregunta: '¿Cuánto cobra AportaYa?', respuesta: 'Una comisión por operación, que se muestra completa —con impuestos incluidos— antes de que confirmes cualquier movimiento.' },
-      { pregunta: '¿Qué pasa si alguien del grupo no aporta?', respuesta: 'Un fondo de garantía cubre esa falta para que el resto del grupo no se vea afectado, con un proceso de descargo antes de cualquier sanción.' },
-      { pregunta: '¿Cómo sé que el sorteo de turnos no está arreglado?', respuesta: 'El sorteo usa un algoritmo público en dos fases —compromiso y revelación— y cada resultado se puede verificar de forma independiente.' },
-      { pregunta: '¿AportaYa está regulado por ASFI?', respuesta: 'Tenemos una solicitud de licencia en trámite ante la ASFI.' },
-      { pregunta: '¿Qué hago si tengo un reclamo?', respuesta: 'Lo presentás desde la app o por los canales publicados en Reclamos, con un plazo de respuesta garantizado.' },
+      { pregunta: '¿Qué pasa si alguien del grupo no aporta?', respuesta: 'Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. Quien incumple pasa por un proceso de descargo antes de cualquier sanción.' },
+      { pregunta: '¿Quién decide el orden de los turnos?', respuesta: 'La calificación de cada uno: cobra primero quien tiene mejor puntaje. Quien todavía no tiene historial va al final, y entre ellos decide un sorteo que cualquiera puede volver a calcular. El orden queda fijo cuando el grupo arranca.' },
+      { pregunta: '¿AportaYa está regulado por ASFI?', respuesta: 'Todavía no. Operar con dinero del público exige la autorización previa de la ASFI, y AportaYa no la tiene.' },
+      { pregunta: '¿Qué hago si tengo un reclamo?', respuesta: 'Lo presentás desde la app o por los canales publicados en Reclamos. La primera respuesta llega en 5 días hábiles.' },
       { pregunta: '¿Todo lo que veo en mi billetera lo puedo gastar?', respuesta: 'No: la billetera separa lo gastable, lo comprometido en pozos de grupos y lo retenido por una operación en curso. Solo lo gastable se puede retirar o transferir.' },
     ]),
   ],
@@ -125,10 +125,10 @@ const seoPreguntas: MetaDeRuta = {
 
 const seoEstadoRegulatorio: MetaDeRuta = {
   titulo: 'Estado regulatorio',
-  descripcion: 'Estado regulatorio de AportaYa: solicitud de licencia en trámite ante la ASFI (Res. ASFI/540/2025).',
-  actualizado: '2026-09-09',
+  descripcion: 'Estado regulatorio de AportaYa: todavía sin autorización de la ASFI (Res. ASFI/540/2025).',
+  actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'El estado real del trámite de licencia de AportaYa ante la ASFI.', ruta: '/legal/estado-regulatorio', actualizado: '2026-09-09' }),
+    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'El estado real del trámite de licencia de AportaYa ante la ASFI.', ruta: '/legal/estado-regulatorio', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Legal', ruta: '/legal/estado-regulatorio' }, { nombre: 'Estado regulatorio', ruta: '/legal/estado-regulatorio' }]),
   ],
 }

@@ -109,7 +109,7 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
     void seAbrenEnOrden() {
         UUID grupo = iniciadoConRolReal(LocalDate.now());
         LocalDate dia3 = fechaInicio(grupo, 3);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.periodo SET fecha_inicio = ? WHERE grupo_id = ? AND numero = 2",
                 dia3.plusDays(1),
                 grupo);
@@ -125,7 +125,7 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
             "Dado un grupo SUSPENDIDO con la fecha del periodo 2 cumplida · Cuando corre la apertura · Entonces no abre nada")
     void unGrupoSuspendidoNoAbre() {
         UUID grupo = iniciadoConRolReal(LocalDate.now());
-        dsl.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", grupo);
 
         List<UUID> abiertos = abrirConRolReal(fechaInicio(grupo, 3));
 
@@ -204,7 +204,7 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
     /** Un grupo de 4 cupos con 3 ocupados, con la fecha de inicio dada, iniciado con el rol real del servicio. */
     private UUID iniciadoConRolReal(LocalDate fechaInicio) {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", fechaInicio, grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", fechaInicio, grupo);
         iniciarConRolReal(grupo, UUID.randomUUID());
         return grupo;
     }
@@ -224,22 +224,26 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
     }
 
     private List<String> estados(UUID grupo) {
-        return dsl.fetch("SELECT estado FROM grupos.periodo WHERE grupo_id = ? ORDER BY numero", grupo)
+        return dslFixtura
+                .fetch("SELECT estado FROM grupos.periodo WHERE grupo_id = ? ORDER BY numero", grupo)
                 .map(f -> f.get(0, String.class));
     }
 
     private List<UUID> periodos(UUID grupo) {
-        return dsl.fetch("SELECT id FROM grupos.periodo WHERE grupo_id = ? ORDER BY numero", grupo)
+        return dslFixtura
+                .fetch("SELECT id FROM grupos.periodo WHERE grupo_id = ? ORDER BY numero", grupo)
                 .map(f -> f.get(0, UUID.class));
     }
 
     private UUID periodo(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
+        return dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
                 .get(0, UUID.class);
     }
 
     private LocalDate fechaInicio(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT fecha_inicio FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short)
+        return dslFixtura
+                .fetchOne("SELECT fecha_inicio FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short)
                         numero)
                 .get(0, LocalDate.class);
     }

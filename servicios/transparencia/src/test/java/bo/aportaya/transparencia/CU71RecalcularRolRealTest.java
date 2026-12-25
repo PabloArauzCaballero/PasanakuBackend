@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje.EntradaPuntaje;
 import bo.aportaya.transparencia.dominio.IndicadoresDeReputacion;
@@ -54,7 +55,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
                             "Hecho " + indice,
                             true,
                             OffsetDateTime.now(ZoneOffset.UTC)),
-                    contextoDe(usuario)));
+                    ComoElServicio.operador(contextoDe(usuario))));
         }
         return usuario;
     }
@@ -87,7 +88,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
         UUID usuario = usuarioConHistorial();
 
         recalcularComoServicio(usuario, "18", operador());
-        UUID primero = (UUID) dsl.fetchValue(
+        UUID primero = (UUID) dslFixtura.fetchValue(
                 "SELECT id FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                 usuario);
         recalcularComoServicio(usuario, "12", operador());
@@ -139,7 +140,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
     @DisplayName("rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye")
     void elRolRealNoBorraLaHistoria() {
         for (String tabla : new String[] {"transparencia.puntaje_reputacion", "transparencia.componente_score"}) {
-            assertThat(dsl.fetchValue("SELECT has_table_privilege('svc_transparencia', ?, 'DELETE')", tabla))
+            assertThat(dslFixtura.fetchValue("SELECT has_table_privilege('svc_transparencia', ?, 'DELETE')", tabla))
                     .as(tabla)
                     .isEqualTo(false);
         }

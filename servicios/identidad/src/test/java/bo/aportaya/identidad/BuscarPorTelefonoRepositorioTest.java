@@ -53,7 +53,7 @@ class BuscarPorTelefonoRepositorioTest {
     }
 
     private static String telefono() {
-        return "+5917" + String.format("%07d", Math.abs(UUID.randomUUID().hashCode() % 10_000_000));
+        return TelefonosDePrueba.unico();
     }
 
     /** Rastro sobre una PERSONA: la lectura de su fila. La fila de BUSQUEDA (afectado = el propio actor) cuenta intentos. */

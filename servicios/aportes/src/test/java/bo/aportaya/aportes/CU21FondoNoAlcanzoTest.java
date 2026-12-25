@@ -38,7 +38,8 @@ class CU21FondoNoAlcanzoTest extends BaseDeAportes {
     }
 
     private String fondoNoAlcanzoEnElEvento(UUID recargoId) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT payload->>'fondoNoAlcanzo' FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                         recargoId)
                 .get(0, String.class);
@@ -73,7 +74,7 @@ class CU21FondoNoAlcanzoTest extends BaseDeAportes {
                 .obligacionesDeRecargo()
                 .get(0);
         // El fondo cubrio la cuota entera DESPUES de generado el recargo (el moroso se la debe al fondo).
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE aportes.obligacion_aporte SET monto_cubierto_garantia = monto_esperado WHERE id = ?",
                 vencida.id());
 

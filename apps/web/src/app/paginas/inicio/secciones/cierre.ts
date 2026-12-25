@@ -67,7 +67,7 @@ export class Cierre {
   protected readonly preguntas = [
     { q: '¿Qué es un pasanaku?', a: 'Es el ahorro rotativo de toda la vida: un grupo aporta la misma cantidad cada período y en cada vuelta el fondo completo va para uno, hasta que a todos les tocó.' },
     { q: '¿Puedo sacar mi plata cuando quiera?', a: 'Tu saldo disponible es tuyo y lo retirás cuando quieras a tu cuenta bancaria. Lo que ya aportaste a un grupo es del fondo de ese período y le corresponde a quien tiene el turno.' },
-    { q: '¿Qué pasa si alguien no aporta?', a: 'Primero se le avisa y se le da plazo. Si igual no aporta, el fondo de garantía cubre la entrega para que quien tenía el turno cobre igual, y la deuda queda a nombre de quien incumplió.' },
+    { q: '¿Qué pasa si alguien no aporta?', a: 'Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. La deuda queda a nombre de quien incumplió.' },
     { q: '¿Está autorizado por ASFI?', a: 'Todavía no, y no lo vamos a disimular. Operar con dinero real exige la autorización previa de ASFI. Hasta tenerla, AportaYa no custodia fondos del público.' },
   ]
 }

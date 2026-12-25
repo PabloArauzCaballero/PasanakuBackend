@@ -1,0 +1,60 @@
+# Segunda ronda, con las pruebas ajustadas a la sesion real y ANTES de corregir garantia, cumplimiento y grupos (CU-65)
+### garantia
+[12] bo.aportaya.plataforma.dominio.ErrorDeNegocio: Ese expediente no existe. at app//bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante.lambda$proponer$0(CU66ReemplazarParticipante.java: @CU66ReemplazarParticipante.java:68
+      CU66RechazosTest · rechaza por R-AUD-01
+      CU66RechazosTest · rechaza por R-AUD-04
+      CU66RechazosTest · rechaza por R-GRP-11
+[8] ERROR: new row violates row-level security policy for table "sancion" @ApelacionRepositorio.java:80
+      CU25ApelacionTest · rechaza · el imputado no resuelve su propia apelacion
+      CU25ApelacionTest · Dado un descargo rechazado y apelado por el imputado · Cuand
+      CU25ApelacionTest · rechaza · la base tambien lo frena: un UPDATE directo con el
+[2] java.lang.AssertionError: Expecting throwable message: "Ese expediente no existe." @CU66ReemplazarParticipante.java:68
+      CU66RechazosTest · rechaza por R-GRP-10
+      CU66Test · compensacion: se fuerza el fallo de cada paso y el sistema q
+[1] java.lang.AssertionError: Expecting code to raise a throwable. at bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest.elOrganizadorNoVeNiResuelve(CU25ResolucionPorCumplimientoTest.java:13 @
+      CU25ResolucionPorCumplimientoTest · rechaza P-12 · con el rol real, el organizador no ve el expe
+[1] org.opentest4j.AssertionFailedError: Expecting value to be true but was false at app//bo.aportaya.garantia.CU27ConsultarRestriccionTest.sinDeudasVivas(CU27ConsultarRestriccionTest.java:154) @
+      CU27ConsultarRestriccionTest · Dado un restringido sin deudas vivas · Entonces moneda vacia
+[1] org.opentest4j.AssertionFailedError: Expecting value to be true but was false at app//bo.aportaya.garantia.CU27ConsultarRestriccionTest.variasMonedas(CU27ConsultarRestriccionTest.java:135) @
+      CU27ConsultarRestriccionTest · Dado un restringido con deudas vivas en BOB y en USD · Enton
+[1] org.opentest4j.AssertionFailedError: Expecting value to be true but was false at app//bo.aportaya.garantia.CU27ConsultarRestriccionTest.unaSolaMonedaBob(CU27ConsultarRestriccionTest.java:94) @
+      CU27ConsultarRestriccionTest · Dado un restringido con dos deudas vivas en BOB · Entonces m
+[1] java.lang.AssertionError: Expecting Optional to contain: USD @
+      CU27ConsultarRestriccionTest · Dado un restringido con deuda viva solo en USD · Entonces mo
+[1] java.lang.AssertionError: Expecting code to raise a throwable. at bo.aportaya.garantia.CU27ReclamoEnCursoTest.noSaberFrena(CU27ReclamoEnCursoTest.java:152) @
+      CU27ReclamoEnCursoTest · rechaza: cumplimiento caido, 403 por falta de RECLAMO_VER o 
+[1] java.lang.AssertionError: Expecting code to raise a throwable. at bo.aportaya.garantia.CU27ReclamoEnCursoTest.reclamoEnRevisionNoDejaFirmeLaRestriccion(CU27ReclamoEnCursoTest.java:128) @
+      CU27ReclamoEnCursoTest · rechaza: con un reclamo en revision la restriccion NO queda 
+[1] java.lang.AssertionError: Expecting code to raise a throwable. at bo.aportaya.garantia.CU27ReclamoEnCursoTest.resueltoElReclamoSeAplica(CU27ReclamoEnCursoTest.java:171) @
+      CU27ReclamoEnCursoTest · reintento: resuelto el reclamo la misma restriccion se aplic
+[1] org.opentest4j.AssertionFailedError: Expecting value to be false but was true at app//bo.aportaya.garantia.CU27Test.criterio2(CU27Test.java:125) @
+      CU27Test · Dado un usuario restringido · Cuando intenta postular a un g
+[1] org.opentest4j.AssertionFailedError: Expecting value to be false but was true at app//bo.aportaya.garantia.CU27Test.criterio4(CU27Test.java:186) @
+      CU27Test · Dada una deuda castigada por incobrable · Cuando corre el pr
+### grupos
+[3] org.opentest4j.AssertionFailedError: expected: "RETIRADO" but was: "ACTIVO" @
+      CU65Test · Dado un participante que ya cobró su turno y no debe nada · 
+      CU65Test · Dado un participante que aún no cobró y aportó Bs 1.500 sin 
+      CU65Test · rechaza por R-AUD-05
+[1] ERROR: duplicate key value violates unique constraint "uq_solicitud_retiro_participante_id" @
+      CU65Test · rechaza por R-GRP-11
+### cumplimiento
+[11] ERROR: new row violates row-level security policy for table "registro_operacion_relevante" @OperacionRelevanteRepositorio.java:102
+      CU41CuadreTest · cuadre: la suma de debitos iguala la de creditos, al centavo
+      CU41CuadreTest · compensacion: se fuerza el fallo de cada paso y el sistema q
+      CU41RechazosTest · rechaza por R-AUD-01
+[4] ERROR: insert or update on table "bitacora_evento_202612" violates foreign key constraint "fk_bitacora_evento_actor_usuario_id" @BitacoraDeCribados.java:57
+      CU143CribadoDeContraparteTest · Dado un cribado · Cuando se consulta · Entonces vuelve el mi
+      CU143ResolverCribadoTest · R0-H14 · Dado un cribado · Cuando se consulta · Entonces que
+      CU143ResolverCribadoTest · Dada una coincidencia ya resuelta · Cuando se resuelve otra 
+[2] org.opentest4j.AssertionFailedError: expected: ALERTAS_LEVANTADAS but was: SIN_ALERTA @
+      DeteccionDeFraccionamientoResilienciaTest · limite · el mismo evento dos veces no duplica; justo en el u
+      DeteccionDeFraccionamientoResilienciaTest · correcto · tres operaciones justo debajo del umbral que lo s
+[1] ERROR: new row violates row-level security policy for table "registro_operacion_relevante" @
+      CU41Test · concurrencia: dos transacciones sobre el mismo agregado, una
+[1] org.opentest4j.AssertionFailedError: expected: SIN_HISTORIAL but was: SIN_ALERTA @
+      DeteccionDeFraccionamientoResilienciaTest · invalido · sin patron no hay alerta; sin historial (caido o 
+[1] org.opentest4j.AssertionFailedError: expected: "OFICIAL_CUMPLIMIENTO" but was: "BACKOFFICE" @
+      CU143ResolverCribadoTest · R0-H1 · Dada una resolucion con fundamento · Entonces queda 
+[1] org.jooq.exception.TooManyRowsException: Cursor returned more than one result at org.jooq_3.20.5.POSTGRES.debug(Unknown Source) at app//org.jooq.impl.Tools.fetchOne(Tools.java:2948) @FixturaDeCumplimiento.java:63
+      CU46MonedaTest · Dado un entorno de prueba cuya moneda todavía no se cargó · 

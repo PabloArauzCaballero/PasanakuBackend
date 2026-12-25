@@ -90,13 +90,14 @@ class CU69IniciarGrupoTest extends BaseDeInicio {
 
         iniciar(grupo, UUID.randomUUID(), organizador);
 
-        assertThat(dsl.fetch(
+        assertThat(dslFixtura
+                        .fetch(
                                 "SELECT numero FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero",
                                 grupo)
                         .getValues(0, Integer.class))
                 .containsExactly(1, 2, 3, 4, 5, 6, 7, 8);
         assertThat(participantesEnOrden(grupo)).isEqualTo(antes);
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         """
                         SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
                          WHERE c.grupo_id = ? AND c.numero = 1
@@ -106,7 +107,8 @@ class CU69IniciarGrupoTest extends BaseDeInicio {
     }
 
     private List<UUID> participantesEnOrden(UUID grupo) {
-        return dsl.fetch(
+        return dslFixtura
+                .fetch(
                         "SELECT participante_id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero",
                         grupo)
                 .getValues(0, UUID.class);
@@ -139,7 +141,7 @@ class CU69IniciarGrupoTest extends BaseDeInicio {
             + "Entonces cada intento recibe AP-CU69-07 y el grupo sigue ABIERTO_A_INSCRIPCION")
     void soloElOrganizadorDeEseGrupo() {
         UUID grupo = grupoAbierto(10, del1Al(8), Set.of());
-        UUID integrante = (UUID) dsl.fetchValue(
+        UUID integrante = (UUID) dslFixtura.fetchValue(
                 """
                 SELECT p.usuario_id FROM grupos.participante p
                  WHERE p.grupo_id = ? AND NOT p.es_organizador LIMIT 1
@@ -148,7 +150,7 @@ class CU69IniciarGrupoTest extends BaseDeInicio {
         // Quien organiza OTRO grupo (y tiene GRUPO_ADMINISTRAR) no inicia este.
         UUID otroGrupo = grupoAbierto(4, del1Al(3), Set.of());
         UUID organizadorDelOtro = fixtura.usuario();
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.participante SET usuario_id = ? WHERE grupo_id = ? AND es_organizador",
                 organizadorDelOtro,
                 otroGrupo);
@@ -175,7 +177,7 @@ class CU69IniciarGrupoTest extends BaseDeInicio {
                 });
 
         UUID borrador = grupoAbierto(4, del1Al(4), Set.of());
-        dsl.execute("UPDATE grupos.grupo SET estado = 'BORRADOR' WHERE id = ?", borrador);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'BORRADOR' WHERE id = ?", borrador);
         assertThatThrownBy(() -> iniciar(borrador, UUID.randomUUID(), organizador))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU69-12"));
     }
