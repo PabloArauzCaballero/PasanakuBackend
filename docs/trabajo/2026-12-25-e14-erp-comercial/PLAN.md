@@ -5,6 +5,7 @@
 - Kill-test: entrar como Tesorería y pagar una factura que cargó y aprobó otra persona; el pago tiene que mostrar un asiento que cuadre.
 
 ## Alcance
+- Base: la rama de T1 (#989), que ya arregla el bloqueo de facturas y cuentas por cobrar con el rol real. Mi PR entra después.
 - IN: inventario, propuesta, ADR-096 y las siete entregas de [PROPUESTA.md](./PROPUESTA.md).
 - OUT: motor y reglas de asientos (E15), roles (E13), tableros (E16), alta de negocios (E7), factura de publicidad (E8), libro de asientos (E11), `test` y `main`.
 - Ambigüedades registradas: las siete preguntas de PROPUESTA.md, a confirmar con el usuario; las fiscales, con Contabilidad. Supuesto mientras tanto: la recomendación escrita en cada una, configurable y frenada en producción.
@@ -42,10 +43,10 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Rechazar el pago en otra moneda que la de la factura | Factura en USD pagada en BOB → 422 y ninguna fila | `:servicios:erp:integrationTest --tests '*CU103*'` → verde | TODO |
-| H2.S2.M2 | Sumar todas las facturas de una orden contra lo aprobado | Dos facturas simultáneas que juntas la superan → una entra | mismo comando → verde | TODO |
+| H2.S2.M1 | Rechazar el pago en otra moneda que la de la factura | Factura en USD pagada en BOB → 422 y ninguna fila | `:servicios:erp:integrationTest --tests '*CU103*'` → verde | HECHO |
+| H2.S2.M2 | Sumar todas las facturas de una orden contra lo aprobado | Dos facturas simultáneas que juntas la superan → una entra | mismo comando → verde | HECHO |
 | H2.S2.M3 | Aprobar una factura en un paso propio, por otra persona | Quien la cargó no la aprueba; la base también lo frena | mismo comando → verde | TODO |
-| H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | TODO |
+| H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | HECHO |
 | H2.S2.M5 | Listar y buscar proveedores con paginación | Página con cursor; sin permiso → 403 | `:servicios:erp:webTest` → verde | TODO |
 | H2.S2.M6 | Guardar el número de operación bancaria del pago | Transferencia sin número → 422; número repetido con otra clave → rechazo | `--tests '*CU103*'` → verde | TODO |
 | H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | TODO |

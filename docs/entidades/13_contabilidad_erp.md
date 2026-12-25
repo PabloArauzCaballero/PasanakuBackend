@@ -126,6 +126,10 @@ misma persona sobre la misma factura**. Es el mismo principio que ya aplica
 verificación se hace al asignar el rol, no al momento de pagar. El par se
 agrega a la tabla de segregación de funciones en fase 4.
 
+`orden_compra.creada_por` guarda quién pidió la compra, porque quien la pide no la
+aprueba (`R-CTB-14`). Las facturas de una orden van en su misma moneda y todas juntas
+no superan lo aprobado (`R-CTB-13`).
+
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
 registro de anulación, nunca se borra ni se edita el monto.
 

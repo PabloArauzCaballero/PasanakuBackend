@@ -21,7 +21,7 @@ Las **18 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[presupuesto]] | 7 | 3 | 1 |
 | [[partida_presupuestaria]] | 7 | 3 | 0 |
 | [[tercero_comercial]] | 9 | 1 | 3 |
-| [[orden_compra]] | 10 | 3 | 1 |
+| [[orden_compra]] | 11 | 4 | 1 |
 | [[factura_proveedor]] | 14 | 5 | 2 |
 | [[pago_a_proveedor]] | 9 | 3 | 0 |
 | [[cuenta_por_cobrar]] | 10 | 1 | 2 |
