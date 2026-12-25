@@ -62,7 +62,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M20 | Repetir una reconfirmación por un corte de red | La misma persona, dos veces → una fila y ningún rechazo | `--tests '*CU102Reconfirmar*'` → verde | HECHO |
 | H2.S2.M21 | Anular una factura devuelve lo que gastó del presupuesto | Anular y corregir → un solo gasto; con el mes cerrado también; dos veces → una | `--tests '*CU210Presupuesto*'` → verde | HECHO |
 | H2.S2.M22 | No anular lo que tiene dinero de antes, ni respaldar dos pagos con la misma devolución | Los dos casos → rechazo por la base | mismo comando → verde | HECHO |
-| H2.S2.M23 | Quien crea un presupuesto o le agrega partidas no lo aprueba (R-CTB-22) | Los dos autores → rechazo; una tercera persona → aprobado; uno viejo → se reconfirma primero | `--tests '*CU101*'` → verde | HECHO |
+| H2.S2.M23 | Quien crea un presupuesto o le agrega partidas no lo aprueba (R-CTB-50) | Los dos autores → rechazo; una tercera persona → aprobado; uno viejo → se reconfirma primero | `--tests '*CU101*'` → verde | HECHO |
 | H2.S2.M24 | Una factura gasta solo en el centro de costo que dice; sin centro, «sin asignar» | Dos áreas con la misma cuenta → el gasto en una sola | `:servicios:erp:integrationTest` → verde | TODO |
 | H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro | La misma persona → rechazo por la base | mismo comando → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
