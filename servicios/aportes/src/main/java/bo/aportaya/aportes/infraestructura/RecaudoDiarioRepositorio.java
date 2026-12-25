@@ -33,7 +33,10 @@ public class RecaudoDiarioRepositorio {
                          WHERE x.conciliacion_id = c.id AND x.estado <> 'RESUELTA') e ON true
                  WHERE COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = p.id
                                   ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), p.estado) = 'ACREDITADO'
-                   AND p.fecha_hora_acreditacion >= ?::timestamptz AND p.fecha_hora_acreditacion < ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) >= ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) < ?::timestamptz
                  GROUP BY p.moneda
                  ORDER BY p.moneda
                 """,
@@ -58,7 +61,10 @@ public class RecaudoDiarioRepositorio {
                  WHERE x.estado <> 'RESUELTA'
                    AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = p.id
                                   ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), p.estado) = 'ACREDITADO'
-                   AND p.fecha_hora_acreditacion >= ?::timestamptz AND p.fecha_hora_acreditacion < ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) >= ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) < ?::timestamptz
                 """,
                         desde,
                         hasta)
@@ -85,7 +91,10 @@ public class RecaudoDiarioRepositorio {
                    AND o.grupo_id = ?
                    AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = p.id
                                   ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), p.estado) = 'ACREDITADO'
-                   AND p.fecha_hora_acreditacion >= ?::timestamptz AND p.fecha_hora_acreditacion < ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) >= ?::timestamptz
+                   AND COALESCE(p.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha
+                                WHERE ha.pago_id = p.id AND ha.estado_nuevo = 'ACREDITADO')) < ?::timestamptz
                 """,
                         grupoId,
                         desde,
