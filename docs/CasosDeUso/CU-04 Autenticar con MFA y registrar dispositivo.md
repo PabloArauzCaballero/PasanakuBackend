@@ -466,6 +466,26 @@ Entonces se rechaza con AP-CU04-11 y no se crea pendiente
 Dado un TOTP confirmado
 Cuando cinco rotaciones presentan códigos incorrectos y revierten
 Entonces los intentos persisten y la cuenta queda bloqueada sin crear factores
+
+Dado una sesion abierta antes del SUPER_ADMIN
+Cuando refresca
+Entonces se revoca y no hay token
+
+Dado un SUPER_ADMIN que abrio la sesion ya con el rol
+Cuando refresca
+Entonces renueva con el rol
+
+Dado un SUPER_ADMIN otorgado despues de la sesion y ya revocado
+Cuando refresca
+Entonces renueva sin el rol
+
+Dado un SUPER_ADMIN otorgado despues de la sesion pero ya vencido
+Cuando refresca
+Entonces renueva sin el rol
+
+Dado una sesion de otra persona
+Cuando a alguien mas le otorgan SUPER_ADMIN
+Entonces esa sesion sigue renovando
 ```
 
 ### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)
@@ -490,3 +510,11 @@ El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en
 
 
 La rotación comparte la política configurada de intentos máximos, duración de bloqueo y la ventana de conteo del ingreso. Serializa por usuario y confirma el intento en transacción propia antes de devolver un rechazo; el bloqueo deja su evento en el outbox. El ejemplo de cinco intentos corresponde a la configuración sintética de la prueba, no a un tope nuevo en código. Una cuenta bloqueada no vuelve a comprobar códigos ni genera factores pendientes. El gateway limita también `/sesion` (MFA y refresco), con el mismo límite por IP de las rutas sensibles existentes.
+
+### Triple factor en el refresco (2026-12-25)
+
+Los permisos se calculan al firmar el token (ADR-024). Una sesión abierta antes de que su titular
+recibiera SUPER_ADMIN nunca acreditó clave + código de correo + TOTP como SUPER_ADMIN: en
+`POST /sesion/refrescar` se revoca (motivo `TRIPLE_FACTOR_REQUERIDO`) y responde 401, y
+`EmitirAcceso` no firma un token sobre ella. El titular vuelve a ingresar por `POST /sesiones`,
+que exige los tres factores. Sus criterios están en el bloque gherkin de arriba.
