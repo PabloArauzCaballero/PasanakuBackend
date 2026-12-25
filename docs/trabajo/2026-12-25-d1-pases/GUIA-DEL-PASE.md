@@ -28,6 +28,8 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
+**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST 3e2d52360 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
+
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
 ## Antes de empezar
@@ -203,7 +205,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   nueva de AportaYa. Actualizala», pero solo al abrirla de nuevo. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
-- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar. Si alguien la puso en `false` mientras tanto, volverla a `true` acá.
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. **Freno: solo con la app de E2 (`-h4`) publicada**, y por eso el paso 5 la espera antes de instalar. En producción, además, con el arreglo de E17 para cuentas suspendidas (condición 241). El pago automático y los trabajos programados no usan ese código.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
