@@ -1,0 +1,21 @@
+== produccion, asientos apagados
+ Container e6-nucleo-financiero-1 Started 
+ Container e6-otel-collector-1 Started 
+Application run failed
+El consumo de asientos esta apagado (CONSUMO_DE_ASIENTOS_HABILITADO): la plata se mueve y el libro contable no se entera. En produccion no se arranca asi: ponelo en true.
+== produccion, mapeo sin confirmar (omision del compose)
+ Container e6-otel-collector-1 Started 
+ Container e6-prometheus-1 Started 
+Application run failed
+El mapeo de cuentas logicas no esta declarado apto para produccion (CUENTAS_LOGICAS_APTO_PRODUCCION). Contabilidad tiene que confirmar los codigos; con esa confirmacion se declara en true. Apagar el consumo no es una salida: la plata se moveria sin asentarse.
+== produccion, todo confirmado
+ Container e6-nucleo-financiero-1 Started 
+ Container e6-otel-collector-1 Started 
+Started Aplicacion
+== local, asientos apagados
+ Container e6-nucleo-financiero-1 Started 
+ Container e6-otel-collector-1 Started 
+El consumo de asientos esta apagado (CONSUMO_DE_ASIENTOS_HABILITADO): la plata se mueve y el libro contable no se entera. Solo sirve para desarrollo.
+Started Aplicacion
+aportaya_mayor_consumo_encendido consumo=aportes nucleo-financiero = 1
+aportaya_mayor_consumo_encendido consumo=asientos nucleo-financiero = 0

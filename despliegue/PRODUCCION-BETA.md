@@ -16,6 +16,8 @@ secretos se cargan en el gestor de secretos del despliegue, nunca en este archiv
 | 6 | Límites del piloto vigentes: 10 grupos vivos, 100 personas (`PILOTO_MAX_GRUPOS`, `PILOTO_MAX_PERSONAS`) | Rechazo `AP-CU20-09` y `AP-CU01-14` (ver `docs/trabajo/2026-12-09-dec2-produccion-beta/evidencia/`). |
 | 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |
 | 8 | Usuarios solo por invitación | Admisión humana obligatoria (`ADMISION_HUMANA_OBLIGATORIA=true`). |
+| 9 | Registro contable encendido: `CONSUMO_DE_ASIENTOS_HABILITADO=true` y `CONSUMO_DE_APORTES_HABILITADO=true` (omisión del compose) | Con cualquiera de los dos apagado, `nucleo-financiero` **no arranca**. No se apaga para destrabar un arranque: la plata se movería sin asentarse. |
+| 10 | `CUENTAS_LOGICAS_APTO_PRODUCCION=true`, solo **después** de que Contabilidad confirme por escrito los códigos `CUENTA_LOGICA_*` | Por omisión es `false` y `nucleo-financiero` **no arranca** en producción. Quien lo pone en `true` archiva esa confirmación. |
 
 ### A.1 Variables del carril L4 (2026-12-12): correo, backoffice y métricas
 
