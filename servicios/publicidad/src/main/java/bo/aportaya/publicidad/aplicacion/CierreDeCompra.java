@@ -52,12 +52,15 @@ final class CierreDeCompra {
 
     /**
      * Nucleo aparto el saldo: la compra pasa a RETENIDA. Si mientras tanto se cerro (por tiempo), el saldo no puede quedar
-     * apartado sin compra: se devuelve en el momento.
+     * apartado sin compra: se devuelve en el momento, y esa compra ya no se reabre: con su clave, nucleo contestaria esta misma
+     * retencion, ya devuelta.
      */
     Compra apartada(Compra compra, Respuesta r, OffsetDateTime vence, ContextoSesion ctx) {
         UUID retencion = r.referenciaId().orElseThrow();
         Compra despues = cu.enTransaccion(ctx, dsl -> {
+            compras.bloqueada(dsl, compra.id()); // reabrirla y devolver este saldo no pueden cruzarse
             compras.retenida(dsl, compra.id(), retencion, r.expiraEn().orElse(vence), cu.ahora());
+            aMedias.noReabrir(dsl, compra.id(), cu.ahora());
             return compras.ver(dsl, compra.id()).orElseThrow();
         });
         if (!"RECHAZADA".equals(despues.estado())) {

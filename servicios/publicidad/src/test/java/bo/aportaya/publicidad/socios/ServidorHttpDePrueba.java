@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
@@ -22,6 +23,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
     final AtomicReference<String> clave = new AtomicReference<>();
     final AtomicReference<String> cuerpoRecibido = new AtomicReference<>();
     final AtomicReference<String> ruta = new AtomicReference<>();
+    final AtomicInteger pedidos = new AtomicInteger();
     /** Al cerrar suelta la demora: {@code stop} espera al que atiende, y esa espera no es de la prueba. */
     private final CountDownLatch cerrado = new CountDownLatch(1);
 
@@ -30,6 +32,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
     ServidorHttpDePrueba(int estado, String cuerpo, long demoraMs) throws IOException {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext("/", intercambio -> {
+            pedidos.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             clave.set(intercambio.getRequestHeaders().getFirst("Idempotency-Key"));
             ruta.set(intercambio.getRequestURI().getPath());

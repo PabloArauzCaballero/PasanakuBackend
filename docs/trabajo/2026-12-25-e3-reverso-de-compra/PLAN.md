@@ -28,6 +28,19 @@
 | H1.S1.M4 | Pacto con núcleo | la prueba del consumidor sale del archivo | `integrationTest --tests '*CU139PagoRevertido*'` → verde | HECHO |
 | H1.S1.M5 | El portal dice «Pago revertido» | en 3 anchos y 2 temas, sin depender del color | `yarn test:e2e` y capturas miradas | HECHO |
 
+## H2 — Pendientes de la revisión de #977
+**CA:** Dada una compra rechazada por falta de confirmación cuyo saldo se apartó tarde y ya se devolvió, cuando la persona confirma con la misma clave, entonces no queda «apartada» con una retención cerrada. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H2.S1 — Compra y prueba del almacén
+**CA:** ver H2. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | La compra cuyo saldo ya se devolvió no se reabre (P3 de R1) | recibe `AP-CU13-13`, que en la app empieza una compra nueva | `integrationTest --tests '*CU139ConfirmacionDeCompra*'` → verde | HECHO |
+| H2.S1.M2 | La prueba del almacén no depende del reloj (T1) | corta por `SocketTimeoutException`; con el circuito abierto no sale ningún pedido | `test --tests '*AlmacenDelSocio*'` → verde | HECHO |
+
+R1 proponía cambiar la clave derivada al reabrir. Se eligió no reabrir: sin columna ni clave nuevas, y sin riesgo de apartar dos veces el saldo.
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

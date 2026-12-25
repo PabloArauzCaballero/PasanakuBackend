@@ -76,6 +76,19 @@ public final class ComprasAMediasRepositorio {
                 == 1;
     }
 
+    /** Su saldo llego tarde y se devuelve: esta compra ya no puede confirmarse, hay que empezar otra. */
+    public boolean noReabrir(DSLContext dsl, UUID compraId, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET motivo_cierre = 'CONFIRMACION_INVALIDA', actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado = 'RECHAZADA' AND motivo_cierre = 'SIN_CONFIRMACION'
+                        """,
+                        ahora,
+                        compraId)
+                == 1;
+    }
+
     /**
      * Anota que el pago de la compra de esa retencion se reverso. No exige {@code PAGADA}: publicidad puede enterarse del
      * pago despues que del reverso. Ni el estado ni el stock cambian: el producto se entrego. Repetirlo conserva la primera.

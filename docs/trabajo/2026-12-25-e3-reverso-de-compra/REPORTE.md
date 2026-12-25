@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 5 / 5 — 100,0 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -13,6 +13,8 @@
 | H1.S1.M3 | Ventas y «Mis compras» devuelven `pagoRevertidoEn` (contrato 4.1.0, solo agrega) | `webTest` | PASS |
 | H1.S1.M4 | Pacto `nucleo-financiero-publicidad-transaccion-reversada`, lado consumidor | la misma prueba, que lee el archivo | PASS |
 | H1.S1.M5 | El portal dice «Pago revertido», con texto e ícono | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
+| H2.S1.M1 | Una compra cuyo saldo llegó tarde y se devolvió no vuelve a «apartada» | la prueba nueva: en rojo antes del cambio, en verde después | PASS |
+| H2.S1.M2 | La prueba del almacén mide el error y los pedidos, no los segundos | `test --tests '*AlmacenDelSocio*'` | PASS |
 
 ## A medias
 ninguna
@@ -22,7 +24,7 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 364 · webTest 179 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 365 · webTest 179 · test 128 · contractTest 17 · testBarrido 2, fallos 0
 portal: 157 passed (Vitest) · 60 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
@@ -34,6 +36,7 @@ evento del mismo reverso conserva la primera fecha.
 
 ## No cubierto
 - Un reverso de núcleo real pasando por Kafka, y el lado productor del pacto (E1).
+- H2.S1.M1 contra núcleo real: se probó con el doble. Toca la parte que aprobó R1: necesita su nueva revisión.
 - La pantalla de la app (E4) y los avisos a las dos partes (con los eventos de compra, E12).
 
 ## Desvíos del plan
