@@ -196,6 +196,18 @@ final class Marcos {
                 Map.of("tipo", "resincronizar", "conversacionId", conversacionId, "motivo", "VERSION_FUERA_DEL_FEED"));
     }
 
+    /** ADR-075: solo identificadores. {@code version} viaja solo al operador (a la persona le delataria las notas). */
+    static String novedadDeSoporte(UUID ticketId, long secuencia, Long version) {
+        ObjectNode n = JSON.createObjectNode();
+        n.put("tipo", "novedad_soporte");
+        n.put("ticketId", ticketId.toString());
+        n.put("secuencia", secuencia);
+        if (version != null) {
+            n.put("version", version);
+        }
+        return n.toString();
+    }
+
     static String ping(long n) {
         return escribir(Map.of("tipo", "ping", "n", n));
     }

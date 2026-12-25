@@ -1,0 +1,71 @@
+import { expect, test, type Page } from '@playwright/test'
+import { iniciarSesionDePrueba, navegarSinRecargar } from '../apoyo/sesion-e2e'
+import { avisar, escribeLaPersona, estadoInicial, instalarDoble, T1 } from './doble-de-soporte'
+
+/** CU-161 · 3 viewports × 2 temas, movimiento reducido, **backend simulado**. Capturas en `.playwright/backoffice/visual/soporte/` (gitignored). */
+const VIEWPORTS = [
+  { nombre: 'movil', width: 360, height: 800 },
+  { nombre: 'tablet', width: 768, height: 1024 },
+  { nombre: 'escritorio', width: 1280, height: 800 },
+] as const
+const DIR = '../../.playwright/backoffice/visual/soporte'
+
+for (const v of VIEWPORTS) {
+  for (const tema of ['light', 'dark'] as const) {
+    test(`soporte visual — ${v.nombre} × ${tema}`, async ({ page }) => {
+      const errores: string[] = []
+      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errores.push(m.text()) })
+      const foto = async (nombre: string, p: Page = page) => {
+        const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(sobra, `${nombre}: la página no se desborda a lo ancho`).toBeLessThanOrEqual(0)
+        // Arriba de todo: la barra pegajosa quedaría estampada en el medio de la captura completa.
+        await p.evaluate(() => window.scrollTo(0, 0))
+        await p.screenshot({ path: `${DIR}/${nombre}.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      }
+      await page.setViewportSize({ width: v.width, height: v.height })
+      await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+      const e = estadoInicial()
+      await instalarDoble(page, e)
+      await iniciarSesionDePrueba(page, ['TICKET_ATENDER', 'PARTICIPANTES_LEER'], 'SOPORTE')
+
+      await navegarSinRecargar(page, '/soporte/tickets?vista=TODOS')
+      await expect(page.getByText('Pagué mi aporte y no aparece')).toBeVisible()
+      await expect.poll(() => e.primerMarco).not.toBe('')
+      avisar(e, { ...e.tickets[0]!, version: 5 })
+      await expect(page.getByText('Hay cambios en la bandeja.')).toBeVisible()
+      await foto('1-bandeja')
+      await navegarSinRecargar(page, '/soporte/tickets?vista=MIOS')
+      await expect(page.locator('ap-estado-vacio')).toBeVisible()
+      await foto('2-vacia')
+      e.fallar['GET /tickets'] = [500, 'AP-SISTEMA-01']
+      await navegarSinRecargar(page, '/soporte/tickets?vista=SIN_ASIGNAR')
+      await expect(page.getByText('No pudimos cargar los tickets.')).toBeVisible()
+      await foto('3-error')
+
+      e.primerMarco = ''
+      await navegarSinRecargar(page, `/soporte/tickets/${T1}`)
+      await expect(page.getByRole('button', { name: 'Tomar ticket' })).toBeVisible()
+      await foto('4-sin-tomar')
+      await page.getByRole('button', { name: 'Tomar ticket' }).click()
+      await page.getByLabel('Tu respuesta a la persona').fill('¡Hola! Ya encontré tu pago y lo estoy acreditando. En unos minutos lo vas a ver.')
+      await page.getByRole('button', { name: 'Enviar a la persona' }).click()
+      await expect(page.getByRole('log').getByText('Ya encontré tu pago')).toBeVisible()
+      escribeLaPersona(e, 'Gracias, espero entonces.')
+      await expect(page.getByText('Gracias, espero entonces.')).toBeVisible()
+      await page.getByLabel('Nueva nota interna').fill('El QR venció antes de que llegara el aviso del banco.')
+      await page.getByRole('button', { name: 'Guardar nota' }).click()
+      await expect(page.getByRole('region', { name: 'Notas internas' }).getByText('El QR venció')).toBeVisible()
+      await foto('5-atendiendo')
+      await page.getByRole('button', { name: 'Reasignar' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Reasignar' }).click()
+      await expect(page.getByRole('dialog').getByText('Elegí a quién se lo pasás.')).toBeVisible()
+      await foto('6-reasignar')
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Esperar a la persona' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Esperar a la persona' }).click()
+      await expect(page.getByRole('dialog').getByText('Contale a la persona qué necesitás de ella.')).toBeVisible()
+      await foto('7-esperar')
+      expect(errores).toEqual([])
+    })
+  }
+}

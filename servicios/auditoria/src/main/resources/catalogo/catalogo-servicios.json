@@ -100,9 +100,9 @@
       "contrato": {
         "ruta": "servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml",
         "titulo": "conversaciones",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
-        "rutas": 20
+        "rutas": 44
       },
       "fuentes": {
         "contrato": "openapi info",
