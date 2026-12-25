@@ -3,6 +3,9 @@ package bo.aportaya.plataforma.web.clientes;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Elige de donde sale la credencial de servicio de un servicio que le habla a otro sin una persona detras. Por orden:
@@ -51,19 +54,24 @@ public final class CredencialDeServicioConfigurada {
             String clave,
             String semilla,
             boolean obligatoria) {
-        boolean hayCuenta = !telefono.isBlank() || !clave.isBlank() || !semilla.isBlank();
+        List<String> faltan = Stream.of(
+                        telefono.isBlank() ? "TELEFONO" : null,
+                        clave.isBlank() ? "CLAVE" : null,
+                        semilla.isBlank() ? "TOTP_SEMILLA" : null)
+                .filter(Objects::nonNull)
+                .map(variable -> prefijoDeVariables + "_SERVICIO_" + variable)
+                .toList();
+        boolean hayCuenta = faltan.size() < 3;
         if (!hayCuenta && obligatoria) {
-            throw new IllegalStateException("El servicio " + servicio + " exige su cuenta de servicio: faltan "
-                    + prefijoDeVariables + "_SERVICIO_TELEFONO, " + prefijoDeVariables + "_SERVICIO_CLAVE y "
-                    + prefijoDeVariables + "_SERVICIO_TOTP_SEMILLA (aportaya.servicios.credencial-obligatoria=true).");
+            throw new IllegalStateException("El servicio " + servicio
+                    + " exige su cuenta de servicio y no arranca sin ella. Faltan: " + String.join(", ", faltan) + ".");
         }
         if (!hayCuenta) {
             return CredencialDeServicio.fija(tokenEmitido);
         }
-        if (telefono.isBlank() || clave.isBlank() || semilla.isBlank()) {
-            throw new IllegalStateException("La cuenta de servicio de " + servicio + " esta a medias: hacen falta "
-                    + prefijoDeVariables + "_SERVICIO_TELEFONO, " + prefijoDeVariables + "_SERVICIO_CLAVE y un segundo"
-                    + " factor " + prefijoDeVariables + "_SERVICIO_TOTP_SEMILLA.");
+        if (!faltan.isEmpty()) {
+            throw new IllegalStateException("La cuenta de servicio de " + servicio + " esta a medias. Faltan: "
+                    + String.join(", ", faltan) + ".");
         }
         var factor = CredencialPorLogin.totp(semilla.strip());
         return new CredencialPorLogin(identidad, timeout, servicio, telefono.strip(), clave, factor, Clock.systemUTC());

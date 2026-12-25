@@ -24,7 +24,12 @@ done
 # Las tablas tienen seguridad por fila forzada, tambien para su dueno. Sin ese permiso las semillas fallan DESPUES
 # de cambiar las tablas, y la base queda a medias: ni sirve el codigo viejo ni el nuevo puede asignar roles, y
 # ningun cliente nuevo quedaria activo. No hace falta superusuario: ALTER ROLE <usuario> BYPASSRLS.
-if [ "$(psql -tAc 'select rolsuper or rolbypassrls from pg_roles where rolname = current_user')" != "t" ]; then
+# No poder preguntar (clave equivocada, base inexistente) es otro problema y se dice distinto.
+if ! permiso=$(psql -tAc 'select rolsuper or rolbypassrls from pg_roles where rolname = current_user'); then
+  echo "esquema: FRENADO, no se cambio nada. No pude consultar ${PGDATABASE} como ${PGUSER}: el error esta arriba"
+  exit 5
+fi
+if [ "${permiso}" != "t" ]; then
   echo "esquema: FRENADO, no se cambio nada. A ${PGUSER} le falta BYPASSRLS"
   echo "esquema: quien administra PostgreSQL corre: ALTER ROLE ${PGUSER} BYPASSRLS"
   exit 4
@@ -148,4 +153,12 @@ fi
 tablas=$(psql -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")
 echo "esquema: ${tablas} tablas en ${PGDATABASE}"
 [ "${tablas}" -ge 300 ] || { echo "esquema: se esperaban 300+ tablas, hay ${tablas}"; exit 1; }
+# Los controles de roles incompatibles corren con los permisos del DUENO de la funcion, que puede no ser quien aplica
+# hoy. Si a ese dueno le falta BYPASSRLS, todo parece bien y ninguna asignacion de rol funciona.
+ciegos=$(psql -v ON_ERROR_STOP=1 -tAc "select string_agg(distinct r.rolname, ', ') from pg_proc p join pg_roles r on r.oid = p.proowner
+  where p.prosecdef and p.proname like 'fn\_seg\_%\_sin\_conflicto' and not (r.rolsuper or r.rolbypassrls)")
+if [ -n "${ciegos}" ]; then
+  echo "esquema: aplicado, pero NO SIRVE: ninguna asignacion de rol va a funcionar. Falta: ALTER ROLE ${ciegos} BYPASSRLS"
+  exit 6
+fi
 echo "esquema: listo"
