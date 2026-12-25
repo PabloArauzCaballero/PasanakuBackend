@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 12 / 24 — 50,0 %.**
+> **AVANCE: 14 / 27 — 51,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -20,6 +20,8 @@
 | H2.S2.M6 | El pago lleva su comprobante, que no se repite, y no va en efectivo (R-CTB-16) | mismo comando | PASS, misma evidencia |
 | H2.S2.M14 | Compras nuevas solo en bolivianos, en el servicio y en la base (R-CTB-12), y con dos decimales | mismo comando | PASS, misma evidencia |
 | H2.S2.M13 | El mes deja de recibir asientos antes de sellar sus totales, y se cierra después de su último día (R-CTB-17) | mismo comando | PASS **contra un doble del libro**, misma evidencia |
+| H2.S2.M15 | Lo que no dice quién lo cargó se bloquea hasta que otra persona responda por ello, con su pantalla | `:servicios:erp:integrationTest` y vitest | PASS: [autor-conocido.txt](./evidencia/autor-conocido.txt) |
+| H2.S2.M16 | La factura de un mes cerrado se aprueba citando su fecha original | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 
 ## A medias
 ninguna
@@ -27,13 +29,13 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (12 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (13 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, commit `072481d80`, sin PR todavía.
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `61b519063`, sin PR todavía.
 - Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
@@ -51,11 +53,16 @@ Las capturas mostraron tres defectos que se corrigieron: el vencimiento se veía
 La reproducción mostró que, con el rol real de la base, pagar una factura fallaba siempre. T1 ya lo había arreglado en #989: se integró su rama en vez de repetirlo.
 Se agregaron H2.S2.M9 a M14: salieron de las revisiones de R6 y R1.
 
+Se agregaron H2.S2.M15 a M17: salieron de la revisión de R6 y de la orquestadora. El cierre de mes pasó a un PR propio, #1029.
+Una función de la base que usa el pago no la veía el servicio desplegado. Se corrigió antes de publicar un PR, y las pruebas de `erp` corren ahora con la ruta de esquemas real.
+
 ## Riesgos residuales
+Si un cierre de mes no termina porque el libro no responde, los asientos que entraron mientras tanto quedan en el mes siguiente. No se pierden; Contabilidad tiene que saberlo.
 Las órdenes en borrador anteriores a este cambio no dicen quién las creó y no se pueden aprobar: hay que cargarlas de nuevo.
 
 Hasta conectar los asientos, el balance y el cierre del mes no incluyen compras, pagos, cobros de clientes ni depreciación.
 
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
+- Registrar una factura con fecha de un mes cerrado se sigue rechazando; aprobar una ya cargada, no. A confirmar con Contabilidad.
 - Las siete preguntas de la propuesta son del usuario; cuentas e impuestos, de Contabilidad.

@@ -1,0 +1,20 @@
+Rama claude/e14-erp-comercial-20261225-h3, commit 61b519063.
+
+$ ./gradlew :servicios:erp:spotlessCheck :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
+BUILD SUCCESSFUL
+test: 19 pruebas, 0 fallas · webTest: 56, 0 · integrationTest: 169, 0
+
+CU102ReconfirmarAutorTest
+  OK  Dada una factura cargada en un mes que después cerró · Cuando otra persona la aprueba · Entonces queda aprobada, cita su fecha original y no toca lo sellado
+  OK  Dada una factura de antes que no dice quién la cargó · Cuando se la quiere aprobar o pagar · Entonces el sistema devuelve SIN_AUTOR_CONOCIDO hasta que otra persona la reconfirme
+  OK  rechaza por R-CTB-14 y 15: la orden de antes se aprueba recien cuando otra persona la reconfirma
+  OK  rechaza aprobar una factura si su mes cerró y no hay otro abierto donde asentarla
+  OK  Dado un proveedor de antes que no dice quién lo dio de alta · Cuando otra persona lo reconfirma · Entonces sus facturas se aprueban y se pagan, pero no por ella
+  OK  rechaza por R-CTB-15: reconfirmar lo que ya tiene autor o no existe, y cambiar quien dio de alta
+  OK  concurrencia: dos personas reconfirman a la vez, queda una sola
+
+$ psql -f sql/50_verificacion/prueba_humo.sql   (base nueva)
+168 OK, 0 FALLA
+$ sql/aplicar.sql dos veces sobre una base de dev con un proveedor sin autor: rc 0 y 0; el proveedor sigue sin autor
+$ yarn ng test (contabilidad y nucleo): 510 passed
+$ yarn playwright test visual-compras-tres-personas visual-cierre-de-periodo: 26 passed

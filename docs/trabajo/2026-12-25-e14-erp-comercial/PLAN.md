@@ -54,6 +54,9 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M12 | Pedir una firma extra por encima del tope configurable | Sin tope cargado → siempre se pide | mismo comando → verde | TODO |
 | H2.S2.M13 | Cerrar el mes en tres pasos: dejar de recibir asientos, leer los totales y sellarlos | Asiento durante el cierre → rechazado, y lo sellado coincide con el libro | `--tests '*CU100*'` → verde | HECHO |
 | H2.S2.M14 | Aceptar compras solo en bolivianos y con dos decimales, hasta tener tipo de cambio | Orden o factura en USD, o con tres decimales → 422 | mismo comando → verde | HECHO |
+| H2.S2.M15 | Bloquear lo que no dice quién lo cargó hasta que otra persona lo reconfirme | Factura, orden o proveedor de antes → no se aprueba ni se paga; reconfirmado, sí, y no por quien reconfirmó | `--tests '*CU102ReconfirmarAutor*'` → verde | HECHO |
+| H2.S2.M16 | Aprobar una factura cuyo mes ya cerró, citando su fecha original | Lo sellado no cambia; sin mes abierto → 422 | mismo comando → verde | HECHO |
+| H2.S2.M17 | Retomar un pago o un cobro que se cortó a la mitad | El reintento no duplica y la pantalla dice «no sabemos si se registró» | prueba de corte → verde; espera #977 en `dev` | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | TODO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | TODO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
