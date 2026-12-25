@@ -32,4 +32,5 @@
 | H1.S1.M2 | La lista para Tesorería | Orden, antigüedad, páginas y 403 sin permiso | `*RetirosPendientes*` | HECHO |
 | H1.S1.M3 | Terminarlo en TEST | El ADMIN sí; otro rol u otro negocio, no; en producción no existe | `*CU149Despacho*` | HECHO |
 | H1.S1.M4 | Liberar lo acumulado | Con una firma, o dos de la misma persona, no sale; un lote es todo o nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | HECHO |
-| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |
+| H1.S1.M6 | Quien lo pidió no firma, y sin liberar no sale por ningún camino (P2 y P3 de R1) | Ni propone ni autoriza, tampoco en la base; despachado por fuera de la lista, no sale | `*CU149Despacho*` | TODO |
+| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |

@@ -49,13 +49,14 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
     }
 
     private void despachar(boolean negociosHabilitados, String desde) {
+        var bandera = new BanderaDeRetirosDeSocio(negociosHabilitados, desde);
         new DespacharRetiros(
                         new Datos(dsl),
                         transaccion.getTransactionManager(),
                         new ColaDeRetirosRepositorio(),
-                        DespachoDeSocios.despacho(retiroCU, banco, frenos()),
+                        DespachoDeSocios.despacho(retiroCU, banco, frenos(), bandera),
                         banco,
-                        new BanderaDeRetirosDeSocio(negociosHabilitados, desde))
+                        bandera)
                 .correr(sistema);
     }
 
@@ -200,6 +201,36 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
         enPublicidad.set(Optional.of(new Freno(true, 1)));
         despachar(true, manana);
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
+    }
+
+    @Test
+    @DisplayName("rechaza · quien pidio el retiro no pone ninguna de las dos firmas, tampoco en la base")
+    void quienLoPidio() {
+        String manana = OffsetDateTime.now().plusDays(1).toString();
+        var liberar = liberar(manana);
+        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.proponer(List.of(orden), admin)));
+        transaccion.execute(t -> liberar.proponer(List.of(orden), tesorera()));
+        rechazado("AP-CU11-24", () -> transaccion.execute(t -> liberar.autorizar(List.of(orden), admin)));
+
+        for (String firma : List.of("liberacion_propuesta", "liberada")) {
+            assertThatThrownBy(() -> dslFixtura.execute(
+                            "UPDATE nucleo_financiero.orden_retiro SET %s_por = solicitada_por, %s_en = now() WHERE id = ?"
+                                    .formatted(firma, firma),
+                            orden))
+                    .as(firma)
+                    .hasMessageContaining("ck_orden_retiro_liberacion");
+        }
+    }
+
+    @Test
+    @DisplayName("rechaza · sin liberar no sale aunque se lo mande por fuera de la lista del despacho")
+    void otroCamino() {
+        var directo = DespachoDeSocios.despacho(
+                retiroCU, banco, frenos(), new BanderaDeRetirosDeSocio(true, ""));
+
+        rechazado("AP-CU11-23", () -> directo.despachar(orden, sistema));
+        assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
+        assertThat(banco.consultar(orden)).isEmpty();
     }
 
     @Test

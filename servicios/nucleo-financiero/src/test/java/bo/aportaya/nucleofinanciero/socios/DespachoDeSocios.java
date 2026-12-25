@@ -3,9 +3,12 @@ package bo.aportaya.nucleofinanciero.socios;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11InstruirRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
+import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import org.springframework.aop.framework.ProxyFactory;
@@ -18,11 +21,19 @@ final class DespachoDeSocios {
 
     private DespachoDeSocios() {}
 
-    /** El despacho con sus transacciones, como lo arma Spring. */
     static RetirosConProveedor despacho(CU11RetirarSaldo retiros, ProveedorDeRetiros banco, FrenoDelNegocio frenos) {
+        return despacho(retiros, banco, frenos, new BanderaDeRetirosDeSocio(true, "2026-01-01T00:00:00-04:00"));
+    }
+
+    /** El despacho con sus transacciones, como lo arma Spring. */
+    static RetirosConProveedor despacho(
+            CU11RetirarSaldo retiros,
+            ProveedorDeRetiros banco,
+            FrenoDelNegocio frenos,
+            BanderaDeRetirosDeSocio bandera) {
         return new RetirosConProveedor(
                 transaccional(new CU11InstruirRetiro(
-                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, Reloj.delSistema())),
+                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, new LiberarRetiros(new Datos(BaseDeSocios.dsl), new RetirosPendientesRepositorio(), bandera), Reloj.delSistema())),
                 transaccional(retiros),
                 banco,
                 null,
