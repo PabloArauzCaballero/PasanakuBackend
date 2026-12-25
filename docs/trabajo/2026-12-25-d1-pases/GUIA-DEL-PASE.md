@@ -81,6 +81,15 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `e74ddb1b6`, y `true` / `false` | #1001 desplegado | Seguir |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
+**Que #1001 esté desplegado de verdad.** Solo lee:
+
+```bash
+[ "$(sql -tAc "SELECT count(*) FROM identidad.rol WHERE codigo = 'SERVICIO_APORTES'")" = 1 ] && echo SEGUIR || echo "PARAR: falta desplegar #1001"
+```
+
+Si dice `PARAR`: que #1001 esté fusionado en `test` no alcanza. Desplegarlo con su guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`), comprobar que TEST anda y volver a empezar esta desde arriba.
+No crear el rol a mano: lo carga ese despliegue.
+
 **Piezas del segundo factor.** Cambiar `NUMERO` por el del PR del pase. No cambia nada:
 
 ```bash
@@ -931,6 +940,46 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 1. En Coolify, `ENTREGAS_COMPLETAR_TURNOS_HABILITADO=true`, y redesplegar `entregas`.
 2. Esperar a que el registro de `entregas` diga `completados en esta vuelta: 0`.
 3. Volver la variable a `false`, y redesplegar.
+
+## Paso 8-D · Encender la entrega automática del turno (otro día, solo TEST)
+
+**No es parte del corte.** Mientras esté apagada nadie cobra su turno; en producción sigue apagada. Hacen falta las tres cosas; si falta una, no encender:
+
+1. El visto bueno del usuario. La orquestadora está de acuerdo; el del usuario **está pedido y falta su respuesta**.
+2. #978 y #1048 en lo que corre. Tiene que salir `2`:
+
+```bash
+git -C repo fetch -q origin test; git -C repo log --format=%s origin/test | grep -oE '^Merge pull request #(978|1048) ' | sort -u | wc -l
+```
+
+3. El cuadre en verde: asientos descuadrados en `0` (paso 3), y ninguna fila en la comparación de grupos contra el libro (paso 6).
+
+**Contar lo acumulado antes de encender.** Se pagaría todo junto, sin otra pregunta. Cantidades, sin nombres:
+
+```bash
+sql -X <<'Q' | tee respaldos/entregas-acumuladas.txt
+WITH pend AS (SELECT * FROM entregas.entrega_fondo WHERE estado NOT IN ('ENTREGADA', 'CONFIRMADA', 'ANULADA', 'REVERSADA'))
+SELECT 'entregas vencidas sin pagar' AS que, count(*), count(DISTINCT grupo_id) AS grupos, min(fecha_programada) AS desde FROM pend WHERE fecha_programada <= (now() AT TIME ZONE 'America/La_Paz')::date
+UNION ALL SELECT 'pagos automaticos en espera', count(*), count(DISTINCT datos ->> 'grupoId'), min(creado_en)::date FROM entregas.estado_saga WHERE tipo_saga = 'entrega-automatica' AND estado IN ('INICIADA', 'EN_CURSO')
+UNION ALL SELECT 'avisos de periodo recaudado sin entrega pagada', count(DISTINCT e.payload ->> 'periodoId'), count(DISTINCT e.payload ->> 'grupoId'), min(e.ocurrido_en)::date FROM aportes.evento_dominio e
+ WHERE e.tipo = 'aportes.periodo_recaudado' AND NOT EXISTS (SELECT 1 FROM entregas.entrega_fondo f WHERE f.periodo_id::text = e.payload ->> 'periodoId' AND f.estado IN ('ENTREGADA', 'CONFIRMADA'));
+Q
+```
+
+Si las tres dan `0`, seguir. Si no, **parar**: pasarle las cantidades a la orquestadora y a Tesorería, y encender solo cuando digan que esas entregas se pueden pagar juntas. Un turno viejo cuyo aviso ya no esté en Kafka
+no se paga solo: hay que tratarlo aparte.
+
+**Encender.** El proveedor simulado de esta base:
+
+```bash
+sql -tAc "SELECT id FROM aportes.proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'"
+```
+
+En Coolify: `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true`, `ENTREGAS_ACH_SIMULADO_HABILITADO=true`, `ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true`, `ENTREGAS_METODO_DESEMBOLSO=ACH_INTERBANCARIA`,
+`ENTREGAS_PROVEEDOR_DESEMBOLSO_ID` con ese identificador, y `ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO` 🔒 generado con `openssl rand -hex 32`. Redesplegar `entregas`. A los diez minutos, repetir la cuenta
+de arriba y la de entregas sin asiento del paso 7: la primera tiene que bajar y la segunda no puede subir.
+
+**Para apagarla:** `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=false` y redesplegar. Lo que ya se pagó no se deshace.
 
 ## Antes de publicar la landing (producción)
 

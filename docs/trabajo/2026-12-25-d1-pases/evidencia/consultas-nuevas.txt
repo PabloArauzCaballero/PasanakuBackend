@@ -52,3 +52,7 @@ PARAR: vale 2.000000, tenia que ser 1
 * superusuarios: con los 12 casos de operadores (G no confirmo su correo, H si)
 1 | G-SUPERDUDA
 superusuarios en la base | G-SUPERDUDA ACTIVO; H-SUPERBIEN ACTIVO
+* entregas acumuladas: 2 vencidas, 1 pagada, 1 futura, 1 anulada; 1 saga en espera y 1 completa; avisos de un periodo impago (repetido) y de uno pagado
+entregas vencidas sin pagar|2|2|2026-12-15
+pagos automaticos en espera|1|1|2026-12-25
+avisos de periodo recaudado sin entrega pagada|1|1|2026-12-25

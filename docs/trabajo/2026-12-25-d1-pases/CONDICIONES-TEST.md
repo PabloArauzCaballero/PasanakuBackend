@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:26 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:27 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 45: 28 en revisión, 10 en trabajo y 7 esperando al usuario |
+| 3. Todavía sin aprobar | 46: 28 en revisión, 11 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
-| **Total** | **87** |
+| **Total** | **88** |
 
 En el grupo 2, a varias les cambió la punta después de la aprobación (por unir `dev`): la revisora tiene que confirmarla.
 
@@ -107,6 +107,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta
 - **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
+- **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque
 
 ## 4. Se cierran en el servidor o en la pasada final
 
