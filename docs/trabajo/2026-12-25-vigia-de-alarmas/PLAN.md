@@ -12,24 +12,24 @@
 ## H1 — Las alarmas no pueden callarse sin que nadie se entere
 **CA:** Dado el evaluador apagado, cuando pasan 10 minutos, entonces Sistemas recibe un aviso; cuando vuelve, recibe otro.
 **DoD:** pruebas contra la base real, evaluador y recorrido con los procesos levantados.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Vigía y prueba
 **CA:** quien vigila es otro proceso; el aviso no se duplica con dos réplicas.
 **DoD:** los comandos de la tabla.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
-SIMULACION-65: la operación de correo de E13 no existe todavía. Contrato: un pedido con las alarmas y su situación. El doble de `test_avisos.py` cubre correcto (200/202), límite (muchas juntas, sin superusuarios) e inválido (503 y sin respuesta).
+SIMULACION-65: la operación de correo de E13 se probó primero con un doble y después contra su código (`ec33ec3e7`). El doble de `test_avisos.py` cubre correcto (200/202), límite (muchas juntas, sin superusuarios) e inválido (503 y sin respuesta).
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La señal queda guardada | solo la cuenta de las alarmas la deja; nunca retrocede | `:servicios:notificaciones:integrationTest --tests '*Vigia*'` → verde | TODO |
-| H1.S1.M2 | El vigía avisa a los 10 minutos y cuando vuelve | 9:59 calla, 10:00 avisa una vez por rol; dos réplicas no duplican | mismo comando → verde | TODO |
-| H1.S1.M3 | Queda quién vio cada aviso | el primero que lo marca queda, y nadie lo pisa | `integrationTest --tests '*AvisoInterno*'` → verde | TODO |
-| H1.S1.M4 | El evaluador deja la señal solo tras una vuelta completa | con una regla sin evaluar no la deja | `python3 -B test_avisos.py` → OK | TODO |
-| H1.S1.M5 | Alarma de prueba a pedido (ALR-43) | suena enseguida y se apaga sola | mismo comando → OK | TODO |
-| H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo | ocho críticas, un pedido | mismo comando → OK | TODO |
-| H1.S1.M7 | Recorrido con procesos reales | evaluador apagado → aviso → vuelve → prueba vista por una persona | recorrido → salida pegada | TODO |
+| H1.S1.M1 | La señal queda guardada | solo la cuenta de las alarmas la deja; nunca retrocede | `:servicios:notificaciones:integrationTest --tests '*Vigia*'` → verde | HECHO |
+| H1.S1.M2 | El vigía avisa a los 10 minutos y cuando vuelve | 9:59 calla, 10:00 avisa una vez por rol; dos réplicas no duplican | mismo comando → verde | HECHO |
+| H1.S1.M3 | Queda quién vio cada aviso | el primero que lo marca queda, y nadie lo pisa | `integrationTest --tests '*AvisoInterno*'` → verde | HECHO |
+| H1.S1.M4 | El evaluador deja la señal solo tras una vuelta completa | con una regla sin evaluar no la deja | `python3 -B test_avisos.py` → OK | HECHO |
+| H1.S1.M5 | Alarma de prueba a pedido (ALR-43) | suena enseguida y se apaga sola | mismo comando → OK | HECHO |
+| H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo | ocho críticas, un pedido | mismo comando → OK | HECHO |
+| H1.S1.M7 | Recorrido con procesos reales | evaluador apagado → aviso → vuelve → prueba vista por una persona | recorrido → salida pegada | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
