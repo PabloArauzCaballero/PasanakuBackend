@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 40 / 48 — 83,3 %.**
+> **AVANCE: 41 / 51 — 80,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -42,6 +42,7 @@
 | H2.S2.M28 | El mismo trabajo cuenta por hecho lo que sigue sin informar o sin asiento, y vuelve a mandar a los 6 días lo que no tuvo respuesta | `CU104PuestaAlDiaTest` | PASS. No cubierto: contra el consumidor real de núcleo; un pago viejo que sólo quedó sumado en la factura, sin fila propia, no se cuenta; una anulación sin contra-asiento tampoco |
 | H2.S2.M29 | La factura guarda la cuenta de gasto elegida y el hecho la lleva; una cuenta que no existe se rechaza al cargar. La pantalla todavía no la deja elegir (H2.S3.M11) | `CU103HechoContableTest`, rama -h8 9dc20ae43 | PASS: suites de erp y barrido del repositorio en verde; esquema aplicado dos veces sobre base nueva; humo sin fallas |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
+| H2.S3.M14 | Con un cobro registrado, la fila dice que no se anula desde ahí y que se avise a Contabilidad | `pantalla-de-cobros.spec.ts` y `visual-gasto-y-cobro.e2e.ts`, rama -h8 17498b358 | PASS: 286 pruebas de contabilidad, 6 visuales |
 
 ## A medias
 ninguna

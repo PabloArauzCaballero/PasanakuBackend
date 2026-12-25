@@ -70,6 +70,8 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M28 | Control diario del ERP contra el libro: cuántos documentos siguen sin asiento | Falta un asiento → lo cuenta; no falta → calla | `CU104PuestaAlDiaTest` → verde | HECHO |
 | H2.S2.M29 | La cuenta de gasto queda en la factura y viaja al libro | El hecho la lleva | `CU103HechoContableTest` → verde | HECHO |
 | H2.S2.M30 | Dar de alta un proveedor que ya existe no revela su razón social sin dejar rastro (P2 de R6) | El intento queda en la bitácora | prueba dirigida → verde | TODO |
+| H2.S2.M31 | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso; E8 dice mes, anunciante e importe (PRODUCCIÓN) | Baja el saldo, una vez, entre dos personas | prueba dirigida → verde | TODO |
+| H2.S2.M32 | Anular un cobro, pedido por una persona y confirmado por otra, con su contra-asiento (PRODUCCIÓN) | El saldo vuelve; repetirlo no hace nada | prueba dirigida → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
@@ -92,6 +94,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M11 | Elegir centro y cuenta de gasto al cargar una orden o una factura | La factura cargada en pantalla suma a su presupuesto | prueba de la pantalla → verde; falta una lista de centros y cuentas para elegir | TODO |
 | H2.S3.M12 | Adjuntar el archivo de la factura, y no perder el borrador al cerrar | Se ve el adjunto en la ficha; al volver, lo escrito sigue | prueba de la pantalla → verde | TODO |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cobros mientras no haya asiento | Sin enlace lo dice; con enlace no | pruebas de `contabilidad/` y `visual-gasto-y-cobro.e2e.ts` → verde | HECHO |
+| H2.S3.M14 | La cuenta con un cobro dice a quién acudir si está mal | Con cobros lo dice; sin cobros no | `pantalla-de-cobros.spec.ts` → verde | HECHO |
 
 ### H2.S4 — Cierre
 **CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO
