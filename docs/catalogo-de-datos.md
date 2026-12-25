@@ -3413,6 +3413,29 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `ip_confirmacion` | INET | Atributo que representa ip confirmacion en el modelo de `confirmacion_recepcion`. | INET, opcional. | NINGUNA |
 | `comentario` | VARCHAR(300) | Atributo que representa comentario en el modelo de `confirmacion_recepcion`. | VARCHAR(300), opcional. | NINGUNA |
 
+### `corrida_de_atrasados`
+
+**Qué es.** Reenvios al mayor de hechos viejos que Kafka ya no guardaba.
+
+**Para qué sirve.** Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó.
+
+**Sistema.** Infraestructura del servicio `entregas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `persona` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `tipos` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `desde` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `hasta` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `cantidad` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `publicados` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `ultimo_ocurrido_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultimo_evento` | UUID | — | UUID, opcional. | NINGUNA |
+| `iniciada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `cuenta_bancaria_beneficiario`
 
 **Qué es.** La cuenta bancaria o billetera donde el usuario quiere recibir su plata, verificada.
@@ -4682,6 +4705,29 @@ El registro reputacional se mantiene. Si el deudor aparece años después querie
 | `limite` | TIMESTAMPTZ | Atributo que representa limite en el modelo de `constancia_aviso_expediente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `evento_id` | UUID | Identificador de referencia para el concepto de evento en `constancia_aviso_expediente`. | UUID, obligatoria. | NINGUNA |
 | `registrada_en` | TIMESTAMPTZ | Marca temporal o fecha de registrada en `constancia_aviso_expediente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `corrida_de_atrasados`
+
+**Qué es.** Reenvios al mayor de hechos viejos que Kafka ya no guardaba.
+
+**Para qué sirve.** Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó.
+
+**Sistema.** Infraestructura del servicio `garantia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `persona` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `tipos` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `desde` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `hasta` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `cantidad` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `publicados` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `ultimo_ocurrido_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultimo_evento` | UUID | — | UUID, opcional. | NINGUNA |
+| `iniciada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `descargo_participante`
 
@@ -11251,6 +11297,29 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `precio_incluye_impuesto` | BOOLEAN | Atributo que representa precio incluye impuesto en el modelo de `concepto_tarifa`. | BOOLEAN, obligatoria. | NINGUNA |
 | `orden_aplicacion` | SMALLINT | Atributo que representa orden aplicacion en el modelo de `concepto_tarifa`. | SMALLINT, obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria, índice b-tree. | NINGUNA |
+
+### `corrida_de_atrasados`
+
+**Qué es.** Reenvios al mayor de hechos viejos que Kafka ya no guardaba.
+
+**Para qué sirve.** Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó.
+
+**Sistema.** Infraestructura del servicio `tarifas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `persona` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `tipos` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `desde` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `hasta` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `cantidad` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `publicados` | INTEGER | — | INTEGER, obligatoria. | NINGUNA |
+| `ultimo_ocurrido_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultimo_evento` | UUID | — | UUID, opcional. | NINGUNA |
+| `iniciada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `costo_proveedor_operacion`
 

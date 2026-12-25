@@ -359,6 +359,12 @@ INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta
                                                  "registrada_en", "expira_en"]}
 
 
+# Los servicios cuyos hechos asienta nucleo-financiero: pueden volver a mandarlos cuando Kafka ya no los guarda
+# (`ReenvioDeAtrasados`). Quien lo hizo y por que no se reescribe: solo avanza hasta donde llego.
+ESQUEMAS_CON_ATRASADOS = {"entregas", "garantia", "tarifas"}
+INFRA_ATRASADOS = {"corrida_de_atrasados": ["publicados", "ultimo_ocurrido_en", "ultimo_evento", "terminada_en"]}
+
+
 def tablas_infra_de(esquema):
     """Tablas de infraestructura de mensajeria que recibe un esquema de servicio."""
     infra = dict(INFRA_MENSAJERIA)
@@ -366,6 +372,8 @@ def tablas_infra_de(esquema):
         infra.update(INFRA_ORQUESTADOR)
     if esquema in ESQUEMAS_CON_IDEMPOTENCIA:
         infra.update(INFRA_IDEMPOTENCIA)
+    if esquema in ESQUEMAS_CON_ATRASADOS:
+        infra.update(INFRA_ATRASADOS)
     return infra
 
 

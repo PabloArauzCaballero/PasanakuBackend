@@ -41,7 +41,7 @@ public class ReprocesoPorArranque implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments argumentos) throws Exception {
-        if (!topico.matches("aportaya\\.[a-z_]+\\.[a-z_]+")) {
+        if (!topico.matches("aportaya\\.[a-z_]+\\.[a-z_]+(\\.atrasados)?")) {
             throw new IllegalArgumentException("aportaya.kafka.reproceso.topico no es un topico de negocio de la casa");
         }
         BITACORA.warn("reproceso de cola muerta pedido por operaciones: {} (tope {})", topico, tope);

@@ -41,6 +41,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 DECLARACION = R / "docs" / "auditoria-produccion" / "eventos-sin-oyente.json"
 PREFIJO = "aportaya."
+ATRASADOS = ".atrasados"  # `ReenvioDeAtrasados.SUFIJO`: el mismo hecho, a un tema que solo lee quien lo asienta
 # Decision de la orquestadora (2026-12-25): los hechos de Cumplimiento no se le avisan a la persona por ningun canal. Estan
 # prohibidos todos, tambien los que se agreguen despues, salvo los que se aprobaron uno por uno.
 SIN_AVISO = "cumplimiento."
@@ -49,10 +50,21 @@ SE_AVISAN = {"cumplimiento.reclamo_respondido", "cumplimiento.reclamo_prorrogado
 LISTAS = ("informativos", "falta_oyente", "sin_revisar", "oyentes_sin_emisor")
 
 
+def reenviables(raiz: pathlib.Path = R) -> set[str]:
+    """Lo que un servicio puede volver a mandar cuando Kafka ya no lo guarda (`ReenvioDeAtrasados`): lo dice su configuracion."""
+    tipos: set[str] = set()
+    for yml in raiz.glob("servicios/*/src/main/resources/application.yml"):
+        m = re.search(r"^    atrasados:\n(?:\s*#.*\n)*\s+permitidos: >-\n((?:        \S.*\n)+)", yml.read_text(encoding="utf-8"), re.M)
+        if m:
+            tipos |= {t.strip() for t in m.group(1).split(",") if t.strip()}
+    return tipos
+
+
 def medir() -> tuple[set[str], set[str], set[str]]:
     """(emitidos, escuchados, escuchados por notificaciones), sin el prefijo del topico."""
     emitidos = {tipo for sitio in listar_topicos.registrar_esquemas.sitios()[0] for tipo, _ in sitio["tipos"]}
     emitidos |= {t for t in listar_topicos.tipos_de_evento() if t.endswith(".indicador_calculado")}
+    emitidos |= {t + ATRASADOS for t in reenviables() if t in emitidos}
     escuchados: set[str] = set()
     por_notificaciones: set[str] = set()
     for o in listar_topicos.oyentes():
@@ -159,6 +171,8 @@ def main() -> int:
         DECLARACION.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         sobran = []
     mal = comparar(emitidos, escuchados, d) + prohibidos(por_notificaciones)
+    if not emitidos or not escuchados:
+        mal.append(f"se encontraron {len(emitidos)} emisores y {len(escuchados)} oyentes: el recorrido no encontro el codigo")
     if a.lista:
         for lista in ("falta_oyente", "oyentes_sin_emisor"):
             for e, v in d[lista].items():

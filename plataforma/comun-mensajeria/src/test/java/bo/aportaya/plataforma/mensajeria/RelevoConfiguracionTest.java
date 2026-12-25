@@ -75,6 +75,21 @@ class RelevoConfiguracionTest {
     }
 
     @Test
+    @DisplayName("el reenvio de atrasados existe solo cuando se lo pide, y sin decir que fechas no arranca")
+    void reenvioSoloSiSePide() {
+        contexto.run(ctx -> assertThat(ctx).doesNotHaveBean(ReenvioPorArranque.class));
+        var pedido = contexto.withPropertyValues(
+                "aportaya.outbox.habilitado=false",
+                "aportaya.outbox.atrasados.permitidos=aportes.uno, aportes.dos",
+                "aportaya.outbox.atrasados.accion=CONTAR",
+                "aportaya.outbox.atrasados.tipos=aportes.uno,aportes.dos",
+                "aportaya.outbox.atrasados.desde=2026-12-01T00:00:00-04:00");
+        pedido.withPropertyValues("aportaya.outbox.atrasados.hasta=2026-12-10T00:00:00-04:00")
+                .run(ctx -> assertThat(ctx).hasSingleBean(ReenvioPorArranque.class));
+        pedido.run(ctx -> assertThat(ctx).hasFailed());
+    }
+
+    @Test
     @DisplayName("hay un LockProvider sobre <esquema>.shedlock")
     void hayLockProvider() {
         contexto.run(ctx -> assertThat(ctx).hasSingleBean(LockProvider.class));

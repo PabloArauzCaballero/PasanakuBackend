@@ -28,6 +28,11 @@ aportaya:
   esquema: tarifas
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+    atrasados:
+      # Lo que se puede volver a mandar al mayor cuando Kafka ya no lo guarda (docs/operacion/asentar-atrasados.md).
+      permitidos: >-
+        tarifas.comision_devengada,
+        tarifas.comision_devuelta
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles

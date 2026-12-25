@@ -434,6 +434,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_entregas_respidem_identidad
 CREATE INDEX IF NOT EXISTS ix_entregas_respidem_expira ON entregas.respuesta_idempotente (expira_en);
 COMMENT ON TABLE entregas.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
 
+-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.
+CREATE TABLE IF NOT EXISTS entregas.corrida_de_atrasados (
+  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),
+  persona            VARCHAR(100)  NOT NULL,
+  motivo             VARCHAR(500)  NOT NULL,
+  tipos              VARCHAR(500)  NOT NULL,
+  desde              TIMESTAMPTZ   NOT NULL,
+  hasta              TIMESTAMPTZ   NOT NULL,
+  cantidad           INTEGER       NOT NULL,
+  publicados         INTEGER       NOT NULL DEFAULT 0,
+  ultimo_ocurrido_en TIMESTAMPTZ,
+  ultimo_evento      UUID,
+  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  terminada_en       TIMESTAMPTZ,
+  CONSTRAINT pk_entregas_corratr PRIMARY KEY (id),
+  CONSTRAINT ck_entregas_corratr_persona CHECK (btrim(persona) <> ''),
+  CONSTRAINT ck_entregas_corratr_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_entregas_corratr_rango CHECK (desde < hasta),
+  CONSTRAINT ck_entregas_corratr_cantidad CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),
+  CONSTRAINT ck_entregas_corratr_corte CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))
+);
+COMMENT ON TABLE entregas.corrida_de_atrasados IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';
+
 -- ── erp ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -636,6 +659,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_garantia_respidem_identidad
   ON garantia.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
 CREATE INDEX IF NOT EXISTS ix_garantia_respidem_expira ON garantia.respuesta_idempotente (expira_en);
 COMMENT ON TABLE garantia.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
+-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.
+CREATE TABLE IF NOT EXISTS garantia.corrida_de_atrasados (
+  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),
+  persona            VARCHAR(100)  NOT NULL,
+  motivo             VARCHAR(500)  NOT NULL,
+  tipos              VARCHAR(500)  NOT NULL,
+  desde              TIMESTAMPTZ   NOT NULL,
+  hasta              TIMESTAMPTZ   NOT NULL,
+  cantidad           INTEGER       NOT NULL,
+  publicados         INTEGER       NOT NULL DEFAULT 0,
+  ultimo_ocurrido_en TIMESTAMPTZ,
+  ultimo_evento      UUID,
+  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  terminada_en       TIMESTAMPTZ,
+  CONSTRAINT pk_garantia_corratr PRIMARY KEY (id),
+  CONSTRAINT ck_garantia_corratr_persona CHECK (btrim(persona) <> ''),
+  CONSTRAINT ck_garantia_corratr_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_garantia_corratr_rango CHECK (desde < hasta),
+  CONSTRAINT ck_garantia_corratr_cantidad CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),
+  CONSTRAINT ck_garantia_corratr_corte CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))
+);
+COMMENT ON TABLE garantia.corrida_de_atrasados IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';
 
 -- ── grupos ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
@@ -1351,6 +1397,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifas_respidem_identidad
   ON tarifas.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
 CREATE INDEX IF NOT EXISTS ix_tarifas_respidem_expira ON tarifas.respuesta_idempotente (expira_en);
 COMMENT ON TABLE tarifas.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
+-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.
+CREATE TABLE IF NOT EXISTS tarifas.corrida_de_atrasados (
+  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),
+  persona            VARCHAR(100)  NOT NULL,
+  motivo             VARCHAR(500)  NOT NULL,
+  tipos              VARCHAR(500)  NOT NULL,
+  desde              TIMESTAMPTZ   NOT NULL,
+  hasta              TIMESTAMPTZ   NOT NULL,
+  cantidad           INTEGER       NOT NULL,
+  publicados         INTEGER       NOT NULL DEFAULT 0,
+  ultimo_ocurrido_en TIMESTAMPTZ,
+  ultimo_evento      UUID,
+  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  terminada_en       TIMESTAMPTZ,
+  CONSTRAINT pk_tarifas_corratr PRIMARY KEY (id),
+  CONSTRAINT ck_tarifas_corratr_persona CHECK (btrim(persona) <> ''),
+  CONSTRAINT ck_tarifas_corratr_motivo CHECK (length(btrim(motivo)) >= 10),
+  CONSTRAINT ck_tarifas_corratr_rango CHECK (desde < hasta),
+  CONSTRAINT ck_tarifas_corratr_cantidad CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),
+  CONSTRAINT ck_tarifas_corratr_corte CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))
+);
+COMMENT ON TABLE tarifas.corrida_de_atrasados IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';
 
 -- ── transparencia ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso

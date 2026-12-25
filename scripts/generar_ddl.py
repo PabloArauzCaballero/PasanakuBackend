@@ -43,6 +43,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
+                    ESQUEMAS_CON_ATRASADOS, INFRA_ATRASADOS,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
@@ -1277,6 +1278,9 @@ def escribir_permisos_finales():
         L += [f"REVOKE UPDATE ON {e}.evento_dominio FROM {r};",
               f"GRANT UPDATE ({cols_estado}) ON {e}.evento_dominio TO {r};",
               f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};"]
+        if e in ESQUEMAS_CON_ATRASADOS:
+            L += [f"REVOKE UPDATE ON {e}.corrida_de_atrasados FROM {r};",
+                  f"GRANT UPDATE ({', '.join(INFRA_ATRASADOS['corrida_de_atrasados'])}) ON {e}.corrida_de_atrasados TO {r};"]
     L.append("")
     L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
           "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
@@ -1430,6 +1434,32 @@ def _ddl_infra(esquema, tabla):
             f"  CONSTRAINT {ident('pk', esquema, 'evtcons')} PRIMARY KEY (id_evento, consumidor)",
             ");",
             f"COMMENT ON TABLE {q} IS 'Marca de evento ya consumido, por consumidor (ADR-027).';",
+            "",
+        ]
+    if tabla == "corrida_de_atrasados":
+        return [
+            f"-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),",
+            "  persona            VARCHAR(100)  NOT NULL,",
+            "  motivo             VARCHAR(500)  NOT NULL,",
+            "  tipos              VARCHAR(500)  NOT NULL,",
+            "  desde              TIMESTAMPTZ   NOT NULL,",
+            "  hasta              TIMESTAMPTZ   NOT NULL,",
+            "  cantidad           INTEGER       NOT NULL,",
+            "  publicados         INTEGER       NOT NULL DEFAULT 0,",
+            "  ultimo_ocurrido_en TIMESTAMPTZ,",
+            "  ultimo_evento      UUID,",
+            "  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),",
+            "  terminada_en       TIMESTAMPTZ,",
+            f"  CONSTRAINT {ident('pk', esquema, 'corratr')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'persona')} CHECK (btrim(persona) <> ''),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'motivo')} CHECK (length(btrim(motivo)) >= 10),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'rango')} CHECK (desde < hasta),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'cantidad')} CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'corte')} CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))",
+            ");",
+            f"COMMENT ON TABLE {q} IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';",
             "",
         ]
     if tabla == "respuesta_idempotente":

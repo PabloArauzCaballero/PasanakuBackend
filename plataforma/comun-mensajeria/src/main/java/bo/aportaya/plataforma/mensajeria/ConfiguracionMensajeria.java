@@ -125,6 +125,31 @@ public class ConfiguracionMensajeria {
         return new ReprocesoPorArranque(reproceso, topico, tope, salir, contexto);
     }
 
+    /** Reenviar hechos viejos que Kafka ya no guarda, como proceso de una vez ({@link ReenvioPorArranque}). */
+    @Bean
+    @ConditionalOnBean(KafkaTemplate.class)
+    @ConditionalOnProperty(name = "aportaya.outbox.atrasados.accion")
+    public ReenvioPorArranque reenvioPorArranque(
+            @Value("${aportaya.esquema}") String esquema,
+            DSLContext dsl,
+            KafkaTemplate<String, String> kafka,
+            @Value("${aportaya.outbox.atrasados.permitidos:}") java.util.Set<String> permitidos,
+            @Value("${aportaya.outbox.atrasados.accion}") ReenvioPorArranque.Accion accion,
+            @Value("${aportaya.outbox.atrasados.tipos}") java.util.Set<String> tipos,
+            @Value("${aportaya.outbox.atrasados.desde}") String desde,
+            @Value("${aportaya.outbox.atrasados.hasta}") String hasta,
+            @Value("${aportaya.outbox.atrasados.cantidad:-1}") int cantidad,
+            @Value("${aportaya.outbox.atrasados.persona:}") String persona,
+            @Value("${aportaya.outbox.atrasados.motivo:}") String motivo,
+            @Value("${aportaya.outbox.atrasados.espera-por-envio:PT30S}") Duration esperaPorEnvio,
+            @Value("${aportaya.outbox.atrasados.salir:true}") boolean salir,
+            org.springframework.context.ConfigurableApplicationContext contexto) {
+        var pedido = new ReenvioDeAtrasados.Pedido(
+                tipos, java.time.OffsetDateTime.parse(desde), java.time.OffsetDateTime.parse(hasta));
+        var reenvio = new ReenvioDeAtrasados(esquema, dsl, kafka, permitidos, esperaPorEnvio);
+        return new ReenvioPorArranque(reenvio, accion, pedido, cantidad, persona, motivo, salir, contexto);
+    }
+
     /**
      * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
      * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene el oyente entero, todos sus topicos (R12-20). Si falta, ERROR + metrica.
