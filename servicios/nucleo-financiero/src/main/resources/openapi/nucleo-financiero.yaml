@@ -36,6 +36,7 @@
 #   AP-CU11-18  DESTINO_NO_VERIFICABLE · entregas no respondio por la cuenta de cobro: no se retiene nada (2.2.0)
 #   AP-CU11-19  DESEMBOLSO_DE_PRUEBA_NO_APLICA · la orden no admite el desembolso simulado (2.2.0)
 #   AP-CU11-20  CURSOR_NO_VALIDO     · listarMisRetiros: el cursor no se puede leer (2.2.0)
+#   AP-CU11-25  RETIRO_IGUAL_RECIENTE · ya hay uno igual en camino o de hace minutos: si es otro, `esOtro: true` (3.22.0)
 #   AP-CU12-12  NEGOCIO_NO_VERIFICABLE · no se pudo confirmar que el negocio este activo: no se paga (2.2.0)
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
 #   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr o transferirSaldo sin evidenciaMfa: no se mueve saldo (3.0.0)
@@ -51,11 +52,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.21.0
+  version: 3.22.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.22.0 (2026-12-25) · ADITIVO (condicion 181). `solicitarRetiro`: si ya hay un retiro del mismo importe al mismo destino en camino,
+    o pagado hace menos de 10 minutos, 422 AP-CU11-25 y no se pide otro; si es otro, se repite con `esOtro: true` y la misma clave.
+    `consultarRetencionDeCompra` (nueva, solo `SERVICIO_PUBLICIDAD`): si quedo saldo apartado para una compra.
 
     3.21.0 (2026-12-25) · ADITIVO: transferir y ver el destino contestan 503 AP-CU12-21 si `grupos` no responde: no es un rechazo, se
     repite con la misma clave. Repetir una transferencia hecha con la misma clave devuelve su comprobante sin volver a
@@ -682,6 +687,30 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
           # AP-CU13-09 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones-de-compra/{compraId}:
+    get:
+      operationId: consultarRetencionDeCompra   # CU-13 / CU-139 (3.22.0)
+      summary: Si quedo saldo apartado para una compra
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se
+        perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `existe: false`, nunca 404: dice que AHORA no hay, y
+        un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.
+      parameters:
+        - name: compraId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El saldo apartado, si existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRetencionDeCompra' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -2299,6 +2328,10 @@ components:
           description: >-
             La cotizacion que la persona vio y acepto (POST /billetera/cotizaciones, con la MISMA
             Idempotency-Key). Obligatoria mientras `aportaya.cotizacion.exigir-previa` este activa.
+        esOtro:
+          type: boolean
+          description: >-
+            La persona ya vio que hay un retiro igual y reciente (AP-CU11-25) y confirma que este es otro. Ausente, se avisa.
     EntradaCotizacionOperacion:
       type: object
       additionalProperties: false
@@ -2701,6 +2734,23 @@ components:
           description: >-
             Liberar devuelve el saldo a disponible; ejecutar lo convierte en un
             movimiento del libro. Son dos finales distintos y el llamador dice cual.
+    SalidaRetencionDeCompra:
+      type: object
+      additionalProperties: false
+      required: [compraId, existe]
+      properties:
+        compraId: { type: string, format: uuid }
+        existe:   { type: boolean, description: Si alguna vez quedo saldo apartado para esa compra. }
+        retencion:
+          $ref: '#/components/schemas/SaldoApartadoDeCompra'
+    SaldoApartadoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [retencionId, estado]
+      properties:
+        retencionId: { type: string, format: uuid }
+        estado:      { type: string, enum: [VIGENTE, EJECUTADA, LIBERADA, VENCIDA] }
+        expiraEn:    { type: string, format: date-time }
     SalidaCierreRetencion:
       type: object
       additionalProperties: false
