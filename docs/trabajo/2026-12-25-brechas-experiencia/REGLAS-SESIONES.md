@@ -47,6 +47,8 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 14. En producción, fuente real de listas de sancionados elegida por Cumplimiento antes de dar de alta proveedores.
 15. Todo servicio con oyente de Kafka lee desde el principio la primera vez (`auto-offset-reset: earliest`), comprobando antes que releer no repita efectos. Lo hace E12; erp, E8.
 16. La convivencia de #977 (comprar sin `confirmacionDeCompra`) apagada en TEST: la apaga el PR de la segunda parte de E4. Mientras esté prendida no se pide el pase.
+17. Fondo de garantía: el reverso de un recargo que llega antes que el recargo deja el fondo con plata ya devuelta (error que ya estaba en `dev`, halló R3). Lo arregla E6 en `-h4`, revisa R1, y entra ANTES que el `earliest` de garantia. Correr la consulta que detecta fondos afectados.
+18. Transparencia: ningún grupo nuevo se sella (la ventana desde el origen supera los 366 días que admite el núcleo; halló T2). Lo arregla E10 en `-h2`, revisa R3. Reprocesar los eventos que quedaron en la cola muerta.
 
 ## Trabajo
 
