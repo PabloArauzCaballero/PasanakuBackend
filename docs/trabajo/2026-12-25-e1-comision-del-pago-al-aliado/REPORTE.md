@@ -67,4 +67,3 @@ No se perdió nada: el saldo de la persona sigue retenido y marcado, sin vencer.
 - `TarifasReal` está en `nucleo-financiero` y en `aportes`: ponerla en `comun-pruebas` la dejaba sin prueba propia y bajaba su cobertura. Sigue el precedente de `GruposReal` en `garantia`.
 - Las órdenes ya emitidas no se tocan: el reintento devuelve la orden guardada antes de cotizar.
 - La clave se deriva del id y no se guarda: el id de la retención ya es único y estable.
-- No se declaró el 403 en el contrato de `cotizarComision`: al hacerlo, el generador de Postman quitaba el caso «sin sesión» del humo.

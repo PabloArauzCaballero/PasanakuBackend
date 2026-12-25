@@ -204,6 +204,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCotizacion' }
+        '403':
+          description: Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /comisiones/cotizaciones/{cotizacionId}/aceptacion:
