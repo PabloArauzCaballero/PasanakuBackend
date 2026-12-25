@@ -83,7 +83,10 @@ class _Ficha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final galeria = GaleriaDeFotos(fotos: oferta.fotos);
+    final galeria = GaleriaDeFotos(
+      fotos: oferta.fotos,
+      categoria: oferta.categoria,
+    );
     final detalle = DetalleDeLaOferta(oferta: oferta);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

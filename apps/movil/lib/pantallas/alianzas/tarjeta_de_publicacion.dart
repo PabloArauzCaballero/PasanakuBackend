@@ -1,16 +1,20 @@
 import 'package:aportaya_diseno/atomos/hundido_al_tocar.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/oferta.dart';
 import 'foto_de_la_oferta.dart';
+import 'marco_de_publicacion.dart';
 import 'textos_de_la_tienda.dart';
 
 /// Una oferta en la grilla: la foto cuadrada, el precio primero, el título corto y a cuánto está
-/// (o quién la vende, si no se buscó por ubicación). Sin borde ni sombra: en dos columnas lo que
-/// ordena es la foto. Toda la tarjeta es **un** toque, que abre la ficha; el comercio se visita
-/// desde ahí (dos destinos en 160 dp se tocaban por error). Solo pinta lo que recibe.
+/// (o quién la vende, si no se buscó por ubicación). Es una superficie con borde: sin él, una
+/// oferta sin foto se perdía en el fondo y no se sabía de quién era cada texto. Toda la tarjeta
+/// es **un** toque, que abre la ficha; el comercio se visita desde ahí (dos destinos en 160 dp
+/// se tocaban por error). Solo pinta lo que recibe.
 class TarjetaDePublicacion extends StatelessWidget {
   const TarjetaDePublicacion({
     super.key,
@@ -35,12 +39,17 @@ class TarjetaDePublicacion extends StatelessWidget {
     final o = oferta;
     final cerca = o.cercania;
     final pie = !o.disponible
-        ? TextosDeLaTienda.noDisponible
+        ? (IconosDeMarca.rechazado, TextosDeLaTienda.noDisponible)
         : cerca != null
-        ? TextosDeLaTienda.cerca(cerca.km, cerca.ciudad)
-        : (conSocio ? o.socioNombre : null);
+        ? (
+            IconosDeMarca.ubicacion,
+            TextosDeLaTienda.cerca(cerca.km, cerca.ciudad),
+          )
+        : (conSocio ? (IconosDeMarca.tienda, o.socioNombre) : null);
     final esquina = accion;
     return Stack(
+      // La fila le da a todas el alto de la más alta: la tarjeta lo llena.
+      fit: StackFit.passthrough,
       children: [
         HundidoAlTocar(
           child: MergeSemantics(
@@ -50,11 +59,13 @@ class TarjetaDePublicacion extends StatelessWidget {
                 key: ValueKey('publicacion-${o.id}'),
                 onTap: alTocar,
                 borderRadius: BorderRadius.circular(Radios.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FotoDeLaOferta(url: o.fotos.firstOrNull, etiqueta: null),
-                    const SizedBox(height: Espacio.s2),
+                child: MarcoDePublicacion(
+                  foto: FotoDeLaOferta(
+                    url: o.fotos.firstOrNull,
+                    etiqueta: null,
+                    categoria: o.categoria,
+                  ),
+                  textos: [
                     Monto(
                       monto: o.precio,
                       moneda: o.moneda,
@@ -67,14 +78,10 @@ class TarjetaDePublicacion extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Tipo.cuerpoChico.copyWith(color: t.text),
                     ),
-                    if (pie != null)
-                      Text(
-                        pie,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                      ),
-                    const SizedBox(height: Espacio.s1),
+                    if (pie case (final icono, final texto)) ...[
+                      const SizedBox(height: Espacio.s1),
+                      DatoConIcono(icono: icono, texto: texto, lineas: 2),
+                    ],
                   ],
                 ),
               ),
@@ -82,7 +89,7 @@ class TarjetaDePublicacion extends StatelessWidget {
           ),
         ),
         if (esquina != null)
-          Positioned(top: Espacio.s1, right: Espacio.s1, child: esquina),
+          Positioned(top: Espacio.s2, right: Espacio.s2, child: esquina),
       ],
     );
   }

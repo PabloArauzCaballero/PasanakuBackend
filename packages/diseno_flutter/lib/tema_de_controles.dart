@@ -76,7 +76,10 @@ RadioThemeData radioDesde(Tokens t) => RadioThemeData(
 
 SwitchThemeData interruptorDesde(Tokens t) => SwitchThemeData(
   thumbColor: WidgetStateProperty.resolveWith(
-    (e) => e.contains(WidgetState.selected) ? t.sobreVerdeSolido : t.surface,
+    (e) => e.contains(WidgetState.selected)
+        ? t.sobreVerdeSolido
+        // Apagado, la perilla dice de qué lado está: en `surface` no se veía sobre su riel.
+        : t.contornoDeControl,
   ),
   trackColor: WidgetStateProperty.resolveWith(
     (e) => e.contains(WidgetState.selected) ? t.brand : t.surface2,

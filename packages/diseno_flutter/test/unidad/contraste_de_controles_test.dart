@@ -1,8 +1,9 @@
 import 'dart:math';
 
 import 'package:aportaya_diseno/atomos/contorno_de_control.dart';
+import 'package:aportaya_diseno/tema_de_controles.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 double _contraste(Color a, Color b) {
@@ -32,5 +33,20 @@ void main() {
         expect(_contraste(texto, fondo), greaterThanOrEqualTo(4.5));
       }
     });
+
+    test(
+      'la perilla del interruptor apagado se ve sobre su riel en $nombre',
+      () {
+        final tema = interruptorDesde(t);
+        const apagado = <WidgetState>{};
+        expect(
+          _contraste(
+            tema.thumbColor!.resolve(apagado)!,
+            tema.trackColor!.resolve(apagado)!,
+          ),
+          greaterThanOrEqualTo(3),
+        );
+      },
+    );
   }
 }
