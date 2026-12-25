@@ -2,6 +2,8 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -41,6 +43,25 @@ public class SalidasDePersonaRepositorio {
                     .get("usuario_id", UUID.class);
             return habilitadas(dsl, usuarioId);
         });
+    }
+
+    public record Salidas(UUID usuarioId, boolean habilitadas, OffsetDateTime decididaEn) {}
+
+    /** Las que siguen sin salidas y las habilitadas desde {@code desde}. Con la fila tomada: un cambio a la vez espera. */
+    public List<Salidas> paraRepetir(DSLContext dsl, Optional<UUID> despuesDe, OffsetDateTime desde, int cuantas) {
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
+                        SELECT usuario_id, habilitadas, decidida_en FROM nucleo_financiero.salidas_de_persona
+                         WHERE usuario_id > ?::uuid AND (NOT habilitadas OR decidida_en >= ?::timestamptz)
+                         ORDER BY usuario_id LIMIT ? FOR UPDATE
+                        """,
+                        despuesDe.orElse(new UUID(0, 0)),
+                        desde,
+                        cuantas)
+                .map(f -> new Salidas(
+                        f.get("usuario_id", UUID.class),
+                        f.get("habilitadas", Boolean.class),
+                        f.get("decidida_en", OffsetDateTime.class))));
     }
 
     /**

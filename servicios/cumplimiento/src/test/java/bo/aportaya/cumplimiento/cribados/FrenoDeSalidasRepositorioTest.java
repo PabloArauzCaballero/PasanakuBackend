@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado.Conflicto;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPersonas;
+import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConsumidorDeVerificacionesKafka;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
@@ -37,6 +38,10 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
     }
 
     private CribarPersonas cribado(String registros) {
+        return cribado(registros, freno);
+    }
+
+    private CribarPersonas cribado(String registros, FrenoDeSalidas freno) {
         return new CribarPersonas(
                 new Datos(dslServicio),
                 transaccion,
@@ -218,6 +223,17 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
         resolverCon(otro, "DESCARTADA", primera);
         liberarCon(otro, segunda);
         assertThat(avisos(persona)).containsExactly(false, true, false, true);
+    }
+
+    @Test
+    @DisplayName("con el reloj de una replica atrasado, el aviso nuevo igual lleva una hora posterior al anterior")
+    void relojAtrasado() {
+        UUID persona = conCuentaAbierta("Persona Sintetica Listada", "1234567 LP");
+        var atrasado = new FrenoDeSalidas(
+                frenos, new bo.aportaya.plataforma.mensajeria.Outbox("cumplimiento"), () -> java.time.Instant.now()
+                        .minusSeconds(3600));
+        cribado(LISTA, atrasado).todas();
+        assertThat(avisos(persona)).containsExactly(false, true, false);
     }
 
     @Test

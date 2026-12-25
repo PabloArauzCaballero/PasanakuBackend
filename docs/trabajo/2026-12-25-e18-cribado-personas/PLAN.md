@@ -36,7 +36,7 @@
 | D13 | Una decisión de descarte vale para el mismo registro de lista sin cambios y los mismos datos de la persona. Vence a los 12 meses o si sube su nivel de riesgo, y se anota cada vez que se aplica. Una confirmada nunca se libera sola | Orquestadora, provisoria |
 | D14 | La cuota del grupo también se frena y su plazo se detiene; de `aportes` y `garantia` se ocupa E4 con un evento neutro (condición 142) | Orquestadora |
 | D15 | Lo que ya está en el proveedor y las compras ya confirmadas se completan: son compromisos anteriores. Un retiro autorizado que no salió espera con su importe apartado | E18 |
-| D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`, que sale del reloj de la base con la fila de la persona tomada | E4 |
+| D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
 ## Ambigüedades
@@ -96,7 +96,7 @@
 | H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | TODO |
 | H3.S1.M7 | Decisión anterior que sigue valiendo | Misma coincidencia y mismos datos: no frena y queda anotado; si cambia algo, vence o sube el riesgo, se revisa | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | TODO |
-| H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa | `contractTest` de `nucleo-financiero` → verde | TODO |
+| H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa; se repite a diario con la misma hora de decisión | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` → verde | HECHO |
 
 ## H4 — Lo que ve Cumplimiento
 **CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde

@@ -30,6 +30,16 @@ public class FrenosRepositorio {
                 .get(0, Boolean.class);
     }
 
+    /** Cuando se puso o se libero por ultima vez un freno de esa persona. */
+    public Optional<OffsetDateTime> ultimoCambio(DSLContext dsl, UUID usuarioId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        SELECT max(GREATEST(puesto_en, liberado_en)) FROM cumplimiento.freno_de_salidas WHERE usuario_id = ?
+                        """,
+                        usuarioId)
+                .get(0, OffsetDateTime.class));
+    }
+
     public boolean poner(DSLContext dsl, UUID usuarioId, Causa causa, UUID origenId, OffsetDateTime ahora) {
         return dsl.execute(
                         """

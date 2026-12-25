@@ -1,0 +1,36 @@
+{
+  "productor": "nucleo-financiero",
+  "consumidor": "garantia, aportes",
+  "version": 1,
+  "estado": "PRODUCTOR LISTO (PlazosDePersonas, por outbox). Consumidores pendientes: garantia (E4) y aportes.",
+  "descripcion": "Condicion 142. Si los plazos de pago de una persona estan detenidos. Dice de quien y si o no; nunca la causa. Quien lo consume no la supone ni la muestra: un texto distinto para este origen ya la revela.",
+  "topico": "aportaya.nucleo_financiero.plazo_de_persona",
+  "tipo": "nucleo_financiero.plazo_de_persona",
+  "agregado": "plazo_de_persona",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "detenido": "true: el plazo no corre; false: corre",
+    "decididoEn": "ISO-8601 con zona, UTC: cuando se DECIDIO; la repeticion diaria lleva la misma"
+  },
+  "consumidorExige": [
+    "usuarioId",
+    "detenido",
+    "decididoEn"
+  ],
+  "ejemplo": {
+    "usuarioId": "f1000000-0000-4000-8000-000000000003",
+    "detenido": true,
+    "decididoEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "sale en la misma transaccion que el cambio (outbox); la clave es la persona, asi que sus eventos llegan en orden",
+    "decididoEn siempre crece para una misma persona: se aplica solo lo estrictamente posterior a lo ultimo aplicado",
+    "cada dia se repite lo que sigue detenido y lo reanudado en los ultimos 30 dias, con event_id nuevo y el MISMO decididoEn: no es un cambio",
+    "es un origen mas: no reemplaza ni levanta la detencion que haya puesto otro"
+  ]
+}

@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
  * (contratos/pactos/cumplimiento-nucleo-financiero-salidas-actualizadas.json).
  *
  * <p>Una vez por evento y en el orden en que se decidio: uno viejo que llega tarde no pisa al nuevo. No hace falta que la
- * persona ya tenga billetera. Lo que entra a la billetera no cambia.
+ * persona ya tenga billetera. Lo que entra a la billetera no cambia. En la misma transaccion avisa si sus plazos de pago quedan
+ * detenidos ({@link PlazosDePersonas}).
  */
 @Service
 public class AplicarSalidasDePersona {
@@ -38,12 +39,15 @@ public class AplicarSalidasDePersona {
 
     private final Datos datos;
     private final SalidasDePersonaRepositorio salidas;
+    private final PlazosDePersonas plazos;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
-    public AplicarSalidasDePersona(Datos datos, SalidasDePersonaRepositorio salidas, Reloj reloj) {
+    public AplicarSalidasDePersona(
+            Datos datos, SalidasDePersonaRepositorio salidas, PlazosDePersonas plazos, Reloj reloj) {
         this.datos = datos;
         this.salidas = salidas;
+        this.plazos = plazos;
         this.reloj = reloj;
     }
 
@@ -61,7 +65,11 @@ public class AplicarSalidasDePersona {
                     e.habilitadas(),
                     e.decididaEn(),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
-            return aplicado ? Resultado.APLICADO : Resultado.ANTERIOR;
+            if (!aplicado) {
+                return Resultado.ANTERIOR;
+            }
+            plazos.avisar(dsl, e.usuarioId(), e.habilitadas(), e.decididaEn(), e.correlationId());
+            return Resultado.APLICADO;
         });
     }
 }

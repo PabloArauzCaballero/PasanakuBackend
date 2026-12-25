@@ -11,6 +11,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.EntradaRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
+import bo.aportaya.nucleofinanciero.aplicacion.PlazosDePersonas;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SalidasDePersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -18,6 +19,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -60,12 +62,18 @@ class SalidasFrenadasRepositorioTest extends BaseDeAportes {
         });
     }
 
+    private static AplicarSalidasDePersona casoDeUso() {
+        var salidas = new SalidasDePersonaRepositorio();
+        var plazos = new PlazosDePersonas(new Datos(dsl), salidas, new Outbox("nucleo_financiero"), Reloj.delSistema());
+        return new AplicarSalidasDePersona(new Datos(dsl), salidas, plazos, Reloj.delSistema());
+    }
+
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
     }
 
     private static Resultado aplicar(UUID evento, UUID persona, boolean habilitadas, OffsetDateTime cuando) {
-        var caso = new AplicarSalidasDePersona(new Datos(dsl), new SalidasDePersonaRepositorio(), Reloj.delSistema());
+        var caso = casoDeUso();
         return transaccion.execute(
                 t -> caso.aplicar(new SalidasActualizadas(evento, UUID.randomUUID(), persona, habilitadas, cuando)));
     }
@@ -252,8 +260,7 @@ class SalidasFrenadasRepositorioTest extends BaseDeAportes {
         var seguir = new java.util.concurrent.CountDownLatch(1);
         try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(2)) {
             var freno = hilos.submit(() -> comoServicio(() -> {
-                var r = new AplicarSalidasDePersona(
-                                new Datos(dsl), new SalidasDePersonaRepositorio(), Reloj.delSistema())
+                var r = casoDeUso()
                         .aplicar(new SalidasActualizadas(
                                 UUID.randomUUID(), UUID.randomUUID(), a.usuario(), false, AYER));
                 aplicado.countDown();

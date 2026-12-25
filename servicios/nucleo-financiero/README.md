@@ -56,6 +56,7 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 | --- | --- |
 | `aportaya.nucleo_financiero.asiento_registrado` | Se confirmó un asiento cuadrado (CU-24) |
 | `aportaya.nucleo_financiero.asiento_reversado` | Se corrigió un asiento con su inverso (CU-24) |
+| `aportaya.nucleo_financiero.plazo_de_persona` | A una persona deja de correrle el plazo de pago, o le vuelve a correr; no dice por qué. Se repite a diario con la misma hora de decisión |
 | `aportaya.nucleo_financiero.aporte_aplicado` | Un `aportes.aporte_cobrado` movió el dinero: lleva `pagoId`, `obligacionId`, `transaccionId`, `asientoId`, `monto` y `moneda` (carril I), y desde 2026-10-16 `destino` (`GRUPO` o `FONDO_GARANTIA`) |
 
 ## Eventos que consume

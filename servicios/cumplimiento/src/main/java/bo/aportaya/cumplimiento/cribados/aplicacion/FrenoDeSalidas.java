@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,16 +38,18 @@ public class FrenoDeSalidas {
     void poner(DSLContext dsl, UUID usuarioId, Causa causa, UUID origenId, UUID correlacion) {
         frenos.bloquearPersona(dsl, usuarioId);
         boolean antes = frenos.frenada(dsl, usuarioId);
-        frenos.poner(dsl, usuarioId, causa, origenId, ahora());
-        avisarSiCambio(dsl, usuarioId, antes, correlacion);
+        OffsetDateTime cuando = despuesDelUltimo(dsl, usuarioId);
+        frenos.poner(dsl, usuarioId, causa, origenId, cuando);
+        avisarSiCambio(dsl, usuarioId, antes, cuando, correlacion);
     }
 
     /** {@code por} vacio: lo libera el sistema, que solo puede con el control de alta. */
     boolean liberar(DSLContext dsl, UUID usuarioId, UUID origenId, Optional<UUID> por, UUID correlacion) {
         frenos.bloquearPersona(dsl, usuarioId);
         boolean antes = frenos.frenada(dsl, usuarioId);
-        boolean liberado = frenos.liberar(dsl, origenId, por, ahora());
-        avisarSiCambio(dsl, usuarioId, antes, correlacion);
+        OffsetDateTime cuando = despuesDelUltimo(dsl, usuarioId);
+        boolean liberado = frenos.liberar(dsl, origenId, por, cuando);
+        avisarSiCambio(dsl, usuarioId, antes, cuando, correlacion);
         return liberado;
     }
 
@@ -57,7 +60,8 @@ public class FrenoDeSalidas {
         }
     }
 
-    private void avisarSiCambio(DSLContext dsl, UUID usuarioId, boolean antes, UUID correlacion) {
+    private void avisarSiCambio(
+            DSLContext dsl, UUID usuarioId, boolean antes, OffsetDateTime cuando, UUID correlacion) {
         boolean ahoraFrenada = frenos.frenada(dsl, usuarioId);
         if (antes == ahoraFrenada) {
             return;
@@ -71,12 +75,19 @@ public class FrenoDeSalidas {
                         Map.of(
                                 "usuarioId", usuarioId.toString(),
                                 "habilitadas", !ahoraFrenada,
-                                "decididaEn", ahora().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
+                                "decididaEn", cuando.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
                         correlacion));
     }
 
-    /** La hora DESPUES del candado de la persona: ordena dos cambios suyos que lleguen cruzados. */
-    private OffsetDateTime ahora() {
-        return reloj.ahora().atOffset(ZoneOffset.UTC);
+    /**
+     * La hora del cambio, siempre posterior al anterior de esa persona: quien escucha descarta lo que no es mas nuevo, y dos
+     * replicas pueden tener el reloj distinto. Va despues del candado de la persona.
+     */
+    private OffsetDateTime despuesDelUltimo(DSLContext dsl, UUID usuarioId) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        return frenos.ultimoCambio(dsl, usuarioId)
+                .map(ultimo -> ultimo.plus(1, ChronoUnit.MILLIS))
+                .filter(minimo -> minimo.isAfter(ahora))
+                .orElse(ahora);
     }
 }

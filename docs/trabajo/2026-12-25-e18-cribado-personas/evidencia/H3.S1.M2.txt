@@ -26,3 +26,20 @@ salida 0
 
 $ python3 scripts/verificar_{boveda,criterios,seguridad,contratos_limites,rol_real,carriles,narrativas,matriz_negativa,pruebas_web}.py
 los nueve con salida 0
+
+--- Segunda tanda: plazo neutro (H3.S1.M8) y orden de las decisiones ---
+nucleo-financiero: test 172 (fallas 0, salteadas 0) · integrationTest 952 (fallas 0, salteadas 0) · webTest 188 (fallas 0, salteadas 0) · contractTest 21 (fallas 0, salteadas 0)
+cumplimiento: test 72 (fallas 0, salteadas 0) · integrationTest 497 (fallas 0, salteadas 0) · webTest 143 (fallas 0, salteadas 0) · contractTest 6 (fallas 0, salteadas 0)
+PASS PlazosDePersonasRepositorioTest · se detiene y se reanuda con la hora de la decision; repetido o anterior no avisa otra vez
+PASS PlazosDePersonasRepositorioTest · cada dia repite lo detenido, aunque sea viejo, y lo reanudado hace menos de 30 dias, con la misma hora
+PASS PlazosDePersonasRepositorioTest · pacto: lleva exactamente los campos acordados, y ninguno dice por que
+PASS FrenoDeSalidasRepositorioTest · con el reloj de una replica atrasado, el aviso nuevo igual lleva una hora posterior al anterior
+PASS FrenoDeSalidasRepositorioTest · alta limpia: no saca dinero hasta que se la criba, y despues si, sin que intervenga nadie
+PASS FrenoDeSalidasRepositorioTest · dos personas: descartar no alcanza, quien descarto no libera y la segunda si, una sola vez
+PASS FrenoDeSalidasRepositorioTest · alta con cualquier coincidencia: sigue sin sacar dinero, y no se abre ni un instante
+PASS FrenoDeSalidasRepositorioTest · pacto: el aviso lleva exactamente los campos acordados con nucleo-financiero, y ninguno dice por que
+PASS FrenoDeSalidasRepositorioTest · cuenta abierta y lista nueva: una coincidencia fuerte frena; una a revisar, no
+PASS FrenoDeSalidasRepositorioTest · quien recarga su documento con la cuenta abierta no queda frenada mientras espera
+PASS FrenoDeSalidasRepositorioTest · confirmada: queda frenada aunque fuera a revisar, se abre un caso y nadie la libera
+PASS FrenoDeSalidasRepositorioTest · con dos frenos, liberar uno no devuelve las salidas
+spotlessCheck y testBarrido de los dos servicios y el global: BUILD SUCCESSFUL

@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 22 — 50,0 %.**
+> **AVANCE: 12 / 22 — 54,5 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -19,6 +19,7 @@
 | H3.S1.M4 | Una persona descarta y otra distinta devuelve las salidas; confirmada, se abre un caso y nadie la libera | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` | PASS, `evidencia/H3.S1.txt` |
 | H3.S1.M1 | El aviso sale de `cumplimiento` y lo aplica `nucleo-financiero`, una vez y en orden; no lleva motivo | `contractTest` de los dos lados; `CU11SalidasDePersonaKafkaTest` | PASS, `evidencia/H3.S1.M2.txt` |
 | H3.S1.M2 | De esa billetera no sale dinero por ningún camino, lo que entra entra, y el rechazo es el de una cuenta que no opera | `:servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*'` | PASS, el mismo |
+| H3.S1.M8 | Quien cuenta plazos recibe si el de una persona está detenido, sin causa, y lo recibe otra vez cada día | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` | PASS, el mismo |
 | H3.S1.M9 | `inversiones` rechaza la orden en firme y no lo cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
@@ -30,7 +31,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
-| H3.S1.M3, M5 a M8 | TODO | Nada: es lo siguiente |
+| H3.S1.M3, M5 a M7 | TODO | Nada: es lo siguiente |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
@@ -45,7 +46,8 @@ ninguna
 - El cribado de personas contra los servicios reales de `identidad` y `kyc`: hoy sus dobles están declarados en las pruebas y,
   sin adaptador, el servicio falla cerrado. Tampoco Kafka real en este aviso.
 - Los dos servicios reales a la vez: el aviso de esta prueba se publica con la forma de su pacto (H3.S1.M6).
-- El turno retenido en `entregas`, el plazo de la cuota y las pantallas.
+- El turno retenido en `entregas` y las pantallas.
+- El plazo detenido en `garantia` y `aportes`: acá está solo el lado que avisa; lo que hace quien escucha es de E4.
 - La carrera se probó con una transferencia; los demás caminos toman el mismo candado, sin prueba propia de carrera.
 - Las listas son un doble declarado, con datos sintéticos.
 
@@ -63,7 +65,8 @@ ninguna
 - Redondeo: no aplica, no se calcula ningún importe.
 
 ## Riesgos residuales
-- Mientras el aviso viaja, una salida ya pedida puede completarse. Lo cubre la alarma por demora de la mensajería.
+- Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
+  `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
 - El umbral de parecido de nombres (0,9) es una propuesta: lo fija Cumplimiento.
 
 ## Decisiones y ambigüedades
