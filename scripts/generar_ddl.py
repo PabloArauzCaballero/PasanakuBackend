@@ -92,6 +92,12 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · R-TAR-24 y R-ORG-09 (E13): quien puso en vigencia un tarifario, y quien definio y quien encendio una
+    # regla automatica. NULL en los de antes: nadie lo sabe. Una regla apagada de antes se vuelve a definir.
+    ("tarifario", "puesto_vigente_por"),
+    ("regla_automatizacion", "definida_por"),
+    ("regla_automatizacion", "activada_por"),
+    ("regla_automatizacion", "activada_en"),
     # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),

@@ -114,6 +114,26 @@ public class CambioTarifarioRepositorio {
                 == 1;
     }
 
+    /** Quien lo publico (R-TAR-24): es a quien se compara con quien quiere ponerlo en vigencia. */
+    public UUID publicadoPor(DSLContext dsl, UUID id) {
+        return dsl.select(DSL.field("aprobado_por", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOne(0, UUID.class);
+    }
+
+    /** Pasa a VIGENTE y anota quien lo hizo, en la misma escritura (R-TAR-24). */
+    public boolean ponerVigente(DSLContext dsl, UUID id, String desde, UUID persona) {
+        return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
+                        .set(DSL.field("estado", String.class), "VIGENTE")
+                        .set(DSL.field("puesto_vigente_por", UUID.class), persona)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("estado", String.class).eq(desde)))
+                        .execute()
+                == 1;
+    }
+
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */
     public void sustituir(DSLContext dsl, UUID id, OffsetDateTime hasta) {
         dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))

@@ -1412,6 +1412,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-24 | Un tarifario lo pone en vigencia otra persona que quien lo publicó; queda escrito quién fue, y quién lo publicó no se cambia después | Segregación de funciones · control interno | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1504,6 +1505,43 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
+
+-- R-TAR-24 · dos personas: quien publica un tarifario no lo pone en vigencia. La semilla inserta el primero ya VIGENTE
+-- (no hay a quien cobrarle antes); un servicio no puede insertar uno vigente. Quien lo publico queda fijo al salir de
+-- BORRADOR: cambiarlo despues haria que la comparacion no dijera nada. Solo la clave foranea lo vacia, si la cuenta se
+-- borra (ON DELETE SET NULL, que corre como el dueno de la tabla).
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-24: %', TG_ARGV[0]; END IF;
+  IF OLD.estado <> 'BORRADOR' AND NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-24: quien publicó el tarifario no se cambia después de publicarlo';
+  END IF;
+  IF NEW.estado = 'VIGENTE' AND OLD.estado <> 'VIGENTE' THEN
+    IF NEW.aprobado_por IS NULL OR NEW.puesto_vigente_por IS NULL OR NEW.puesto_vigente_por = NEW.aprobado_por THEN
+      RAISE EXCEPTION 'R-TAR-24: el tarifario lo pone en vigencia otra persona que quien lo publicó';
+    END IF;
+  ELSIF NEW.puesto_vigente_por IS DISTINCT FROM OLD.puesto_vigente_por AND NEW.puesto_vigente_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-24: quién puso en vigencia el tarifario se escribe al ponerlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_tarifario_segunda_persona
+  BEFORE UPDATE OF estado, aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona();
+
+-- Lo que solo se le prohibe a un servicio va en el WHEN: la funcion corre como su dueno y adentro no se ve quien escribe.
+CREATE TRIGGER tg_tarifario_no_nace_vigente
+  BEFORE INSERT ON tarifario
+  FOR EACH ROW WHEN (NEW.estado = 'VIGENTE' AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona('un tarifario no nace vigente, lo pone en vigencia otra persona');
+
+CREATE TRIGGER tg_tarifario_personas_no_se_borran
+  BEFORE UPDATE OF aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.aprobado_por IS NOT NULL AND NEW.aprobado_por IS NULL)
+     OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
+  EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica
@@ -4344,6 +4382,7 @@ END $$;
 | R-ORG-06 | Solo escalar a cobranza (el paso hacia la sanción) exige confirmación humana; entrega, cobro, mora y liquidación corren solas con las barreras de la operación (F2.M8) | Control interno | [[CU-95 Definir una regla de automatización]] |
 | R-ORG-07 | Una tarea automatizada por clave de idempotencia | Integridad | [[CU-96 Programar y ejecutar una tarea automatizada]] |
 | R-ORG-08 | **RETIRADA (D25, H5.S1.M3):** Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
+| R-ORG-09 | Una regla automática la enciende otra persona que quien la definió; queda escrito quién fue, y quién la definió no se cambia después | Segregación de funciones · control interno | [[CU-95 Definir una regla de automatización]] |
 
 ```sql
 -- R-ORG-01, R-ORG-02, R-ORG-03 y R-ORG-08 · RETIRADAS (D25, H5.S1.M3, Pablo 2026-12-09/2026-12-10): la postulacion,
@@ -4398,6 +4437,41 @@ ALTER TABLE regla_automatizacion
 CREATE UNIQUE INDEX uq_regla_automatizacion_prioridad
   ON regla_automatizacion (disparador, prioridad)
   WHERE (activa);
+
+-- R-ORG-09 · dos personas: quien define una regla automatica no la enciende. Las de la semilla nacen encendidas y sin
+-- autor; un servicio no puede insertar una encendida. Una regla apagada sin autor (de antes de esta columna) no se
+-- enciende: se vuelve a definir.
+CREATE OR REPLACE FUNCTION fn_org_segunda_persona_de_regla() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-ORG-09: %', TG_ARGV[0]; END IF;
+  IF NEW.definida_por IS DISTINCT FROM OLD.definida_por AND NEW.definida_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quien definió la regla no se cambia';
+  END IF;
+  IF NEW.activa AND NOT OLD.activa THEN
+    IF NEW.definida_por IS NULL OR NEW.activada_por IS NULL OR NEW.activada_por = NEW.definida_por THEN
+      RAISE EXCEPTION 'R-ORG-09: la regla la enciende otra persona que quien la definió';
+    END IF;
+  ELSIF NEW.activada_por IS DISTINCT FROM OLD.activada_por AND NEW.activada_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quién encendió la regla se escribe al encenderla, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_regla_automatizacion_segunda_persona
+  BEFORE UPDATE OF activa, definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW EXECUTE FUNCTION fn_org_segunda_persona_de_regla();
+
+CREATE TRIGGER tg_regla_automatizacion_no_nace_encendida
+  BEFORE INSERT ON regla_automatizacion
+  FOR EACH ROW WHEN (NEW.activa AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('una regla no nace encendida, la enciende otra persona');
+
+CREATE TRIGGER tg_regla_automatizacion_personas_no_se_borran
+  BEFORE UPDATE OF definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.definida_por IS NOT NULL AND NEW.definida_por IS NULL)
+     OR (OLD.activada_por IS NOT NULL AND NEW.activada_por IS NULL)))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('quién definió y quién encendió la regla no se borran');
 
 -- R-ORG-07 · una tarea por hecho disparador
 -- La clave se ampara en la regla y el grupo, no es global (R-BIL-06).

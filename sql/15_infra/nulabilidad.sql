@@ -107,6 +107,7 @@ ALTER TABLE catalogo.tarifario ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN hash_documento DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN publicado_en DROP NOT NULL;
+ALTER TABLE catalogo.tarifario ALTER COLUMN puesto_vigente_por DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN tarifario_anterior_id DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN url_publicacion DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN vigente_hasta DROP NOT NULL;
@@ -823,6 +824,9 @@ ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN mensaje_error DROP NOT NULL
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_habilitacion DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_suspension DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN moneda DROP NOT NULL;
+ALTER TABLE organizador.regla_automatizacion ALTER COLUMN activada_en DROP NOT NULL;
+ALTER TABLE organizador.regla_automatizacion ALTER COLUMN activada_por DROP NOT NULL;
+ALTER TABLE organizador.regla_automatizacion ALTER COLUMN definida_por DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN evaluacion_id DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE publicidad.anunciante ALTER COLUMN socio_comercial_id DROP NOT NULL;

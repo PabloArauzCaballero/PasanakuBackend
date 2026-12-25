@@ -120,7 +120,7 @@ class CU95RechazosTest extends BaseDeOrganizador {
         // dia harian cosas distintas. La BASE lo impide.
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         SalidaRegla primera = transaccion.execute(t -> reglaCU.definir(regla("ENVIAR_RECORDATORIO", false, 73), ctx));
-        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), ctx));
+        transaccion.execute(t -> reglaCU.activar(primera.reglaId(), otraPersona()));
 
         assertThat(rechazaLaBase(
                         """

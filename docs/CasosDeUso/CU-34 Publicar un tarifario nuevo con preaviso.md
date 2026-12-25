@@ -41,7 +41,8 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 6. Se publica el documento: [[documento_publicado]] `tipo='TARIFARIO'` con
    `url_publica`, `hash_documento` y `vigente_desde`.
 7. Cumplido el preaviso, el tarifario pasa a `VIGENTE` y el anterior a
-   `SUSTITUIDO` **sin borrarse** (`R-TAR-01`, `R-TAR-02`).
+   `SUSTITUIDO` **sin borrarse** (`R-TAR-01`, `R-TAR-02`). Lo pone en vigencia **otra persona** que quien lo
+   publicó, y queda escrito quién fue (`R-TAR-24`).
 8. Los grupos con [[tarifa_congelada_grupo]] siguen con su snapshot (`R-TAR-07`).
 
 ## Flujos alternativos
@@ -49,6 +50,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
+| 4c | Lo intenta poner en vigencia quien lo publicó | Se rechaza y el tarifario sigue en preaviso (`R-TAR-24`) |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
 | 5a | El cambio habilita rescisión sin costo | `permite_rescision_sin_costo=true`; el usuario puede cerrar su cuenta sin cargos ([[CU-16 Cerrar billetera y devolver saldo]]) |
 | 7a | Se detecta un error después de publicar | No se edita: se emite la versión N+2 con la corrección |
@@ -94,6 +96,7 @@ export const ErroresCU34 = {
 | `SIN_ACTA_DE_APROBACION` | Falta el acta del comité (R-LIC-03) |
 | `VIGENCIAS_SOLAPADAS` | Ya hay un tarifario vigente en ese rango (R-TAR-01) |
 | `FILTRO_DE_LISTADO_INVALIDO` | El historial recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `MISMA_PERSONA` (`AP-CU34-08`, en el contrato) | Quien publicó el tarifario intenta ponerlo en vigencia (R-TAR-24) |
 
 **Historial de tarifarios (backoffice carril A · A6).** `GET /tarifas/tarifarios` (`listarTarifarios`,
 `TARIFARIO_PUBLICAR` o `AUDITORIA_LEER`) lista las versiones de los tarifarios —filtrables por `codigo` y
@@ -128,7 +131,7 @@ resultado JSON de la simulación. Pagina por `(vigenteDesde, id)` de la más rec
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-CON-07` · `R-LIC-03`
+`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-TAR-24` · `R-CON-07` · `R-LIC-03`
 
 ## Evidencia que deja
 
@@ -188,6 +191,15 @@ Entonces AP-CU34-07 y nada se escribe
 Dado una base ya SUSTITUIDA por una version vigente
 Cuando se publica desde la base vieja
 Entonces AP-CU34-07
+
+# Dos personas para poner en vigencia (R-TAR-24)
+Dado un tarifario publicado por una persona
+Cuando esa misma persona lo pone en vigencia
+Entonces AP-CU34-08 y el tarifario sigue en preaviso
+
+Dado un tarifario publicado por una persona
+Cuando otra persona lo pone en vigencia
+Entonces rige y queda escrito quién lo publicó y quién lo puso en vigencia
 ```
 
 ## Ver también

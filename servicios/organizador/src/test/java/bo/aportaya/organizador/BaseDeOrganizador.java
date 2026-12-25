@@ -59,13 +59,18 @@ abstract class BaseDeOrganizador {
 
         sancionCU = new CU93SancionarOrganizador(
                 datos, desempenos, organizadores, outbox, Reloj.delSistema(), PLAZO_PARA_APELAR);
-        reglaCU = new CU95DefinirAutomatizacion(datos, automatizaciones, outbox);
+        reglaCU = new CU95DefinirAutomatizacion(datos, automatizaciones, outbox, Reloj.delSistema());
         tareaCU = new CU96EjecutarTarea(datos, automatizaciones, outbox, Reloj.delSistema(), INTENTOS_MAXIMOS_DE_TAREA);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    /** Quien pone en marcha lo que otra persona dejo listo (R-ORG-09). */
+    protected ContextoSesion otraPersona() {
+        return contextoDe(fixtura.usuario());
     }
 
     protected int contar(String consulta, Object... parametros) {

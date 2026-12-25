@@ -678,6 +678,7 @@ entity "tarifario" as tarif {
   # tarifario_anterior_id : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   acta_aprobacion : VARCHAR(80) <<NULL>>
+  # puesto_vigente_por : UUID <<FK, NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 

@@ -81,7 +81,7 @@ class CUAdministradorDelGrupoTest extends BaseDeOrganizador {
                         false,
                         61),
                 ctx));
-        transaccion.execute(t -> reglaCU.activar(regla.reglaId(), ctx));
+        transaccion.execute(t -> reglaCU.activar(regla.reglaId(), otraPersona()));
         UUID grupo = fixtura.grupo();
         var salida = transaccion.execute(t -> tareaCU.programar(
                 new EntradaProgramacion(
