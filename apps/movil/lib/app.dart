@@ -26,10 +26,8 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 
 class AppAportaYa extends ConsumerStatefulWidget {
-  /// [inicial] nulo significa «la que diga el enrutador». Antes esta clase repetía su
-  /// propia ruta de arranque, y cuando la del enrutador cambió a la portada, esta
-  /// copia siguió mandando a la billetera: la app abría adentro igual. Un valor por
-  /// defecto en dos lugares es un valor por defecto que va a divergir.
+  /// [inicial] nulo significa «la que diga el enrutador»: repetir acá la ruta de arranque
+  /// hizo que la app siguiera abriendo en la billetera cuando la del enrutador cambió.
   const AppAportaYa({super.key, this.inicial});
 
   final String? inicial;
