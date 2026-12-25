@@ -822,9 +822,9 @@ paths:
       summary: Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)
       description: >-
         Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas
-        contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La
+        contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La
         obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la
-        vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.
+        vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.
 
         `fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como
         vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se
@@ -835,6 +835,11 @@ paths:
           required: true
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaGeneracionDeObligaciones' }
       responses:
         '200':
           description: El calendario de obligaciones del periodo (nuevas y ya existentes)
@@ -1097,6 +1102,16 @@ components:
       properties:
         fecha:  { type: string, format: date }
         motivo: { type: string }
+    EntradaGeneracionDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 500
+          description: Por qué se generan a mano, si nacen solas al abrirse el período. Sin datos personales.
     CalendarioDeObligaciones:
       type: object
       additionalProperties: false

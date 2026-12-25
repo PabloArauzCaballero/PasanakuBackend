@@ -7,6 +7,7 @@ import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -144,5 +145,28 @@ class CU21CalendarioTest extends BaseDeCalendario {
                         q.periodoId()))
                 .isEqualTo(3);
         assertThat(eventosDeGeneracion(q.periodoId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado que una persona genera a mano las obligaciones de un período · Cuando lo pide, aunque ya existan · Entonces la bitácora dice quién lo pidió, por qué y cuántas se crearon")
+    void quedaEscritoQuienYPorQue() {
+        fixtura.feriado(LocalDate.of(2026, 5, 1), "Dia del Trabajo - feriado nacional");
+        var p = fixtura.periodoAbierto(3, LocalDate.of(2026, 5, 12), LocalDate.of(2026, 5, 15));
+        afirma(p, LocalDate.of(2026, 5, 12), LocalDate.of(2026, 5, 15));
+        UUID quien = fixtura.usuario();
+        for (int i = 0; i < 2; i++) {
+            transaccion.execute(t -> generador().generar(p.periodoId(), MOTIVO, contextoDe(quien)));
+        }
+
+        var filas = dslFixtura.fetch(
+                """
+                SELECT motivo, valor_nuevo->>'creadas' AS creadas FROM comun.bitacora_evento
+                 WHERE entidad = 'periodo' AND entidad_id = ? AND actor_usuario_id = ? ORDER BY secuencia
+                """,
+                p.periodoId(),
+                quien);
+        assertThat(filas.getValues("creadas", String.class)).containsExactly("3", "0");
+        assertThat(filas.getValues("motivo", String.class)).containsOnly(MOTIVO);
     }
 }

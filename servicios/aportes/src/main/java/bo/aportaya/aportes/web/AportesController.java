@@ -9,6 +9,7 @@ import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.CalendarioDeObligaciones;
 import bo.aportaya.aportes.web.generado.modelo.CuotasDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.DiaSalteadoDelCalendario;
+import bo.aportaya.aportes.web.generado.modelo.EntradaGeneracionDeObligaciones;
 import bo.aportaya.aportes.web.generado.modelo.EstadoDelParticipante;
 import bo.aportaya.aportes.web.generado.modelo.LineaDelCalendario;
 import bo.aportaya.aportes.web.generado.modelo.Morosos;
@@ -235,14 +236,15 @@ public class AportesController extends RutasDelPagoAutomatico {
 
     /**
      * El calendario de obligaciones del periodo: una por cupo, sin duplicar. Lo dispara quien opera
-     * la plataforma; todo lo que se escribe lo afirma `grupos`, no el cuerpo (que no existe).
+     * la plataforma; todo lo que se escribe lo afirma `grupos`; el cuerpo solo dice por que se pide.
      */
     @Override
     @Permiso("OBLIGACIONES_GENERAR")
-    public ResponseEntity<CalendarioDeObligaciones> generarObligacionesDelPeriodo(UUID periodoId, UUID idempotencyKey) {
+    public ResponseEntity<CalendarioDeObligaciones> generarObligacionesDelPeriodo(
+            UUID periodoId, UUID idempotencyKey, EntradaGeneracionDeObligaciones cuerpo) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
 
-        var salida = calendario.generar(periodoId, sesion.actual());
+        var salida = calendario.generar(periodoId, cuerpo.getMotivo(), sesion.actual());
 
         var respuesta = new CalendarioDeObligaciones();
         respuesta.setPeriodoId(salida.periodoId());

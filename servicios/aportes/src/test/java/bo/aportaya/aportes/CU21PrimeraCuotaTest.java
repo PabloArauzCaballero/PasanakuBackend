@@ -7,10 +7,12 @@ import bo.aportaya.aportes.aplicacion.CU21AbrirPrimeraCuota;
 import bo.aportaya.aportes.aplicacion.CU21AbrirPrimeraCuota.GrupoIniciado;
 import bo.aportaya.aportes.aplicacion.CU21AbrirPrimeraCuota.Resultado;
 import bo.aportaya.aportes.aplicacion.RegistroDelCalendario;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio;
 import bo.aportaya.aportes.infraestructura.FeriadosRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.util.List;
@@ -44,7 +46,9 @@ class CU21PrimeraCuotaTest extends BaseDeCalendario {
                         new FeriadosRepositorio(),
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
-                        new Outbox("aportes")));
+                        new Outbox("aportes"),
+                        new AuditoriaRepositorio(),
+                        Reloj.delSistema()));
     }
 
     private static GrupoIniciado inicioDe(FixturaDeAportes.PeriodoDePrueba p, UUID eventoId, String monto) {

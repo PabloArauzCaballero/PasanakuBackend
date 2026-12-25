@@ -562,7 +562,7 @@ def paso5_aportes(prep: dict) -> None:
     est_per = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per}'")
     # EJEC8 (B-15): grupos abre el periodo 1 al iniciar; el 2 (fecha futura) sigue PROGRAMADO y aportes se niega a generarlo.
     est_per2 = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{CTX['periodos'][1]}'")
-    inv_per2 = http("POST", f"/aportes/periodos/{CTX['periodos'][1]}/obligaciones", token=tok_adm, idem=True,
+    inv_per2 = http("POST", f"/aportes/periodos/{CTX['periodos'][1]}/obligaciones", token=tok_adm, idem=True, cuerpo={"motivo": "Recorrido de prueba"},
                     etiqueta="INVALIDO real: periodo 2 sigue PROGRAMADO hasta su fecha")
     ok_ap = est_per == "ABIERTO" and est_per2 == "PROGRAMADO" and inv_per2.estado == 422 and inv_per2.get("codigo") == "AP-CU21-04"
     B.veredicto("P5·apertura", "PASS" if ok_ap else "FAIL",
@@ -1015,7 +1015,7 @@ def paso7_periodo2(prep: dict) -> None:
             f"aportes.obligaciones_generadas del periodo 2={generaciones}")
     duplicado_real_ok = republicado == "PUBLICADO" and dup_log and cuantas_dup == cuantas and generaciones == "1"
     tok_adm = CTX["tok_adm"]
-    inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
+    inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, cuerpo={"motivo": "Recorrido de prueba"}, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
     filas_obl = sql(f"""SELECT o.id, o.participante_id FROM aportes.obligacion_aporte o
                          WHERE o.periodo_id = '{per2}' AND o.tipo = 'APORTE_PERIODICO'""")
     obls = {f[1]: {"obligacionId": f[0]} for f in filas_obl}

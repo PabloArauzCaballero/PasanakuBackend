@@ -1965,6 +1965,10 @@
         "method": "POST",
         "header": [
           {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
             "key": "Idempotency-Key",
             "value": "{{$guid}}",
             "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -1993,7 +1997,16 @@
             }
           ]
         },
-        "description": "## Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)\n\nQuien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `generarObligacionesDelPeriodo` |\n| **Ruta** | `POST /api/v1/aportes/periodos/{periodoId}/obligaciones` |\n| **Permiso** | `OBLIGACIONES_GENERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)\n\nQuien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `generarObligacionesDelPeriodo` |\n| **Ruta** | `POST /api/v1/aportes/periodos/{periodoId}/obligaciones` |\n| **Permiso** | `OBLIGACIONES_GENERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
       "response": [],
       "event": [

@@ -34,6 +34,8 @@ abstract class BaseDeCalendario extends BaseDeAportes {
         }
     }
 
+    protected static final String MOTIVO = "El aviso de apertura no llego a tiempo";
+
     protected final GruposDoble grupos = new GruposDoble();
 
     @AfterEach
@@ -50,7 +52,9 @@ abstract class BaseDeCalendario extends BaseDeAportes {
                         new FeriadosRepositorio(),
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
-                        new Outbox("aportes")));
+                        new Outbox("aportes"),
+                        new AuditoriaRepositorio(),
+                        Reloj.delSistema()));
     }
 
     /** P-16 · la mora al abrir, con el reloj que diga la prueba. */
@@ -79,7 +83,7 @@ abstract class BaseDeCalendario extends BaseDeAportes {
     }
 
     protected GenerarObligacionesDelPeriodo.Salida generar(UUID periodoId) {
-        return transaccion.execute(t -> generador().generar(periodoId, contextoDe(UUID.randomUUID())));
+        return transaccion.execute(t -> generador().generar(periodoId, MOTIVO, contextoDe(fixtura.usuario())));
     }
 
     protected int eventosDeGeneracion(UUID periodoId) {

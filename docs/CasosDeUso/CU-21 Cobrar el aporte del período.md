@@ -245,6 +245,10 @@ Dadas las obligaciones de un período ya generadas
 Cuando se generan otra vez, también a la vez
 Entonces no se crea ninguna obligación nueva ni un segundo evento
 
+Dado que una persona genera a mano las obligaciones de un período
+Cuando lo pide, aunque ya existan
+Entonces la bitácora dice quién lo pidió, por qué y cuántas se crearon
+
 Dado un pago a las 21:00 de La Paz del último día de gracia, que en UTC ya es el día siguiente
 Cuando se acredita el pago parcial
 Entonces la obligación no está vencida

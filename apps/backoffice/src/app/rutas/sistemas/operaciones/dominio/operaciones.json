@@ -3082,7 +3082,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)",
-    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
+    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `generarObligacionesDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -3108,21 +3108,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_generarObligacionesDelPeriodo",
+      "nombre": "EntradaGeneracionDeObligaciones",
       "campos": [
         {
-          "nombre": "periodoId",
+          "nombre": "motivo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro periodoId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Por qué se generan a mano, si nacen solas al abrirse el período. Sin datos personales."
         }
       ]
     },
@@ -3195,8 +3188,7 @@
       ]
     },
     "payloadEjemplo": {
-      "periodoId": "ejemplo-uuid",
-      "null": "1"
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

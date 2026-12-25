@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -24,6 +25,8 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -78,14 +81,31 @@ class CalendarioWebTest {
                 List.of(linea));
     }
 
+    private static final String CUERPO = "{\"motivo\":\"El aviso de apertura no llego\"}";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{}", "{\"motivo\":\"\"}", "{\"motivo\":\"corto\"}"})
+    @DisplayName("POST /obligaciones · 400 sin un motivo, y no se genera nada")
+    void sinMotivo(String cuerpo) throws Exception {
+        mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(generar);
+    }
+
     @Test
     @DisplayName(
             "POST /obligaciones · 200 con titular, turno, monto, estado y las DOS fechas (contractual y de liquidacion)")
     void devuelveElCalendario() throws Exception {
-        when(generar.generar(any(), any())).thenReturn(elCalendario());
+        when(generar.generar(any(), any(), any())).thenReturn(elCalendario());
 
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(CUERPO)
                         .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fechaContractual").value("2026-05-01"))
@@ -97,18 +117,20 @@ class CalendarioWebTest {
                 .andExpect(jsonPath("$.obligaciones[0].estado").value("PENDIENTE"))
                 .andExpect(jsonPath("$.obligaciones[0].turno").value(1))
                 .andExpect(jsonPath("$.obligaciones[0].esNueva").value(true));
-        verify(generar).generar(any(), any());
+        verify(generar).generar(eq(PERIODO), eq("El aviso de apertura no llego"), any());
     }
 
     @Test
     @DisplayName("POST /obligaciones · 422 AP-CU21-09 cuando no hay calendario de feriados del anio")
     void sinCalendario() throws Exception {
-        when(generar.generar(any(), any()))
+        when(generar.generar(any(), any(), any()))
                 .thenThrow(
                         new ErrorDeNegocio(CodigoError.de(21, 9), "No hay calendario de feriados cargado para 2031."));
 
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(CUERPO)
                         .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU21-09"));
@@ -119,36 +141,38 @@ class CalendarioWebTest {
             "POST /obligaciones · 400 sin Idempotency-Key, 401 sin sesion, 403 sin permiso y 400 con un id que no es un id")
     void guardias() throws Exception {
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
+                        .contentType("application/json")
+                        .content(CUERPO)
                         .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO).header("Idempotency-Key", CLAVE))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(CUERPO)
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", "no-es-un-id")
                         .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(CUERPO)
                         .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(generar);
     }
 
     @Test
-    @DisplayName("POST /obligaciones · el cuerpo no puede afirmar nada: lo que se escribe lo afirma grupos")
-    void elCuerpoNoSeAcepta() throws Exception {
-        when(generar.generar(any(), any())).thenReturn(elCalendario());
-
-        // Un cuerpo con titular e importe inventados no cambia el resultado: el caso de uso solo recibe el id del
-        // periodo.
+    @DisplayName(
+            "POST /obligaciones · 400 si el cuerpo afirma algo ademas del motivo: titular e importe los dice grupos")
+    void elCuerpoNoPuedeAfirmarNada() throws Exception {
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
                         .contentType("application/json")
-                        .content("{\"monto\":\"1.00\",\"titular\":\"" + UUID.randomUUID() + "\"}")
+                        .content("{\"motivo\":\"El aviso de apertura no llego\",\"monto\":\"1.00\"}")
                         .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.obligaciones[0].monto.monto").value("500.00"));
-        verify(generar).generar(org.mockito.ArgumentMatchers.eq(PERIODO), any());
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(generar);
     }
 
     // El controlador tambien responde el recaudo diario (CU-51, carril A · H8): sin este doble no carga.
