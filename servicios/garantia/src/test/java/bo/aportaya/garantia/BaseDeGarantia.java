@@ -113,7 +113,8 @@ abstract class BaseDeGarantia {
         var gestion = new GestionRepositorio();
 
         var apelaciones = new ApelacionRepositorio();
-        avisosCU = new RegistrarAvisoGuardado(datos, expedientes, apelaciones, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
+        avisosCU = new RegistrarAvisoGuardado(
+                datos, expedientes, apelaciones, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
         expedienteSinAvisoCU =
                 new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
         expedienteCU = new ConElAvisoGuardado(datos, expedientes, outbox, avisosCU);
@@ -147,6 +148,19 @@ abstract class BaseDeGarantia {
             raiz = raiz.getCause();
         }
         return String.valueOf(raiz.getMessage());
+    }
+
+    /** Quien anota las constancias, con ese reloj. */
+    protected static RegistrarAvisoGuardado avisosCon(Reloj reloj) {
+        return new RegistrarAvisoGuardado(
+                new bo.aportaya.plataforma.datos.Datos(dsl),
+                new ExpedienteRepositorio(),
+                new ApelacionRepositorio(),
+                new Outbox("garantia"),
+                reloj,
+                SIN_FERIADOS,
+                5,
+                5);
     }
 
     protected String rechazaLaBase(String sql, Object... parametros) {

@@ -36985,7 +36985,8 @@
     "porQue": "Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. Repetir un origen no mueve su fecha. Si constan los dos, vale la fecha más tardía: es la última que se le mostró a la persona."
    },
    "reglas": [
-    "uq_constancia_aviso_expediente_tipo",
+    "uq_constancia_aviso_expediente_guardado",
+    "ck_constancia_aviso_expediente_tipo",
     "ck_constancia_aviso_limite_posterior"
    ],
    "columnas": [
@@ -37087,7 +37088,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de registro_incumplimiento. Reglas nombradas: uq_constancia_aviso_expediente_tipo, ck_constancia_aviso_limite_posterior.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de registro_incumplimiento. Reglas nombradas: uq_constancia_aviso_expediente_guardado, ck_constancia_aviso_expediente_tipo, ck_constancia_aviso_limite_posterior.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

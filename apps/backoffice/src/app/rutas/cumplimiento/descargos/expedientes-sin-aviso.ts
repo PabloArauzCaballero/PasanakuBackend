@@ -84,7 +84,7 @@ export class ExpedientesSinAviso {
   protected readonly fecha = (iso: string) => formatearFecha(iso, false)
   protected readonly antiguedad = (x: ExpedienteSinAviso) => T.antiguedad(diasSinAviso(x.desde, Date.now()))
   protected readonly porQueFrenado = (x: ExpedienteSinAviso) =>
-    x.frenadoDesde ? T.porQueFrenado(x.frenadoPor, formatearFecha(x.frenadoDesde, false), x.vecesFrenado) : ''
+    x.frenadoDesde ? T.porQueFrenado(T.motivosDelFreno[x.frenadoPor ?? ''] ?? T.frenado, formatearFecha(x.frenadoDesde, false), x.vecesFrenado) : ''
   private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
   private readonly inyector = inject(Injector)
   protected readonly elegido = signal<ExpedienteSinAviso | null>(null)

@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * R-GAR-22 (regla 91.4) · quien no puede entrar a su cuenta no puede defenderse. Al anotar el bloqueo, la constancia cuyo
- * plazo corria deja de valer; al recuperar el acceso se publica de nuevo el hecho y el plazo empieza entero con ese aviso.
+ * plazo corria deja de valer; al recuperar el acceso se publica de nuevo el hecho y el plazo corre con ese aviso ({@link DiasParaResponder}).
  *
  * <p>El mensaje puede llegar tarde o desordenado: cada vez se mira el ultimo freno entero, no solo lo que trajo este. Si en
  * el medio se restringio a la persona por un plazo que ya no vale, se levanta.
@@ -96,12 +96,21 @@ public class RegistrarCambioDeAcceso {
                         id,
                         freno.sinAcceso()
                                 ? "La persona no puede entrar a su cuenta: su plazo queda frenado"
-                                : "La cuota vencio con la cuenta suspendida: el plazo queda frenado",
+                                : "La persona tiene la cuenta suspendida y no puede pagar: su plazo queda frenado",
                         ahora);
             }
         } else if (avisos.alRecuperarElAcceso(dsl, e, freno.hasta().get(), ctx)) {
-            anotar(dsl, id, "La persona recupero su cuenta: su plazo empieza de nuevo con otro aviso", ahora);
+            anotar(dsl, id, alVolver(situacion, freno), ahora);
         }
+    }
+
+    private static String alVolver(Situacion situacion, Freno freno) {
+        if (!situacion.puedeResponder()) {
+            return "La persona recupero su cuenta: se le avisa que se rechazo su apelacion, y rige desde que conste";
+        }
+        return "SUSPENDIDA".equals(freno.porque())
+                ? "La persona recupero su cuenta: su plazo sigue con los dias que le quedaban"
+                : "La persona recupero su cuenta: su plazo empieza de nuevo con otro aviso";
     }
 
     private void anotar(DSLContext dsl, UUID id, String motivo, OffsetDateTime ahora) {

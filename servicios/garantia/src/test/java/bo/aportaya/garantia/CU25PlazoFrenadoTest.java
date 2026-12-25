@@ -94,16 +94,11 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
     void vencioSuspendida() {
         // La cuota de estos casos vencio 30 dias antes de abrirse el expediente.
         Caso retenida = sinAviso();
-        Caso suspendidaDespues = sinAviso();
         cambia(retenida, Acceso.RESTRINGIDO, Duration.ofDays(-40));
-        cambia(suspendidaDespues, Acceso.RESTRINGIDO, Duration.ofDays(-20));
-        for (Caso c : java.util.List.of(retenida, suspendidaDespues)) {
-            registrar(aviso(c, Tipo.DESCARGO_HABILITADO, ahora()));
-        }
-        assertThat(situacion(suspendidaDespues, UN_MES)).isEqualTo(Situacion.FIRME);
+        registrar(aviso(retenida, Tipo.DESCARGO_HABILITADO, ahora()));
         assertThat(situacion(retenida, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
         var fila = lista(retenida, Duration.ofDays(4));
-        assertThat(fila.frenadoPor()).contains("SIN_PODER_PAGAR");
+        assertThat(fila.frenadoPor()).contains("VENCIO_SUSPENDIDA");
         assertThat(fila.frenadoDesde()).isPresent();
 
         // Puede defenderse, pero ni una apelacion rechazada la deja firme mientras siga suspendida.
@@ -119,6 +114,12 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
                 .contains("R-GAR-22");
 
         cambia(retenida, Acceso.COMPLETO, Duration.ofDays(20));
+        assertThat(situacion(retenida, UN_MES)).as("falta avisarle el rechazo").isEqualTo(Situacion.EN_APELACION);
+        assertThat(rechazaLaBase(RESTRINGIR, retenida.usuario(), retenida.expedienteId(), alMes))
+                .contains("R-GAR-22");
+        assertThat(avisosPorVolver(retenida, "garantia.apelacion_resuelta")).isEqualTo(1);
+        assertThat(lista(retenida, Duration.ofDays(24)).avisoQueFalta()).isEqualTo("APELACION_RESUELTA");
+        registrarA(Duration.ofDays(21), aviso(retenida, Tipo.APELACION_RESUELTA, ahora().plusDays(21)));
         assertThat(situacion(retenida, UN_MES)).as("ya se le resolvio todo").isEqualTo(Situacion.FIRME);
         assertThat(rechazaLaBase(RESTRINGIR, retenida.usuario(), retenida.expedienteId(), alMes))
                 .isEmpty();
@@ -130,5 +131,67 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
         assertThat(avisosPorVolver(sinResponder, "garantia.incumplimiento_declarado"))
                 .isEqualTo(1);
         assertThat(situacion(sinResponder, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+    }
+
+    private String diasDelAvisoPorVolver(Caso c) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT payload::jsonb->>'diasHabilesDeDescargo' FROM garantia.evento_dominio
+                         WHERE payload::jsonb->>'expedienteId' = ? AND payload::jsonb->>'motivoDelAviso' = 'ACCESO_RECUPERADO'
+                         ORDER BY (payload::jsonb->>'accesoDesde')::timestamptz DESC LIMIT 1
+                        """,
+                        c.expedienteId().toString())
+                .get(0, String.class);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuota que vencio antes de que se suspendiera la cuenta · Cuando la suspenden dos veces, la segunda el ultimo dia · Entonces no queda firme mientras tanto y cada vez sigue con los dias que le quedaban")
+    void pausada() {
+        Caso c = conPlazoCorriendo(); // cinco dias: sin feriados ni fines de semana en esta prueba
+        cambia(c, Acceso.RESTRINGIDO, Duration.ofDays(3));
+        assertThat(situacion(c, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+        assertThat(lista(c, Duration.ofDays(4)).frenadoPor()).contains("SUSPENDIDA");
+        assertThat(rechazaLaBase(
+                        RESTRINGIR,
+                        c.usuario(),
+                        c.expedienteId(),
+                        ahora().plus(UN_MES).toString()))
+                .contains("R-GAR-21");
+
+        cambia(c, Acceso.COMPLETO, Duration.ofDays(10));
+        assertThat(diasDelAvisoPorVolver(c)).as("los dias 3, 4 y 5").isEqualTo("3");
+        registrarA(Duration.ofDays(10), aviso(c, Tipo.DESCARGO_HABILITADO, ahora().plusDays(10)));
+        assertThat(situacion(c, Duration.ofDays(12))).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+        assertThat(situacion(c, Duration.ofDays(15))).as("no arranca de cero").isEqualTo(Situacion.FIRME);
+
+        cambia(c, Acceso.RESTRINGIDO, Duration.ofDays(13)); // el ultimo dia
+        assertThat(situacion(c, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+        cambia(c, Acceso.COMPLETO, Duration.ofDays(20));
+        assertThat(diasDelAvisoPorVolver(c)).isEqualTo("1");
+        assertThat(avisosPorVolver(c, "garantia.incumplimiento_declarado")).isEqualTo(2);
+        registrarA(Duration.ofDays(20), aviso(c, Tipo.DESCARGO_HABILITADO, ahora().plusDays(20)));
+        assertThat(situacion(c, Duration.ofDays(20))).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+        assertThat(situacion(c, Duration.ofDays(22))).isEqualTo(Situacion.FIRME);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un plazo pausado por una suspension · Cuando la cuenta vuelve, se suspende otra vez antes del aviso o se bloquea por seguridad · Entonces no pierde los dias que le quedaban, y tras el bloqueo empieza entero")
+    void pausadaAntesDelAviso() {
+        Caso c = conPlazoCorriendo();
+        Caso bloqueada = conPlazoCorriendo();
+        for (Caso x : java.util.List.of(c, bloqueada)) {
+            cambia(x, Acceso.RESTRINGIDO, Duration.ofDays(4));
+            cambia(x, Acceso.COMPLETO, Duration.ofDays(6));
+        }
+        cambia(c, Acceso.RESTRINGIDO, Duration.ofDays(7));
+        cambia(c, Acceso.COMPLETO, Duration.ofDays(9));
+        cambia(bloqueada, Acceso.NINGUNO, Duration.ofDays(7));
+        cambia(bloqueada, Acceso.COMPLETO, Duration.ofDays(9));
+
+        assertThat(diasDelAvisoPorVolver(c)).as("los dias 4 y 5").isEqualTo("2");
+        assertThat(diasDelAvisoPorVolver(bloqueada)).isEqualTo("5");
     }
 }

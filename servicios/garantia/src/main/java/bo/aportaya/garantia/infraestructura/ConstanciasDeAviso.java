@@ -20,6 +20,11 @@ public class ConstanciasDeAviso {
         APP
     }
 
+    /** El limite de un aviso que no abre plazo: rige enseguida, y la base exige una fecha posterior a la del aviso. */
+    public static OffsetDateTime sinPlazo(OffsetDateTime desde) {
+        return desde.plusSeconds(1);
+    }
+
     /** {@code false} si ya habia una que vale de ese tipo y origen. Se llama con el expediente bloqueado. */
     public boolean registrar(
             DSLContext dsl,

@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PrimerDiaSinAviso;
 import bo.aportaya.garantia.infraestructura.AccesosDePersonas;
@@ -43,6 +44,7 @@ public class AvisarDeNuevo {
     private static final Logger LOG = LoggerFactory.getLogger(AvisarDeNuevo.class);
     private static final UUID DESDE_EL_PRINCIPIO = new UUID(0, 0);
     static final String MARCA_DE_APERTURA = "garantia.aviso-de-apertura.de-nuevo";
+    static final String MARCA_DE_APELACION = "garantia.aviso-de-apelacion.de-nuevo";
     static final String MARCA_DE_RECHAZO = "garantia.aviso-de-rechazo.de-nuevo";
 
     private final Datos datos;
@@ -54,7 +56,7 @@ public class AvisarDeNuevo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final CalendarioHabil calendario;
-    private final int diasDeDescargo;
+    private final DiasParaResponder diasParaResponder;
     private final int diasDeApelacion;
     private final Duration espera;
     private final int tanda;
@@ -87,7 +89,7 @@ public class AvisarDeNuevo {
         this.outbox = outbox;
         this.reloj = reloj;
         this.calendario = calendario;
-        this.diasDeDescargo = diasDeDescargo;
+        this.diasParaResponder = new DiasParaResponder(calendario, diasDeDescargo, diasDeApelacion);
         this.diasDeApelacion = diasDeApelacion;
         this.espera = espera;
         this.tanda = tanda;
@@ -154,8 +156,10 @@ public class AvisarDeNuevo {
         Situacion situacion = firmeza.de(dsl, e, ahora());
         if (situacion == Situacion.EN_PLAZO_DE_DESCARGO
                 && firmeza.limiteDeDescargo(dsl, id).isEmpty()) {
-            return Optional.of(
-                    new Pendiente(MARCA_DE_APERTURA, EventosDelExpediente.declaradoDeNuevo(e, diasDeDescargo, ctx)));
+            return Optional.of(new Pendiente(
+                    MARCA_DE_APERTURA,
+                    EventosDelExpediente.declaradoDeNuevo(
+                            e, diasParaResponder.de(dsl, id, Tipo.DESCARGO_HABILITADO), ctx)));
         }
         if (situacion == Situacion.EN_PLAZO_DE_APELACION
                 && firmeza.limiteDeApelacion(dsl, id).isEmpty()) {
@@ -166,7 +170,17 @@ public class AvisarDeNuevo {
                             e,
                             false,
                             expedientes.estadoCorriente(dsl, id),
-                            diasDeApelacion,
+                            diasParaResponder.de(dsl, id, Tipo.DESCARGO_RESUELTO),
+                            ctx)));
+        }
+        if (firmeza.rechazoPorAvisar(dsl, id)) {
+            return Optional.of(new Pendiente(
+                    MARCA_DE_APELACION,
+                    EventosDelExpediente.apelacionResuelta(
+                            apelaciones.apelacionDe(dsl, id).orElseThrow().id(),
+                            e,
+                            false,
+                            expedientes.estadoCorriente(dsl, id),
                             ctx)));
         }
         return Optional.empty();

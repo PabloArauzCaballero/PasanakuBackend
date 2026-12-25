@@ -250,7 +250,7 @@ package "Expediente de Incumplimiento" {
   class ConstanciaAvisoExpediente {
     - id: UUID
     - registroId: UUID
-    - tipo: String <<DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - tipo: String <<APELACION_RESUELTA | DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
     - origen: String <<APP | AVISO>>
     - guardadoEn: DateTime
     - limite: DateTime

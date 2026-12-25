@@ -3591,7 +3591,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
-| R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, si la cuota venció con la cuenta suspendida, hasta que deje de estarlo. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3633,8 +3633,8 @@ CREATE UNIQUE INDEX uq_restriccion_usuario_vigente
 ALTER TABLE lista_restriccion_interna
   ADD CONSTRAINT ck_lista_retiro_motivado CHECK (
         retirado_en IS NULL OR (motivo_retiro IS NOT NULL
-        -- Sin persona solo lo que levanta el sistema por R-GAR-22: atribuírselo a alguien sería falso.
-        AND (retirado_por IS NOT NULL OR motivo_retiro LIKE 'R-GAR-22: %')));
+        -- Sin persona solo lo que levanta el sistema porque el plazo sigue abierto: atribuírselo a alguien sería falso.
+        AND (retirado_por IS NOT NULL OR motivo_retiro LIKE 'R-GAR-21: %' OR motivo_retiro LIKE 'R-GAR-22: %')));
 
 -- R-GAR-06 · la devolución del fondo no inventa dinero
 ALTER TABLE devolucion_fondo
@@ -3713,8 +3713,13 @@ CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
 -- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. Una que valga por
 -- origen (lo exige tg_constancia_con_fecha_posible) y la tabla es append-only (scripts/modelo.py). Con dos, vale el
 -- límite más tardío.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_tipo
+DROP INDEX IF EXISTS garantia.uq_constancia_aviso_expediente_tipo;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_guardado
   ON constancia_aviso_expediente (registro_id, tipo, origen, guardado_en);
+-- La tabla ya existe en las bases de antes, con dos tipos: APELACION_RESUELTA es la constancia de que supo del rechazo.
+ALTER TABLE constancia_aviso_expediente
+  ADD CONSTRAINT ck_constancia_aviso_expediente_tipo
+  CHECK (tipo IN ('APELACION_RESUELTA', 'DESCARGO_HABILITADO', 'DESCARGO_RESUELTO'));
 ALTER TABLE constancia_aviso_expediente
   ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en AND limite > registrada_en);
 ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
@@ -3744,27 +3749,30 @@ CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
 
 -- Cuándo estuvo frenado el plazo de un expediente, y por qué. Es la única definición: la usan el servicio y los triggers.
 --   · SIN_ACCESO: la persona no podía entrar a su cuenta (bloqueo de seguridad).
---   · SIN_PODER_PAGAR: la cuota venció estando la cuenta suspendida, y una cuenta suspendida no puede ver ni pagar su cuota
---     (403). PROVISORIO hasta que el dueño del producto decida si puede pagar: si puede, se quita `retenida`.
+--   · VENCIO_SUSPENDIDA: la cuota venció con la cuenta suspendida, que no puede verla ni pagarla (403).
+--   · SUSPENDIDA: venció antes, pero suspendida tampoco la puede pagar. Es una pausa: al volver le quedan los días hábiles que
+--     tenía. En los otros dos casos el plazo empieza entero.
+-- PROVISORIO lo de la cuenta suspendida, hasta que el dueño del producto decida si puede pagar: si puede, se quita la
+-- condición `OR a.acceso = 'RESTRINGIDO'` y nada más.
 -- La cuota venció el día `detectado_en - dias_mora_al_detectar`; basta con que ese día haya estado suspendida.
 -- `hasta` infinity: sigue frenado. Cambios seguidos sin poder responder son un solo período.
 CREATE OR REPLACE FUNCTION garantia.fn_gar_frenos(expediente UUID)
 RETURNS TABLE (desde TIMESTAMPTZ, hasta TIMESTAMPTZ, porque TEXT) AS $$
   WITH cambios AS (
-    SELECT a.acceso, a.desde, a.registrada_en, a.id, r.detectado_en - make_interval(days => r.dias_mora_al_detectar) AS vencio,
-           COALESCE(lead(a.desde) OVER (ORDER BY a.desde, a.registrada_en, a.id), 'infinity') AS fin
+    SELECT a.acceso, a.desde, (a.acceso = 'NINGUNO' OR a.acceso = 'RESTRINGIDO') AS frena,
+           COALESCE(lead(a.desde) OVER w, 'infinity') AS fin, a.registrada_en, a.id,
+           r.detectado_en - make_interval(days => r.dias_mora_al_detectar) AS vencio
       FROM garantia.registro_incumplimiento r
       JOIN garantia.acceso_de_persona a ON a.usuario_id = r.usuario_id
-     WHERE r.id = expediente),
-  retenida AS (
-    SELECT EXISTS (SELECT 1 FROM cambios c WHERE c.acceso = 'RESTRINGIDO'
-                      AND c.desde <= c.vencio AND c.fin > c.vencio - interval '1 day') AS si),
-  marcados AS (
-    SELECT c.*, (c.acceso = 'NINGUNO' OR (c.acceso = 'RESTRINGIDO' AND t.si)) AS frena FROM cambios c, retenida t),
+     WHERE r.id = expediente
+    WINDOW w AS (ORDER BY a.desde, a.registrada_en, a.id)),
   periodos AS (
-    SELECT m.*, count(*) FILTER (WHERE NOT m.frena) OVER (ORDER BY m.desde, m.registrada_en, m.id) AS periodo
-      FROM marcados m)
-  SELECT min(p.desde), max(p.fin), CASE WHEN bool_or(p.acceso = 'NINGUNO') THEN 'SIN_ACCESO' ELSE 'SIN_PODER_PAGAR' END
+    SELECT c.*, count(*) FILTER (WHERE NOT c.frena) OVER (ORDER BY c.desde, c.registrada_en, c.id) AS periodo
+      FROM cambios c)
+  SELECT min(p.desde), max(p.fin),
+         CASE WHEN bool_or(p.acceso = 'NINGUNO') THEN 'SIN_ACCESO'
+              WHEN min(p.desde) <= min(p.vencio) AND max(p.fin) > min(p.vencio) - interval '1 day' THEN 'VENCIO_SUSPENDIDA'
+              ELSE 'SUSPENDIDA' END
     FROM periodos p WHERE p.frena GROUP BY p.periodo
 $$ LANGUAGE sql STABLE;
 
@@ -3773,6 +3781,19 @@ $$ LANGUAGE sql STABLE;
 CREATE OR REPLACE FUNCTION garantia.fn_gar_constancia_vale(expediente UUID, guardado TIMESTAMPTZ, limite TIMESTAMPTZ)
 RETURNS boolean AS $$
   SELECT NOT EXISTS (SELECT 1 FROM garantia.fn_gar_frenos(expediente) f WHERE f.desde < limite AND f.hasta > guardado)
+$$ LANGUAGE sql STABLE;
+
+-- La apelación se rechazó con el plazo frenado: no rige hasta que conste que la persona se enteró, ya de vuelta.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_rechazo_por_avisar(expediente UUID) RETURNS boolean AS $$
+  SELECT EXISTS (
+           SELECT 1 FROM garantia.sancion s
+             JOIN garantia.apelacion_sancion a ON a.sancion_id = s.id AND a.estado = 'RECHAZADA'
+             JOIN garantia.fn_gar_frenos(expediente) f ON f.desde <= a.resuelta_en AND f.hasta > a.resuelta_en
+            WHERE s.registro_id = expediente)
+     AND NOT EXISTS (
+           SELECT 1 FROM garantia.constancia_aviso_expediente c
+            WHERE c.registro_id = expediente AND c.tipo = 'APELACION_RESUELTA'
+              AND garantia.fn_gar_constancia_vale(expediente, c.guardado_en, c.limite))
 $$ LANGUAGE sql STABLE;
 
 -- Una fecha imposible no se podría corregir después (append-only) y dejaría firme en el acto: anterior a la apertura (o al
@@ -3790,6 +3811,10 @@ BEGIN
   END IF;
   IF NEW.tipo = 'DESCARGO_HABILITADO' THEN
     SELECT r.detectado_en INTO hecho FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  ELSIF NEW.tipo = 'APELACION_RESUELTA' THEN
+    SELECT max(a.resuelta_en) INTO hecho FROM garantia.apelacion_sancion a
+      JOIN garantia.sancion s ON s.id = a.sancion_id
+     WHERE s.registro_id = NEW.registro_id AND a.estado = 'RECHAZADA';
   ELSE
     SELECT d.resuelto_en INTO hecho FROM garantia.descargo_participante d
      WHERE d.registro_id = NEW.registro_id AND d.estado = 'RECHAZADO';
@@ -3811,7 +3836,6 @@ CREATE OR REPLACE FUNCTION fn_gar_restriccion_exige_firmeza() RETURNS trigger AS
 DECLARE
   descargo TEXT;
   apelacion TEXT;
-  resuelta TIMESTAMPTZ;
   limite_cumplido BOOLEAN;
 BEGIN
   IF NEW.registro_origen_id IS NULL THEN
@@ -3820,7 +3844,7 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(
     'garantia.registro_incumplimiento|expediente|' || NEW.registro_origen_id, 0::bigint));
   SELECT d.estado INTO descargo FROM garantia.descargo_participante d WHERE d.registro_id = NEW.registro_origen_id;
-  SELECT a.estado, a.resuelta_en INTO apelacion, resuelta FROM garantia.apelacion_sancion a
+  SELECT a.estado INTO apelacion FROM garantia.apelacion_sancion a
     JOIN garantia.sancion s ON s.id = a.sancion_id
    WHERE s.registro_id = NEW.registro_origen_id ORDER BY a.presentada_en DESC LIMIT 1;
   SELECT COALESCE(max(c.limite) < NEW.incluido_en, false) INTO limite_cumplido
@@ -3833,10 +3857,8 @@ BEGIN
      OR (apelacion IS DISTINCT FROM 'RECHAZADA' AND NOT limite_cumplido) THEN
     RAISE EXCEPTION 'R-GAR-21: el expediente % todavía no está firme', NEW.registro_origen_id;
   END IF;
-  -- La apelación que se rechazó con el plazo frenado no rige hasta que la persona pueda enterarse.
-  IF apelacion = 'RECHAZADA' AND EXISTS (SELECT 1 FROM garantia.fn_gar_frenos(NEW.registro_origen_id) f
-                                          WHERE f.hasta = 'infinity' AND f.desde <= resuelta) THEN
-    RAISE EXCEPTION 'R-GAR-22: el plazo del expediente % está frenado', NEW.registro_origen_id;
+  IF garantia.fn_gar_rechazo_por_avisar(NEW.registro_origen_id) THEN
+    RAISE EXCEPTION 'R-GAR-22: del expediente % falta avisar que se rechazó la apelación', NEW.registro_origen_id;
   END IF;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;

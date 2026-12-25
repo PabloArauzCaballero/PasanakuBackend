@@ -22,12 +22,12 @@ class CU25CuentaBloqueadaTest extends BaseDeCuentaBloqueada {
             "Dada una persona con el plazo corriendo · Cuando su cuenta se bloquea por seguridad y pasa la fecha limite · Entonces el expediente no queda firme ni se la puede restringir, tampoco escribiendo directo en la base")
     void seFrena() {
         Caso bloqueada = conPlazoCorriendo();
-        Caso suspendida = conPlazoCorriendo();
+        Caso libre = conPlazoCorriendo();
         cambia(bloqueada, Acceso.NINGUNO, Duration.ofDays(1));
-        cambia(suspendida, Acceso.RESTRINGIDO, Duration.ofDays(1));
+        cambia(libre, Acceso.COMPLETO, Duration.ofDays(1));
 
         assertThat(situacion(bloqueada, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
-        assertThat(situacion(suspendida, UN_MES)).as("entra a defenderse").isEqualTo(Situacion.FIRME);
+        assertThat(situacion(libre, UN_MES)).as("sin bloqueo corre igual").isEqualTo(Situacion.FIRME);
         assertThat(rechazaLaBase(
                         RESTRINGIR,
                         bloqueada.usuario(),
@@ -36,8 +36,8 @@ class CU25CuentaBloqueadaTest extends BaseDeCuentaBloqueada {
                 .contains("R-GAR-21");
         assertThat(rechazaLaBase(
                         RESTRINGIR,
-                        suspendida.usuario(),
-                        suspendida.expedienteId(),
+                        libre.usuario(),
+                        libre.expedienteId(),
                         ahora().plus(UN_MES).toString()))
                 .isEmpty();
         assertThat(enElHistorial(bloqueada, "La persona no puede entrar a su cuenta"))
@@ -67,7 +67,8 @@ class CU25CuentaBloqueadaTest extends BaseDeCuentaBloqueada {
         cambia(c, Acceso.NINGUNO, Duration.ofDays(1));
         // El aviso que se guardo mientras no podia entrar tampoco vale.
         registrarA(Duration.ofDays(2), aviso(c, Tipo.DESCARGO_HABILITADO, ahora().plusDays(2)));
-        cambia(c, Acceso.RESTRINGIDO, Duration.ofDays(20));
+        cambia(c, Acceso.RESTRINGIDO, Duration.ofDays(15));
+        cambia(c, Acceso.COMPLETO, Duration.ofDays(20));
         cambia(c, Acceso.COMPLETO, Duration.ofDays(22));
 
         assertThat(avisosPorVolver(c, "garantia.incumplimiento_declarado")).isEqualTo(1);

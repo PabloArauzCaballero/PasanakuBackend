@@ -38,6 +38,11 @@ public class FirmezaDelExpediente {
         return constancias.limite(dsl, expedienteId, Tipo.DESCARGO_RESUELTO);
     }
 
+    /** Su apelacion se rechazo con el plazo frenado y falta avisarle (R-GAR-22). */
+    public boolean rechazoPorAvisar(DSLContext dsl, UUID expedienteId) {
+        return apelaciones.rechazoPorAvisar(dsl, expedienteId);
+    }
+
     public Situacion de(DSLContext dsl, ExpedienteRepositorio.Expediente expediente, OffsetDateTime ahora) {
         return Firmeza.de(hechosDe(dsl, expediente), ahora);
     }
@@ -52,8 +57,9 @@ public class FirmezaDelExpediente {
                 descargo.map(ApelacionRepositorio.VistaDelDescargo::estado).orElse(null),
                 limiteDeApelacion(dsl, expediente.id()).orElse(null),
                 apelacion
-                        .map(a -> apelaciones.rechazoSinEnterarse(dsl, a.id(), expediente.id())
-                                ? "EN_REVISION" // mientras siga frenado cuenta como sin resolver: no deja firme
+                        .map(a -> rechazoPorAvisar(dsl, expediente.id())
+                                ? "EN_REVISION" // hasta que conste que se entero cuenta como sin resolver: no deja
+                                // firme
                                 : a.estado())
                         .orElse(null));
     }

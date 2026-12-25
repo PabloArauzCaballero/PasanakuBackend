@@ -29,7 +29,7 @@ test('Riesgos pide avisar de nuevo: confirma, sale un solo pedido y queda dicho'
   })
   await expect(page.getByRole('heading', { level: 1, name: 'Expedientes sin aviso' })).toBeVisible()
   await expect(page.getByText('EXP-SINT-0002')).toBeVisible()
-  await expect(page.getByText('Plazo frenado')).toBeVisible()
+  await expect(page.getByText('Plazo frenado', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Avisar de nuevo, expediente EXP-SINT-0003' })).toHaveCount(0)
   for (const v of [{ n: '390', w: 390, h: 844 }, { n: '768', w: 768, h: 1024 }, { n: '1440', w: 1440, h: 900 }]) {
     for (const tema of ['light', 'dark'] as const) {

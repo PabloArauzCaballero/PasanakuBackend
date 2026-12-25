@@ -77,7 +77,9 @@ describe('ExpedientesSinAviso · listarExpedientesSinAviso y avisarDeNuevo', () 
 
   it.each([
     [1, 'SIN_ACCESO', 'No puede entrar a su cuenta', false],
-    [3, 'SIN_PODER_PAGAR', 'venció con la cuenta suspendida', true],
+    [3, 'VENCIO_SUSPENDIDA', 'venció con la cuenta suspendida', true],
+    [2, 'SUSPENDIDA', 'suspendida y no puede pagar', true],
+    [1, 'UNO_NUEVO', 'Desde el 10 dic 2026', false],
   ])('límite: frenado %i vez por %s, dice por qué y no ofrece avisar', async (veces, frenadoPor, dice, loCuenta) => {
     const { fixture, http } = montar(ExpedientesSinAviso, ['INCUMPLIMIENTO_RESOLVER'])
     http.expectOne((r) => r.url === URL).flush({ items: [{ ...FILA, frenadoDesde: '2026-12-10T15:00:00Z', frenadoPor, vecesFrenado: veces }], pagina: 1, limite: 25, total: 1 })

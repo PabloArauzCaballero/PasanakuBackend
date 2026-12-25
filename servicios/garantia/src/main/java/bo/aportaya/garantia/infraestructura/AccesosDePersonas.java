@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.CambioDeAcceso;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -36,7 +37,12 @@ public class AccesosDePersonas {
     }
 
     /** Un periodo en que el plazo no corrio. {@code hasta} vacio: sigue frenado. */
-    public record Freno(OffsetDateTime desde, Optional<OffsetDateTime> hasta, boolean sinAcceso) {}
+    public record Freno(OffsetDateTime desde, Optional<OffsetDateTime> hasta, String porque) {
+
+        public boolean sinAcceso() {
+            return "SIN_ACCESO".equals(porque);
+        }
+    }
 
     /** El ultimo de ese expediente. Vacio: su plazo nunca se freno. */
     public Optional<Freno> ultimoFreno(DSLContext dsl, UUID expedienteId) {
@@ -49,7 +55,36 @@ public class AccesosDePersonas {
                 .map(f -> new Freno(
                         f.get("desde", OffsetDateTime.class),
                         Optional.ofNullable(f.get("hasta", OffsetDateTime.class)),
-                        "SIN_ACCESO".equals(f.get("porque", String.class))));
+                        f.get("porque", String.class)));
+    }
+
+    /** Cuando se corto un plazo que venia corriendo, y hasta cuando iba. */
+    public record Pausa(OffsetDateTime desde, OffsetDateTime limite) {}
+
+    /**
+     * La del ultimo plazo de ese tipo que llego a correr, si desde que se corto solo hubo suspensiones: entonces sigue con lo
+     * que le quedaba. Vacio: nunca corrio, o en el medio la persona no pudo entrar, y empieza entero.
+     */
+    public Optional<Pausa> pausa(DSLContext dsl, UUID expedienteId, Tipo tipo) {
+        return dsl.fetchOptional(
+                        """
+                        WITH frenos AS MATERIALIZED (SELECT * FROM garantia.fn_gar_frenos(?)),
+                        cortadas AS (
+                          SELECT c.limite, (SELECT min(f.desde) FROM frenos f
+                                             WHERE f.desde > c.guardado_en AND f.desde < c.limite) AS corte
+                            FROM garantia.constancia_aviso_expediente c
+                           WHERE c.registro_id = ? AND c.tipo = ?
+                             AND NOT EXISTS (SELECT 1 FROM frenos f
+                                              WHERE f.desde <= c.guardado_en AND f.hasta > c.guardado_en)),
+                        ultima AS (
+                          SELECT corte, limite FROM cortadas WHERE corte IS NOT NULL ORDER BY corte DESC, limite DESC LIMIT 1)
+                        SELECT u.corte, u.limite FROM ultima u
+                         WHERE NOT EXISTS (SELECT 1 FROM frenos f WHERE f.desde >= u.corte AND f.porque <> 'SUSPENDIDA')
+                        """,
+                        expedienteId,
+                        expedienteId,
+                        tipo.name())
+                .map(f -> new Pausa(f.get("corte", OffsetDateTime.class), f.get("limite", OffsetDateTime.class)));
     }
 
     /** El plazo de ese expediente esta frenado en este momento. */
@@ -71,6 +106,7 @@ public class AccesosDePersonas {
                            AND (r.detectado_en >= u.desde
                              OR EXISTS (SELECT 1 FROM garantia.descargo_participante d
                                          WHERE d.registro_id = r.id AND d.resuelto_en >= u.desde)
+                             OR garantia.fn_gar_rechazo_por_avisar(r.id)
                              OR EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c
                                          WHERE c.registro_id = r.id
                                            AND NOT garantia.fn_gar_constancia_vale(r.id, c.guardado_en, c.limite)))

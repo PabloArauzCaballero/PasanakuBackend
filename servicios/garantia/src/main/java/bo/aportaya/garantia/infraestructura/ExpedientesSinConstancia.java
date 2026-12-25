@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Se vuelve a avisar solo a los que estaban en plazo con la cuenta anterior. A una persona se le muestran todos los que
  * ya cumplieron un dia habil sin aviso. A quien tiene el plazo frenado (R-GAR-22) no se le vuelve a
- * avisar todavia, pero si se lista, con desde cuando, por que y cuantas veces: nadie frena su plazo sin que se vea.
+ * avisar todavia, pero se lista enseguida, con desde cuando, por que y cuantas veces: nadie frena su plazo sin que se vea.
  */
 @Component
 public class ExpedientesSinConstancia {
@@ -36,10 +36,11 @@ public class ExpedientesSinConstancia {
                 """
                 WITH faltantes AS (
                   SELECT r.id, r.usuario_id, r.codigo_expediente,
-                         CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END AS tipo,
+                         CASE WHEN ap.por_avisar THEN 'APELACION_RESUELTA' WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO'
+                              ELSE 'DESCARGO_RESUELTO' END AS tipo,
                          fr.frenado_desde, fr.frenado_por, fr.frenos,
-                         GREATEST(COALESCE(d.resuelto_en, r.notificado_en, r.detectado_en), fr.volvio) AS desde,
-                         CASE WHEN d.id IS NULL THEN COALESCE(r.fecha_limite_subsanacion, r.detectado_en)
+                         GREATEST(CASE WHEN ap.por_avisar THEN ap.resuelta_en END, COALESCE(d.resuelto_en, r.notificado_en, r.detectado_en), fr.volvio) AS desde,
+                         CASE WHEN ap.por_avisar THEN ap.resuelta_en WHEN d.id IS NULL THEN COALESCE(r.fecha_limite_subsanacion, r.detectado_en)
                               ELSE COALESCE(d.resuelto_en, d.presentado_en) + make_interval(days => ?) END AS vencia
                     FROM garantia.registro_incumplimiento r
                     LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
@@ -52,24 +53,25 @@ public class ExpedientesSinConstancia {
                              max(f.hasta) FILTER (WHERE f.hasta < 'infinity') AS volvio,
                              count(*) FILTER (WHERE f.hasta > r.detectado_en) AS frenos
                         FROM garantia.fn_gar_frenos(r.id) f) fr ON true
+                    LEFT JOIN LATERAL (
+                      SELECT a.resuelta_en, garantia.fn_gar_rechazo_por_avisar(r.id) AS por_avisar
+                        FROM garantia.sancion s JOIN garantia.apelacion_sancion a ON a.sancion_id = s.id
+                       WHERE s.registro_id = r.id ORDER BY a.presentada_en DESC LIMIT 1) ap ON true
                    WHERE COALESCE(h.estado_nuevo, r.estado)
                            NOT IN ('SUBSANADO', 'CASTIGADO_INCOBRABLE', 'ANULADO_POR_ERROR', 'PRESCRITO')
                      AND (d.id IS NULL OR d.estado = 'RECHAZADO')
-                     AND NOT EXISTS (
-                           SELECT 1 FROM garantia.sancion s JOIN garantia.apelacion_sancion a ON a.sancion_id = s.id
-                            WHERE s.registro_id = r.id)
-                     AND NOT EXISTS (
+                     AND COALESCE(ap.por_avisar, NOT EXISTS (
                            SELECT 1 FROM garantia.constancia_aviso_expediente c
                             WHERE c.registro_id = r.id
                               AND c.tipo = CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END
-                              AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite)))
+                              AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite))))
                 SELECT f.*, count(*) OVER () AS total,
                        EXISTS (SELECT 1 FROM garantia.lista_restriccion_interna l
                                 WHERE l.registro_origen_id = f.id AND l.retirado_en IS NULL
                                   AND (l.vigente_hasta IS NULL OR l.vigente_hasta > ?::timestamptz)) AS restringida
                   FROM faltantes f
-                 WHERE (?::boolean OR (f.vencia >= ?::timestamptz AND f.frenado_desde IS NULL))
-                   AND f.desde < ?::timestamptz
+                 WHERE (?::boolean OR ((f.vencia >= ?::timestamptz OR f.tipo = 'APELACION_RESUELTA') AND f.frenado_desde IS NULL))
+                   AND (f.desde < ?::timestamptz OR f.frenado_desde IS NOT NULL)
                    AND f.id > ?::uuid
                  ORDER BY CASE WHEN ?::boolean THEN f.desde END, f.id
                  LIMIT ? OFFSET ?

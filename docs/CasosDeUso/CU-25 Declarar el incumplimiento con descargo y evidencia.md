@@ -89,7 +89,8 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
 > ([[constancia_aviso_expediente]], `R-GAR-21`): sin esa constancia el plazo no corre y el expediente nunca queda firme. Si
 > mientras corre la persona no puede entrar a su cuenta, el plazo se frena y al volver empieza entero ([[acceso_de_persona]], `R-GAR-22`). Lo mismo, provisoriamente,
-> si la cuota venció con la cuenta suspendida, que hoy no puede verla ni pagarla. Leer,
+> con la cuenta suspendida, que hoy no puede pagar: entero si la cuota venció estando suspendida; si venció antes, sigue con
+> los días hábiles que le quedaban. Leer,
 > presentar el descargo y apelar admiten la sesión restringida de una cuenta suspendida (CU-134).
 
 > **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
@@ -374,6 +375,26 @@ Entonces lo ve con desde cuando y cuantas veces, no se avisa solo y pedirlo a ma
 Dada una cuota que vencio con la cuenta suspendida
 Cuando pasa la fecha limite o se rechaza su apelacion
 Entonces queda retenida y a la vista de Cumplimiento, y corre entera cuando la cuenta vuelve
+
+Dada una cuota que vencio antes de que se suspendiera la cuenta
+Cuando la suspenden dos veces, la segunda el ultimo dia
+Entonces no queda firme mientras tanto y cada vez sigue con los dias que le quedaban
+
+Dado un plazo pausado por una suspension
+Cuando la cuenta vuelve, se suspende otra vez antes del aviso o se bloquea por seguridad
+Entonces no pierde los dias que le quedaban, y tras el bloqueo empieza entero
+
+Dada una persona restringida cuando vencio el plazo que vio en la app
+Cuando despues se guarda el aviso con una fecha posterior
+Entonces puede responder y la restriccion se levanta en la misma operacion
+
+Dada una persona restringida antes de la regla y sin aviso
+Cuando abre su caso en la app
+Entonces empieza su plazo y la restriccion se levanta
+
+Dada una persona con el plazo frenado por una suspension
+Cuando abre su caso en la app varias veces
+Entonces no se anota ninguna constancia hasta que recupera la cuenta
 ```
 
 ## Ver también

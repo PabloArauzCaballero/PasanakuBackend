@@ -35,8 +35,9 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_constancia_aviso_expediente_tipo` | CHECK | `tipo` |
 | `ck_constancia_aviso_limite_posterior` | CHECK | `guardado_en`, `limite`, `registrada_en` |
-| `uq_constancia_aviso_expediente_tipo` | UNIQUE | `registro_id`, `tipo`, `origen`, `guardado_en` |
+| `uq_constancia_aviso_expediente_guardado` | UNIQUE | `registro_id`, `tipo`, `origen`, `guardado_en` |
 
 ## Claves foráneas salientes
 

@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 31 — 90,3 %.**
+> **AVANCE: 33 / 35 — 94,3 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -18,7 +18,7 @@
 | H2.S2.M3 | «Expedientes sin aviso» en el backoffice, con «Avisar de nuevo» y confirmación | `yarn workspace @aportaya/backoffice test:front`, `test:a11y`, E2E contra doble | PASS, 1828 y 107; E2E 1. Mirada en 390, 768 y 1440 px, en los dos temas |
 | H2.S2.M5 | Abrir el caso en la app prueba que la persona se enteró: desde ahí corre su plazo entero | `CU25MisExpedientesTest` | PASS |
 | H2.S2.M6 y M7 | La lista muestra el caso desde el primer día hábil; con dos constancias vale la fecha más tardía | suites de garantia, 518; backoffice 1832; E2E 1 | PASS |
-| H2.S4.M1 a M6 | Con la cuenta bloqueada por seguridad, o si la cuota venció estando suspendida, el plazo se frena y al volver empieza entero; Cumplimiento lo ve | `check integrationTest contractTest`, 533; humo 161 OK; backoffice 1835, a11y 107, E2E 1 | PASS, contra un doble del evento de identidad |
+| H2.S4.M1 a M10 y H2.S2.M8 | Con la cuenta bloqueada o suspendida el plazo se frena y sigue al volver; Cumplimiento lo ve y el caso sale de la lista; si un aviso reabre el plazo, se levanta la restricción | garantia 544; backoffice 1837, a11y 107, E2E 1; servicios reales | PASS, `evidencia/freno-del-plazo.txt` |
 | H2.S3.M1 | Tocar el aviso abre «Tus casos», probado contra un doble de la unión con #978 | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test` | PASS, 43 y suite completa; `evidencia/destino-del-aviso.txt` |
 
 ## A medias
@@ -28,11 +28,10 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S2.M4 | TODO | «Anular», con motivo y segunda persona; la orquestadora dijo que puede ir después |
-| H2.S2.M8 | TODO | La corrección de E12 al largo del aviso: su versión e0e63a411c no guarda ninguno |
 | H2.S3.M2 | TODO | Aplicar `evidencia/destino-del-aviso.patch` al unir: los archivos llegan a `dev` con #978 (E8) |
 
 ## Evidencia
-- `evidencia/recorrido-real.txt`, `evidencia/suites.txt` y `evidencia/destino-del-aviso.txt`.
+- `evidencia/recorrido-real.txt`, `evidencia/suites.txt`, `evidencia/freno-del-plazo.txt` y `evidencia/destino-del-aviso.txt`.
 - Capturas: en el contenedor, sin versionar. Se publican como adjunto privado.
 
 ### Seguridad (regla 90.6)
@@ -52,10 +51,10 @@ Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y
 No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
 
 ## No cubierto
-- El freno con identidad y notificaciones reales: se probó contra el contrato acordado con E12, no contra su servicio.
+- El freno con servicios reales no cubrió menos días al volver ni la apelación rechazada: eso está en las pruebas con el reloj corrido.
 - Si identidad tarda en avisar un bloqueo, en ese lapso una restricción puede entrar; al llegar el mensaje se levanta sola.
 - Mientras la cuenta está suspendida, notificaciones todavía muestra una fecha límite que no corre: siempre a favor de la persona.
-- La pantalla del backoffice contra el servidor real se probó hasta pedir el aviso; falta ver que el caso salga de la lista.
+- Que el caso salga de la lista se vio por la API real, no en la pantalla.
 - `aportes` real: su mensaje se publicó a mano, con la forma del pacto.
 - El aviso en la bandeja de la app: hoy no se lee del servidor. Lo hizo E8 y todavía no está en ninguna rama.
 - Lector de pantalla y teléfono real; solo Chromium y pruebas automáticas.
@@ -66,6 +65,7 @@ No se genera ningún asiento ni cambia ningún importe: el monto del expediente 
 - El acceso solo estaba en «mi estado», que no es a donde lleva tocar un grupo. Se vio en el recorrido y se agregó en «Tus grupos».
 
 ## Riesgos residuales
+- Quien estaba restringido desde antes de R-GAR-21, sin aviso, deja de estarlo cuando se le avisa o abre su caso: empieza su plazo. Conviene avisarlo a Cobranzas.
 - «Expedientes sin aviso» no pone primero a las cuentas suspendidas: ese dato es de identidad y garantia no lo tiene. Muestra la antigüedad y la restricción propia.
 - Esta rama sola no hace correr ningún plazo: quien guarda el aviso y manda la constancia es la rama -h9 de E12. Van juntas.
 - Con SQL directo y una fecha de inclusión adelantada, la base admite la restricción antes de tiempo. Por el caso de uso no se llega. Compararla con la hora de la base rompe las pruebas que adelantan el reloj.

@@ -19,7 +19,12 @@ public class ApelacionRepositorio {
     public record VistaDelDescargo(UUID id, String estado, UUID resueltoPor, OffsetDateTime resueltoEn) {}
 
     public record VistaDeLaApelacion(
-            UUID id, UUID sancionId, UUID apelanteId, String estado, OffsetDateTime fechaLimiteResolucion) {}
+            UUID id,
+            UUID sancionId,
+            UUID apelanteId,
+            String estado,
+            OffsetDateTime fechaLimiteResolucion,
+            OffsetDateTime resueltaEn) {}
 
     public Optional<VistaDelDescargo> descargoDe(DSLContext dsl, UUID registroId) {
         return dsl.select(
@@ -43,7 +48,8 @@ public class ApelacionRepositorio {
                         DSL.field(DSL.name("a", "sancion_id"), UUID.class),
                         DSL.field(DSL.name("a", "apelante_id"), UUID.class),
                         DSL.field(DSL.name("a", "estado"), String.class),
-                        DSL.field(DSL.name("a", "fecha_limite_resolucion"), OffsetDateTime.class))
+                        DSL.field(DSL.name("a", "fecha_limite_resolucion"), OffsetDateTime.class),
+                        DSL.field(DSL.name("a", "resuelta_en"), OffsetDateTime.class))
                 .from(DSL.table(DSL.name("garantia", "apelacion_sancion")).as("a"))
                 .join(DSL.table(DSL.name("garantia", "sancion")).as("s"))
                 .on(DSL.field(DSL.name("s", "id"), UUID.class).eq(DSL.field(DSL.name("a", "sancion_id"), UUID.class)))
@@ -55,19 +61,13 @@ public class ApelacionRepositorio {
                         f.get(1, UUID.class),
                         f.get(2, UUID.class),
                         f.get(3, String.class),
-                        f.get(4, OffsetDateTime.class)));
+                        f.get(4, OffsetDateTime.class),
+                        f.get(5, OffsetDateTime.class)));
     }
 
-    /** Se rechazo con el plazo frenado y la persona todavia no pudo enterarse: aun no rige (R-GAR-22). */
-    public boolean rechazoSinEnterarse(DSLContext dsl, UUID apelacionId, UUID registroId) {
-        return dsl.fetchOne(
-                        """
-                        SELECT EXISTS (SELECT 1 FROM garantia.apelacion_sancion a, garantia.fn_gar_frenos(?) f
-                                        WHERE a.id = ? AND a.estado = 'RECHAZADA' AND f.hasta = 'infinity'
-                                          AND f.desde <= a.resuelta_en)
-                        """,
-                        registroId,
-                        apelacionId)
+    /** Se rechazo con el plazo frenado y todavia no consta que la persona se entero: aun no rige (R-GAR-22). */
+    public boolean rechazoPorAvisar(DSLContext dsl, UUID registroId) {
+        return dsl.fetchOne("SELECT garantia.fn_gar_rechazo_por_avisar(?)", registroId)
                 .get(0, Boolean.class);
     }
 

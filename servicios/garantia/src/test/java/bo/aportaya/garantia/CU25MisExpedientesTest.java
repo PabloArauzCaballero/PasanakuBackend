@@ -17,7 +17,6 @@ import bo.aportaya.garantia.dominio.AvisoGuardado;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
-import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.garantia.infraestructura.LecturaDeMisExpedientes;
@@ -55,7 +54,7 @@ class CU25MisExpedientesTest extends BaseDeGarantia {
                 new LecturaDeExpedientes(),
                 firmeza,
                 RELOJ,
-                new VistoEnLaApp(expedientes, firmeza, RELOJ, SIN_FERIADOS, 5, 5));
+                new VistoEnLaApp(expedientes, firmeza, new Outbox("garantia"), RELOJ, SIN_FERIADOS, 5, 5));
         RELOJ.desplazar(Duration.ZERO);
     }
 
@@ -250,8 +249,7 @@ class CU25MisExpedientesTest extends BaseDeGarantia {
         ContextoSesion suyo = contextoDe(yo);
         UUID expediente = abrir(yo, expedienteSinAvisoCU);
         var limiteDeLaApp = leer(expediente, suyo).descargoHasta();
-        var avisos = new RegistrarAvisoGuardado(
-                new Datos(dsl), new ExpedienteRepositorio(), new ApelacionRepositorio(), RELOJ, SIN_FERIADOS, 5, 5);
+        var avisos = avisosCon(RELOJ);
 
         RELOJ.desplazar(Duration.ofDays(3));
         var tercerDia = RELOJ.ahora().atOffset(ZoneOffset.UTC);

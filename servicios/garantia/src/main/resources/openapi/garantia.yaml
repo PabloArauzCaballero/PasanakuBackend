@@ -952,15 +952,15 @@ components:
       properties:
         expedienteId:     { type: string, format: uuid }
         codigoExpediente: { type: string }
-        avisoQueFalta:    { type: string, enum: [DESCARGO_HABILITADO, DESCARGO_RESUELTO] }
-        desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo.' }
+        avisoQueFalta:    { type: string, enum: [APELACION_RESUELTA, DESCARGO_HABILITADO, DESCARGO_RESUELTO] }
+        desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo o la apelacion.' }
         habriaVencidoEl:  { type: string, format: date-time, description: 'La fecha limite si el aviso hubiera constado al abrirse. Puede no haber llegado.' }
         restringida:      { type: boolean }
         frenadoDesde:     { type: [string, 'null'], format: date-time, description: 'Desde cuando esta frenado su plazo (R-GAR-22). Nulo si corre o si solo falta el aviso.' }
         frenadoPor:
           type: [string, 'null']
-          enum: [SIN_ACCESO, SIN_PODER_PAGAR, null]
-          description: 'SIN_ACCESO: no puede entrar a su cuenta. SIN_PODER_PAGAR: la cuota vencio con la cuenta suspendida.'
+          enum: [SIN_ACCESO, SUSPENDIDA, VENCIO_SUSPENDIDA, null]
+          description: 'SIN_ACCESO: no puede entrar a su cuenta. VENCIO_SUSPENDIDA: la cuota vencio con la cuenta suspendida. SUSPENDIDA: vencio antes, y al volver le quedan los dias que tenia.'
         vecesFrenado:     { type: integer, minimum: 0, description: 'Cuantas veces se freno desde que se abrio el expediente.' }
     VistaDeDescargo:
       type: object

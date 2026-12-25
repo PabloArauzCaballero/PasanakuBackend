@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -47,8 +48,9 @@ public class RegistrarAvisoGuardado {
     private final ApelacionRepositorio apelaciones;
     private final Reloj reloj;
     private final CalendarioHabil calendario;
-    private final int diasDeDescargo;
-    private final int diasDeApelacion;
+    private final DiasParaResponder diasParaResponder;
+    private final FirmezaDelExpediente firmeza;
+    private final RestriccionDelExpediente restricciones;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
     private final Consumidos consumidos = new Consumidos("garantia");
 
@@ -56,6 +58,7 @@ public class RegistrarAvisoGuardado {
             Datos datos,
             ExpedienteRepositorio expedientes,
             ApelacionRepositorio apelaciones,
+            Outbox outbox,
             Reloj reloj,
             CalendarioHabil calendario,
             @Value("${aportaya.incumplimiento.dias-habiles-de-descargo}") int diasDeDescargo,
@@ -65,8 +68,9 @@ public class RegistrarAvisoGuardado {
         this.apelaciones = apelaciones;
         this.reloj = reloj;
         this.calendario = calendario;
-        this.diasDeDescargo = diasDeDescargo;
-        this.diasDeApelacion = diasDeApelacion;
+        this.firmeza = new FirmezaDelExpediente(expedientes, apelaciones);
+        this.restricciones = new RestriccionDelExpediente(outbox);
+        this.diasParaResponder = new DiasParaResponder(calendario, diasDeDescargo, diasDeApelacion);
     }
 
     @Transactional
@@ -87,7 +91,6 @@ public class RegistrarAvisoGuardado {
             }
             // Despues del candado: lo que se espero en la fila no se le descuenta a la persona.
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            int dias = diasDeDescargo;
             OffsetDateTime hecho = expediente.detectadoEn();
             if (aviso.tipo() == Tipo.DESCARGO_RESUELTO) {
                 var rechazo = apelaciones
@@ -96,23 +99,37 @@ public class RegistrarAvisoGuardado {
                 if (rechazo.isEmpty()) {
                     return Resultado.SIN_PLAZO;
                 }
-                dias = diasDeApelacion;
                 hecho = rechazo.get().resueltoEn();
+            }
+            if (aviso.tipo() == Tipo.APELACION_RESUELTA) {
+                if (!firmeza.rechazoPorAvisar(dsl, expediente.id())) {
+                    return Resultado.SIN_PLAZO;
+                }
+                hecho = apelaciones
+                        .apelacionDe(dsl, expediente.id())
+                        .orElseThrow()
+                        .resueltaEn();
             }
             OffsetDateTime desde = InicioDelPlazo.desde(aviso.guardadoEn(), hecho, ahora)
                     .orElseThrow(() -> new AvisoQueNoCorresponde(
                             "la fecha del aviso del expediente " + aviso.expedienteId() + " es imposible"));
-            return constancias.registrar(
-                            dsl,
-                            expediente.id(),
-                            aviso.tipo(),
-                            Origen.AVISO,
-                            aviso.guardadoEn(),
-                            limite(aviso, desde, dias),
-                            aviso.eventoId(),
-                            ahora)
-                    ? Resultado.REGISTRADO
-                    : Resultado.YA_CONSTABA;
+            if (!constancias.registrar(
+                    dsl,
+                    expediente.id(),
+                    aviso.tipo(),
+                    Origen.AVISO,
+                    aviso.guardadoEn(),
+                    aviso.tipo() == Tipo.APELACION_RESUELTA
+                            ? ConstanciasDeAviso.sinPlazo(desde)
+                            : limite(aviso, desde, diasParaResponder.de(dsl, expediente.id(), aviso.tipo())),
+                    aviso.eventoId(),
+                    ahora)) {
+                return Resultado.YA_CONSTABA;
+            }
+            if (firmeza.de(dsl, expediente, ahora).puedeResponder()) {
+                restricciones.levantarPorPlazoAbierto(dsl, expediente, ctx, ahora);
+            }
+            return Resultado.REGISTRADO;
         });
     }
 

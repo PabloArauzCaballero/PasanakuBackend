@@ -2,18 +2,23 @@
 export const textosSinAviso = {
   titulo: 'Expedientes sin aviso',
   proposito:
-    'Son expedientes abiertos hace más de un día hábil en los que no consta que la persona recibiera el aviso. No corre su plazo ni quedan firmes. Contactala o pedí que se le avise de nuevo.',
+    'Son expedientes abiertos hace más de un día hábil en los que no consta que la persona recibiera el aviso. También están los que tienen el plazo frenado. No corre su plazo ni quedan firmes. Contactala o pedí que se le avise de nuevo.',
   tabla: 'Expedientes sin aviso',
   vacio: 'No hay expedientes sin aviso.',
   explicacionVacio: 'A cada persona con un expediente abierto le consta su aviso. No hace falta hacer nada.',
   columnas: { codigo: 'Expediente', falta: 'Aviso que falta', desde: 'Sin aviso desde', habriaVencido: 'Fecha límite prevista', restringida: 'Restricción' },
-  avisos: { DESCARGO_HABILITADO: 'Que se abrió el expediente', DESCARGO_RESUELTO: 'Que se rechazó su descargo' } as Readonly<Record<string, string>>,
+  avisos: { DESCARGO_HABILITADO: 'Que se abrió el expediente', DESCARGO_RESUELTO: 'Que se rechazó su descargo', APELACION_RESUELTA: 'Que se rechazó su apelación' } as Readonly<Record<string, string>>,
   antiguedad: (dias: number) => (dias === 0 ? 'hoy' : dias === 1 ? 'hace 1 día' : `hace ${dias} días`),
   restringida: 'Restringida',
   sinRestriccion: 'Sin restricción',
   frenado: 'Plazo frenado',
-  porQueFrenado: (porque: string | null, desde: string, veces: number) =>
-    `${porque === 'SIN_PODER_PAGAR' ? 'La cuota venció con la cuenta suspendida' : 'No puede entrar a su cuenta'}. Desde el ${desde}.${veces > 1 ? ` Es la vez ${veces} desde que se abrió el expediente.` : ''}`,
+  motivosDelFreno: {
+    SIN_ACCESO: 'No puede entrar a su cuenta',
+    VENCIO_SUSPENDIDA: 'La cuota venció con la cuenta suspendida',
+    SUSPENDIDA: 'Tiene la cuenta suspendida y no puede pagar',
+  } as Readonly<Record<string, string>>,
+  porQueFrenado: (porque: string, desde: string, veces: number) =>
+    `${porque}. Desde el ${desde}.${veces > 1 ? ` Es la vez ${veces} desde que se abrió el expediente.` : ''}`,
   seAvisaAlVolver: 'Se avisa al volver',
   avisar: 'Avisar de nuevo',
   avisando: 'Pidiendo…',

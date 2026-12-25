@@ -1,11 +1,13 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -17,6 +19,7 @@ import org.jooq.DSLContext;
 final class RestriccionDelExpediente {
 
     private final GestionRepositorio gestion = new GestionRepositorio();
+    private final ExpedienteRepositorio expedientes = new ExpedienteRepositorio();
     private final Outbox outbox;
 
     RestriccionDelExpediente(Outbox outbox) {
@@ -29,14 +32,39 @@ final class RestriccionDelExpediente {
     }
 
     /**
+     * R-GAR-21 · la constancia que acaba de entrar deja abierto el plazo: nadie queda restringido por algo que todavia puede
+     * responder. Alcanza a las de antes de la regla, que nunca tuvieron aviso.
+     */
+    void levantarPorPlazoAbierto(DSLContext dsl, Expediente expediente, ContextoSesion ctx, OffsetDateTime ahora) {
+        String motivo = motivo("R-GAR-21: la persona todavia puede responder", expediente);
+        delSistema(dsl, expediente, gestion.restriccionesNacidasDe(dsl, expediente.id()), motivo, ctx, ahora);
+    }
+
+    /**
      * R-GAR-22 · se puso con el plazo frenado, antes de que se supiera aca. La levanta el sistema, sin nombre de nadie, y
      * solo las puestas desde el freno: las anteriores tuvieron su propio plazo.
      */
     void levantarPorFreno(
             DSLContext dsl, Expediente expediente, OffsetDateTime desde, ContextoSesion ctx, OffsetDateTime ahora) {
         String motivo = motivo("R-GAR-22: el plazo de la persona estaba frenado", expediente);
-        gestion.restriccionesNacidasDe(dsl, expediente.id(), desde)
-                .forEach(id -> levantar(dsl, id, null, motivo, ctx, ahora));
+        delSistema(dsl, expediente, gestion.restriccionesNacidasDe(dsl, expediente.id(), desde), motivo, ctx, ahora);
+    }
+
+    /** Sin nombre de nadie, y con su linea en el historial del expediente: el imputado y Cumplimiento la leen ahi. */
+    private void delSistema(
+            DSLContext dsl,
+            Expediente expediente,
+            List<UUID> cuales,
+            String motivo,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        if (cuales.isEmpty()) {
+            return;
+        }
+        cuales.forEach(id -> levantar(dsl, id, null, motivo, ctx, ahora));
+        String estado = expedientes.estadoCorriente(dsl, expediente.id());
+        expedientes.registrarTransicion(
+                dsl, expediente.id(), estado, estado, "Se levanto la restriccion. " + motivo, null, null, true, ahora);
     }
 
     private static String motivo(String porQue, Expediente expediente) {

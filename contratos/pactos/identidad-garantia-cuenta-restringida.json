@@ -3,7 +3,7 @@
  "consumidor": "garantia",
  "version": 1,
  "estado": "ACORDADO el 2026-12-25 con el productor, que todavia no lo publica: garantia lo prueba contra este ejemplo (regla 65).",
- "descripcion": "Desde cuando puede entrar una persona a su cuenta. Con acceso NINGUNO garantia frena los plazos de sus expedientes: no quedan firmes ni la restringen (R-GAR-22, regla 91.4). Al volver a RESTRINGIDO o COMPLETO el plazo empieza entero con un aviso nuevo. Una cuenta suspendida es RESTRINGIDO: entra a defenderse y su plazo corre.",
+ "descripcion": "Desde cuando puede entrar una persona a su cuenta. Con acceso NINGUNO o RESTRINGIDO garantia frena los plazos de sus expedientes: no quedan firmes ni la restringen (R-GAR-22, regla 91.4). Al volver a COMPLETO sale un aviso nuevo. RESTRINGIDO es la cuenta suspendida: entra a defenderse, pero no puede pagar; lo suyo es provisorio.",
  "topico": "aportaya.identidad.cuenta_restringida",
  "tipo": "identidad.cuenta_restringida",
  "agregado": "usuario",
@@ -14,7 +14,7 @@
  "campos": {
   "usuarioId": "uuid (clave del mensaje)",
   "acceso": "COMPLETO | RESTRINGIDO | NINGUNO, el estado real tambien en la repeticion diaria",
-  "desde": "ISO-8601 UTC: desde cuando rige; no cambia al repetirse"
+  "desde": "ISO-8601 UTC: desde cuando rige; la repeticion lleva su propia hora y no corta el periodo"
  },
  "consumidorExige": [
   "usuarioId",
