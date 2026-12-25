@@ -46,3 +46,20 @@ conversaciones (E5)
 notificaciones (E6, E8)
   Sin defecto confirmado en operaciones de la persona. aviso_interno (10) y notificacion (13) fallan porque la prueba
   llama al repositorio sin sesion o con PARTICIPANTE donde produccion usa sistema. Falta la prueba con rol real.
+
+H5.S2 · OPERACIONES AJENAS CON SESION DE UNA PERSONA, SIN PRUEBA PROPIA CON ROL REAL Y FUERA DE LA RAMA DE OTRA EJECUTORA
+Criterio: mueven dinero o muestran datos de una persona, y su caso de uso no cambia en las ramas de E1, E3, E5, E6, E7, E8
+ni E12. El personal y los servicios entran como BACKOFFICE: la politica de fila no les oculta nada; no se incluyen.
+Fuente: el mismo relevamiento (aj1.log y aj2.log), cruzado por la clase de prueba que ejercita cada operacion.
+
+  nucleo-financiero, 13: cuenta propia, saldo, cotizar, movimientos, recargar y pagar la recarga de prueba; billetera,
+    cuenta, movimientos y retiros del socio: sin fallos. verRecarga: el unico fallo es de la prueba (guarda el QR sin sesion).
+  conversaciones, 20: iniciar, enviar, listar, adjuntos, carpetas, bloqueo, preferencias, borrar y denunciar: sin fallos.
+    Reaccionar pasa; quitar la reaccion falla (C2, ya enviado a E5).
+  identidad, 9: perfil, foto, nivel de KYC, cerrar sesion, validar invitacion y expediente propio: sin fallos.
+    apelar: sus 2 fallos son de la prueba. cambiarClave: SIN CONFIRMAR, la fixtura no llega a ejercitarla.
+  publicidad, 9: resenas y sugerencias fallaban porque la compra no se veia. Con la regla de #989 funcionan:
+    CU141CU142RolRealTest, 3 pruebas en verde (en local).
+
+Limite: en nucleo, conversaciones e identidad el resultado sale de una corrida en un arbol temporal. Sus pruebas todavia
+corren como dueno en dev, asi que el control las sigue contando como huecos.
