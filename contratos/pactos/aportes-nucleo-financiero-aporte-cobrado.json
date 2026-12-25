@@ -15,7 +15,7 @@
   "obligacionId": "uuid de la obligación cobrada",
   "grupoId": "uuid",
   "usuarioId": "uuid de quien paga (titular de la billetera que se debita)",
-  "participanteId": "uuid",
+  "participanteId": "uuid de la participación en el grupo con la que se debe la cuota; quien se va y vuelve tiene otra. Opcional para el consumidor: nucleo la guarda para devolver al terminar el grupo (CU-215)",
   "monto": "cadena decimal con dos decimales",
   "moneda": "ISO-4217",
   "canal": "canal del cobro",

@@ -1,0 +1,15 @@
+suites con PostgreSQL y el rol real, sobre #1048, #1007, #1052 y la rama de cuotas de quien se retira
+grupos contractTest 10 fallos 0 salteadas 0
+grupos test 153 fallos 0 salteadas 0
+grupos testBarrido 2 fallos 0 salteadas 0
+grupos webTest 235 fallos 0 salteadas 0
+nucleo-financiero contractTest 16 fallos 0 salteadas 0
+nucleo-financiero integrationTest 927 fallos 0 salteadas 0
+nucleo-financiero test 172 fallos 0 salteadas 0
+nucleo-financiero testBarrido 4 fallos 0 salteadas 0
+nucleo-financiero webTest 186 fallos 0 salteadas 0
+grupos integrationTest 437 fallos 0 (segunda corrida: en la primera fallo una prueba nueva que miraba retiros de otros grupos)
+
+retiro simultaneo, cuatro pedidos a la vez
+  sin el arreglo: 1 creado y 3 IntegrityConstraintViolationException
+  con el arreglo: 1 creado y 3 AP-CU65-01

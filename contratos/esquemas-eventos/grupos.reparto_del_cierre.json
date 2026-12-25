@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.reparto_del_cierre",
+  "description": "Carga de aportaya.grupos.reparto_del_cierre. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AvisarRepartoDelCierre.java",
+  "type": "object",
+  "properties": {
+    "bolsa": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {},
+    "retirados": {},
+    "turnos": {}
+  },
+  "required": [
+    "bolsa",
+    "grupoId",
+    "moneda",
+    "retirados",
+    "turnos"
+  ],
+  "additionalProperties": false
+}
