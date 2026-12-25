@@ -3,6 +3,7 @@ package bo.aportaya.tarifas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -178,6 +179,61 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
             hilos.shutdownNow();
         }
         assertThat(cotizaciones(retencion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("limite: mientras cotiza, la reserva dura 30 segundos y no un día")
+    void plazoDeLaReserva() throws Exception {
+        conComision();
+        UUID retencion = UUID.randomUUID();
+        String clave = UUID.randomUUID().toString();
+        int segundos;
+        try (var ajena = ComoElServicio.dueno().getConnection();
+                var hilo = Executors.newSingleThreadExecutor()) {
+            ajena.setAutoCommit(false);
+            ajena.createStatement().execute("LOCK TABLE tarifas.cotizacion_comision IN EXCLUSIVE MODE");
+            var pedido = hilo.submit(() -> cotizar(retencion, clave, "COMPRA_A_ALIADO"));
+            // La reserva se guarda antes de cotizar; el pedido queda esperando la tabla.
+            String cuanto =
+                    "SELECT COALESCE(max(extract(epoch FROM expira_en - registrada_en)), 0)::int FROM tarifas.respuesta_idempotente WHERE clave_idempotencia = ?";
+            while ((segundos = contar(cuanto, clave)) == 0 && !pedido.isDone()) {
+                Thread.onSpinWait();
+            }
+            ajena.rollback();
+            assertThat(pedido.get().estado()).isEqualTo(201);
+        }
+        assertThat(segundos).isEqualTo(30);
+    }
+
+    @Test
+    @DisplayName(
+            "reintento con tarifas muerta a mitad de la cotización: en proceso dentro del plazo, y después la retoma sin cotizar dos veces")
+    void muereAMitad() throws Exception {
+        conComision();
+        for (boolean yaCotizada : new boolean[] {false, true}) {
+            UUID retencion = UUID.randomUUID();
+            String clave = UUID.randomUUID().toString();
+            var original = cotizar(retencion, clave, "COMPRA_A_ALIADO");
+            // Lo que deja un proceso que muere: la reserva sin respuesta, y la cotizacion guardada o no.
+            dslFixtura.execute(
+                    "UPDATE tarifas.respuesta_idempotente SET codigo_http = 202, cuerpo_respuesta = '{}', registrada_en = now(), expira_en = now() + interval '30 seconds' WHERE clave_idempotencia = ?",
+                    clave);
+            if (!yaCotizada) {
+                dslFixtura.execute("DELETE FROM tarifas.cotizacion_comision WHERE referencia_id = ?", retencion);
+            }
+            var enPlazo = cotizar(retencion, clave, "COMPRA_A_ALIADO");
+            assertThat(enPlazo.estado()).isEqualTo(409);
+            assertThat(enPlazo.cuerpo().path("codigo").asText()).isEqualTo("AP-CU00-02");
+
+            dslFixtura.execute(
+                    "UPDATE tarifas.respuesta_idempotente SET registrada_en = now() - interval '31 seconds', expira_en = now() - interval '1 second' WHERE clave_idempotencia = ?",
+                    clave);
+            var retomada = cotizar(retencion, clave, "COMPRA_A_ALIADO");
+            assertThat(retomada.estado()).as("%s", retomada.cuerpo()).isBetween(200, 201);
+            assertThat(retomada.cuerpo().at("/montoTotal"))
+                    .isEqualTo(original.cuerpo().at("/montoTotal"));
+            assertThat(cotizaciones(retencion)).isEqualTo(1);
+        }
     }
 
     @Test

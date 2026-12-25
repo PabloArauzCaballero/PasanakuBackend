@@ -56,6 +56,22 @@ R1 proponía cambiar la clave derivada al reabrir. Se eligió no reabrir: sin co
 | H3.S1.M1 | Escuchar `cuenta_de_negocio_registrada` y publicar `cuenta_de_negocio_cambiada` | sale una vez por aviso de núcleo, sin número ni titular, para quien ve la billetera de todo el negocio; con más de 20 personas salen varios | `integrationTest --tests '*CU149AvisoDeCuenta*'` → verde | HECHO |
 | H3.S1.M2 | Los dos pactos | la prueba lee los dos archivos | mismo comando → verde | HECHO |
 
+## H4 — Si tarifas o núcleo se caen durante una entrega, el negocio cobra apenas vuelven (condición 97)
+**CA:** Dada una entrega confirmada con tarifas caída, cuando tarifas vuelve, entonces se paga sola en 2 minutos como mucho y una sola vez; si pasan 10 minutos sin pagarse, suena la alarma. **DoD:** los comandos de la tabla y el corte con servicios reales de T2. **Estado:** A MEDIAS — falta el corte con servicios reales
+
+Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reintento recibía 409 «en proceso» ese día entero. Además, publicidad espaciaba sus reintentos hasta 30 minutos.
+
+### H4.S1 — Tarifas y publicidad
+**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Cotizar es retomable: la reserva dura 30 segundos | en proceso dentro del plazo; después se retoma sin cotizar dos veces | `:servicios:tarifas:integrationTest --tests '*CU30CompraAAliado*'` → verde | HECHO |
+| H4.S1.M2 | Cotizaciones iguales a la vez dan una sola; con otro importe, AP-CU30-07 | con dos y con ocho, sin el filtro HTTP | `--tests '*CU30CotizacionAjena*'` → verde | HECHO |
+| H4.S1.M3 | Con otro servicio caído, publicidad reintenta siempre a los 30 segundos | se paga al volver, una sola vez | `:servicios:publicidad:integrationTest --tests '*CU139PagoAlVolver*'` → verde | HECHO |
+| H4.S1.M4 | La métrica de compras trabadas cuenta lo que lleva 10 minutos sin pagarse o sin devolverse | a los 9 minutos no cuenta, a los 11 sí | mismo comando → verde | HECHO |
+| H4.S1.M5 | El corte con los servicios reales | matar tarifas en una entrega y medir desde que vuelve: 2 minutos como mucho, un solo pago | lo repite T2 con la rama subida | A MEDIAS: hecho y probado por partes; falta medirlo entero |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -42,7 +42,9 @@ final class PendientesDeCompra {
     }
 
     int trabadas() {
-        return cu.enTransaccion(sistema(), dsl -> compras.trabadas(dsl, espera.avisarDesde()));
+        return cu.enTransaccion(
+                sistema(),
+                dsl -> compras.trabadas(dsl, espera.avisarDesde(), cu.ahora().minus(espera.avisarTras())));
     }
 
     private static ContextoSesion sistema() {
@@ -79,7 +81,7 @@ final class PendientesDeCompra {
             return true;
         } catch (RuntimeException fallo) {
             int fallidos = c.intentosDeCierre() + 1;
-            var proximo = cu.ahora().plus(espera.despuesDe(fallidos));
+            var proximo = cu.ahora().plus(espera.despuesDe(fallidos, fallo));
             cu.enTransaccion(sistema, dsl -> compras.postergar(dsl, c.id(), fallidos, proximo));
             // Solo la clase del fallo: su mensaje puede traer datos de otra capa (regla 90.2.1).
             String causa = fallo.getClass().getSimpleName();

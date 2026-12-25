@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 13 / 13 — 100,0 %.**
+> **AVANCE: 17 / 18 — 94,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -21,16 +21,24 @@
 | H2.S1.M6 | El portal le dice a quien no tiene acceso a un negocio a quién pedirlo | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
 | H3.S1.M1 | Al cambiar la cuenta bancaria de un negocio sale un aviso para cada persona que maneja su caja | `integrationTest --tests '*CU149AvisoDeCuenta*'` | PASS |
 | H3.S1.M2 | Pactos con núcleo (consumidor) y con notificaciones (productor) | la misma prueba, que lee los dos archivos | PASS |
+| H4.S1.M1 | Si tarifas muere cotizando, el reintento la retoma a los 30 segundos y no al día siguiente | `:servicios:tarifas:integrationTest --tests '*CU30CompraAAliado*'` | PASS; sin la configuración, falla |
+| H4.S1.M2 | Dos u ocho cotizaciones iguales a la vez dan una sola | `--tests '*CU30CotizacionAjena*'` | PASS; antes, violación de unicidad |
+| H4.S1.M3 | Con otro servicio caído, la entrega se reintenta cada 30 segundos y se paga una vez al volver | `--tests '*CU139PagoAlVolver*'` | PASS |
+| H4.S1.M4 | Una entrega sin pagar cuenta como trabada a los 10 minutos | el mismo | PASS |
 
 ## A medias
-ninguna
+### H4.S1.M5 — El corte con los servicios reales
+- Qué anda: cada parte, probada con la base real y núcleo simulado.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: matar tarifas durante una entrega con los servicios reales y medir. Calculado, el peor caso es de unos 90 segundos.
+- Dónde quedó: en la rama, compila y pasa sus pruebas; T2 la necesita subida.
 
 ## Pendiente
 ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 371 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 372 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
 portal: 157 passed (Vitest) · 61 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
