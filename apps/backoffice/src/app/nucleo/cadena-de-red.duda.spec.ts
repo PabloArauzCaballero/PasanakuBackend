@@ -109,6 +109,17 @@ describe('cadena de red · 409 «sigue en proceso»', () => {
     await p2
   })
 
+  it('si la persona sale durante la espera no se manda nada más, y el pedido termina', async () => {
+    const { http, backend } = montar()
+    const p = fallo(firstValueFrom(cobrar(http)))
+    backend.expectOne(COBRO).flush(EN_PROCESO, { status: 409, statusText: 'x' })
+    await vi.advanceTimersByTimeAsync(ESPERAS_DE_CONSULTA_MS[0]! / 2)
+    olvidarIntentos()
+    expect((await p)?.codigo).toBe('AP-CU00-02')
+    await vi.advanceTimersByTimeAsync(60_000)
+    backend.expectNone(COBRO)
+  })
+
   it('otro 409 no se consulta solo: sale en el momento', async () => {
     const { http, backend } = montar()
     const p = fallo(firstValueFrom(cobrar(http)))

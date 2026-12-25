@@ -1,7 +1,9 @@
 /**
  * Los códigos con que un servicio dice «no lo hice». **Lista cerrada a propósito** (la misma regla que la app): solo estos
  * sueltan la clave de idempotencia. Cualquier otro código, o una respuesta sin código, deja la operación en duda; conservar
- * la clave de más no traba nada (el servidor la libera ante un rechazo), y soltarla de más puede registrar dos veces.
+ * la clave de más no traba nada, y soltarla de más puede registrar dos veces. No traba porque en los servicios con
+ * `aportaya.idempotencia.persistida` el servidor la libera ante cualquier respuesta que no sea 2xx, y en los demás cada operación
+ * guarda su clave solo cuando se hizo.
  *
  * Quedan AFUERA los que pueden hablar de una operación hecha o en camino: «ya fue resuelto», «ya existe», «esa clave ya se
  * usó» (`AP-CU00-01`), «sigue en proceso» (`AP-CU00-02`), y los «no pudimos confirmar» (`AP-CU100-06`, `AP-CU51-08`…).

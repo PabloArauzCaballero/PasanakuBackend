@@ -1,5 +1,5 @@
 import { HttpContext, HttpContextToken, HttpErrorResponse, HttpInterceptorFn, HttpResponse, type HttpEvent } from '@angular/common/http'
-import { retry, tap, throwError, timer, type Observable } from 'rxjs'
+import { merge, mergeMap, retry, Subject, take, tap, throwError, timer, type Observable } from 'rxjs'
 import { esRechazoDefinitivo, SIGUE_EN_PROCESO } from './rechazos-definitivos'
 
 /**
@@ -47,10 +47,13 @@ const ESCRITURAS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 type Intento = { clave: string }
 const intentos = new Map<string, Intento>()
+/** Corta las consultas en espera: después de «Salir» no sale nada más a nombre de quien se fue. */
+const olvidados = new Subject<void>()
 
 /** Olvida todo lo recordado: al cerrar la sesión y en las pruebas. */
 export function olvidarIntentos(): void {
   intentos.clear()
+  olvidados.next()
 }
 
 function canonico(valor: unknown): string {
@@ -84,7 +87,11 @@ const consultandoSiSigue = (respuesta: Observable<HttpEvent<unknown>>): Observab
   respuesta.pipe(
     retry({
       count: ESPERAS_DE_CONSULTA_MS.length,
-      delay: (error: unknown, intento) => (rechazoDe(error).codigo === SIGUE_EN_PROCESO ? timer(ESPERAS_DE_CONSULTA_MS[intento - 1]!) : throwError(() => error)),
+      delay: (error: unknown, intento) => {
+        const cortar = () => throwError(() => error)
+        if (rechazoDe(error).codigo !== SIGUE_EN_PROCESO) return cortar()
+        return merge(timer(ESPERAS_DE_CONSULTA_MS[intento - 1]!), olvidados.pipe(mergeMap(cortar))).pipe(take(1))
+      },
     }),
   )
 

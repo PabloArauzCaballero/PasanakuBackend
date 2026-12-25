@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — El backoffice conserva la clave cuando no sabe si la operación se hizo
 
@@ -8,10 +8,11 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Solo un rechazo de la lista cerrada suelta la clave; 401, 403, 408, 409, 429, 5xx, sin respuesta y códigos desconocidos la conservan | `ng test --include='src/app/nucleo/cadena-de-red*.spec.ts'` | PASS, 34 de 34 |
+| H1.S1.M1 | Solo un rechazo de la lista cerrada suelta la clave; 401, 403, 408, 409, 429, 5xx, sin respuesta y códigos desconocidos la conservan | `ng test --include='src/app/nucleo/cadena-de-red*.spec.ts'` | PASS, 35 de 35 |
 | H1.S1.M2 | Un 409 `AP-CU00-02` vuelve a consultar con la misma clave (1, 2 y 4 s) y entrega la respuesta de la primera | la misma | PASS |
 | H1.S1.M3 | El reintento tras refrescar la sesión lleva la misma clave; antes llevaba otra | la misma | PASS |
-| H1.S1.M4 | Suite, tipos y lint del backoffice | `yarn test:front`, `typecheck`, `lint` | PASS, 1859 de 1859 |
+| H1.S1.M4 | Suite, tipos y lint del backoffice | `yarn test:front`, `typecheck`, `lint` | PASS, 1860 de 1860 |
+| H1.S1.M5 | Si la persona sale durante la espera, no se reenvía nada más y el pedido termina con su error | la misma | PASS |
 
 ## A medias
 ninguna
@@ -20,7 +21,7 @@ ninguna
 ninguna
 
 ## Evidencia
-`evidencia/pruebas.txt`. Con la regla vieja puesta a propósito fallan 9 de las 34 pruebas.
+`evidencia/pruebas.txt`. Con la regla vieja puesta a propósito fallaban 9 de las 34 pruebas de entonces; la 35 se agregó después.
 - Artifact de capturas: ninguno: sin cambio de diseño (dos textos de error nuevos en el catálogo)
 
 ## Seguridad (90.6)
@@ -33,7 +34,7 @@ ninguna
 Ningún importe, asiento ni redondeo cambia: es solo la clave que manda el navegador. La prueba de la misma operación dos veces está del lado del cliente; la del servidor es la que ya existía en `erp` (`CU103IdempotenciaTest`), que no se tocó ni se corrió acá.
 
 ## No cubierto
-- No se ejercitó contra los servicios reales ni en un navegador.
+- No se ejercitó contra los servicios reales. R6 lo recorrió en navegador con red simulada: tres envíos, una sola clave.
 - No se miraron en pantalla los dos textos nuevos.
 
 ## Desvíos del plan
@@ -45,4 +46,4 @@ Ningún importe, asiento ni redondeo cambia: es solo la clave que manda el naveg
 
 ## Decisiones y ambigüedades
 - Un código que no está en la lista conserva la clave. No traba: el servidor la libera ante un rechazo y la siguiente petición se ejecuta.
-- «Vuelve a consultar» se resolvió reenviando la misma petición con la misma clave. A confirmar con R6.
+- «Vuelve a consultar» se resolvió reenviando la misma petición con la misma clave. R6 de acuerdo.

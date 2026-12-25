@@ -25,6 +25,7 @@
 | H1.S1.M2 | 409 `AP-CU00-02` vuelve a consultar con la misma clave | Tras el 409 llega la respuesta original | la misma prueba → verde | HECHO |
 | H1.S1.M3 | El refresco por 401 repite con la misma clave | Las dos peticiones llevan la misma clave | la misma prueba → verde | HECHO |
 | H1.S1.M4 | Suite, typecheck y lint del backoffice | Sin fallas nuevas | `yarn test:front`, `typecheck`, `lint` → verde | HECHO |
+| H1.S1.M5 | «Salir» corta la espera (P2 de R6) | Después de cerrar la sesión no sale ningún reenvío | la misma prueba → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

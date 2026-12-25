@@ -22,3 +22,9 @@ $ ng test cadena-de-red*, con la regla vieja puesta a propósito
 $ ng test cadena-de-red*, con el cambio
  Test Files  4 passed (4)
       Tests  34 passed (34)
+
+Segunda vuelta, con la espera que se corta al salir
+$ yarn test:front
+ Test Files  266 passed (266)
+      Tests  1860 passed (1860)
+$ yarn typecheck -> 0 · yarn lint -> 0
