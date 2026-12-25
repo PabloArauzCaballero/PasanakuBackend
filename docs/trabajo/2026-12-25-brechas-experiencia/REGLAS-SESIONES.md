@@ -325,6 +325,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 177 | PRODUCCIÓN | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | E17, E1 |
 | 178 | TEST | Una reversa de cuota no se puede reversar: se rechaza con texto claro y sin mover plata | E11 |
 | 179 | TEST | Antes y después del pase: interruptores que deben seguir apagados y cuotas pagadas sin su cobro en el libro, en cero al cerrar | D1 |
+| 180 | PRODUCCIÓN | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | E11 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
