@@ -5,10 +5,12 @@ import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.AtencionDeSoporte;
 import bo.aportaya.conversaciones.web.generado.modelo.CategoriaDeTicket;
+import bo.aportaya.conversaciones.web.generado.modelo.EncuestaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.EstadoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.EventoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.LadoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ListaDeOperadores;
+import bo.aportaya.conversaciones.web.generado.modelo.ListaDeRespuestas;
 import bo.aportaya.conversaciones.web.generado.modelo.MensajeDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.NotaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.OperadorDeSoporte;
@@ -21,6 +23,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ReclamoDeEntrega;
 import bo.aportaya.conversaciones.web.generado.modelo.ReferenciaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ResolucionDeEntrega;
+import bo.aportaya.conversaciones.web.generado.modelo.RespuestaGuardada;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
 import java.time.DayOfWeek;
@@ -48,6 +51,8 @@ public final class MapeoDeSoporte {
         t.setResueltoEn(v.resueltoEn());
         t.setCerradoEn(v.cerradoEn());
         t.setReclamoDeEntrega(reclamo(v.reclamo()));
+        t.setEncuesta(encuesta(v.encuesta()));
+        t.setSePuedeCalificar(v.sePuedeCalificar());
         return t;
     }
 
@@ -85,7 +90,37 @@ public final class MapeoDeSoporte {
         t.setResueltoEn(c.resueltoEn());
         t.setCerradoEn(c.cerradoEn());
         t.setReclamoDeEntrega(reclamo(c.reclamo()));
+        t.setEncuesta(encuesta(c.encuesta()));
         return t;
+    }
+
+    private static EncuestaDeTicket encuesta(VistasDeSoporte.VistaEncuesta v) {
+        if (v == null) {
+            return null;
+        }
+        var e = new EncuestaDeTicket();
+        e.setPuntaje(v.puntaje());
+        e.setComentario(v.comentario());
+        e.setCreadaEn(v.creadaEn());
+        return e;
+    }
+
+    public static RespuestaGuardada respuesta(VistasDeSoporte.VistaRespuesta v) {
+        var r = new RespuestaGuardada();
+        r.setRespuestaId(v.id());
+        r.setTitulo(v.titulo());
+        r.setTexto(v.texto());
+        r.setCategoria(v.categoria() == null ? null : CategoriaDeTicket.fromValue(v.categoria()));
+        r.setVersion(v.version());
+        r.setActualizadaPor(operador(v.autor()));
+        r.setActualizadaEn(v.actualizadaEn());
+        return r;
+    }
+
+    public static ListaDeRespuestas respuestas(List<VistasDeSoporte.VistaRespuesta> v) {
+        var salida = new ListaDeRespuestas();
+        salida.setElementos(v.stream().map(MapeoDeSoporte::respuesta).toList());
+        return salida;
     }
 
     private static ReclamoDeEntrega reclamo(VistasDeSoporte.VistaReclamo v) {

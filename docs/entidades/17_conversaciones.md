@@ -245,6 +245,26 @@ precondición `consumido_en IS NULL AND vence_en > now()` en la escritura. La ba
 
 **A nivel de sistema.** Nace `PENDIENTE`; un mensaje lo ata una vez (R-TKT-03). La clave del objeto no sale del servicio.
 
+### `EncuestaTicket` / `encuesta_ticket`
+
+**Qué es.** Cómo calificó la persona la atención de un ticket ya cerrado: de 1 a 5 y, si quiere, un comentario.
+
+**Para qué sirve (negocio).** Saber si la ayuda sirvió, contado por quien la pidió.
+
+**Por qué debe existir.** Los plazos cumplidos no dicen si el problema se resolvió.
+
+**A nivel de sistema.** Una por ticket (`UNIQUE`), solo de un ticket cerrado (R-TKT-06) e inmutable: append-only.
+
+### `RespuestaGuardada` / `respuesta_guardada`
+
+**Qué es.** Un texto que el equipo de soporte reutiliza, con un título para encontrarlo.
+
+**Para qué sirve (negocio).** Contestar igual y más rápido lo que se pregunta seguido.
+
+**Por qué debe existir.** Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen.
+
+**A nivel de sistema.** Es de todo el equipo: la edita cualquiera con `TICKET_ATENDER` y queda quién fue el último. `version` evita pisar el cambio de otra persona; el título no se repite entre las activas (R-TKT-07). Archivar no borra. Nunca se envía sola: se copia al borrador.
+
 ### `ReclamoEntrega` / `reclamo_entrega`
 
 **Qué es.** El reclamo de un negocio que entregó una compra y no recibió el código del cliente.

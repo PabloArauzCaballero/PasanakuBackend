@@ -577,7 +577,7 @@ APPEND_ONLY = {
     "evento_conversacion",
     # ADR-075: lo que se dijeron la persona y soporte, las notas internas y el historial del ticket son
     # evidencia de atencion. No se editan ni se borran: se agrega (R-TKT-01).
-    "mensaje_ticket", "nota_ticket", "evento_ticket",
+    "mensaje_ticket", "nota_ticket", "evento_ticket", "encuesta_ticket",
     # --- M15: inversiones voluntarias ---
     # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
     # documento no se corrige: se agrega una fila nueva (contra-movimiento).

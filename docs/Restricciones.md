@@ -65,7 +65,7 @@ fn_<dominio>_<accion>  función
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
-| `R-TKT` | Tickets de soporte | 5 |
+| `R-TKT` | Tickets de soporte | 7 |
 
 ---
 
@@ -5024,6 +5024,8 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-05 | La resolución de un reclamo de entrega se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
+| R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
 ```sql
 -- R-TKT-01 · la garantia es el sellado append-only (sql/35_append_only), emitido desde la lista
@@ -5166,6 +5168,39 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
   BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
+-- R-TKT-06 · una encuesta de 1 a 5, y solo de un ticket cerrado (que no se reabre: R-TKT-02).
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT ck_encuesta_ticket_escala CHECK (puntaje BETWEEN 1 AND 5);
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM conversaciones.ticket_atencion t
+                  WHERE t.id = NEW.ticket_atencion_id AND t.estado = 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-06: el ticket % todavia no esta cerrado', NEW.ticket_atencion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_encuesta_ticket_de_cerrado
+  BEFORE INSERT ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado();
+
+-- R-TKT-07 · el titulo encuentra una sola respuesta activa, y nadie pisa el cambio de otro.
+CREATE UNIQUE INDEX uq_respuesta_guardada_titulo_activa
+  ON conversaciones.respuesta_guardada (lower(titulo)) WHERE activa;
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_respuesta_version() RETURNS trigger AS $$
+BEGIN
+  IF NEW.version <> OLD.version + 1 THEN
+    RAISE EXCEPTION 'R-TKT-07: la respuesta guardada % avanza de a una version', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_respuesta_guardada_version
+  BEFORE UPDATE ON conversaciones.respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_respuesta_version();
 ```
 
 ## R-INV — Inversiones voluntarias

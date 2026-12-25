@@ -3,12 +3,14 @@ package bo.aportaya.conversaciones.chat;
 import bo.aportaya.conversaciones.aplicacion.soporte.AdjuntosDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.ArmadoDeTickets;
 import bo.aportaya.conversaciones.aplicacion.soporte.AvanceDelTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU160CalificarAtencion;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda.Pedido;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162AbrirReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.LimitesDeSoporte;
@@ -23,10 +25,12 @@ import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
 import bo.aportaya.conversaciones.dominio.soporte.HorarioDeAtencion;
 import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
 import bo.aportaya.conversaciones.infraestructura.soporte.CodigosDeTicket;
+import bo.aportaya.conversaciones.infraestructura.soporte.EncuestaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.HiloDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.HistorialDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.OperadorRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.ReclamoDeEntregaRepositorio;
+import bo.aportaya.conversaciones.infraestructura.soporte.RespuestaGuardadaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.TicketRepositorio;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -55,6 +59,8 @@ abstract class BaseDeSoporte extends BaseDelChat {
     CU161Atender atender;
     CU161Bandeja bandeja;
     AdjuntosDelTicket fotos;
+    CU160CalificarAtencion calificar;
+    CU161RespuestasGuardadas guardadas;
     CU162AbrirReclamoDeEntrega reclamar;
     CU162ResolverReclamoDeEntrega resolver;
     MantenimientoDeSoporte mantenimiento;
@@ -76,8 +82,11 @@ abstract class BaseDeSoporte extends BaseDelChat {
         var historial = new HistorialDelTicketRepositorio();
         var operadores = new OperadorRepositorio();
         var reclamos = new ReclamoDeEntregaRepositorio();
+        var encuestas = new EncuestaRepositorio();
         var codigos = new CodigosDeTicket(tickets);
-        var vistas = new ArmadoDeTickets(tickets, hilo, operadores, reclamos);
+        var vistas = new ArmadoDeTickets(tickets, hilo, operadores, reclamos, encuestas);
+        calificar = new CU160CalificarAtencion(tx, tickets, encuestas, vistas);
+        guardadas = new CU161RespuestasGuardadas(tx, new RespuestaGuardadaRepositorio(), operadores, p);
         var plazos = new PlazosDelTicket(p, horario);
         var limites = new LimitesDeSoporte(hilo, p);
         var reclamo = new ReclamoDelTicket(reclamos, plazos);
@@ -145,7 +154,8 @@ abstract class BaseDeSoporte extends BaseDelChat {
                 5,
                 2,
                 Duration.ofDays(7),
-                Duration.ofDays(7));
+                Duration.ofDays(7),
+                4);
     }
 
     static Pedido pedido() {

@@ -57,6 +57,16 @@ public final class ErroresDeSoporte {
         return new ErrorDeNegocio(CodigoError.de(160, 8), "Ese identificador ya se uso en otro ticket.");
     }
 
+    public static Conflicto yaCalificado() {
+        return new Conflicto(CodigoError.de(160, 9), "Ya calificaste esta atencion.");
+    }
+
+    public static Conflicto noCalificable() {
+        return new Conflicto(
+                CodigoError.de(160, 10),
+                "Vas a poder calificar la atencion cuando te contesten y el ticket se cierre.");
+    }
+
     public static Conflicto yaTomado() {
         return new Conflicto(CodigoError.de(161, 1), "Otro operador ya tomo este ticket.");
     }
@@ -86,6 +96,20 @@ public final class ErroresDeSoporte {
 
     public static Conflicto reclamoSinResolver() {
         return new Conflicto(CodigoError.de(162, 4), "Este ticket tiene un reclamo de entrega sin resolver.");
+    }
+
+    public static Conflicto tituloRepetido() {
+        return new Conflicto(CodigoError.de(161, 5), "Ya hay una respuesta guardada con ese titulo.");
+    }
+
+    public static Conflicto respuestaCambiada() {
+        return new Conflicto(
+                CodigoError.de(161, 6), "Otra persona cambio o archivo esta respuesta mientras la editabas.");
+    }
+
+    public static Conflicto demasiadasRespuestas() {
+        return new Conflicto(
+                CodigoError.de(161, 7), "Ya no entran mas respuestas guardadas. Archiva las que no se usen.");
     }
 
     public static ErrorDeNegocio operadorNoDisponible() {

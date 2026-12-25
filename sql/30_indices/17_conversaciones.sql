@@ -197,6 +197,9 @@ CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_subido_por
 CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_estado
   ON conversaciones.adjunto_ticket (estado);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_encuesta_ticket_ticket_atencion_id
+  ON conversaciones.encuesta_ticket (ticket_atencion_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_entrega_ticket_atencion_id
   ON conversaciones.reclamo_entrega (ticket_atencion_id);
 

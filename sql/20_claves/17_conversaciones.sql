@@ -74,6 +74,11 @@ ALTER TABLE conversaciones.denuncia_mensaje
   ADD CONSTRAINT fk_denuncia_mensaje_resuelta_por
   FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.encuesta_ticket DROP CONSTRAINT IF EXISTS fk_encuesta_ticket_ticket_atencion_id;
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT fk_encuesta_ticket_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.evento_conversacion DROP CONSTRAINT IF EXISTS fk_evento_conversacion_conversacion_id;
 ALTER TABLE conversaciones.evento_conversacion
   ADD CONSTRAINT fk_evento_conversacion_conversacion_id
@@ -188,6 +193,16 @@ ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_
 ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT fk_reclamo_entrega_ticket_atencion_id
   FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.respuesta_guardada DROP CONSTRAINT IF EXISTS fk_respuesta_guardada_actualizada_por;
+ALTER TABLE conversaciones.respuesta_guardada
+  ADD CONSTRAINT fk_respuesta_guardada_actualizada_por
+  FOREIGN KEY (actualizada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.respuesta_guardada DROP CONSTRAINT IF EXISTS fk_respuesta_guardada_creada_por;
+ALTER TABLE conversaciones.respuesta_guardada
+  ADD CONSTRAINT fk_respuesta_guardada_creada_por
+  FOREIGN KEY (creada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS fk_ticket_atencion_asignado_a;
 ALTER TABLE conversaciones.ticket_atencion

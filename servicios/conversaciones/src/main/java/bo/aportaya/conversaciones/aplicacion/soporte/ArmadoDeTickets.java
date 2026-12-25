@@ -3,14 +3,17 @@ package bo.aportaya.conversaciones.aplicacion.soporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Referencia;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaAdjunto;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAtencion;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEncuesta;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaMensaje;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaOperador;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaReclamo;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
 import bo.aportaya.conversaciones.generado.tables.records.AdjuntoTicketRecord;
+import bo.aportaya.conversaciones.generado.tables.records.EncuestaTicketRecord;
 import bo.aportaya.conversaciones.generado.tables.records.MensajeTicketRecord;
 import bo.aportaya.conversaciones.generado.tables.records.ReclamoEntregaRecord;
 import bo.aportaya.conversaciones.generado.tables.records.TicketAtencionRecord;
+import bo.aportaya.conversaciones.infraestructura.soporte.EncuestaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.HiloDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.OperadorRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.ReclamoDeEntregaRepositorio;
@@ -35,23 +38,28 @@ public class ArmadoDeTickets {
     private final HiloDelTicketRepositorio hilo;
     private final OperadorRepositorio operadores;
     private final ReclamoDeEntregaRepositorio reclamos;
+    private final EncuestaRepositorio encuestas;
 
     public ArmadoDeTickets(
             TicketRepositorio tickets,
             HiloDelTicketRepositorio hilo,
             OperadorRepositorio operadores,
-            ReclamoDeEntregaRepositorio reclamos) {
+            ReclamoDeEntregaRepositorio reclamos,
+            EncuestaRepositorio encuestas) {
         this.tickets = tickets;
         this.hilo = hilo;
         this.operadores = operadores;
         this.reclamos = reclamos;
+        this.encuestas = encuestas;
     }
 
     public List<VistaTicket> paraLaPersona(DSLContext dsl, List<TicketAtencionRecord> filas) {
         var noLeidos = tickets.noLeidos(dsl, ids(filas), PERSONA);
         var suyos = reclamos.deLosTickets(dsl, ids(filas));
+        var notas = encuestas.deLosTickets(dsl, ids(filas));
         return filas.stream()
-                .map(t -> comun(t, noLeidos.getOrDefault(t.getId(), 0), false, suyos.get(t.getId())))
+                .map(t -> comun(
+                        t, noLeidos.getOrDefault(t.getId(), 0), false, suyos.get(t.getId()), notas.get(t.getId())))
                 .toList();
     }
 
@@ -61,13 +69,15 @@ public class ArmadoDeTickets {
                 t,
                 tickets.noLeidos(dsl, id, PERSONA).getOrDefault(t.getId(), 0),
                 repetido,
-                reclamos.deLosTickets(dsl, id).get(t.getId()));
+                reclamos.deLosTickets(dsl, id).get(t.getId()),
+                encuestas.deLosTickets(dsl, id).get(t.getId()));
     }
 
     public List<VistaEnAtencion> enAtencion(
             DSLContext dsl, List<TicketAtencionRecord> filas, UUID operador, OffsetDateTime ahora) {
         var noLeidos = tickets.noLeidos(dsl, ids(filas), SOPORTE);
         var suyos = reclamos.deLosTickets(dsl, ids(filas));
+        var notas = encuestas.deLosTickets(dsl, ids(filas));
         var alias = operadores.alias(
                 dsl,
                 filas.stream()
@@ -77,7 +87,12 @@ public class ArmadoDeTickets {
                         .toList());
         return filas.stream()
                 .map(t -> new VistaEnAtencion(
-                        comun(t, noLeidos.getOrDefault(t.getId(), 0), false, suyos.get(t.getId())),
+                        comun(
+                                t,
+                                noLeidos.getOrDefault(t.getId(), 0),
+                                false,
+                                suyos.get(t.getId()),
+                                notas.get(t.getId())),
                         t.getPersonaId(),
                         t.getPrioridad(),
                         t.getAsignadoA() == null ? null : operador(t.getAsignadoA(), alias, operador),
@@ -131,7 +146,8 @@ public class ArmadoDeTickets {
         return filas.stream().map(TicketAtencionRecord::getId).toList();
     }
 
-    private static VistaTicket comun(TicketAtencionRecord t, long noLeidos, boolean repetido, ReclamoEntregaRecord r) {
+    private static VistaTicket comun(
+            TicketAtencionRecord t, long noLeidos, boolean repetido, ReclamoEntregaRecord r, EncuestaTicketRecord e) {
         return new VistaTicket(
                 t.getId(),
                 t.getCodigo(),
@@ -146,7 +162,14 @@ public class ArmadoDeTickets {
                 t.getResueltoEn(),
                 t.getCerradoEn(),
                 repetido,
-                r == null ? null : reclamo(r));
+                r == null ? null : reclamo(r),
+                e == null ? null : new VistaEncuesta(e.getPuntaje(), e.getComentario(), e.getCreadaEn()),
+                e == null && calificable(t));
+    }
+
+    /** Cerrado y contestado por soporte: a quien nadie atendio no se le pregunta como lo atendieron. */
+    static boolean calificable(TicketAtencionRecord t) {
+        return "CERRADO".equals(t.getEstado()) && t.getPrimeraRespuestaEn() != null;
     }
 
     private static VistaReclamo reclamo(ReclamoEntregaRecord r) {

@@ -140,6 +140,7 @@ ALTER TABLE conversaciones.conversacion ALTER COLUMN ultimo_mensaje_en DROP NOT 
 ALTER TABLE conversaciones.denuncia_mensaje ALTER COLUMN detalle DROP NOT NULL;
 ALTER TABLE conversaciones.denuncia_mensaje ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE conversaciones.denuncia_mensaje ALTER COLUMN resuelta_por DROP NOT NULL;
+ALTER TABLE conversaciones.encuesta_ticket ALTER COLUMN comentario DROP NOT NULL;
 ALTER TABLE conversaciones.evento_conversacion ALTER COLUMN mensaje_chat_id DROP NOT NULL;
 ALTER TABLE conversaciones.evento_ticket ALTER COLUMN actor_id DROP NOT NULL;
 ALTER TABLE conversaciones.mensaje_chat ALTER COLUMN borrado_para_todos_en DROP NOT NULL;
@@ -158,6 +159,7 @@ ALTER TABLE conversaciones.reclamo_entrega ALTER COLUMN resolucion DROP NOT NULL
 ALTER TABLE conversaciones.reclamo_entrega ALTER COLUMN respondido_en DROP NOT NULL;
 ALTER TABLE conversaciones.reclamo_entrega ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE conversaciones.reclamo_entrega ALTER COLUMN resuelto_por DROP NOT NULL;
+ALTER TABLE conversaciones.respuesta_guardada ALTER COLUMN categoria DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN asignado_a DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN cerrado_en DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN pausado_desde DROP NOT NULL;

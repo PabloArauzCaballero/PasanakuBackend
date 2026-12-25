@@ -88,6 +88,7 @@ aportaya:
       adjuntos-por-minuto: 6
       cierre-automatico: P7D                  # RESUELTO sin respuesta de la persona
       operador-activo: P7D                    # a quien se le puede reasignar
+      max-respuestas-guardadas: 200           # activas a la vez; la lista viaja entera
     soporte-cron: "0 5 * * * *"
     soporte-vencidos-cron: "0 */5 * * * *"    # un vencido se avisa a lo sumo cinco minutos tarde
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker

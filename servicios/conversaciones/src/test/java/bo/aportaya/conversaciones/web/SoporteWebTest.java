@@ -85,7 +85,9 @@ class SoporteWebTest {
                 null,
                 null,
                 repetido,
-                null);
+                null,
+                null,
+                false);
     }
 
     static VistaMensaje mensaje(boolean repetido) {
