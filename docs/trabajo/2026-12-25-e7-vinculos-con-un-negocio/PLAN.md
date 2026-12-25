@@ -41,7 +41,8 @@
 |---|---|---|
 | ¿`meses=12` vale para dueños y representantes? | No: cuentan siempre. Los 12 meses quedan solo para el acceso al portal | R4 de acuerdo; confirma Cumplimiento |
 | ¿Extranjeros y pasaportes? | Se compara el número sin mirar tipo ni país; un falso «vinculado» se resuelve con un caso | R4 |
-| ¿Quien no tiene documento cargado puede firmar? | **Abierta.** Es el caso normal del personal: sin resolverla, la comparación casi no actúa. R4 recomienda exigir documento cargado o una declaración escrita de ser ajeno al negocio | Cumplimiento |
+| ¿Quien no tiene documento cargado puede firmar? | Solo con una declaración firmada y fechada de no tener relación con ese negocio. Queda en la bitácora y vence al año o al cambiar los representantes. Sin documento ni declaración no firma, y la pantalla dice cómo completarla | **Provisorio**, orquestadora; confirma Cumplimiento |
+| ¿Los documentos rechazados cuentan? | Sí para esta regla. La consulta de E18 los deja afuera y no se cambia, porque el control de personas depende de ella: acá va una propia | R4 lo pide; E18 avisó |
 
 ## H1 — Una sola respuesta sobre los vínculos con un negocio
 **CA:** Dado un negocio con dueños o representantes ya reemplazados, cuando uno de ellos quiere firmar, entonces la respuesta es «vinculado» y no se firma. **DoD:** suites, recorrido real y revisión de R4. **Estado:** TODO
@@ -56,6 +57,9 @@
 | H1.S1.M3 | La operación de E3 suma dueños y representantes, por documento y por nombre | Dueño reemplazado → vinculado; un dígito cambiado y mismo nombre → no firma; más de 20 declarados; `kyc` congelado → 503 a tiempo | `:servicios:publicidad:integrationTest` | TODO |
 | H1.S1.M4 | Rastro de cada consulta, sin nombres ni documentos | Una fila por consulta | `:servicios:publicidad:integrationTest` | TODO |
 | H1.S1.M5 | Con servicios reales: quien fue dueño no firma un retiro | 403 en núcleo | recorrido sobre la unión con E1 y E3 | TODO |
+| H1.S1.M6 | Declaración de no tener relación con un negocio, para quien no tiene documento | Vence al año y al cambiar los representantes; sin ella ni documento no firma y la pantalla dice cómo seguir | suites, specs y capturas | TODO |
+| H1.S1.M7 | Cuántas personas que hoy firman necesitan documento o declaración, y si algún negocio se queda sin quien firme | Un número por cargo, sin nombres | consulta de solo lectura, para D1 | TODO |
+| H1.S1.M8 | El procedimiento de Cumplimiento dice que una designación equivocada deja a esa persona afuera de ese negocio para siempre | Figura en el procedimiento | `docs/operacion/` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,4 +1,4 @@
-> **AVANCE: 1 / 5 — 20,0 %.**
+> **AVANCE: 1 / 8 — 12,5 %.**
 
 # Reporte — Quién es o fue parte de un negocio (condición 190)
 
@@ -20,6 +20,9 @@ ninguna.
 | H1.S1.M3 | TODO | M1, y la operación `consultarVinculoConElNegocio` de E3 subida |
 | H1.S1.M4 | TODO | Lo mismo que M3 |
 | H1.S1.M5 | TODO | Lo anterior, más el puerto de E1 en `nucleo-financiero` |
+| H1.S1.M6 | TODO | M3 |
+| H1.S1.M7 | TODO | Saber qué cargos van a firmar, con el puerto de E1 |
+| H1.S1.M8 | TODO | Nada; va con M3, para describir el flujo entero |
 
 ## Evidencia
 ```text
@@ -39,7 +42,8 @@ $ psql -f sql/aplicar.sql   (dos veces)   -> 0 · 0; humo sin FALLA
 
 ## Riesgos residuales
 - **Requisito declarado para PRODUCCIÓN:** un representante reemplazado antes de este cambio y antes de su primer control en listas no se puede recuperar.
+- Una designación equivocada deja a esa persona fuera de las decisiones de ese negocio para siempre, sin forma de aclararlo (P3 de R4).
 - Hasta hacer M1 y M3, a un dueño reemplazado se lo reconoce solo por el nombre.
 
 ## Decisiones y ambigüedades
-Están en el plan («Decisiones»). Abierta: si puede firmar quien no tiene documento cargado. La define Cumplimiento.
+Están en el plan («Decisiones»). Provisoria, a confirmar por Cumplimiento: quien no tiene documento cargado firma solo con una declaración vigente.
