@@ -188,10 +188,10 @@ la guía de TEST.
 Con #1100. Cada servicio que guarda archivos (`kyc`, `identidad`, `conversaciones` y `publicidad`) entra con su propia cuenta, que solo alcanza lo suyo. El orden:
 
 - [ ] **En paralelo:** `cuentas-del-almacen.sh crear` y `comprobar`, que tiene que decir `SEGUIR`. No corta nada: los servicios siguen con la credencial común.
-- [ ] Cargar las ocho variables en Coolify y borrar el archivo con `shred -u`.
+- [ ] Cargar las variables en Coolify, dos por servicio, y borrar el archivo con `shred -u`.
 - [ ] **De a uno:** redesplegar un servicio, guardar y abrir un archivo de prueba, y recién entonces el siguiente. Si uno falla, vuelve solo ese a la versión anterior, que usa la común.
 - [ ] **Al final:** con los cuatro cambiados, cambiar la clave de la credencial común. Es la cuenta principal del almacén: queda solo para su contenedor y para administrarlo. Desde ahí ya no se puede volver a la versión anterior sin cargarla de nuevo.
 - [ ] Volver a correr `comprobar`, y abrir un archivo de cada servicio.
-- [ ] Si otro servicio empieza a guardar archivos, primero se suma su carpeta y su cuenta en el guion y en `CuentaDelAlmacen`.
+- [ ] El ERP va a guardar facturas de proveedor en `factura/` (E14; todavía no hay código). Su cuenta ya está en `claude/d1-pases-20261225-h26`, encima de #1100: 40 combinaciones bien contra un almacén real. Cualquier otro servicio, primero suma su carpeta y su cuenta en el guion y en `CuentaDelAlmacen`.
 
 Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cuenta alcanza solo lo suyo, no el paso de una a otra.

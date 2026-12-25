@@ -1,0 +1,15 @@
+bien  kyc: solo identidad
+bien  identidad: solo perfil
+bien  conversaciones: solo chat
+bien  publicidad: solo paginas-de-enlaces, socios
+bien  erp: solo factura
+crear rc=0
+SEGUIR: 40 combinaciones, cada servicio alcanza solo lo suyo
+comprobar rc=0
+variables: KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ERP_ARCHIVOS_USUARIO ERP_ARCHIVOS_CLAVE 
+== repetir crear no cambia nada
+bien  erp: solo factura
+archivo igual
+== la del ERP con permiso de mas sobre identidad/
+MAL   erp alcanza identidad/ (lista=no lee=si escribe=no)
+PARAR
