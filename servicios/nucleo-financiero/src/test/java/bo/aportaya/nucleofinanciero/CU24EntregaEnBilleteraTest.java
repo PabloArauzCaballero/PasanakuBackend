@@ -3,31 +3,12 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEntregas;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEntregas.Resultado;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeReembolsos;
-import bo.aportaya.nucleofinanciero.aplicacion.ReembolsoEjecutado;
-import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
-import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Resultado;
+import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.EntregasSinBilleteraRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -35,114 +16,7 @@ import org.junit.jupiter.api.Test;
  * La entrega saca el pozo de la billetera del grupo. Antes solo bajaba el mayor, y un reembolso posterior se pagaba con plata
  * que ya habia salido. El productor ({@code entregas}) es un doble de contrato. Datos sinteticos.
  */
-class CU24EntregaEnBilleteraTest extends BaseDeAportes {
-
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static ConsumoDeEntregas entregas;
-    private static ConsumoDeAsientos soloAsiento;
-    private static ConsumoDeReembolsos reembolsos;
-
-    @BeforeAll
-    static void armarEntregas() {
-        String s = UUID.randomUUID().toString().substring(0, 6);
-        contable.cuentaDeMovimiento("CU.BOB." + s, "ACTIVO", "DEUDORA", "BOB");
-        contable.cuentaDeMovimiento("FG.BOB." + s, "PASIVO", "ACREEDORA", "BOB");
-        MAPEO.put("POZO_GRUPO.BOB", MAPEO.get("SALDO_GRUPOS.BOB")); // la misma cuenta, como en application.yml
-        MAPEO.put("DESEMBOLSO_CONFIRMADO.BOB", "CU.BOB." + s);
-        MAPEO.put("FONDO_DE_GARANTIA.BOB", "FG.BOB." + s);
-        CuentasLogicas logicas = (l, m) -> Optional.ofNullable(MAPEO.get(l + "." + m.name()));
-        var registrar = new CU24RegistrarAsiento(
-                new CuentaContableRepositorio(),
-                new AsientoRepositorio(),
-                new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
-        soloAsiento = new ConsumoDeAsientos(
-                new Datos(dsl), registrar, new AsientoRepositorio(), new CuentaContableRepositorio(), logicas);
-        entregas = new ConsumoDeEntregas(
-                new Datos(dsl),
-                soloAsiento,
-                new AsientoRepositorio(),
-                new CuentaContableRepositorio(),
-                logicas,
-                new CuentaBilleteraRepositorio(),
-                new DestinoRepositorio(),
-                new EntregasSinBilleteraRepositorio(),
-                libroReal,
-                new Outbox("nucleo_financiero"),
-                Reloj.delSistema(),
-                puente);
-        reembolsos = new ConsumoDeReembolsos(
-                new Datos(dsl),
-                new CuentaBilleteraRepositorio(),
-                libroReal,
-                new AporteAplicadoRepositorio(),
-                registrar,
-                new AsientoRepositorio(),
-                new CuentaContableRepositorio(),
-                Reloj.delSistema());
-    }
-
-    private static EventoRecibido entrega(UUID entregaId, UUID grupo, String neto, String alFondo) {
-        BigDecimal bolsa = new BigDecimal(neto).add(new BigDecimal(alFondo));
-        var carga = JSON.createObjectNode().put("entregaId", entregaId.toString());
-        if (grupo != null) {
-            carga.put("grupoId", grupo.toString());
-        }
-        var partidas = carga.putObject("asiento")
-                .put("origenTipo", "ENTREGA")
-                .put("origenId", entregaId.toString())
-                .putArray("partidas");
-        partida(partidas.addObject(), "POZO_GRUPO", bolsa.toPlainString(), "0.00");
-        partida(partidas.addObject(), "DESEMBOLSO_CONFIRMADO", "0.00", neto);
-        if (new BigDecimal(alFondo).signum() > 0) {
-            partida(partidas.addObject(), "FONDO_DE_GARANTIA", "0.00", alFondo);
-        }
-        return new EventoRecibido(UUID.randomUUID(), ConsumoDeEntregas.TIPO_DE_EVENTO, UUID.randomUUID(), carga);
-    }
-
-    private static void partida(
-            com.fasterxml.jackson.databind.node.ObjectNode p, String cuenta, String debe, String haber) {
-        p.put("cuenta", cuenta).put("debe", debe).put("haber", haber).put("moneda", "BOB");
-    }
-
-    /** Con {@code svc_nucleo_financiero} y sus politicas de fila, no con el dueño de la base. */
-    private static <T> T conRolReal(java.util.function.Supplier<T> accion) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_nucleo_financiero");
-            return accion.get();
-        });
-    }
-
-    private static ConsumoDeEntregas.Salida entregar(EventoRecibido e) {
-        return conRolReal(() -> entregas.procesar(e));
-    }
-
-    private static java.util.List<UUID> sinBilletera() {
-        return conRolReal(() -> entregas.sinBilletera(1000));
-    }
-
-    private Aporte conPozo(String cuota) {
-        var a = aporte("1000.00");
-        procesar(cobrado(a, cuota));
-        return a;
-    }
-
-    private int asientosDe(UUID entregaId) {
-        return contar("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = ?", entregaId);
-    }
-
-    private static ReembolsoEjecutado reembolso(
-            bo.aportaya.nucleofinanciero.aplicacion.AporteCobrado cobro, String monto) {
-        return new ReembolsoEjecutado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                cobro.pagoId(),
-                cobro.obligacionId(),
-                cobro.grupoId(),
-                Dinero.de(monto, Moneda.BOB),
-                cobro.canal());
-    }
+class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
     @DisplayName("cuota, entrega y reembolso: el reembolso no se paga con la plata que ya se entrego")
@@ -229,12 +103,16 @@ class CU24EntregaEnBilleteraTest extends BaseDeAportes {
                 .asientoId()
                 .orElseThrow();
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
-        assertThat(sinBilletera()).contains(asiento);
+        assertThat(sinBilletera(HechoConBilletera.ENTREGA)).contains(asiento);
 
-        assertThat(conRolReal(() -> entregas.completar(asiento)).resultado()).isEqualTo(Resultado.APLICADA);
-        assertThat(conRolReal(() -> entregas.completar(asiento)).resultado()).isEqualTo(Resultado.YA_APLICADA);
+        assertThat(conRolReal(() -> entregas.completar(HechoConBilletera.ENTREGA, asiento))
+                        .resultado())
+                .isEqualTo(Resultado.APLICADA);
+        assertThat(conRolReal(() -> entregas.completar(HechoConBilletera.ENTREGA, asiento))
+                        .resultado())
+                .isEqualTo(Resultado.YA_APLICADA);
 
-        assertThat(sinBilletera()).doesNotContain(asiento);
+        assertThat(sinBilletera(HechoConBilletera.ENTREGA)).doesNotContain(asiento);
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
         assertThat(asientosDe(id)).isEqualTo(1);
     }
@@ -245,11 +123,11 @@ class CU24EntregaEnBilleteraTest extends BaseDeAportes {
         var a = conPozo("500.00");
         var hecha = entregar(entrega(UUID.randomUUID(), a.grupo(), "100.00", "0.00"));
         UUID apuntaAlMovimiento = transaccion
-                .execute(t -> soloAsiento.procesar(
-                        entrega(hecha.transaccionId().orElseThrow(), a.grupo(), "100.00", "0.00")))
+                .execute(t ->
+                        soloAsiento.procesar(entrega(hecha.transaccionId().orElseThrow(), a.grupo(), "100.00", "0.00")))
                 .asientoId()
                 .orElseThrow();
-        assertThat(sinBilletera()).doesNotContain(apuntaAlMovimiento);
+        assertThat(sinBilletera(HechoConBilletera.ENTREGA)).doesNotContain(apuntaAlMovimiento);
     }
 
     @Test

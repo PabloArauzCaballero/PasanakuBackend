@@ -1,8 +1,9 @@
 package bo.aportaya.nucleofinanciero.consumo;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEntregas;
+import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
@@ -38,11 +39,11 @@ public class ConsumidorDeAsientosKafka {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final ConsumoDeAsientos consumo;
-    private final ConsumoDeEntregas entregas;
+    private final AsentarConBilletera conBilletera;
 
-    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo, ConsumoDeEntregas entregas) {
+    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo, AsentarConBilletera conBilletera) {
         this.consumo = consumo;
-        this.entregas = entregas;
+        this.conBilletera = conBilletera;
     }
 
     @KafkaListener(
@@ -69,9 +70,9 @@ public class ConsumidorDeAsientosKafka {
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
-        // La entrega ademas saca la plata de la billetera del grupo, en la misma transaccion que su asiento.
-        String resultado = ConsumoDeEntregas.TIPO_DE_EVENTO.equals(evento.tipo())
-                ? entregas.procesar(evento).resultado().name()
+        // La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento.
+        String resultado = HechoConBilletera.delEvento(evento.tipo()).isPresent()
+                ? conBilletera.procesar(evento).resultado().name()
                 : consumo.procesar(evento).resultado().name();
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);

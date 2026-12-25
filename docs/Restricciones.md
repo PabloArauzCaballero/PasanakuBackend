@@ -868,6 +868,9 @@ CREATE UNIQUE INDEX uq_tx_compra_aliado_origen
 -- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
 CREATE UNIQUE INDEX uq_tx_entrega_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+-- Y una cobertura sale del fondo hacia el grupo una sola vez.
+CREATE UNIQUE INDEX uq_tx_cobertura_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
