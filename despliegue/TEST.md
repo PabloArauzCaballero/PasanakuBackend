@@ -121,8 +121,10 @@ código de verificación de correo fijo. **Solo en TEST:**
   **`CODIGO_CORREO_FIJO`** (seis dígitos; ya está declarada en `docker-compose.coolify.yml` con
   `${CODIGO_CORREO_FIJO:-}`). Vacía o ausente = código aleatorio, como siempre.
 - Un valor que no sea de seis dígitos impide arrancar identidad, sin mostrar el valor en el error.
-- El valor no se loguea ni se devuelve en ninguna respuesta. El correo con el código se sigue enviando
-  igual que con el aleatorio (si el proveedor de correo está activo).
+- El valor no se loguea ni se devuelve en ninguna respuesta. Con el código fijo **no se manda ningún correo**
+  en el alta: quien prueba ya lo conoce. Un alta que anda así no prueba que el correo de TEST salga.
+- Sirve **solo** para confirmar el correo del alta de una persona. No sirve para el ingreso del personal, ni como código de correo de
+  un `SUPER_ADMIN`, ni para el segundo factor de una operación: esos códigos salen siempre al azar o del autenticador.
 - Las reglas del código no cambian: vence, tiene tope de intentos y de reenvíos por hora/día, y solo
   confirma el correo para el que se pidió.
 
@@ -619,6 +621,11 @@ terminal propia (`ssh root@161.97.85.216 'cat /opt/aportaya/secretos/grupos-cuen
 chat. Se redespliega y se comprueba que `grupos` está `UP` en `/actuator/health/readiness` y que invitar por teléfono a
 alguien con cuenta responde 201. A medias (teléfono sin clave o sin semilla), `grupos` no arranca; el procedimiento
 paso a paso está en `docs/trabajo/2026-11-21-plan-correcciones/SERVIDOR-TEST.md` (paso 4).
+
+**Si una cuenta de servicio deja de entrar** (`sin credencial de servicio` en su registro), la base puede tener otra clave que Coolify.
+Que el guion diga `clave=si` no lo descarta. `aprovisionar_cuentas_servicio_test.sh --comprobar` pide un token por cada cuenta;
+`--resincronizar <servicio>` deja en la base la clave y la semilla del archivo, sin borrar nada, y levanta el bloqueo de 30 minutos por
+intentos fallidos. Después, las tres variables de ese archivo tienen que ser las de Coolify.
 
 Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITACIONES_CLAVE`
 no puede rotarse a la ligera**: las invitaciones ya emitidas se firman con esa clave y dejarian
