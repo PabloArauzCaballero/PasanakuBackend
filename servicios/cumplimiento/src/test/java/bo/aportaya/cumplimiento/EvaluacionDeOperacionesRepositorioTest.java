@@ -113,6 +113,21 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
 
     @Test
     @DisplayName(
+            "fuera de orden: una pagada el lunes y confirmada el miercoles hace registrar la del martes, ya medida")
+    void confirmadaTarde() {
+        UUID martes = confirmar("RECARGA", "600.00", 1);
+        avisar(martes);
+        assertThat(registradas("PCC-01")).isEmpty();
+
+        UUID lunes = confirmar("RECARGA", "600.00", 0);
+        avisar(lunes);
+
+        assertThat(registradas("PCC-01")).containsExactly(martes);
+        assertThat(faltantes()).isZero();
+    }
+
+    @Test
+    @DisplayName(
             "fuera de orden: el aviso de la ultima completa la ventana y se registra la que alcanza el umbral, una vez")
     void tardio() {
         UUID primera = confirmar("RECARGA", "600.00", 0);
