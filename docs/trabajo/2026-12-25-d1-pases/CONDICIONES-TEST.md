@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:41 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:42 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 65 |
 | 2. Aprobada, esperando CI y fusión | 29 |
-| 3. Todavía sin aprobar | 29: 21 en revisión, 2 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 29: 22 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **136** |
 
@@ -136,6 +136,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **216** · Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas (E7; revisan R4 y R2)
 - **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
+- **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184, de Pablo, hacia `dev`)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
 - **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
@@ -154,7 +155,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **224** · Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde (va con la 215)
-- **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan
 
 ## 4. Se cierran en el servidor o en la pasada final
 
