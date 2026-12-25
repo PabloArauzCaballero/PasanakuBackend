@@ -47,7 +47,7 @@ public class IndicadoresDeMora implements CalculadorDeIndicadores {
         var definicionMora = new Definicion("DINERO_EN_MORA", Unidad.DINERO, 0, false);
         Indicador enMora = hasta.isBefore(reloj.hoy().minusDays(1))
                 ? Indicador.sinValor(definicionMora, Motivo.SIN_HISTORIA)
-                : enMora(definicionMora, repositorio.dineroEnMora(dsl, reloj.hoy(), MONEDA.name()));
+                : enMora(definicionMora, repositorio.dineroEnMora(dsl, hasta.plusDays(1), MONEDA.name()));
 
         return List.of(
                 new Calculado(

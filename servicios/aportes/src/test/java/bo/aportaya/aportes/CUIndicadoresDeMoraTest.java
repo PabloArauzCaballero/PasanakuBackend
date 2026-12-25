@@ -166,7 +166,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         var otra = fixtura.obligacion(persona, "500.00", -10);
         fixtura.obligacion(fixtura.usuario(), "500.00", -10);
         var gracia = finDeGracia(una.id());
-        var entro = gracia.plusDays(1);
+        var entro = gracia;
         long antes = leer(d -> personas.delDineroEnMora(d, entro, entro, "BOB")).total();
 
         ordenDe(una.id(), persona, proveedor);
@@ -223,5 +223,45 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         assertThat(leer(d -> personas.quePagaronTarde(d, hoy(), despues, "BOB")).total() - personasAntes)
                 .as("dentro del mismo período se deshizo")
                 .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "fin de mes: lo que vence el último día entra en el saldo de ese mes, y no protege al que entra después")
+    void venceElUltimoDia() {
+        // Dos meses propios y viejos: antes de ellos no debe nadie mas en esta prueba.
+        LocalDate enero = LocalDate.parse("2003-01-31");
+        LocalDate febrero = LocalDate.parse("2003-02-28");
+        UUID proveedor = fixtura.proveedor("QR_FIN_DE_MES", false, 1);
+        for (LocalDate gracia : new LocalDate[] {enero, enero, enero, enero, enero.plusDays(12)}) {
+            UUID persona = fixtura.usuario();
+            var o = fixtura.obligacion(persona, "500.00", -10);
+            ordenDe(o.id(), persona, proveedor);
+            dsl.execute(
+                    "UPDATE aportes.obligacion_aporte SET fecha_vencimiento = ?, fecha_fin_gracia = ? WHERE id = ?",
+                    gracia,
+                    gracia,
+                    o.id());
+        }
+
+        var alCierreDeEnero = alCierre("2003-01", enero);
+        var alCierreDeFebrero = alCierre("2003-02", febrero);
+
+        assertThat(alCierreDeEnero.indicador().valor()).isEqualByComparingTo("2000.00");
+        assertThat(alCierreDeEnero.personas().total()).isEqualTo(4);
+        assertThat(alCierreDeFebrero.indicador().valor()).isEqualByComparingTo("2500.00");
+        assertThat(alCierreDeFebrero.personas().total())
+                .as("de febrero es una sola: con las cuatro de enero pasaría el mínimo")
+                .isEqualTo(1);
+    }
+
+    /** El dinero en mora de ese mes, calculado la madrugada siguiente. */
+    private bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado alCierre(String mes, LocalDate cierre) {
+        var reloj = Reloj.fijo(cierre.plusDays(1)
+                .atTime(2, 15)
+                .atZone(ZoneId.of("America/La_Paz"))
+                .toInstant());
+        return leer(d -> new IndicadoresDeMora(repositorio, personas, reloj).calcular(d, PeriodoDeTablero.de(mes)))
+                .get(1);
     }
 }

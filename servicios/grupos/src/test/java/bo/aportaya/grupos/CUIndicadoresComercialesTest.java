@@ -160,4 +160,28 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
         assertThat(volumen.esSaldo()).isTrue();
         assertThat(volumen.total()).isLessThanOrEqualTo(3);
     }
+
+    @Test
+    @DisplayName(
+            "volumen: cuentan los de un grupo que arrancó en el mes; no los que toman un cupo ni lo del primer día")
+    void quienesEntranAlVolumen() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        transicion(grupo, "CONFORMADO", "EN_CURSO", d);
+        dsl.execute("UPDATE grupos.grupo SET estado = 'EN_CURSO' WHERE id = ?", grupo);
+
+        assertThat(volumen(d.minusDays(5), d)).as("el grupo arrancó en el mes").isEqualTo(3);
+        assertThat(volumen(d.plusDays(1), d.plusDays(20)))
+                .as("ingresaron hoy, pero su grupo ya estaba en el total del mes anterior")
+                .isZero();
+        assertThat(volumen(d, d.plusDays(20)))
+                .as("el primer día pudo entrar en la foto del mes anterior")
+                .isZero();
+    }
+
+    private long volumen(LocalDate desde, LocalDate hasta) {
+        return leer(x -> personas.delVolumenComprometido(x, desde, hasta, "BOB"))
+                .total();
+    }
 }

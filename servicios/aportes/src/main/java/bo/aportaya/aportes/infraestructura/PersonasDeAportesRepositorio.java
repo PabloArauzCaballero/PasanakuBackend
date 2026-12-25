@@ -73,7 +73,10 @@ public class PersonasDeAportesRepositorio {
                 hasta);
     }
 
-    /** Un saldo: las que entraron en mora en el periodo y todavia deben. */
+    /**
+     * Un saldo: las que entraron en el periodo y todavia deben. El corte es el de {@code dineroEnMora}: la gracia que vence el
+     * ultimo dia del mes ya esta en el saldo de ESE mes, y contarla en el siguiente taparia a la unica que entro despues.
+     */
     public PersonasDetras delDineroEnMora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
         return contar(
                         dsl,
@@ -81,7 +84,7 @@ public class PersonasDeAportesRepositorio {
                         SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o
                           JOIN quien q ON q.participante_id = o.participante_id
                          WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.saldo_pendiente > 0
-                           AND o.fecha_fin_gracia + 1 BETWEEN ? AND ?
+                           AND o.fecha_fin_gracia BETWEEN ? AND ?
                            AND o.estado NOT IN ('ANULADO', 'EXONERADO', 'CONDONADO', 'PAGADO', 'CUBIERTO_POR_GARANTIA')
                         """,
                         moneda,
