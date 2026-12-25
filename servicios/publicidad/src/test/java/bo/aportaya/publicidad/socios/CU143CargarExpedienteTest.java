@@ -251,7 +251,7 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         assertThat(v.ficha().representanteLegalId()).isEqualTo(persona);
         assertThat(v.nombreDelRepresentante()).contains("Prueba S.");
         cribar(socio, UUID.randomUUID().toString(), sesionDe(operador));
-        assertThat(cumplimiento.pedidos.get(0).personaNombre())
+        assertThat(cumplimiento.pedidos.get(0).representante().nombre())
                 .as("cumplimiento coteja nombres: sin él rechaza el cribado (C3)")
                 .isEqualTo("Prueba Sintetica Socios");
     }

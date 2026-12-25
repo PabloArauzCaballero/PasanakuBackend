@@ -111,7 +111,7 @@ public class PagarANegocioPorQr {
             return ReglasDeQr.importeConfirmado(qr, entrada);
         }));
         UUID pagoId = pagoDe(ctx, entrada);
-        Dinero comision = tarifas.costoDe(ORIGEN, pagoId, importe, "comision-" + pagoId)
+        Dinero comision = tarifas.costoDe(ORIGEN, pagoId, importe, ClaveDeComision.de(pagoId))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(12, 14),
                         "No pudimos completar el pago en este momento. No se te cobro nada: volve a intentar."));
