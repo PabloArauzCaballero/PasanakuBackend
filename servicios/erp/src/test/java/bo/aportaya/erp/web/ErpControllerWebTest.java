@@ -95,6 +95,9 @@ class ErpControllerWebTest {
     private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
+
+    @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
 
     @Nested

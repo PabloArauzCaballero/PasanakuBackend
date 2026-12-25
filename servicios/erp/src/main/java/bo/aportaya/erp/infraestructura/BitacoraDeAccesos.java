@@ -8,11 +8,25 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * Quien vio o descargo un estado financiero, en {@code comun.bitacora_evento} (regla 90.2.7). Va en la transaccion de la
+ * Quien vio o descargo un documento del ERP, en {@code comun.bitacora_evento} (regla 90.2.7). Va en la transaccion de la
  * lectura: sin rastro no hay lectura. Patron: {@code cumplimiento/.../BitacoraDeCribados}. Sin importes ni contenido.
  */
 @Component
-public class BitacoraDeEstadosFinancieros {
+public class BitacoraDeAccesos {
+
+    /** Lo que se miro, con el caso de uso que lo muestra. */
+    public enum Entidad {
+        ESTADO_FINANCIERO("estado_financiero_generado", "CU-106"),
+        TERCERO_YA_REGISTRADO("tercero_comercial", "CU-102: alta con un documento ya registrado");
+
+        private final String tabla;
+        private final String motivo;
+
+        Entidad(String tabla, String motivo) {
+            this.tabla = tabla;
+            this.motivo = motivo;
+        }
+    }
 
     public enum Accion {
         ACCESO_DATOS,
@@ -20,19 +34,21 @@ public class BitacoraDeEstadosFinancieros {
     }
 
     public void registrar(
-            DSLContext dsl, UUID estadoFinancieroId, Accion accion, ContextoSesion ctx, OffsetDateTime ahora) {
+            DSLContext dsl, Entidad entidad, UUID id, Accion accion, ContextoSesion ctx, OffsetDateTime ahora) {
         dsl.execute(
                 """
                 INSERT INTO comun.bitacora_evento
                     (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id, motivo, fecha_hora)
-                VALUES (?, 'estado_financiero_generado', ?, ?, ?, ?, 'PANEL_ADMIN', ?, 'CU-106', ?::timestamptz)
+                VALUES (?, ?, ?, ?, ?, ?, 'PANEL_ADMIN', ?, ?, ?::timestamptz)
                 """,
                 UUID.randomUUID(),
-                estadoFinancieroId,
+                entidad.tabla,
+                id,
                 accion.name(),
                 ctx.usuarioId(),
                 ctx.rol(),
                 correlacion(ctx),
+                entidad.motivo,
                 ahora);
     }
 

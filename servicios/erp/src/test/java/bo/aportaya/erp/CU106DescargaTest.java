@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -41,10 +41,7 @@ class CU106DescargaTest extends BaseDeErp {
         ejercicioId =
                 transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
         descargaCU = new CU106DescargarEstadoFinanciero(
-                new Datos(dsl),
-                new EstadosFinancierosRepositorio(),
-                new BitacoraDeEstadosFinancieros(),
-                Reloj.delSistema());
+                new Datos(dsl), new EstadosFinancierosRepositorio(), new BitacoraDeAccesos(), Reloj.delSistema());
     }
 
     private UUID periodo(int mes) {

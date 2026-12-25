@@ -1,8 +1,9 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros;
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Entidad;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -37,11 +38,11 @@ public class CU106DescargarEstadoFinanciero {
 
     private final Datos datos;
     private final EstadosFinancierosRepositorio estados;
-    private final BitacoraDeEstadosFinancieros bitacora;
+    private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
 
     public CU106DescargarEstadoFinanciero(
-            Datos datos, EstadosFinancierosRepositorio estados, BitacoraDeEstadosFinancieros bitacora, Reloj reloj) {
+            Datos datos, EstadosFinancierosRepositorio estados, BitacoraDeAccesos bitacora, Reloj reloj) {
         this.datos = datos;
         this.estados = estados;
         this.bitacora = bitacora;
@@ -61,7 +62,12 @@ public class CU106DescargarEstadoFinanciero {
         }
         datos.conContexto(ctx, dsl -> {
             bitacora.registrar(
-                    dsl, guardado.id(), Accion.EXPORTACION, ctx, reloj.ahora().atOffset(ZoneOffset.UTC));
+                    dsl,
+                    Entidad.ESTADO_FINANCIERO,
+                    guardado.id(),
+                    Accion.EXPORTACION,
+                    ctx,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
             return null;
         });
         return new Documento(

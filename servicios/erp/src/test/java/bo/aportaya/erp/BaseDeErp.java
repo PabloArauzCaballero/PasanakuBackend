@@ -88,7 +88,13 @@ abstract class BaseDeErp {
         periodoCU = new CU100AbrirCerrarPeriodo(
                 datos, periodos, libro, outbox, DESPUES_DE_TODO, transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
-        terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
+        terceroCU = new CU102AltaDeTercero(
+                datos,
+                compras,
+                new OrdenesDeCompraRepositorio(),
+                new bo.aportaya.erp.infraestructura.BitacoraDeAccesos(),
+                outbox,
+                Reloj.delSistema());
         facturaCU = new CU103FacturaDeProveedor(
                 datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
         aprobacionCU = new CU103AprobarFactura(datos, compras, periodos, outbox, Reloj.delSistema());

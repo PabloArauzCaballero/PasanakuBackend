@@ -34,6 +34,15 @@ class CU102AltaYSaldoDeOrdenTest extends EscenarioDeAnulacion {
 
         assertThat(primera.yaExistia()).isFalse();
         assertThat(segunda.yaExistia()).isTrue();
+        // La respuesta dice de quien es el documento: queda quien pregunto, sin el nombre ni el documento.
+        var rastro = dslFixtura.fetch(
+                "SELECT actor_usuario_id, accion, valor_nuevo FROM comun.bitacora_evento WHERE entidad = 'tercero_comercial' AND entidad_id = ?",
+                primera.id());
+        assertThat(rastro).singleElement().satisfies(r -> {
+            assertThat(r.get(0, UUID.class)).isEqualTo(aprobador.usuarioId());
+            assertThat(r.get(1, String.class)).isEqualTo("ACCESO_DATOS");
+            assertThat(r.get(2)).isNull();
+        });
         assertThat(segunda.id()).isEqualTo(primera.id());
         assertThat(segunda.razonSocial()).isEqualTo("Imprenta Sur");
     }

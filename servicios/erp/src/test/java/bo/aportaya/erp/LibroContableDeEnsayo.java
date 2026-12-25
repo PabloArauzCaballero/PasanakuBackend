@@ -4,6 +4,7 @@ import bo.aportaya.erp.dominio.LibroContable;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,6 +58,18 @@ final class LibroContableDeEnsayo implements LibroContable {
                         f.get("moneda", String.class).strip(),
                         f.get("saldo", BigDecimal.class)));
         return Optional.of(new SaldosDelPeriodo(totales, saldos));
+    }
+
+    @Override
+    public Optional<List<CuentaDeGasto>> cuentasDeGasto(String moneda) {
+        return Optional.of(dsl.fetch(
+                        """
+                        SELECT id, codigo, nombre FROM nucleo_financiero.cuenta_contable
+                         WHERE tipo = 'EGRESO' AND es_cuenta_de_movimiento AND moneda = ? ORDER BY codigo
+                        """,
+                        moneda)
+                .map(f -> new CuentaDeGasto(
+                        f.get("id", UUID.class), f.get("codigo", String.class), f.get("nombre", String.class))));
     }
 
     @Override

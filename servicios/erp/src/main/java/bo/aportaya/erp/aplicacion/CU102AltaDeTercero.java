@@ -1,15 +1,20 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.ImporteDeCompra;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Entidad;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -36,14 +41,23 @@ public class CU102AltaDeTercero {
     private final Datos datos;
     private final ComprasRepositorio compras;
     private final OrdenesDeCompraRepositorio ordenes;
+    private final BitacoraDeAccesos bitacora;
     private final Outbox outbox;
+    private final Reloj reloj;
 
     public CU102AltaDeTercero(
-            Datos datos, ComprasRepositorio compras, OrdenesDeCompraRepositorio ordenes, Outbox outbox) {
+            Datos datos,
+            ComprasRepositorio compras,
+            OrdenesDeCompraRepositorio ordenes,
+            BitacoraDeAccesos bitacora,
+            Outbox outbox,
+            Reloj reloj) {
         this.datos = datos;
         this.compras = compras;
         this.ordenes = ordenes;
+        this.bitacora = bitacora;
         this.outbox = outbox;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -62,6 +76,14 @@ public class CU102AltaDeTercero {
                 // El reintento es inocuo: devuelve el que hay en vez de crear un
                 // duplicado que despues permitiria pagar dos veces. Y lo dice, con su nombre:
                 // quien cargo otra razon social tiene que ver a quien le va a comprar.
+                // Con la respuesta se sabe de quien es un documento: queda escrito quien pregunto (regla 90.2.7).
+                bitacora.registrar(
+                        dsl,
+                        Entidad.TERCERO_YA_REGISTRADO,
+                        existente.get().id(),
+                        Accion.ACCESO_DATOS,
+                        ctx,
+                        reloj.ahora().atOffset(ZoneOffset.UTC));
                 return new AltaDeTercero(existente.get().id(), existente.get().razonSocial(), true);
             }
             UUID id = compras.altaDeTercero(

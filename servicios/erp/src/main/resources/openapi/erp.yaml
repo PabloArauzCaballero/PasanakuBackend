@@ -372,6 +372,24 @@ paths:
         '401':
           description: Sin sesion
 
+  /erp/opciones-de-gasto:
+    get:
+      operationId: consultarOpcionesDeGasto
+      summary: CU-103 · Los centros de costo y las cuentas de gasto que se pueden elegir al cargar una compra
+      description: >-
+        Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Las cuentas las da nucleo-financiero: si no
+        contesta, cuentasDisponibles viaja falso y los centros van igual. Solo lee.
+      responses:
+        '200':
+          description: Lo que se puede elegir
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpcionesDeGasto' }
+        '403':
+          description: Sin CONTABILIDAD_ERP_COMPRAS ni CONTABILIDAD_ERP_CUENTAS_POR_PAGAR
+        '401':
+          description: Sin sesion
+
   /erp/facturas-de-proveedor/{facturaId}/anulacion:
     post:
       operationId: pedirAnulacionDeFactura
@@ -1247,6 +1265,24 @@ components:
         provisorio:
           type: boolean
           description: Cierto si se genero con el mes todavia sin cerrar. No reemplaza al posterior al cierre.
+    OpcionesDeGasto:
+      type: object
+      additionalProperties: false
+      required: [centros, cuentas, cuentasDisponibles]
+      properties:
+        centros: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/OpcionDeGasto' } }
+        cuentas: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/OpcionDeGasto' } }
+        cuentasDisponibles:
+          type: boolean
+          description: Falso si el libro no contesto. No es lo mismo que no haber cuentas.
+    OpcionDeGasto:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
     PaginaDeProveedores:
       type: object
       additionalProperties: false
