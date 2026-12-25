@@ -2,34 +2,19 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.Espera;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
-import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-10 5a, CU-11 paso 8, CU-12 4a y CU-41 · una operacion que alcanza un umbral se completa y deja su registro. Con el
@@ -37,37 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>Cada caso parte de 600 USD ya movidos por el mismo concepto; el umbral acumulado de los tres es de 1.000 en 3 dias.
  */
-class CU41OperacionesEnElUmbralTest extends BaseDeBilletera {
-
-    private static DSLContext real;
-    private static TransactionTemplate enLibro;
-    private static UUID custodiaUsd;
-
-    private final LibroDeBilletera libro = new LibroDeBilletera();
-    private UUID persona;
-    private UUID suya;
-    private UUID otra;
-
-    @BeforeAll
-    static void conElRolDelServicio() {
-        var fuente = ComoElServicio.conRol("svc_nucleo_financiero");
-        real = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        enLibro = new TransactionTemplate(new DataSourceTransactionManager(fuente));
-        UmbralesDeLaSemilla.encender(dslFixtura);
-        custodiaUsd = cuentaUsd("PUENTE_CUSTODIA", null, true);
-    }
-
-    @AfterAll
-    static void apagar() {
-        UmbralesDeLaSemilla.apagar(dslFixtura);
-    }
-
-    @BeforeEach
-    void persona() {
-        persona = fixtura.usuario();
-        suya = cuentaUsd("USUARIO", persona, false);
-        otra = cuentaUsd("USUARIO", fixtura.usuario(), false);
-    }
+class CU41OperacionesEnElUmbralTest extends EscenarioDelUmbral {
 
     @ParameterizedTest(name = "{0} de 600 + {1}: registros {2} = {3}")
     @DisplayName("la operacion se completa justo debajo, en y sobre el umbral; en y sobre deja su registro")
@@ -122,85 +77,6 @@ class CU41OperacionesEnElUmbralTest extends BaseDeBilletera {
                         segunda,
                         primera))
                 .isEqualTo(1);
-    }
-
-    @ParameterizedTest(name = "{0}: {1} y despues {2} → registros {3}")
-    @DisplayName("la ventana siguiente empieza en la operacion posterior a la que alcanzo el umbral, el mismo dia")
-    @CsvSource({
-        "RECARGA,           1000.00, 5000.00, 2",
-        "RECARGA,           1000.00, 400.00,  1",
-        "RECARGA,           1000.00, 999.99,  1",
-        "RECARGA,           1000.00, 1000.00, 2",
-        "RETIRO,            1000.00, 5000.00, 2",
-        "TRANSFERENCIA_P2P, 1000.00, 1200.00, 2",
-        "APORTE_A_GRUPO,    1000.00, 400.00,  1"
-    })
-    void mismoDia(String tipo, String primera, String segunda, int registros) {
-        sembrarSaldo(tipo);
-        // El mismo instante para las dos: las distingue la secuencia del libro.
-        OffsetDateTime instante = OffsetDateTime.now();
-        operar(tipo, primera, instante);
-        operar(tipo, segunda, instante);
-        assertThat(acumuladosRegistrados()).isEqualTo(registros);
-    }
-
-    @Test
-    @DisplayName("ninguna queda sin contar y ninguna cuenta dos veces: cada registro suma lo suyo")
-    void cadaUnaEnUnaSolaVentana() {
-        for (String monto : List.of("600.00", "400.00", "700.00", "299.99", "0.01", "900.00")) {
-            operar("RECARGA", monto);
-        }
-        // 600+400 · 700+299,99+0,01 · 900 sigue abierta.
-        assertThat(dslFixtura
-                        .fetch(
-                                """
-                                SELECT monto_acumulado_ventana FROM cumplimiento.registro_operacion_relevante
-                                 WHERE usuario_id = ? AND es_acumulada ORDER BY registrada_en
-                                """,
-                                persona)
-                        .getValues(0, BigDecimal.class))
-                .containsExactly(new BigDecimal("1000.00"), new BigDecimal("1000.00"));
-        operar("RECARGA", "100.00");
-        assertThat(acumuladosRegistrados()).isEqualTo(3);
-    }
-
-    @Test
-    @DisplayName("una operacion con fecha anterior que se confirma despues entra en la ventana siguiente")
-    void confirmadaDespuesConFechaAnterior() {
-        operar("RECARGA", "1000.00");
-        operar("RECARGA", "600.00", OffsetDateTime.now().minusMinutes(1));
-        assertThat(acumuladosRegistrados()).isEqualTo(1);
-        operar("RECARGA", "400.00");
-        assertThat(acumuladosRegistrados()).isEqualTo(2);
-    }
-
-    @Test
-    @DisplayName(
-            "concurrencia: despues de alcanzarlo, dos a la vez que juntas lo alcanzan de nuevo dejan un registro mas")
-    void dosALaVezEnLaVentanaSiguiente() throws Exception {
-        operar("RECARGA", "1000.00");
-        var barrera = new CyclicBarrier(2);
-        try (var hilos = Executors.newFixedThreadPool(2)) {
-            var tareas = List.of("600.00", "600.00").stream()
-                    .map(monto -> hilos.submit(() -> {
-                        barrera.await();
-                        return operar("RECARGA", monto);
-                    }))
-                    .toList();
-            for (var tarea : tareas) {
-                assertThat(tarea.get()).isNotNull();
-            }
-        }
-        assertThat(acumuladosRegistrados()).isEqualTo(2);
-    }
-
-    private int acumuladosRegistrados() {
-        return contar(
-                """
-                SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                 WHERE usuario_id = ? AND es_acumulada
-                """,
-                persona);
     }
 
     @ParameterizedTest(name = "dos {0} de 600 a la vez")
@@ -266,98 +142,5 @@ class CU41OperacionesEnElUmbralTest extends BaseDeBilletera {
         return dslFixtura
                 .fetchOne("SELECT count(*)::int FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")
                 .get(0, Integer.class);
-    }
-
-    // ---------------------------------------------------------------- escenario
-
-    /** Para que haya de donde sacar: un reverso es ELECTRONICA y chico, no suma en ninguno de los tres conceptos. */
-    private void sembrarSaldo(String tipo) {
-        if (!"RECARGA".equals(tipo)) {
-            for (int i = 0; i < 8; i++) {
-                mover("DEVOLUCION", custodiaUsd, suya, "1200.00", OffsetDateTime.now());
-            }
-        }
-    }
-
-    private UUID operar(String tipo, String monto) {
-        return operar(tipo, monto, OffsetDateTime.now());
-    }
-
-    private UUID operar(String tipo, String monto, OffsetDateTime cuando) {
-        return switch (tipo) {
-            case "RECARGA" -> mover(tipo, custodiaUsd, suya, monto, cuando);
-            case "RETIRO" -> mover(tipo, suya, custodiaUsd, monto, cuando);
-            default -> mover(tipo, suya, otra, monto, cuando);
-        };
-    }
-
-    private UUID mover(String tipo, UUID desde, UUID hacia, String monto, OffsetDateTime cuando) {
-        return mover(tipo, desde, hacia, monto, cuando, Moneda.USD);
-    }
-
-    private UUID mover(String tipo, UUID desde, UUID hacia, String monto, OffsetDateTime cuando, Moneda moneda) {
-        Dinero importe = Dinero.de(monto, moneda);
-        return enLibro.execute(t -> new Datos(real)
-                .conContexto(
-                        contextoDe(persona),
-                        d -> libro.registrar(
-                                d,
-                                tipo,
-                                origenDe(tipo),
-                                UUID.randomUUID(),
-                                "APP",
-                                importe,
-                                UUID.randomUUID().toString(),
-                                Optional.of(persona),
-                                List.of(Pata.debito(desde, importe, "prueba"), Pata.credito(hacia, importe, "prueba")),
-                                cuando)));
-    }
-
-    private static String origenDe(String tipo) {
-        return switch (tipo) {
-            case "RECARGA" -> "ORDEN_RECARGA";
-            case "RETIRO" -> "ORDEN_RETIRO";
-            case "APORTE_A_GRUPO" -> "OBLIGACION_APORTE";
-            case "DEVOLUCION" -> "AJUSTE";
-            default -> "TRANSFERENCIA_P2P";
-        };
-    }
-
-    private BigDecimal saldo() {
-        return dslFixtura
-                .fetchOne("SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE id = ?", suya)
-                .get(0, BigDecimal.class);
-    }
-
-    /** Los de los tres conceptos en juego: el saldo sembrado puede dejar el suyo como operacion electronica. */
-    private int registrosDeLaPersona() {
-        return contar(
-                """
-                SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                 WHERE usuario_id = ? AND concepto_operacion <> 'ELECTRONICA'
-                """,
-                persona);
-    }
-
-    private static UUID cuentaUsd(String tipo, UUID usuario, boolean sobregiro) {
-        return cuenta(tipo, usuario, sobregiro, "USD");
-    }
-
-    private static UUID cuenta(String tipo, UUID usuario, boolean sobregiro, String moneda) {
-        UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO nucleo_financiero.cuenta_billetera
-                    (id, numero_cuenta, tipo, usuario_id, moneda, estado, nivel_debida_diligencia, saldo_disponible,
-                     saldo_retenido, permite_saldo_negativo, fecha_apertura, version)
-                VALUES (?, ?, ?, ?, ?, 'ACTIVA', 'ESTANDAR', 0, 0, ?, now(), 0)
-                """,
-                id,
-                "UM-" + id.toString().substring(0, 12),
-                tipo,
-                usuario,
-                moneda,
-                sobregiro);
-        return id;
     }
 }

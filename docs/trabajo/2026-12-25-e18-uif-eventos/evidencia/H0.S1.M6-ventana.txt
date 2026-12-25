@@ -10,3 +10,4 @@ cumplimiento integrationTest 423, 0 fallos
 comun-pruebas testBarrido 10, contractTest 22, 0 fallos
 verificar_boveda, seguridad, criterios, rol_real y matriz_negativa -> salida 0
 # Base existente, dos veces: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> salida 0 y 0
+nucleo-financiero testBarrido -> BUILD SUCCESSFUL (las pruebas de la ventana, en CU41VentanaSiguienteTest)

@@ -17,7 +17,7 @@ Cumplimiento. El formulario que exige declaración nace con el motivo «declarac
 | H0.S1.M3 | Por HTTP, la respuesta no se distingue de la de una operación común | `integrationTest --tests '*CU41EnElUmbralPorHttp*'` | PASS |
 | H0.S1.M4 | Se aplica sobre una base con el esquema de dev y datos, dos veces | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` | PASS, `evidencia/H0.S1.M4-migracion.txt` |
 | H0.S1.M5 | Regresión y verificadores | ver «Evidencia» | PASS |
-| H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral, por la secuencia del libro | `integrationTest --tests '*CU41OperacionesEnElUmbral*'` | PASS, `evidencia/H0.S1.M6-ventana.txt` |
+| H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral, por la secuencia del libro | `integrationTest --tests '*CU41VentanaSiguiente*'` | PASS, `evidencia/H0.S1.M6-ventana.txt` |
 
 ## A medias
 ninguna
