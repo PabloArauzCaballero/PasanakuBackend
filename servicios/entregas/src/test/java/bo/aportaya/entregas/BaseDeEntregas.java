@@ -59,6 +59,7 @@ abstract class BaseDeEntregas {
     protected static CU22LiquidarEntrega entregaCU;
     protected static RegistroDelFondeo registroDelFondeo;
     protected static DoblesDelPozo.Aportes aportesDoble;
+    protected static DoblesDelPozo.Titulares titularesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
     protected static ExigenciaDeStepUp stepUpEnConvivencia;
@@ -139,7 +140,17 @@ abstract class BaseDeEntregas {
                     }
                 };
         aportesDoble = new DoblesDelPozo.Aportes();
-        pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo);
+        titularesDoble = new DoblesDelPozo.Titulares(turno -> dslFixtura
+                .fetchOptional(
+                        """
+                        SELECT coalesce(r.titular_participante_id, c.participante_id)
+                          FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
+                          LEFT JOIN entregas.turno_del_grupo r ON r.turno_id = t.id
+                         WHERE t.id = ?
+                        """,
+                        turno)
+                .map(f -> f.get(0, java.util.UUID.class)));
+        pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo, titularesDoble);
         desembolsoCU = new CU28EmitirDesembolso(
                 datos,
                 new DesembolsoRepositorio(),
@@ -155,6 +166,7 @@ abstract class BaseDeEntregas {
                 Duration.ofHours(24),
                 // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
                 aportesDoble,
+                titularesDoble,
                 transaccion);
     }
 

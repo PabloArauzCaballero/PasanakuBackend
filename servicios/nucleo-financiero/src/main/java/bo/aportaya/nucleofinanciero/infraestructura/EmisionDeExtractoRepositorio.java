@@ -51,7 +51,6 @@ public class EmisionDeExtractoRepositorio {
                 .set(DSL.field("id", UUID.class), UUID.randomUUID())
                 .set(DSL.field("cuenta_billetera_id", UUID.class), e.cuentaId())
                 .set(DSL.field("solicitado_por", UUID.class), e.solicitadoPor())
-                .set(DSL.field("titular_nombre", String.class), e.titularNombre())
                 .set(
                         DSL.field("motivo_tercero", String.class),
                         e.motivoDeTercero().orElse(null))
@@ -96,7 +95,6 @@ public class EmisionDeExtractoRepositorio {
     public record Emision(
             UUID cuentaId,
             UUID solicitadoPor,
-            String titularNombre,
             Optional<String> motivoDeTercero,
             Extracto extracto,
             String formato,

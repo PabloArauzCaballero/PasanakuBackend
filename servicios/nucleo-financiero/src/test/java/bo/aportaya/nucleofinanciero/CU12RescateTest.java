@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,6 +30,7 @@ class CU12RescateTest extends BaseDeInversiones {
     private UUID cuenta;
     private UUID custodia;
     private UUID rescate;
+    private UUID orden;
     private ContextoSesion servicio;
 
     @BeforeEach
@@ -36,7 +38,8 @@ class CU12RescateTest extends BaseDeInversiones {
         usuario = fixtura.usuario();
         cuenta = fixtura.billetera(usuario, "ESTANDAR", BigDecimal.ZERO);
         custodia = sistemaFx.custodiaDeInversion("BOB");
-        fixtura.acreditar(custodia, new BigDecimal("500.00"));
+        fixtura.acreditar(cuenta, new BigDecimal("500.00"));
+        orden = invertir(usuario, cuenta, "500.00");
         rescate = UUID.randomUUID();
         servicio = comoServicio("SERVICIO_INVERSIONES");
     }
@@ -44,7 +47,8 @@ class CU12RescateTest extends BaseDeInversiones {
     private SalidaRescate rescatar(
             String clave, UUID cuentaDestino, String monto, UUID referencia, ContextoSesion quien) {
         return transaccion.execute(t -> rescateCU.ejecutar(
-                new EntradaRescate(clave, cuentaDestino, Dinero.de(monto, Moneda.BOB), referencia), quien));
+                new EntradaRescate(clave, cuentaDestino, Dinero.de(monto, Moneda.BOB), referencia, Optional.of(orden)),
+                quien));
     }
 
     private static String codigo(Throwable e) {
@@ -109,8 +113,25 @@ class CU12RescateTest extends BaseDeInversiones {
     @Test
     @DisplayName("rechaza si la custodia no cubre el rescate (AP-CU12-01): ni un centavo sale")
     void custodiaSinFondos() {
-        assertThatThrownBy(() -> rescatar("res-4", cuenta, "90000000.00", rescate, servicio))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU12-01"));
+        // La custodia entera inmovilizada: hay capital propio, pero no hay de donde pagarlo.
+        UUID inmovilizada = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO nucleo_financiero.retencion_saldo
+                    (id, cuenta_billetera_id, motivo, monto, estado, expira_en, creada_en)
+                VALUES (?, ?, 'ORDEN_AUTORIDAD', ?, 'VIGENTE', now() + interval '1 day', now())
+                """,
+                inmovilizada,
+                custodia,
+                sistemaFx.saldoDelLibro(custodia));
+        try {
+            assertThatThrownBy(() -> rescatar("res-4", cuenta, "300.00", rescate, servicio))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU12-01"));
+        } finally {
+            dslFixtura.execute(
+                    "UPDATE nucleo_financiero.retencion_saldo SET estado = 'LIBERADA', liberada_en = now() WHERE id = ?",
+                    inmovilizada);
+        }
         assertThat(sistemaFx.saldoDelLibro(cuenta)).isEqualByComparingTo("0.00");
     }
 
@@ -172,15 +193,19 @@ class CU12RescateTest extends BaseDeInversiones {
         UUID dueno = fixtura.usuario();
         UUID suya = fixtura.billetera(dueno, "ESTANDAR", new BigDecimal("1000.00"));
         BigDecimal antes = sistemaFx.saldoDelLibro(suya).add(sistemaFx.saldoDelLibro(custodia));
-        UUID orden = UUID.randomUUID();
-        UUID retencion = retenerInversion(dueno, suya, "400.00", orden);
+        UUID ordenPropia = UUID.randomUUID();
+        UUID retencion = retenerInversion(dueno, suya, "400.00", ordenPropia);
         transaccion.execute(t -> ejecucionCU.debitarInversion(
                 new bo.aportaya.nucleofinanciero.aplicacion.CU13EjecutarConDestino.EntradaDebito(
                         "ida", retencion, Dinero.de("400.00", Moneda.BOB), java.util.Optional.of(dueno)),
                 servicio));
-        rescatar("vuelta", suya, "412.50", UUID.randomUUID(), servicio);
-        // El rescate trae 12.50 de rendimiento que el aliado fondea en la custodia: el dinero solo cambia de
-        // bolsillo, asi que titular + custodia no varia (el rendimiento llega a la custodia por otro asiento).
+        orden = ordenPropia;
+        // Antes esta prueba rescataba 412.50 de una inversion de 400 «porque el rendimiento llega por otro asiento».
+        // Ese
+        // asiento no existe: los 12.50 salian del capital de otra persona (R-BIL-39).
+        assertThatThrownBy(() -> rescatar("vuelta-con-ganancia", suya, "412.50", UUID.randomUUID(), servicio))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU12-18"));
+        rescatar("vuelta", suya, "400.00", UUID.randomUUID(), servicio);
         BigDecimal despues = sistemaFx.saldoDelLibro(suya).add(sistemaFx.saldoDelLibro(custodia));
         assertThat(despues).isEqualByComparingTo(antes);
         System.out.println("CUADRE | titular+custodia antes=" + antes + " despues=" + despues);
@@ -219,5 +244,54 @@ class CU12RescateTest extends BaseDeInversiones {
                 """
                         .formatted(rescate));
         assertThat(mensaje).contains("uq_tx_rescate_origen");
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: dos rescates distintos de la misma inversion se turnan y juntos no pasan su capital (R-BIL-39)")
+    void dosRescatesDeLaMismaInversion() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        int rechazados = 0;
+        try {
+            var tareas = new ArrayList<Future<UUID>>();
+            for (int i = 0; i < 2; i++) {
+                String clave = "par-" + i;
+                tareas.add(pool.submit(() -> rescatar(clave, cuenta, "300.00", UUID.randomUUID(), servicio)
+                        .transaccionId()));
+            }
+            for (var t : tareas) {
+                try {
+                    t.get();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    assertThat(codigo(e.getCause())).isEqualTo("AP-CU12-18");
+                    rechazados++;
+                }
+            }
+        } finally {
+            pool.shutdown();
+        }
+        assertThat(rechazados).isEqualTo(1);
+        assertThat(sistemaFx.saldoDelLibro(cuenta)).isEqualByComparingTo("300.00");
+    }
+
+    private String insertar(String ordenInversion, String monto) {
+        return rechazaLaBase(
+                """
+                INSERT INTO nucleo_financiero.transaccion_billetera
+                    (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, orden_inversion_id, canal,
+                     clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
+                VALUES (gen_random_uuid(), 'RESCATE_INVERSION', 'APLICADA', 'BOB', %s, 'RESCATE_INVERSION',
+                        gen_random_uuid(), %s, 'API', gen_random_uuid()::text, repeat('b', 64), now(), now())
+                """
+                        .formatted(monto, ordenInversion));
+    }
+
+    @Test
+    @DisplayName("rechaza la base: un rescate sin orden de inversion, o por mas que el capital que le queda (R-BIL-39)")
+    void elCapitalLoCuidaLaBase() {
+        rescatar("res-b", cuenta, "300.00", rescate, servicio);
+        assertThat(insertar("NULL", "1.00")).contains("R-BIL-39");
+        assertThat(insertar("'" + orden + "'", "200.01")).contains("R-BIL-39");
+        assertThat(insertar("gen_random_uuid()", "0.01")).contains("R-BIL-39");
     }
 }

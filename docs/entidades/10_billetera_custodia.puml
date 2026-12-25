@@ -514,7 +514,6 @@ package "Servicio al titular" {
     - huellaCodigo: String
     - solicitadoPor: UUID
     - motivoTercero: MotivoLecturaAjena
-    - titularNombre: String
     - urlArchivo: String
     - hashArchivo: String
     - emitidoEn: DateTime
@@ -689,6 +688,7 @@ entity "transaccion_billetera" as txbill {
   # iniciada_por : UUID <<FK, NULL>>
   origen_tipo : VARCHAR(30) <<CK>>
   origen_id : UUID <<IDX, polimorfica>>
+  orden_inversion_id : UUID <<NULL, IDX, polimorfica>>
   canal : VARCHAR(15) <<CK>>
   ip_origen : INET <<NULL>>
   clave_idempotencia : VARCHAR(100)
@@ -1019,7 +1019,6 @@ entity "estado_cuenta_billetera" as extracto {
   formato : VARCHAR(3) <<CK, NULL>>
   huella_codigo : VARCHAR(64) <<UQ, NULL>>
   motivo_tercero : VARCHAR(25) <<CK, NULL>>
-  titular_nombre : VARCHAR(161) <<NULL>>
   saldo_inicial : DECIMAL(16,2)
   total_creditos : DECIMAL(16,2)
   total_debitos : DECIMAL(16,2)

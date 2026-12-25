@@ -14,7 +14,8 @@ import { Icono } from '../../../layout/icono'
   template: `
     <div class="orbe orbe--verde orbe--hero-verde" aria-hidden="true"></div>
     <div class="orbe orbe--naranja orbe--hero-naranja" aria-hidden="true"></div>
-    <div class="telefono" role="img" aria-label="Pantalla de inicio de AportaYa: saldo disponible de 1.240 bolivianos, el grupo Las Comadres al día y los últimos movimientos.">
+    <div class="telefono" role="img" aria-label="Ejemplo de la pantalla de inicio de AportaYa, con datos inventados: saldo disponible de 1.240 bolivianos, el grupo Las Comadres al día y los últimos movimientos.">
+      <span class="rotulo-ejemplo" aria-hidden="true">Ejemplo</span>
       <div class="flotante flotante--turno" aria-hidden="true">
         <span class="ic ic--ok"><ap-icono nombre="check" [tamano]="15" [grosor]="2.6" /></span>
         <span class="txt"><span class="tt">Aporte confirmado</span><span class="st">Las Comadres · hoy</span></span>

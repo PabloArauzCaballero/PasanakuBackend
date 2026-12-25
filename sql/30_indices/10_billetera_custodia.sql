@@ -40,6 +40,9 @@ CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_grupo_id
 CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_origen_id
   ON nucleo_financiero.transaccion_billetera (origen_id);
 
+CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_orden_inversion_id
+  ON nucleo_financiero.transaccion_billetera (orden_inversion_id);
+
 CREATE INDEX IF NOT EXISTS ix_transaccion_billetera_ocurrida_en
   ON nucleo_financiero.transaccion_billetera (ocurrida_en);
 

@@ -26,7 +26,8 @@ class TurnosDePdfTest {
             new Documento("Extracto", List.of(), List.of(new Columna("Detalle", Tipo.TEXTO)), List.of());
     private static final Filas UNA = f -> f.accept(List.of("x"));
 
-    private final TurnosDePdf turnos = new TurnosDePdf();
+    private final AtomicLong ahora = new AtomicLong(System.nanoTime());
+    private final TurnosDePdf turnos = new TurnosDePdf(ahora::get);
 
     private PdfDeDocumento de(UUID persona) {
         return new PdfDeDocumento(turnos, persona, 20, System::nanoTime);
@@ -118,7 +119,7 @@ class TurnosDePdfTest {
     @Test
     @DisplayName("inválido: pasado el tiempo máximo se corta, no se escribe nada y el turno se devuelve")
     void tiempoMaximo() {
-        var ahora = new AtomicLong(Long.MAX_VALUE - 5);
+        ahora.set(Long.MAX_VALUE - 5);
         var persona = UUID.randomUUID();
         var salida = memoria();
         var lento = new PdfDeDocumento(turnos, persona, 20, ahora::get);
@@ -157,5 +158,53 @@ class TurnosDePdfTest {
                     .isInstanceOf(java.io.UncheckedIOException.class);
         }
         assertThatCode(() -> de(persona).escribir(DOCUMENTO, UNA, memoria())).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName(
+            "señal cortada: a los 20 segundos la persona puede pedir otro, y la descarga vieja no le quita el turno nuevo")
+    void seLiberaSolo() throws Exception {
+        var persona = UUID.randomUUID();
+        var bajando = new CountDownLatch(1);
+        var cortar = new CountDownLatch(1);
+        var trabada = new OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                write(new byte[] {(byte) b}, 0, 1);
+            }
+
+            @Override
+            public void write(byte[] b, int desde, int cuantos) throws IOException {
+                bajando.countDown();
+                try {
+                    cortar.await();
+                } catch (InterruptedException e) {
+                    throw new IOException(e);
+                }
+                throw new IOException("se corto la conexion");
+            }
+        };
+        try (var hilos = Executors.newSingleThreadExecutor()) {
+            var vieja = hilos.submit(() -> de(persona).escribir(DOCUMENTO, UNA, trabada));
+            assertThat(bajando.await(4, TimeUnit.SECONDS)).isTrue();
+
+            ahora.addAndGet(TurnosDePdf.MAXIMO_BAJANDO.toNanos());
+            assertThatThrownBy(() -> de(persona).escribir(DOCUMENTO, UNA, memoria()))
+                    .isInstanceOf(DemasiadosDocumentosALaVez.class);
+
+            ahora.incrementAndGet();
+            de(persona)
+                    .escribir(
+                            DOCUMENTO,
+                            f -> {
+                                cortar.countDown();
+                                assertThatThrownBy(vieja::get).hasRootCauseMessage("se corto la conexion");
+                                assertThatThrownBy(() -> de(persona).escribir(DOCUMENTO, UNA, memoria()))
+                                        .as("el que termina tarde no suelta el turno nuevo")
+                                        .isInstanceOf(DemasiadosDocumentosALaVez.class);
+                                f.accept(List.of("x"));
+                            },
+                            memoria());
+        }
     }
 }
