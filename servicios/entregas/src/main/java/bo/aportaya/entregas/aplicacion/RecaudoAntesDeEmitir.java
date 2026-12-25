@@ -1,8 +1,10 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.Optional;
@@ -18,10 +20,25 @@ import org.springframework.transaction.support.TransactionOperations;
  */
 final class RecaudoAntesDeEmitir {
 
+    /**
+     * Lo que afirman HOY los dueños de cada dato: cuanto se recaudo ({@code aportes}) y si el turno sigue teniendo dueño
+     * ({@code grupos}). Vacio = no se pudo confirmar. {@code titularEsperado}: a quien nombra la copia local del turno.
+     */
+    record Afirmado(
+            Optional<RecaudoDelPozo.Recaudo> recaudo,
+            Optional<TitularDelTurno.Respuesta> titular,
+            Optional<UUID> titularEsperado) {
+        static final Afirmado NADA = new Afirmado(Optional.empty(), Optional.empty(), Optional.empty());
+    }
+
+    private record Preguntar(UUID periodoId, UUID turnoId, Optional<UUID> titularEsperado) {}
+
     private final Datos datos;
     private final DesembolsoRepositorio desembolsos;
     private final EntregaRepositorio entregas;
     private final RecaudoDelPozo recaudos;
+    private final TitularDelTurno titulares;
+    private final TurnoDelGrupoRepositorio turnos = new TurnoDelGrupoRepositorio();
     private final TransactionOperations transaccion;
 
     RecaudoAntesDeEmitir(
@@ -29,23 +46,33 @@ final class RecaudoAntesDeEmitir {
             DesembolsoRepositorio desembolsos,
             EntregaRepositorio entregas,
             RecaudoDelPozo recaudos,
+            TitularDelTurno titulares,
             TransactionOperations transaccion) {
         this.datos = datos;
         this.desembolsos = desembolsos;
         this.entregas = entregas;
         this.recaudos = recaudos;
+        this.titulares = titulares;
         this.transaccion = transaccion;
     }
 
-    Optional<RecaudoDelPozo.Recaudo> leer(CU28EmitirDesembolso.EntradaOrden entrada, ContextoSesion ctx) {
-        Optional<UUID> periodo = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+    Afirmado leer(CU28EmitirDesembolso.EntradaOrden entrada, ContextoSesion ctx) {
+        Optional<Preguntar> pregunta = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             if (desembolsos
                     .porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia())
                     .isPresent()) {
-                return Optional.<UUID>empty();
+                return Optional.<Preguntar>empty();
             }
-            return entregas.ver(dsl, entrada.entregaId()).map(EntregaRepositorio.Entrega::periodoId);
+            return entregas.ver(dsl, entrada.entregaId())
+                    .map(e -> new Preguntar(
+                            e.periodoId(),
+                            e.turnoId(),
+                            turnos.delPeriodo(dsl, e.periodoId())
+                                    .filter(copia -> copia.turnoId().equals(e.turnoId()))
+                                    .map(TurnoDelGrupoRepositorio.Turno::titularParticipanteId)));
         }));
-        return periodo.flatMap(recaudos::consultar);
+        return pregunta.map(p -> new Afirmado(
+                        recaudos.consultar(p.periodoId()), titulares.delTurno(p.turnoId()), p.titularEsperado()))
+                .orElse(Afirmado.NADA);
     }
 }
