@@ -92,4 +92,56 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
         assertThat(a.esDelUsuario()).isFalse();
         assertThat(a.rotulo()).isEmpty();
     }
+
+    private java.util.Optional<Consultas.TitularParaCobro> paraCobro(UUID participante, UUID periodo) {
+        // Quien pregunta es la cuenta de servicio de aportes: no es titular de nada.
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return consultas().titularParaCobro(participante, periodo, de(UUID.randomUUID()));
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · el titular para el cobro automatico coincide con lo que ve la persona, en cada estado del periodo")
+    void titularParaCobroPorEstado() {
+        UUID grupo = iniciado("Grupo para cobro");
+        UUID participante = delOrganizador(grupo);
+        UUID periodo = periodo(grupo, 2);
+        for (String estado :
+                java.util.List.of("PROGRAMADO", "ABIERTO", "EN_GRACIA", "CERRADO", "LIQUIDADO", "CANCELADO")) {
+            transaccion.executeWithoutResult(t -> {
+                dsl.execute("UPDATE grupos.periodo SET estado = ? WHERE id = ?", estado, periodo);
+                var paraLaPersona = consultas().admisibilidadDePago(participante, periodo, de(organizador));
+                var paraElCobro = consultas().titularParaCobro(participante, periodo, de(UUID.randomUUID()));
+                assertThat(paraElCobro).as(estado).hasValueSatisfying(c -> {
+                    assertThat(c.usuarioId()).isEqualTo(organizador);
+                    assertThat(c.periodoAbierto()).isEqualTo(paraLaPersona.periodoAbierto());
+                    assertThat(java.util.Optional.of(c.rotulo())).isEqualTo(paraLaPersona.rotulo());
+                });
+                t.setRollbackOnly();
+            });
+        }
+        assertThat(paraCobro(participante, periodo)).isPresent();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · quien ya no participa, un periodo de otro grupo y lo que no existe no dan a nadie a quien cobrar")
+    void nadieAQuienCobrar() {
+        UUID grupo = iniciado("Grupo con salida");
+        UUID otro = iniciado("Otro grupo");
+        UUID participante = delOrganizador(grupo);
+        assertThat(paraCobro(participante, periodo(otro, 1))).isEmpty();
+        assertThat(paraCobro(UUID.randomUUID(), periodo(grupo, 1))).isEmpty();
+        assertThat(paraCobro(participante, UUID.randomUUID())).isEmpty();
+        for (String estado : java.util.List.of("RETIRADO", "EXPULSADO", "REEMPLAZADO")) {
+            dslFixtura.execute("UPDATE grupos.participante SET estado = ? WHERE id = ?", estado, participante);
+            assertThat(paraCobro(participante, periodo(grupo, 1))).as(estado).isEmpty();
+        }
+        dslFixtura.execute("UPDATE grupos.participante SET estado = 'EN_MORA' WHERE id = ?", participante);
+        assertThat(paraCobro(participante, periodo(grupo, 1)))
+                .as("en mora se le cobra igual")
+                .isPresent();
+    }
 }

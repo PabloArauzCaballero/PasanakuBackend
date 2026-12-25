@@ -129,6 +129,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarTitularDelTurno(turnoId, sesion.actual());
     }
 
+    /** CU-21: solo la identidad de servicio de aportes, para el pago automatico (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", participanteId.toString());
+        return respuestas.consultarTitularParaCobro(participanteId, periodoId, sesion.actual());
+    }
+
     /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */
     @Override
     @Deprecated(since = "2026-12-02")
