@@ -127,6 +127,7 @@ export const ErroresCU21 = {
   CONFIRMACION_REQUERIDA: 'AP-CU21-13',
   CONFIRMACION_INVALIDA: 'AP-CU21-14',
   SALDO_NO_VERIFICABLE: 'AP-CU21-15',
+  PAGO_AUTOMATICO_NO_DISPONIBLE: 'AP-CU21-16',
 } as const
 ```
 
@@ -147,6 +148,7 @@ export const ErroresCU21 = {
 | `COMISION_NO_DISPONIBLE` | (`AP-CU21-12`) `tarifas` no informa la comisión: no se emite la orden de cobro |
 | `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
 | `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
+| `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
 
 ## Descomposición atómica
 

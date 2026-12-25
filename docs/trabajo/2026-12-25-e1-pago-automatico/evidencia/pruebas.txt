@@ -1,0 +1,15 @@
+== Antes (codigo de #1037, f0b3d2aa4). Prueba temporal, no versionada ==
+REPRO-A | encendido, vencida, con el adaptador que corre hoy: cobradas=0 sinDatos=1 | pagos=0 | eventos=0
+REPRO-B | con un doble conectado: el aviso del cobro lleva usuarioId=00000000-0000-4000-8000-000000000031 (el proceso, no la persona) | cuota=PAGADO
+
+== Despues: dirigidas ==
+webTest --tests '*PagoAutomatico*'          6 pruebas, 0 fallas
+integrationTest --tests '*PagoAutomatico*' 15 pruebas, 0 fallas   BUILD SUCCESSFUL in 30s
+
+== Regresion de aportes: check webTest integrationTest contractTest sagaTest ==
+unitarias 126 · web 154 · barrido 4 · integracion 362 · contrato 6 · saga 0 (no tiene) -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 2m 57s
+
+== Generados y verificadores ==
+gen: sin diferencias pendientes · clientes Dart y simulado sin desfase · boveda, seguridad, criterios, matriz negativa,
+pruebas web, carriles, narrativas, maqueta, rol real y flujos: rc=0

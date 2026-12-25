@@ -16,6 +16,7 @@
 #   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
 #   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
 #   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
+#   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
@@ -66,10 +67,15 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.4.0 (2026-12-25) · EL PAGO AUTOMATICO NO SE OFRECE MIENTRAS NO COBRE. No estaba conectado: se podia encender y ninguna
+    cuota se cobraba. `fijarMiPagoAutomatico` con `activo: true` responde 422 AP-CU21-16 y no guarda nada; apagarlo sigue
+    funcionando. `PagoAutomaticoDelParticipante` suma `disponible`: si es false, la app no ofrece encenderlo. A quien lo tenia
+    encendido se le apaga y se le avisa una vez (evento `aportes.pago_automatico_apagado`). Ninguna app llamaba a estas rutas.
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -527,7 +533,7 @@ paths:
         '404':
           description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-        # AP-CU21-07 NO_VERIFICABLE
+        # AP-CU21-07 NO_VERIFICABLE · AP-CU21-16 PAGO_AUTOMATICO_NO_DISPONIBLE
 
   /aportes/grupos/{grupoId}/morosos:
     get:
@@ -1252,10 +1258,13 @@ components:
         H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
       type: object
       additionalProperties: false
-      required: [participanteId, activo]
+      required: [participanteId, activo, disponible]
       properties:
         participanteId: { type: string, format: uuid }
         activo:         { type: boolean }
+        disponible:
+          type: boolean
+          description: 2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece.
     EntradaPagoAutomatico:
       type: object
       additionalProperties: false

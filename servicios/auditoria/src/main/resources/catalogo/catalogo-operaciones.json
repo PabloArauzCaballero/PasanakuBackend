@@ -1677,6 +1677,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
@@ -1685,7 +1692,8 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -1794,6 +1802,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
@@ -1802,7 +1817,8 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -2129,6 +2145,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-16",
+        "http": null,
+        "condicion": "PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",
@@ -2149,7 +2171,7 @@
       {
         "codigo": "AP-CU21-07",
         "http": null,
-        "condicion": "NO_VERIFICABLE · grupos no contesta al verificarla: se deniega",
+        "condicion": "NO_VERIFICABLE · AP-CU21-16 PAGO_AUTOMATICO_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

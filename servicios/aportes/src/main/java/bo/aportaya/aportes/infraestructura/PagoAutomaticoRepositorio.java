@@ -41,6 +41,24 @@ public class PagoAutomaticoRepositorio {
                 .map(f -> f.get("activo", Boolean.class));
     }
 
+    /** Una participacion a la que se le apago, con su grupo (la ultima cuota lo dice); sin cuotas, sin grupo. */
+    public record Apagada(UUID participanteId, UUID grupoId) {}
+
+    /** Apaga las encendidas y devuelve SOLO las que apago esta corrida: otra replica u otra corrida no encuentra ninguna. */
+    public List<Apagada> apagarTodas(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        UPDATE aportes.preferencia_pago_automatico p
+                           SET activo = false, actualizado_en = now()
+                         WHERE p.activo
+                        RETURNING p.participante_id,
+                                  (SELECT o.grupo_id FROM aportes.obligacion_aporte o
+                                    WHERE o.participante_id = p.participante_id
+                                    ORDER BY o.fecha_vencimiento DESC, o.id LIMIT 1) AS grupo_id
+                        """)
+                .map(f -> new Apagada(f.get("participante_id", UUID.class), f.get("grupo_id", UUID.class)));
+    }
+
     public List<Candidata> vencidas(DSLContext dsl, LocalDate hoy) {
         return dsl.fetch(
                         """
