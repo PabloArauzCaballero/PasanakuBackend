@@ -140,7 +140,11 @@ facturas de proveedor emitidas en él siguen sin aprobar: no frenan el cierre, p
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-17`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-17` · `R-CTB-20`
+
+El asiento automático no conoce el período: se lo pone la base por su fecha de Bolivia. Si ese mes ya cerró, va al
+primer período abierto. Los asientos que nacieron sin período se suman en el de su fecha, y no se cierra un mes
+mientras quede alguno que ningún período contiene.
 
 ## Evidencia que deja
 

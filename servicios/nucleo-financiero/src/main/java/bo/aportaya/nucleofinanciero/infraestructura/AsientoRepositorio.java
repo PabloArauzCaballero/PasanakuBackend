@@ -26,10 +26,8 @@ public class AsientoRepositorio {
     public record MovimientoExistente(UUID cuentaId, BigDecimal debe, BigDecimal haber, String moneda) {}
 
     /**
-     * {@code periodo_contable_id} queda NULL: {@code periodo_contable} es del módulo 13
-     * (ERP), que todavía no existe, y {@code tg_asiento_periodo_abierto} acepta
-     * explícitamente un asiento sin período ("anteriores a M13"). Cuando el ERP exista,
-     * el período entra por acá y el trigger pasa a exigirlo abierto (R-CTB-01).
+     * {@code periodo_contable_id} no se escribe aca: el periodo es del ERP y lo pone la base por la fecha del asiento
+     * ({@code tg_asiento_periodo_abierto}, R-CTB-01). Si el de esa fecha ya cerro, va al siguiente abierto.
      */
     public AsientoCreado crear(
             DSLContext dsl,
