@@ -198,11 +198,12 @@ public class CU13RetenerSaldo {
 
     private SalidaCierre cerrar(UUID retencionId, String estado, String evento, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var retencion = retenciones
-                    .ver(dsl, retencionId)
+            // La politica de fila esconde la retencion a su titular: se busca como sistema, se exige titular y recien
+            // se cierra.
+            var retencion = Datos.comoSistema(dsl, () -> retenciones.ver(dsl, retencionId))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 3), "Esa retencion no existe."));
             exigirTitular(dsl, retencion.cuentaId(), ctx);
-            return cerrarDentroDe(dsl, retencionId, estado, evento, ctx, true);
+            return Datos.comoSistema(dsl, () -> cerrarDentroDe(dsl, retencionId, estado, evento, ctx, true));
         });
     }
 
