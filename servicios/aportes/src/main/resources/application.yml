@@ -67,6 +67,8 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     grupos: ${URL_GRUPOS:http://grupos:8080}
     tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)
@@ -77,6 +79,10 @@ aportaya:
     # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
     # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
     codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
+  pago-con-saldo:
+    # Pagar la cuota con saldo pide siempre el segundo factor. En false solo se admite que FALTE, y solo en un perfil de prueba:
+    # fuera de ahi el servicio no arranca (GuardiaDeConfirmacionDePago). Transitorio.
+    exigir-segundo-factor: ${CUOTA_EXIGIR_SEGUNDO_FACTOR:true}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

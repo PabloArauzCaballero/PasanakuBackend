@@ -84,7 +84,7 @@ export class VistaDePerfil {
   protected readonly enviando = signal(false)
   protected readonly guardado = signal(false)
   protected readonly error = signal<ErrorDeFormulario<Editable> | null>(null)
-  protected readonly puedeEditar = computed(() => this.socio.rol() === 'ADMIN')
+  protected readonly puedeEditar = computed(() => this.socio.tiene('PERFIL_EDITAR'))
 
   protected readonly legales = computed<ClaveValor[]>(() => {
     const p = this.perfil.hasValue() ? this.perfil.value() : null

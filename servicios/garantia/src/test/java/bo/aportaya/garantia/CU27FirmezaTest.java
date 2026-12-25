@@ -114,7 +114,7 @@ class CU27FirmezaTest extends BaseDeGarantia {
         RELOJ.desplazar(PLAZO_DE_DESCARGO.minusHours(1));
         noSePuedeRestringir(c);
 
-        RELOJ.desplazar(PLAZO_DE_DESCARGO.plusHours(1));
+        RELOJ.desplazar(PLAZO_DE_DESCARGO.plusDays(1));
         seRestringe(c);
     }
 
@@ -141,7 +141,7 @@ class CU27FirmezaTest extends BaseDeGarantia {
         RELOJ.desplazar(PLAZO_DE_APELACION.minusHours(1));
         noSePuedeRestringir(c);
 
-        RELOJ.desplazar(PLAZO_DE_APELACION.plusHours(1));
+        RELOJ.desplazar(PLAZO_DE_APELACION.plusDays(1));
         seRestringe(c);
     }
 

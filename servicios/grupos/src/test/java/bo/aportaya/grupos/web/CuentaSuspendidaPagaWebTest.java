@@ -105,7 +105,7 @@ class CuentaSuspendidaPagaWebTest {
     @DisplayName("CU-134 · correcto: con la sesion restringida se sabe si la cuota propia se puede pagar")
     void admisibilidadConSesionRestringida() throws Exception {
         when(consultas.admisibilidadDePago(eq(PARTICIPANTE), eq(PERIODO), any()))
-                .thenReturn(new Consultas.Admisibilidad(true, true, Optional.empty()));
+                .thenReturn(new Consultas.Admisibilidad(true, true, Optional.empty(), Optional.empty()));
         mvc.perform(admisibilidad().with(Sesiones.restringida("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.esDelUsuario").value(true))
@@ -116,7 +116,7 @@ class CuentaSuspendidaPagaWebTest {
     @DisplayName("CU-134 · limite: la cuota de otro sigue diciendo que no es suya, sin nombrar el grupo")
     void ajena() throws Exception {
         when(consultas.admisibilidadDePago(eq(PARTICIPANTE), eq(PERIODO), any()))
-                .thenReturn(new Consultas.Admisibilidad(false, true, Optional.empty()));
+                .thenReturn(new Consultas.Admisibilidad(false, true, Optional.empty(), Optional.empty()));
         mvc.perform(admisibilidad().with(Sesiones.restringida("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.esDelUsuario").value(false))

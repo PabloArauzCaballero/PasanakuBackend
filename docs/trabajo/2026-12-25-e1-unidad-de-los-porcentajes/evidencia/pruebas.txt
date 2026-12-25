@@ -1,0 +1,6 @@
+$ ./gradlew {check,integrationTest} de aportes y :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 4m 35s
+aportes/build/test-results/test -> 126 pruebas, 0 fallas, 0 omitidas
+  CU21RecargoSembradoTest: 4 pruebas, 0 fallas
+  CU21RecargosDiariosTest: 5 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 369 pruebas, 0 fallas, 0 omitidas

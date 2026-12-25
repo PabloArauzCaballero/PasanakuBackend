@@ -8,46 +8,49 @@ const CUENTA = `${GW}/billeteras-de-socio/${SOCIO}/cuenta-bancaria`
 
 /** CU-143 · La ficha del expediente contra el doble del gateway (regla 65): datos, faltantes, cribado, 403/404/500. */
 describe('FichaDeSocio · CU-143', () => {
-  it('aceptado · muestra datos, representante con KYC, lo que falta y la cuenta vacía con su formulario', async () => {
+  const abrir = async (e: Parameters<typeof expediente>[0], paso?: string) => {
     const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
-    const f = await montarCon(FichaDeSocio, { socioId: SOCIO })
-    http.expectOne(EXP).flush(expediente())
+    const f = await montarCon(FichaDeSocio, { socioId: SOCIO, ...(paso ? { paso } : {}) })
+    http.expectOne(EXP).flush(expediente(e))
     http.expectOne(CUENTA).flush(errorApi('AP-VAL-404'), { status: 404, statusText: 'x' })
     await esperar(f)
+    return { http, f }
+  }
+  const actual = (f: { nativeElement: HTMLElement }) => f.nativeElement.querySelector('[aria-current="step"]')?.textContent ?? ''
+
+  it('aceptado · retoma en el paso que dice el servidor y muestra los siete con su estado en texto', async () => {
+    const { f } = await abrir({})
     expect(texto(f)).toContain('Panadería Sintética SRL')
-    expect(texto(f)).toContain('En revisión')
-    expect(texto(f)).toContain('Identidad verificada')
-    expect(texto(f)).toContain('Cribado limpio en listas restrictivas')
-    expect(texto(f)).toContain('Todavía no hay cuenta registrada')
-    expect(texto(f)).toContain('Las credenciales se envían cuando el expediente está aprobado.')
+    expect(actual(f)).toContain('Documentos')
+    expect(actual(f)).toContain('Falta 1')
+    expect(f.nativeElement.querySelectorAll('nav li').length).toBe(7)
+    expect(texto(f)).toContain('Después de aprobar')
+    expect(texto(f)).toContain('Después del paquete')
+    expect(boton(f.nativeElement, 'Subir documento')).toBeDefined()
   })
 
-  it('aceptado · pedir cribado vuelve a pedir el expediente y muestra el resultado sin motivo', async () => {
-    const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
-    const f = await montarCon(FichaDeSocio, { socioId: SOCIO })
-    http.expectOne(EXP).flush(expediente())
-    http.expectOne(CUENTA).flush(errorApi('X'), { status: 404, statusText: 'x' })
-    await esperar(f)
+  it('aceptado · la URL manda sobre el paso, y completar algo no salta solo de paso', async () => {
+    const { http, f } = await abrir({}, 'cuenta')
+    expect(actual(f)).toContain('Cuenta y listas')
+    expect(texto(f)).toContain('Todavía no hay cuenta registrada')
     boton(f.nativeElement, 'Pedir cribado')!.click()
     boton(f.nativeElement, 'Pedir cribado')!.click()
     await esperar(f)
     const pedidos = http.match(`${EXP}/cribado`)
     expect(pedidos.length).toBe(1)
     expect(pedidos[0]!.request.headers.get('Idempotency-Key')).toBeTruthy()
-    pedidos[0]!.flush(expediente({ cribado: { cribadoId: 'c-1', resultado: 'COINCIDENCIA_POTENCIAL' } }))
+    const luego = expediente({ cribado: { cribadoId: 'c-1', resultado: 'COINCIDENCIA_POTENCIAL' }, pasoActual: 'DECISION' })
+    pedidos[0]!.flush(luego)
     await esperar(f)
-    http.expectOne(EXP).flush(expediente({ cribado: { cribadoId: 'c-1', resultado: 'COINCIDENCIA_POTENCIAL' } }))
+    http.expectOne(EXP).flush(luego)
     await esperar(f)
-    expect(texto(f)).toContain('Coincidencia potencial: la revisa cumplimiento')
+    expect(actual(f)).toContain('Cuenta y listas')
+    expect(texto(f)).toContain('Coincidencia en revisión')
     expect(texto(f)).toContain('no informa el motivo')
   })
 
   it('inválido · cribado con la dependencia caída (503) explica que no cambió nada', async () => {
-    const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
-    const f = await montarCon(FichaDeSocio, { socioId: SOCIO })
-    http.expectOne(EXP).flush(expediente())
-    http.expectOne(CUENTA).flush(errorApi('X'), { status: 404, statusText: 'x' })
-    await esperar(f)
+    const { http, f } = await abrir({}, 'cuenta')
     boton(f.nativeElement, 'Pedir cribado')!.click()
     await esperar(f)
     http.expectOne(`${EXP}/cribado`).flush(errorApi('AP-CU143-08'), { status: 503, statusText: 'x' })
@@ -55,17 +58,29 @@ describe('FichaDeSocio · CU-143', () => {
     expect(texto(f)).toContain('No se cambió nada')
   })
 
-  it('límite · aprobado: no ofrece decidir ni subir y sí «Enviar credenciales»', async () => {
-    const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
-    const f = await montarCon(FichaDeSocio, { socioId: SOCIO })
-    http.expectOne(EXP).flush(expediente({ estado: 'APROBADO', estadoSocio: 'ACTIVO', faltantes: [] }))
-    http.expectOne(CUENTA).flush({ instrumentoId: 'i', entidadFinanciera: 'Banco Sintético', enmascarado: '****4321', titularNombre: 'Panadería Sintética SRL', moneda: 'BOB', estadoVerificacion: 'VERIFICADO' })
+  it('límite · aprobado sin paquete: los datos no se editan, el paquete es lo que sigue y los accesos esperan', async () => {
+    const { http, f } = await abrir({ estado: 'APROBADO', estadoSocio: 'ACTIVO', faltantes: [], pasoActual: 'PAQUETE' })
+    http.expectOne(`${GW}/socios/paquetes`).flush({ items: [], categoriasDisponibles: [] })
     await esperar(f)
-    expect(texto(f)).toContain('No falta nada')
-    expect(boton(f.nativeElement, 'Subir documento')).toBeUndefined()
-    expect(f.nativeElement.querySelector('ap-seccion-de-decision')).toBeNull()
-    expect(boton(f.nativeElement, 'Enviar credenciales')).toBeDefined()
-    expect(texto(f)).toContain('Importar catálogo')
+    expect(actual(f)).toContain('Paquete')
+    expect(texto(f)).toContain('No hay paquetes activos')
+    boton(f.nativeElement, /Datos del negocio/)!.click()
+    await esperar(f)
+    expect(texto(f)).toContain('ya está resuelto')
+    expect(boton(f.nativeElement, 'Guardar cambios')).toBeUndefined()
+    boton(f.nativeElement, /^Accesos/)!.click()
+    await esperar(f)
+    expect(texto(f)).toContain('Los accesos se habilitan cuando')
+    expect(boton(f.nativeElement, 'Enviar invitación')).toBeUndefined()
+  })
+
+  it('límite · quien cargó algo no ve «Aprobar»; un borrador completo ofrece enviarlo a revisión con su versión', async () => {
+    const { http, f } = await abrir({ estado: 'BORRADOR', faltantes: ['CUENTA_BANCARIA_VERIFICADA'], cargadoPorMi: true }, 'decision')
+    expect(texto(f)).toContain('lo tiene que aprobar otro operador')
+    expect([...f.nativeElement.querySelectorAll('option')].map((o) => o.textContent?.trim())).not.toContain('Aprobar')
+    boton(f.nativeElement, 'Enviar a revisión')!.click()
+    await esperar(f)
+    expect(http.expectOne(`${EXP}/revision`).request.body).toEqual({ version: 3 })
   })
 
   it('inválido · 404 dice que no existe; 403 dice que no tenés acceso', async () => {

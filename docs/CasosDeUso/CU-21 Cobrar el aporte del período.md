@@ -17,7 +17,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 ## Actores y disparador
 
 - **Actor principal:** participante.
-- **Disparadores:** apertura del período; recordatorio; débito programado
+- **Disparadores:** apertura del período; recordatorio; débito programado (todavía no disponible)
   autorizado.
 
 ## Precondiciones
@@ -56,7 +56,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
    - se registra el [[asiento_contable]].
-4. Si hay débito programado, la [[retencion_saldo]] creada el día de la
+4. Si hay débito programado (todavía no disponible: ninguna cuota se cobra sola), la [[retencion_saldo]] creada el día de la
    autorización se ejecuta en la fecha ([[CU-13 Retener y liberar saldo]]).
 5. Se evalúan umbrales UIF sobre la operación.
 6. Si vence sin pagar, se aplica recargo como **obligación nueva** que apunta a la
@@ -152,10 +152,10 @@ export const ErroresCU21 = {
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
 | `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
 | `COMISION_NO_DISPONIBLE` | (`AP-CU21-12`) `tarifas` no informa la comisión: no se emite la orden de cobro |
-| `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
-| `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
+| `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Pagar la cuota con saldo, o encender el pago automático, sin el segundo factor. No se cobra nada |
+| `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) La confirmación venció, es de otra persona, de otro acto o de otra cuota, o cambió el pendiente. También la que es anterior al último cambio del pago automático |
 | `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
-| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
+| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) En las 24 horas después de recuperar la clave, la cuota es de un grupo al que la persona entró después, o no se puede saber. No se cobra nada |
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 
@@ -471,6 +471,10 @@ Dada una cuota vencida
 Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
+Dada una cuota de Bs 100
+Cuando la persona confirma el pago con su segundo factor
+Entonces se cobra una vez
+Y repetir la misma clave, sin confirmacion o con una nueva, devuelve el mismo pago
 
 Dada una cuota de Bs 500 con Bs 200 pagados
 Cuando otro servicio pregunta cuánto le falta aportar a esa persona

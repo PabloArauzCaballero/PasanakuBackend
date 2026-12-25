@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Perfil;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -25,7 +26,7 @@ import org.junit.jupiter.api.Test;
  * {@code compra_a_aliado} (R0-5) y el plazo medido con la PRIMERA operacion ENTREGA (R0-7, AMB-L1-3). Contra
  * PostgreSQL real; datos SINTETICOS (regla 97.6), sin depender de la semilla 27: las categorias las crea la fixtura.
  */
-class CU140PerfilDelSocioTest extends BaseDePublicidad {
+class CU140PerfilDelSocioTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -41,6 +42,7 @@ class CU140PerfilDelSocioTest extends BaseDePublicidad {
                 new CatalogoDeAliadosRepositorio(),
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
         almacen = tiendaFixtura.categoria("ALMACEN", "Almacén y abarrotes", 10, true);

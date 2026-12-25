@@ -26,6 +26,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +47,8 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = {
             "spring.datasource.hikari.connection-init-sql=SET ROLE svc_aportes",
             "spring.datasource.hikari.minimum-idle=1",
+            // El segundo factor se prueba en CU21CuotaConfirmadaTest: aca, la convivencia que lo admite ausente.
+            "aportaya.pago-con-saldo.exigir-segundo-factor=false",
             "aportaya.resiliencia.circuito.ventana=100000"
         })
 @AutoConfigureMockMvc
@@ -55,13 +59,20 @@ abstract class BaseDePagoConSaldoPorHttp extends BaseDeAportes {
     protected static final UUID BILLETERA = UUID.randomUUID();
     protected static final Map<String, String> respuestas = new ConcurrentHashMap<>();
     protected static final List<String> pedidos = new CopyOnWriteArrayList<>();
+    /** Lo que pasa, una sola vez, mientras un pago esta preguntando el saldo. */
+    protected static final AtomicReference<Runnable> mientrasPreguntaElSaldo = new AtomicReference<>(() -> {});
+
     protected static final HttpServer nucleo = levantar();
 
     private static HttpServer levantar() {
         try {
             var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+            servidor.setExecutor(Executors.newCachedThreadPool());
             servidor.createContext("/", x -> {
                 pedidos.add(x.getRequestURI().toString());
+                if (x.getRequestURI().getPath().endsWith("/saldo")) {
+                    mientrasPreguntaElSaldo.getAndSet(() -> {}).run();
+                }
                 String cuerpo = respuestas.get(x.getRequestURI().getPath());
                 byte[] bytes = (cuerpo == null ? "{}" : cuerpo).getBytes(StandardCharsets.UTF_8);
                 x.getResponseHeaders().add("Content-Type", "application/json");

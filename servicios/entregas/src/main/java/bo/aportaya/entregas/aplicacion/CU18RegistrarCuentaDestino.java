@@ -126,13 +126,7 @@ public class CU18RegistrarCuentaDestino {
                 }
                 return new SalidaRegistro(previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false);
             }
-            // AP-CU18-06: un tope de cuentas por usuario. Diez destinos distintos para
-            // la misma persona es un patron, no una comodidad.
-            if (cuentas.cuantasTiene(dsl, ctx.usuarioId()) >= maximoDeCuentas) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(18, 6),
-                        "Ya tiene " + maximoDeCuentas + " cuentas registradas: no se admiten mas.");
-            }
+            exigirLugar(dsl, ctx.usuarioId());
 
             boolean primera = cuentas.cuantasTiene(dsl, ctx.usuarioId()) == 0;
             UUID cuentaId = cuentas.registrar(
@@ -163,6 +157,14 @@ public class CU18RegistrarCuentaDestino {
 
             return new SalidaRegistro(cuentaId, enmascarada.enmascarado(), "PENDIENTE", true);
         });
+    }
+
+    /** AP-CU18-06: un tope de cuentas por usuario. Diez destinos distintos para la misma persona es un patron, no una comodidad. */
+    void exigirLugar(org.jooq.DSLContext dsl, UUID usuarioId) {
+        if (cuentas.cuantasTiene(dsl, usuarioId) >= maximoDeCuentas) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(18, 6), "Ya tiene " + maximoDeCuentas + " cuentas registradas: no se admiten mas.");
+        }
     }
 
     /**

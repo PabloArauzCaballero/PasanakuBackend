@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.NuevaResena;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -198,7 +199,8 @@ class CU141RechazosTest extends FixturaDeResenas {
         UUID deOtroSocio = otroSocio()[2];
         for (UUID quien : List.of(comprador, revocado, deOtroSocio, fixtura.usuario())) {
             assertThatThrownBy(() -> cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(quien)))
-                    .isInstanceOf(NoEncontrado.class);
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         }
         assertThatThrownBy(() -> cu141.responder(UUID.randomUUID(), clave(), "Gracias", contextoDe(representante)))
                 .isInstanceOf(NoEncontrado.class);
