@@ -36,6 +36,7 @@ ALTER TABLE aportes.obligacion_aporte ALTER COLUMN fecha_pago_efectivo DROP NOT 
 ALTER TABLE aportes.obligacion_aporte ALTER COLUMN obligacion_origen_id DROP NOT NULL;
 ALTER TABLE aportes.obligacion_aporte ALTER COLUMN plan_regularizacion_id DROP NOT NULL;
 ALTER TABLE aportes.obligacion_aporte ALTER COLUMN politica_mora_id DROP NOT NULL;
+ALTER TABLE aportes.obligacion_aporte ALTER COLUMN titular_usuario_id DROP NOT NULL;
 ALTER TABLE aportes.orden_cobro ALTER COLUMN cotizacion_comision_id DROP NOT NULL;
 ALTER TABLE aportes.orden_cobro ALTER COLUMN usuario_pagador_id DROP NOT NULL;
 ALTER TABLE aportes.pago ALTER COLUMN cuenta_origen_enmascarada DROP NOT NULL;

@@ -40,6 +40,7 @@ final class PublicacionDePeriodoAbierto {
                     Map<String, Object> cupo = new LinkedHashMap<>();
                     cupo.put("cupoId", c.cupoId().toString());
                     cupo.put("participanteId", c.participanteId().toString());
+                    c.usuarioId().ifPresent(u -> cupo.put("usuarioId", u.toString()));
                     cupo.put("montoEsperado", importe);
                     return cupo;
                 })

@@ -35,6 +35,15 @@ public interface CalendarioDelPeriodo {
             LocalDate fechaFinGracia,
             List<Cupo> cupos) {}
 
-    /** Un cupo ocupado: su titular y lo que debe aportar en este periodo (grupos decide el importe). */
-    record Cupo(UUID cupoId, UUID participanteId, Dinero montoEsperado) {}
+    /**
+     * Un cupo ocupado: su titular y lo que debe aportar en este periodo (grupos decide el importe). {@code usuarioId} es la
+     * persona detras del titular; solo lo trae {@code grupos.periodo_abierto}, y sirve para contar personas (ADR-098), nunca
+     * para decidir una cuota.
+     */
+    record Cupo(UUID cupoId, UUID participanteId, Optional<UUID> usuarioId, Dinero montoEsperado) {
+
+        public Cupo(UUID cupoId, UUID participanteId, Dinero montoEsperado) {
+            this(cupoId, participanteId, Optional.empty(), montoEsperado);
+        }
+    }
 }

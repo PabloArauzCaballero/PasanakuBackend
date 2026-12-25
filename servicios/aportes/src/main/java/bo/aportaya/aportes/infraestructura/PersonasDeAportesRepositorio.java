@@ -8,17 +8,23 @@ import org.springframework.stereotype.Repository;
 
 /**
  * ADR-098 · cuantas personas distintas hay detras de la mora y de lo cobrado tarde. Este servicio conoce participantes, y una
- * persona es uno por grupo: contarlos daria de mas. Quien es cada uno lo dice la orden de cobro, que solo se emite al titular
- * de la cuota (AP-CU21-06). Quien nunca emitio una no se cuenta: el error es ocultar de mas.
+ * persona es uno por grupo: contarlos daria de mas. Quien es cada uno lo dice {@code grupos} al abrir el periodo; de las cuotas
+ * de antes, la orden de cobro, que solo se emite al titular (AP-CU21-06). A quien no se puede identificar no se lo cuenta: el
+ * error es ocultar de mas.
  */
 @Repository
 public class PersonasDeAportesRepositorio {
 
     private static final String QUIEN =
             """
-            WITH quien AS (SELECT DISTINCT ON (o.participante_id) o.participante_id, c.usuario_pagador_id
-                             FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
-                                WHERE c.usuario_pagador_id IS NOT NULL)
+            WITH quien AS (SELECT DISTINCT ON (v.participante_id) v.participante_id, v.usuario_id
+                             FROM (SELECT participante_id, titular_usuario_id AS usuario_id, 1 AS orden FROM aportes.obligacion_aporte
+                                    WHERE titular_usuario_id IS NOT NULL
+                                   UNION ALL
+                                   SELECT o.participante_id, c.usuario_pagador_id, 2
+                                     FROM aportes.orden_cobro c JOIN aportes.obligacion_aporte o ON o.id = c.obligacion_id
+                                    WHERE c.usuario_pagador_id IS NOT NULL) v
+                            ORDER BY v.participante_id, v.orden)
             """;
 
     /** En la tasa de mora: las que no pagaron a tiempo, y como tope las que tenian algo que pagar. */
@@ -26,7 +32,7 @@ public class PersonasDeAportesRepositorio {
         PersonasDetras debian = contar(
                 dsl,
                 """
-                SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
+                SELECT q.usuario_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
                  WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
                    AND o.fecha_fin_gracia BETWEEN ? AND ?
                 """,
@@ -36,7 +42,7 @@ public class PersonasDeAportesRepositorio {
         PersonasDetras noPagaron = contar(
                 dsl,
                 """
-                SELECT q.usuario_pagador_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
+                SELECT q.usuario_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
                  WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
                    AND o.fecha_fin_gracia BETWEEN ? AND ?
                    AND (o.fecha_pago_efectivo IS NULL
@@ -53,7 +59,7 @@ public class PersonasDeAportesRepositorio {
         return deImportes(
                 dsl,
                 """
-                SELECT q.usuario_pagador_id, p.monto
+                SELECT q.usuario_id, p.monto
                   FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id AND o.tipo = 'APORTE_PERIODICO'
                   LEFT JOIN quien q ON q.participante_id = o.participante_id
                  WHERE p.moneda = ?
@@ -86,7 +92,7 @@ public class PersonasDeAportesRepositorio {
         return deImportes(
                 dsl,
                 """
-                SELECT q.usuario_pagador_id, o.saldo_pendiente FROM aportes.obligacion_aporte o
+                SELECT q.usuario_id, o.saldo_pendiente FROM aportes.obligacion_aporte o
                   LEFT JOIN quien q ON q.participante_id = o.participante_id
                  WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.saldo_pendiente > 0
                    AND o.fecha_fin_gracia BETWEEN ? AND ?

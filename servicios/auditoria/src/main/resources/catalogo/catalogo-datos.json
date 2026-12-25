@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 251,
+   "columnas": 252,
    "relaciones": 40,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -2755,6 +2755,16 @@
      "negocio": "Atributo que representa dias mora en el modelo de obligacion_aporte.",
      "origenNegocio": "convencion",
      "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "titular_usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de titular usuario en obligacion_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

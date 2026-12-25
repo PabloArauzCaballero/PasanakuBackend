@@ -68,6 +68,9 @@ class PactoPeriodoAbiertoTest {
             assertThat(c.montoEsperado().monto()).isEqualByComparingTo(new BigDecimal("500.00"));
             assertThat(c.montoEsperado().moneda()).isEqualTo(Moneda.BOB);
         });
+        // El primero trae a la persona; el segundo es como los eventos de antes, sin ella.
+        assertThat(p.cupos().get(0).usuarioId()).contains(UUID.fromString("e0000000-0000-4000-8000-000000000031"));
+        assertThat(p.cupos().get(1).usuarioId()).isEmpty();
         for (JsonNode exigido : pacto.get("consumidorExige")) {
             String ruta = exigido.asText().replace(" (no vacio)", "").replace("[]", "");
             JsonNode nodo = ejemplo;

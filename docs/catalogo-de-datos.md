@@ -387,6 +387,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `fecha_fin_gracia` | DATE | Marca temporal o fecha de fin gracia en `obligacion_aporte`. | DATE, obligatoria. | NINGUNA |
 | `fecha_pago_efectivo` | TIMESTAMPTZ | Marca temporal o fecha de pago efectivo en `obligacion_aporte`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `dias_mora` | SMALLINT | Atributo que representa dias mora en el modelo de `obligacion_aporte`. | SMALLINT, obligatoria. | NINGUNA |
+| `titular_usuario_id` | UUID | Identificador de referencia para el concepto de titular usuario en `obligacion_aporte`. | UUID, opcional. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
 ### `orden_cobro`

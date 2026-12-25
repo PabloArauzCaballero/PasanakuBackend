@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -85,6 +86,8 @@ public class ConsumidorDePeriodoAbiertoKafka {
                 leidos.add(new CalendarioDelPeriodo.Cupo(
                         uuid(c, "cupoId"),
                         uuid(c, "participanteId"),
+                        // Opcional: los mensajes de antes no lo traen. Si viene, tiene que ser un UUID.
+                        c.hasNonNull("usuarioId") ? Optional.of(uuid(c, "usuarioId")) : Optional.empty(),
                         Dinero.de(texto(importe, "monto"), Moneda.valueOf(texto(importe, "moneda")))));
             }
             JsonNode numero = cuerpo.get("numero");
