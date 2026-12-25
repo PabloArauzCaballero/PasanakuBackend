@@ -1,0 +1,49 @@
+$ ./gradlew compileJava compileTestJava
+BUILD SUCCESSFUL in 1m 11s
+
+# los pasos de base del CI, en local (PostgreSQL 16)
+## ci.yml: aplicar, humo, semillas dos veces, dev dos veces, dev en produccion se rechaza
+== aplicar 1
+rc=0
+== verificaciones
+rc=0
+humo rc=0
+prueba de humo: 173 OK de 173 declaradas · 0 problemas
+revisar rc=0
+== sembrar 1
+rc=0
+== sembrar 2
+rc=0
+== dev 1
+rc=0
+== dev 2
+rc=0
+== dev en produccion (tiene que fallar)
+rc=3
+== aplicar 2 (sembrada)
+rc=0
+== verificaciones
+rc=0
+## boveda-y-esquema.yml: aplicar, semillas dos veces, dev, humo
+prueba de humo: 173 OK de 173 declaradas · 0 problemas
+## sobre una base que ya existe
+OK · una base de 09133123a se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+OK · una base de e0e600dbc se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+
+$ generateOpenApiClients, simulado y test:front (sin los dos paquetes de Flutter)
+@aportaya/tokens Tests  52 passed (52)
+@aportaya/dominio-cliente Tests  63 passed (63)
+@aportaya/tutoriales Tests  9 passed (9)
+@aportaya/simulado Tests  677 passed (677)
+@aportaya/chat-socios Tests  81 passed (81)
+@aportaya/web Tests  129 passed (129)
+@aportaya/ui Tests  257 passed (257)
+@aportaya/portal-socios Tests  156 passed (156)
+@aportaya/backoffice Tests  1928 passed (1928)
+salida=0
+
+Nota: en la base del primer orden repetí el humo después de sembrar y dio 60 problemas, porque las filas del primer humo ya estaban. El CI lo corre una vez por base; repetido en una base propia da 173 de 173.
+
+$ yarn turbo run lint (sin los dos paquetes de Flutter)
+ Tasks:    10 successful, 10 total
+salida=0
