@@ -1,0 +1,41 @@
+# CU-10: fallos intermitentes de la consulta automática en «Los cinco corredores» de #972 (576a385b) — 2026-12-25
+
+## CI (job 159857355537)
+
+CU10ConsultaConcurrenciaTest > Dado un banco que no responde · Cuando corre la consulta · Entonces la orden sigue PENDIENTE, se espera antes de volver a preguntar y al responder se acredita una vez FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 1
+     but was: 0
+736 tests completed, 1 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+
+## Qué cambió en nucleo-financiero entre 9375d26a (corredores en verde) y 576a385b
+$ git diff --stat 9375d26a 576a385b -- servicios/nucleo-financiero
+ servicios/nucleo-financiero/gradle.lockfile | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+(solo Tomcat 10.1.60 → 10.1.62 en el lockfile; la prueba no usa HTTP)
+
+## Reproducción local (worktree en 576a385b; Postgres 16 vía Testcontainers, el mismo espejo del CI)
+clase corrida 1 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 2 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 3 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 4 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 5 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 6 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 7 rc=0 tests="6" skipped="0" failures="0" errors="0"
+clase corrida 8 rc=0 tests="6" skipped="0" failures="0" errors="0"
+suite corrida 1 rc=0 tests=736 fallos=0 CU10: tests="6" skipped="0" failures="0" errors="0"
+suite corrida 2 rc=1 tests=736 fallos=1 CU10: tests="6" skipped="0" failures="0" errors="0"
+Fallo en la suite 2: CU10SimulacionEscenariosTest.pagadoVencido (CU10SimulacionEscenariosTest.java:217) expected: 1 but was: 0: el mismo síntoma en otra clase del mismo trabajo
+
+## Mecanismo
+- CU10ConsultarRecargasPendientes reclama con FOR UPDATE SKIP LOCKED (OrdenRecargaRepositorio.java:156-171): una fila que otro tiene bloqueada se SALTEA.
+- Aplicacion.java:21 tiene @EnableScheduling y los tests no lo apagan. Las clases @SpringBootTest (ArranqueRecargaQrTest, ArranqueTest, ArranqueProduccionTest, CU11RetiroConSesionCerradaTest, CU13PactoInversionesTest, CotizadorResilienciaTest) usan BaseDePrueba.contenedor(), la MISMA base estática del JVM, y Spring deja sus contextos en caché.
+- ConsultaDeRecargasPendientes (@Scheduled cada 10 s) y ExpiracionDeRecargas (cron cada minuto) siguen corriendo contra esa base mientras corren las clases del CU-10.
+- Hilos del planificador en la suite local:
+  2026-12-25T03:35:51.124Z scheduling-2 logVersionSupport · Version mismatch         : Database version is older than what dialect POSTGRES supports: 
+  2026-12-25T03:37:00.017Z scheduling-4 CU10ExpirarRecargas · CU-10 · Ordenes de recarga expiradas: 1
+  2026-12-25T03:37:00.022Z scheduling-4 ExpiracionDeRecargas · CU-10 expiracion · 1 orden(es) de recarga vencida(s) pasaron a EXPIRADA
+- Timestamp de CU10SimulacionEscenariosTest en la suite 2: timestamp="2026-12-25T03:36:25.940Z"
+
+Clasificación: TEST_BUG (aislamiento). Las pruebas del CU-10 suponen que nadie más consulta órdenes, pero los contextos Spring en caché dejan planificadores activos sobre la misma base. No lo causa la promoción: el código es el de dev. No demostrado: el instante exacto del choque, porque el planificador solo escribe en el log si acredita o falla.

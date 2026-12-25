@@ -1,6 +1,6 @@
 # Reporte — Promover dev a main
 
-> **AVANCE: 4 / 6 — 66,7 %.** El primer CI de #972 falló en «Detectar impacto» (el guard `sin_capturas.sh` contaba 328 capturas de dev como nuevas) y saltó los otros 15 jobs. El arreglo está en #973 (a dev) y en #972 (HEAD 9375d26a), cuyo CI corre de nuevo. No se mergeó nada a main.
+> **AVANCE: 5 / 7 — 71,4 %.** #972 tiene exactamente el árbol de dev (576a385b). Con #973 y #974 en dev, ya pasan OSV, Trivy y bootJar. «Los cinco corredores» falló por un test intermitente del CU-10 que ya está en dev (los planificadores de contextos Spring en caché comparten la base; reproducido localmente). Faltan los jobs de iOS y la re-ejecución. No se mergeó nada a main.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/promocion-dev-a-main-20261225` (PR #972 → main), `claude/promocion-plan-20261225` (este plan → dev)
 - Peldaño de evidencia: promoción en `WRITTEN` (CI pendiente). Arreglo del guard en `TESTED` (7 corridas locales del script real).
@@ -46,6 +46,7 @@ $ git log --no-merges --format="%an" origin/dev..origin/main | sort | uniq -c
 - El plan va a dev en una rama aparte (`claude/promocion-plan-20261225`) para que el árbol de #972 sea exactamente el de dev.
 
 ## Riesgos residuales
+- Las pruebas de la consulta automática del CU-10 fallan de vez en cuando en cualquier PR: las clases `@SpringBootTest` dejan planificadores activos sobre la misma base de prueba (`evidencia/H1.S1.M6-cu10-intermitente.txt`). El arreglo es de `servicios/nucleo-financiero`.
 - OSV-Scanner va a fallar en cualquier PR que toque dependencias (dev, test o main) hasta que se migre a Spring 7 / Kafka 4, se actualicen los paquetes npm con aviso nuevo o se renueven las excepciones con su justificación. Lo decide Pablo.
 - Los 20 bumps de dependabot que solo estaban en main se descartan; dependabot los va a volver a proponer contra la main nueva.
 - test queda detrás de main mientras #940 y #961 sigan abiertos.
