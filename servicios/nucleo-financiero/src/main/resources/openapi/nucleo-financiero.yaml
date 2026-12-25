@@ -843,7 +843,8 @@ paths:
   # CU-40 Evaluar limites NO tiene endpoint propio: corre DENTRO de la transaccion
   # de la operacion que evalua. Exponerlo dejaria que alguien consulte el limite,
   # vea que entra, y opere despues contra un acumulado ya cambiado.
-  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO
+  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO: `detalle` trae `disponible` (cadena, dos decimales) y
+  #   `moneda`, lo que todavia se puede mover; "0.00" si ya se uso todo
   #   AP-CU40-03 CANTIDAD_EXCEDIDA
   #
   # CU-57 Operar un punto de atencion quedo OBSOLETO con su numero reservado:

@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -20,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -82,7 +84,10 @@ public class CU40EvaluarLimites {
             DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, Instant momento) {
         SalidaLimites salida = evaluar(dsl, entrada, ctx, true, momento);
         if (!salida.permitido()) {
-            throw new ErrorDeNegocio(codigoDe(salida.motivoRechazo()), salida.motivoRechazo());
+            throw new ErrorDeNegocio(
+                    codigoDe(salida.motivoRechazo()),
+                    salida.motivoRechazo(),
+                    salida.queda().map(CU40EvaluarLimites::detalle).orElseGet(Map::of));
         }
         return salida.aplicados();
     }
@@ -140,7 +145,17 @@ public class CU40EvaluarLimites {
                                 t.disponible().toString()))
                         .toList(),
                 resultado.motivoRechazo(),
-                aplicados);
+                aplicados,
+                resultado.queda());
+    }
+
+    /** Como dato, para que nadie lea un importe de un texto. */
+    private static Map<String, Object> detalle(Dinero queda) {
+        return Map.of(
+                "disponible",
+                queda.monto().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),
+                "moneda",
+                queda.moneda().name());
     }
 
     /**
@@ -191,7 +206,8 @@ public class CU40EvaluarLimites {
             boolean permitido,
             List<TopeEvaluado> limitesEvaluados,
             String motivoRechazo,
-            List<LimiteAplicado> aplicados) {}
+            List<LimiteAplicado> aplicados,
+            Optional<Dinero> queda) {}
 
     public record TopeEvaluado(String ventana, String tope, String consumido, String disponible) {}
 
