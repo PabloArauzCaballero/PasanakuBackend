@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -167,7 +168,7 @@ public class Relevo {
                     .limit(POR_TANDA)
                     .forUpdate()
                     .skipLocked();
-            return tx.update(tabla)
+            var tomados = tx.update(tabla)
                     .set(DSL.field("estado", String.class), "TOMADO")
                     .set(DSL.field("tomado_en", OffsetDateTime.class), DSL.field("now()", OffsetDateTime.class))
                     .set(DSL.field("tomado_por", String.class), identidad)
@@ -183,6 +184,11 @@ public class Relevo {
                             DSL.field("ocurrido_en"),
                             DSL.field("intentos"))
                     .fetch();
+            // El orden de la subconsulta elige CUALES se toman; RETURNING los devuelve en cualquier orden.
+            return tomados.stream()
+                    .sorted(Comparator.comparing(fila ->
+                            fila.get("ocurrido_en", OffsetDateTime.class).toInstant()))
+                    .toList();
         });
     }
 

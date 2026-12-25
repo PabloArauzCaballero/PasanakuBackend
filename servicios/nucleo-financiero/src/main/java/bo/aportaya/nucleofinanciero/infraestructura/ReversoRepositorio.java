@@ -66,6 +66,30 @@ public class ReversoRepositorio {
                 Optional.ofNullable(cabecera.get("pago_id", UUID.class))));
     }
 
+    /** La operacion con la que empezo esa cadena de reversos, y si despues de todos ellos sigue en pie. */
+    public record OrigenDelReverso(String tipo, boolean esDeCuota, boolean sigueEnPie) {}
+
+    /** De que operacion es ese reverso, aunque sea el reverso de otro (los hay de antes de R-BIL-53). */
+    public OrigenDelReverso origenDe(DSLContext dsl, UUID reversoId) {
+        // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
+        return dsl.fetchSingle(
+                        """
+                        WITH RECURSIVE cadena AS (
+                          SELECT t.tipo, t.origen_tipo, t.origen_id, 0 AS reversos
+                            FROM nucleo_financiero.transaccion_billetera t WHERE t.id = ?
+                          UNION ALL
+                          SELECT t.tipo, t.origen_tipo, t.origen_id, c.reversos + 1
+                            FROM cadena c JOIN nucleo_financiero.transaccion_billetera t ON t.id = c.origen_id
+                           WHERE c.tipo = 'REVERSO'
+                        )
+                        SELECT tipo, origen_tipo = 'OBLIGACION_APORTE' AS de_cuota, reversos % 2 = 0 AS en_pie
+                          FROM cadena ORDER BY reversos DESC LIMIT 1
+                        """,
+                        reversoId)
+                .map(f -> new OrigenDelReverso(
+                        f.get("tipo", String.class), f.get("de_cuota", Boolean.class), f.get("en_pie", Boolean.class)));
+    }
+
     /**
      * El contra-asiento que ya tiene un asiento, si alguien lo reverso por otro camino (CU-24 directo, un evento
      * {@code *_reversada}). R-AUD-15 garantiza que hay a lo sumo uno.

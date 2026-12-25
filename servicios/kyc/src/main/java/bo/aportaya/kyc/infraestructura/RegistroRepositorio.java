@@ -3,10 +3,14 @@ package bo.aportaya.kyc.infraestructura;
 import static bo.aportaya.kyc.generado.Tables.DOCUMENTO_IDENTIDAD;
 import static bo.aportaya.kyc.generado.Tables.VERIFICACION_KYC;
 
+import bo.aportaya.kyc.dominio.AprobadaVigente;
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
 import bo.aportaya.kyc.dominio.HechosDeVerificacion;
 import bo.aportaya.kyc.dominio.ResumenDeDocumento;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -228,5 +232,35 @@ public class RegistroRepositorio {
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.ID.eq(verificacionId))
                 .fetchOptional(f -> new HechosDeVerificacion(f.value1(), f.value2(), f.value3()));
+    }
+
+    /**
+     * De esas personas, las que tienen HOY la identidad aprobada: su ULTIMA verificacion esta APROBADA y vigente, y su
+     * documento esta aprobado y con fecha sin pasar. Una rechazada, vencida o reabierta despues deja afuera a la persona.
+     */
+    public List<AprobadaVigente> aprobadasVigentes(DSLContext dsl, Collection<UUID> usuarios, LocalDate hoy) {
+        return dsl.fetch(
+                        """
+                        SELECT v.usuario_id, v.id, v.nivel_solicitado, v.revisada_por
+                          FROM (SELECT DISTINCT ON (k.usuario_id) k.*
+                                  FROM kyc.verificacion_kyc k
+                                 WHERE k.usuario_id = ANY (?::uuid[])
+                                 ORDER BY k.usuario_id, k.iniciada_en DESC, k.id DESC) v
+                         WHERE v.estado = 'APROBADA' AND v.revisada_por IS NOT NULL
+                           AND v.nivel_solicitado <> 'NINGUNO'
+                           AND (v.vigente_hasta IS NULL OR v.vigente_hasta >= ?::date)
+                           AND EXISTS (SELECT 1 FROM kyc.documento_identidad d
+                                        WHERE d.usuario_id = v.usuario_id AND d.estado = 'APROBADA'
+                                          AND d.fecha_expiracion >= ?::date)
+                         ORDER BY v.usuario_id
+                        """,
+                        usuarios.toArray(UUID[]::new),
+                        hoy,
+                        hoy)
+                .map(f -> new AprobadaVigente(
+                        f.get("usuario_id", UUID.class),
+                        f.get("id", UUID.class),
+                        f.get("nivel_solicitado", String.class),
+                        f.get("revisada_por", UUID.class)));
     }
 }

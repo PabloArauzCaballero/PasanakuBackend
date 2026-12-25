@@ -29,5 +29,9 @@ ENV KONG_DATABASE=off
 # (docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H3.S4.M7.txt). Con 0.5 CPU mas de un worker no suma
 # rendimiento; el segundo esta para que la caida de uno no deje el proxy sin nadie mientras el master lo reemplaza. Unico lugar donde se fija: vale para TEST, la maquina de desarrollo y la imagen de produccion.
 ENV KONG_NGINX_WORKER_PROCESSES=2
+# Regla 90.2.1: con el nivel de fabrica, un servicio caido hace que NGINX escriba el pedido entero, con lo que va
+# despues del «?». Desde `crit` no; la falla se ve en el registro de accesos: 502, a quien se llamo y el rid.
+# Se prueba con despliegue/kong/probar_registro.sh <imagen>.
+ENV KONG_LOG_LEVEL=crit
 
 ENTRYPOINT ["/opt/aportaya/arrancar.sh"]

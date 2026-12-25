@@ -46,23 +46,31 @@ public class MedidaDeCuentaPorHttp implements MedidaDeCuenta {
 
     @Override
     public boolean retieneEntrega(UUID usuarioId) {
+        return consultar(usuarioId) != Respuesta.LIBRE;
+    }
+
+    @Override
+    public Respuesta consultar(UUID usuarioId) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
             BITACORA.warn("medida vigente sin credencial de servicio: se retiene la entrega");
-            return true;
+            return Respuesta.SIN_RESPUESTA;
         }
         try {
             var respuesta = identidad.ejecutar(rest -> rest.get()
                     .uri("/identidad/participantes/{id}/medida-vigente", usuarioId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                     .retrieve()
-                    .body(Respuesta.class));
-            return respuesta == null || respuesta.retenerEntrega() == null || respuesta.retenerEntrega();
+                    .body(Cuerpo.class));
+            if (respuesta == null || respuesta.retenerEntrega() == null) {
+                return Respuesta.SIN_RESPUESTA;
+            }
+            return respuesta.retenerEntrega() ? Respuesta.RETENIDA : Respuesta.LIBRE;
         } catch (RuntimeException noSePudo) {
             BITACORA.warn("medida vigente sin respuesta de identidad: se retiene la entrega");
-            return true;
+            return Respuesta.SIN_RESPUESTA;
         }
     }
 
-    private record Respuesta(Boolean retenerEntrega) {}
+    private record Cuerpo(Boolean retenerEntrega) {}
 }
