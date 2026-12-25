@@ -11959,6 +11959,36 @@
      ]
     },
     {
+     "casoDeUso": "CU-106",
+     "titulo": "Generar el estado financiero del período",
+     "endpoints": [
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/estados-financieros/{estadoFinancieroId}/documento",
+       "operationId": "descargarEstadoFinanciero"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "POST",
+       "ruta": "/erp/periodos/{periodoId}/estados-financieros",
+       "operationId": "generarEstadoFinanciero"
+      },
+      {
+       "servicio": "erp",
+       "metodo": "GET",
+       "ruta": "/erp/plantillas-de-asiento/{plantillaId}/validacion",
+       "operationId": "validarPlantillaDeAsiento"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/cuentas-contables",
+       "operationId": "consultarCuentasContables"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-130",
      "titulo": "Gobernar la ficha de cada tabla del catálogo de datos",
      "endpoints": [

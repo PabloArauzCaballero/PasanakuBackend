@@ -64,6 +64,13 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_ACTIVOS_FIJOS')],
   },
   {
+    path: 'estados',
+    pathMatch: 'full',
+    loadComponent: () => import('./estados/pantalla-de-estados-generados').then((m) => m.PantallaDeEstadosGenerados),
+    title: 'Estados financieros generados · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'estados/:periodoId',
     loadComponent: () => import('./estados/pantalla-de-estados-financieros').then((m) => m.PantallaDeEstadosFinancieros),
     title: 'Estados financieros · AportaYa',

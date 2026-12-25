@@ -26718,6 +26718,12 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26727,6 +26733,179 @@
       "paso": "generar-estado",
       "precondicion": "Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.",
       "exito": "descargar-estado"
+    }
+  },
+  {
+    "id": "erp-listarEstadosFinancieros",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/estados-financieros",
+    "operationId": "listarEstadosFinancieros",
+    "modulo": "erp",
+    "cu": "CU-106",
+    "proposito": "CU-106 · Los estados financieros ya generados, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES. Sin importes: el contenido se descarga con descargarEstadoFinanciero. Cada uno que se devuelve deja su rastro de lectura en la bitacora. Cursor (generadoEn, id) descendente.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarEstadosFinancieros`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEstadosFinancieros",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEstadosFinancieros",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si todavia no se genero ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Parametro mal formado (fecha, uuid o limite fuera de rango)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_ERP_REPORTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-01",
+        "http": null,
+        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-02",
+        "http": null,
+        "condicion": "CUENTA_PLANTILLA_INVALIDA · la plantilla apunta a una sumarizadora",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-03",
+        "http": null,
+        "condicion": "ESTADO_FINANCIERO_INEXISTENTE · AP-CU106-04 INTEGRIDAD_DEL_DOCUMENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-04",
+        "http": null,
+        "condicion": "INTEGRIDAD_DEL_DOCUMENTO · lo guardado ya no da el hash sellado: no se entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-05",
+        "http": null,
+        "condicion": "LIBRO_NO_DISPONIBLE · nucleo-financiero no entrego saldos o cuentas: no se genera (H4.S5.M1)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-06",
+        "http": null,
+        "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -26961,6 +27140,12 @@
         "codigo": "AP-CU106-06",
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · saldos en mas de una moneda: un estado no suma monedas",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU106-07",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de estados financieros: cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

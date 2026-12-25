@@ -72,6 +72,9 @@ class FiltroInvalidoWebTest {
     private CU106DescargarEstadoFinanciero descarga;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
+
+    @MockitoBean
     private ConsultarListadosDeErp listados;
 
     private static Dinero bob(String monto) {

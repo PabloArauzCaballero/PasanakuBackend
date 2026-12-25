@@ -215,7 +215,7 @@
         "titulo": "erp",
         "version": "1.1.1",
         "descripcion": "Servicio erp. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 31
+        "rutas": 32
       },
       "fuentes": {
         "contrato": "openapi info",
