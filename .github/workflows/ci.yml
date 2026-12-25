@@ -137,6 +137,11 @@ jobs:
       - name: 3b · testBarrido — las reglas propias sobre cada modulo
         run: ./gradlew testBarrido
 
+      # Una prueba que lee el codigo de un servicio, un pacto o el SQL sin declararlo queda UP-TO-DATE con el verde de
+      # antes: con una ruta sin @Permiso recien agregada, `contractTest` contestaba verde sin mirarla.
+      - name: 3c · test_entradas_de_pruebas.py — cada prueba vuelve a correr cuando cambia lo que lee
+        run: python3 -I scripts/test_entradas_de_pruebas.py
+
       - name: 4 · compileJava (invariante 1)
         run: ./gradlew compileJava
 
