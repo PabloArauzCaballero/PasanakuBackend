@@ -28,7 +28,7 @@ export const textosRepartos = {
 export const textosCierres = {
   titulo: 'Grupos por revisar',
   proposito:
-    'Grupos que terminaron y no quedaron en cero, o cuya última entrega todavía no está en el libro. La plata sin dueño no se reparte sola: hay que averiguar de quién es.',
+    'Grupos que terminaron y no quedaron en cero, o a los que les falta una entrega en el libro. La plata sin dueño no se reparte sola: hay que averiguar de quién es.',
   vacio: 'No hay grupos por revisar.',
   explicacionVacio: 'Todos los grupos que terminaron quedaron en cero.',
   denegado: 'Estos grupos los consulta Tesorería.',

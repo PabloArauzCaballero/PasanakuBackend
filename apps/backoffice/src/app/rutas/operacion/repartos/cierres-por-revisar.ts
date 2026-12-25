@@ -49,8 +49,8 @@ const EXPORTABLES: ColumnaExportable<CierrePorRevisar>[] = [
   `,
   styles: `
     .bloque { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
-    h2, p { margin: 0; }
-    p { max-width: 75ch; color: var(--text-2); }
+    h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
+    p { margin: 0; max-width: 72ch; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .id { display: inline-block; max-width: 10ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-family: var(--mono); font-size: .92em; }
   `,
 })
