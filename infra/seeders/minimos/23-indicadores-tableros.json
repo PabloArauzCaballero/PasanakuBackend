@@ -541,12 +541,34 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "DEUDA_AL_FONDO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 1.2.02: lo que los morosos le deben al fondo de garantía por coberturas y recargos",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DIAS_EN_CAMINO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Días al cierre desde que entró lo más viejo que sigue en 1.1.02, dando por salido primero lo que entró primero. En más de una moneda, la más atrasada",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "DIFERENCIA_DE_CUSTODIA",
           "version": "v1",
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02), y menos las comisiones e impuestos ya cobrados que siguen ahí (COMISIONES_RETENIDAS). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
+          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -557,7 +579,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02), y menos las comisiones e impuestos ya cobrados que siguen ahí (COMISIONES_RETENIDAS). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
+          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"

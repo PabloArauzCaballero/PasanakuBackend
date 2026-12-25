@@ -101,12 +101,14 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeIndicadoresDeTesoreria {
                         "DINERO_POR_LIQUIDAR",
                         "DINERO_DE_NEGOCIOS",
                         "COMISIONES_RETENIDAS",
+                        "DEUDA_AL_FONDO",
+                        "DIAS_EN_CAMINO",
                         "ENTREGADO_A_PARTICIPANTES",
                         "DIFERENCIA_DE_CUSTODIA",
                         "DIFERENCIA_CON_LO_EN_CAMINO",
                         "COBERTURA_DE_CUSTODIA",
                         "COBERTURA_CON_LO_EN_CAMINO")
-                .hasSize(18);
+                .hasSize(21);
     }
 
     /** El asiento de CU-23 (o su contra-asiento): del grupo salen 500, 430 a quien le toca, 50 al fondo y 20 de otra deduccion. */

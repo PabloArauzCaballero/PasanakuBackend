@@ -95,6 +95,48 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
         });
     }
 
+    @Test
+    @DisplayName(
+            "cuadre: recargo, cobertura, entrega y pago del moroso no dejan nada sin explicar; lo que va en camino envejece")
+    void laSecuenciaDelMoroso() {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            var enEsta = new FixturaDeNucleoFinanciero(dsl);
+            crearSiFalta(enEsta, "1.2.02", "ACTIVO", "DEUDORA");
+
+            asiento("1892-02-01", "1.1.01", "2.1.01", "1000.00", null);
+            asiento("1892-02-01", "2.1.01", "2.1.02", "300.00", null);
+            asiento("1892-02-02", "1.2.02", "2.1.03", "5.00", null);
+            assertThat(contandoElCamino("1892-02-02")).as("recargo").isEqualByComparingTo("0");
+
+            asiento("1892-02-03", "2.1.03", "2.1.02", "100.00", null);
+            asiento("1892-02-03", "1.2.02", "2.1.03", "100.00", null);
+            assertThat(contandoElCamino("1892-02-03")).as("cobertura").isEqualByComparingTo("0");
+            assertThat(valor(calcular("1892-02-03"), "DEUDA_AL_FONDO")).isEqualByComparingTo("105.00");
+            assertThat(valor(calcular("1892-02-03"), "DIAS_EN_CAMINO"))
+                    .as("no hay nada en camino")
+                    .isNull();
+
+            asiento("1892-02-04", "2.1.02", "1.1.01", "400.00", null);
+            assertThat(contandoElCamino("1892-02-04")).as("entrega").isEqualByComparingTo("0");
+
+            asiento("1892-02-05", "1.1.02", "1.2.02", "40.00", null);
+            asiento("1892-02-10", "1.1.02", "1.2.02", "65.00", null);
+            assertThat(contandoElCamino("1892-02-10")).as("pago").isEqualByComparingTo("0");
+            assertThat(valor(calcular("1892-02-10"), "DIAS_EN_CAMINO")).isEqualByComparingTo("5");
+
+            asiento("1892-02-11", "1.1.01", "1.1.02", "40.00", null);
+            assertThat(valor(calcular("1892-02-12"), "DIAS_EN_CAMINO"))
+                    .as("llegó lo primero: lo más viejo es del 10")
+                    .isEqualByComparingTo("2");
+            assertThat(contandoElCamino("1892-02-12")).isEqualByComparingTo("0");
+        });
+    }
+
+    private BigDecimal contandoElCamino(String dia) {
+        return valor(calcular(dia), "DIFERENCIA_CON_LO_EN_CAMINO");
+    }
+
     private BigDecimal sinExplicar(String dia) {
         return valor(calcular(dia), "DIFERENCIA_DE_CUSTODIA");
     }

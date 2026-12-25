@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Periodo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Repository;
@@ -58,6 +59,30 @@ public class SaldosDelMayorRepositorio {
                 periodo.inicio(),
                 periodo.fin());
         return new Saldo(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
+    }
+
+    /**
+     * Cuantos dias hace que entro lo mas viejo que sigue en esa cuenta, dando por salido primero lo que entro primero. Vacio si no
+     * queda nada. En mas de una moneda, la mas atrasada.
+     */
+    public Optional<Integer> diasDeLoMasViejo(DSLContext dsl, LocalDate dia, String cuenta) {
+        return Optional.ofNullable(dsl.fetchSingle(
+                        """
+                        WITH lineas AS (
+                          SELECT m.moneda, m.debe, (a.fecha AT TIME ZONE 'America/La_Paz')::date AS dia,
+                                 SUM(m.debe) OVER (PARTITION BY m.moneda ORDER BY a.fecha, m.id) AS entrado,
+                                 SUM(m.haber) OVER (PARTITION BY m.moneda) AS salido
+                            FROM nucleo_financiero.movimiento_contable m
+                            JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id AND c.codigo = ?
+                            JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado <> 'BORRADOR'
+                           WHERE (a.fecha AT TIME ZONE 'America/La_Paz')::date <= ?
+                        )
+                        SELECT ?::date - min(dia) FROM lineas WHERE debe > 0 AND entrado > salido
+                        """,
+                        cuenta,
+                        dia,
+                        dia)
+                .get(0, Integer.class));
     }
 
     /** Retiros pedidos y todavia no pagados, HOY: es una foto, el estado de ayer no queda guardado. */

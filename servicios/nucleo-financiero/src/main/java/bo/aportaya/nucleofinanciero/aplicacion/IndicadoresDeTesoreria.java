@@ -58,6 +58,12 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
     /** Devengado y todavia no cobrado: no entro a la custodia, asi que se resta de lo cobrado. */
     private static final String SIN_COBRAR = "1.2.01";
 
+    /**
+     * Lo que los morosos le deben al fondo de garantia. Garantia lo anota contra 2.1.03 en cada recargo y en cada cobertura: sube lo
+     * ajeno sin que entre nada, asi que no se espera en custodia.
+     */
+    private static final String DEUDA_AL_FONDO = "1.2.02";
+
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
 
@@ -76,6 +82,8 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_POR_LIQUIDAR", "Dinero por liquidar", POR_LIQUIDAR));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
             calculados.add(retenido(dsl, periodo, moneda));
+            calculados.add(saldo(
+                    dsl, periodo, moneda, "DEUDA_AL_FONDO", "Lo que los morosos le deben al fondo", DEUDA_AL_FONDO));
             calculados.add(entregado(dsl, periodo, moneda));
             calculados.add(diferencia(
                     dsl, periodo, moneda, "DIFERENCIA_DE_CUSTODIA", "Sin explicar, con lo ya en custodia", CUSTODIA));
@@ -94,6 +102,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                 "COBERTURA_CON_LO_EN_CAMINO",
                 "Cobertura contando lo que está en camino",
                 CON_LO_EN_CAMINO));
+        calculados.add(diasEnCamino(dsl, cierre));
         calculados.add(retirosPendientes(dsl, cierre));
         calculados.add(new Calculado(
                 Indicador.publicar(
@@ -171,7 +180,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
     }
 
     /**
-     * Lo que hay menos lo que tiene que haber: lo ajeno y lo retenido. Lo que sobra tampoco esta bien: puede tapar un faltante del
+     * Lo que hay menos lo que tiene que haber: lo ajeno y lo retenido, sin lo que los morosos le deben al fondo. Lo que sobra tampoco esta bien: puede tapar un faltante del
      * mismo tamaño.
      */
     private Calculado diferencia(
@@ -180,14 +189,30 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         Saldo hay = saldos.al(dsl, cierre, moneda, respaldo);
         Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
         Saldo retenido = retenidoAl(dsl, cierre, moneda);
+        Saldo noEntro = saldos.al(dsl, cierre, moneda, DEUDA_AL_FONDO);
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion(codigo, Unidad.DINERO, 0, false),
                                 Medicion.de(
-                                        hay.monto().menos(deuda.monto()).menos(retenido.monto()),
+                                        hay.monto()
+                                                .menos(deuda.monto())
+                                                .menos(retenido.monto())
+                                                .mas(noEntro.monto()),
                                         Math.max(hay.asientos(), Math.max(deuda.asientos(), retenido.asientos()))),
                                 null),
                         nombre)
+                .soloParaElLibro();
+    }
+
+    /** Lo que va en camino no puede crecer sin que nadie lo vea: cuantos dias hace que entro lo mas viejo que sigue ahi. */
+    private Calculado diasEnCamino(DSLContext dsl, LocalDate cierre) {
+        var definicion = new Definicion("DIAS_EN_CAMINO", Unidad.DIAS, 0, false);
+        return Calculado.reconstruible(
+                        saldos.diasDeLoMasViejo(dsl, cierre, POR_LIQUIDAR)
+                                .map(dias -> Indicador.publicar(
+                                        definicion, new Medicion(BigDecimal.valueOf(dias), null, null, 1), null))
+                                .orElseGet(() -> Indicador.sinValor(definicion, Motivo.SIN_DATOS)),
+                        "Días de lo más viejo en camino")
                 .soloParaElLibro();
     }
 

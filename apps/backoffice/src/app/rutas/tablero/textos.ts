@@ -65,9 +65,9 @@ export const textosTablero = {
     },
     corregido: 'Corregido después de publicarse.',
     diferencia: {
-      falta: { titulo: 'Falta plata', explicacion: 'Hay menos de lo que se debe más lo retenido.' },
+      falta: { titulo: 'Falta plata', explicacion: 'Hay menos de lo que tendría que haber.' },
       sobra: { titulo: 'Sobra plata', explicacion: 'Hay que explicarla: puede tapar un faltante del mismo tamaño.' },
-      cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que se debe más lo retenido.' },
+      cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que tendría que haber.' },
     },
     suprimido: 'Oculto por privacidad',
     ocultoPor: {
