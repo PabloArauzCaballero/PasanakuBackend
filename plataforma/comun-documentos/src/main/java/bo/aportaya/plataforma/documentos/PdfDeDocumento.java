@@ -27,12 +27,6 @@ import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.StandardStructure
  */
 public final class PdfDeDocumento implements EscritorDeDocumento {
 
-    /**
-     * Unas 3.700 filas. Medido con la imagen de produccion: la estructura pide unos 0,2 MB por pagina hasta guardar, y los
-     * servicios viven en 512 MB (ADR-098). Lo que sea mas largo va en CSV, que no junta nada en memoria.
-     */
-    public static final int MAXIMO_DE_PAGINAS = 100;
-
     /** Con media CPU, 98 paginas tardan 17 segundos, y 30 si hay dos a la vez. Se mira en cada fila: una consulta trabada la corta su propio tope. */
     public static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(60);
 
@@ -50,20 +44,29 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
     private final int maximoDePaginas;
     private final LongSupplier reloj;
 
-    private PdfDeDocumento(UUID solicitante) {
-        this(TurnosDePdf.DEL_SERVICIO, solicitante, MAXIMO_DE_PAGINAS, System::nanoTime);
-    }
-
     PdfDeDocumento(TurnosDePdf turnos, UUID solicitante, int maximoDePaginas, LongSupplier reloj) {
+        if (maximoDePaginas <= 0) {
+            throw new IllegalArgumentException("El PDF necesita un tope de paginas mayor que cero: " + maximoDePaginas);
+        }
         this.turnos = turnos;
         this.solicitante = solicitante;
         this.maximoDePaginas = maximoDePaginas;
         this.reloj = reloj;
     }
 
-    /** @param solicitante quien lo pide: cada persona tiene uno a la vez, hasta que termina de bajarlo o pasan 20 segundos bajando */
-    public static PdfDeDocumento para(UUID solicitante) {
-        return new PdfDeDocumento(Objects.requireNonNull(solicitante, "solicitante"));
+    /**
+     * @param solicitante quien lo pide: cada persona tiene uno a la vez, hasta que termina de bajarlo o pasan 20 segundos bajando
+     * @param maximoDePaginas de la configuracion del servicio, sin valor por omision. Medido con la imagen de produccion: la
+     *     estructura pide unos 0,2 MB por pagina hasta guardar, y con 512 MB el ADR-098 pone 100 paginas (unas 3.700 filas).
+     *     Lo que sea mas largo va en CSV, que no junta nada en memoria
+     * @throws IllegalArgumentException si el tope no es mayor que cero
+     */
+    public static PdfDeDocumento para(UUID solicitante, int maximoDePaginas) {
+        return new PdfDeDocumento(
+                TurnosDePdf.DEL_SERVICIO,
+                Objects.requireNonNull(solicitante, "solicitante"),
+                maximoDePaginas,
+                System::nanoTime);
     }
 
     /**
