@@ -4,10 +4,13 @@ abstract final class TextosDeDuda {
   static const comprobando = 'Comprobando tu operación anterior';
   static const salio = 'Tu operación anterior sí se hizo';
   static String salioDetalle(String? importe) =>
-      '${importe == null ? 'Se hizo' : 'Fue por $importe'} una sola vez. No hace falta repetirla.';
+      '${importe == null ? 'Ya figura' : 'Fue por $importe y ya figura'} en tus movimientos. No hace falta repetirla.';
   static const noSalio = 'Tu operación anterior no se hizo';
   static String noSalioDetalle(String? importe) =>
       '${importe == null ? 'No' : 'Era por $importe y no'} se movió plata. Ya podés seguir.';
+  static const sinConfirmar = 'Tu operación anterior quedó sin confirmar';
+  static String sinConfirmarDetalle(String? importe) =>
+      '${importe == null ? 'No' : 'Era por $importe y no'} se movió plata. Si todavía la querés hacer, empezala de nuevo y confirmala con tu código.';
   static const sinSaber = 'Todavía no sabemos si tu operación anterior se hizo';
   static String sinSaberDetalle(String? importe) =>
       '${importe == null ? '' : 'Es por $importe. '}Hasta comprobarlo no te dejamos mover más plata, para no cobrarte dos veces.';

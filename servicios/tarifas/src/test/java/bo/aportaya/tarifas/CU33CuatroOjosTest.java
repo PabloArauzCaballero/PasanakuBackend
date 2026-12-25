@@ -72,7 +72,7 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
 
     private String estado(UUID devolucion) {
         return String.valueOf(
-                dsl.fetchValue("SELECT estado FROM tarifas.devolucion_comision WHERE id = ?", devolucion));
+                dslFixtura.fetchValue("SELECT estado FROM tarifas.devolucion_comision WHERE id = ?", devolucion));
     }
 
     private int notas(UUID devolucion) {

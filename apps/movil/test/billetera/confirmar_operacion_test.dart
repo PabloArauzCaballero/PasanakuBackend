@@ -25,6 +25,7 @@ void main() {
     WidgetTester t, {
     List<String> rechazos = const [],
     String? alAbrir,
+    Map<String, Object?>? detalle,
   }) async {
     t.view.physicalSize = const Size(412, 915);
     t.view.devicePixelRatio = 1;
@@ -47,6 +48,7 @@ void main() {
         '/sesiones/desafios',
         (s) => s.reply(422, {
           'codigo': alAbrir,
+          'detalle': ?detalle,
           'mensaje': 'texto crudo del servidor',
           'trazaId': 't',
         }),
@@ -148,6 +150,31 @@ void main() {
       await escribirCodigo(t);
       expect(find.text(titulo), findsOneWidget);
       expect(find.textContaining('texto crudo'), findsNothing);
+      expect(resultados, isEmpty);
+    });
+  }
+
+  for (final (nombre, detalle, texto) in [
+    (
+      'correcto: con la fecha del servidor',
+      {'habilitadoDesde': '2026-12-26T02:30:00Z'},
+      'Vas a poder confirmar desde el 25 dic 2026, 22:30 (La Paz).',
+    ),
+    ('límite: sin fecha', null, 'Probá más tarde.'),
+    (
+      'inválido: con una fecha que no se entiende',
+      {'habilitadoDesde': 'mañana'},
+      'Probá más tarde.',
+    ),
+  ]) {
+    testWidgets('factor recién cambiado · $nombre', (t) async {
+      await abrir(t, alAbrir: 'AP-CU04-11', detalle: detalle);
+      expect(
+        find.text('Tu segundo factor se activó hace poco'),
+        findsOneWidget,
+      );
+      expect(find.textContaining(texto), findsOneWidget);
+      expect(find.text('Pedir otro código'), findsNothing);
       expect(resultados, isEmpty);
     });
   }

@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 45 / 46 — 97,8 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. La app se recorrió contra el servidor real de E1 levantado en el contenedor, sin parches. **Necesita la parte de E1 con identidad 2.7.0, que todavía no tiene PR:** con #976 y #991 solos, pagar y transferir fallan al pedir el código. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 47 / 48 — 97,9 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. La app se recorrió contra el servidor real de E1 levantado en el contenedor, sin parches. **Necesita la parte de E1 con identidad 2.7.0, que todavía no tiene PR:** con #976 y #991 solos, pagar y transferir fallan al pedir el código. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -40,6 +40,8 @@
 | H7.S2.M4 | Matar la app durante un retiro: se ve en «Tus últimos retiros» y repetirlo avisa | `flutter test test/billetera/retiro_igual_reciente_test.dart` y corte real | PASS |
 | H7.S2.M5 | Recorrido y cortes a los 3 s contra el servidor real, sin parches | recorrido en Chromium | PASS · `evidencia/stack-real.txt` |
 | H7.S2.M6 | Soltar un botón que ya se desmontó no rompe | `flutter test test/widget/hundido_al_tocar_desmontado_test.dart` | PASS; sin el arreglo, 2 fallas |
+| H7.S2.M7 | Al volver a entrar, la app busca la operación en los movimientos y nunca la repite; si se cerró escribiendo el código, dice que quedó sin confirmar. Antes la repetía sin evidencia: con `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=false`, el valor de TEST, ejecutaba lo que nadie confirmó | `flutter test test/billetera/operacion_en_duda_test.dart` | PASS; con el código anterior, 7 fallas |
+| H7.S2.M8 | Con el segundo factor recién cambiado se dice desde cuándo se puede confirmar, en hora de La Paz | `flutter test test/billetera/confirmar_operacion_test.dart` | PASS, contra un doble del contrato de #1006 |
 
 ## A medias
 ninguna
@@ -132,6 +134,8 @@ Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`,
 
 ## Riesgos residuales
 - La operación en duda se guarda en el almacén seguro (cifrado) con el importe y el destino, sin código ni evidencia: hacen falta para repetir exactamente el mismo pedido. Si el almacén falla, la app no frena el pago y se pierde solo esa protección.
+- Al volver se reconoce la operación por importe, moneda y hora: el movimiento no trae la clave. Si la misma persona hizo otra igual desde otro aparato en ese lapso, la app dirá que «sí se hizo» y no repetirá nada.
+- El recorrido contra el servidor real de `evidencia/stack-real.txt` es anterior a H7.S2.M7: la comprobación nueva se probó solo contra un doble.
 - **Solo en la web:** si el navegador entero muere antes de unos 5 s desde que se pidió el código, la app pierde su marca local. Al volver no lo cuenta sola, pero avisa antes de repetir un pago, una transferencia o un retiro del mismo importe hecho en los últimos 10 minutos. Pasado ese plazo ya no avisa.
 - Si la app muere justo al mandar y el pago **no** se hizo, al volver puede no decir nada y mostrar «Pagar»: no se cobró, así que pagar es correcto.
 - El aviso compara importe y hora, no a quién: los movimientos no lo dicen. Puede preguntar de más. El dato se pidió a E1.

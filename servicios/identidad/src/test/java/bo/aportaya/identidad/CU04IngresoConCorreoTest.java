@@ -8,7 +8,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +23,7 @@ class CU04IngresoConCorreoTest extends BaseDeCU04 {
     @DisplayName(
             "Dado un participante con MFA activo · Cuando la operación exige MFA (requiere_mfa) · Entonces se le sigue pidiendo el factor y no se crea sesión")
     void operacionSensibleSigueExigiendoFactor() {
-        String telefono = "+59175" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
         fixtura.factor(usuario, "TOTP", true, true);
 
@@ -39,7 +38,7 @@ class CU04IngresoConCorreoTest extends BaseDeCU04 {
     @DisplayName(
             "Dado un usuario con correo en su cuenta · Cuando inicia sesión con ese correo en otras mayúsculas y su contraseña · Entonces entra igual que con su teléfono")
     void ingresoConCorreo() {
-        String telefono = "+59176" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         String correo = "ingreso-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         UUID usuario = participanteConCredencial(telefono);
         dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", correo, usuario);
@@ -58,10 +57,8 @@ class CU04IngresoConCorreoTest extends BaseDeCU04 {
             "Dado un correo que no es de ninguna cuenta, o que dos cuentas comparten salvo mayúsculas · Cuando se intenta entrar con él · Entonces se responde AP-CU04-01, igual que una contraseña mala")
     void correoInexistenteOAmbiguoEsCredencialInvalida() {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
-        UUID una =
-                participanteConCredencial("+59177" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000));
-        UUID otra =
-                participanteConCredencial("+59178" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000));
+        UUID una = participanteConCredencial(TelefonosDePrueba.unico());
+        UUID otra = participanteConCredencial(TelefonosDePrueba.unico());
         dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", "Doble-" + sufijo + "@example.com", una);
         dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", "doble-" + sufijo + "@example.com", otra);
 

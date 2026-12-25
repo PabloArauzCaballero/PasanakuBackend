@@ -5,6 +5,7 @@ import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/mandar_compra.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/resultado_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -80,6 +81,7 @@ void main() {
         almacenSeguroProvider.overrideWithValue(almacen),
         dioProvider.overrideWithValue(d.dio),
         sesionProvider.overrideWithValue(sesion),
+        esperaDeLaCompraProvider.overrideWithValue(Duration.zero),
         relojDeSesionProvider.overrideWithValue(() => ahora.add(despues)),
       ],
     );
@@ -137,9 +139,8 @@ void main() {
       ),
       primera,
     );
-    // La anterior renovó la fecha: se cuentan siete días desde ahí.
     expect(
-      await comprar(almacen, estado: 201, despues: const Duration(days: 14)),
+      await comprar(almacen, estado: 201, despues: const Duration(days: 7)),
       isNot(primera),
     );
   });
@@ -166,25 +167,23 @@ void main() {
     },
   );
 
-  // El servidor real compara el pedido entero: la misma clave con la evidencia nueva es otro pedido.
-  test(
-    'límite: ya se había hecho y la confirmación es otra, avisa y no queda trabada',
-    () async {
-      final almacen = AlmacenEnMemoria();
-      final errores = <Object?>[];
-      final primera = await comprar(almacen, estado: 503);
-      final segunda = await comprar(
+  test('límite: reintentar no renueva la fecha de la duda', () async {
+    final almacen = AlmacenEnMemoria();
+    final primera = await comprar(almacen, estado: 503);
+    for (final dias in [2, 4, 6]) {
+      final otra = await comprar(
         almacen,
         estado: 409,
         codigo: 'AP-CU00-01',
-        errores: errores,
+        despues: Duration(days: dias),
       );
-      expect(segunda, primera);
-      expect(errores.single, isA<CompraSinConfirmar>());
-      final otra = await comprar(almacen, estado: 201, aunqueHayaOtra: true);
-      expect(otra, allOf(isNotNull, isNot(primera)));
-    },
-  );
+      expect(otra, primera, reason: 'día $dias');
+    }
+    expect(
+      await comprar(almacen, estado: 201, despues: const Duration(days: 8)),
+      isNot(primera),
+    );
+  });
 
   test('inválido: la duda de otra persona no se usa', () async {
     final almacen = AlmacenEnMemoria();

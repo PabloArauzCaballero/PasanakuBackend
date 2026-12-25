@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart' show DioException, Response;
+
 import 'errores.dart';
 
 /// Las fases del segundo factor de un retiro; el camino está en `cu11_segundo_factor_de_retiro.dart`.
@@ -46,6 +48,7 @@ class EstadoDelSegundoFactor {
     this.error,
     this.evidencia,
     this.ligadura,
+    this.habilitadoDesde,
   });
 
   final FaseDelSegundoFactor fase;
@@ -62,6 +65,9 @@ class EstadoDelSegundoFactor {
 
   /// Con qué retiro se abrió el desafío (`monto|destino`): si cambia, este desafío ya no sirve.
   final String? ligadura;
+
+  /// Con [FallaDelSegundoFactor.enEnfriamiento]: desde cuándo se puede confirmar, si lo dijo.
+  final DateTime? habilitadoDesde;
 
   bool get esTotp => tipoDeFactor == 'TOTP';
 
@@ -108,3 +114,12 @@ FallaDelSegundoFactor fallaDelSegundoFactor(Object error) {
   }
   return FallaDelSegundoFactor.otra;
 }
+
+/// `detalle.habilitadoDesde` de AP-CU04-11 (identidad 2.7.0). `null` si no vino o no se entiende.
+DateTime? habilitadoDesdeDe(Object e) => switch (e) {
+  DioException(
+    response: Response(data: {'detalle': {'habilitadoDesde': final String d}}),
+  ) =>
+    DateTime.tryParse(d),
+  _ => null,
+};

@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -69,7 +70,7 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         var c = new Caso(
                 usuario,
                 e.participanteId(),
@@ -111,13 +112,14 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
     }
 
     private BigDecimal saldoDeLaDeuda(Caso c) {
-        return (BigDecimal)
-                dsl.fetchOne("SELECT saldo_actual FROM garantia.deuda_participante WHERE registro_id = ?", c.registro())
-                        .get(0);
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT saldo_actual FROM garantia.deuda_participante WHERE registro_id = ?", c.registro())
+                .get(0);
     }
 
     private BigDecimal recargos(Caso c) {
-        return (BigDecimal) dsl.fetchOne(
+        return (BigDecimal) dslFixtura
+                .fetchOne(
                         "SELECT recargos_acumulados FROM garantia.deuda_participante WHERE registro_id = ?",
                         c.registro())
                 .get(0);
@@ -125,7 +127,7 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
 
     private UUID descargo(Caso c, String estado) {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO garantia.descargo_participante
                     (id, registro_id, participante_id, argumento, evidencias, estado, presentado_en)
@@ -148,7 +150,8 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
 
         assertThat(recargos(c)).isEqualByComparingTo("6.25");
         assertThat(saldoDeLaDeuda(c)).isEqualByComparingTo("506.25");
-        String payload = (String) dsl.fetchOne(
+        String payload = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_aplicado' AND agregado_id = (SELECT id FROM garantia.deuda_participante WHERE registro_id = ?)",
                         c.registro())
                 .get(0);
@@ -185,7 +188,8 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
         assertThat(anular(c, descargo)).isEqualTo(Resultado.ANULADO);
         assertThat(recargos(c)).isEqualByComparingTo("0.00");
         assertThat(saldoDeLaDeuda(c)).isEqualByComparingTo("500.00");
-        String payload = (String) dsl.fetchOne(
+        String payload = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_anulado' AND agregado_id = (SELECT id FROM garantia.deuda_participante WHERE registro_id = ?)",
                         c.registro())
                 .get(0);

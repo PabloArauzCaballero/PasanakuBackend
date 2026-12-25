@@ -65,3 +65,7 @@ flutter test conversaciones + rediseno       -> +284: All tests passed!
 diseno_flutter widget / goldens / a11y       -> +442 / +56 / +16: All tests passed! (sin cambios desde entonces)
 scripts/ci/sin_capturas.sh                   -> OK
 La primera corrida dio 1 rojo (TEST_BUG): la prueba nueva pasaba el error crudo de la red, que la app traduce antes.
+
+== Parte 2, con E2 3bc34ef61 y dev b95f22c96 integrados (2026-12-25) ==
+lint TODO OK · analyze 0 · front +1938 · goldens +492 · a11y +32 · conversaciones y rediseno +288 · diseno_flutter +538: PASS
+Capturas miradas: compra-en-duda y compra-procesando, en teléfono y tableta, claro y oscuro, y 320 px con letra al doble.

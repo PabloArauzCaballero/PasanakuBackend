@@ -9,6 +9,7 @@ import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.EntradaSancio
 import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.SalidaSancion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +30,10 @@ class CU93Test extends BaseDeOrganizador {
     private Caso caso() {
         UUID usuario = fixtura.usuario();
         return new Caso(
-                usuario, fixtura.organizadorHabilitado(usuario), contextoDe(usuario), contextoDe(fixtura.usuario()));
+                usuario,
+                fixtura.organizadorHabilitado(usuario),
+                contextoDe(usuario),
+                ComoElServicio.operador(contextoDe(fixtura.usuario())));
     }
 
     private SalidaSancion sancionar(Caso c, String tipo) {
@@ -124,7 +128,7 @@ class CU93Test extends BaseDeOrganizador {
         SalidaSancion salida = sancionar(c, "SUSPENSION");
         transaccion.execute(
                 t -> sancionCU.apelar(new EntradaApelacion(salida.sancionId(), "Pido revision", "[]"), c.suyo()));
-        ContextoSesion comite = contextoDe(fixtura.usuario());
+        ContextoSesion comite = ComoElServicio.operador(contextoDe(fixtura.usuario()));
 
         // El silencio del comite favorece al apelante: resolver a favor cuando nadie
         // contesta es la unica lectura que no premia la demora del que sanciona.
@@ -182,7 +186,7 @@ class CU93Test extends BaseDeOrganizador {
         SalidaSancion salida = sancionar(c, "ADVERTENCIA");
         transaccion.execute(
                 t -> sancionCU.apelar(new EntradaApelacion(salida.sancionId(), "La unica", "[]"), c.suyo()));
-        ContextoSesion comite = contextoDe(fixtura.usuario());
+        ContextoSesion comite = ComoElServicio.operador(contextoDe(fixtura.usuario()));
         transaccion.execute(t -> sancionCU.resolver(
                 new EntradaResolucion(salida.sancionId(), false, "La unica", "[]", "Se mantiene"), comite));
 
@@ -208,8 +212,8 @@ class CU93Test extends BaseDeOrganizador {
 
         SalidaSancion salida = sancionar(c, "SUSPENSION");
 
-        var aplicada = dsl.fetchOne(
-                        "SELECT vigente_desde FROM organizador.sancion_organizador WHERE id = ?", salida.sancionId())
+        var aplicada = dslFixtura
+                .fetchOne("SELECT vigente_desde FROM organizador.sancion_organizador WHERE id = ?", salida.sancionId())
                 .get("vigente_desde", java.time.OffsetDateTime.class);
         assertThat(salida.puedeApelarHasta()).isEqualTo(aplicada.plus(PLAZO_PARA_APELAR));
     }

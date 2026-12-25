@@ -9,10 +9,12 @@ import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -22,7 +24,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,15 +38,15 @@ class CUDocumentosDelAltaTest {
 
     private static final String PIMIENTA = "pimienta-de-prueba";
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static DocumentosDelAlta documentos;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         var registros = new RegistroRepositorio();
         documentos = new DocumentosDelAlta(
@@ -53,7 +54,7 @@ class CUDocumentosDelAltaTest {
                 registros,
                 new AperturaDelExpediente(registros, new AvisoDeVerificacionIniciada(new Outbox("kyc"))),
                 Reloj.delSistema());
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     private static DocumentoDeIdentidad carnet(String numero) {
@@ -87,9 +88,16 @@ class CUDocumentosDelAltaTest {
     }
 
     private static long filas(String tabla, UUID usuario) {
-        return dsl.fetchCount(
+        return dslFixtura.fetchCount(
                 DSL.table(DSL.name("kyc", tabla)),
                 DSL.field(DSL.name("usuario_id"), UUID.class).eq(usuario));
+    }
+
+    /** Un repositorio suelto, con la sesion del portal de riesgo: sin sesion la politica de fila no deja ver nada. */
+    private static <T> T comoOperador(java.util.function.Function<DSLContext, T> consulta) {
+        var operador = ContextoSesion.de(
+                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(t -> new Datos(dsl).conContexto(operador, consulta));
     }
 
     @Test
@@ -102,7 +110,7 @@ class CUDocumentosDelAltaTest {
         var registro = registrar(usuario, documento);
 
         assertThat(registro.creado()).isTrue();
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT d.estado AS documento, d.version_llave, d.numero_cifrado, v.estado, v.nivel_solicitado
                   FROM kyc.verificacion_kyc v JOIN kyc.documento_identidad d ON d.id = v.documento_id
@@ -181,8 +189,8 @@ class CUDocumentosDelAltaTest {
         assertThat(registrar(UUID.randomUUID(), pasaporte).creado()).isTrue();
 
         var registros = new RegistroRepositorio();
-        var segundo = transaccion.execute(e ->
-                registros.guardarDocumento(dsl, UUID.randomUUID(), pasaporte, "cifrado:" + pasaporte.hashNumero()));
+        var segundo = comoOperador(contexto -> registros.guardarDocumento(
+                contexto, UUID.randomUUID(), pasaporte, "cifrado:" + pasaporte.hashNumero()));
 
         assertThat(segundo).isEmpty();
     }

@@ -19,7 +19,8 @@ RETENIDA 1 -> 2 tras el corte; se toca «Comprar» de nuevo -> 201 con la misma 
 
 -- se corta la respuesta, se cierra la hoja y se vuelve (misma clave, evidencia NUEVA)
 ANTES: 409 AP-CU00-01 en cada intento, sin salida mientras durara la clave guardada (7 días). Defecto propio.
-AHORA: 409 AP-CU00-01 -> «Hace poco intentaste comprar esto… Mirá «Mis compras»…». No se compra otra. Al insistir, pide otra
+(Ya no es así: ver servidor-real-retomar.txt, con el servidor corregido.)
+EN 60363688e: 409 AP-CU00-01 -> «Hace poco intentaste comprar esto… Mirá «Mis compras»…». No se compra otra. Al insistir, pide otra
 confirmación. RETENIDA no cambia con el 409.
 
 -- entrega y cuadre

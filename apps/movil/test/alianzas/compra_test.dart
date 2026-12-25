@@ -593,7 +593,7 @@ void main() {
         find.textContaining('no llegamos a saber si se hizo'),
         findsOneWidget,
       );
-      await t.tap(find.text('Comprar por Bs 85,00'));
+      await t.tap(find.byKey(const ValueKey('compra-hacer-otra')));
       await asentar(t);
       expect(contador.compras, 1);
       expect(contador.claves.single, isNot(idDe(0xf01)));

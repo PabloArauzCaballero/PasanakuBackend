@@ -99,7 +99,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
     final falla = e.falla ?? (vencido ? FallaDelSegundoFactor.vencido : null);
     final aviso = falla == null
         ? null
-        : avisoDelSegundoFactor(falla, widget.textos);
+        : avisoDelSegundoFactor(falla, widget.textos, e.habilitadoDesde);
     final sinSalidaPorCodigo =
         falla == FallaDelSegundoFactor.sinFactorInscripto ||
         falla == FallaDelSegundoFactor.enEnfriamiento ||
