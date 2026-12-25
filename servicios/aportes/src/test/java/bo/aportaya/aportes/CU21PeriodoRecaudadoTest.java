@@ -133,7 +133,7 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
         var p = periodoCon(1);
         pagar(p.obligaciones().get(0), p.ctx(), "500.00");
         UUID recargo = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,

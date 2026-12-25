@@ -45,8 +45,9 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
      */
     private UUID grupoConOrganizadorSinCupo(int libres, String estadoDelOrganizador) {
         UUID viejo = fixtura.grupoConformado(1 + libres);
-        dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION', cupos_ocupados = 1 WHERE id = ?", viejo);
-        dsl.execute(
+        dslFixtura.execute(
+                "UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION', cupos_ocupados = 1 WHERE id = ?", viejo);
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.reglamento_grupo
                   (grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono, vigente_desde,
@@ -60,7 +61,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
         for (var fila : List.of(
                 new Object[] {UUID.randomUUID(), organizador, "Rosa Quispe", estadoDelOrganizador, true},
                 new Object[] {delEnlace, fixtura.usuario(), "Juan Mamani", "ACTIVO", false})) {
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.participante
                       (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,
@@ -74,7 +75,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
                     fila[3],
                     fila[4]);
         }
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
                 VALUES (gen_random_uuid(), ?, 1, ?, 'OCUPADO', 1.00, now())
@@ -82,7 +83,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
                 viejo,
                 delEnlace);
         for (int numero = 2; numero <= 1 + libres; numero++) {
-            dsl.execute(
+            dslFixtura.execute(
                     "INSERT INTO grupos.cupo (id, grupo_id, numero, estado, fraccion) VALUES (gen_random_uuid(), ?, ?, 'LIBRE', 1.00)",
                     viejo,
                     (short) numero);
@@ -91,7 +92,8 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
     }
 
     private int ocupadosSegunElGrupo(UUID grupoId) {
-        return dsl.fetchOne("SELECT cupos_ocupados::int FROM grupos.grupo WHERE id = ?", grupoId)
+        return dslFixtura
+                .fetchOne("SELECT cupos_ocupados::int FROM grupos.grupo WHERE id = ?", grupoId)
                 .get(0, Integer.class);
     }
 
@@ -138,7 +140,8 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
                 .extracting(ConsultarDetalleDelGrupo.Integrante::estado)
                 .containsExactly("FIRMADO", "FIRMADO", "LIBRE");
         assertThat(ocupadosSegunElGrupo(viejo)).isEqualTo(2);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.aceptacion_reglamento a JOIN grupos.participante p ON p.id = a.participante_id WHERE p.grupo_id = ?",
                                 viejo)
                         .get(0, Integer.class))
@@ -153,7 +156,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
         UUID viejo = grupoConOrganizadorSinCupo(2, "ACEPTADO_PENDIENTE_FIRMA");
         for (int numero = 2; numero <= 3; numero++) {
             UUID otro = UUID.randomUUID();
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.participante
                       (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,
@@ -163,19 +166,20 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
                     otro,
                     viejo,
                     fixtura.usuario());
-            dsl.execute(
+            dslFixtura.execute(
                     "UPDATE grupos.cupo SET participante_id = ?, estado = 'OCUPADO', asignado_en = now() WHERE grupo_id = ? AND numero = ?",
                     otro,
                     viejo,
                     (short) numero);
         }
-        dsl.execute("UPDATE grupos.grupo SET cupos_ocupados = 3 WHERE id = ?", viejo);
+        dslFixtura.execute("UPDATE grupos.grupo SET cupos_ocupados = 3 WHERE id = ?", viejo);
 
         assertThatThrownBy(() -> transaccion.execute(e -> firma.firmar(viejo, HASH, "127.0.0.1", de(organizador))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU69-01"));
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT estado FROM grupos.participante WHERE grupo_id = ? AND usuario_id = ?",
                                 viejo,
                                 organizador)

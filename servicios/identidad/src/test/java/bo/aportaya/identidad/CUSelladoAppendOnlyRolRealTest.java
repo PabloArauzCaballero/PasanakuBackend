@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -75,7 +74,7 @@ class CUSelladoAppendOnlyRolRealTest {
 
     private UUID sembrarConsentimiento() {
         UUID id = UUID.randomUUID();
-        UUID usuario = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID usuario = fixtura.usuario(TelefonosDePrueba.unico());
         dslFixtura.execute(
                 """
                 INSERT INTO identidad.consentimiento (id, usuario_id, tipo, version_documento, hash_documento, otorgado,

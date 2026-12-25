@@ -219,7 +219,7 @@ class CU121Test extends BaseDeInversiones {
         var c = producto(PRODUCTO_DPF);
         UUID otraPersona = UUID.randomUUID();
         UUID consentimiento = UUID.randomUUID();
-        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(ctx, d -> {
+        assertThatThrownBy(() -> tx.en(() -> datos.conContexto(ctx.comoSistema(), d -> {
                     ordenes.insertarConsentimiento(
                             d,
                             consentimiento,

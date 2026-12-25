@@ -92,7 +92,8 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     private int republicacionesDelCupo(UUID grupo, UUID cupo) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT count(*) FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'turnos') t
                          WHERE e.agregado_id = ? AND e.tipo = 'grupos.turnos_asignados'
@@ -120,7 +121,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(resultados).containsExactlyInAnyOrder("TRASPASADO", "AP-CU64-06");
         UUID ganador = resultados.get(0).equals("TRASPASADO") ? x : y;
         UUID perdedor = ganador.equals(x) ? y : x;
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(e.cupo())).isEqualTo(ganador);
@@ -130,7 +131,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
         // El acuerdo del perdedor no se gasta: el rechazo deshace todo, incluida la marca EJECUTADO.
         UUID acuerdoPerdedor = ganador.equals(x) ? ay : ax;
-        assertThat(dsl.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdoPerdedor))
+        assertThat(dslFixtura.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdoPerdedor))
                 .isEqualTo("APROBADO");
     }
 
@@ -147,7 +148,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         List<String> resultados = carrera(e, x, ax, y, ay, Optional.empty());
 
         assertThat(resultados).containsExactlyInAnyOrder("TRASPASADO", "AP-CU64-01");
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
@@ -184,8 +185,8 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
             // quedan esperando en bloquearCupo. Se suelta recien cuando Postgres dice que los dos esperan un candado.
             var bloqueado = new CountDownLatch(1);
             var soltar = new CountDownLatch(1);
-            var tercero = hilos.submit(() -> transaccion.execute(t -> {
-                dsl.execute("SELECT 1 FROM grupos.cupo WHERE id = ? FOR UPDATE", e.cupo());
+            var tercero = hilos.submit(() -> transaccionDelDueno.execute(t -> {
+                dslFixtura.execute("SELECT 1 FROM grupos.cupo WHERE id = ? FOR UPDATE", e.cupo());
                 bloqueado.countDown();
                 esperar(soltar);
                 return null;
@@ -202,7 +203,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         } finally {
             hilos.shutdownNow();
         }
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(e.cupo())).isEqualTo(e.entrante());
@@ -222,7 +223,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
                 .isEqualTo("TRASPASADO");
 
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(e.cupo())).isEqualTo(e.entrante());

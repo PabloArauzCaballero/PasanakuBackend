@@ -171,7 +171,7 @@ class CU99Test extends BaseDeAportes {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         transaccion.execute(t -> proveedorCU.darDeAlta(alta("comisiones", true, 1), ctx));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT comision_fija, comision_porcentual FROM aportes.proveedor_pago WHERE codigo = ?", "comisiones");
 
         assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo(new BigDecimal("0.50"));

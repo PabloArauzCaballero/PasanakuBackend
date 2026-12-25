@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -22,6 +23,24 @@ public class DevolucionSinSaldoRepositorio {
                         camino,
                         transaccionId)
                 .get(0, Boolean.class));
+    }
+
+    /**
+     * Cuantas siguen sin resolver: esta resuelta la que ya tiene su movimiento, con el mismo camino y la misma transaccion. Se
+     * lee como sistema: a quien no es privilegiado RLS se las esconde, y un cero falso dejaria repartir el fondo.
+     */
+    public int abiertas(DSLContext dsl, UUID fondoId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchSingle(
+                        """
+                        SELECT count(*)::int FROM garantia.devolucion_sin_saldo d
+                         WHERE d.fondo_id = ?
+                           AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                                            WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                                              AND m.referencia_tipo = d.camino
+                                              AND m.referencia_id = d.transaccion_devolucion_id)
+                        """,
+                        fondoId)
+                .get(0, Integer.class));
     }
 
     public void registrar(

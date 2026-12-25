@@ -67,7 +67,7 @@ class ContactoEnGrupoRepositorioTest {
     }
 
     private static String telefono() {
-        return "+5917" + String.format("%07d", Math.abs(UUID.randomUUID().hashCode() % 10_000_000));
+        return TelefonosDePrueba.unico();
     }
 
     private static String consultar(boolean comparten, UUID quienPregunta, UUID otro) {

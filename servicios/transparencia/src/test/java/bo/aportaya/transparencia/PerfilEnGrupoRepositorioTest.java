@@ -62,9 +62,9 @@ class PerfilEnGrupoRepositorioTest extends BaseDeTransparencia {
      * cuadre con la suma de las contribuciones al confirmar. Los codigos de factor son los de la semilla.
      */
     private void puntaje(UUID usuario) {
-        transaccion.execute(s -> {
+        transaccionDelDueno.execute(s -> {
             UUID id = UUID.randomUUID();
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO transparencia.puntaje_reputacion
                         (id, usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
@@ -78,7 +78,7 @@ class PerfilEnGrupoRepositorioTest extends BaseDeTransparencia {
                     usuario,
                     fixtura.modeloVigente());
             for (Object[] c : new Object[][] {{"PUNTUALIDAD_DE_APORTE", "500.00"}, {"CICLOS_COMPLETADOS", "312.50"}}) {
-                dsl.execute(
+                dslFixtura.execute(
                         """
                         INSERT INTO transparencia.componente_score
                             (puntaje_id, codigo_factor, valor_crudo, valor_normalizado, contribucion, tendencia)
@@ -93,7 +93,7 @@ class PerfilEnGrupoRepositorioTest extends BaseDeTransparencia {
     }
 
     private void insignia(UUID usuario, String codigo, boolean revocada) {
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO transparencia.insignia_otorgada (usuario_id, insignia_id, otorgada_en, revocada_en,
                                                              motivo_revocacion)

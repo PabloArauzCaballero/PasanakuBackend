@@ -47,12 +47,14 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
     }
 
     private BigDecimal saldoDisponible(UUID fondo) {
-        return (BigDecimal) dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
                 .get(0);
     }
 
     private BigDecimal totalAportado(UUID fondo) {
-        return (BigDecimal) dsl.fetchOne("SELECT total_aportado FROM garantia.fondo_garantia WHERE id = ?", fondo)
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT total_aportado FROM garantia.fondo_garantia WHERE id = ?", fondo)
                 .get(0);
     }
 
@@ -83,7 +85,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("225.00");
         assertThat(totalAportado(f.fondoId())).isEqualByComparingTo("200.00");
         assertThat(recargosDelFondo(f.fondoId())).isEqualTo(1);
-        var mov = dsl.fetchOne(
+        var mov = dslFixtura.fetchOne(
                 """
                 SELECT monto, saldo_resultante, referencia_tipo, referencia_id FROM garantia.movimiento_fondo
                  WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'
@@ -232,7 +234,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
 
         assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
         assertThat(ajustesDelFondo(f.fondoId())).isEqualTo(1);
-        var mov = dsl.fetchOne(
+        var mov = dslFixtura.fetchOne(
                 """
                 SELECT monto, saldo_resultante, referencia_tipo, referencia_id FROM garantia.movimiento_fondo
                  WHERE fondo_id = ? AND tipo = 'AJUSTE_CONTABLE'

@@ -26,5 +26,7 @@
 | H1.S1.M2 | Tabla por el modelo, con RLS y permisos mínimos | Deriva en verde | `generar_ddl.py`, humo | HECHO |
 | H1.S1.M3 | Dejar el pendiente y cerrar el evento | Un pendiente por devolución, también repetida o a la vez | `CU29DevolucionSinSaldoTest` | HECHO |
 | H1.S1.M4 | Guardias, reporte y PR | Todo en verde | guardias | HECHO |
+| H1.S1.M5 | No repartir ni cerrar el fondo con un pendiente abierto (R1) | AP-CU29-02 y AP-CU31-06 | las dos pruebas | HECHO |
+| H1.S1.M6 | Que el pendiente se distinga en el registro (R1) | Sale como advertencia | lectura | HECHO |
 
 SIMULACION-65: no aplica doble. Casos `aceptado` (alcanza justo), `limite` (falta un centavo; repetido; vuelve a haber saldo) e `invalido` (el rol no edita ni borra el pendiente).

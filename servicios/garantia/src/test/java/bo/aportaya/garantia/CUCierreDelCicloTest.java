@@ -21,6 +21,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -85,7 +86,7 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         var caso = new Caso(
                 e.grupoId(),
                 fondo,
@@ -119,7 +120,8 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
     }
 
     private BigDecimal saldoDelFondo(Caso c) {
-        return (BigDecimal) dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo())
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo())
                 .get(0);
     }
 
@@ -193,13 +195,15 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                         "SELECT count(*) FROM garantia.deuda_participante WHERE registro_id = ? AND estado = 'CASTIGADA' AND saldo_actual = 100.00",
                         c.registro()))
                 .isEqualTo(1);
-        String cierre = (String) dsl.fetchOne(
+        String cierre = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_cerrado' AND agregado_id = ?",
                         c.fondo())
                 .get(0);
         assertThat(cierre).contains("FONDO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO", "CAJA_CUSTODIA_POR_LIQUIDAR");
         // F1.L5 (D24): `asiento` lleva SOLO el castigo (origen AJUSTE, id = el fondo); la devolucion la asienta CU-29.
-        assertThat((String) dsl.fetchOne(
+        assertThat((String) dslFixtura
+                        .fetchOne(
                                 "SELECT payload->'asiento'->>'origenTipo' || '|' || (payload->'asiento'->>'origenId') || '|' || jsonb_array_length(payload->'asiento'->'partidas') FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_cerrado' AND agregado_id = ?",
                                 c.fondo())
                         .get(0))
@@ -229,7 +233,7 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                 new Outbox("garantia"),
                 Reloj.delSistema());
         UUID pago = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda, canal, estado, fecha_hora_pago, referencia_proveedor)
                 VALUES (?, ?, ?, 100.00, 'BOB', 'QR_INTEROPERABLE', 'ACREDITADO', now(), ?)
@@ -279,5 +283,22 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                 .isZero();
         assertThat(contar("SELECT count(*) FROM garantia.fondo_garantia WHERE id = ? AND estado = 'ACTIVO'", c.fondo()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza: AP-CU31-06, con una devolucion que el fondo no pudo descontar el ciclo no se cierra")
+    void noCierraConPendientes() {
+        var c = caso(null);
+        dslFixtura.execute(
+                """
+                INSERT INTO garantia.devolucion_sin_saldo
+                  (fondo_id, camino, transaccion_devolucion_id, monto, moneda, saldo_del_fondo, correlation_id)
+                VALUES (?, 'REEMBOLSO', gen_random_uuid(), 325, 'BOB', 300, gen_random_uuid())
+                """,
+                c.fondo());
+        assertThatThrownBy(() ->
+                        servicio(c, mayor("300.00"), criterio()).cerrar(c.grupo(), Moneda.BOB, true, UUID.randomUUID()))
+                .hasMessageContaining("Tesoreria");
+        assertThat(saldoDelFondo(c)).isEqualByComparingTo("300.00");
     }
 }

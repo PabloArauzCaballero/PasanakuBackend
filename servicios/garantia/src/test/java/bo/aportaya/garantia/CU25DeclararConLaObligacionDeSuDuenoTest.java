@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
@@ -82,10 +83,11 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
         var servicio = con(id -> Resultado.de(lectura(e, "790.00", 7)));
 
         var salida = transaccion.execute(t -> servicio.declarar(
-                declaracion(e, usuario, "EXP-" + corto(), e.participanteId()), contextoDe(fixtura.usuario())));
+                declaracion(e, usuario, "EXP-" + corto(), e.participanteId()),
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
 
         assertThat(salida.esNuevo()).isTrue();
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT monto_involucrado, dias_mora_al_detectar FROM garantia.registro_incumplimiento WHERE id = ?",
                 salida.expedienteId());
         assertThat(fila.get("monto_involucrado", java.math.BigDecimal.class)).isEqualByComparingTo("790.00");
@@ -105,8 +107,10 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
         });
         var pedido = declaracion(e, usuario, "EXP-" + corto(), e.participanteId());
 
-        var primera = transaccion.execute(t -> servicio.declarar(pedido, contextoDe(fixtura.usuario())));
-        var segunda = transaccion.execute(t -> servicio.declarar(pedido, contextoDe(fixtura.usuario())));
+        var primera = transaccion.execute(
+                t -> servicio.declarar(pedido, ComoElServicio.operador(contextoDe(fixtura.usuario()))));
+        var segunda = transaccion.execute(
+                t -> servicio.declarar(pedido, ComoElServicio.operador(contextoDe(fixtura.usuario()))));
 
         assertThat(primera.esNuevo()).isTrue();
         assertThat(segunda.esNuevo()).isFalse();
@@ -144,7 +148,7 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
         for (var servicio : new DeclararConLaObligacionDeSuDueno[] {inexistente, deOtroParticipante, deOtroGrupo}) {
             assertThatThrownBy(() -> transaccion.execute(t -> servicio.declarar(
                             declaracion(e, usuario, "EXP-" + corto(), e.participanteId()),
-                            contextoDe(fixtura.usuario()))))
+                            ComoElServicio.operador(contextoDe(fixtura.usuario())))))
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("no existe para ese participante");
         }
@@ -169,7 +173,7 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
             var servicio = con(dueno);
             assertThatThrownBy(() -> transaccion.execute(t -> servicio.declarar(
                             declaracion(e, usuario, "EXP-" + corto(), e.participanteId()),
-                            contextoDe(fixtura.usuario()))))
+                            ComoElServicio.operador(contextoDe(fixtura.usuario())))))
                     .isInstanceOf(ServicioNoDisponible.class);
         }
         assertThat(contar(

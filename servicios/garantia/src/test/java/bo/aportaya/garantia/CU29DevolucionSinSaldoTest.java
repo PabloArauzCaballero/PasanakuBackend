@@ -169,4 +169,34 @@ class CU29DevolucionSinSaldoTest extends BaseDeRecargoYReverso {
         }
         assertThat(pendientes(c)).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("rechaza: AP-CU29-02, con un pendiente abierto el fondo no se reparte; resuelto con su movimiento, si")
+    void noSeRepartePendiente() {
+        var c = conSaldo("10.00");
+        fixtura.aportarAlFondo(c.fondo(), fixtura.otroParticipante(c.grupo()), "10.00", "10.00");
+        revertir(c.reverso());
+        var pedido = new bo.aportaya.garantia.aplicacion.CU29DevolverFondo.EntradaDevolucion(c.grupo(), true, 0);
+        var gestor = contextoDe(fixtura.usuario());
+
+        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(pedido, gestor)))
+                .hasMessageContaining("Tesoreria");
+        assertThat(saldo(c)).isEqualByComparingTo("10.00");
+
+        // Una persona lo resuelve: el movimiento que faltaba, con la referencia de la devolucion.
+        dslFixtura.execute(
+                """
+                INSERT INTO garantia.movimiento_fondo
+                  (fondo_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha,
+                   clave_idempotencia)
+                VALUES (?, 'AJUSTE_CONTABLE', 25, 10, 'REVERSO_TRANSACCION', ?, 'Resuelto (sintetico)', now(), 'sintetico')
+                """,
+                c.fondo(),
+                c.reverso().transaccionReversoId());
+        assertThat(transaccion
+                        .execute(t -> devolucionCU.devolver(pedido, gestor))
+                        .totalDevuelto()
+                        .monto())
+                .isEqualByComparingTo("10.00");
+    }
 }

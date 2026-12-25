@@ -31,7 +31,7 @@ abstract class BaseDeComisionDeOrdenCobrada extends BaseDeTarifas {
         // que
         // FixturaDeAportes. Se borra solo lo de los grupos de esta prueba.
         for (UUID grupo : misGrupos) {
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     DO $$ BEGIN SET LOCAL session_replication_role = replica;
                       DELETE FROM tarifas.cargo_comision WHERE devengo_id IN (SELECT id FROM tarifas.devengo_comision WHERE grupo_id = '%s');
