@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEvidenciaMfa;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisorDeEvidenciaDePrueba;
 import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp;
@@ -60,6 +61,28 @@ class SegundoFactorStepUpLigaduraTest extends BaseDeBilletera {
 
     private boolean verificar(SegundoFactorStepUp factor, UUID usuario, String evidencia, LigaduraDeRetiro retiro) {
         return transaccion.execute(t -> factor.verificadoPara(usuario, evidencia, retiro));
+    }
+
+    @Test
+    @DisplayName("los cuatro propositos: la huella y el nombre de cada uno son los del pacto con identidad")
+    void vectoresPorProposito() throws Exception {
+        Path raiz = Path.of("").toAbsolutePath();
+        while (!Files.isRegularFile(raiz.resolve(PACTO))) {
+            raiz = raiz.getParent();
+        }
+        var vectores = new ObjectMapper()
+                .readTree(Files.readString(raiz.resolve(PACTO)))
+                .path("vectoresPorProposito");
+        assertThat(vectores).hasSize(Proposito.values().length);
+        for (JsonNode v : vectores) {
+            var ligadura = new LigaduraDeRetiro(
+                    Proposito.valueOf(v.path("proposito").asText()),
+                    CUENTA,
+                    DESTINO,
+                    Dinero.de("10.00", Moneda.BOB),
+                    "clave-1");
+            assertThat(ligadura.huella()).isEqualTo(v.path("huella").asText());
+        }
     }
 
     @Test

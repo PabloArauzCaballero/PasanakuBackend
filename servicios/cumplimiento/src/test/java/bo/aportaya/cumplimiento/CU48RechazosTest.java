@@ -28,7 +28,7 @@ class CU48RechazosTest extends BaseDeCumplimiento {
     void escenario() {
         codigo = "RM-" + UUID.randomUUID().toString().substring(0, 10);
         oficial = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaRegla regla(String expresion, String severidad, String accion) {

@@ -11,7 +11,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -22,7 +22,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,6 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUDiligenciaReforzadaTest {
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
 
     private final LecturasDelExpediente lecturas = new LecturasDelExpediente(
@@ -48,16 +48,15 @@ class CUDiligenciaReforzadaTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
     }
 
     private UUID verificacion(UUID usuario, String nivel, String estado) {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO kyc.verificacion_kyc (id, usuario_id, nivel_solicitado, estado, proveedor, iniciada_en)
                 VALUES (?, ?, ?, ?, 'simulador', now())

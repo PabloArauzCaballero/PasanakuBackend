@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -43,7 +44,8 @@ class CU70Test extends BaseDeTransparencia {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
 
-        var salida = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+        var salida = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
 
         assertThat(salida.esNuevo()).isTrue();
         // El impacto sale de regla_impacto_evento, no de una constante: 7,00 para
@@ -68,8 +70,10 @@ class CU70Test extends BaseDeTransparencia {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
 
-        var primera = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
-        var segunda = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+        var primera = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
+        var segunda = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
 
         // R-REP-01: el mismo hecho puntua una sola vez. La segunda devuelve el evento
         // que ya existia, y con impacto cero: no vuelve a mover el puntaje.
@@ -88,10 +92,11 @@ class CU70Test extends BaseDeTransparencia {
     void criterio3() {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
-        var original = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+        var original = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
 
-        var compensacion =
-                transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "La entrega se anulo", c.ctx()));
+        var compensacion = transaccion.execute(
+                t -> eventoCU.compensar(original.eventoId(), "La entrega se anulo", ComoElServicio.operador(c.ctx())));
 
         assertThat(compensacion.impacto()).isEqualByComparingTo("-7.00");
         assertThat(contar(
@@ -113,9 +118,12 @@ class CU70Test extends BaseDeTransparencia {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
 
-        var a = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
-        var b = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
-        var d = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+        var a = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
+        var b = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
+        var d = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
 
         assertThat(a.eventoId()).isEqualTo(b.eventoId()).isEqualTo(d.eventoId());
         assertThat(contar(
@@ -137,7 +145,8 @@ class CU70Test extends BaseDeTransparencia {
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+                transaccion.execute(
+                        t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -161,12 +170,14 @@ class CU70Test extends BaseDeTransparencia {
     void cuadre() {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
-        var original = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
-        transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "Anulada", c.ctx()));
+        var original = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
+        transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "Anulada", ComoElServicio.operador(c.ctx())));
 
         // Este servicio no mueve plata; lo que tiene que cuadrar es el impacto: un
         // evento y su compensacion suman exactamente cero.
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         "SELECT COALESCE(SUM(impacto), 0) FROM transparencia.evento_reputacion WHERE usuario_id = ?",
                         c.usuario())
                 .get(0, java.math.BigDecimal.class);
@@ -178,14 +189,18 @@ class CU70Test extends BaseDeTransparencia {
     void eventoDuplicadoYFueraDeOrden() {
         Caso c = caso();
         UUID obligacion = UUID.randomUUID();
-        var original = transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
+        var original = transaccion.execute(
+                t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
 
         // La compensacion llega dos veces, y una tercera vez despues de que el evento
         // original se reprocesa. Ninguna crea una segunda fila.
-        var primera = transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "Anulada", c.ctx()));
-        var repetida = transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "Anulada", c.ctx()));
-        transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), c.ctx()));
-        var tardia = transaccion.execute(t -> eventoCU.compensar(original.eventoId(), "Anulada", c.ctx()));
+        var primera = transaccion.execute(
+                t -> eventoCU.compensar(original.eventoId(), "Anulada", ComoElServicio.operador(c.ctx())));
+        var repetida = transaccion.execute(
+                t -> eventoCU.compensar(original.eventoId(), "Anulada", ComoElServicio.operador(c.ctx())));
+        transaccion.execute(t -> eventoCU.registrar(aporteAnticipado(c, obligacion), ComoElServicio.operador(c.ctx())));
+        var tardia = transaccion.execute(
+                t -> eventoCU.compensar(original.eventoId(), "Anulada", ComoElServicio.operador(c.ctx())));
 
         assertThat(repetida.eventoId()).isEqualTo(primera.eventoId());
         assertThat(tardia.eventoId()).isEqualTo(primera.eventoId());
@@ -212,14 +227,15 @@ class CU70Test extends BaseDeTransparencia {
                                 "Sin regla en el modelo",
                                 true,
                                 OffsetDateTime.now(ZoneOffset.UTC)),
-                        c.ctx())))
+                        ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("no tiene regla");
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.evento_reputacion WHERE usuario_id = ?", c.usuario()))
                 .isZero();
 
         // Paso 2 fallido: compensar un evento que no existe. Tampoco escribe nada.
-        assertThatThrownBy(() -> transaccion.execute(t -> eventoCU.compensar(UUID.randomUUID(), "No existe", c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> eventoCU.compensar(UUID.randomUUID(), "No existe", ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("No existe el evento");
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.evento_reputacion WHERE usuario_id = ?", c.usuario()))

@@ -1,0 +1,33 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "entregas",
+  "version": 1,
+  "descripcion": "CU-11 (2026-12-25). Antes de retener el saldo de un retiro, nucleo-financiero pregunta por la cuenta de cobro de la PERSONA de la sesion: GET /cuentas-bancarias/mia (entregas 5.2.0, que suma moneda), con el token de la persona. entregas decide de quien es la cuenta y deja el rastro de la lectura. Solo viaja el numero enmascarado. Una respuesta sin cuentaId, numeroEnmascarado, estado o moneda, o cualquier estado distinto de 200, se lee como no verificable y no se retiene nada (AP-CU11-18). El consumidor es el cliente REAL CuentaDeCobroPorHttp. Los VALORES de los ejemplos son SINTETICOS.",
+  "identidades": {
+    "PERSONA": "Authorization: Bearer <token de la persona, propagado>; nunca un parametro con su identificador"
+  },
+  "interacciones": [
+    {
+      "id": "verificada",
+      "peticion": { "metodo": "GET", "ruta": "/cuentas-bancarias/mia", "identidad": "PERSONA" },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "cuenta": {
+            "cuentaId": "c0000000-0000-4000-8000-0000000000aa",
+            "numeroEnmascarado": "****4321",
+            "entidadFinanciera": "Banco Sintetico",
+            "moneda": "BOB",
+            "estado": "VERIFICADA",
+            "disponibleDesde": "2026-12-05T12:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "sin-cuenta",
+      "peticion": { "metodo": "GET", "ruta": "/cuentas-bancarias/mia", "identidad": "PERSONA" },
+      "respuesta": { "estado": 200, "ejemplo": {} }
+    }
+  ]
+}
