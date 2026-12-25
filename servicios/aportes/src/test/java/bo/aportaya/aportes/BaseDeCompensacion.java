@@ -100,18 +100,21 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
     }
 
     protected BigDecimal pagadoDe(UUID obligacion) {
-        return (BigDecimal) dsl.fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
                 .get(0);
     }
 
     protected String estadoDe(UUID obligacion) {
-        return (String) dsl.fetchOne("SELECT estado FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
+        return (String) dslFixtura
+                .fetchOne("SELECT estado FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
                 .get(0);
     }
 
     /** Cuadre: lo pagado de la obligacion es la suma de sus pagos que siguen en pie (no reversados). */
     protected BigDecimal pagosVigentes(UUID obligacion) {
-        return (BigDecimal) dsl.fetchOne(
+        return (BigDecimal) dslFixtura
+                .fetchOne(
                         // F1.L1.M08 · vigente = la ultima fila del historial (R-BIL-30), no la columna de alta.
                         """
                         SELECT COALESCE(SUM(p.monto), 0) FROM aportes.pago p

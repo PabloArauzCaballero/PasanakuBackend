@@ -38,6 +38,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaTransferencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -94,8 +95,10 @@ public class BilleteraController extends RutasDeRetirosPropios {
         this.sesion = sesion;
     }
 
+    /** CU-134 (D-6): una cuenta suspendida sigue pagando lo que debe, y para eso {@code aportes} pregunta si le alcanza. */
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion
     public ResponseEntity<CuentaDeLaSesion> consultarCuentaPropia(String moneda) {
         return fondeo.cuentaPropia(moneda, sesion.actual());
     }
@@ -103,6 +106,7 @@ public class BilleteraController extends RutasDeRetirosPropios {
     @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
+    @PermitidoEnRestriccion // CU-134: como consultarCuentaPropia. Una persona solo ve su saldo.
     public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2: la cuenta ajena lo exige

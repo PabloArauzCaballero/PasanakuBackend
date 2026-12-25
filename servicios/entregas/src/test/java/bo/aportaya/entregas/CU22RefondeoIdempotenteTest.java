@@ -79,8 +79,8 @@ class CU22RefondeoIdempotenteTest extends BaseDeEntregas {
     }
 
     private BigDecimal confirmado(UUID entregaId) {
-        return (BigDecimal)
-                dsl.fetchValue("SELECT monto_confirmado FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId);
+        return (BigDecimal) dslFixtura.fetchValue(
+                "SELECT monto_confirmado FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId);
     }
 
     @Test

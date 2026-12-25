@@ -181,7 +181,8 @@ class CU18Test extends BaseDeEntregas {
 
         SalidaRegistro salida = transaccion.execute(t -> cuentaCU.registrar(registro(enClaro, NOMBRE, DOCUMENTO), ctx));
 
-        String enmascarado = dsl.fetchOne(
+        String enmascarado = dslFixtura
+                .fetchOne(
                         "SELECT numero_enmascarado FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?",
                         salida.cuentaId())
                 .get("numero_enmascarado", String.class);

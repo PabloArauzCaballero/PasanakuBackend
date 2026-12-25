@@ -60,7 +60,7 @@ public class CU145UsuariosDelSocio {
             ContextoSesion ctx,
             boolean operador) {
         UUID id = UUID.nameUUIDFromBytes(("representante-socio:" + clave).getBytes(StandardCharsets.UTF_8));
-        var previo = tx.en(ctx, dsl -> {
+        var previo = tx.comoSistema(ctx, dsl -> {
             RolDelSocio quien = administra(roles.resolver(dsl, socioId, ctx, operador));
             if (quien == RolDelSocio.OPERADOR && !usuarios.versionInicialLista(dsl, socioId)) {
                 throw versionNoLista();
@@ -90,7 +90,7 @@ public class CU145UsuariosDelSocio {
             default -> {}
         }
         UUID usuarioId = invitacion.usuarioId();
-        VinculoDelSocio v = tx.en(ctx, dsl -> {
+        VinculoDelSocio v = tx.comoSistema(ctx, dsl -> {
             RolDelSocio quien = administra(roles.resolver(dsl, socioId, ctx, operador));
             if (quien == RolDelSocio.OPERADOR && !usuarios.versionInicialLista(dsl, socioId)) {
                 throw versionNoLista();
@@ -125,7 +125,7 @@ public class CU145UsuariosDelSocio {
      * datos de un tercero ajeno al negocio: no se escribe (y la RLS del rastro lo reserva a operadores).
      */
     public List<VinculoDelSocio> listar(UUID socioId, ContextoSesion ctx, boolean operador, String ipOrigen) {
-        return tx.en(ctx, dsl -> {
+        return tx.comoSistema(ctx, dsl -> {
             administra(roles.resolver(dsl, socioId, ctx, operador));
             List<VinculoDelSocio> vinculos = usuarios.delSocio(dsl, socioId);
             if (operador) {
@@ -147,7 +147,7 @@ public class CU145UsuariosDelSocio {
 
     public VinculoDelSocio cambiarRol(
             UUID socioId, UUID representanteId, String rol, ContextoSesion ctx, boolean operador) {
-        return tx.en(ctx, dsl -> {
+        return tx.comoSistema(ctx, dsl -> {
             administra(roles.resolver(dsl, socioId, ctx, operador));
             VinculoDelSocio v = usuarios.deSocio(dsl, socioId, representanteId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (!"ACTIVO".equals(v.estado())) {
@@ -166,7 +166,7 @@ public class CU145UsuariosDelSocio {
 
     public VinculoDelSocio revocar(
             UUID socioId, UUID representanteId, String clave, ContextoSesion ctx, boolean operador) {
-        VinculoDelSocio v = tx.en(ctx, dsl -> {
+        VinculoDelSocio v = tx.comoSistema(ctx, dsl -> {
             administra(roles.resolver(dsl, socioId, ctx, operador));
             VinculoDelSocio actual =
                     usuarios.deSocio(dsl, socioId, representanteId).orElseThrow(ErrorDeSocio::noEncontrado);
@@ -179,7 +179,7 @@ public class CU145UsuariosDelSocio {
             }
             return usuarios.deSocio(dsl, socioId, representanteId).orElseThrow();
         });
-        boolean leQuedan = tx.en(ctx, dsl -> usuarios.otrosVinculosActivos(dsl, v.usuarioId()));
+        boolean leQuedan = tx.comoSistema(ctx, dsl -> usuarios.otrosVinculosActivos(dsl, v.usuarioId()));
         if (!leQuedan && !identidad.revocar(v.usuarioId(), clave)) {
             // Despues del commit: el vinculo YA quedo REVOCADO (el portal le da 404), pero identidad no confirmo que le
             // quito el acceso. No se responde 200 (R0-641 #6): 503, y repetir con la misma clave vuelve a llamar.
@@ -191,14 +191,14 @@ public class CU145UsuariosDelSocio {
     }
 
     public List<MiSocio> misSocios(ContextoSesion ctx) {
-        return tx.en(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
+        return tx.comoSistema(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
     }
 
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
     public record Representacion(UUID socioId, UUID usuarioId, String rol, String estadoSocio) {}
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
-        return tx.en(ctx, dsl -> {
+        return tx.comoSistema(ctx, dsl -> {
             VinculoDelSocio v = usuarios.deUsuario(dsl, socioId, usuarioId)
                     .filter(x -> "ACTIVO".equals(x.estado()) && x.rol() != null)
                     .orElseThrow(ErrorDeSocio::noEncontrado);

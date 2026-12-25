@@ -64,7 +64,8 @@ class CU100AvisoSimuladoTest extends BaseDeAportes {
     }
 
     private String referenciaDe(UUID pagoId) {
-        return (String) dsl.fetchOne("SELECT referencia_proveedor FROM aportes.pago WHERE id = ?", pagoId)
+        return (String) dslFixtura
+                .fetchOne("SELECT referencia_proveedor FROM aportes.pago WHERE id = ?", pagoId)
                 .get(0);
     }
 
@@ -125,7 +126,7 @@ class CU100AvisoSimuladoTest extends BaseDeAportes {
     void verificacionFallida() {
         UUID pagoId = pagoConOrden("ciclo-3");
         String referencia = referenciaDe(pagoId);
-        dsl.execute("UPDATE aportes.proveedor_pago SET activo = false WHERE codigo = ?", PROVEEDOR);
+        dslFixtura.execute("UPDATE aportes.proveedor_pago SET activo = false WHERE codigo = ?", PROVEEDOR);
 
         assertThatThrownBy(() -> emitir(referencia))
                 .isInstanceOf(ErrorDeNegocio.class)

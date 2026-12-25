@@ -27,7 +27,9 @@ class CU125ComisionTest extends BaseDeLiquidacion {
 
         VistaRescate r = cu124.solicitar(pedir(posicion, null), ctx);
 
-        assertThat(r.estado()).isEqualTo("LIQUIDADO");
+        assertThat(r.estado())
+                .as("el capital volvio; la ganancia espera a que el aliado la entregue")
+                .isEqualTo("POR_ACREDITAR");
         var c = liquidacion(posicion).d();
         assertThat(c.principal()).isEqualByComparingTo("11000.00");
         assertThat(c.interes()).isEqualByComparingTo("200.00");
@@ -43,7 +45,8 @@ class CU125ComisionTest extends BaseDeLiquidacion {
         assertThat(fila.get(3, BigDecimal.class)).isEqualByComparingTo("111.800000");
         assertThat(fila.get(4, BigDecimal.class)).isEqualByComparingTo("111.800000");
         assertThat(fila.get(5, String.class)).isEqualTo("SINTETICO");
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20180.00"); // 20000 - 11000 + 11180
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00"); // 20000 - 11000 + 11000
+        assertThat(rendimientoPendiente(r.rescateId())).isEqualByComparingTo("180.00");
     }
 
     @Test

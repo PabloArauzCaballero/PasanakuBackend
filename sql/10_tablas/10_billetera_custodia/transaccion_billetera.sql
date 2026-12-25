@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.transaccion_billetera (
   iniciada_por                       UUID,
   origen_tipo                        VARCHAR(30) NOT NULL,
   origen_id                          UUID NOT NULL,
+  orden_inversion_id                 UUID,
   canal                              VARCHAR(15) NOT NULL,
   ip_origen                          INET,
   clave_idempotencia                 VARCHAR(100) NOT NULL,
@@ -54,6 +55,7 @@ COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.dispositivo_id IS 'FK,
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.iniciada_por IS 'FK, NULL';
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.origen_tipo IS 'CK';
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.origen_id IS 'IDX, polimorfica';
+COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.orden_inversion_id IS 'NULL, IDX, polimorfica';
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.canal IS 'CK';
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.ip_origen IS 'NULL';
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';

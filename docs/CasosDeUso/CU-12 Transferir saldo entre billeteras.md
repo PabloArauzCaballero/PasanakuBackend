@@ -105,6 +105,8 @@ export const ErroresCU12 = {
   REPARTO_NO_VERIFICABLE: 'AP-CU12-14',
   SEGUNDO_FACTOR_REQUERIDO: 'AP-CU12-15',
   SEGUNDO_FACTOR_INVALIDO: 'AP-CU12-16',
+  INVERSION_NO_IDENTIFICADA: 'AP-CU12-17',
+  EXCEDE_EL_CAPITAL: 'AP-CU12-18',
 } as const
 ```
 
@@ -126,6 +128,8 @@ export const ErroresCU12 = {
 | `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
 | `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR sin evidencia de segundo factor |
 | `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro QR, importe, billetera, clave o acto |
+| `INVERSION_NO_IDENTIFICADA` | El rescate no dice de qué orden de inversión sale, o esa orden no es del titular que cobra |
+| `EXCEDE_EL_CAPITAL` | El rescate supera el capital de **esa** orden que queda en la custodia (R-BIL-39) |
 
 ## Descomposición atómica
 
@@ -215,6 +219,12 @@ Cuando se intenta transferir Bs 500
 Entonces se rechaza con AP-CU12-01 porque manda el libro
 
 # Rescate de una inversión (lo pide el servicio de inversiones)
+
+Dadas dos personas con 1000 invertidos cada una
+Cuando se rescatan 1005,63 de la primera
+Entonces se rechaza con AP-CU12-18
+Y cada una cobra sus 1000
+
 Dada una custodia de inversión con fondos suficientes
 Cuando el servicio de inversiones acredita un rescate de Bs 300 al titular
 Entonces el titular recibe Bs 300 y la custodia baja Bs 300

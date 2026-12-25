@@ -65,6 +65,13 @@ info:
     entre personas sin QR ni la compra en la tienda: decision pendiente.
 
 
+    2.3.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
+    `ordenInversionId`: la custodia es una cuenta comun y sin ese dato el rendimiento de una persona se pagaba con el capital de
+    otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
+    mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
+    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07. (2.2.0 es del dinero de punta a punta, #976.)
+
+
     2.2.0 (2026-12-25, sin publicar aparte) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
     `solicitarRetiro` es la `cuentaId` de `GET /cuentas-bancarias/mia` (entregas): la cuenta de cobro propia, VERIFICADA y
     pasado su enfriamiento; cualquier otra se rechaza con AP-CU11-04 (supuesto a confirmar: la cuenta de retiro es la de
@@ -735,7 +742,8 @@ paths:
         [CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio,
         y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe
         de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia
-        no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24).
+        no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24). Acredita solo CAPITAL de la
+        orden que dice `ordenInversionId`, que tiene que ser de esa persona (R-BIL-39): el rendimiento no sale por aca.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -754,6 +762,7 @@ paths:
           # AP-CU12-01 la custodia no cubre · AP-CU12-02 destino inexistente o de otra moneda
           # AP-CU12-03 destino no operativo · AP-CU12-06 CLAVE_DE_OTRA_OPERACION
           # AP-CU12-07 CUSTODIA_NO_CONFIGURADA · AP-CU12-08 SOLO_SERVICIO
+          # AP-CU12-17 INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -1032,6 +1041,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
+          # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2561,6 +2571,10 @@ components:
         cuentaBilleteraId: { type: string, format: uuid }
         monto:             { $ref: '#/components/schemas/Importe' }
         referenciaId:      { type: string, format: uuid }
+        ordenInversionId:
+          type: string
+          format: uuid
+          description: La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17.
     SalidaAcreditacionRescate:
       type: object
       additionalProperties: false
