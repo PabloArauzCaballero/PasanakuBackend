@@ -416,7 +416,7 @@ Entonces espera hasta que la primera termina
 
 Dado el catalogo sembrado de pares incompatibles
 Cuando se lo consulta
-Entonces trae los seis pares de P-3 y cada uno produce rechazo
+Entonces trae los seis pares de P-3 y los cinco de ADR-095, y cada uno produce rechazo
 
 Dado un codigo de permiso inexistente
 Cuando se lo declara en un par incompatible
@@ -467,6 +467,107 @@ Entonces 403 (fuera de la lista blanca) y no se escribe ninguna asignacion
 Dado un rol de personal interno
 Cuando un administrador lo asigna por el caso de uso vigente
 Entonces se asigna y no se rompe lo bueno
+
+# Accesos y segregación de funciones (ADR-095)
+Dado quien ejecuta entregas
+Cuando se le suma el rol que las autoriza
+Entonces la base lo rechaza (R-SEG-21)
+
+Dado un rol que la persona ya tiene
+Cuando se le suma al rol el permiso contrario, sin contexto de sesion
+Entonces la base lo rechaza
+
+Dado un rol con un permiso
+Cuando se le suma el permiso contrario
+Entonces la base lo rechaza aunque nadie lo tenga
+
+Dada una asignacion vencida
+Cuando se le alarga la vigencia y completa un par
+Entonces la base lo rechaza
+
+Dado quien ya estaba en conflicto
+Cuando se le revoca un rol
+Entonces se puede: quitar acceso nunca se rechaza
+
+Dado un control cuyo dueno no ve todas las filas
+Cuando se escribe por cualquiera de los dos caminos
+Entonces se niega a decidir en vez de aprobar
+
+Dada una transaccion en otro aislamiento
+Cuando se asigna un rol
+Entonces la base se niega
+
+Dado el servicio
+Cuando intenta escribir los pares incompatibles
+Entonces no tiene permiso
+
+Dado un rol recien asignado
+Cuando se le suma el permiso contrario por el repositorio de roles
+Entonces sale AP-CU135-13 y no una falla interna
+
+Dadas dos asignaciones incompatibles a la vez
+Cuando las dos escriben
+Entonces queda una sola, en cada ronda
+
+Dado un rol inofensivo
+Cuando a la vez se lo asigna y se le suma el permiso contrario
+Entonces entra uno solo de los dos cambios
+
+Dados dos administradores a la vez
+Cuando asignan por el servicio dos roles incompatibles
+Entonces uno recibe AP-CU08-03 y no una falla interna
+
+Dado un rol de riesgo alto
+Cuando una persona lo asigna
+Entonces queda pedido y nadie lo recibe
+
+Dado un rol sin permisos altos
+Cuando una persona lo asigna
+Entonces se da en el acto
+
+Dado un rol pedido
+Cuando otra persona lo aprueba
+Entonces se asigna a nombre de quien aprobo, una sola vez
+
+Dado un rol pedido
+Cuando lo aprueba quien lo pidio o quien lo recibiria
+Entonces se rechaza y no se asigna
+
+Dado un rol pedido
+Cuando cambian sus permisos antes de aprobarlo
+Entonces la aprobacion se rechaza: no es lo que se vio
+
+Dado un rol pedido
+Cuando otra persona lo rechaza
+Entonces nadie lo recibe y no se puede aprobar
+
+Dado un rol pedido
+Cuando la persona recibe antes otro incompatible
+Entonces la aprobacion se rechaza
+
+Dado quien tiene un rol
+Cuando propone o aprueba sumarle un permiso
+Entonces se rechaza
+
+Dado un pedido sin vencimiento
+Cuando se pide lo mismo con otro plazo
+Entonces se rechaza avisando
+
+Dado un pedido
+Cuando quien lo hizo fue suspendido, o pasaron siete dias
+Entonces no se puede aprobar
+
+Dado un aprobador que debe su acceso solo a quien pide
+Cuando aprueba
+Entonces se rechaza, hasta que un tercero lo confirme
+
+Dada un alta con un rol de riesgo alto
+Cuando la hace una sola persona
+Entonces la cuenta nace sin rol y el rol queda pedido
+
+Dada un alta con un rol que no es de personal interno
+Cuando se pide
+Entonces se rechaza sin crear nada
 ```
 
 ## Ver también

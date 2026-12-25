@@ -7083,7 +7083,7 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 
 **Casos de uso que la nombran.** CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `rol`, `usuario`. Reglas nombradas: `ck_solicitud_cambio_rol_cuatro_ojos`, `ck_solicitud_cambio_rol_resolucion`, `ck_solicitud_cambio_rol_rol_requerido`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `rol`, `usuario`. Reglas nombradas: `ck_solicitud_cambio_rol_cuatro_ojos`, `ck_solicitud_cambio_rol_resolucion`, `ck_solicitud_cambio_rol_rol_requerido`, `uq_solicitud_asignacion_pendiente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

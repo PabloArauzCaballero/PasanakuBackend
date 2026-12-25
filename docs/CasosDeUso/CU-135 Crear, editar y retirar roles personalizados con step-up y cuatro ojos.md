@@ -202,6 +202,31 @@ Entonces se rechaza con ASIGNADO_QUEDARIA_EN_CONFLICTO
 Dado un rol personalizado con un titular vigente
 Cuando se intenta retirarlo
 Entonces se rechaza con CON_ASIGNACIONES_VIGENTES y sin titulares queda retirado y no se asigna mas
+
+# Accesos y segregación de funciones (ADR-095)
+Dado un rol con una persona
+Cuando se pide sumarle un permiso critico
+Entonces el pedido dice quien lo pide, quien lo recibe y cual es
+
+Dado un permiso pedido para un rol
+Cuando otra persona recibe el rol en la espera
+Entonces no se aprueba; con los mismos titulares, si
+
+Dado un pedido con un titular
+Cuando a esa persona le revocan el rol
+Entonces tampoco se aprueba
+
+Dado un pedido vencido
+Cuando la misma persona lo vuelve a pedir
+Entonces lo reemplaza sin esperar a nadie
+
+Dada una aprobacion en curso
+Cuando a la vez se da ese rol en el acto
+Entonces no lo recibe nadie que quien aprueba no vio
+
+Dado el rol que se esta dando
+Cuando a la vez se aprueba sumarle un permiso critico
+Entonces la aprobacion se rechaza entera
 ```
 
 ## Ver también
