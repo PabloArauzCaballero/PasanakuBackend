@@ -24,18 +24,18 @@
 ## H1 — Las 12 filas
 **CA:** Dado cada una de las 12 filas, cuando se abre su `PLAN.md`, entonces su estado es el real, con evidencia pegada o con el bloqueo declarado y su simulación de tres niveles.
 **DoD:** `python3 .claude/hooks/plan_status.py` por plan; gates a mano; prueba visual.
-**Estado:** TODO
+**Estado:** HECHO — S1 2026-12-25: todas sus microtareas HECHO según `python3 .claude/hooks/plan_status.py --path <este PLAN>` (ver `../2026-12-25-s1-ci-filas/evidencia/encabezados.txt`)
 
 ### H1.S1 — Versión desplegada en TEST (H1.S1.M4)
 **CA:** Se sabe en qué punto del historial está el backoffice de TEST. **DoD:** `evidencia/H1-S1-M4-version-desplegada.txt`.
-**Estado:** TODO
+**Estado:** HECHO — S1 2026-12-25: todas sus microtareas HECHO según `python3 .claude/hooks/plan_status.py --path <este PLAN>` (ver `../2026-12-25-s1-ci-filas/evidencia/encabezados.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Descargar el bundle servido por TEST y acotar el commit por literales de cada commit | Hay un intervalo de commits con literales presentes/ausentes | `evidencia/H1-S1-M4-version-desplegada.txt` con el recuento por literal | HECHO — intervalo `f8054b6ad`..`6ef0a1049`; archivo de evidencia con recuentos |
 
 ### H1.S2 — Exportaciones y accesos (H4.S1.M5)
-**CA:** El contrato de `Exportador` queda ejercitado en los tres niveles y la lista de rutas conocidas sin contrato dice la verdad. **Estado:** TODO
+**CA:** El contrato de `Exportador` queda ejercitado en los tres niveles y la lista de rutas conocidas sin contrato dice la verdad. **Estado:** HECHO — S1 2026-12-25: todas sus microtareas HECHO según `python3 .claude/hooks/plan_status.py --path <este PLAN>` (ver `../2026-12-25-s1-ci-filas/evidencia/encabezados.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -43,18 +43,18 @@
 | H1.S2.M2 | Sacar de `CONOCIDAS_SIN_CONTRATO` las tres entradas que ya no aplican (`accesos`, `solicitudes-escaladas`, `socios-comerciales/{x}`) | `verificar_rutas_frontend.py` ya no las marca podridas | `python3 -I scripts/verificar_rutas_frontend.py` → sin «lista podrida» | HECHO — ya no hay «YA tienen contrato»; el script sigue en rojo por 14 rutas NUEVAS ajenas (publicidad/socios, cumplimiento/cuentas-destino, acceso), fuera de alcance, anotado (`evidencia/H1-S2-M2-rutas.txt`) |
 
 ### H1.S3 — Rastro de lectura del servidor (H7.S5.M2, D9)
-**CA:** Dado un operador que consulta el saldo o los movimientos de la billetera de otra persona, cuando la lectura se sirve, entonces queda una fila en `registro_acceso_datos` y un test lo demuestra. **Estado:** TODO
+**CA:** Dado un operador que consulta el saldo o los movimientos de la billetera de otra persona, cuando la lectura se sirve, entonces queda una fila en `registro_acceso_datos` y un test lo demuestra. **Estado:** HECHO — S1 2026-12-25: todas sus microtareas HECHO según `python3 .claude/hooks/plan_status.py --path <este PLAN>` (ver `../2026-12-25-s1-ci-filas/evidencia/encabezados.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | `consultarSaldo` y `listarMovimientosBilletera` registran la lectura ajena (helper `ExtractoRepositorio.registrarLecturaAjena`) | lectura ajena → 1 fila; lectura propia → 0 | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13BilleteraAjenaTest'` → 7/7 | HECHO — 7/7, mutación 2 rojos, regresión `test` 145 · `webTest` 165 · `testBarrido` 4 · `integrationTest` 706 sin fallas (`evidencia/H1-S3-M1-*.txt`) |
 
 ### H1.S4 — Tableros (tableros-por-rol H6.S1.M3, H6.S2.M3, H6.S3.M4)
-**CA:** Con Collector caído el servicio sigue respondiendo 200. **Estado:** TODO
+**CA:** Con Collector caído el servicio sigue respondiendo 200. **Estado:** HECHO — S1 2026-12-25: todas sus microtareas HECHO según `python3 .claude/hooks/plan_status.py --path <este PLAN>` (ver `../2026-12-25-s1-ci-filas/evidencia/encabezados.txt`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Prueba real de Collector caído (servidor HTTP real con exportadores OTLP a un puerto muerto) | `GET` → 200 en > 20 respuestas, peor demora < 450 ms | `./gradlew :plataforma:comun-web:webTest --tests '*ColectorCaidoWebTest'` | HECHO — 2/2; en el log, intentos de exportación con `Connection refused` mientras todo fue 200 (`evidencia/H1-S4-comun-web.txt`) |
+| H1.S4.M1 | Prueba real de Collector caído (servidor HTTP real con exportadores OTLP a un puerto muerto) | `GET` → 200 en > 20 respuestas, peor demora < 450 ms | `./gradlew :plataforma:comun-web:webTest --tests '*ColectorCaidoWebTest'` | HECHO — 2/2; en el log, intentos de exportación con `Connection refused` mientras todas las respuestas fueron 200 (`evidencia/H1-S4-comun-web.txt`) |
 | H1.S4.M2 | (no prevista, 20.6.6) Series sin UUID contra un Prometheus real recibiendo OTLP | `uri="/grupos/{id}"` presente y ninguna etiqueta con UUID | `./gradlew :plataforma:comun-web:integrationTest --tests '*ArranqueConPrometheusRealTest'` | HECHO — 1/1, `comun-web` integrationTest 11 sin fallas |
 | H1.S4.M3 | E2E real de «Sistemas → Tráfico» contra el stack local con Prometheus real (tableros-por-rol H6.S3.M4) | la pantalla muestra lo que Prometheus responde | `ArranqueConPrometheusRealTest` de `auditoria` 3/3 | HECHO — espejo de tableros-por-rol H6.S3.M4 (HECHO en dec11 lote12): pantalla «Sistemas» = API = Prometheus real, 1 passed, capturas 3×2 miradas; ver `docs/trabajo/2026-12-10-dec11-lote12/evidencia/H6.S3.M4-tablero-sistemas.txt`. |
 

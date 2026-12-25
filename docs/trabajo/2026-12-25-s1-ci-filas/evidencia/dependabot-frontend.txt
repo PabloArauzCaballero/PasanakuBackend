@@ -1,0 +1,39 @@
+# Diagnóstico de los checks rojos de dependabot en el espejo PasanakuFrontend (#64, #70, #72, #73) — 2026-12-25
+# Fuente: gh api repos/PabloArauzCaballero/PasanakuFrontend/{pulls/<n>,commits/<sha>/check-runs,actions/jobs/<id>,check-runs/<id>/annotations}
+# Los logs de estos jobs no existen (gh api .../actions/jobs/<id>/logs → HTTP 404 BlobNotFound): los jobs nunca arrancaron (steps=0, runner vacío).
+
+## #64 base=dev head=986d9df2d22edf8d39d5319db2eb81299d9a15b0 | chore(ci): bump the acciones-github group across 1 directory with 12 updates
+failure	Detectar impacto del cambio	started=2026-12-14T01:36:27Z completed=2026-12-14T01:36:29Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Bóveda, seguridad, carriles y despliegue coherentes	started=2026-12-14T01:36:27Z completed=2026-12-14T01:36:29Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Esquema, semillas y prueba de humo sobre PostgreSQL real	started=2026-12-14T01:36:27Z completed=2026-12-14T01:36:29Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+  resto de checks: skipped=15
+
+## #70 base=dev head=2034eb37a090db62ca4d91ed4773a88d28f0c9ee | chore(deps): bump the dependencias-gradle group across 1 directory with 18 updates
+failure	Detectar impacto del cambio	started=2026-12-11T01:35:34Z completed=2026-12-11T01:35:37Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Esquema, semillas y prueba de humo sobre PostgreSQL real	started=2026-12-11T01:35:34Z completed=2026-12-11T01:35:36Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Bóveda, seguridad, carriles y despliegue coherentes	started=2026-12-11T01:35:34Z completed=2026-12-11T01:35:36Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+  resto de checks: skipped=15
+
+## #72 base=dev head=a13f226b64421d9f6092dd2e9fa7c9440afc0489 | chore(deps): bump the app-movil group across 1 directory with 15 updates
+failure	Detectar impacto del cambio	started=2026-12-21T01:44:28Z completed=2026-12-21T01:44:36Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Esquema, semillas y prueba de humo sobre PostgreSQL real	started=2026-12-21T01:44:28Z completed=2026-12-21T01:44:35Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Bóveda, seguridad, carriles y despliegue coherentes	started=2026-12-21T01:44:28Z completed=2026-12-21T01:44:36Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+  resto de checks: skipped=15
+
+## #73 base=dev head=3558ac5ff878fa6cfa28ea1758e6fd1be580e8a5 | chore(deps): bump the frontend-monorepo group across 1 directory with 28 updates
+failure	Detectar impacto del cambio	started=2026-12-21T01:52:45Z completed=2026-12-21T01:52:52Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Bóveda, seguridad, carriles y despliegue coherentes	started=2026-12-21T01:52:44Z completed=2026-12-21T01:52:52Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+failure	Esquema, semillas y prueba de humo sobre PostgreSQL real	started=2026-12-21T01:52:44Z completed=2026-12-21T01:52:52Z steps=0 runner=
+  annotation(failure): The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+  resto de checks: skipped=15

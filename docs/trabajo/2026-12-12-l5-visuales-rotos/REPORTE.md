@@ -1,6 +1,8 @@
 # Reporte — L5 · visuales rotos del backoffice
 
-> **AVANCE: 8 / 9 — 88,9 %.**
+> **AVANCE: 9 / 9 — 100,0 %.** Actualizado por S1 el 2026-12-25: H1.S5.M1 cerrada con el job «Frontend — Flutter y Angular» del CI verde de #960 (lint 12/12, typecheck 16/16 con dart, test:front 16/16); ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+>
+> (antes) **AVANCE: 8 / 9 — 88,9 %.**
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l5-visuales-rotos-20261212` · PR #941 (a `dev`)
 - Peldaño de evidencia alcanzado: frontend `VERIFIED` contra un doble (backend simulado con `page.route`, regla 65),

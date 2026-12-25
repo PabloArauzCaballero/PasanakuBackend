@@ -127,6 +127,11 @@ for (const viewport of VIEWPORTS) for (const tema of TEMAS) {
     await navegarSinRecargar(page, '/sistemas/flujos')
     await expect(page.getByRole('heading', { level: 1, name: 'Mapa de flujos del sistema' })).toBeVisible()
     await expect(page.locator('ap-grafo-de-flujo')).toBeVisible()
+    // Dato de S1 (2026-12-25): a 390 px «(UsuariosInternosControllerWebTest);» salía del recuadro de huecos.
+    const fuera = await page.locator('ap-alerta').evaluateAll((alertas) =>
+      alertas.flatMap((a) => [...a.querySelectorAll<HTMLElement>('.hueco')].filter((h) => h.scrollWidth > h.clientWidth).map((h) => h.textContent?.slice(0, 60))))
+    expect(await page.locator('ap-alerta .hueco').count(), 'hay huecos que medir').toBeGreaterThan(0)
+    expect(fuera, 'cada hueco cabe en su recuadro').toEqual([])
     await captura(page, 'cierre-flujos', viewport, tema, true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
     expect(errores).toEqual([])

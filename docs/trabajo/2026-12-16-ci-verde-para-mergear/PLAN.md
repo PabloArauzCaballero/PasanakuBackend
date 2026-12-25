@@ -22,14 +22,14 @@
 ## H1 — #960 en verde
 **CA:** Dado el ultimo commit de #960, cuando corre CI, entonces ningun check falla por Docker Hub, OSV ni AMBITO.
 **DoD:** check-runs del commit pegados en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** HECHO — S1 2026-12-25: HEAD c7b05dd0 de #960 con 18 checks success y 2 skipped por diseño (punta a punta), run 49915618003; #960 mergeado en dev el 2026-12-25 (`../2026-12-25-s1-ci-filas/evidencia/960-check-runs.txt`)
 
 ### H1.S1 — Imagenes sin Docker Hub anonimo
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `services.image` y `docker run` de ci.yml y boveda-y-esquema.yml apuntan a `mirror.gcr.io/library/...` | ningun `image:` ni `docker run` de workflows nombra una imagen de Docker Hub sin registro | `grep -nE "image: (postgres|confluentinc)|docker run.* kong:" .github/workflows/*.yml` → vacio; YAML parsea | HECHO (evidencia/H1.S1-imagenes.txt) |
 | H1.S1.M2 | `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/` en el env global de ci.yml | la variable existe en el env del workflow | `python3 -c yaml.safe_load(...)['env']` la muestra | HECHO (evidencia/H1.S1-imagenes.txt) |
-| H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | A MEDIAS: digests confirmados en el espejo; el docker build no se pudo correr aca (sin daemon), lo ejercita CI |
+| H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | HECHO — S1 2026-12-25: el job «bootJar y docker build, multietapa y sin root» (153849037879, success) pasó `--build-arg REGISTRO=mirror.gcr.io` y resolvió `FROM mirror.gcr.io/library/eclipse-temurin@sha256:92a2a4d7…` (construccion) y `@sha256:7739f0ff…` (runtime), los mismos digests del Dockerfile (`../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`) · (antes) A MEDIAS: sin daemon local |
 
 ### H1.S2 — Dependencias vulnerables
 | ID | Microtarea | CA | DoD | Estado |
@@ -47,14 +47,14 @@
 ### H1.S4 — CI real
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | EN CURSO: push hecho, esperando CI |
+| H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | HECHO — S1 2026-12-25: c7b05dd0 → 18 success + 2 skipped (sin failure); merge a8866b7a en dev: su run push 51691095814 quedó cancelled al llegar el push de #894 (383b5cdb), cuyo run solo ejecutó los jobs del impacto (`../2026-12-25-s1-ci-filas/evidencia/960-check-runs.txt`) |
 
 ## H2 — PRs que dependen de #960 y del resto
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | #961 (→test) re-sincronizado con #960 | #961 contiene el HEAD de #960 sin conflictos | `git merge-base --is-ancestor` exit 0 | TODO |
-| H2.S1.M2 | diagnostico de los rojos de main (dependabot #957–#959, #962) | causa por check registrada | logs citados en evidencia | TODO |
-| H2.S1.M3 | diagnostico de los rojos de frontend dev (dependabot #64, #67, #70, #71) | causa por check registrada | logs citados en evidencia | TODO |
+| H2.S1.M1 | #961 (→test) re-sincronizado con #960 | #961 contiene el HEAD de #960 sin conflictos | `git merge-base --is-ancestor` exit 0 | BLOQUEADO — DECISION_REQUIRED (S1 2026-12-25): #961 promueve a TEST, acción sobre un entorno compartido; espera que Pablo/el usuario decida promover. Al decidirlo: re-sincronizar #961 con dev (383b5cdb) y correr el DoD. Sigue con cierre-backoffice H3.S1.M1 |
+| H2.S1.M2 | diagnostico de los rojos de main (dependabot; al 2026-12-25 abiertos #957, #963, #964, #965) | causa por check registrada | logs citados en evidencia | HECHO — S1 2026-12-25 (`../2026-12-25-s1-ci-filas/evidencia/dependabot-main.txt`): los 3 checks rojos son de **main** y no de los PR: main (38e5fe97, merge de dependabot #764) ya falla igual sin ningún PR. «Formato…» y «Dependencias, secretos e imagen»: `buildSrc/.../aportaya.openapi.gradle.kts:42:15` no compila porque #764 subió openapi-generator 7.14.0→7.28.0 y `outputDir` dejó de aceptar `Provider<String>` (dev sigue en 7.14.0); el segundo job además no encuentra el SBOM que no se generó. «OSV-Scanner»: main arrastra 350–376 vulnerabilidades conocidas en lockfiles viejos (dev ya las corrigió en parte). Remedio = decisión de Pablo: promover dev→test→main o un PR a main que vuelva el plugin a 7.14.0; mergear dependabot sobre main roja no lo arregla |
+| H2.S1.M3 | diagnostico de los rojos de frontend dev (dependabot; al 2026-12-25 abiertos #64, #70, #72, #73) | causa por check registrada | logs citados en evidencia | HECHO — S1 2026-12-25 (`../2026-12-25-s1-ci-filas/evidencia/dependabot-frontend.txt`): EXTERNAL. Los 12 checks rojos (3 por PR) nunca arrancaron: steps=0, sin runner, sin log (404), y la anotación de GitHub dice «The job was not started because recent account payments have failed or your spending limit needs to be increased». Lo destraba el dueño de la cuenta de PasanakuFrontend en Billing & plans; después, re-correr |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigacion |
