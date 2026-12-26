@@ -273,4 +273,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 .ficha()
                 .socioId();
     }
+
+    static ArchivoPorLeer porLeer(byte[] datos) {
+        return ArchivoPorLeer.de(datos);
+    }
 }
