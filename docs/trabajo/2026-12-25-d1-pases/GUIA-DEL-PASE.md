@@ -624,7 +624,14 @@ Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga 
 
 **Si no hay ningún administrador con ficha** (los dos números son iguales), nadie puede aprobar el alta y por pantalla no hay salida. En TEST la da la siembra: agregar a `IDENTIDAD_SIEMBRA_OPERADORES` **dos** cargos de administrador, `SUPER_ADMIN` y `ADMIN_PLATAFORMA`, con correos que no tengan cuenta, y redesplegar `identidad`. Crea las dos cuentas con su ficha y su cargo, sin pedir aprobación, y les manda la invitación. Cuando las dos entraron (paso 7-C), se revocan las viejas. En producción la siembra no corre: ver `RIESGOS-MAIN.md`, sección 29.
 
-**Plazos de descargo y de apelación abiertos** (condición 282). **Falta la consulta de E12**, que los cuenta y solo lee. Sin ella y sin el guion del paso 7-J, no empezar. El resultado se anota.
+**Plazos de descargo y de apelación abiertos** (condición 282). Solo lee, y da cantidades:
+
+```bash
+plazos() { git -C repo fetch -q origin claude/e12-autenticador-20261225-h31 && git -C repo show "FETCH_HEAD:docs/operacion/plazos-de-medida-$1.sql" | sql -X 2>&1; }
+plazos contar | tee respaldos/plazos-antes-del-pase.txt
+```
+
+Tienen que salir cuatro cantidades, que se anotan. Si hay un error, **PARAR**: el usuario de la base no puede leer los expedientes.
 
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
@@ -1870,14 +1877,20 @@ Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con la cantidad, s
 
 ## Paso 7-J · Completar los plazos abiertos (condición 282)
 
-**Lugar reservado: falta lo de E12, con el visto de R5.** Solo si la consulta del paso 3 dio más de `0`, y con `identidad` ya desplegado. En este orden:
+Una sola vez, con `identidad` ya desplegado y sin ninguna copia anterior atendiendo. **Entre las 08:00 y las 18:00 de Bolivia.** Si se pasó la hora, se hace al día siguiente. Con el administrador de la base; no hay que apagar nada.
 
-1. La consulta otra vez, y anotar cuántos hay.
-2. El guion de E12: suma 4 horas a los plazos abiertos. **Nunca resta**, y cada cambio queda en la bitácora.
-3. El guion por segunda vez: no cambia ninguno.
-4. Los que vencieron en las últimas 4 horas van a la bandeja y **los decide una persona**. El guion no los toca.
+1. `plazos contar` otra vez (la función está en el paso 3). Si los dos «a corregir» dan `0` y también «vencidos en las ultimas 4 horas», no hay nada que hacer: seguir con el paso 8.
+2. Corregir:
 
-Si algo no da así, **PARAR** y avisar a E12 y a R5 con las cantidades, sin datos de personas.
+```bash
+( umask 077; plazos corregir > respaldos/plazos-corregidos.txt ); grep -c 'decide Cumplimiento' respaldos/plazos-corregidos.txt; grep 'corregidos:\|ERROR' respaldos/plazos-corregidos.txt
+```
+
+   Suma 4 horas a los plazos abiertos, nunca resta, y deja una fila por plazo en la bitácora. Es todo o nada.
+3. `plazos contar` por última vez: los dos «a corregir» tienen que dar `0`.
+4. Los que el archivo marca con «decide Cumplimiento» vencieron en las últimas 4 horas: el guion no los reabre. Pasarle el archivo a una persona de Cumplimiento, no a un chat: tiene identificadores de expedientes.
+
+Con un `ERROR`, no cambió nada: avisar a E12 y a R5, y no cerrar el pase.
 
 ## Paso 8 · Volver a prender lo automático
 

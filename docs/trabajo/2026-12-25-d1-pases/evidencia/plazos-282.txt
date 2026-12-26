@@ -1,0 +1,11 @@
+2026-12-26, 01:03 UTC (21:03 de Bolivia). PostgreSQL 16 en memoria, con el esquema completo de `test` 3e2d52360, datos sinteticos.
+plazos-de-medida-contar.sql y plazos-de-medida-corregir.sql de E12, en 76de9aed4.
+
+Siete expedientes: descargo abierto viejo; apelacion abierta vieja; descargo con la hora nueva; cerrado; vencido hoy a las 19:59:59; vencido hace 3 dias; ya apelado.
+  contar:   1 descargo, 1 apelacion, 1 vencido en las ultimas 4 horas, 1 vencido antes
+  corregir: cambia solo los dos primeros, de 19:59:59 a 23:59:59 del mismo dia; avisa el vencido de hoy para Cumplimiento
+  contar:   0 y 0
+  corregir por segunda vez: 0, 0 y 0
+  bitacora: una fila por plazo y una por el vencido, con su huella
+  svc_aportes: ERROR en los dos. svc_identidad: puede contar; al corregir, ERROR y no cambia nada
+No cubierto: una apelacion simultanea (la ensayo E12), y el trabajo diario corriendo a la vez.
