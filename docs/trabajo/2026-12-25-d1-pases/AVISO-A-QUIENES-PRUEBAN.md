@@ -26,6 +26,8 @@ Se manda recién con todas las comprobaciones bien.
 >
 > **Lo que todavía no anda:**
 > - Cuando invitás a alguien por su número, la app no le avisa. Mandale vos el enlace que aparece en pantalla.
+> - Si la app dice que ese número ya tiene una invitación, cerrala del todo y volvé a abrirla antes de invitar a otra persona.
+> - Una invitación hecha por número no se puede anular desde la app. El enlace del grupo sí.
 > - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
 >
 > Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
