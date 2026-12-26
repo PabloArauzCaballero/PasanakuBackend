@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ConTurno;
-import bo.aportaya.identidad.dominio.CorteDeCredencial;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -11,12 +10,13 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-09 · cambiar la clave propia (GU-03). Es el endpoint que le faltaba a {@link CU09CambiarCredencial}.
@@ -30,6 +30,7 @@ public class CambiarClaveDeCuenta {
 
     private final CU09CambiarCredencial cambio;
     private final Datos datos;
+    private final TransactionTemplate transaccion;
     private final UsuarioRepositorio usuarios;
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
@@ -38,6 +39,7 @@ public class CambiarClaveDeCuenta {
     public CambiarClaveDeCuenta(
             CU09CambiarCredencial cambio,
             Datos datos,
+            TransactionTemplate transaccion,
             UsuarioRepositorio usuarios,
             BitacoraDeCuenta bitacora,
             Reloj reloj,
@@ -45,6 +47,7 @@ public class CambiarClaveDeCuenta {
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten) {
         this.cambio = cambio;
         this.datos = datos;
+        this.transaccion = transaccion;
         this.usuarios = usuarios;
         this.bitacora = bitacora;
         this.reloj = reloj;
@@ -61,9 +64,23 @@ public class CambiarClaveDeCuenta {
 
     public record Salida(int sesionesCerradas, boolean cierraLaSesionActual) {}
 
+    /** No se llama dentro de otra transaccion: la clave actual equivocada se rechaza DESPUES de confirmar que quedo anotada. */
     @ConTurno
-    @Transactional
     public Salida cambiar(
+            String claveActual,
+            String claveNueva,
+            UUID sesionActual,
+            ContextoSesion ctx,
+            InvitacionesDeCuenta.Origen origen) {
+        var salida = Objects.requireNonNull(
+                transaccion.execute(t -> cambiarEn(claveActual, claveNueva, sesionActual, ctx, origen)));
+        if (salida.rechazo().isPresent()) {
+            throw salida.rechazo().get();
+        }
+        return new Salida(salida.sesionesCerradas(), salida.corte().alcanzaALaSesionActual());
+    }
+
+    private CU09CambiarCredencial.SalidaCambio cambiarEn(
             String claveActual,
             String claveNueva,
             UUID sesionActual,
@@ -82,7 +99,9 @@ public class CambiarClaveDeCuenta {
                         origen),
                 ctx,
                 politica);
-        CorteDeCredencial corte = salida.corte();
+        if (salida.rechazo().isPresent()) {
+            return salida;
+        }
         datos.conContexto(ctx, dsl -> {
             if (usuarios.perfilDe(dsl, ctx.usuarioId()).esOperador()) {
                 dsl.execute(
@@ -106,6 +125,6 @@ public class CambiarClaveDeCuenta {
             }
             return null;
         });
-        return new Salida(salida.sesionesCerradas(), corte.alcanzaALaSesionActual());
+        return salida;
     }
 }

@@ -16,9 +16,6 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-09 §1 · la clave actual que se pide para cambiarla tiene el mismo tope y la misma espera creciente que el ingreso
@@ -30,29 +27,22 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 public class FrenoDelCambioDeClave {
 
-    private final Datos datos;
     private final AccesoRepositorio accesos;
     private final IntentosDeIngresoRepositorio intentos;
     private final EsperaCreciente espera;
     private final Duration ventana;
-    private final TransactionTemplate aparte;
 
     public FrenoDelCambioDeClave(
-            Datos datos,
             AccesoRepositorio accesos,
             IntentosDeIngresoRepositorio intentos,
-            PlatformTransactionManager gestor,
             @Value("${aportaya.acceso.intentos-maximos:5}") int fallosSinEspera,
             @Value("${aportaya.acceso.ingreso.primera-espera:PT1M}") Duration primera,
             @Value("${aportaya.acceso.ingreso.espera-maxima:PT1H}") Duration maxima,
             @Value("${aportaya.acceso.ingreso.ventana:PT24H}") Duration ventana) {
-        this.datos = datos;
         this.accesos = accesos;
         this.intentos = intentos;
         this.espera = new EsperaCreciente(fallosSinEspera, primera, maxima);
         this.ventana = ventana;
-        this.aparte = new TransactionTemplate(gestor);
-        this.aparte.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     /** Durante la espera no se mira la clave: la correcta recibe la misma respuesta que la equivocada. */
@@ -70,9 +60,12 @@ public class FrenoDelCambioDeClave {
         }
     }
 
-    /** En su propia transaccion: el rechazo que sigue deshace la del cambio, y el fallo tiene que quedar. */
-    void anotarFallo(ContextoSesion ctx, InvitacionesDeCuenta.Origen origen, OffsetDateTime ahora) {
-        aparte.executeWithoutResult(t -> datos.conContexto(ctx.comoSistema(), dsl -> {
+    /**
+     * En la transaccion del cambio, que en este caso se CONFIRMA y rechaza despues: el fallo queda, y quien tiene el candado no
+     * necesita otra conexion.
+     */
+    void anotarFallo(DSLContext dsl, ContextoSesion ctx, InvitacionesDeCuenta.Origen origen, OffsetDateTime ahora) {
+        Datos.comoSistema(dsl, () -> {
             String agente = origen.agente();
             UUID intento = accesos.registrarIntento(
                     dsl,
@@ -84,6 +77,6 @@ public class FrenoDelCambioDeClave {
                     ahora);
             accesos.cerrarIntento(dsl, intento, false, AccesoRepositorio.CLAVE_ACTUAL_INVALIDA);
             return null;
-        }));
+        });
     }
 }

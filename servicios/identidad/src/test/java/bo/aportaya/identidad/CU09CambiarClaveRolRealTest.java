@@ -48,10 +48,11 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
                         new CredencialRepositorio(),
                         hasheador,
                         new AccesoRepositorio(),
-                        frenoDelCambio(datos, enElServicio.getTransactionManager()),
+                        frenoDelCambio(),
                         outbox,
                         Reloj.delSistema()),
                 datos,
+                enElServicio,
                 new UsuarioRepositorio(),
                 new BitacoraDeCuenta(Avisos.deIdentidad()),
                 Reloj.delSistema(),
@@ -70,7 +71,7 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
         fixtura.sesionAbierta(yo);
         String hashAjeno = hash(otra);
 
-        var salida = enElServicio.execute(t -> conRolReal.cambiar(ACTUAL, NUEVA, sesion, como(yo), DESDE));
+        var salida = conRolReal.cambiar(ACTUAL, NUEVA, sesion, como(yo), DESDE);
 
         assertThat(salida.sesionesCerradas()).isPositive();
         assertThat(hasheador.coincide(NUEVA.toCharArray(), hash(yo))).isTrue();

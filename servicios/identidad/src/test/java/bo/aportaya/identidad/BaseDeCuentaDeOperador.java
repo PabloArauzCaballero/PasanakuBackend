@@ -107,7 +107,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 100,
                 50);
         cambioDeClave = new CambiarClaveDeCuenta(
-                cambiarCredencial, datos, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
+                cambiarCredencial, datos, transaccion, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
         for (String proposito : List.of(
                 "INVITACION_OPERADOR", "RECUPERACION_OPERADOR_CLAVE", "REINSCRIPCION_FACTOR", "ENROLAMIENTO_FACTOR")) {
             dsl.execute(

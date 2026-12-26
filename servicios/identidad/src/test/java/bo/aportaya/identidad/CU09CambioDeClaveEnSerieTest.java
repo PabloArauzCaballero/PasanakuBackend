@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial;
 import bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta;
+import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
@@ -37,6 +38,7 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
     private static final String MALA = "esta-no-es-la-actual";
     private static final String OTRA = "una-tercera-distinta-7";
 
+    private final TurnosDeCalculo turnos = new TurnosDeCalculo(4, 1, 1_000, Duration.ofMinutes(1));
     private CambiarClaveDeCuenta cambio;
     private TransactionTemplate real;
 
@@ -53,10 +55,11 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
                         new CredencialRepositorio(),
                         hasheador,
                         new AccesoRepositorio(),
-                        frenoDelCambio(datos, gestor),
+                        frenoDelCambio(),
                         new Outbox("identidad"),
                         reloj),
                 datos,
+                real,
                 new UsuarioRepositorio(),
                 new BitacoraDeCuenta(Avisos.deIdentidad()),
                 reloj,
@@ -76,8 +79,11 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
     /** Lo que contesto: OK o el codigo del rechazo. */
     private String cambiar(UUID quien, String actual, String nueva) {
         try {
-            real.executeWithoutResult(t -> cambio.cambiar(actual, nueva, null, como(quien), DESDE));
-            return "OK";
+            // Como desplegado: el turno va por fuera de la transaccion y cuenta la conexion de mas.
+            return turnos.con(TurnosDeCalculo.Quien.PERSONA, 1, () -> {
+                cambio.cambiar(actual, nueva, null, como(quien), DESDE);
+                return "OK";
+            });
         } catch (ErrorDeNegocio e) {
             return e.codigo().valor();
         }
@@ -140,8 +146,7 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
         avanzar(Duration.ofMinutes(1));
         assertThat(cambiar(ana.id(), MALA, CLAVE_NUEVA)).isEqualTo("AP-CU09-01");
         avanzar(Duration.ofSeconds(119));
-        assertThatThrownBy(() -> real.executeWithoutResult(
-                        t -> cambio.cambiar(CLAVE_VIEJA, CLAVE_NUEVA, null, como(ana.id()), DESDE)))
+        assertThatThrownBy(() -> cambio.cambiar(CLAVE_VIEJA, CLAVE_NUEVA, null, como(ana.id()), DESDE))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
                                 OffsetDateTime.parse(String.valueOf(e.detalle().get("desde"))))
                         .isEqualTo(ahora().plusSeconds(1)));

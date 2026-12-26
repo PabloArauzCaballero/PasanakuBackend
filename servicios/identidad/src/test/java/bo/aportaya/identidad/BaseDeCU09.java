@@ -29,7 +29,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** El armado de CU-09, con las piezas construidas a mano. */
@@ -61,7 +60,7 @@ abstract class BaseDeCU09 {
                 new CredencialRepositorio(),
                 hasheador,
                 new AccesoRepositorio(),
-                frenoDelCambio(datos, transaccion.getTransactionManager()),
+                frenoDelCambio(),
                 outbox,
                 Reloj.delSistema());
         baja = new CU09SolicitarBaja(datos, new CredencialRepositorio(), outbox, Reloj.delSistema());
@@ -74,12 +73,10 @@ abstract class BaseDeCU09 {
     protected static final InvitacionesDeCuenta.Origen DESDE = new InvitacionesDeCuenta.Origen(
             "127.0.0.1", "prueba", new Traza(UUID.randomUUID().toString()));
 
-    protected static FrenoDelCambioDeClave frenoDelCambio(Datos datos, PlatformTransactionManager gestor) {
+    protected static FrenoDelCambioDeClave frenoDelCambio() {
         return new FrenoDelCambioDeClave(
-                datos,
                 new AccesoRepositorio(),
                 new IntentosDeIngresoRepositorio(),
-                gestor,
                 5,
                 Duration.ofMinutes(1),
                 Duration.ofHours(1),
@@ -103,7 +100,7 @@ abstract class BaseDeCU09 {
     }
 
     protected SalidaCambio cambiar(UUID usuario, Optional<UUID> sesion, String actual, String nueva) {
-        return transaccion.execute(e -> cambiarCredencial.ejecutar(
+        var salida = transaccion.execute(e -> cambiarCredencial.ejecutar(
                 new EntradaCambio(
                         actual.toCharArray(),
                         nueva.toCharArray(),
@@ -115,6 +112,10 @@ abstract class BaseDeCU09 {
                         DESDE),
                 comoTitular(usuario),
                 politica));
+        if (salida.rechazo().isPresent()) {
+            throw salida.rechazo().get();
+        }
+        return salida;
     }
 
     protected SalidaCambio restablecerSinAprobacion(UUID usuario, String nueva) {
