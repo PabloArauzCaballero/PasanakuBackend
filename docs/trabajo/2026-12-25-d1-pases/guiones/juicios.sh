@@ -1,0 +1,140 @@
+# shellcheck shell=bash
+# Un juicio por cada comando de la guia cuyo resultado no alcanza con buscar SEGUIR. Reciben el archivo con la salida.
+# Contestan SEGUIR, «AVISAR: que» (se sigue y se cuenta) o «PARAR: que». Si no se puede leer, PARAR.
+valor_hoy() { sed -n "s/^$1=//p" respaldos/valores-de-test.txt 2>/dev/null; }                 # lo cargado en Coolify, paso 1-D
+filas_de() { grep -oE '^\(([0-9]+) (rows?|filas?)\)' "$1" | grep -oE '[0-9]+'; }                # las cantidades de «(N rows)»
+columna() { awk -F'|' -v h="$2" '{x=$0; gsub(/ /, "", x)} pide==2 {gsub(/ /, "", $c); print $c; exit} pide==1 {pide=2; next} {for (i=1; i<=NF; i++) {y=$i; gsub(/ /, "", y); if (y==h) {c=i; pide=1}}}' "$1"; }
+
+j_version() {
+  local v; v=$(sed -n 1p "$1")
+  grep -q 'base con #1001: true, base con el tramo 1: true, base con este pase: false' "$1" || { echo "PARAR: la base no es la que se espera; ver la tabla de la guia"; return; }
+  [ "$v" = 2cb096d08 ] || { echo "PARAR: lo desplegado es $v, y la guia espera 2cb096d08"; return; }
+  [ ! -s ultimo-fallido ] && echo SEGUIR || echo "AVISAR: el ultimo despliegue tuvo un fallo anotado"
+}
+j_frenado() {
+  local libres; libres=$(awk '/^\/|^overlay/ {gsub(/G/, "", $4); print $4+0; exit}' "$1")
+  [ "$(grep -cxE 'inactive' "$1")" = 2 ] || { echo "PARAR: el despliegue automatico no quedo detenido"; return; }
+  grep -qE 'GradleDaemon|gradlew' "$1" && { echo "PARAR: hay una construccion en marcha; esperar a que termine y repetir"; return; }
+  [ "${libres:-0}" -ge 40 ] && echo SEGUIR || echo "PARAR: hay ${libres:-0} GB libres y hacen falta 40"
+}
+j_datos() {
+  local mal="" avisa="" l que n asientos socios
+  while IFS= read -r l; do
+    que=$(sed 's/ *|.*//; s/^ *//' <<< "$l"); n=$(sed 's/.*| *//' <<< "$l")
+    [[ $n =~ ^[0-9]+$ ]] || continue
+    LEIDAS=$((${LEIDAS:-0} + 1)); [ "$n" = 0 ] && continue
+    case $que in
+      'mensajes en cola'*) [ "$(valor_hoy NOTIFICACIONES_DESPACHO_HABILITADO)" = false ] && avisa="$avisa · $que: $n" || mal="$mal · $que: $n" ;;
+      'cuentas de desarrollo'* | 'cuotas acreditadas'* | 'representantes'*) avisa="$avisa · $que: $n" ;;
+      *) mal="$mal · $que: $n" ;;
+    esac
+  done < <(grep -E '^[^|]+\| *[0-9]+$' "$1")
+  [ "${LEIDAS:-0}" -ge 10 ] || { echo "PARAR: no se leyeron todas las cantidades"; return; }
+  asientos=$(grep -o 'asientos=[a-z]*' "$1"); socios=$(grep -o 'socios=[a-z]*' "$1"); n=$(sed -n 's/^entregas sin asiento: //p' "$1")
+  if [ "$asientos" != asientos=true ]; then
+    [ "$n" = 0 ] || mal="$mal · asientos apagados y $n entregas sin asiento"
+    [ "$(valor_hoy CONSUMO_DE_ASIENTOS_HABILITADO)" = true ] || mal="$mal · cargar CONSUMO_DE_ASIENTOS_HABILITADO=true en Coolify"
+  fi
+  [ "$socios" = socios=true ] || [ "$(valor_hoy CONSUMO_DE_SOCIOS_HABILITADO)" = true ] || mal="$mal · cargar CONSUMO_DE_SOCIOS_HABILITADO=true en Coolify"
+  [ "${n:-x}" = 0 ] || avisa="$avisa · entregas sin asiento: ${n:-sin leer}"
+  n=$(sed -n 's/^personas con rol CONTABILIDAD: //p' "$1"); [ "${n:-0}" -ge 2 ] || avisa="$avisa · personas de Contabilidad: ${n:-sin leer}"
+  [ -z "$mal" ] || { echo "PARAR${mal/ ·/:}"; return; }
+  [ -z "$avisa" ] && echo SEGUIR || echo "AVISAR${avisa/ ·/:}"
+}
+j_admins() { # suma de personas con los dos cargos de administrador
+  local n; n=$(awk -F'|' '{gsub(/ /, "", $1)} $1=="SUPER_ADMIN" || $1=="ADMIN_PLATAFORMA" {n+=$2} END {print n+0}' "$1")
+  [ "$n" -ge 2 ] && echo "AVISAR: que Sistemas revise esta lista de cargos" || echo "PARAR: hay $n administradores activos y hacen falta 2"
+}
+j_uno() { # se espera 0, o 1 con la persona de prueba
+  local n; n=$(grep -xE '[0-9]+' "$1" | head -1); [ -n "$n" ] || { echo "PARAR: no se pudo leer"; return; }
+  [ "$n" -le 1 ] && echo SEGUIR || echo "AVISAR: son $n"
+}
+j_filas() { # listas donde sin filas es lo normal, y con filas se avisa
+  local n; n=$(filas_de "$1" | awk '{s+=$1; v=1} END {print v ? s+0 : "x"}'); [ "$n" != x ] || { echo "PARAR: no se pudo leer"; return; }
+  grep -q ERROR "$1" && { echo "PARAR: la consulta dio error"; return; }
+  [ "$n" = 0 ] && echo SEGUIR || echo "AVISAR: $n filas"
+}
+j_entregas304() {
+  grep -qE 'ERROR|PARAR' "$1" && { echo PARAR; return; }; [ -n "$(filas_de "$1")" ] || { echo "PARAR: no se pudo leer"; return; }
+  grep -q avisar "$1" && echo "AVISAR: hay entregas pagadas que el pase no completa" || echo SEGUIR
+}
+j_devoluciones() {
+  local r; r=$(awk -F'|' '$1+0>=3 && $4 ~ /^ *[0-9]+ *$/ {n++; if ($1+0==3) e=$4+0; else if ($4+0!=0) m++} END {print n+0, m+0, e+0}' "$1")
+  case $r in "4 0 0") echo SEGUIR ;; "4 0 "*) [ "$(docker exec "$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)" printenv CONSUMO_DE_ASIENTOS_HABILITADO)" = true ] \
+      && echo "AVISAR: esperan ${r##* } devoluciones" || echo "PARAR: esperan ${r##* } devoluciones y los asientos estan apagados; mira Tesoreria" ;;
+    4\ *) echo "PARAR: hay devoluciones que no cuadran" ;; *) echo "PARAR: no se pudo leer" ;; esac
+}
+j_libro() {
+  local r demo; r=$(awk -F'|' '{gsub(/ /, "", $1); gsub(/ /, "", $2)} $1 ~ /^(por_agregar|inversiones_y_rescates|compras_a_negocios|los_demas)$/ {a[$1]=$2; n++} END {print n+0, a["compras_a_negocios"]+0, a["los_demas"]+0, a["inversiones_y_rescates"]+0}' "$1")
+  demo=$(sql -tAc "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'demo-%' AND asiento_contable_id IS NULL AND estado IN ('APLICADA', 'REVERSADA') AND tipo IN ('APORTE_A_GRUPO', 'COBERTURA_GARANTIA', 'ENTREGA_DE_FONDO')" < /dev/null)
+  case $r in "4 0 0 0") echo SEGUIR ;; "4 0 0 "* | "4 0 13 "*) { [ "$(cut -d' ' -f3 <<< "$r")" = 0 ] || [ "$demo" = 13 ]; } && { [ "${r##* }" = 0 ] && echo SEGUIR || echo "AVISAR: inversiones y rescates sin asiento: ${r##* }"; } || echo "PARAR: hay movimientos sin asiento que no son de la demostracion" ;;
+    4\ *) echo "PARAR: hay movimientos sin asiento" ;; *) echo "PARAR: no se pudo leer" ;; esac
+}
+j_retiros() {
+  local n; [ -n "$(filas_de "$1")" ] || { echo "PARAR: no se pudo leer"; return; }
+  n=$(awk -F'|' '$1 ~ /AUTORIZADA|EN_PROCESO/ {s+=$6} END {print s+0}' "$1"); [ "$n" = 0 ] || { echo "PARAR: $n retiros sin el saldo apartado"; return; }
+  [ "$(filas_de "$1")" = 0 ] && echo SEGUIR || echo "AVISAR: hay retiros sin terminar"
+}
+j_sin_aporte() {
+  local n; n=$(columna "$1" reembolsos_sin_aporte); [ -n "$n" ] || { echo "PARAR: no se pudo leer"; return; }
+  [ "$n" = 0 ] && echo SEGUIR || echo "PARAR: $n reembolsos sin su aporte; avisar a E11"
+}
+j_colas() {
+  local r c; r=$(tail -n 2 "$1" | head -1); c=$(tail -n 1 "$1"); [[ $r$c =~ ^[0-9]+$ ]] || { echo "PARAR: no se pudieron leer las colas"; return; }
+  [ "$r$c" = 00 ] && echo SEGUIR || echo "AVISAR: apartados sin reprocesar: $r reembolsos y $c comisiones"
+}
+j_incompatibles() {
+  local s1 s2 n; read -r s1 s2 <<< "$(filas_de "$1" | paste -sd' ')"; n=$(columna "$1" administradores_de_accesos)
+  [ -n "$s2" ] && [ -n "$n" ] || { echo "PARAR: no se pudo leer"; return; }
+  [ "$s2" = 0 ] || { echo "PARAR: S2 no esta vacia"; return; }
+  [ "$n" -ge 2 ] || { echo "PARAR: hay $n personas que administran accesos y hacen falta 2"; return; }
+  [ "$(columna "$1" ve_todas_las_filas)" = t ] || { echo "PARAR: S4 no dice t"; return; }
+  [ "$s1" = 0 ] && echo SEGUIR || echo "AVISAR: $s1 filas en S1; se corrige desde el backoffice"
+}
+j_modelo() { { grep -q 'modelo A: true' "$1" || [ "$(valor_hoy MODELO_A_HABILITADO)" = true ]; } && echo "PARAR: borrar MODELO_A_HABILITADO en Coolify" || echo SEGUIR; }
+j_memoria_kafka() { [ "$(tail -n 1 "$1")" -ge 1610612736 ] 2>/dev/null && echo SEGUIR || echo "PARAR: Kafka tiene menos memoria de la necesaria"; }
+j_respaldo() {
+  local a b; a=$(sed -n 's/^pasanaku|//p' "$1"); b=$(sed -n 's/^prueba_respaldo|//p' "$1")
+  grep -qx 'RESTAURA BIEN' "$1" && [ -n "$a" ] && [ "$a" = "$b" ] && echo SEGUIR || echo "PARAR: el respaldo no sirve. No seguir"
+}
+j_guiones() { grep -qx inactive "$1" && [ "$(grep -c '^igual ' "$1")" = 6 ] && grep -qx 1 "$1" && grep -qx SEGUIR "$1" && echo SEGUIR || echo "PARAR: los guiones no quedaron como los del pase"; }
+j_seis() { [ "$(grep -c '^igual ' "$1")" = 6 ] && echo SEGUIR || echo "PARAR: no son los guiones de test"; }
+j_desplegado() {
+  local s; s=$(git -C repo ls-remote origin refs/heads/test 2>/dev/null | cut -c1-7); [ -n "$s" ] || s=$(cut -c1-7 ultimo-construido)
+  [ "$(cut -c1-7 ultimo-construido)" = "$s" ] && tail -n 5 "$1" | grep -q "listo en $s" && echo SEGUIR || echo "PARAR: no termino en «listo en $s». No abrir la entrada"
+}
+j_grupos() {
+  local a b; a=$(filas_de respaldos/grupos-antes-del-pase.txt | awk '{s+=$1} END {print s+0}'); b=$(filas_de respaldos/grupos-despues-del-pase.txt | awk '{s+=$1; v=1} END {print v ? s : "x"}')
+  [ "$b" != x ] || { echo "PARAR: no se pudo leer"; return; }; [ "$b" -le "$a" ] && echo SEGUIR || echo "AVISAR: antes $a filas y ahora $b; avisar a E15"
+}
+j_paginas() {
+  grep -E 'unhealthy|starting|Restarting' "$1" | grep -qv '^alarmas-' && { echo "PARAR: hay servicios que todavia no estan sanos"; return; }
+  [ "$(grep -c '^200 http' "$1")" = 4 ] && grep -q '^401 sin sesion' "$1" && echo SEGUIR || echo "PARAR: alguna pagina no contesta bien"
+}
+j_dos_ceros() { [ "$(paste -sd' ' "$1")" = "0 0" ] && echo SEGUIR || echo "PARAR: hay canales sin su cola de error"; }
+j_descargos() { grep -q '^ROLLBACK' respaldos/descargos-despues-del-pase.txt || { echo "PARAR: no se pudo leer"; return; }; grep -q SE_ANULA respaldos/descargos-despues-del-pase.txt && echo "PARAR: quedan recargos por anular; esperar 15 minutos y repetir" || echo SEGUIR; }
+j_alarma() {
+  grep -qx healthy "$1" || { echo "PARAR: el servicio de alarmas no esta sano"; return; }
+  grep -qE '\| *t *$' "$1" && echo SEGUIR || echo "PARAR: falta que alguien de Sistemas vea la alarma en su campana y la marque como leida; despues, repetir"
+}
+j_interruptores() {
+  local n; n=$(grep -cE 'segundo-factor|consumo-de-' "$1"); [ "$n" -ge 4 ] || { echo "PARAR: no se leyeron los interruptores"; return; }
+  grep -E 'segundo-factor|consumo-de-' "$1" | grep -v '=true$' > /dev/null && { echo "PARAR: hay uno apagado que tiene que estar encendido"; return; }
+  grep -E 'modelo-a|dinero-real|retiros\.habilitados|doble-local' "$1" | grep -v '=false$' > /dev/null && { echo "PARAR: hay uno encendido que tiene que estar apagado"; return; }; echo SEGUIR
+}
+j_topes() {
+  local bajo
+  [ "$(wc -l < "$1")" = 1 ] && grep -qE '^/identidad-.* cpu=2000000000 memoria=1073741824 reinicios=0$' "$1" || { echo "PARAR: algun servicio se reinicio, o identidad no tiene sus topes"; return; }
+  bajo=$(awk '{s=$1; sub(/^\//, "", s); sub(/-[a-z0-9]{20,}(-[0-9]+)?$/, "", s); c=$2; m=$3; sub(/.*=/, "", c); sub(/.*=/, "", m)} NR==FNR {C[s]=c; M[s]=m; next} s in C && ((c+0>0 && c+0<C[s]+0) || (m+0>0 && m+0<M[s]+0)) {print s}' respaldos/topes-antes.txt respaldos/topes-despues.txt | paste -sd' ')
+  [ -z "$bajo" ] && echo SEGUIR || echo "PARAR: tienen menos que antes: $bajo"
+}
+j_ultimo_cero() { grep -qx 'salida 0' "$1" && [ "$(tail -n 1 "$1")" = 0 ] && echo SEGUIR || echo "PARAR: quedaron mensajes apartados"; }
+j_llaves() {
+  local h; h=$(grep -xE '[0-9a-f]{12}' "$1"); [ "$(wc -l <<< "$h")" = 2 ] && [ "$(sort -u <<< "$h" | wc -l)" = 1 ] || { echo "PARAR: falta la llave de contacto, o no es la misma en los dos servicios"; return; }
+  [ "$(columna "$1" superusuarios_sin_correo_confirmado)" = 0 ] && echo SEGUIR || echo "PARAR: hay superusuarios que no recibirian los avisos"
+}
+j_vuelta() { grep -qx 'RESTAURA BIEN' "$1" && [ "$(grep -cx 'ALTER DATABASE' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: la base no volvio. No abrir nada y avisar"; }
+j_cuentas() { grep -qE 'ERROR|SIN ARCHIVO' "$1" && { echo "PARAR: falta alguna cuenta de servicio"; return; }; grep -q '\[cuentas\]' "$1" && echo SEGUIR || echo "PARAR: el guion de cuentas no contesto"; }
+j_cuentas_nuevas() { grep -q ERROR "$1" && { echo "PARAR: el guion de cuentas dio error"; return; }; [ "$(grep -c '^archivo ' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: falta la cuenta de notificaciones o la de alarmas"; }
+j_dos() { local n; n=$(grep -xE '[0-9]+' "$1" | tail -1); [ "${n:-0}" -ge 2 ] && echo SEGUIR || echo "AVISAR: hay ${n:-0} personas y hacen falta 2 distintas"; }
+j_precalentamiento() { grep -q 'listo en el intento' "$1" && echo SEGUIR || echo "AVISAR: no quedo listo; mirar el freno 2"; }

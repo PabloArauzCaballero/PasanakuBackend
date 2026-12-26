@@ -1,0 +1,114 @@
+Condicion 275: todas las ramas con punta desde el 24/12 contra 2dd060be4. 26/12, 20:40 UTC.
+Guiones: ensayo/comparar-ramas/. Blobs que faltaron: 0.
+
+candidatos 1582 fuera 470 ramas con algo 154
+2dbb9fbc1 (el paso 1 anterior) es ancestro de 2dd060be4: si.
+De los commits con algo afuera, los que NO estaban ya nombrados en la evidencia del paso 1:
+e16-guia-sin-red-20261226          8ad7081be 12-26 04:43 0/29 0% fix(backoffice): navegar con la guia en vuelo no la deja sin pedir [sk | [('shell.e2e.ts', 10, ''), ('nota-de-la-vista.spec.ts', 12, ''
+happy-hopper-tvzma3                e6c81590e 12-25 00:43 0/0 100% docs(trabajo): inventario de brechas de experiencia y plan de orquesta | []
+
+Lista completa (rama, commit, lineas agregadas que estan en el destino):
+d1-pase-test-20261227              85b94ed75 12-25 11:16 1/1 100% fix(test): topes de CPU y plazo de la credencial de servicio (#1058 y  | []
+e1-dinero-servidor-20261225-h22    9f9d119e5 12-25 10:44 1/264 0% feat(aportes): tras recuperar la clave se paga la cuota de un grupo an | [('CU-21 Co
+e1-dinero-servidor-20261225-h22    d2ebb2890 12-25 11:41 0/1 0% fix(aportes): el aviso de una marca ilegible no nombra la constante [s | [('SegundoFac
+e1-dinero-servidor-20261225-h48    f5190c2ae 12-25 20:40 0/283 0% feat(nucleo-financiero): cerrar una clave; a medio escribir, no compil | [('generar_
+e1-dinero-servidor-20261225-h48    e1256c91d 12-25 20:41 0/283 0% feat(nucleo-financiero): quien no recibio respuesta sabe si se hizo, y | [('CerrarCl
+e1-dinero-servidor-20261225-h48    5deb19c8b 12-25 20:45 0/2 0% chore: catalogos y cifras [skip ci] | [('TransaccionalDePrueba.java', 2, '')]
+e1-dinero-servidor-20261225-h48    731bd5e28 12-25 20:46 0/29 0% feat(nucleo-financiero): cerrar una clave, con su caso de uso y sus co | [('CerrarCla
+e1-dinero-servidor-20261225-h48    b43052d4f 12-25 20:47 0/153 0% test(nucleo-financiero): la clave de una billetera ajena, a la vista d | [('CU11Cerr
+e1-dinero-servidor-20261225-h48    91fb99899 12-25 20:50 1/290 0% feat(aportes): quien no recibio respuesta sabe si pago la cuota, y si  | [('CU-21 Co
+e1-dinero-servidor-20261225-h48    5c319411c 12-25 20:51 0/7 0% test(aportes): cerrar una clave sin permiso [skip ci] | [('CU21CerrarClaveTest.java', 
+e1-dinero-servidor-20261225-h48    cc1ce8d80 12-25 20:54 0/6 0% docs(contratos): cerrar una clave es nucleo-financiero 3.36.0 [skip ci | [('nucleo-fin
+e1-dinero-servidor-20261225-h48    dc68967fd 12-25 21:19 0/79 0% fix(base): cerrar una clave y usarla a la vez lo decide la base sola [ | [('CarreraEn
+e1-dinero-servidor-20261225-h48    0d54c0ca1 12-25 22:42 0/18 0% fix(nucleo): la firma retirada no figura como declaracion, y dice quie | [('nucleo_fi
+e1-dinero-servidor-20261225-h48    50056434c 12-25 22:42 0/9 0% test(nucleo): «es otro» sale con el mismo codigo; sin correr [skip ci] | [('CU149Ret
+e1-dinero-servidor-20261225-h48    0f46debdf 12-26 00:25 0/27 0% fix(nucleo, aportes): la consulta de clave cerrada compila [skip ci] | [('CarreraEnLa
+e1-dinero-servidor-20261225-h48    cd479c1cb 12-26 02:34 0/4 0% docs(e1): en pausa, con su estado real [skip ci] | [('CU21CerrarClaveTest.java', 1, 'n
+e1-dinero-servidor-20261225-h50    362a5d87f 12-25 21:45 0/22 0% fix(plataforma): el rechazo de negocio deja su codigo en la bitacora,  | [('Manejador
+e1-dinero-servidor-20261225-h53    35cb02041 12-25 22:57 0/43 0% fix(nucleo): los movimientos se leen sin identificadores internos; sin | [('TextoDelM
+e1-dinero-servidor-20261225-h53    0c04567dd 12-26 02:34 0/6 0% docs(e1): en pausa, con su estado real [skip ci] | [('TextoDelMovimientoTest.java', 6,
+e1-dinero-servidor-20261225-h55    5aed599bf 12-26 00:24 2/2 100% union de prueba: compila; imports, prueba web de la 228 y clientes Dar | []
+e1-dinero-servidor-20261225-h56    0c9c8e696 12-26 01:27 0/197 0% feat(nucleo-financiero): mandar dos veces lo mismo avisa antes de sali | [('Transfer
+e1-dinero-servidor-20261225-h6     227ade23b 12-25 04:44 0/112 0% wip: comision cero explicita del QR, nombres del catalogo de tarifas y | [('nucleo-f
+e1-dinero-servidor-20261225-h6     2da3f4e6f 12-25 05:12 0/5 0% docs: comision cero del QR, nombres del catalogo y 24 horas de espera | [('CotizarComi
+e1-dinero-servidor-20261225-h6     b3defdaf2 12-25 05:23 0/181 0% feat(nucleo-financiero): el QR en el local no cobra comision, una cuen | [('nucleo_f
+e1-dinero-servidor-20261225-h8     163c42d37 12-25 05:38 10/869 1% feat: pagar la cuota con saldo, encender el pago automatico y comprar  | [('nucleo-
+e1-dinero-servidor-20261225-h8     a09f42c23 12-25 06:02 2/4 50% test(nucleo-financiero): el pacto trae tambien actos que verifica apor | []
+e1-dinero-servidor-20261225-h8     8b516fd6e 12-25 08:06 0/0 100% chore(clientes): clientes Dart regenerados; regresion sobre #1052 [ski | []
+e11-libro-asientos-20261225-h23    2350b4346 12-25 23:46 0/834 0% wip(CU-245): modelo, reglas y casos de uso de cerrar una restitución;  | [('CU-245 
+e11-libro-asientos-20261225-h23    454cb9f9d 12-26 00:47 0/718 0% feat(nucleo-financiero): una restitución se cierra entre dos personas, | [('listado
+e11-libro-asientos-20261225-h23    bed275d0b 12-26 01:02 0/1389 0% feat(backoffice): Contabilidad → Restituciones, con la ficha de cada p | [('error
+e11-libro-asientos-20261225-h23    95f0776f5 12-26 01:16 0/94 0% test(backoffice): recorrido de Restituciones en el navegador, con el c | [('restituci
+e11-libro-asientos-20261225-h23    78b4093ba 12-26 01:59 0/2 0% fix(backoffice): espacio en «Faltan … de …» y el formulario en el reco | [('rest
+e11-libro-asientos-20261225-h23    d0381c3f9 12-26 02:12 0/25 0% fix(nucleo-financiero): el importe que entra al pedir un paso no admit | [('registrar
+e11-libro-asientos-20261225-h24    6154173c0 12-25 23:50 82/85 96% feat(backoffice): Tesorería ve los pagos que esperan al terminar un gr | [('explic
+e11-libro-asientos-20261225-h24    8c4ff3c3f 12-25 23:50 516/559 92% feat(movil): quien no puede salir del grupo sabe por qué, y cada uno v | []
+e11-libro-asientos-20261225-h24    aa5d67a78 12-25 23:50 74/74 100% feat(movil): antes de retirarse la persona ve cuánto se le devolvería, | []
+e11-libro-asientos-20261225-h24    664beaff8 12-25 23:50 5/5 100% feat(app): se confirma la cuenta que se vio; si cambio, se muestra de  | []
+e11-libro-asientos-20261225-h24    36505823f 12-26 00:17 58/64 90% test(backoffice): Tesorería ve los pagos al terminar un grupo con su c | []
+e12-autenticador-20261225-h30      4fe52d116 12-25 23:37 0/34 0% fix(garantia): cada persona consulta solo su propia restriccion (condi | [('PoliticaD
+e12-autenticador-20261225-h30      701e30108 12-25 23:52 0/3 0% docs(garantia): version 5.5.0 y cierre de la condicion 253 [skip ci] | [('garantia.yam
+e12-autenticador-20261225-h30      65c846dcd 12-26 01:24 0/63 0% fix(grupos): sin respuesta de garantia el ingreso se puede reintentar  | [('CU68Postu
+e12-autenticador-20261225-h30      cb34e7f5a 12-26 01:56 0/87 0% fix(grupos): sin respuesta de identidad no se afirma que falte la veri | [('consultar
+e12-autenticador-20261225-h31      76de9aed4 12-26 00:57 0/227 0% fix(identidad): los plazos de defensa terminan a las 23:59:59 de La Pa | [('CU-134 D
+e12-autenticador-20261225-h32      0bfbba4a8 12-26 02:36 0/900 0% feat(identidad): quitar SUPER_ADMIN pide dos personas y suspenderlo qu | [('visual-q
+e13-bitacora-reservada-20261226    17062f93b 12-26 01:54 0/11 0% feat(accesos): permiso para ver los registros reservados de Cumplimien | [('10-roles-
+e13-rol-retirado-20261226          46a6a3f38 12-26 02:51 0/17 0% fix(identidad): no se asigna un rol que otra persona esta retirando [s | [('AccesosRe
+e13-roles-segregacion-20261225-h34 3351966b3 12-25 23:32 0/118 0% feat(identidad): quien audita solo se combina con roles que leen [skip | [('personas
+e13-roles-segregacion-20261225-h34 b61a68ece 12-25 23:37 0/13 0% test(bd): el humo avisa si un permiso que opera quedo sin su par con e | [('prueba_hu
+e13-roles-segregacion-20261225-h34 f510c6af5 12-25 23:42 0/19 0% docs(accesos): el control previo muestra a quien audita y opera antes  | [('personas_
+e14-union-arreglos-20261226        a440deb6b 12-26 01:57 0/2 0% test(backoffice): los pagos sin aplicar se prueban con el cargo de Tes | [('visual-pag
+e14-union-arreglos-20261226        987d6efad 12-26 02:14 2/2 100% test(backoffice): los pagos al terminar un grupo se prueban con el car | []
+contabilidad-extracto-20261225-h21 1e8b4b37d 12-25 19:19 0/161 0% docs(skills): la skill impeccable 4.13.21, solo texto, con licencia y  | [('LICENSE'
+contabilidad-extracto-20261225-h21 5999c53de 12-25 20:47 0/13 0% style(movil): el extracto usa las piezas de la base visual; cambiar de | [('descarga_
+e16-bitacora-reservada-20261226    b91bd65f4 12-26 01:39 0/248 0% feat(auditoria): la bitacora y el historial de reportes siguen el perm | [('cajon-de
+e16-bitacora-reservada-20261226    4ab9b8286 12-26 02:36 0/18 0% fix(auditoria): los hash de la cadena viajan solo con su permiso [skip | [('cajon-det
+e16-ficha-de-tabla-20261225        16b8adbb6 12-25 22:28 0/50 0% fix(portal): salir de la ficha de una tabla que no está y separar sus  | [('dominio.
+e16-guia-sin-red-20261226          8ad7081be 12-26 04:43 0/29 0% fix(backoffice): navegar con la guia en vuelo no la deja sin pedir [sk | [('shell.e2e
+e16-mora-sin-vencer-20261225-h2    128a4e35b 12-25 22:40 0/157 0% fix(garantia): quien paga mientras se le abre el expediente no queda a | [('Apertura
+e16-mora-sin-vencer-20261225-h2    6bd7c10b9 12-25 22:56 0/84 0% fix(aportes): los dias de mora se cuentan al contestar, no se leen de  | [('Consultar
+e16-mora-sin-vencer-20261225-h2    b1f00a343 12-25 23:12 0/76 0% fix(aportes): solo se informa saldo de una cuota que se debe, y repeti | [('RecaudoDi
+e16-mora-sin-vencer-20261225-h2    53a503106 12-25 23:38 0/5 0% test(garantia): sin SQL concatenado en la prueba con aportes real [ski | [('CU25MoraCo
+e16-mora-sin-vencer-20261225-h3    70a4fa288 12-25 23:59 1/194 0% fix(garantia): se avisa a la persona cuando se confirmó que debe, y un | [('garanti
+e16-mora-sin-vencer-20261225-h3    6a771a092 12-26 00:20 0/497 0% feat(garantia): un expediente anulado por error nuestro se puede reemp | [('historia
+e16-mora-sin-vencer-20261225-h4    e59ece0c7 12-26 02:22 3/758 0% fix(garantia): los avisos de mora esperan en su propia cola y nada se  | [('aviso_de
+e17-acceso-personas-20261225-h16   f024b1d72 12-25 14:16 0/2 0% Identidad 2.15.0: numero definitivo de la cuota durante la espera [ski | [('aportes.ya
+e17-acceso-personas-20261225-h16   9b2844bde 12-25 15:19 0/5 0% Los tres propositos nuevos de step-up son de identidad 2.15.0 [skip ci | [('aportes.ya
+e17-acceso-personas-20261225-h16   2169bbb65 12-25 20:06 0/9 0% Versiones de la cuota: identidad 2.29.0 y nucleo-financiero 3.35.0 [sk | [('aportes.ya
+e17-acceso-personas-20261225-h22   268f13c7a 12-26 02:19 0/80 0% CU-08 y CU-69: lo que se busca de una persona no viaja en la direccion | [('CU-134 Di
+e17-acceso-personas-20261225-h24   471f18804 12-25 23:24 0/82 0% CU-134: los plazos de una medida cuentan solo dias habiles, en hora de | [('EfectosDe
+e17-acceso-personas-20261225-h24   a88f6eb4f 12-26 00:54 0/78 0% CU-134: el plazo sale de todo lo anotado sobre los avisos, llegue en e | [('CU134Avis
+e17-acceso-personas-20261225-h24   ed35191a4 12-26 01:11 1/331 0% La alarma de medidas sin aviso, anotada en su contrato, y los ejemplos | [('consulta
+e17-acceso-personas-20261225-h25   4aed5820d 12-25 23:45 0/88 0% Lo que se puede firmar depende del estado de la cuenta, para todos los | [('EsperaTra
+e17-acceso-personas-20261225-h25   a6d959320 12-26 00:10 0/1 0% Prueba de los estados de la cuenta: la consulta va con parametro [skip | [('CU04Cuenta
+e17-acceso-personas-20261225-h28   83fb8073d 12-26 02:00 0/309 0% CU-134: los plazos de defensa en dias habiles de Bolivia, y el recalcu | [('CU-134 D
+e18-derechos-de-datos-20261225     b9c043233 12-25 23:11 0/1575 0% feat(auditoria): pedir, seguir y atender los derechos sobre datos pers | [('10-role
+e18-derechos-de-datos-20261225     0f20817e0 12-25 23:31 0/612 0% feat(backoffice): cola y atencion de los derechos sobre datos personal | [('visual-d
+e18-derechos-de-datos-20261225     e21898434 12-26 00:46 0/42 0% docs(auditoria): CU-07 al dia, diseno de la ejecucion del borrado y re | [('auditoria
+e18-derechos-de-datos-20261225     ccec769d0 12-26 00:46 0/653 0% feat(app): pedir y seguir los derechos sobre datos personales desde el | [('borrado-
+e18-derechos-de-datos-20261225     8d61b2fe5 12-26 01:41 2/344 0% fix(auditoria): la base protege las dos firmas y a la persona se le co | [('visual-d
+18-plazos-de-cumplimiento-20261226 c099c78fb 12-26 02:17 0/1244 0% feat(cumplimiento): registrar una revision de conocimiento con su resp | [('visual-
+18-plazos-de-cumplimiento-20261226 c603a03ca 12-26 02:29 0/13 0% feat(cumplimiento): un reporte con otra periodicidad aparece sin plazo | [('textos.ts
+e4-app-marketplace-20261225-h21    aabeed1f2 12-26 00:39 0/79 0% test(movil): ningun boton, aviso ni enlace termina en una ruta muerta; | [('pantalla_
+e4-app-marketplace-20261225-h23    c694464a2 12-26 00:57 0/85 0% fix(movil): cuatro textos y nombres de la condicion 288; falta el repo | [('notifier_
+e4-app-marketplace-20261225-h23    da17241bb 12-26 01:36 0/2 0% fix(movil): el aviso de recuperar la clave cuenta la pausa de 24 horas | [('textos_de_
+e4-app-marketplace-20261225-h28    7eaded9d1 12-26 03:19 0/70 0% fix(app): el extracto usa el día de La Paz, también en el calendario,  | [('pantall
+e4-app-marketplace-20261225-h28    bfa6ea46b 12-26 03:31 0/25 0% fix(app): el aviso de retiro igual se va al empezar otro intento y se  | [('cu11_reti
+e5-soporte-20261225-h29            5386ae5d3 12-26 02:23 1/779 0% wip(reclamos): mis reclamos en la app, sobre la union para TEST; falta | [('mis_recl
+vabilidad-proveedores-20261225-h32 ee64e4f8b 12-26 01:10 0/842 0% feat(cumplimiento): los plazos se ven en un solo lugar y avisan antes  | [('reglas.y
+vabilidad-proveedores-20261225-h32 8957640a2 12-26 01:43 0/392 0% feat(backoffice): pantalla de plazos de Cumplimiento, ensayo de alarma | [('visual-p
+vabilidad-proveedores-20261225-h32 9df871d73 12-26 01:58 0/4 0% test(alarmas): el ensayo parte de un sistema en orden y vuelve a pasar | [('ensayo_ala
+happy-hopper-tvzma3                e6c81590e 12-25 00:43 0/0 100% docs(trabajo): inventario de brechas de experiencia y plan de orquesta | []
+happy-hopper-tvzma3                feb8d4335 12-25 00:43 0/0 100% chore: normaliza el fin de línea de gradlew.bat según .gitattributes | []
+n2-vigia-host-20261224             773aad53d 12-25 04:20 0/3 0% test(vigia): la prueba instala su propio doble de Coolify aunque el co | [('probar_vig
+n3-caos-20261224                   068ad7823 12-25 01:50 0/470 0% test(caos): guion del ensayo de caos sobre el stack de TEST con sus li | [('arranque
+n3-caos-20261224                   6fa3040a5 12-25 01:52 0/52 0% test(caos): medidor de casos con dinero sintetico (misma clave dos vec | [('caos.py',
+n3-caos-20261224                   4a160d9db 12-25 02:03 0/6 0% fix(kafka): crear la cola muerta de los topicos declarados por constan | [('listar_top
+n3-caos-20261224                   733530938 12-25 02:14 1/6 16% fix(identidad): la KYC aprobada que llega antes que la iniciada activa | [('Activacio
+n3-caos-20261224                   77192dddc 12-25 02:14 1/31 3% fix(garantia): el reverso que llega antes que su recargo ya no se pier | [('IngresoAl
+n3-caos-20261224                   c44b6d5fe 12-25 02:46 0/30 0% test(caos): ocho caidas sobre dev, punto de entrada unico e infra del  | [('correr.sh
+n3-caos-20261224                   c9caf0341 12-25 04:39 0/40 0% test(caos): casos y carga sobre N1, y rafaga de ingresos que mata a id | [('rafaga.py
+n3-caos-20261224                   8606d0725 12-25 04:47 3/66 4% fix(identidad): cupo de calculos Argon2 simultaneos para que cuatro in | [('Argon2Has
+n3-caos-20261224                   64ecdb849 12-25 06:13 0/80 0% test(garantia): partir las pruebas del ingreso al fondo (regla tamano- | [('BaseDeIng
+t1-permisos-reales-20261225-h13    2cda59d2e 12-26 02:39 0/6 0% ci: el inventario de dependencias sale aunque el escaneo de secretos f | [('ci.yml', 6
+t1-permisos-reales-20261225-h5     463c504dc 12-25 11:07 81/81 100% ci(frontend): E2E en tres partes, la app una sola vez y clientes Dart  | []

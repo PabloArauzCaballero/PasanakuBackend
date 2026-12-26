@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Corre, en orden, los comandos de la guia del pase. Uso: bash pase/pase.sh <etapa>
+#   cuentas · correo · preparar · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · ver)
+# Las que cambian TEST paran en el primer PARAR. Las que solo miran siguen, y al final dicen todo lo que hay que resolver.
+# Los nombres de aca llevan «_» para no chocar con los de los comandos de la guia, que corren en esta misma terminal.
+_RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
+cd "$_RAIZ" || exit 1
+_P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_SALIDAS"
+if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/||'; tail -n 5 logs/autodespliegue.log; exit 0; fi
+case $_ETAPA in cuentas | correo | preparar | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
+trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
+exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
+export PASE; PASE=$(tr -d '[:space:]' < "$_P/PASE")
+PG=aportaya-postgres; ADMIN=$(docker exec $PG printenv POSTGRES_USER)
+sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
+GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
+. "$_P/bloques/funciones.sh"; . "$_P/juicios.sh"
+[ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base"; exit 1; }
+
+anotar() { echo "$1 $PASE $(date +%s) $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_P/estado/$_ETAPA"; }
+bien() { [ "$(cut -d' ' -f1,2 "$_P/estado/$1" 2> /dev/null)" = "SEGUIR $PASE" ]; }
+fresca() { bien "$1" && [ $(($(date +%s) - $(cut -d' ' -f3 "$_P/estado/$1"))) -lt $(($2 * 3600)) ]; }
+exige() { "$@" || { echo "PARAR: antes hay que terminar bien «$2»${3:+, hace menos de $3 horas}, con este mismo codigo (${PASE:0:9})"; exit 1; }; }
+palabra() { local r; read -rp "Escribir $1 para seguir: " r; [ "$r" = "$1" ] || { echo "No se hizo nada."; exit 1; }; }
+tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio: el codigo viejo no sirve con ella
+
+# juzgar <archivo> <codigo de salida> <criterio>...: el primero que no se cumple manda
+juzgar() {
+  local f=$1 rc=$2 c n; shift 2
+  for c in "$@"; do
+    case $c in
+      info) [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; }; grep -qE 'AVISAR|SIN DATO' "$f" && echo AVISAR || echo ANOTADO; return ;;
+      seguir) grep -qw PARAR "$f" && { echo PARAR; return; }; grep -qw SEGUIR "$f" || { echo "PARAR: no dijo SEGUIR"; return; } ;;
+      seguir=*) n=$(grep -cw SEGUIR "$f"); { [ "$n" = "${c#*=}" ] && ! grep -qw PARAR "$f"; } || { echo PARAR; return; } ;;
+      dice=*) grep -qE -- "${c#*=}" "$f" || { echo "PARAR: no salio lo esperado"; return; } ;;
+      sin=*) grep -qE -- "${c#*=}" "$f" && { echo PARAR; return; }; [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; } ;;
+      juez=*) n=$("j_${c#*=}" "$f" "$rc"); case $n in SEGUIR*) ;; AVISAR*) echo "$n"; return ;; *) echo "${n:-PARAR: no se pudo juzgar}"; return ;; esac ;;
+      reservado | pantalla | toca-la-base | esperar=*) ;;
+      *) echo "PARAR: criterio desconocido $c"; return ;;
+    esac
+  done
+  grep -qE 'AVISAR|MIRAR:' "$f" && echo AVISAR || echo SEGUIR
+}
+
+correr() { # etapa · «para»: se detiene en el primer PARAR
+  local _id _etapas _reglas _que _linea _f _rc _v _total _i=0 _vueltas _r _mostrar; _FALTAN=0
+  _total=$(awk -F'\t' -v e="$1" 'index("," $2 ",", "," e ",")' "$_P/bloques/indice.tsv" | wc -l)
+  [ "$_total" -gt 0 ] || { echo "PARAR: no hay comandos para «$1»"; exit 1; }
+  _RESUMEN=$_SALIDAS/resumen-$1.txt; echo "$1 · codigo ${PASE:0:9} · $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_RESUMEN"
+  while IFS=$'\t' read -r _id _etapas _reglas _que _linea <&7; do
+    case ",$_etapas," in *",$1,"*) ;; *) continue ;; esac
+    _i=$((_i + 1)); _f=$_SALIDAS/$1-$_id.txt; IFS='~' read -ra _r <<< "${_reglas// | /\~}"
+    _vueltas=$(printf '%s\n' "${_r[@]}" | sed -n 's/^esperar=//p'); _vueltas=${_vueltas:-0}
+    case " ${_r[*]} " in *" toca-la-base "*) date > "$_P/estado/base-tocada" ;; esac
+    printf '[%s/%s] %s ... ' "$_i" "$_total" "$_que"
+    while :; do
+      cd "$_RAIZ" || exit 1
+      (umask 077; : > "$_f")
+      case " ${_r[*]} " in
+        *" pantalla "*) echo; . "$_P/bloques/$_id.sh" 7<&- 8>&-; _rc=$?; _v=SEGUIR; [ $_rc = 0 ] || _v=PARAR ;;
+        *) . "$_P/bloques/$_id.sh" > "$_f" 2>&1 < /dev/null 7<&- 8>&-; _rc=$?; cd "$_RAIZ" || exit 1; _v=$(juzgar "$_f" "$_rc" "${_r[@]}") ;;
+      esac
+      case $_v in PARAR*) [ "$_vueltas" -gt 0 ] || break; _vueltas=$((_vueltas - 1)); sleep "${PASE_ESPERA:-60}" ;; *) break ;; esac
+    done
+    echo "$_v"; echo "$_v · $_que · guia, linea $_linea" >> "$_RESUMEN"
+    case " ${_r[*]} " in
+      *" reservado "*) _mostrar="    tiene importes o identificadores: se mira solo en el servidor, en $_f" ;;
+      *) _mostrar=$(grep -v '^ *$' "$_f" | tail -n 12 | cut -c1-220 | sed 's/^/    /') ;;
+    esac
+    case $_v in PARAR* | AVISAR*) echo "$_mostrar" | tee -a "$_RESUMEN" ;; ANOTADO) echo "$_mostrar" >> "$_RESUMEN" ;; esac
+    case $_v in PARAR*) _FALTAN=$((_FALTAN + 1)); [ "$2" = para ] && break ;; esac
+  done 7< "$_P/bloques/indice.tsv"
+}
+terminar() {
+  echo; echo "Resumen, para mandar a la orquestadora: $_RESUMEN"
+  if [ "$_FALTAN" = 0 ]; then anotar SEGUIR; echo SEGUIR; else anotar PARAR; grep '^PARAR' "$_RESUMEN"; echo "PARAR: $_FALTAN sin resolver"; exit 1; fi
+}
+
+case $_ETAPA in
+  cuentas | correo) correr "$_ETAPA" para; terminar ;;
+  preparar) tocada && { echo "PARAR: el pase ya empezo a cambiar la base"; exit 1; }
+    correr preparar todo; terminar ;;
+  cerrar)
+    tocada && { echo "PARAR: el pase ya empezo a cambiar la base. Cerrar otra vez pisaria el respaldo"; exit 1; }
+    exige fresca preparar 12
+    echo "Esto CIERRA TEST hasta que termine el pase."; palabra CERRAR
+    correr cerrar para; [ "$_FALTAN" = 0 ] || echo "Si se decide no seguir: bash pase/pase.sh reabrir"
+    terminar; echo "Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar" ;;
+  desplegar) exige bien cerrar; correr desplegar para; terminar; echo "TEST esta abierto, pero falta comprobar: no avisar todavia." ;;
+  comprobar) exige bien desplegar; correr comprobar todo
+    [ "$_FALTAN" = 0 ] || echo "Con un PARAR en los frenos, cerrar la entrada: docker stop \$(docker ps -q --filter name='^gateway-')"
+    terminar; echo "Ahora, en Coolify, la lista «Entre comprobar y confirmar» de la guia (paso 7)." ;;
+  confirmar) exige bien comprobar; correr confirmar todo; terminar ;;
+  abrir) exige bien confirmar; correr abrir para; terminar ;;
+  reabrir)
+    tocada && { echo "PARAR: la base ya pudo cambiar, y el codigo de antes no sirve con ella. Usar «volver»"; exit 1; }
+    [ -s respaldos/servicios-detenidos.txt ] && xargs docker start < respaldos/servicios-detenidos.txt > /dev/null
+    [ -s respaldos/bin-antes.txt ] && cp -a "$(cat respaldos/bin-antes.txt)"/. bin/ && rm -f respaldos/bin-antes.txt
+    docker ps -aq --filter name='^gateway-' | head -1 | xargs -r docker start > /dev/null
+    rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt "$_P/estado/cerrar"; systemctl start aportaya-vigia.timer 2> /dev/null
+    [ -n "$(docker ps -q --filter name='^gateway-')" ] && echo "SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo" || { echo "PARAR: la entrada no abrio"; exit 1; } ;;
+  volver)
+    [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay respaldo anotado"; exit 1; }
+    if [ ! -e "$_P/estado/base-devuelta" ]; then
+      echo "Esto VUELVE A LA VERSION DE ANTES y borra lo cargado en TEST desde este respaldo:"; cut -d' ' -f1 respaldos/pase-en-curso.txt; palabra VOLVER
+      correr volver para; [ "$_FALTAN" = 0 ] || terminar; date > "$_P/estado/base-devuelta"
+    fi
+    echo "Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos."
+    correr volver2 para; [ "$_FALTAN" = 0 ] || terminar
+    rm -f "$_P"/estado/*; anotar SEGUIR; echo "SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa" ;;
+esac
