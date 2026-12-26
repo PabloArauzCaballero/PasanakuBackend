@@ -13,7 +13,7 @@
 | H1.S1.M3 | Con un 404 ambiguo el aviso de mora queda para el reintento y, cuando `aportes` contesta, se abre un solo expediente | `CU25AvisoViejoTest` | PASS |
 | H1.S2.M1 | Tres respuestas sobre el reclamo: procede, frena, no se supo | `EfectoDeReclamosPorHttpTest` | PASS |
 | H1.S2.M2 | «No se supo» es 503 `AP-CU27-09` con `Retry-After`; no se restringe a nadie | `CU27ReclamoEnCursoTest`, `IncumplimientosControllerWebTest` | PASS |
-| H1.S3.M1 | aportes 3.2.0, garantia 5.3.0 y los tres casos de uso | `verificar_criterios.py`, `verificar_boveda.py` | Sin divergencias |
+| H1.S3.M1 | aportes 4.9.0, garantia 5.6.0 y los tres casos de uso | `verificar_criterios.py`, `verificar_boveda.py` | Sin divergencias |
 | H1.S3.M2 | Generados al día | `scripts/regenerar.sh` | La segunda corrida no cambia nada |
 
 ## A medias

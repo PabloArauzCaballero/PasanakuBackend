@@ -42,7 +42,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | aportes 3.2.0, garantia 5.3.0, CU-21, CU-26 y CU-27 | Códigos declarados en los dos lados | `python3 scripts/verificar_criterios.py` → 0 | HECHO |
+| H1.S3.M1 | aportes 4.9.0, garantia 5.6.0, CU-21, CU-26 y CU-27 | Códigos declarados en los dos lados | `python3 scripts/verificar_criterios.py` → 0 | HECHO |
 | H1.S3.M2 | Clientes, ejemplos y catálogos regenerados | Segunda corrida sin diferencias | `bash scripts/regenerar.sh` → sin cambios | HECHO |
 
 ## Riesgos y bloqueos previstos

@@ -102,7 +102,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.3.0
+  version: 5.6.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -142,7 +142,7 @@ info:
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
 
-    5.3.0 (2026-12-25, compatible) · `restringirDeudor` separa «hay un reclamo» (422 AP-CU27-07) de «no se pudo confirmar»
+    5.6.0 (2026-12-25, compatible) · `restringirDeudor` separa «hay un reclamo» (422 AP-CU27-07) de «no se pudo confirmar»
     (503 AP-CU27-09, con `Retry-After`): antes los dos eran AP-CU27-07. En ninguno de los dos se aplica nada.
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
